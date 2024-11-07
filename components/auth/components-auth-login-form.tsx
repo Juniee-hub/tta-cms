@@ -1,0 +1,81 @@
+'use client';
+import IconLockDots from '@/components/icon/icon-lock-dots';
+import IconMail from '@/components/icon/icon-mail';
+import { signIn, useSession } from 'next-auth/react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+
+const ComponentsAuthLoginForm = () => {
+    const router = useRouter();
+    const [username, setUserName] = useState('admin');
+    const [password, setPassword] = useState('123');
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        const result = await signIn('credentials', {
+            redirect: false,
+            username,
+            password,
+        });
+
+        if (result?.error) {
+            console.log(result.error);
+        } else {
+            router.push('/');
+        }
+    };
+
+    return (
+        <form className="space-y-5 dark:text-white" onSubmit={handleSubmit}>
+            <div>
+                <label htmlFor="username">ID</label>
+                <div className="relative text-white-dark">
+                    <input
+                        id="username"
+                        name="username"
+                        type="text"
+                        placeholder="Enter ID"
+                        value={username}
+                        onChange={(e) => setUserName(e.target.value)}
+                        className="form-input ps-10 placeholder:text-white-dark"
+                    />
+                    <span className="absolute start-4 top-1/2 -translate-y-1/2">
+                        <IconMail fill={true} />
+                    </span>
+                </div>
+            </div>
+            <div>
+                <label htmlFor="Password">PW</label>
+                <div className="relative text-white-dark">
+                    <input
+                        id="Password"
+                        name="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        type="password"
+                        placeholder="Enter Password"
+                        className="form-input ps-10 placeholder:text-white-dark"
+                    />
+                    <span className="absolute start-4 top-1/2 -translate-y-1/2">
+                        <IconLockDots fill={true} />
+                    </span>
+                </div>
+            </div>
+            <button type="submit" className="btn btn-gradient !mt-6 w-full border-0 uppercase shadow-[0_10px_20px_-10px_rgba(67,97,238,0.44)]">
+                로그인
+            </button>
+            <div className="text-center">
+                <p className="inline-flex gap-2">
+                    비밀번호를 잊으셨나요?
+                    <Link href="/reset-password" className="text-red-600 hover:underline">
+                        비밀번호 초기화
+                    </Link>
+                </p>
+            </div>
+        </form>
+    );
+};
+
+export default ComponentsAuthLoginForm;
