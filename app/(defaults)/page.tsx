@@ -4,20 +4,19 @@ import { getServerSession } from 'next-auth/next';
 import { redirect } from 'next/navigation';
 import ComponentsDashboardSales from '@/components/dashboard/components-dashboard-sales';
 import { authOptions } from '../api/auth/[...nextauth]/route';
-import { useSession } from 'next-auth/react';
 
 export const metadata: Metadata = {
     title: 'Sales Admin',
 };
 
-const Sales = async () => {
+const SalesPage = async () => {
     const session = await getServerSession(authOptions);
-    console.log({ session });
 
     if (!session) {
-        redirect('/auth/login');
+        redirect('/auth/login'); // Redirect to login if no session
     }
+
     return <ComponentsDashboardSales />;
 };
 
-export default Sales;
+export default SalesPage;

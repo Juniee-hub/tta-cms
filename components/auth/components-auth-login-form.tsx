@@ -8,8 +8,12 @@ import { useState } from 'react';
 
 const ComponentsAuthLoginForm = () => {
     const router = useRouter();
-    const [username, setUserName] = useState('admin');
-    const [password, setPassword] = useState('123');
+    const [credentials, setCredentials] = useState({ username: 'admin', password: '123' });
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setCredentials((prevState) => ({ ...prevState, [name]: value }));
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -17,14 +21,14 @@ const ComponentsAuthLoginForm = () => {
         const result = await signIn('credentials', {
             redirect: true,
             callbackUrl: '/',
-            username,
-            password,
+            username: credentials.username,
+            password: credentials.password,
         });
 
         if (result?.error) {
-            console.log(result.error);
+            console.log('Invalid credentials. Please try again.');
         } else {
-            router.push('/');
+            router.push('/'); // Redirect to home page on success
         }
     };
 
@@ -38,8 +42,8 @@ const ComponentsAuthLoginForm = () => {
                         name="username"
                         type="text"
                         placeholder="Enter ID"
-                        value={username}
-                        onChange={(e) => setUserName(e.target.value)}
+                        value={credentials.username}
+                        onChange={handleChange}
                         className="form-input ps-10 placeholder:text-white-dark"
                     />
                     <span className="absolute start-4 top-1/2 -translate-y-1/2">
@@ -53,8 +57,8 @@ const ComponentsAuthLoginForm = () => {
                     <input
                         id="Password"
                         name="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        value={credentials.password}
+                        onChange={handleChange}
                         type="password"
                         placeholder="Enter Password"
                         className="form-input ps-10 placeholder:text-white-dark"
