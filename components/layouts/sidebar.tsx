@@ -15,7 +15,8 @@ const Sidebar = () => {
     const semidark = themeConfig.semidark;
     const [submenuOpen, setSubmenuOpen] = useState<{ [key: string]: boolean }>({});
     const [subSubmenuOpen, setSubSubmenuOpen] = useState<{ [key: string]: boolean }>({});
-    const [activePath, setActivePath] = useState<string | null>(null);
+    const [sub2SubmenuOpen, setSub2SubmenuOpen] = useState<{ [key: string]: boolean }>({});
+    const [activeItem, setActiveItem] = useState<string | null>(null);
 
     useEffect(() => {
         // Set the current active path when the component mounts
@@ -35,12 +36,15 @@ const Sidebar = () => {
 
     const toggleSubMenu = (menu: string) => {
         setSubSubmenuOpen((prev) => ({
-            ...prev,
             [menu]: !prev[menu],
         }));
     };
 
-    const isActive = (path: string) => activePath === path;
+    const toggleSub2Menu = (menu: string) => {
+        setSub2SubmenuOpen((prev) => ({
+            [menu]: !prev[menu],
+        }));
+    };
 
     return (
         <div className={semidark ? 'dark' : ''}>
@@ -67,15 +71,15 @@ const Sidebar = () => {
                         </li>
 
                         <li className="menu nav-item">
-                            <button type="button" className="nav-link flex w-full items-center justify-between" onClick={() => toggleMenu('표준화포털')}>
+                            <button type="button" className={`${submenuOpen['표준화포털'] ? 'active' : ''} nav-link group w-full`} onClick={() => toggleMenu('표준화포털')}>
                                 <span>표준화포털</span>
                                 <IconCaretDown className={`${submenuOpen['표준화포털'] ? 'rotate-0' : '-rotate-90'}`} />
                             </button>
                             <AnimateHeight duration={300} height={submenuOpen['표준화포털'] ? 'auto' : 0}>
                                 <ul className="sub-menu border-l border-gray-300 pl-4 text-gray-700 dark:border-gray-700 dark:text-gray-300">
                                     <li>
-                                        <button type="button" className="flex w-full items-center" onClick={() => toggleSubMenu('시스템 관리')}>
-                                            <span className="pr-4">시스템 관리</span>
+                                        <button type="button" className={`${subSubmenuOpen['시스템 관리'] ? 'active' : ''} nav-link group w-full`} onClick={() => toggleSubMenu('시스템 관리')}>
+                                            <span className="pr-8">시스템 관리</span>
                                             <IconCaretDown className={`${subSubmenuOpen['시스템 관리'] ? 'rotate-0' : '-rotate-90'}`} />
                                         </button>
                                         <AnimateHeight duration={300} height={subSubmenuOpen['시스템 관리'] ? 'auto' : 0}>
@@ -174,13 +178,54 @@ const Sidebar = () => {
                                         </Link>
                                     </li>
                                     <li>
-                                        <Link
-                                            href="/menu-management/boards"
-                                            onClick={() => handleItemClick('/menu-management/boards')}
-                                            className={isActive('/menu-management/boards') ? 'font-semibold text-blue-500' : ''}
-                                        >
-                                            게시판 관리
-                                        </Link>
+                                        <button type="button" className={`${subSubmenuOpen['발간물 관리'] ? 'active' : ''} nav-link group w-full`} onClick={() => toggleSubMenu('발간물 관리')}>
+                                            <span className="pr-8">발간물 관리</span>
+                                            <IconCaretDown className={`${subSubmenuOpen['발간물 관리'] ? 'rotate-0' : '-rotate-90'}`} />
+                                        </button>
+                                        <AnimateHeight duration={300} height={subSubmenuOpen['발간물 관리'] ? 'auto' : 0}>
+                                            <ul className="pl-4">
+                                                <li>
+                                                    <button
+                                                        type="button"
+                                                        className={`${sub2SubmenuOpen['정기간행물 관리'] ? 'active' : ''} nav-link group w-full`}
+                                                        onClick={() => toggleSub2Menu('정기간행물 관리')}
+                                                    >
+                                                        <span className="pr-8">정기간행물 관리</span>
+                                                        <IconCaretDown className={`${sub2SubmenuOpen['정기간행물 관리'] ? 'rotate-0' : '-rotate-90'}`} />
+                                                    </button>
+                                                    <AnimateHeight duration={300} height={sub2SubmenuOpen['정기간행물 관리'] ? 'auto' : 0}>
+                                                        <ul className="pl-4">
+                                                            <li>
+                                                                <Link href="/apps/periodicals-management/tta-journal">TTA 저널</Link>
+                                                            </li>
+                                                            <li>
+                                                                <Link href="/apps/periodicals-management/ict-standard-weekly">ICT Standard Weekly</Link>
+                                                            </li>
+                                                            <li>
+                                                                <Link href="/apps/periodicals-management/ict-standard-trend-information">해외 ICT표준화 동향정보</Link>
+                                                            </li>
+                                                        </ul>
+                                                    </AnimateHeight>
+                                                </li>
+                                                <li>
+                                                    <button
+                                                        type="button"
+                                                        className={`${sub2SubmenuOpen['단행본 관리'] ? 'active' : ''} nav-link group w-full`}
+                                                        onClick={() => toggleSub2Menu('단행본 관리')}
+                                                    >
+                                                        <span className="pr-8">단행본 관리</span>
+                                                        <IconCaretDown className={`${sub2SubmenuOpen['단행본 관리'] ? 'rotate-0' : '-rotate-90'}`} />
+                                                    </button>
+                                                    <AnimateHeight duration={300} height={sub2SubmenuOpen['단행본 관리'] ? 'auto' : 0}>
+                                                        <ul className="pl-4">
+                                                            <li>
+                                                                <Link href="/#">표준동영상 관리</Link>
+                                                            </li>
+                                                        </ul>
+                                                    </AnimateHeight>
+                                                </li>
+                                            </ul>
+                                        </AnimateHeight>
                                     </li>
                                 </ul>
                             </AnimateHeight>

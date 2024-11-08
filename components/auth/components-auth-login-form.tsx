@@ -19,8 +19,7 @@ const ComponentsAuthLoginForm = () => {
         e.preventDefault();
 
         const result = await signIn('credentials', {
-            redirect: true,
-            callbackUrl: '/',
+            redirect: false,
             username: credentials.username,
             password: credentials.password,
         });
