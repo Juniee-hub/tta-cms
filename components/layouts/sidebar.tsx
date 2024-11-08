@@ -16,7 +16,7 @@ const Sidebar = () => {
     const [submenuOpen, setSubmenuOpen] = useState<{ [key: string]: boolean }>({});
     const [subSubmenuOpen, setSubSubmenuOpen] = useState<{ [key: string]: boolean }>({});
     const [sub2SubmenuOpen, setSub2SubmenuOpen] = useState<{ [key: string]: boolean }>({});
-    const [activeItem, setActiveItem] = useState<string | null>(null);
+    const [activePath, setActivePath] = useState<string | null>(null);
 
     useEffect(() => {
         // Set the current active path when the component mounts
@@ -45,6 +45,8 @@ const Sidebar = () => {
             [menu]: !prev[menu],
         }));
     };
+
+    const isActive = (path: string) => activePath === path;
 
     return (
         <div className={semidark ? 'dark' : ''}>
@@ -118,7 +120,7 @@ const Sidebar = () => {
                                         </AnimateHeight>
                                     </li>
                                     <li>
-                                        <button type="button" className="flex w-full items-center" onClick={() => toggleSubMenu('사용자 관리')}>
+                                        <button type="button" className={`${subSubmenuOpen['사용자 관리'] ? 'active' : ''} nav-link group w-full`} onClick={() => toggleSubMenu('사용자 관리')}>
                                             <span className="pr-4">사용자 관리</span>
                                             <IconCaretDown className={`${subSubmenuOpen['사용자 관리'] ? 'rotate-0' : '-rotate-90'}`} />
                                         </button>
@@ -143,7 +145,7 @@ const Sidebar = () => {
                                         </AnimateHeight>
                                     </li>
                                     <li>
-                                        <button type="button" className="flex w-full items-center" onClick={() => toggleSubMenu('권한관리')}>
+                                        <button type="button" className={`${subSubmenuOpen['권한관리'] ? 'active' : ''} nav-link group w-full`} onClick={() => toggleSubMenu('권한관리')}>
                                             <span className="pr-8">권한관리</span>
                                             <IconCaretDown className={`${subSubmenuOpen['권한관리'] ? 'rotate-0' : '-rotate-90'}`} />
                                         </button>
