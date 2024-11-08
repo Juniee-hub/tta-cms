@@ -85,11 +85,11 @@ const TermsManagerListTable = () => {
                     <div className="dropdown">
                         <Dropdown
                             placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                            btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-[150px] h-10 px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                            btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
                             button={
-                                <div className="flex w-full items-center justify-center gap-10">
-                                    <span className="ltr:mr-2 rtl:ml-2">타이틀</span>
-                                    <IconCaretDown className="h-5 w-5" />
+                                <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
+                                    <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
+                                    <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
                                 </div>
                             }
                         >
@@ -123,15 +123,14 @@ const TermsManagerListTable = () => {
                         </Dropdown>
                     </div>
 
-                    <div className="flex w-full">
-                        <input
-                            type="text"
-                            className="form-input h-10 flex-grow rounded-l-md rounded-r-none border border-gray-300 px-4 py-2 focus:outline-none focus:ring-0"
-                            placeholder="검색어 입력"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                        />
-                        <button className="h-10 w-40 rounded-r-md bg-blue-900 px-6 font-semibold text-white hover:bg-blue-700">검색</button>
+                    <div className="w-full">
+                        <div className="flex">
+                            <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+
+                            <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                Button
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

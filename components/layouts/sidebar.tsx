@@ -3,7 +3,7 @@ import IconCaretDown from '@/components/icon/icon-caret-down';
 import { IRootState } from '@/store';
 import { toggleSidebar } from '@/store/themeConfigSlice';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import AnimateHeight from 'react-animate-height';
 import PerfectScrollbar from 'react-perfect-scrollbar';
 import { useDispatch, useSelector } from 'react-redux';
@@ -15,10 +15,15 @@ const Sidebar = () => {
     const semidark = themeConfig.semidark;
     const [submenuOpen, setSubmenuOpen] = useState<{ [key: string]: boolean }>({});
     const [subSubmenuOpen, setSubSubmenuOpen] = useState<{ [key: string]: boolean }>({});
-    const [activeItem, setActiveItem] = useState<string | null>(null);
+    const [activePath, setActivePath] = useState<string | null>(null);
 
-    const handleItemClick = (item: string) => {
-        setActiveItem(item);
+    useEffect(() => {
+        // Set the current active path when the component mounts
+        setActivePath(window.location.pathname);
+    }, []);
+
+    const handleItemClick = (path: string) => {
+        setActivePath(path);
     };
 
     const toggleMenu = (menu: string) => {
@@ -34,6 +39,8 @@ const Sidebar = () => {
             [menu]: !prev[menu],
         }));
     };
+
+    const isActive = (path: string) => activePath === path;
 
     return (
         <div className={semidark ? 'dark' : ''}>
@@ -53,7 +60,7 @@ const Sidebar = () => {
 
                 <PerfectScrollbar className="h-[calc(100vh-80px)]">
                     <ul className="space-y-1 p-4">
-                        <li className={`menu nav-item ${activeItem === '홈' ? 'border-l-4 border-blue-500' : ''}`} onClick={() => handleItemClick('홈')}>
+                        <li className={`menu nav-item ${isActive('/') ? 'border-l-4 border-blue-500 bg-blue-100 dark:bg-blue-900' : ''}`} onClick={() => handleItemClick('/')}>
                             <Link href="/" className="nav-link flex items-center space-x-3">
                                 <span>홈 (대시보드)</span>
                             </Link>
@@ -65,53 +72,115 @@ const Sidebar = () => {
                                 <IconCaretDown className={`${submenuOpen['표준화포털'] ? 'rotate-0' : '-rotate-90'}`} />
                             </button>
                             <AnimateHeight duration={300} height={submenuOpen['표준화포털'] ? 'auto' : 0}>
-                                <ul className="sub-menu text-gray-700 dark:text-gray-300">
+                                <ul className="sub-menu border-l border-gray-300 pl-4 text-gray-700 dark:border-gray-700 dark:text-gray-300">
                                     <li>
                                         <button type="button" className="flex w-full items-center" onClick={() => toggleSubMenu('시스템 관리')}>
-                                            <span className="pr-10">시스템 관리</span>
+                                            <span className="pr-4">시스템 관리</span>
                                             <IconCaretDown className={`${subSubmenuOpen['시스템 관리'] ? 'rotate-0' : '-rotate-90'}`} />
                                         </button>
                                         <AnimateHeight duration={300} height={subSubmenuOpen['시스템 관리'] ? 'auto' : 0}>
-                                            <ul className="pl-4">
-                                                <li>
-                                                    <Link href="/#">메인배너 관리</Link>
+                                            <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
+                                                <li className={isActive('/apps/popups/list') ? 'font-semibold text-blue-500' : ''}>
+                                                    <Link href="/apps/popups/list" onClick={() => handleItemClick('/apps/popups/list')}>
+                                                        팝업 관리
+                                                    </Link>
                                                 </li>
-                                                <li>
-                                                    <Link href="/apps/popups/list">팝업 관리</Link>
+                                                <li className={isActive('/apps/majorEvent/list') ? 'font-semibold text-blue-500' : ''}>
+                                                    <Link href="/apps/majorEvent/list" onClick={() => handleItemClick('/apps/majorEvent/list')}>
+                                                        주요행사 관리
+                                                    </Link>
                                                 </li>
-                                                <li>
-                                                    <Link href="/apps/majorEvent/list">주요행사 관리</Link>
+                                                <li className={isActive('/apps/siteManager/list') ? 'font-semibold text-blue-500' : ''}>
+                                                    <Link href="/apps/siteManager/list" onClick={() => handleItemClick('/apps/siteManager/list')}>
+                                                        사이트 관리
+                                                    </Link>
                                                 </li>
-                                                <li>
-                                                    <Link href="/apps/siteManager/list">사이트 관리</Link>
+                                                <li className={isActive('/apps/termsManager/list') ? 'font-semibold text-blue-500' : ''}>
+                                                    <Link href="/apps/termsManager/list" onClick={() => handleItemClick('/apps/termsManager/list')}>
+                                                        약관 관리
+                                                    </Link>
                                                 </li>
-                                                <li>
-                                                    <Link href="/#">메뉴 관리</Link>
+                                                <li className={isActive('/apps/codeManager/list') ? 'font-semibold text-blue-500' : ''}>
+                                                    <Link href="/apps/codeManager/list" onClick={() => handleItemClick('/apps/codeManager/list')}>
+                                                        코드 관리
+                                                    </Link>
                                                 </li>
-                                                <li>
-                                                    <Link href="/apps/termsManager/list">약관 관리</Link>
+                                                <li className={isActive('/apps/IPblockManager/list') ? 'font-semibold text-blue-500' : ''}>
+                                                    <Link href="/apps/IPblockManager/list" onClick={() => handleItemClick('/apps/IPblockManager/list')}>
+                                                        IP 차단 관리
+                                                    </Link>
                                                 </li>
-                                                <li>
-                                                    <Link href="/#">코드 관리</Link>
+                                            </ul>
+                                        </AnimateHeight>
+                                    </li>
+                                    <li>
+                                        <button type="button" className="flex w-full items-center" onClick={() => toggleSubMenu('사용자 관리')}>
+                                            <span className="pr-4">사용자 관리</span>
+                                            <IconCaretDown className={`${subSubmenuOpen['사용자 관리'] ? 'rotate-0' : '-rotate-90'}`} />
+                                        </button>
+                                        <AnimateHeight duration={300} height={subSubmenuOpen['사용자 관리'] ? 'auto' : 0}>
+                                            <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
+                                                <li className={isActive('/apps/memberManager/list') ? 'font-semibold text-blue-500' : ''}>
+                                                    <Link href="/apps/memberManager/list" onClick={() => handleItemClick('/apps/memberManager/list')}>
+                                                        회원관리
+                                                    </Link>
                                                 </li>
-                                                <li>
-                                                    <Link href="/apps/IPblockManager/list">IP 차단 관리</Link>
+                                                <li className={isActive('/apps/TTAStaffManager/list') ? 'font-semibold text-blue-500' : ''}>
+                                                    <Link href="/apps/TTAStaffManager/list" onClick={() => handleItemClick('/apps/TTAStaffManager/list')}>
+                                                        TTA직원관리
+                                                    </Link>
+                                                </li>
+                                                <li className={isActive('/apps/infoProcessingLog/list') ? 'font-semibold text-blue-500' : ''}>
+                                                    <Link href="/apps/infoProcessingLog/list" onClick={() => handleItemClick('/apps/infoProcessingLog/list')}>
+                                                        개인정보처리이력
+                                                    </Link>
+                                                </li>
+                                            </ul>
+                                        </AnimateHeight>
+                                    </li>
+                                    <li>
+                                        <button type="button" className="flex w-full items-center" onClick={() => toggleSubMenu('권한관리')}>
+                                            <span className="pr-8">권한관리</span>
+                                            <IconCaretDown className={`${subSubmenuOpen['권한관리'] ? 'rotate-0' : '-rotate-90'}`} />
+                                        </button>
+                                        <AnimateHeight duration={300} height={subSubmenuOpen['권한관리'] ? 'auto' : 0}>
+                                            <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
+                                                <li className={isActive('/apps/memberManager/list') ? 'font-semibold text-blue-500' : ''}>
+                                                    <Link href="/apps/topManager/list" onClick={() => handleItemClick('/apps/memberManager/list')}>
+                                                        최고관리자 관리
+                                                    </Link>
+                                                </li>
+                                                <li className={isActive('/apps/TTAStaffManager/list') ? 'font-semibold text-blue-500' : ''}>
+                                                    <Link href="/apps/permissionsManager/list" onClick={() => handleItemClick('/apps/TTAStaffManager/list')}>
+                                                        권한 관리
+                                                    </Link>
+                                                </li>
+                                                <li className={isActive('/apps/infoProcessingLog/list') ? 'font-semibold text-blue-500' : ''}>
+                                                    <Link href="/" onClick={() => handleItemClick('/apps/infoProcessingLog/list')}>
+                                                        직원권한 관리
+                                                    </Link>
                                                 </li>
                                             </ul>
                                         </AnimateHeight>
                                     </li>
 
                                     <li>
-                                        <Link href="/main-banner-management">사용자 관리</Link>
+                                        <Link
+                                            href="/menu-management/publications"
+                                            onClick={() => handleItemClick('/menu-management/publications')}
+                                            className={isActive('/menu-management/publications') ? 'font-semibold text-blue-500' : ''}
+                                        >
+                                            발간물 관리
+                                        </Link>
                                     </li>
                                     <li>
-                                        <Link href="/menu-management">권한관리</Link>
-                                    </li>
-                                    <li>
-                                        <Link href="/menu-management">발간물 관리</Link>
-                                    </li>
-                                    <li>
-                                        <Link href="/menu-management">게시판 관리</Link>
+                                        <Link
+                                            href="/menu-management/boards"
+                                            onClick={() => handleItemClick('/menu-management/boards')}
+                                            className={isActive('/menu-management/boards') ? 'font-semibold text-blue-500' : ''}
+                                        >
+                                            게시판 관리
+                                        </Link>
                                     </li>
                                 </ul>
                             </AnimateHeight>
