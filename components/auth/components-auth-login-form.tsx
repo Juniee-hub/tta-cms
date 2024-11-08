@@ -15,7 +15,8 @@ const ComponentsAuthLoginForm = () => {
         e.preventDefault();
 
         const result = await signIn('credentials', {
-            redirect: false,
+            redirect: true,
+            callbackUrl: '/',
             username,
             password,
         });
@@ -69,7 +70,7 @@ const ComponentsAuthLoginForm = () => {
             <div className="text-center">
                 <p className="inline-flex gap-2">
                     비밀번호를 잊으셨나요?
-                    <Link href="/reset-password" className="text-red-600 hover:underline">
+                    <Link href="/auth/reset-password" className="text-red-600 hover:underline">
                         비밀번호 초기화
                     </Link>
                 </p>

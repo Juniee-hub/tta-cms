@@ -1,12 +1,13 @@
 'use client';
+import IconCaretDown from '@/components/icon/icon-caret-down';
+import { IRootState } from '@/store';
+import { toggleSidebar } from '@/store/themeConfigSlice';
+import Link from 'next/link';
+import { useState } from 'react';
+import AnimateHeight from 'react-animate-height';
 import PerfectScrollbar from 'react-perfect-scrollbar';
 import { useDispatch, useSelector } from 'react-redux';
-import Link from 'next/link';
-import { toggleSidebar } from '@/store/themeConfigSlice';
-import AnimateHeight from 'react-animate-height';
-import { IRootState } from '@/store';
-import { useState } from 'react';
-import IconCaretDown from '@/components/icon/icon-caret-down';
+import IconCaretsDown from '../icon/icon-carets-down';
 
 const Sidebar = () => {
     const dispatch = useDispatch();
@@ -46,7 +47,7 @@ const Sidebar = () => {
                         onClick={() => dispatch(toggleSidebar())}
                         className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-gray-200 dark:hover:bg-gray-800"
                     >
-                        <IconCaretDown />
+                        <IconCaretsDown className="m-auto rotate-90" />
                     </button>
                 </div>
 

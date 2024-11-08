@@ -1,9 +1,6 @@
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import ComponentsAuthLoginForm from '@/components/auth/components-auth-login-form';
 import LanguageDropdown from '@/components/language-dropdown';
 import { Metadata } from 'next';
-import { getServerSession } from 'next-auth';
-import { redirect } from 'next/navigation';
 
 export const metadata: Metadata = {
     title: 'Login Boxed',

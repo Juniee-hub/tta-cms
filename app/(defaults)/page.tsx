@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 
 const Sales = async () => {
     const session = await getServerSession(authOptions);
+    console.log({ session });
 
     if (!session) {
         redirect('/auth/login');
