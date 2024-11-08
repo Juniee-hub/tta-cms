@@ -77,7 +77,7 @@ table tr .mantine-Checkbox-root {
     @apply !justify-end;
 }
 .datatables .mantine-Group-root[role='navigation'] {
-    @apply flex-auto justify-end gap-1;
+    @apply flex-auto justify-end;
 }
 .mantine-Menu-dropdown {
     @apply dark:!border-[#191e3a] dark:!bg-[#1a2941] dark:text-white-dark;
@@ -119,4 +119,52 @@ table tr .mantine-Checkbox-root {
 }
 .mantine-ScrollArea-viewport > div:first-child > div {
     @apply bg-none;
+}
+.mantine-datatable-pagination-text {
+    @apply hidden
+}
+
+.mantine-Group-root{
+    gap: 0;
+}
+/* .mantine-Button-inner{
+    @apply hidden
+} */
+
+.mantine-datatable-pagination-pages {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%; 
+}
+
+.mantine-focus-auto.mantine-active.mantine-datatable-pagination-pages-control.m_326d024a.mantine-Pagination-control.m_87cf2631.mantine-UnstyledButton-root {
+    height: 2rem;
+    width: 2rem;
+    border: 1px solid var(--mantine-color-gray-3); /* Viền nhạt */
+    background-color: var(--mantine-color-white); /* Nền trắng */
+    color: var(--mantine-color-text); /* Màu chữ */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem; /* Bo tròn góc */
+    font-size: var(--mantine-font-size-sm);
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+/* Định dạng cho trạng thái đang chọn (active) */
+.mantine-focus-auto.mantine-active.mantine-datatable-pagination-pages-control.m_326d024a.mantine-Pagination-control.m_87cf2631.mantine-UnstyledButton-root[data-active] {
+    background-color: var(--mantine-primary-color-7); /* Nền xanh đậm */
+    color: var(--mantine-color-white); /* Chữ trắng */
+}
+
+/* Hiệu ứng hover */
+.mantine-focus-auto.mantine-active.mantine-datatable-pagination-pages-control.m_326d024a.mantine-Pagination-control.m_87cf2631.mantine-UnstyledButton-root:hover {
+    background-color: var(--mantine-color-gray-1); /* Màu nền khi hover */
+    color: var(--mantine-color-text);
+}
+
+.mantine-Button-inner{
+    @apply hidden
 }

@@ -74,25 +74,28 @@ const Sidebar = () => {
                                         <AnimateHeight duration={300} height={subSubmenuOpen['시스템 관리'] ? 'auto' : 0}>
                                             <ul className="pl-4">
                                                 <li>
-                                                    <Link href="/apps/invoice/list">팝업 관리</Link>
+                                                    <Link href="/#">메인배너 관리</Link>
                                                 </li>
                                                 <li>
-                                                    <Link href="/system-management/sub-item2">주요행사 관리</Link>
+                                                    <Link href="/apps/popups/list">팝업 관리</Link>
                                                 </li>
                                                 <li>
-                                                    <Link href="/system-management/sub-item2">사이트 관리</Link>
+                                                    <Link href="/apps/majorEvent/list">주요행사 관리</Link>
                                                 </li>
                                                 <li>
-                                                    <Link href="/system-management/sub-item2">메뉴 관리</Link>
+                                                    <Link href="/apps/siteManager/list">사이트 관리</Link>
                                                 </li>
                                                 <li>
-                                                    <Link href="/system-management/sub-item2">약관 관리</Link>
+                                                    <Link href="/#">메뉴 관리</Link>
                                                 </li>
                                                 <li>
-                                                    <Link href="/system-management/sub-item2">코드 관리</Link>
+                                                    <Link href="/apps/termsManager/list">약관 관리</Link>
                                                 </li>
                                                 <li>
-                                                    <Link href="/system-management/sub-item2">IP 차단 관리</Link>
+                                                    <Link href="/#">코드 관리</Link>
+                                                </li>
+                                                <li>
+                                                    <Link href="/apps/IPblockManager/list">IP 차단 관리</Link>
                                                 </li>
                                             </ul>
                                         </AnimateHeight>
@@ -113,43 +116,50 @@ const Sidebar = () => {
                                 </ul>
                             </AnimateHeight>
                         </li>
-
-                        <li className="menu nav-item">
-                            <button type="button" className="nav-link flex w-full items-center justify-between" onClick={() => toggleMenu('ICT 표준화 포럼')}>
+                        <li className={`menu nav-item `}>
+                            <Link href="/" className="nav-link flex items-center space-x-3">
+                                <span>ICT표준화전략</span>
+                            </Link>
+                        </li>
+                        <li className={`menu nav-item `}>
+                            <Link href="/" className="nav-link flex items-center space-x-3">
+                                <span>표준화위원회</span>
+                            </Link>
+                        </li>
+                        <li className={`menu nav-item `}>
+                            <Link href="/" className="nav-link flex items-center space-x-3">
+                                <span>사업참가자</span>
+                            </Link>
+                        </li>
+                        <li className={`menu nav-item `}>
+                            <Link href="/" className="nav-link flex items-center space-x-3">
                                 <span>ICT 표준화 포럼</span>
-                                <IconCaretDown className={`${submenuOpen['ICT 표준화 포럼'] ? 'rotate-0' : '-rotate-90'}`} />
-                            </button>
-                            <AnimateHeight duration={300} height={submenuOpen['ICT 표준화 포럼'] ? 'auto' : 0}>
-                                <ul className="sub-menu pl-4 text-gray-700 dark:text-gray-300">
-                                    <li>
-                                        <Link href="/sub-item1">ICT표준화전략</Link>
-                                    </li>
-                                    <li>
-                                        <Link href="/sub-item2">표준화위원회</Link>
-                                    </li>
-                                    <li>
-                                        <Link href="/sub-item2">사업참가자</Link>
-                                    </li>
-                                    <li>
-                                        <Link href="/sub-item2">ICT 표준화 포럼</Link>
-                                    </li>
-                                    <li>
-                                        <Link href="/sub-item2">ICT 자문시스템</Link>
-                                    </li>
-                                    <li>
-                                        <Link href="/sub-item2">국제표준전문가</Link>
-                                    </li>
-                                    <li>
-                                        <Link href="/sub-item2">ISO/IEC/JTC1</Link>
-                                    </li>
-                                    <li>
-                                        <Link href="/sub-item2">3GPP</Link>
-                                    </li>
-                                    <li>
-                                        <Link href="/sub-item2">용어사전</Link>
-                                    </li>
-                                </ul>
-                            </AnimateHeight>
+                            </Link>
+                        </li>
+                        <li className={`menu nav-item `}>
+                            <Link href="/" className="nav-link flex items-center space-x-3">
+                                <span>ICT 자문시스템</span>
+                            </Link>
+                        </li>
+                        <li className={`menu nav-item `}>
+                            <Link href="/" className="nav-link flex items-center space-x-3">
+                                <span>국제표준전문가</span>
+                            </Link>
+                        </li>
+                        <li className={`menu nav-item `}>
+                            <Link href="/" className="nav-link flex items-center space-x-3">
+                                <span>ISO/IEC/JTC1</span>
+                            </Link>
+                        </li>
+                        <li className={`menu nav-item `}>
+                            <Link href="/" className="nav-link flex items-center space-x-3">
+                                <span>3GPP</span>
+                            </Link>
+                        </li>
+                        <li className={`menu nav-item `}>
+                            <Link href="/" className="nav-link flex items-center space-x-3">
+                                <span>용어사전</span>
+                            </Link>
                         </li>
                     </ul>
                 </PerfectScrollbar>

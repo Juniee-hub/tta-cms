@@ -1,4 +1,4 @@
-import ComponentsAppsInvoiceAdd from '@/components/apps/invoice/components-apps-invoice-add';
+import ComponentsAppsInvoiceAdd from '@/components/apps/popups/components-apps-popups-add';
 import { Metadata } from 'next';
 import React from 'react';
 
