@@ -1,4 +1,4 @@
-import ComponentsChartsList from '@/components/periodicals-management/components-charts-list';
+import ComponentsChartsList from '@/components/publications-management/components-charts-list';
 import Link from 'next/link';
 
 const ICTStandardWeeklyPage = async () => {

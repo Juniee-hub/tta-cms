@@ -1,5 +1,5 @@
-import ComponentsChartsList from '@/components/periodicals-management/components-charts-list';
-import ComponentsPublicationList from '@/components/periodicals-management/components-publication-list';
+import ComponentsChartsList from '@/components/publications-management/components-charts-list';
+import ComponentsPublicationList from '@/components/publications-management/components-publication-list';
 import Link from 'next/link';
 
 const ICTStandardTrendInformationPage = async () => {

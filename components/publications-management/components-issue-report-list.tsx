@@ -14,31 +14,20 @@ import IconPdf from '../icon/icon-pdf';
 import IconX from '../icon/icon-x';
 
 const rowData = [
-    { turn: '656', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '656', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '657', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '658', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '659', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '660', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '661', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '662', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '663', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '664', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '665', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '666', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '667', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
+    { turn: '57', year: '2024', title: '2024년 알기쉬운 ICT 표준해설서', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '2941' },
+    { turn: '58', year: '2024', title: '2024년 ICT 표준화서비스 활용 가이드', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '6194' },
+    { turn: '59', year: '2024', title: '인공신경망 중심의 최첨단 자율주행차 기술 및 표준화 전망 보고서', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '2735' },
+    { turn: '60', year: '2024', title: '2023 ICT 표준 자문·활용 우수사례', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '3303' },
+    { turn: '61', year: '2024', title: '2023 ICT 표준 자문·활용 우수사례', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '1721' },
 ];
 
-const ComponentsPublicationList = () => {
+const ComponentsIssueReportList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     const defaultParams = {
-        id: null,
+        turn: '',
         title: '',
-        description: '',
-        tag: '',
         user: '',
-        thumb: '',
     };
 
     // show/hide
@@ -75,7 +64,15 @@ const ComponentsPublicationList = () => {
 
     const changeValue = (e: any) => {
         const { value, id } = e.target;
-        setParams({ ...params, [id]: value });
+        setParams((prevParams) => ({ ...prevParams, [id]: value }));
+    };
+
+    const handleTitleClick = (id: string) => {
+        const filteredData = rowData.find((row) => row.turn === id);
+        if (filteredData) {
+            setParams(filteredData);
+        }
+        setAddContactModal(true);
     };
 
     const handleFileChange = (e) => {
@@ -95,7 +92,7 @@ const ComponentsPublicationList = () => {
 
     const cols = [
         { accessor: 'turn', title: '순번' },
-        { accessor: 'division', title: '구분' },
+        { accessor: 'year', title: '구분(연도)' },
         { accessor: 'title', title: '제목' },
         { accessor: 'dateIssue', title: '발행일' },
         { accessor: 'author', title: '저자' },
@@ -116,9 +113,7 @@ const ComponentsPublicationList = () => {
     useEffect(() => {
         setInitialRecords(() => {
             return rowData.filter((item) => {
-                return (
-                    item.division.toString().includes(search.toLowerCase()) || item.title.toLowerCase().includes(search.toLowerCase()) || item.dateIssue.toLowerCase().includes(search.toLowerCase())
-                );
+                return item.year.toString().includes(search.toLowerCase()) || item.title.toLowerCase().includes(search.toLowerCase()) || item.dateIssue.toLowerCase().includes(search.toLowerCase());
             });
         });
     }, [search]);
@@ -205,18 +200,18 @@ const ComponentsPublicationList = () => {
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'division',
+                            accessor: 'year',
                             title: '구분',
                             sortable: true,
-                            hidden: hideCols.includes('division'),
+                            hidden: hideCols.includes('year'),
                             textAlign: 'center',
                         },
                         {
                             accessor: 'title',
                             title: '제목',
                             sortable: true,
-                            hidden: hideCols.includes('title'),
                             textAlign: 'center',
+                            render: ({ turn, title }) => <span onClick={() => handleTitleClick(`${turn}`)}>{`${title}`}</span>,
                         },
                         {
                             accessor: 'dateIssue',
@@ -286,15 +281,15 @@ const ComponentsPublicationList = () => {
                                         <IconX />
                                     </button>
                                     <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        {params.id ? 'Edit Note' : ' ICT표준화 동향정보 등록'}
+                                        {params.turn ? ' ICT표준화 동향정보 상세' : ' ICT표준화 동향정보 등록'}
                                     </div>
                                     <div className="p-5">
                                         <form>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="division" className="w-24 shrink-0">
+                                                <label htmlFor="year" className="w-24 shrink-0">
                                                     구분
                                                 </label>
-                                                <input id="division" type="text" placeholder="구분을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
+                                                <input id="year" type="text" placeholder="구분을 입력해주세요" className="form-input" value={params.year} onChange={(e) => changeValue(e)} />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="dateExport">
@@ -318,13 +313,13 @@ const ComponentsPublicationList = () => {
                                                 <label htmlFor="author" className="w-24 shrink-0">
                                                     저자
                                                 </label>
-                                                <input id="author" type="text" placeholder="작성자를 입력해 주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
+                                                <input id="author" type="text" placeholder="작성자를 입력해 주세요" className="form-input" value={params.author} onChange={(e) => changeValue(e)} />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="customer" className="w-24 shrink-0">
                                                     소속
                                                 </label>
-                                                <input id="customer" type="text" placeholder="이름을 입력하세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
+                                                <input id="customer" type="text" placeholder="이름을 입력하세요" className="form-input" value={params.customer} onChange={(e) => changeValue(e)} />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="attachment" className="w-24 shrink-0">
@@ -363,18 +358,18 @@ const ComponentsPublicationList = () => {
                                                     onChange={(e) => changeValue(e)}
                                                 ></textarea>
                                             </div>
-                                            <div className={`mt-8 flex items-center ${params.id ? 'justify-between' : 'justify-end'}`}>
+                                            <div className={`mt-8 flex items-center ${params.turn ? 'justify-between' : 'justify-end'}`}>
                                                 <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setAddContactModal(false)}>
                                                     삭제
                                                 </button>
                                                 <div className="flex">
-                                                    {params.id && (
+                                                    {params.turn && (
                                                         <button type="button" className="btn btn-outline-danger gap-2" onClick={() => setAddContactModal(false)}>
                                                             삭제
                                                         </button>
                                                     )}
                                                     <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => {}}>
-                                                        {params.id ? '수정' : '등록'}
+                                                        {params.turn ? '수정' : '등록'}
                                                     </button>
                                                 </div>
                                             </div>
@@ -390,4 +385,4 @@ const ComponentsPublicationList = () => {
     );
 };
 
-export default ComponentsPublicationList;
+export default ComponentsIssueReportList;

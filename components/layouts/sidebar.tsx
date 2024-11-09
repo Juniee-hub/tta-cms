@@ -221,7 +221,22 @@ const Sidebar = () => {
                                                     <AnimateHeight duration={300} height={sub2SubmenuOpen['단행본 관리'] ? 'auto' : 0}>
                                                         <ul className="pl-4">
                                                             <li>
-                                                                <Link href="/#">표준동영상 관리</Link>
+                                                                <Link href="/apps/single-volume-management/advisory-casebook">표준해설서/자문사례집</Link>
+                                                            </li>
+                                                            <li>
+                                                                <Link href="/apps/single-volume-management/promotion-system-analysis-report">ICT 표준화 추진체계 분석서</Link>
+                                                            </li>
+                                                            <li>
+                                                                <Link href="/apps/single-volume-management/issue-report">이슈리포트</Link>
+                                                            </li>
+                                                            <li>
+                                                                <Link href="/apps/single-volume-management/convergence-standard-framework">ICT 융합 표준 프레임워크</Link>
+                                                            </li>
+                                                            <li>
+                                                                <Link href="/apps/single-volume-management/hot-issues">ICT 우수표준/핫이슈</Link>
+                                                            </li>
+                                                            <li>
+                                                                <Link href="/apps/single-volume-management/standard-video-management">표준동영상 관리</Link>
                                                             </li>
                                                         </ul>
                                                     </AnimateHeight>
