@@ -1,6 +1,6 @@
 table > thead > tr > th,
 table > tbody > tr > td {
-    @apply !py-3 !px-4 text-sm;
+    @apply !px-4 !py-3 text-sm;
 }
 table > thead > tr > th.mantine-187dsit {
     background-color: rgb(224 230 237 / 0.3);
@@ -29,14 +29,14 @@ table tr .mantine-Checkbox-root {
 
 .datatables .table-compact table thead tr th,
 .datatables .table-compact table tbody tr td {
-    @apply !py-2 !px-3;
+    @apply !px-3 !py-2;
 }
 /* .datatables table thead tr th.text-center > div {
     @apply text-center;
 } */
 .datatables .mantine-gzzjso,
-.datatables .mantine-lrzwoq{
-    @apply border-t-0 !p-0 !pt-5 !bg-transparent;
+.datatables .mantine-lrzwoq {
+    @apply border-t-0 !bg-transparent !p-0 !pt-5;
 }
 .datatables.pagination-padding .mantine-gzzjso {
     @apply !px-5;
@@ -121,10 +121,10 @@ table tr .mantine-Checkbox-root {
     @apply bg-none;
 }
 .mantine-datatable-pagination-text {
-    @apply hidden
+    @apply hidden;
 }
 
-.mantine-Group-root{
+.mantine-Group-root {
     gap: 0;
 }
 /* .mantine-Button-inner{
@@ -135,7 +135,7 @@ table tr .mantine-Checkbox-root {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%; 
+    width: 100%;
 }
 
 .mantine-focus-auto.mantine-active.mantine-datatable-pagination-pages-control.m_326d024a.mantine-Pagination-control.m_87cf2631.mantine-UnstyledButton-root {
@@ -165,6 +165,6 @@ table tr .mantine-Checkbox-root {
     color: var(--mantine-color-text);
 }
 
-.mantine-Button-inner{
-    @apply hidden
+.mantine-Button-inner {
+    @apply hidden;
 }

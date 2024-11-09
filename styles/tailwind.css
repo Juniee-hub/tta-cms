@@ -522,7 +522,7 @@ hover:text-primary hover:before:!bg-primary dark:before:bg-gray-500 dark:hover:b
     table thead tr th,
     table tfoot tr th,
     table tbody tr td {
-        @apply px-4 py-3 ltr:text-left rtl:text-right;
+        @apply px-4 py-3;
     }
     table thead tr th,
     table tfoot tr th {
