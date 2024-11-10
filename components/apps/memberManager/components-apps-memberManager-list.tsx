@@ -40,6 +40,13 @@ const rowData = [
     { number: '07', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
 ];
 
+type RowData = {
+    turn: number;
+    sitename: string;
+    displayPeriod: string;
+    status: string;
+};
+
 const MemberManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
@@ -106,6 +113,11 @@ const MemberManagerListTable = () => {
         setPage(1);
     }, [sortStatus]);
 
+    const handleRowClick = (record: RowData) => {
+        setSelectedTitle(record.sitename);
+        setShowDetailTable(true);
+    };
+
     return (
         <div className="panel mt-6">
             <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
@@ -156,15 +168,15 @@ const MemberManagerListTable = () => {
                         <div className="flex">
                             <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-                            <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
-                                Button
+                            <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none text-nowrap">
+                                검색
                             </button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div className="datatables">
+            <div className="detail-table">
                 <DataTable
                     className="table-hover whitespace-nowrap"
                     records={recordsData}
@@ -185,7 +197,14 @@ const MemberManagerListTable = () => {
                             accessor: 'name',
                             title: '이름',
                             sortable: true,
-                            hidden: hideCols.includes('name'),
+                            render: (record) => (
+                                <button
+                                    onClick={() => handleRowClick(record as RowData)}
+                                    className="w-full text-left"
+                                >
+                                    {(record as RowData).name}
+                                </button>
+                            ),
                         },
                         {
                             accessor: 'department',

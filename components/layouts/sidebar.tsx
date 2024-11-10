@@ -171,15 +171,6 @@ const Sidebar = () => {
                                     </li>
 
                                     <li>
-                                        <Link
-                                            href="/menu-management/publications"
-                                            onClick={() => handleItemClick('/menu-management/publications')}
-                                            className={isActive('/menu-management/publications') ? 'font-semibold text-blue-500' : ''}
-                                        >
-                                            발간물 관리
-                                        </Link>
-                                    </li>
-                                    <li>
                                         <button type="button" className={`${subSubmenuOpen['발간물 관리'] ? 'active' : ''} nav-link group w-full`} onClick={() => toggleSubMenu('발간물 관리')}>
                                             <span className="pr-8">발간물 관리</span>
                                             <IconCaretDown className={`${subSubmenuOpen['발간물 관리'] ? 'rotate-0' : '-rotate-90'}`} />
@@ -243,6 +234,16 @@ const Sidebar = () => {
                                                 </li>
                                             </ul>
                                         </AnimateHeight>
+                                    </li>
+
+                                    <li>
+                                        <Link
+                                            href="/menu-management/publications"
+                                            onClick={() => handleItemClick('/menu-management/publications')}
+                                            className={isActive('/menu-management/publications') ? 'font-semibold text-blue-500' : ''}
+                                        >
+                                            게시판 관리
+                                        </Link>
                                     </li>
                                 </ul>
                             </AnimateHeight>

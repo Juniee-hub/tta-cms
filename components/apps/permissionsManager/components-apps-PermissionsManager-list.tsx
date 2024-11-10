@@ -66,7 +66,7 @@ const PermissionsManagerListTable = () => {
     return (
         <div className="panel mt-6">
             <div className="mb-4 flex items-center justify-end gap-2">
-                <Link href="/apps/popups/add" className="btn btn-primary gap-2">
+                <Link href="" className="btn btn-primary gap-2">
                     <IconPlus />
                     권한 생성
                 </Link>

@@ -123,15 +123,15 @@ const SiteManagerListTable = () => {
                         <div className="flex">
                             <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-                            <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
-                                Button
+                           <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none text-nowrap">
+                                검색
                             </button>
                         </div>
                     </div>
                 </div>
             </div>
             <div className="mb-4 flex items-center justify-end gap-2">
-                <Link href="/apps/popups/add" className="btn btn-primary gap-2">
+                <Link href="" className="btn btn-primary gap-2">
                     <IconPlus />
                     등록
                 </Link>
@@ -166,7 +166,7 @@ const SiteManagerListTable = () => {
                             hidden: hideCols.includes('details'),
                             render: () => (
                                 <div className="flex h-8 w-12 items-center justify-center rounded-md bg-green-500 shadow-md transition-colors duration-200 hover:bg-green-600">
-                                    <Link href="/apps/popups/add">
+                                    <Link href="">
                                         <button className="font-semibold text-white">상세</button>
                                     </Link>
                                 </div>
