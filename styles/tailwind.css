@@ -721,3 +721,11 @@ img.dark-img {
 .dark img.dark-img {
     @apply !block;
 }
+
+.tippy-box[data-theme~='custom-white'] {
+    background-color: white;
+    color: black; /* Màu chữ */
+    border: 1px solid #ddd; /* Đường viền */
+    border-color: black;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+}

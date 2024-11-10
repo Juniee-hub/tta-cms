@@ -86,6 +86,11 @@ const Sidebar = () => {
                                         </button>
                                         <AnimateHeight duration={300} height={subSubmenuOpen['시스템 관리'] ? 'auto' : 0}>
                                             <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
+                                                <li className={isActive('/apps/mainbannerManager/list') ? 'font-semibold text-blue-500' : ''}>
+                                                    <Link href="/apps/mainbannerManager/list" onClick={() => handleItemClick('/apps/mainbannerManager/list')}>
+                                                        메인배너 관리
+                                                    </Link>
+                                                </li>
                                                 <li className={isActive('/apps/popups/list') ? 'font-semibold text-blue-500' : ''}>
                                                     <Link href="/apps/popups/list" onClick={() => handleItemClick('/apps/popups/list')}>
                                                         팝업 관리
@@ -99,6 +104,11 @@ const Sidebar = () => {
                                                 <li className={isActive('/apps/siteManager/list') ? 'font-semibold text-blue-500' : ''}>
                                                     <Link href="/apps/siteManager/list" onClick={() => handleItemClick('/apps/siteManager/list')}>
                                                         사이트 관리
+                                                    </Link>
+                                                </li>
+                                                <li className={isActive('/apps/menuManager/list') ? 'font-semibold text-blue-500' : ''}>
+                                                    <Link href="/apps/menuManager/list" onClick={() => handleItemClick('/apps/menuManager/list')}>
+                                                        메뉴 관리
                                                     </Link>
                                                 </li>
                                                 <li className={isActive('/apps/termsManager/list') ? 'font-semibold text-blue-500' : ''}>
@@ -161,8 +171,8 @@ const Sidebar = () => {
                                                         권한 관리
                                                     </Link>
                                                 </li>
-                                                <li className={isActive('/apps/infoProcessingLog/list') ? 'font-semibold text-blue-500' : ''}>
-                                                    <Link href="/" onClick={() => handleItemClick('/apps/infoProcessingLog/list')}>
+                                                <li className={isActive('/apps/employeeAccess/list') ? 'font-semibold text-blue-500' : ''}>
+                                                    <Link href="/apps/employeeAccess/list" onClick={() => handleItemClick('/apps/employeeAccess/list')}>
                                                         직원권한 관리
                                                     </Link>
                                                 </li>
