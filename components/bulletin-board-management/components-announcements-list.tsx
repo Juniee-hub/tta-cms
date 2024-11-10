@@ -1,0 +1,291 @@
+'use client';
+
+import { IRootState } from '@/store';
+import { Dialog, Transition } from '@headlessui/react';
+import 'flatpickr/dist/flatpickr.css';
+import sortBy from 'lodash/sortBy';
+import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import Link from 'next/link';
+import { Fragment, useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
+import IconX from '../icon/icon-x';
+
+const rowData = [
+    {
+        turn: '1',
+        title: '표준동영상',
+        activate: 'O',
+        detail: '/apps/bulletin-board-management/announcements/portal',
+    },
+    {
+        turn: '2',
+        title: '표준화위원회',
+        activate: 'O',
+        detail: '/apps/bulletin-board-management/announcements/committee',
+    },
+    {
+        turn: '3',
+        title: '사업참가자',
+        activate: 'O',
+        detail: '/apps/bulletin-board-management/announcements/business-participants',
+    },
+    {
+        turn: '4',
+        title: 'ICT 표준화 포럼 ',
+        activate: 'O',
+        detail: '/apps/bulletin-board-management/announcements/ict-standardization-forum',
+    },
+    {
+        turn: '5',
+        title: 'ICT 자문시스템',
+        activate: 'O',
+        detail: '/apps/bulletin-board-management/announcements/ict-advisory-system',
+    },
+    {
+        turn: '6',
+        title: '국제표준전문가',
+        activate: 'O',
+        detail: '/apps/bulletin-board-management/announcements/international-standards-expert',
+    },
+    {
+        turn: '7',
+        title: 'ISO/IEC/JTC1',
+        activate: 'O',
+        detail: '/apps/bulletin-board-management/announcements/iso-iec-jct1',
+    },
+    {
+        turn: '8',
+        title: '3GPP',
+        activate: 'X',
+        detail: '/apps/bulletin-board-management/announcements/3gpp',
+    },
+    {
+        turn: '9',
+        title: '용어사전',
+        activate: 'O',
+        detail: '/apps/bulletin-board-management/announcements/glossary',
+    },
+];
+
+const ComponentsAnnouncementsList = () => {
+    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
+
+    const defaultParams = {
+        turn: '',
+        title: '',
+        activate: '',
+    };
+
+    // show/hide
+    const [page, setPage] = useState(1);
+    const PAGE_SIZES = [10, 20, 30, 50, 100];
+    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
+    const [recordsData, setRecordsData] = useState(initialRecords);
+    const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
+    const [addContactModal, setAddContactModal] = useState<any>(false);
+    const [date1, setDate1] = useState<any>('2024-11-10');
+
+    const [search, setSearch] = useState('');
+    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
+        columnAccessor: 'id',
+        direction: 'asc',
+    });
+
+    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
+
+    const showHideColumns = (col: any, value: any) => {
+        if (hideCols.includes(col)) {
+            setHideCols((col: any) => hideCols.filter((d: y) => d !== col));
+        } else {
+            setHideCols([...hideCols, col]);
+        }
+    };
+
+    const openAddPublication = () => {
+        setParams(JSON.parse(JSON.stringify(defaultParams)));
+        setAddContactModal(!addContactModal);
+    };
+
+    const changeValue = (e: any) => {
+        const { value, id } = e.target;
+        setParams((prevParams) => ({ ...prevParams, [id]: value }));
+    };
+
+    const handleTitleClick = (id: string) => {
+        const filteredData = rowData.find((row) => row.turn === id);
+        if (filteredData) {
+            setParams(filteredData);
+        }
+        setAddContactModal(true);
+    };
+
+    const cols = [
+        { accessor: 'turn', title: '순번' },
+        { accessor: 'title', title: '제목' },
+        { accessor: 'activate', title: '활성화 여부' },
+    ];
+
+    useEffect(() => {
+        setPage(1);
+    }, [pageSize]);
+
+    useEffect(() => {
+        const from = (page - 1) * pageSize;
+        const to = from + pageSize;
+        setRecordsData([...initialRecords.slice(from, to)]);
+    }, [page, pageSize, initialRecords]);
+
+    useEffect(() => {
+        setInitialRecords(() => {
+            return rowData.filter((item) => {
+                return item.title.toLowerCase().includes(search.toLowerCase());
+            });
+        });
+    }, [search]);
+
+    useEffect(() => {
+        const data = sortBy(initialRecords, sortStatus.columnAccessor);
+        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
+        setPage(1);
+    }, [sortStatus]);
+
+    return (
+        <div className="mt-6">
+            <div className="datatables">
+                <DataTable
+                    className="table-hover whitespace-nowrap"
+                    records={recordsData}
+                    columns={[
+                        {
+                            accessor: 'turn',
+                            title: '순번',
+                            sortable: true,
+                            // hidden: hideCols.includes('turn'),
+                            textAlign: 'center',
+                        },
+                        {
+                            accessor: 'title',
+                            title: '제목',
+                            sortable: true,
+                            textAlign: 'center',
+                            render: ({ detail, title }) => <Link href={`${detail}`}>{`${title}`}</Link>,
+                        },
+                        {
+                            accessor: 'activate',
+                            title: '활성화 여부',
+                            sortable: true,
+                            textAlign: 'center',
+                            // hidden: hideCols.includes('activate'),
+                        },
+                        {
+                            accessor: 'detail',
+                            title: '동영상 보기',
+                            sortable: true,
+                            textAlign: 'center',
+                            render: ({ turn }) => (
+                                <button className="btn btn-success mx-auto w-10" onClick={() => handleTitleClick(`${turn}`)}>
+                                    상세
+                                </button>
+                            ),
+                        },
+                    ]}
+                    highlightOnHover
+                    totalRecords={initialRecords.length}
+                    recordsPerPage={pageSize}
+                    page={page}
+                    onPageChange={(p) => setPage(p)}
+                    onRecordsPerPageChange={setPageSize}
+                    recordsPerPageOptions={[10, 20, 30, 50, 100]}
+                    sortStatus={sortStatus}
+                    onSortStatusChange={setSortStatus}
+                    minHeight={200}
+                    withTableBorder={true}
+                />
+            </div>
+
+            <Transition appear show={addContactModal} as={Fragment}>
+                <Dialog as="div" open={addContactModal} onClose={openAddPublication} className="relative z-50">
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
+                        <div className="fixed inset-0 bg-[black]/60" />
+                    </Transition.Child>
+
+                    <div className="fixed inset-0 overflow-y-auto">
+                        <div className="flex min-h-full items-center justify-center px-4 py-8">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
+                            >
+                                <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                    <button
+                                        type="button"
+                                        onClick={openAddPublication}
+                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                    >
+                                        <IconX />
+                                    </button>
+                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">사이트 상세</div>
+                                    <div className="p-5">
+                                        <form>
+                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                <label htmlFor="title" className="w-24 shrink-0">
+                                                    사이트명
+                                                </label>
+                                                <input id="title" type="text" placeholder="작성자를 입력해 주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
+                                            </div>
+                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                <label htmlFor="activate" className="w-24 shrink-0">
+                                                    표출여부
+                                                </label>
+                                                <div className="flex gap-4">
+                                                    <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
+                                                        <input
+                                                            type="radio"
+                                                            className="form-radio"
+                                                            name="type"
+                                                            value="O"
+                                                            checked={params.activate === 'O'}
+                                                            onChange={(e) => setParams({ ...params, activate: e.target.value })}
+                                                        />
+                                                        <span className="ltr:pl-2 rtl:pr-2">표출함</span>
+                                                    </label>
+                                                    <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
+                                                        <input
+                                                            type="radio"
+                                                            className="form-radio"
+                                                            name="type"
+                                                            value="X"
+                                                            checked={params.activate === 'X'}
+                                                            onChange={(e) => setParams({ ...params, activate: e.target.value })}
+                                                        />
+                                                        <span className="ltr:pl-2 rtl:pr-2">표출안함</span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div className={`mt-8 flex items-center justify-end`}>
+                                                <button type="button" className="btn btn-outline-dark" onClick={openAddPublication}>
+                                                    목록
+                                                </button>
+
+                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
+                                                    {params.turn ? '수정' : '등록'}
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </Dialog.Panel>
+                            </Transition.Child>
+                        </div>
+                    </div>
+                </Dialog>
+            </Transition>
+        </div>
+    );
+};
+
+export default ComponentsAnnouncementsList;

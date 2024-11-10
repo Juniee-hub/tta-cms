@@ -237,13 +237,26 @@ const Sidebar = () => {
                                     </li>
 
                                     <li>
-                                        <Link
-                                            href="/menu-management/publications"
-                                            onClick={() => handleItemClick('/menu-management/publications')}
-                                            className={isActive('/menu-management/publications') ? 'font-semibold text-blue-500' : ''}
-                                        >
-                                            게시판 관리
-                                        </Link>
+                                        <button type="button" className={`${sub2SubmenuOpen['게시판 관리'] ? 'active' : ''} nav-link group w-full`} onClick={() => toggleSub2Menu('게시판 관리')}>
+                                            <span className="pr-8">게시판 관리</span>
+                                            <IconCaretDown className={`${sub2SubmenuOpen['게시판 관리'] ? 'rotate-0' : '-rotate-90'}`} />
+                                        </button>
+                                        <AnimateHeight duration={300} height={sub2SubmenuOpen['게시판 관리'] ? 'auto' : 0}>
+                                            <ul className="pl-4">
+                                                <li>
+                                                    <Link href="/apps/bulletin-board-management/announcements">공지사항 관리</Link>
+                                                </li>
+                                                <li>
+                                                    <Link href="/apps/bulletin-board-management/faq">FAQ 관리</Link>
+                                                </li>
+                                                <li>
+                                                    <Link href="/apps/bulletin-board-management/q&a">Q&A 관리</Link>
+                                                </li>
+                                                <li>
+                                                    <Link href="/apps/bulletin-board-management/data-room">자료실 관리</Link>
+                                                </li>
+                                            </ul>
+                                        </AnimateHeight>
                                     </li>
                                 </ul>
                             </AnimateHeight>
