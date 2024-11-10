@@ -59,7 +59,8 @@ const ComponentsHotIssuesList = () => {
     };
 
     const openAddPublication = () => {
-        setAddContactModal(true);
+        setParams(JSON.parse(JSON.stringify(defaultParams)));
+        setAddContactModal(!addContactModal);
     };
 
     const changeValue = (e: any) => {
@@ -248,7 +249,7 @@ const ComponentsHotIssuesList = () => {
             </div>
 
             <Transition appear show={addContactModal} as={Fragment}>
-                <Dialog as="div" open={addContactModal} onClose={() => setAddContactModal(false)} className="relative z-50">
+                <Dialog as="div" open={addContactModal} onClose={openAddPublication} className="relative z-50">
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0 bg-[black]/60" />
                     </Transition.Child>
@@ -267,13 +268,13 @@ const ComponentsHotIssuesList = () => {
                                 <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                     <button
                                         type="button"
-                                        onClick={() => setAddContactModal(false)}
+                                        onClick={openAddPublication}
                                         className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                     >
                                         <IconX />
                                     </button>
                                     <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        {params.turn ? ' ICT표준화 동향정보 상세' : ' ICT표준화 동향정보 등록'}
+                                        {params.turn ? 'ICT 우수표준-핫이슈 상세' : 'ICT 우수표준-핫이슈 등록'}
                                     </div>
                                     <div className="p-5">
                                         <form>
@@ -345,16 +346,16 @@ const ComponentsHotIssuesList = () => {
                                                 ></textarea>
                                             </div>
                                             <div className={`mt-8 flex items-center ${params.turn ? 'justify-between' : 'justify-end'}`}>
-                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setAddContactModal(false)}>
+                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddPublication}>
                                                     삭제
                                                 </button>
                                                 <div className="flex">
                                                     {params.turn && (
-                                                        <button type="button" className="btn btn-outline-danger gap-2" onClick={() => setAddContactModal(false)}>
+                                                        <button type="button" className="btn btn-outline-danger gap-2" onClick={openAddPublication}>
                                                             삭제
                                                         </button>
                                                     )}
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => {}}>
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
                                                         {params.turn ? '수정' : '등록'}
                                                     </button>
                                                 </div>

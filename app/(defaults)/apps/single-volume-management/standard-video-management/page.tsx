@@ -1,5 +1,5 @@
 import ComponentsChartsList from '@/components/publications-management/components-charts-list';
-import ComponentsPromotionSystemAnalysisList from '@/components/publications-management/components-promotion-system-analysis-list';
+import ComponentsStandardVideoList from '@/components/publications-management/components-standard-video-list';
 import Link from 'next/link';
 
 const PromotionSystemAnalysisReportPage = async () => {
@@ -15,7 +15,7 @@ const PromotionSystemAnalysisReportPage = async () => {
 
             <div className="panel pt-5">
                 <ComponentsChartsList />
-                <ComponentsPromotionSystemAnalysisList />
+                <ComponentsStandardVideoList />
             </div>
         </div>
     );
