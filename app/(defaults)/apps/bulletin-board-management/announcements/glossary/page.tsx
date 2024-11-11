@@ -12,7 +12,7 @@ const GlossaryPage = () => {
                 </li>
             </ul>
 
-            <div className="panel pt-5">
+            <div className="panel overflow-x-hidden pt-5">
                 <ComponentsSubsiteList title="용어사전" titleModal="용어사전 수정" />
             </div>
         </div>

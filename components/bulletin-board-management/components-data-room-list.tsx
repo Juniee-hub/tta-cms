@@ -38,7 +38,7 @@ const ComponentsDataRoomList = () => {
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
-    const [date1, setDate1] = useState<any>('2024-11-10');
+    const [date1, setDate1] = useState<any>('2024-11');
     const [modal2, setModal2] = useState(false);
 
     const [file, setFile] = useState<any>(null);
@@ -226,7 +226,7 @@ const ComponentsDataRoomList = () => {
                             title: '수정',
                             sortable: true,
                             render: ({ turn }: any) => (
-                                <button onClick={() => handleTitleClick(`${turn}`)} className="btn btn-success mx-auto w-12">
+                                <button onClick={() => handleTitleClick(`${turn}`)} className="btn btn-success mx-auto">
                                     수정
                                 </button>
                             ),
@@ -237,7 +237,7 @@ const ComponentsDataRoomList = () => {
                             title: '삭제',
                             sortable: true,
                             render: ({ turn }: any) => (
-                                <button onClick={() => setModal2(true)} className="btn btn-danger mx-auto w-12">
+                                <button onClick={() => setModal2(true)} className="btn btn-danger mx-auto">
                                     삭제
                                 </button>
                             ),
@@ -294,7 +294,7 @@ const ComponentsDataRoomList = () => {
                                                 </label>
                                                 <Flatpickr
                                                     value={date1}
-                                                    options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                    options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
                                                     className="form-input"
                                                     onChange={(date) => setDate1(date)}
                                                 />

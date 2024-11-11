@@ -12,7 +12,7 @@ const ThreeGppPage = () => {
                 </li>
             </ul>
 
-            <div className="panel pt-5">
+            <div className="panel overflow-x-hidden pt-5">
                 <ComponentsSubsiteList title="3GPP" titleModal="3GPP 수정" />
             </div>
         </div>

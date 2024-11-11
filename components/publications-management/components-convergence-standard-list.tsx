@@ -38,7 +38,7 @@ const ComponentsConvergenceStandardList = () => {
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
-    const [date1, setDate1] = useState<any>('2024-11-10');
+    const [date1, setDate1] = useState<any>('2024-11');
     const [file, setFile] = useState<any>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -284,7 +284,7 @@ const ComponentsConvergenceStandardList = () => {
                                                 </label>
                                                 <Flatpickr
                                                     value={date1}
-                                                    options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                    options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
                                                     className="form-input"
                                                     onChange={(date) => setDate1(date)}
                                                 />

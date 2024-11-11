@@ -12,7 +12,7 @@ const IctStandardizationForumPage = () => {
                 </li>
             </ul>
 
-            <div className="panel pt-5">
+            <div className="panel overflow-x-hidden pt-5">
                 <ComponentsSubsiteList title="ICT 표준화 포럼" titleModal="ICT 표준화 포럼 수정" />
             </div>
         </div>

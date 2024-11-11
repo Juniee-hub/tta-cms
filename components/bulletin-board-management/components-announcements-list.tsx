@@ -84,7 +84,7 @@ const ComponentsAnnouncementsList = () => {
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
-    const [date1, setDate1] = useState<any>('2024-11-10');
+    const [date1, setDate1] = useState<any>('2024-11');
 
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
@@ -184,7 +184,7 @@ const ComponentsAnnouncementsList = () => {
                             sortable: true,
                             textAlign: 'center',
                             render: ({ turn }) => (
-                                <button className="btn btn-success mx-auto w-10" onClick={() => handleTitleClick(`${turn}`)}>
+                                <button className="btn btn-success mx-auto" onClick={() => handleTitleClick(`${turn}`)}>
                                     상세
                                 </button>
                             ),

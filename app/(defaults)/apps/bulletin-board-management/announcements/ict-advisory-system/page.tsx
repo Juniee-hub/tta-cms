@@ -12,7 +12,7 @@ const IctAdvisorySystemPage = () => {
                 </li>
             </ul>
 
-            <div className="panel pt-5">
+            <div className="panel overflow-x-hidden pt-5">
                 <ComponentsSubsiteList title="ICT 자문시스템" titleModal="ICT 자문시스템 수정" />
             </div>
         </div>

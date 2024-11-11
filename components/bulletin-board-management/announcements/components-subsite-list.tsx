@@ -53,7 +53,7 @@ const ComponentsSubsiteList = ({ title, titleModal }: SubsiteProp) => {
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
-    const [date1, setDate1] = useState<any>('2024-11-10');
+    const [date1, setDate1] = useState<any>('2024-11');
 
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
@@ -286,7 +286,7 @@ const ComponentsSubsiteList = ({ title, titleModal }: SubsiteProp) => {
                                                 </label>
                                                 <Flatpickr
                                                     value={date1}
-                                                    options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                    options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
                                                     className="form-input"
                                                     onChange={(date) => setDate1(date)}
                                                 />

@@ -12,7 +12,7 @@ const ICTStandardWeeklyPage = async () => {
                 </li>
             </ul>
 
-            <div className="panel pt-5">
+            <div className="panel overflow-x-hidden pt-5">
                 <ComponentsChartsList />
             </div>
         </div>

@@ -12,7 +12,7 @@ const CommitteePage = () => {
                 </li>
             </ul>
 
-            <div className="panel pt-5">
+            <div className="panel overflow-x-hidden pt-5">
                 <ComponentsSubsiteList title="표준화위원회" titleModal="표준화위원회 수정" />
             </div>
         </div>

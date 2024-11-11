@@ -12,7 +12,7 @@ const IsoIecJct1Page = () => {
                 </li>
             </ul>
 
-            <div className="panel pt-5">
+            <div className="panel overflow-x-hidden pt-5">
                 <ComponentsSubsiteList title="ISO/IEC/JTC1" titleModal="ISO/IEC/JTC1 수정" />
             </div>
         </div>

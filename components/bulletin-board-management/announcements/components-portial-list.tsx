@@ -48,7 +48,7 @@ const ComponentsPortalList = () => {
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
-    const [date1, setDate1] = useState<any>('2024-11-10');
+    const [date1, setDate1] = useState<any>('2024-11');
     const [file, setFile] = useState<any>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -302,27 +302,26 @@ const ComponentsPortalList = () => {
                                     <div className="p-5">
                                         <form>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                <label className="w-24 shrink-0" htmlFor="dateExport">
+                                                    등록일
+                                                </label>
+                                                <Flatpickr
+                                                    value={date1}
+                                                    options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
+                                                    className="form-input"
+                                                    onChange={(date) => setDate1(date)}
+                                                />
+                                                <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
+                                            </div>
+                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="title" className="w-24 shrink-0">
                                                     제목
                                                 </label>
                                                 <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label className="w-24 shrink-0" htmlFor="dateExport">
-                                                    등록일
-                                                </label>
-                                                <Flatpickr
-                                                    value={date1}
-                                                    options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
-                                                    className="form-input"
-                                                    onChange={(date) => setDate1(date)}
-                                                />
-                                                <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
-                                            </div>
-
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="author" className="w-24 shrink-0">
-                                                    첨부파일
+                                                    작성자
                                                 </label>
                                                 <input id="author" type="text" placeholder="작성자를 입력해 주세요" className="form-input" value={params.author} onChange={(e) => changeValue(e)} />
                                             </div>
@@ -395,7 +394,7 @@ const ComponentsPortalList = () => {
 
                                             <div className={`mt-8 flex items-center justify-end`}>
                                                 <button type="button" className="btn btn-outline-dark" onClick={openAddPublication}>
-                                                    삭제
+                                                    목록
                                                 </button>
                                                 {params.turn && (
                                                     <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>

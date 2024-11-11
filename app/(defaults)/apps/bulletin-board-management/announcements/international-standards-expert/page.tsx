@@ -12,7 +12,7 @@ const InternationalStandardsExpertPage = () => {
                 </li>
             </ul>
 
-            <div className="panel pt-5">
+            <div className="panel overflow-x-hidden pt-5">
                 <ComponentsSubsiteList title="국제표준전문가" titleModal="국제표준전문가 수정" />
             </div>
         </div>
