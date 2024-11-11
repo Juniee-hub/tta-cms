@@ -8,9 +8,11 @@ import AnimateHeight from 'react-animate-height';
 import PerfectScrollbar from 'react-perfect-scrollbar';
 import { useDispatch, useSelector } from 'react-redux';
 import IconCaretsDown from '../icon/icon-carets-down';
+import { usePathname } from 'next/navigation';
 
 const Sidebar = () => {
     const dispatch = useDispatch();
+    const pathName = usePathname();
     const themeConfig = useSelector((state: IRootState) => state.themeConfig);
     const semidark = themeConfig.semidark;
     const [submenuOpen, setSubmenuOpen] = useState<{ [key: string]: boolean }>({});
@@ -199,13 +201,28 @@ const Sidebar = () => {
                                                     <AnimateHeight duration={300} height={sub2SubmenuOpen['정기간행물 관리'] ? 'auto' : 0}>
                                                         <ul className="pl-4">
                                                             <li>
-                                                                <Link href="/apps/periodicals-management/tta-journal">TTA 저널</Link>
+                                                                <Link
+                                                                    href="/apps/periodicals-management/tta-journal"
+                                                                    className={`${pathName === `/apps/periodicals-management/tta-journal` ? 'font-semibold text-blue-500' : ''}`}
+                                                                >
+                                                                    TTA 저널
+                                                                </Link>
                                                             </li>
                                                             <li>
-                                                                <Link href="/apps/periodicals-management/ict-standard-weekly">ICT Standard Weekly</Link>
+                                                                <Link
+                                                                    href="/apps/periodicals-management/ict-standard-weekly"
+                                                                    className={`${pathName === `/apps/periodicals-management/ict-standard-weekly` ? 'font-semibold text-blue-500' : ''}`}
+                                                                >
+                                                                    ICT Standard Weekly
+                                                                </Link>
                                                             </li>
                                                             <li>
-                                                                <Link href="/apps/periodicals-management/ict-standard-trend-information">해외 ICT표준화 동향정보</Link>
+                                                                <Link
+                                                                    href="/apps/periodicals-management/ict-standard-trend-information"
+                                                                    className={`${pathName === `/apps/periodicals-management/ict-standard-trend-information` ? 'font-semibold text-blue-500' : ''}`}
+                                                                >
+                                                                    해외 ICT표준화 동향정보
+                                                                </Link>
                                                             </li>
                                                         </ul>
                                                     </AnimateHeight>
@@ -222,22 +239,52 @@ const Sidebar = () => {
                                                     <AnimateHeight duration={300} height={sub2SubmenuOpen['단행본 관리'] ? 'auto' : 0}>
                                                         <ul className="pl-4">
                                                             <li>
-                                                                <Link href="/apps/single-volume-management/advisory-casebook">표준해설서/자문사례집</Link>
+                                                                <Link
+                                                                    href="/apps/single-volume-management/advisory-casebook"
+                                                                    className={`${pathName === `/apps/single-volume-management/advisory-casebook` ? 'font-semibold text-blue-500' : ''}`}
+                                                                >
+                                                                    표준해설서/자문사례집
+                                                                </Link>
                                                             </li>
                                                             <li>
-                                                                <Link href="/apps/single-volume-management/promotion-system-analysis-report">ICT 표준화 추진체계 분석서</Link>
+                                                                <Link
+                                                                    href="/apps/single-volume-management/promotion-system-analysis-report"
+                                                                    className={`${pathName === `/apps/single-volume-management/promotion-system-analysis-report` ? 'font-semibold text-blue-500' : ''}`}
+                                                                >
+                                                                    ICT 표준화 추진체계 분석서
+                                                                </Link>
                                                             </li>
                                                             <li>
-                                                                <Link href="/apps/single-volume-management/issue-report">이슈리포트</Link>
+                                                                <Link
+                                                                    href="/apps/single-volume-management/issue-report"
+                                                                    className={`${pathName === `/apps/single-volume-management/issue-report` ? 'font-semibold text-blue-500' : ''}`}
+                                                                >
+                                                                    이슈리포트
+                                                                </Link>
                                                             </li>
                                                             <li>
-                                                                <Link href="/apps/single-volume-management/convergence-standard-framework">ICT 융합 표준 프레임워크</Link>
+                                                                <Link
+                                                                    href="/apps/single-volume-management/convergence-standard-framework"
+                                                                    className={`${pathName === `/apps/single-volume-management/convergence-standard-framework` ? 'font-semibold text-blue-500' : ''}`}
+                                                                >
+                                                                    ICT 융합 표준 프레임워크
+                                                                </Link>
                                                             </li>
                                                             <li>
-                                                                <Link href="/apps/single-volume-management/hot-issues">ICT 우수표준/핫이슈</Link>
+                                                                <Link
+                                                                    href="/apps/single-volume-management/hot-issues"
+                                                                    className={`${pathName === `/apps/single-volume-management/hot-issues` ? 'font-semibold text-blue-500' : ''}`}
+                                                                >
+                                                                    ICT 우수표준/핫이슈
+                                                                </Link>
                                                             </li>
                                                             <li>
-                                                                <Link href="/apps/single-volume-management/standard-video-management">표준동영상 관리</Link>
+                                                                <Link
+                                                                    href="/apps/single-volume-management/standard-video-management"
+                                                                    className={`${pathName === `/apps/single-volume-management/standard-video-management` ? 'font-semibold text-blue-500' : ''}`}
+                                                                >
+                                                                    표준동영상 관리
+                                                                </Link>
                                                             </li>
                                                         </ul>
                                                     </AnimateHeight>
@@ -254,16 +301,36 @@ const Sidebar = () => {
                                         <AnimateHeight duration={300} height={sub2SubmenuOpen['게시판 관리'] ? 'auto' : 0}>
                                             <ul className="pl-4">
                                                 <li>
-                                                    <Link href="/apps/bulletin-board-management/announcements">공지사항 관리</Link>
+                                                    <Link
+                                                        href="/apps/bulletin-board-management/announcements"
+                                                        className={`${pathName === `/apps/bulletin-board-management/announcements` ? 'font-semibold text-blue-500' : ''}`}
+                                                    >
+                                                        공지사항 관리
+                                                    </Link>
                                                 </li>
                                                 <li>
-                                                    <Link href="/apps/bulletin-board-management/faq">FAQ 관리</Link>
+                                                    <Link
+                                                        href="/apps/bulletin-board-management/faq"
+                                                        className={`${pathName === `/apps/bulletin-board-management/faq` ? 'font-semibold text-blue-500' : ''}`}
+                                                    >
+                                                        FAQ 관리
+                                                    </Link>
                                                 </li>
                                                 <li>
-                                                    <Link href="/apps/bulletin-board-management/q&a">Q&A 관리</Link>
+                                                    <Link
+                                                        href="/apps/bulletin-board-management/q&a"
+                                                        className={`${pathName === `/apps/bulletin-board-management/q&a` ? 'font-semibold text-blue-500' : ''}`}
+                                                    >
+                                                        Q&A 관리
+                                                    </Link>
                                                 </li>
                                                 <li>
-                                                    <Link href="/apps/bulletin-board-management/data-room">자료실 관리</Link>
+                                                    <Link
+                                                        href="/apps/bulletin-board-management/data-room"
+                                                        className={`${pathName === `/apps/bulletin-board-management/data-room` ? 'font-semibold text-blue-500' : ''}`}
+                                                    >
+                                                        자료실 관리
+                                                    </Link>
                                                 </li>
                                             </ul>
                                         </AnimateHeight>
