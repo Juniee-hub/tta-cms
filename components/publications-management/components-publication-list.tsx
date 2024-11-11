@@ -222,7 +222,7 @@ const ComponentsPublicationList = () => {
                             title: '제목',
                             sortable: true,
                             textAlign: 'center',
-                            render: ({ turn, title }) => <span onClick={() => handleTitleClick(`${turn}`)}>{`${title}`}</span>,
+                            render: ({ turn, title }) => <button onClick={() => handleTitleClick(`${turn}`)}>{`${title}`}</button>,
                         },
                         {
                             accessor: 'dateIssue',
