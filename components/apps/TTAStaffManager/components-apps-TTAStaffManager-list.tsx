@@ -11,6 +11,7 @@ import IconPlus from '@/components/icon/icon-plus';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import IconTrashLines from '@/components/icon/icon-trash-lines';
 import { Dialog, Transition } from '@headlessui/react';
+import IconX from '@/components/icon/icon-x';
 
 const rowData = [
     {
@@ -131,7 +132,7 @@ const rowData2 = [
     { turn: 3, name: '김표준', department: '부서', point: '직위' },
     { turn: 4, name: '김표준', department: '부서', point: '직위' },
     { turn: 5, name: '김표준', department: '부서', point: '직위' },
-    { turn: 6, name: '김표준', department: '부서', point: '직위' }
+    { turn: 6, name: '김표준', department: '부서', point: '직위' },
 ];
 
 type RowData = {
@@ -140,7 +141,7 @@ type RowData = {
     name: string;
     email: string;
     organization: string;
-    departmanet: string;
+    department: string;
     position: string;
     activationStatus: string;
     lastLoginDate: string;
@@ -155,13 +156,15 @@ const TTAStaffManagerListTable = () => {
     const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [modal2, setModal2] = useState(false);
+    const [modal3, setModal3] = useState(false);
+    const [modaldel, setModalDel] = useState(false);
 
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
         direction: 'asc',
     });
-    const [selectedTitle, setSelectedTitle] = useState<string>("");
+    const [selectedTitle, setSelectedTitle] = useState<string>('');
     const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
@@ -187,9 +190,9 @@ const TTAStaffManagerListTable = () => {
             setFormData({
                 id: selectedRow.id,
                 name: selectedRow.name,
-                link: "TTA",
-                department: "부서명",
-                point: "직위명",
+                link: 'TTA',
+                department: '부서명',
+                point: '직위명',
             });
         }
     }, [selectedRow]);
@@ -245,367 +248,433 @@ const TTAStaffManagerListTable = () => {
     }, [sortStatus]);
 
     const handleRowClick = (record: RowData) => {
-        setSelectedRow(record);
-        setShowDetailContent(true);
+        setFormData({
+            id: record.id,
+            name: record.name,
+            link: record.organization,
+            department: record.department,
+            point: record.position,
+        });
+        setModal3(true);
     };
-    const handleDetailButtonClick = () => {
-        setShowDetailContent(!showDetailContent);
-    };
+
     return (
         <div className="panel mt-6">
-            {!showDetailContent ? (
-                <>
-                    <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                        <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                            {/* Dropdown */}
-                            <div className="dropdown">
-                                <Dropdown
-                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                    button={
-                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                        </div>
-                                    }
-                                >
-                                    <ul className="!min-w-[140px]">
-                                        {cols.map((col, i) => (
-                                            <li
-                                                key={i}
-                                                className="flex flex-col"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                }}
-                                            >
-                                                <div className="flex items-center px-4 py-1">
-                                                    <label className="mb-0 cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={!hideCols.includes(col.accessor)}
-                                                            className="form-checkbox"
-                                                            defaultValue={col.accessor}
-                                                            onChange={(event) => {
-                                                                setHideCols(event.target.value);
-                                                                showHideColumns(col.accessor, event.target.checked);
-                                                            }}
-                                                        />
-                                                        <span>{col.title}</span>
-                                                    </label>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </Dropdown>
-                            </div>
+            <>
+                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
+                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
+                        {/* Dropdown */}
+                        <div className="dropdown">
+                            <Dropdown
+                                placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
+                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                button={
+                                    <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
+                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
+                                        <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
+                                    </div>
+                                }
+                            >
+                                <ul className="!min-w-[140px]">
+                                    {cols.map((col, i) => (
+                                        <li
+                                            key={i}
+                                            className="flex flex-col"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                            }}
+                                        >
+                                            <div className="flex items-center px-4 py-1">
+                                                <label className="mb-0 cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={!hideCols.includes(col.accessor)}
+                                                        className="form-checkbox"
+                                                        defaultValue={col.accessor}
+                                                        onChange={(event) => {
+                                                            setHideCols(event.target.value);
+                                                            showHideColumns(col.accessor, event.target.checked);
+                                                        }}
+                                                    />
+                                                    <span>{col.title}</span>
+                                                </label>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </Dropdown>
+                        </div>
 
-                            <div className="w-full">
-                                <div className="flex">
-                                    <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                        <div className="w-full">
+                            <div className="flex">
+                                <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-                                    <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none text-nowrap">
-                                        검색
-                                    </button>
-                                </div>
+                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                    검색
+                                </button>
                             </div>
                         </div>
                     </div>
-                    <div className="mb-4 flex items-center justify-end gap-2">
-                        <button type="button" className='btn btn-outline-primary text-white bg-blue-500 hover:bg-blue-600 text-nowrap' onClick={() => setModal2(true)}>
-                            <IconPlus />
-                            등록
-                        </button>
-                        <Transition appear show={modal2} as={Fragment}>
-                            <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0"
-                                    enterTo="opacity-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100"
-                                    leaveTo="opacity-0"
-                                >
-                                    <div className="fixed inset-0" />
-                                </Transition.Child>
-                                <div className="fixed inset-0 bg-[black]/60 z-[999] overflow-y-auto">
-                                    <div className="flex items-center justify-center min-h-screen px-4">
-                                        <Transition.Child
-                                            as={Fragment}
-                                            enter="ease-out duration-300"
-                                            enterFrom="opacity-0 scale-95"
-                                            enterTo="opacity-100 scale-100"
-                                            leave="ease-in duration-200"
-                                            leaveFrom="opacity-100 scale-100"
-                                            leaveTo="opacity-0 scale-95"
-                                        >
-                                            <Dialog.Panel as="div" className="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-screen-lg my-8 text-black dark:text-white-dark px-36">
-                                                <div className="flex bg-[#fbfbfb] dark:bg-[#121c2c] items-center justify-center py-12">
-                                                    <h5 className="font-bold text-lg text-center">TTA 직원 검색 모달 <br />
-                                                        (통합홈페이지 계정 검색)</h5>
-                                                </div>
-                                                <>
-                                                    <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                                                        <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                                            {/* Dropdown */}
-                                                            <div className="dropdown">
-                                                                <Dropdown
-                                                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                                                    button={
-                                                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                                                        </div>
-                                                                    }
-                                                                >
-                                                                    <ul className="!min-w-[140px]">
-                                                                        {cols2.map((col, i) => (
-                                                                            <li
-                                                                                key={i}
-                                                                                className="flex flex-col"
-                                                                                onClick={(e) => {
-                                                                                    e.stopPropagation();
-                                                                                }}
-                                                                            >
-                                                                                <div className="flex items-center px-4 py-1">
-                                                                                    <label className="mb-0 cursor-pointer">
-                                                                                        <input
-                                                                                            type="checkbox"
-                                                                                            checked={!hideCols.includes(col.accessor)}
-                                                                                            className="form-checkbox"
-                                                                                            defaultValue={col.accessor}
-                                                                                            onChange={(event) => {
-                                                                                                setHideCols(event.target.value);
-                                                                                                showHideColumns(col.accessor, event.target.checked);
-                                                                                            }}
-                                                                                        />
-                                                                                        <span>{col.title}</span>
-                                                                                    </label>
-                                                                                </div>
-                                                                            </li>
-                                                                        ))}
-                                                                    </ul>
-                                                                </Dropdown>
-                                                            </div>
-                                                            <div className="w-full">
-                                                                <div className="flex">
-                                                                    <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                </div>
+                <div className="mb-4 flex items-center justify-end gap-2">
+                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white hover:bg-blue-600" onClick={() => setModal2(true)}>
+                        <IconPlus />
+                        등록
+                    </button>
+                    <Transition appear show={modal2} as={Fragment}>
+                        <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0"
+                                enterTo="opacity-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100"
+                                leaveTo="opacity-0"
+                            >
+                                <div className="fixed inset-0" />
+                            </Transition.Child>
+                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                <div className="flex min-h-screen items-center justify-center px-4">
+                                    <Transition.Child
+                                        as={Fragment}
+                                        enter="ease-out duration-300"
+                                        enterFrom="opacity-0 scale-95"
+                                        enterTo="opacity-100 scale-100"
+                                        leave="ease-in duration-200"
+                                        leaveFrom="opacity-100 scale-100"
+                                        leaveTo="opacity-0 scale-95"
+                                    >
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
+                                            <div className="flex items-center justify-center py-12 dark:bg-[#121c2c]">
+                                                <h5 className="text-center text-lg font-bold">
+                                                    TTA 직원 검색 모달 <br />
+                                                    (통합홈페이지 계정 검색)
+                                                </h5>
+                                            </div>
+                                            <>
+                                                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
+                                                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
+                                                        {/* Dropdown */}
+                                                        <div className="dropdown">
+                                                            <Dropdown
+                                                                placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
+                                                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                                                button={
+                                                                    <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
+                                                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
+                                                                        <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
+                                                                    </div>
+                                                                }
+                                                            >
+                                                                <ul className="!min-w-[140px]">
+                                                                    {cols2.map((col, i) => (
+                                                                        <li
+                                                                            key={i}
+                                                                            className="flex flex-col"
+                                                                            onClick={(e) => {
+                                                                                e.stopPropagation();
+                                                                            }}
+                                                                        >
+                                                                            <div className="flex items-center px-4 py-1">
+                                                                                <label className="mb-0 cursor-pointer">
+                                                                                    <input
+                                                                                        type="checkbox"
+                                                                                        checked={!hideCols.includes(col.accessor)}
+                                                                                        className="form-checkbox"
+                                                                                        defaultValue={col.accessor}
+                                                                                        onChange={(event) => {
+                                                                                            setHideCols(event.target.value);
+                                                                                            showHideColumns(col.accessor, event.target.checked);
+                                                                                        }}
+                                                                                    />
+                                                                                    <span>{col.title}</span>
+                                                                                </label>
+                                                                            </div>
+                                                                        </li>
+                                                                    ))}
+                                                                </ul>
+                                                            </Dropdown>
+                                                        </div>
+                                                        <div className="w-full">
+                                                            <div className="flex">
+                                                                <input
+                                                                    type="text"
+                                                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                                                    placeholder="검색어 입력"
+                                                                    value={search}
+                                                                    onChange={(e) => setSearch(e.target.value)}
+                                                                />
 
-                                                                    <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none text-nowrap">
-                                                                        검색
-                                                                    </button>
-                                                                </div>
+                                                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                                                    검색
+                                                                </button>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div className="datatables">
-                                                        <DataTable
-                                                            className="table-hover whitespace-nowrap"
-                                                            records={rowData2}
-                                                            columns={[
-                                                                {
-                                                                    accessor: 'turn',
-                                                                    title: '순번',
-                                                                    sortable: true,
-                                                                    hidden: hideCols.includes('turn'),
-                                                                },
-                                                                {
-                                                                    accessor: 'name',
-                                                                    title: '이름',
-                                                                    sortable: true,
-                                                                    hidden: hideCols.includes('name'),
-                                                                },
-                                                                {
-                                                                    accessor: 'department',
-                                                                    title: '부서',
-                                                                    sortable: true,
-                                                                    hidden: hideCols.includes('department'),
-                                                                },
-                                                                {
-                                                                    accessor: 'point',
-                                                                    title: '직위',
-                                                                    sortable: true,
-                                                                    hidden: hideCols.includes('point'),
-                                                                },
-                                                            ]}
-                                                            highlightOnHover
-                                                            sortStatus={sortStatus}
-                                                            onSortStatusChange={setSortStatus}
-                                                            minHeight={200}
-                                                            withTableBorder={true}
-                                                        />
-                                                    </div>
-                                                </>
-                                                <div className="flex justify-center items-center my-4 gap-2">
-                                                    <button type="button" className="border rounded-md px-5 py-1.5" onClick={() => setModal2(false)}>
-                                                        목록
+                                                </div>
+                                                <div className="datatables">
+                                                    <DataTable
+                                                        className="table-hover whitespace-nowrap"
+                                                        records={rowData2}
+                                                        columns={[
+                                                            {
+                                                                accessor: 'turn',
+                                                                title: '순번',
+                                                                sortable: true,
+                                                                hidden: hideCols.includes('turn'),
+                                                            },
+                                                            {
+                                                                accessor: 'name',
+                                                                title: '이름',
+                                                                sortable: true,
+                                                                hidden: hideCols.includes('name'),
+                                                            },
+                                                            {
+                                                                accessor: 'department',
+                                                                title: '부서',
+                                                                sortable: true,
+                                                                hidden: hideCols.includes('department'),
+                                                            },
+                                                            {
+                                                                accessor: 'point',
+                                                                title: '직위',
+                                                                sortable: true,
+                                                                hidden: hideCols.includes('point'),
+                                                            },
+                                                        ]}
+                                                        highlightOnHover
+                                                        sortStatus={sortStatus}
+                                                        onSortStatusChange={setSortStatus}
+                                                        minHeight={200}
+                                                        withTableBorder={true}
+                                                    />
+                                                </div>
+                                            </>
+
+                                            <div className="my-4 flex items-center justify-center gap-2">
+                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal2(false)}>
+                                                    목록
+                                                </button>
+                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModal2(false)}>
+                                                    등록
+                                                </button>
+                                            </div>
+                                        </Dialog.Panel>
+                                    </Transition.Child>
+                                </div>
+                            </div>
+                        </Dialog>
+                    </Transition>
+                </div>
+                <div className="datatables">
+                    <DataTable
+                        className="table-hover whitespace-nowrap"
+                        records={recordsData}
+                        columns={[
+                            {
+                                accessor: 'number',
+                                title: '순번',
+                                sortable: true,
+                                hidden: hideCols.includes('number'),
+                            },
+                            {
+                                accessor: 'id',
+                                title: 'ID',
+                                sortable: true,
+                                hidden: hideCols.includes('id'),
+                            },
+
+                            {
+                                accessor: 'name',
+                                title: '이름',
+                                sortable: true,
+                                render: (record) => (
+                                    <button onClick={() => handleRowClick(record as RowData)} className="w-full text-left text-blue-500 underline">
+                                        {(record as RowData).name}
+                                    </button>
+                                ),
+                            },
+                            {
+                                accessor: 'email',
+                                title: '이메일',
+                                sortable: true,
+                                hidden: hideCols.includes('email'),
+                            },
+                            {
+                                accessor: 'organization',
+                                title: '소속',
+                                sortable: true,
+                                hidden: hideCols.includes('organization'),
+                            },
+                            {
+                                accessor: 'department',
+                                title: '소속',
+                                sortable: true,
+                                hidden: hideCols.includes('department'),
+                            },
+                            {
+                                accessor: 'position',
+                                title: '직위',
+                                sortable: true,
+                                hidden: hideCols.includes('position'),
+                            },
+                            {
+                                accessor: 'activationStatus',
+                                title: '활성화 여부',
+                                sortable: true,
+                                hidden: hideCols.includes('activationStatus'),
+                            },
+                            {
+                                accessor: 'lastLoginDate',
+                                title: '포털 마지막 접속일',
+                                sortable: true,
+                                hidden: hideCols.includes('lastLoginDate'),
+                            },
+                            {
+                                accessor: 'delete',
+                                title: '지우다',
+                                sortable: true,
+                                hidden: hideCols.includes('delete'),
+                                render: () => (
+                                    <div className="flex h-8 w-12 items-center justify-center transition-colors duration-200">
+                                        <div className=" cursor-pointer" onClick={() => setModalDel(true)}>
+                                            <IconTrashLines />
+                                        </div>
+                                    </div>
+                                ),
+                            },
+                        ]}
+                        highlightOnHover
+                        totalRecords={initialRecords.length}
+                        recordsPerPage={pageSize}
+                        page={page}
+                        onPageChange={(p) => setPage(p)}
+                        onRecordsPerPageChange={setPageSize}
+                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
+                        sortStatus={sortStatus}
+                        onSortStatusChange={setSortStatus}
+                        minHeight={200}
+                        withTableBorder={true}
+                    />
+                    <Transition appear show={modaldel} as={Fragment}>
+                        <Dialog as="div" open={modaldel} onClose={() => setModalDel(false)}>
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0"
+                                enterTo="opacity-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100"
+                                leaveTo="opacity-0"
+                            >
+                                <div className="fixed inset-0" />
+                            </Transition.Child>
+                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                <div className="flex min-h-screen items-center justify-center px-4">
+                                    <Transition.Child
+                                        as={Fragment}
+                                        enter="ease-out duration-300"
+                                        enterFrom="opacity-0 scale-95"
+                                        enterTo="opacity-100 scale-100"
+                                        leave="ease-in duration-200"
+                                        leaveFrom="opacity-100 scale-100"
+                                        leaveTo="opacity-0 scale-95"
+                                    >
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                            <button
+                                                type="button"
+                                                onClick={() => setModalDel(false)}
+                                                className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                            <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">Confirm Delete</div>
+                                            <div className="p-5">
+                                                <p>Do you want delete item?</p>
+                                                <div className="mt-8 flex items-center justify-end">
+                                                    <button type="button" className="btn btn-outline-danger" onClick={() => setModalDel(false)}>
+                                                        Cancel
                                                     </button>
-                                                    <button type="button" className="border rounded-md px-5 py-1.5 bg-green-500 hover:bg-green-600 text-white" onClick={() => { setModal2(false); }}>
-                                                        저장
+                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => setModalDel(false)}>
+                                                        OK
                                                     </button>
                                                 </div>
-                                            </Dialog.Panel>
-                                        </Transition.Child>
-                                    </div>
+                                            </div>
+                                        </Dialog.Panel>
+                                    </Transition.Child>
                                 </div>
-                            </Dialog>
-                        </Transition>
-                    </div>
-                    <div className="datatables">
-                        <DataTable
-                            className="table-hover whitespace-nowrap"
-                            records={recordsData}
-                            columns={[
-                                {
-                                    accessor: 'number',
-                                    title: '순번',
-                                    sortable: true,
-                                    hidden: hideCols.includes('number'),
-                                },
-                                {
-                                    accessor: 'id',
-                                    title: 'ID',
-                                    sortable: true,
-                                    hidden: hideCols.includes('id'),
-                                },
-
-                                {
-                                    accessor: 'name',
-                                    title: '이름',
-                                    sortable: true,
-                                    render: (record) => (
-                                        <button
-                                            onClick={() => handleRowClick(record as RowData)}
-                                            className="w-full text-left"
-                                        >
-                                            {(record as RowData).name}
-                                        </button>
-                                    ),
-                                },
-                                {
-                                    accessor: 'email',
-                                    title: '이메일',
-                                    sortable: true,
-                                    hidden: hideCols.includes('email'),
-                                },
-                                {
-                                    accessor: 'organization',
-                                    title: '소속',
-                                    sortable: true,
-                                    hidden: hideCols.includes('organization'),
-                                },
-                                {
-                                    accessor: 'department',
-                                    title: '소속',
-                                    sortable: true,
-                                    hidden: hideCols.includes('department'),
-                                },
-                                {
-                                    accessor: 'position',
-                                    title: '직위',
-                                    sortable: true,
-                                    hidden: hideCols.includes('position'),
-                                },
-                                {
-                                    accessor: 'activationStatus',
-                                    title: '활성화 여부',
-                                    sortable: true,
-                                    hidden: hideCols.includes('activationStatus'),
-                                },
-                                {
-                                    accessor: 'lastLoginDate',
-                                    title: '포털 마지막 접속일',
-                                    sortable: true,
-                                    hidden: hideCols.includes('lastLoginDate'),
-                                },
-                                {
-                                    accessor: 'delete',
-                                    title: '지우다',
-                                    sortable: true,
-                                    hidden: hideCols.includes('delete'),
-                                    render: () => (
-                                        <div className="flex h-8 w-12 items-center justify-center transition-colors duration-200">
-                                            <Link href="/delete">
-                                                <IconTrashLines />
-                                            </Link>
-                                        </div>
-                                    ),
-                                },
-                            ]}
-                            highlightOnHover
-                            totalRecords={initialRecords.length}
-                            recordsPerPage={pageSize}
-                            page={page}
-                            onPageChange={(p) => setPage(p)}
-                            onRecordsPerPageChange={setPageSize}
-                            recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                            sortStatus={sortStatus}
-                            onSortStatusChange={setSortStatus}
-                            minHeight={200}
-                            withTableBorder={true}
-                        />
-                    </div>
-                </>
-            ) : (
-                <div>
-                    <div className="grid grid-cols-5 gap-px bg-gray-200">
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">회원 ID</div>
-                        <div className="col-span-4 p-2 bg-white border-t border-r">
-                            <input
-                                type="text"
-                                name="sitename"
-                                value={formData.id}
-                                readOnly
-                                className="w-full h-8 ps-2 border-none bg-transparent p-1 focus:outline-none"
-                            />
-                        </div>
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">성명</div>
-                        <div className="col-span-4 p-2 bg-white border-t border-r">
-                            <input
-                                type="text"
-                                name="sitename"
-                                value={formData.name}
-                                readOnly
-                                className="w-full h-8 ps-2 border-none bg-transparent p-1 focus:outline-none"
-                            />
-                        </div>
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">부서</div>
-                        <div className="col-span-4 p-2 bg-white border-t border-r">
-                            <input
-                                type="text"
-                                name="sitename"
-                                value={formData.link}
-                                className="w-full h-8 ps-2 border-none bg-transparent p-1 focus:outline-none"
-                            />
-                        </div>
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">직위</div>
-                        <div className="col-span-4 p-2 bg-white border-t border-r">
-                            <input
-                                type="text"
-                                name="sitename"
-                                value={formData.department}
-                                className="w-full h-8 ps-2 border-none bg-transparent p-1 focus:outline-none"
-                            />
-                        </div>
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">직위</div>
-                        <div className="col-span-4 p-2 bg-white border-t border-r border-b">
-                            <input
-                                type="text"
-                                name="sitename"
-                                value={formData.point}
-                                className="w-full h-8 ps-2 border-none bg-transparent p-1 focus:outline-none"
-                            />
-                        </div>
-                    </div>
-                    <div className="gap-2 flex justify-end">
-                        <button className="mt-4 px-4 py-2 bg-green-500 text-white rounded" onClick={handleDetailButtonClick}>
-                            수정
-                        </button>
-                    </div>
+                            </div>
+                        </Dialog>
+                    </Transition>
+                    <Transition appear show={modal3} as={Fragment}>
+                        <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0"
+                                enterTo="opacity-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100"
+                                leaveTo="opacity-0"
+                            >
+                                <div className="fixed inset-0" />
+                            </Transition.Child>
+                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                <div className="flex min-h-screen items-center justify-center px-4">
+                                    <Transition.Child
+                                        as={Fragment}
+                                        enter="ease-out duration-300"
+                                        enterFrom="opacity-0 scale-95"
+                                        enterTo="opacity-100 scale-100"
+                                        leave="ease-in duration-200"
+                                        leaveFrom="opacity-100 scale-100"
+                                        leaveTo="opacity-0 scale-95"
+                                    >
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                            <div>
+                                                <div className="grid grid-cols-5 gap-px bg-gray-200">
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">회원 ID</div>
+                                                    <div className="col-span-4 border-r border-t bg-white p-2">
+                                                        <input type="text" name="sitename" value={formData.id} readOnly className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none" />
+                                                    </div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">성명</div>
+                                                    <div className="col-span-4 border-r border-t bg-white p-2">
+                                                        <input
+                                                            type="text"
+                                                            name="sitename"
+                                                            value={formData.name}
+                                                            readOnly
+                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
+                                                        />
+                                                    </div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">부서</div>
+                                                    <div className="col-span-4 border-r border-t bg-white p-2">
+                                                        <input type="text" name="sitename" value={formData.link} className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none" />
+                                                    </div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">직위</div>
+                                                    <div className="col-span-4 border-r border-t bg-white p-2">
+                                                        <input type="text" name="sitename" value={formData.department} className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none" />
+                                                    </div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">직위</div>
+                                                    <div className="col-span-4 border-b border-r border-t bg-white p-2">
+                                                        <input type="text" name="sitename" value={formData.point} className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none" />
+                                                    </div>
+                                                </div>
+                                                <div className="mt-4 flex justify-end gap-2">
+                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
+                                                        목록
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </Dialog.Panel>
+                                    </Transition.Child>
+                                </div>
+                            </div>
+                        </Dialog>
+                    </Transition>
                 </div>
-
-            )}
+            </>
         </div>
     );
 };

@@ -1,8 +1,10 @@
 'use client';
 import Tippy from '@tippyjs/react';
 import { DataTable } from 'mantine-datatable';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Fragment } from 'react';
 import 'tippy.js/dist/tippy.css';
+import { Dialog, Transition } from '@headlessui/react';
+
 const rowData = [
     {
         index: 1,
@@ -90,7 +92,6 @@ const rowData = [
     },
 ];
 
-
 const rowData2 = [
     {
         permissionName: '정보화기 기본관리자',
@@ -119,7 +120,6 @@ const rowData2 = [
     },
 ];
 
-
 type RowData = {
     index: number;
     id_employee: string;
@@ -129,8 +129,7 @@ type RowData = {
 };
 
 const TooltipContent = () => (
-    <div className=" flex flex-col gap-1 text-sm text-black bg-white p-2">
-        {/* 10 dòng chữ đen */}
+    <div className=" flex flex-col gap-1 bg-white p-2 text-sm text-black">
         <p>표준화위원회_표준화추진</p>
         <p>표준화위원회_IRP처리</p>
         <p>표준화위원회_위원회의</p>
@@ -142,8 +141,8 @@ const TooltipContent = () => (
         <p>표준화위원회_오픈소스 게시판</p>
         <p>표준화위원회_자료마당</p>
 
-        <p className="text-red-600 text-xs mt-2">• 권한명 호버시 내부 권한 확인 가능</p>
-        <p className="text-red-600 text-xs">• 클릭시 해당권한 관리로 이동</p>
+        <p className="mt-2 text-xs text-red-600">• 권한명 호버시 내부 권한 확인 가능</p>
+        <p className="text-xs text-red-600">• 클릭시 해당권한 관리로 이동</p>
     </div>
 );
 
@@ -156,6 +155,7 @@ const EmployeeAccessListTable = () => {
     const [showDetailTable, setShowDetailTable] = useState(false);
     const [hidden, setHidden] = useState(false);
     const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
+    const [modal3, setModal3] = useState(false);
 
     useEffect(() => {
         setPage(1);
@@ -170,19 +170,20 @@ const EmployeeAccessListTable = () => {
     const handleRowClick = (record: RowData) => {
         setSelectedRow(record);
         setShowDetailTable(true);
+        setModal3(true);
     };
     const [formData, setFormData] = useState({
-        index: "",
-        id_employee: "",
-        name: "",
-        department: "",
-        permissions: "",
+        index: '',
+        id_employee: '',
+        name: '',
+        department: '',
+        permissions: '',
     });
 
     useEffect(() => {
         if (selectedRow) {
             setFormData({
-                index: "",
+                index: '',
                 id_employee: selectedRow.id_employee,
                 name: selectedRow.name,
                 department: selectedRow.department,
@@ -191,175 +192,188 @@ const EmployeeAccessListTable = () => {
         }
     }, [selectedRow]);
 
-    const [selectedPermissions, setSelectedPermissions] = useState([
-        '정보화팀 기본 관리자',
-    ]);
+    const [selectedPermissions, setSelectedPermissions] = useState(['정보화팀 기본 관리자']);
 
     const handleRemove = (permission) => {
-        setSelectedPermissions(selectedPermissions.filter(item => item !== permission));
+        setSelectedPermissions(selectedPermissions.filter((item) => item !== permission));
     };
 
     const handleClickhidden = () => {
-        setHidden(!hidden)
-    }
+        setHidden(!hidden);
+    };
 
     return (
         <div className="panel mt-6">
-            {!showDetailTable ? (
-                <>
-                    <h5 className="mb-5 text-lg font-semibold dark:text-white-light">직원 권한 관리 <span className='text-red-500'>(TTA 직원 목록)</span></h5>
-                    <div className="datatables">
-                        <DataTable
-                            noRecordsText="No results match your search query"
-                            highlightOnHover
-                            className="table-hover whitespace-nowrap"
-                            records={recordsData}
-                            columns={[
-                                { accessor: 'index', title: '순번' },
-                                {
-                                    accessor: 'id_employee', title: 'ID',
-                                    render: (record) => (
-                                        <button
-                                            onClick={() => handleRowClick(record as RowData)}
-                                            className="w-full text-left"
-                                        >
-                                            {(record as RowData).id_employee}
-                                        </button>
-                                    ),
-                                },
-                                { accessor: 'name', title: '이름' },
-                                { accessor: 'department', title: '소속' },
-                                {
-                                    accessor: 'permissions',
-                                    title: '부여된 권한명',
-                                    render: (record) => (
-                                        <Tippy content={<TooltipContent />} placement="bottom" theme="custom-white">
-                                            <button
-                                                onClick={() => handleRowClick(record as RowData)}
-                                                className="w-full text-left"
-                                            >
-                                                {(record as RowData).permissions}
-                                            </button>
+            <>
+                <h5 className="mb-5 text-lg font-semibold dark:text-white-light">
+                    직원 권한 관리 <span className="text-red-500">(TTA 직원 목록)</span>
+                </h5>
+                <div className="datatables">
+                    <DataTable
+                        noRecordsText="No results match your search query"
+                        highlightOnHover
+                        className="table-hover whitespace-nowrap"
+                        records={recordsData}
+                        columns={[
+                            { accessor: 'index', title: '순번' },
+                            {
+                                accessor: 'id_employee',
+                                title: 'ID',
+                                render: (record) => (
+                                    <button onClick={() => handleRowClick(record as RowData)} className="w-full text-left text-blue-500 underline">
+                                        {(record as RowData).id_employee}
+                                    </button>
+                                ),
+                            },
+                            { accessor: 'name', title: '이름' },
+                            { accessor: 'department', title: '소속' },
+                            {
+                                accessor: 'permissions',
+                                title: '부여된 권한명',
+                                render: (record) => (
+                                    <Tippy content={<TooltipContent />} placement="bottom" theme="custom-white">
+                                        <button className="w-full text-left">{(record as RowData).permissions}</button>
+                                    </Tippy>
+                                ),
+                            },
+                        ]}
+                        totalRecords={rowData.length}
+                        recordsPerPage={pageSize}
+                        page={page}
+                        onPageChange={(p) => setPage(p)}
+                        recordsPerPageOptions={PAGE_SIZES}
+                        onRecordsPerPageChange={setPageSize}
+                        minHeight={200}
+                        paginationText={({ from, to, totalRecords }) => `Showing  ${from} to ${to} of ${totalRecords} entries`}
+                    />
+                    <Transition appear show={modal3} as={Fragment}>
+                        <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0"
+                                enterTo="opacity-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100"
+                                leaveTo="opacity-0"
+                            >
+                                <div className="fixed inset-0" />
+                            </Transition.Child>
+                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                <div className="flex min-h-screen items-center justify-center px-4">
+                                    <Transition.Child
+                                        as={Fragment}
+                                        enter="ease-out duration-300"
+                                        enterFrom="opacity-0 scale-95"
+                                        enterTo="opacity-100 scale-100"
+                                        leave="ease-in duration-200"
+                                        leaveFrom="opacity-100 scale-100"
+                                        leaveTo="opacity-0 scale-95"
+                                    >
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                            <>
+                                                <div>
+                                                    <div className="mb-8 grid grid-cols-5 gap-px bg-gray-200">
+                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">회원 ID</div>
+                                                        <div className="col-span-4 border-r border-t bg-white p-2">
+                                                            <input
+                                                                type="text"
+                                                                name="sitename"
+                                                                value={formData.id_employee}
+                                                                readOnly
+                                                                className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">성명</div>
+                                                        <div className="col-span-4 border-r border-t bg-white p-2">
+                                                            <input
+                                                                type="text"
+                                                                name="sitename"
+                                                                value={formData.name}
+                                                                readOnly
+                                                                className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">부서</div>
+                                                        <div className="col-span-4 border-b border-r border-t bg-white p-2">
+                                                            <input
+                                                                type="text"
+                                                                name="sitename"
+                                                                value={formData.department}
+                                                                className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    {hidden && (
+                                                        <div className="p-4">
+                                                            <h2 className="mb-2 font-semibold">선택된 권한</h2>
+                                                            <div className="mb-8 h-20 rounded border border-gray-300 p-2">
+                                                                {selectedPermissions.map((permission) => (
+                                                                    <span
+                                                                        key={permission}
+                                                                        className="mb-2 mr-2 inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-2 py-1 text-sm"
+                                                                    >
+                                                                        {permission}
+                                                                        <button onClick={() => handleRemove(permission)} className="ml-2 text-gray-500 hover:text-red-500">
+                                                                            X
+                                                                        </button>
+                                                                    </span>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                    <h5 className="text-md mb-5 font-semibold dark:text-white-light">권한 추가</h5>
+                                                    <div className="w-full">
+                                                        <div className="mb-8 flex">
+                                                            <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" />
 
-                                        </Tippy>
-                                    ),
-                                },
-                            ]}
-                            totalRecords={rowData.length}
-                            recordsPerPage={pageSize}
-                            page={page}
-                            onPageChange={(p) => setPage(p)}
-                            recordsPerPageOptions={PAGE_SIZES}
-                            onRecordsPerPageChange={setPageSize}
-                            minHeight={200}
-                            paginationText={({ from, to, totalRecords }) => `Showing  ${from} to ${to} of ${totalRecords} entries`}
-                        />
-                    </div>
-                </>
-            ) : (
-                <>
-                    <div>
-                        <div className="grid grid-cols-5 gap-px bg-gray-200 mb-8">
-                            <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">회원 ID</div>
-                            <div className="col-span-4 p-2 bg-white border-t border-r">
-                                <input
-                                    type="text"
-                                    name="sitename"
-                                    value={formData.id_employee}
-                                    readOnly
-                                    className="w-full h-8 ps-2 border-none bg-transparent p-1 focus:outline-none"
-                                />
-                            </div>
-                            <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">성명</div>
-                            <div className="col-span-4 p-2 bg-white border-t border-r">
-                                <input
-                                    type="text"
-                                    name="sitename"
-                                    value={formData.name}
-                                    readOnly
-                                    className="w-full h-8 ps-2 border-none bg-transparent p-1 focus:outline-none"
-                                />
-                            </div>
-                            <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">부서</div>
-                            <div className="col-span-4 p-2 bg-white border-t border-r border-b">
-                                <input
-                                    type="text"
-                                    name="sitename"
-                                    value={formData.department}
-                                    className="w-full h-8 ps-2 border-none bg-transparent p-1 focus:outline-none"
-                                />
-                            </div>
-                        </div>
-                        {hidden && (
-                            <div className="p-4">
-                                <h2 className="font-semibold mb-2">선택된 권한</h2>
-                                <div className="border border-gray-300 p-2 rounded h-20 mb-8">
-                                    {selectedPermissions.map(permission => (
-                                        <span
-                                            key={permission}
-                                            className="inline-flex items-center bg-gray-100 border border-gray-300 text-sm rounded-lg px-2 py-1 mr-2 mb-2"
-                                        >
-                                            {permission}
-                                            <button
-                                                onClick={() => handleRemove(permission)}
-                                                className="ml-2 text-gray-500 hover:text-red-500"
-                                            >
-                                                X
-                                            </button>
-                                        </span>
-                                    ))}
+                                                            <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                                                검색
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <div className="datatables">
+                                                        <DataTable
+                                                            noRecordsText="No results match your search query"
+                                                            highlightOnHover
+                                                            className="table-hover whitespace-nowrap"
+                                                            records={rowData2}
+                                                            columns={[
+                                                                { accessor: 'permissionName', title: '권한 명' },
+                                                                { accessor: 'createDate', title: '등록일' },
+                                                                { accessor: 'updateDate', title: '수정일' },
+                                                                {
+                                                                    accessor: 'permissions',
+                                                                    title: '선택',
+                                                                    render: () => <input type="checkbox" />,
+                                                                },
+                                                            ]}
+                                                            minHeight={200}
+                                                        />
+                                                        <div className="flex justify-end gap-2">
+                                                            <button type="button" className="btn btn-outline-primary mt-4" onClick={handleClickhidden}>
+                                                                선택항목 추가
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className={`mt-4 flex items-center justify-end`}>
+                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
+                                                        목록
+                                                    </button>
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModal3(false)}>
+                                                        수정
+                                                    </button>
+                                                </div>
+                                            </>
+                                        </Dialog.Panel>
+                                    </Transition.Child>
                                 </div>
-                            </div>)}
-                        <h5 className="mb-5 text-md font-semibold dark:text-white-light">권한 추가</h5>
-                        <div className="w-full">
-                            <div className="flex mb-8">
-                                <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" />
-
-                                <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none text-nowrap">
-                                    검색
-                                </button>
                             </div>
-                        </div>
-                        <div className="datatables">
-                            <DataTable
-                                noRecordsText="No results match your search query"
-                                highlightOnHover
-                                className="table-hover whitespace-nowrap"
-                                records={rowData2}
-                                columns={[
-                                    { accessor: 'permissionName', title: '권한 명' },
-                                    { accessor: 'createDate', title: '등록일' },
-                                    { accessor: 'updateDate', title: '수정일' },
-                                    {
-                                        accessor: 'permissions',
-                                        title: '선택',
-                                        render: () => (
-                                            <input
-                                                type="checkbox"
-                                            />
-                                        ),
-                                    },
-                                ]}
-                                minHeight={200}
-                            />
-                            <div className="gap-2 flex justify-end">
-                                <button className="mt-4 px-4 py-2 bg-blue-500 text-white rounded" onClick={handleClickhidden}>
-                                    선택항목 추가
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex justify-end items-center my-4 gap-2">
-                        <button type="button" className="border rounded-md px-5 py-1.5">
-                            목록
-                        </button>
-                        <button type="button" className="border rounded-md px-5 py-1.5 bg-green-500 hover:bg-green-600 text-white">
-                            수정
-                        </button>
-                    </div>
-                </>
-
-            )}
+                        </Dialog>
+                    </Transition>
+                </div>
+            </>
         </div>
     );
 };

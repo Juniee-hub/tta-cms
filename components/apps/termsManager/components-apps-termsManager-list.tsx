@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Fragment } from 'react';
 import sortBy from 'lodash/sortBy';
 import { useSelector } from 'react-redux';
 import { IRootState } from '@/store';
@@ -11,6 +11,7 @@ import IconPlus from '@/components/icon/icon-plus';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
+import { Dialog, Transition } from '@headlessui/react';
 
 const rowData = [
     { turn: 2, title: '개인정보 수집 및 이용 동의', modificationDate: '2024.10.10', registrationDate: '2024.07.21' },
@@ -18,10 +19,12 @@ const rowData = [
 ];
 
 type RowData = {
-    turn: string;
+    turn: number;
     title: string;
     modificationDate: string;
+    registrationDate_by: string;
     registrationDate: string;
+    Last_modified_by: string;
 };
 
 const TermsManagerListTable = () => {
@@ -35,6 +38,7 @@ const TermsManagerListTable = () => {
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [showEditForm, setShowEditForm] = useState(false);
     const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
+    const [modal3, setModal3] = useState(false);
 
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
@@ -52,12 +56,12 @@ const TermsManagerListTable = () => {
     };
 
     const [formData, setFormData] = useState({
-        turn: '',
+        turn: 0,
         title: '',
         registrationDate: '',
         registrationDate_by: '김표준 (단순표출)',
         modificationDate: '',
-        Last_modified_by: "김표준 (단순표출)"
+        Last_modified_by: '김표준 (단순표출)',
     });
 
     useEffect(() => {
@@ -68,7 +72,7 @@ const TermsManagerListTable = () => {
                 registrationDate: selectedRow.registrationDate,
                 registrationDate_by: '김표준 (단순표출)',
                 modificationDate: selectedRow.modificationDate,
-                Last_modified_by: "김표준 (단순표출)"
+                Last_modified_by: '김표준 (단순표출)',
             });
         }
     }, [selectedRow]);
@@ -134,223 +138,230 @@ const TermsManagerListTable = () => {
             [{ list: 'ordered' }, { list: 'bullet' }],
             [{ color: [] }, { background: [] }],
             ['link', 'image'],
-            ['clean']
+            ['clean'],
         ],
     };
 
-    const quillFormats = [
-        'header', 'font', 'size',
-        'bold', 'italic', 'underline', 'strike', 'blockquote',
-        'align',
-        'list', 'bullet',
-        'color', 'background',
-        'link', 'image'
-    ];
+    const quillFormats = ['header', 'font', 'size', 'bold', 'italic', 'underline', 'strike', 'blockquote', 'align', 'list', 'bullet', 'color', 'background', 'link', 'image'];
 
     return (
         <div className="panel mt-6">
-            {!showEditForm ? (
-                <>
-                    <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                        <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                            {/* Dropdown */}
-                            <div className="dropdown">
-                                <Dropdown
-                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                    button={
-                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                        </div>
-                                    }
-                                >
-                                    <ul className="!min-w-[140px]">
-                                        {cols.map((col, i) => (
-                                            <li
-                                                key={i}
-                                                className="flex flex-col"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                }}
-                                            >
-                                                <div className="flex items-center px-4 py-1">
-                                                    <label className="mb-0 cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={!hideCols.includes(col.accessor)}
-                                                            className="form-checkbox"
-                                                            defaultValue={col.accessor}
-                                                            onChange={(event) => {
-                                                                setHideCols(event.target.value);
-                                                                showHideColumns(col.accessor, event.target.checked);
-                                                            }}
-                                                        />
-                                                        <span>{col.title}</span>
-                                                    </label>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </Dropdown>
-                            </div>
+            <>
+                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
+                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
+                        {/* Dropdown */}
+                        <div className="dropdown">
+                            <Dropdown
+                                placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
+                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                button={
+                                    <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
+                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
+                                        <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
+                                    </div>
+                                }
+                            >
+                                <ul className="!min-w-[140px]">
+                                    {cols.map((col, i) => (
+                                        <li
+                                            key={i}
+                                            className="flex flex-col"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                            }}
+                                        >
+                                            <div className="flex items-center px-4 py-1">
+                                                <label className="mb-0 cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={!hideCols.includes(col.accessor)}
+                                                        className="form-checkbox"
+                                                        defaultValue={col.accessor}
+                                                        onChange={(event) => {
+                                                            setHideCols(event.target.value);
+                                                            showHideColumns(col.accessor, event.target.checked);
+                                                        }}
+                                                    />
+                                                    <span>{col.title}</span>
+                                                </label>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </Dropdown>
+                        </div>
 
-                            <div className="w-full">
-                                <div className="flex">
-                                    <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                        <div className="w-full">
+                            <div className="flex">
+                                <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-                                    <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none text-nowrap">
-                                        검색
-                                    </button>
-                                </div>
+                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                    검색
+                                </button>
                             </div>
                         </div>
-                    </div>
-                    <div className="mb-4 flex items-center justify-end gap-2">
-                        <Link href="" className="btn btn-primary gap-2">
-                            <IconPlus />
-                            등록
-                        </Link>
-                    </div>
-                    <div className="datatables">
-                        <DataTable
-                            className="table-hover whitespace-nowrap"
-                            records={recordsData}
-                            columns={[
-                                {
-                                    accessor: 'turn',
-                                    title: '순번',
-                                    sortable: true,
-                                    hidden: hideCols.includes('turn'),
-                                },
-                                {
-                                    accessor: 'title',
-                                    title: '제목',
-                                    sortable: true,
-                                    hidden: hideCols.includes('title'),
-                                },
-                                {
-                                    accessor: 'modificationDate',
-                                    title: '수정일',
-                                    sortable: true,
-                                    hidden: hideCols.includes('modificationDate'),
-                                },
-                                {
-                                    accessor: 'registrationDate',
-                                    title: '등록일',
-                                    sortable: true,
-                                    hidden: hideCols.includes('registrationDate'),
-                                },
-                                {
-                                    accessor: 'edit',
-                                    title: '수정',
-                                    sortable: true,
-                                    hidden: hideCols.includes('edit'),
-                                    render: (record) => (
-                                        <div className="flex h-8 w-12 items-center justify-center rounded-md bg-green-500 shadow-md transition-colors duration-200 hover:bg-green-600">
-                                            <button className="font-semibold text-white" onClick={() => handleDetailClick(record as RowData)}>수정</button>
-                                        </div>
-                                    ),
-                                },
-                            ]}
-                            highlightOnHover
-                            totalRecords={initialRecords.length}
-                            recordsPerPage={pageSize}
-                            page={page}
-                            onPageChange={(p) => setPage(p)}
-                            onRecordsPerPageChange={setPageSize}
-                            recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                            sortStatus={sortStatus}
-                            onSortStatusChange={setSortStatus}
-                            minHeight={200}
-                            withTableBorder={true}
-                        />
-                    </div>
-                </>
-            ) : (
-                <div>
-                    <div className="grid grid-cols-5 gap-px bg-gray-200">
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">행사명</div>
-                        <div className="col-span-4 p-2 bg-white">
-                            <input
-                                type="text"
-                                name="sitename"
-                                value={formData.turn}
-                                className="w-full h-8 ps-2 border rounded p-1r focus:outline-none"
-                            />
-                        </div>
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">구분</div>
-                        <div className="col-span-4 p-2 bg-white">
-                            <input
-                                type="text"
-                                name="category"
-                                value={formData.title}
-                                className="w-full h-8 ps-2 border rounded p-1r focus:outline-none"
-                            />
-                        </div>
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">행사기간</div>
-                        <div className="col-span-4 p-2 bg-white">
-                            <input
-                                type="text"
-                                name="displayPeriod"
-                                value={formData.registrationDate}
-                                className="w-full h-8 ps-2 border rounded p-1 focus:outline-none"
-                            />
-                        </div>
-
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">행사기간</div>
-                        <div className="col-span-4 p-2 bg-white">
-                            <input
-                                type="text"
-                                name="displayPeriod"
-                                value={formData.registrationDate_by}
-                                className="w-full h-8 ps-2 border rounded p-1 focus:outline-none"
-                            />
-                        </div>
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">행사기간</div>
-                        <div className="col-span-4 p-2 bg-white">
-                            <input
-                                type="text"
-                                name="displayPeriod"
-                                value={formData.modificationDate}
-                                className="w-full h-8 ps-2 border rounded p-1 focus:outline-none"
-                            />
-                        </div>
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">행사기간</div>
-                        <div className="col-span-4 p-2 bg-white">
-                            <input
-                                type="text"
-                                name="displayPeriod"
-                                value={formData.Last_modified_by}
-                                className="w-full h-8 ps-2 border rounded p-1 focus:outline-none"
-                            />
-                        </div>
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">행사내용</div>
-                        <div className="col-span-4 p-2 bg-white">
-
-                            <ReactQuill
-                                value={content}
-                                onChange={handleChange}
-                                modules={quillModules}
-                                formats={quillFormats}
-                                placeholder="내용을 입력하세요..."
-                                style={{ height: '80%', borderRadius: '8px' }}
-                            />
-                        </div>
-                    </div>
-                    <div className="gap-2 flex justify-end">
-                        <button
-                            onClick={handleListClick}
-                            className="mt-4 px-4 py-2 border text-black rounded"
-                        >
-                            목록
-                        </button>
-                        <button className="mt-4 px-4 py-2 bg-green-500 text-white rounded" onClick={handleListClick}>
-                            수정
-                        </button>
                     </div>
                 </div>
-            )}
+                <div className="mb-4 flex items-center justify-end gap-2">
+                    <Link href="" className="btn btn-primary gap-2">
+                        <IconPlus />
+                        등록
+                    </Link>
+                </div>
+                <div className="datatables">
+                    <DataTable
+                        className="table-hover whitespace-nowrap"
+                        records={recordsData}
+                        columns={[
+                            {
+                                accessor: 'turn',
+                                title: '순번',
+                                sortable: true,
+                                hidden: hideCols.includes('turn'),
+                            },
+                            {
+                                accessor: 'title',
+                                title: '제목',
+                                sortable: true,
+                                hidden: hideCols.includes('title'),
+                            },
+                            {
+                                accessor: 'modificationDate',
+                                title: '수정일',
+                                sortable: true,
+                                hidden: hideCols.includes('modificationDate'),
+                            },
+                            {
+                                accessor: 'registrationDate',
+                                title: '등록일',
+                                sortable: true,
+                                hidden: hideCols.includes('registrationDate'),
+                            },
+                            {
+                                accessor: 'edit',
+                                title: '수정',
+                                sortable: true,
+                                hidden: hideCols.includes('edit'),
+                                render: (record: Record<string, unknown>) => (
+                                    <button
+                                        onClick={() => {
+                                            const row = record as RowData;
+                                            setFormData({
+                                                turn: row.turn as number,
+                                                title: row.title as string,
+                                                modificationDate: row.modificationDate as string,
+                                                Last_modified_by: '김표준 (단순표출)',
+                                                registrationDate_by: '김표준 (단순표출)',
+                                                registrationDate: row.registrationDate as string,
+                                            });
+                                            setModal3(true);
+                                        }}
+                                        type="button"
+                                        className="btn btn-success"
+                                    >
+                                        상세
+                                    </button>
+                                ),
+                            },
+                        ]}
+                        highlightOnHover
+                        totalRecords={initialRecords.length}
+                        recordsPerPage={pageSize}
+                        page={page}
+                        onPageChange={(p) => setPage(p)}
+                        onRecordsPerPageChange={setPageSize}
+                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
+                        sortStatus={sortStatus}
+                        onSortStatusChange={setSortStatus}
+                        minHeight={200}
+                        withTableBorder={true}
+                    />
+                    <Transition appear show={modal3} as={Fragment}>
+                        <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0"
+                                enterTo="opacity-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100"
+                                leaveTo="opacity-0"
+                            >
+                                <div className="fixed inset-0" />
+                            </Transition.Child>
+                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                <div className="flex min-h-screen items-center justify-center px-4">
+                                    <Transition.Child
+                                        as={Fragment}
+                                        enter="ease-out duration-300"
+                                        enterFrom="opacity-0 scale-95"
+                                        enterTo="opacity-100 scale-100"
+                                        leave="ease-in duration-200"
+                                        leaveFrom="opacity-100 scale-100"
+                                        leaveTo="opacity-0 scale-95"
+                                    >
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                            <div>
+                                                <div className="grid grid-cols-5 gap-px bg-gray-200">
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사명</div>
+                                                    <div className="col-span-4 bg-white p-2">
+                                                        <input type="text" name="sitename" value={formData.turn} className="p-1r h-8 w-full rounded border ps-2 focus:outline-none" />
+                                                    </div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">구분</div>
+                                                    <div className="col-span-4 bg-white p-2">
+                                                        <input type="text" name="category" value={formData.title} className="p-1r h-8 w-full rounded border ps-2 focus:outline-none" />
+                                                    </div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사기간</div>
+                                                    <div className="col-span-4 bg-white p-2">
+                                                        <input type="text" name="displayPeriod" value={formData.registrationDate} className="h-8 w-full rounded border p-1 ps-2 focus:outline-none" />
+                                                    </div>
+
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사기간</div>
+                                                    <div className="col-span-4 bg-white p-2">
+                                                        <input
+                                                            type="text"
+                                                            name="displayPeriod"
+                                                            value={formData.registrationDate_by}
+                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                        />
+                                                    </div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사기간</div>
+                                                    <div className="col-span-4 bg-white p-2">
+                                                        <input type="text" name="displayPeriod" value={formData.modificationDate} className="h-8 w-full rounded border p-1 ps-2 focus:outline-none" />
+                                                    </div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사기간</div>
+                                                    <div className="col-span-4 bg-white p-2">
+                                                        <input type="text" name="displayPeriod" value={formData.Last_modified_by} className="h-8 w-full rounded border p-1 ps-2 focus:outline-none" />
+                                                    </div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사내용</div>
+                                                    <div className="col-span-4 bg-white p-2">
+                                                        <ReactQuill
+                                                            value={content}
+                                                            onChange={handleChange}
+                                                            modules={quillModules}
+                                                            formats={quillFormats}
+                                                            placeholder="내용을 입력하세요..."
+                                                            style={{ height: '80%', borderRadius: '8px' }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className={`mt-8 flex items-center justify-end`}>
+                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
+                                                        목록
+                                                    </button>
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModal3(false)}>
+                                                        수정
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </Dialog.Panel>
+                                    </Transition.Child>
+                                </div>
+                            </div>
+                        </Dialog>
+                    </Transition>
+                </div>
+            </>
         </div>
     );
 };

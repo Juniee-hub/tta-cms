@@ -23,7 +23,7 @@ const rowData2 = [
     { turn: 3, name: '김표준', department: '부서', point: '직위' },
     { turn: 4, name: '김표준', department: '부서', point: '직위' },
     { turn: 5, name: '김표준', department: '부서', point: '직위' },
-    { turn: 6, name: '김표준', department: '부서', point: '직위' }
+    { turn: 6, name: '김표준', department: '부서', point: '직위' },
 ];
 
 const TopManagerListTable = () => {
@@ -104,8 +104,8 @@ const TopManagerListTable = () => {
                             render: () => (
                                 <>
                                     <div className="mb-5">
-                                        <div className="flex h-8 w-12 items-center justify-center rounded-md bg-green-500 shadow-md transition-colors duration-200 hover:bg-green-600">
-                                            <button type="button" onClick={() => setModal2(true)} className='text-white' >
+                                        <div className="flex ">
+                                            <button type="button" className="btn btn-success" onClick={() => setModal2(true)}>
                                                 탈퇴
                                             </button>
                                         </div>
@@ -122,8 +122,8 @@ const TopManagerListTable = () => {
                                                 >
                                                     <div className="fixed inset-0" />
                                                 </Transition.Child>
-                                                <div className="fixed inset-0 bg-[black]/60 z-[999] overflow-y-auto">
-                                                    <div className="flex items-center justify-center min-h-screen px-4">
+                                                <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                                    <div className="flex min-h-screen items-center justify-center px-4">
                                                         <Transition.Child
                                                             as={Fragment}
                                                             enter="ease-out duration-300"
@@ -133,9 +133,12 @@ const TopManagerListTable = () => {
                                                             leaveFrom="opacity-100 scale-100"
                                                             leaveTo="opacity-0 scale-95"
                                                         >
-                                                            <Dialog.Panel as="div" className="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-screen-lg my-8 text-black dark:text-white-dark px-36">
-                                                                <div className="flex bg-[#fbfbfb] dark:bg-[#121c2c] items-center justify-center py-12">
-                                                                    <h5 className="font-bold text-lg text-center">개인정보 열람 사유 입력</h5>
+                                                            <Dialog.Panel
+                                                                as="div"
+                                                                className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark"
+                                                            >
+                                                                <div className="flex items-center justify-center py-12 dark:bg-[#121c2c]">
+                                                                    <h5 className="text-center text-lg font-bold">개인정보 열람 사유 입력</h5>
                                                                 </div>
                                                                 <>
                                                                     <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
@@ -183,9 +186,18 @@ const TopManagerListTable = () => {
                                                                             </div>
                                                                             <div className="w-full">
                                                                                 <div className="flex">
-                                                                                    <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                                                                                    <input
+                                                                                        type="text"
+                                                                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                                                                        placeholder="검색어 입력"
+                                                                                        value={search}
+                                                                                        onChange={(e) => setSearch(e.target.value)}
+                                                                                    />
 
-                                                                                    <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none text-nowrap">
+                                                                                    <button
+                                                                                        type="button"
+                                                                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                                                                    >
                                                                                         검색
                                                                                     </button>
                                                                                 </div>
@@ -230,11 +242,18 @@ const TopManagerListTable = () => {
                                                                         />
                                                                     </div>
                                                                 </>
-                                                                <div className="flex justify-center items-center my-4 gap-2">
-                                                                    <button type="button" className="border rounded-md px-5 py-1.5" onClick={() => setModal2(false)}>
+                                                                <div className="my-4 flex items-center justify-center gap-2">
+                                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal2(false)}>
                                                                         목록
                                                                     </button>
-                                                                    <button type="button" className="border rounded-md px-5 py-1.5 bg-green-500 hover:bg-green-600 text-white" onClick={() => { setModal3(true); setModal2(false); }}>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-primary ltr:ml-3 rtl:mr-3"
+                                                                        onClick={() => {
+                                                                            setModal3(true);
+                                                                            setModal2(false);
+                                                                        }}
+                                                                    >
                                                                         저장
                                                                     </button>
                                                                 </div>
@@ -259,8 +278,8 @@ const TopManagerListTable = () => {
                                                 >
                                                     <div className="fixed inset-0" />
                                                 </Transition.Child>
-                                                <div className="fixed inset-0 bg-[black]/60 z-[999] overflow-y-auto">
-                                                    <div className="flex items-center justify-center min-h-screen px-4">
+                                                <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                                    <div className="flex min-h-screen items-center justify-center px-4">
                                                         <Transition.Child
                                                             as={Fragment}
                                                             enter="ease-out duration-300"
@@ -270,28 +289,41 @@ const TopManagerListTable = () => {
                                                             leaveFrom="opacity-100 scale-100"
                                                             leaveTo="opacity-0 scale-95"
                                                         >
-                                                            <Dialog.Panel as="div" className="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-screen-lg my-8 text-black dark:text-white-dark px-36">
-                                                                <div className="flex bg-[#fbfbfb] dark:bg-[#121c2c] items-center justify-center py-12">
-                                                                    <h5 className="font-bold text-lg text-center">최고관리자 변경확인</h5>
+                                                            <Dialog.Panel
+                                                                as="div"
+                                                                className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark"
+                                                            >
+                                                                <div className="flex items-center justify-center py-12 dark:bg-[#121c2c]">
+                                                                    <h5 className="text-center text-lg font-bold">최고관리자 변경확인</h5>
                                                                 </div>
                                                                 <>
                                                                     <div className="flex flex-col items-center text-center">
                                                                         <div>
-                                                                            <img src="/assets/images/Vector.png" alt="Warning Icon" className="w-16 h-14" />
+                                                                            <img src="/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
                                                                         </div>
-                                                                        <div className="mt-4 px-40 py-8 border border-gray-400">
-                                                                            최고 관리자를 A에서 B로 변경하시겠습니까?
-                                                                        </div>
+                                                                        <div className="mt-4 border border-gray-400 px-40 py-8">최고 관리자를 A에서 B로 변경하시겠습니까?</div>
                                                                     </div>
-
                                                                 </>
-                                                                <div className="flex justify-center items-center my-4 gap-2">
-                                                                    <button type="button" className="border rounded-md px-5 py-1.5" onClick={() => { setModal2(true); setModal3(false); }}
+                                                                <div className="my-8 flex items-center justify-center gap-2">
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-dark ltr:ml-3 rtl:mr-3"
+                                                                        onClick={() => {
+                                                                            setModal3(false);
+                                                                            setModal2(false);
+                                                                        }}
                                                                     >
-                                                                        목록
+                                                                        예
                                                                     </button>
-                                                                    <button type="button" className="border rounded-md px-5 py-1.5 bg-green-500 hover:bg-green-600 text-white" onClick={() => { setModal3(false); setModal2(false); }}>
-                                                                        저장
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-outline-dark gap-2"
+                                                                        onClick={() => {
+                                                                            setModal2(true);
+                                                                            setModal3(false);
+                                                                        }}
+                                                                    >
+                                                                        아니오
                                                                     </button>
                                                                 </div>
                                                             </Dialog.Panel>
@@ -318,7 +350,7 @@ const TopManagerListTable = () => {
                     withTableBorder={true}
                 />
             </div>
-        </div >
+        </div>
     );
 };
 

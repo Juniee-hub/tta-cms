@@ -61,7 +61,7 @@ const MemberManagerListTable = () => {
     const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [showDetailTable, setShowDetailTable] = useState(false);
-    const [selectedTitle, setSelectedTitle] = useState<string>("");
+    const [selectedTitle, setSelectedTitle] = useState<string>('');
 
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
@@ -123,7 +123,9 @@ const MemberManagerListTable = () => {
         setSelectedTitle(record.name);
         setShowDetailTable(true);
     };
-
+    const handleClose = () => {
+        setShowDetailTable(false);
+    };
     return (
         <div className="panel mt-6">
             {!showDetailTable ? (
@@ -174,9 +176,15 @@ const MemberManagerListTable = () => {
 
                             <div className="w-full">
                                 <div className="flex">
-                                    <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                                    <input
+                                        type="text"
+                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                        placeholder="검색어 입력"
+                                        value={search}
+                                        onChange={(e) => setSearch(e.target.value)}
+                                    />
 
-                                    <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none text-nowrap">
+                                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
                                         검색
                                     </button>
                                 </div>
@@ -205,10 +213,7 @@ const MemberManagerListTable = () => {
                                     title: '이름',
                                     sortable: true,
                                     render: (record) => (
-                                        <button
-                                            onClick={() => handleRowClick(record as RowData)}
-                                            className="w-full text-left"
-                                        >
+                                        <button onClick={() => handleRowClick(record as RowData)} className="w-full text-left text-blue-500 underline">
                                             {(record as RowData).name}
                                         </button>
                                     ),
@@ -254,51 +259,51 @@ const MemberManagerListTable = () => {
                 </>
             ) : (
                 <>
-                    <div className="p-6 max-w-screen-lg mx-auto bg-white rounded-md">
+                    <div className="mx-auto max-w-screen-lg rounded-md bg-white p-6">
                         {/* Section 1 */}
                         <div className="mb-6">
-                            <h2 className="text-lg font-semibold mb-4">TTA 통합회원정보</h2>
+                            <h2 className="mb-4 text-lg font-semibold">TTA 통합회원정보</h2>
                             <div className="grid grid-cols-3 gap-4">
                                 <label className="flex items-center">회원ID</label>
-                                <input type="text" className="col-span-2 border border-gray-300 rounded-md p-2" value="navymrn1234" readOnly />
+                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" value="navymrn1234" readOnly />
 
                                 <label className="flex items-center">성명</label>
-                                <input type="text" className="col-span-2 border border-gray-300 rounded-md p-2" value="김포준" readOnly />
+                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" value="김포준" readOnly />
 
                                 <label className="flex items-center">이메일</label>
-                                <input type="text" className="col-span-2 border border-gray-300 rounded-md p-2" readOnly />
+                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" readOnly />
 
                                 <label className="flex items-center">업종</label>
-                                <input type="text" className="col-span-2 border border-gray-300 rounded-md p-2" readOnly />
+                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" readOnly />
 
                                 <label className="flex items-center">업무분야</label>
-                                <input type="text" className="col-span-2 border border-gray-300 rounded-md p-2" readOnly />
+                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" readOnly />
                             </div>
                         </div>
 
                         {/* Section 2 */}
                         <div className="mb-6">
-                            <h2 className="text-lg font-semibold mb-4">표준화 포탈 회원정보</h2>
+                            <h2 className="mb-4 text-lg font-semibold">표준화 포탈 회원정보</h2>
                             <div className="grid grid-cols-3 gap-4">
                                 <label className="flex items-center">연락처</label>
-                                <input type="text" className="col-span-2 border border-gray-300 rounded-md p-2" readOnly />
+                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" readOnly />
 
                                 <label className="flex items-center">소속</label>
-                                <input type="text" className="col-span-2 border border-gray-300 rounded-md p-2" value="(주)한국정보통신" readOnly />
+                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" value="(주)한국정보통신" readOnly />
 
                                 <label className="flex items-center">부서</label>
-                                <input type="text" className="col-span-2 border border-gray-300 rounded-md p-2" readOnly />
+                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" readOnly />
 
                                 <label className="flex items-center">직위</label>
-                                <input type="text" className="col-span-2 border border-gray-300 rounded-md p-2" readOnly />
+                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" readOnly />
                             </div>
                         </div>
 
                         <div className="flex justify-end">
                             <div className="mb-5">
                                 <div className="flex items-end justify-center">
-                                    <button type="button" onClick={() => setModal2(true)} className="btn btn-info">
-                                        회원 탈퇴
+                                    <button type="button" onClick={() => setModal2(true)} className="btn btn-dark">
+                                        마스킹 해제
                                     </button>
                                 </div>
                                 <Transition appear show={modal2} as={Fragment}>
@@ -314,8 +319,8 @@ const MemberManagerListTable = () => {
                                         >
                                             <div className="fixed inset-0" />
                                         </Transition.Child>
-                                        <div className="fixed inset-0 bg-[black]/60 z-[999] overflow-y-auto">
-                                            <div className="flex items-center justify-center min-h-screen px-4">
+                                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                            <div className="flex min-h-screen items-center justify-center px-4">
                                                 <Transition.Child
                                                     as={Fragment}
                                                     enter="ease-out duration-300"
@@ -325,32 +330,24 @@ const MemberManagerListTable = () => {
                                                     leaveFrom="opacity-100 scale-100"
                                                     leaveTo="opacity-0 scale-95"
                                                 >
-                                                    <Dialog.Panel as="div" className="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-screen-lg my-8 text-black dark:text-white-dark">
-                                                        <div className="flex bg-[#fbfbfb] dark:bg-[#121c2c] items-center justify-center py-12">
-                                                            <h5 className="font-bold text-lg text-center">개인정보 열람 사유 입력</h5>
+                                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                                        <div className="flex items-center justify-center bg-[#fbfbfb] py-12 dark:bg-[#121c2c]">
+                                                            <h5 className="text-center text-lg font-bold">개인정보 열람 사유 입력</h5>
                                                         </div>
-                                                        <div className="grid grid-cols-12 gap-px border border-gray-300 rounded-md h-40">
+                                                        <div className="grid h-40 grid-cols-12 gap-px rounded-md border border-gray-300">
                                                             {/* Label */}
-                                                            <div className="col-span-2 bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r text-sm">
-                                                                행사내용
-                                                            </div>
+                                                            <div className="col-span-2 flex items-center justify-center border-r bg-gray-100 p-2 text-center text-sm font-semibold">행사내용</div>
 
                                                             {/* Input Area */}
-                                                            <div className="col-span-10 p-2 bg-white">
-                                                                <textarea
-                                                                    name="content"
-                                                                    value={"input area"}
-                                                                    className="w-full h-full border-none focus:outline-none resize-none pt-14 "
-                                                                    readOnly
-                                                                />
+                                                            <div className="col-span-10 bg-white p-2">
+                                                                <textarea name="content" value={'input area'} className="h-full w-full resize-none border-none pt-14 focus:outline-none " readOnly />
                                                             </div>
                                                         </div>
 
-                                                        <div className="flex justify-center items-center my-10 pr-2">
-                                                            <button type="button" className="btn btn-outline-danger" onClick={() => setModal2(false)}>
-                                                                완료
+                                                        <div className="my-10 flex items-center justify-center pr-2">
+                                                            <button type="button" className="btn btn-dark" onClick={() => setModal2(false)}>
+                                                                목록
                                                             </button>
-
                                                         </div>
                                                     </Dialog.Panel>
                                                 </Transition.Child>
@@ -362,10 +359,11 @@ const MemberManagerListTable = () => {
                         </div>
                     </div>
                     <div className="flex justify-center gap-2">
-                        <button className="px-4 py-2 bg-black text-white rounded-md">목록</button>
+                        <button type="button" className="btn btn-outline-dark" onClick={handleClose}>
+                            목록
+                        </button>
                     </div>
                 </>
-
             )}
         </div>
     );

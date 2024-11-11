@@ -329,7 +329,6 @@ const PopUpsListTable = () => {
     };
 
     return (
-
         <div className="panel mt-6">
             {!showDetailContent ? (
                 <>
@@ -379,9 +378,15 @@ const PopUpsListTable = () => {
 
                             <div className="w-full">
                                 <div className="flex">
-                                    <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                                    <input
+                                        type="text"
+                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                        placeholder="검색어 입력"
+                                        value={search}
+                                        onChange={(e) => setSearch(e.target.value)}
+                                    />
 
-                                    <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none text-nowrap">
+                                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
                                         검색
                                     </button>
                                 </div>
@@ -389,7 +394,7 @@ const PopUpsListTable = () => {
                         </div>
                     </div>
                     <div className="mb-4 flex items-center justify-end">
-                        <button onClick={handleRegisterClick} className="mt-4 px-4 py-2 flex gap-2 border rounded-md bg-blue-600 text-white">
+                        <button onClick={handleRegisterClick} className="mt-4 flex gap-2 rounded-md border bg-blue-600 px-4 py-2 text-white">
                             <IconPlus />
                             <span>등록</span>
                         </button>
@@ -422,10 +427,10 @@ const PopUpsListTable = () => {
                                 },
                                 {
                                     accessor: 'status',
-                                    title: '활성화 여부',
+                                    title: '표출여부',
                                     sortable: true,
-                                    hidden: hideCols.includes('status'),
-                                    // textAlign: 'center',
+                                    textAlign: 'center',
+                                    render: (record) => <span className="font-bold">{record.status as React.ReactNode}</span>,
                                 },
                                 {
                                     accessor: 'registration_date',
@@ -445,11 +450,8 @@ const PopUpsListTable = () => {
                                     accessor: 'edit',
                                     title: '수정',
                                     render: (record) => (
-                                        <div className="flex h-8 w-12 items-center justify-center rounded-md bg-green-500 shadow-md transition-colors duration-200 hover:bg-green-600">
-                                            <button
-                                                onClick={() => handleEditClick(record)}
-                                                className="font-semibold text-white"
-                                            >
+                                        <div className="flex">
+                                            <button onClick={() => handleEditClick(record)} type="button" className="btn btn-success">
                                                 수정
                                             </button>
                                         </div>
@@ -470,76 +472,76 @@ const PopUpsListTable = () => {
                     </div>
                 </>
             ) : (
-                <div className="mx-auto p-6 bg-white">
-                    <div className="grid grid-cols-5 gap-y-4 gap-x-2">
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">표출 우선순위</div>
+                <div className="mx-auto bg-white p-6">
+                    <div className="grid grid-cols-5 gap-x-2 gap-y-4">
+                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출 우선순위</div>
                         <input
                             type="text"
                             name="priority"
                             value={formData.priority}
                             onChange={handleChange}
                             placeholder="우선순위를 입력하세요"
-                            className="col-span-4 border border-gray-300 rounded px-2 py-1 focus:outline-none"
+                            className="col-span-4 rounded border border-gray-300 px-2 py-1 focus:outline-none"
                         />
 
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">타이틀</div>
+                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">타이틀</div>
                         <input
                             type="text"
                             name="title"
                             value={formData.title}
                             onChange={handleChange}
                             placeholder="타이틀을 입력하세요"
-                            className="col-span-4 border border-gray-300 rounded px-2 py-1 focus:outline-none"
+                            className="col-span-4 rounded border border-gray-300 px-2 py-1 focus:outline-none"
                         />
 
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">등록일</div>
+                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록일</div>
                         <input
                             type="text"
                             name="registrationDate"
                             value={formData.registrationDate}
                             readOnly
                             placeholder="등록일이 자동으로 표시됩니다"
-                            className="col-span-4 border border-gray-300 rounded px-2 py-1 focus:outline-none bg-gray-100"
+                            className="col-span-4 rounded border border-gray-300 bg-gray-100 px-2 py-1 focus:outline-none"
                         />
 
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">등록자</div>
+                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록자</div>
                         <input
                             type="text"
                             name="registeredBy"
                             value={formData.registeredBy}
                             readOnly
                             placeholder="등록자가 자동으로 표시됩니다"
-                            className="col-span-4 border border-gray-300 rounded px-2 py-1 focus:outline-none bg-gray-100"
+                            className="col-span-4 rounded border border-gray-300 bg-gray-100 px-2 py-1 focus:outline-none"
                         />
 
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">마지막 수정일</div>
+                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정일</div>
                         <input
                             type="text"
                             name="lastModifiedDate"
                             value={formData.lastModifiedDate}
                             readOnly
                             placeholder="마지막 수정일이 자동으로 표시됩니다"
-                            className="col-span-4 border border-gray-300 rounded px-2 py-1 focus:outline-none bg-gray-100"
+                            className="col-span-4 rounded border border-gray-300 bg-gray-100 px-2 py-1 focus:outline-none"
                         />
 
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">마지막 수정자</div>
+                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정자</div>
                         <input
                             type="text"
                             name="lastModifiedBy"
                             value={formData.lastModifiedBy}
                             readOnly
                             placeholder="마지막 수정자가 자동으로 표시됩니다"
-                            className="col-span-4 border border-gray-300 rounded px-2 py-1 focus:outline-none bg-gray-100"
+                            className="col-span-4 rounded border border-gray-300 bg-gray-100 px-2 py-1 focus:outline-none"
                         />
 
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">이미지</div>
-                        <div className="col-span-4 bg-blue-700 text-white p-4 rounded flex flex-col items-center text-center text-sm">
+                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">이미지</div>
+                        <div className="col-span-4 flex flex-col items-center rounded bg-blue-700 p-4 text-center text-sm text-white">
                             <p>“표출형 팝업 관리 기능</p>
                             <p>테스트용 팝업 입니다.”</p>
                             <p>이 영역에 팝업이 출력됩니다.</p>
                         </div>
 
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">이미지 업로드</div>
+                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">이미지 업로드</div>
                         <div className="col-span-4 flex items-center gap-2">
                             <input
                                 type="text"
@@ -547,29 +549,29 @@ const PopUpsListTable = () => {
                                 value={formData.imageFileName}
                                 readOnly
                                 placeholder="파일 이름이 자동으로 표시됩니다"
-                                className="flex-grow border border-gray-300 rounded px-2 py-1 focus:outline-none bg-gray-100"
+                                className="flex-grow rounded border border-gray-300 bg-gray-100 px-2 py-1 focus:outline-none"
                             />
-                            <button className="bg-red-500 text-white px-4 py-1 rounded">파일선택</button>
+                            <button className="rounded bg-red-500 px-4 py-1 text-white">파일선택</button>
                         </div>
 
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">저장경로</div>
+                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">저장경로</div>
                         <input
                             type="text"
                             name="imageUploadPath"
                             value={formData.imageUploadPath}
                             readOnly
                             placeholder="파일 경로가 자동으로 표시됩니다"
-                            className="col-span-4 border border-gray-300 rounded px-2 py-1 focus:outline-none bg-gray-100"
+                            className="col-span-4 rounded border border-gray-300 bg-gray-100 px-2 py-1 focus:outline-none"
                         />
 
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">표출기간</div>
+                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출기간</div>
                         <div className="col-span-4 flex items-center gap-2">
                             <input
                                 type="date"
                                 name="displayPeriodStart"
                                 value={formData.displayPeriodStart}
                                 onChange={handleChange}
-                                className="border border-gray-300 rounded px-2 py-1 focus:outline-none"
+                                className="rounded border border-gray-300 px-2 py-1 focus:outline-none"
                             />
                             <span>~</span>
                             <input
@@ -577,46 +579,34 @@ const PopUpsListTable = () => {
                                 name="displayPeriodEnd"
                                 value={formData.displayPeriodEnd}
                                 onChange={handleChange}
-                                className="border border-gray-300 rounded px-2 py-1 focus:outline-none"
+                                className="rounded border border-gray-300 px-2 py-1 focus:outline-none"
                             />
                         </div>
 
-                        <div className="bg-gray-100 p-2 font-semibold flex items-center justify-center text-center border-r">다시표시 여부</div>
+                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">다시표시 여부</div>
                         <div className="col-span-4 flex items-center space-x-4">
                             <label className="flex items-center">
-                                <input
-                                    type="radio"
-                                    name="displayAgain"
-                                    value="사용"
-                                    checked={formData.displayAgain === '사용'}
-                                    onChange={handleChange}
-                                    className="form-radio"
-                                />
+                                <input type="radio" name="displayAgain" value="사용" checked={formData.displayAgain === '사용'} onChange={handleChange} className="form-radio" />
                                 <span className="ml-2">사용</span>
                             </label>
                             <label className="flex items-center">
-                                <input
-                                    type="radio"
-                                    name="displayAgain"
-                                    value="미사용"
-                                    checked={formData.displayAgain === '미사용'}
-                                    onChange={handleChange}
-                                    className="form-radio"
-                                />
+                                <input type="radio" name="displayAgain" value="미사용" checked={formData.displayAgain === '미사용'} onChange={handleChange} className="form-radio" />
                                 <span className="ml-2">미사용</span>
                             </label>
                         </div>
                     </div>
 
-                    <div className="flex justify-end mt-6 space-x-4">
-                        <button className="px-4 py-2 border border-gray-300 rounded" onClick={handleListClick}>목록</button>
-                        <button className="px-4 py-2 bg-blue-500 text-white rounded" onClick={handleListClick}>등록</button>
+                    <div className="mt-6 flex justify-end space-x-4">
+                        <button className="rounded border border-gray-300 px-4 py-2" onClick={handleListClick}>
+                            목록
+                        </button>
+                        <button className="rounded bg-blue-500 px-4 py-2 text-white" onClick={handleListClick}>
+                            등록
+                        </button>
                     </div>
                 </div>
-
             )}
         </div>
-
     );
 };
 

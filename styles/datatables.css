@@ -136,32 +136,31 @@ table tr .mantine-Checkbox-root {
     align-items: center;
     justify-content: center;
     width: 100%;
+    margin-top: 1rem;
 }
 
 .mantine-focus-auto.mantine-active.mantine-datatable-pagination-pages-control.m_326d024a.mantine-Pagination-control.m_87cf2631.mantine-UnstyledButton-root {
     height: 2rem;
     width: 2rem;
-    border: 1px solid var(--mantine-color-gray-3); /* Viền nhạt */
-    background-color: var(--mantine-color-white); /* Nền trắng */
-    color: var(--mantine-color-text); /* Màu chữ */
+    border: 1px solid var(--mantine-color-gray-3); 
+    background-color: var(--mantine-color-white); 
+    color: var(--mantine-color-text); 
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 0.25rem; /* Bo tròn góc */
+    border-radius: 0.25rem;
     font-size: var(--mantine-font-size-sm);
     cursor: pointer;
     transition: background-color 0.3s, color 0.3s;
 }
 
-/* Định dạng cho trạng thái đang chọn (active) */
 .mantine-focus-auto.mantine-active.mantine-datatable-pagination-pages-control.m_326d024a.mantine-Pagination-control.m_87cf2631.mantine-UnstyledButton-root[data-active] {
-    background-color: var(--mantine-primary-color-7); /* Nền xanh đậm */
-    color: var(--mantine-color-white); /* Chữ trắng */
+    background-color: var(--mantine-primary-color-7); 
+    color: var(--mantine-color-white); 
 }
 
-/* Hiệu ứng hover */
 .mantine-focus-auto.mantine-active.mantine-datatable-pagination-pages-control.m_326d024a.mantine-Pagination-control.m_87cf2631.mantine-UnstyledButton-root:hover {
-    background-color: var(--mantine-color-gray-1); /* Màu nền khi hover */
+    background-color: var(--mantine-color-gray-1); 
     color: var(--mantine-color-text);
 }
 
