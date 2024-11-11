@@ -1,10 +1,11 @@
 'use client';
 import IconPlus from '@/components/icon/icon-plus';
 import { DataTable } from 'mantine-datatable';
-import { useEffect, useState, Fragment } from 'react';
+import { useEffect, useState, Fragment, useRef } from 'react';
 import 'tippy.js/dist/tippy.css';
 import { Dialog, Transition } from '@headlessui/react';
 import IconX from '@/components/icon/icon-x';
+import Image from 'next/image';
 
 const rowData = [
     {
@@ -28,6 +29,7 @@ const rowData = [
 ];
 
 type RowData = {
+    bannerId: number;
     bannerGroup: string;
     bannerName: string;
     link: string;
@@ -45,11 +47,10 @@ const MainBannerListTable = () => {
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const initialRecords = rowData.slice(0, pageSize);
     const [recordsData, setRecordsData] = useState(initialRecords);
-    const [showDetailTable, setShowDetailTable] = useState(false);
-    const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
     const [modal3, setModal3] = useState(false);
     const [modaldel, setModalDel] = useState(false);
-
+    const [file, setFile] = useState<any>(null);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
@@ -60,27 +61,8 @@ const MainBannerListTable = () => {
         setRecordsData(rowData.slice(from, to));
     }, [page, pageSize]);
 
-    const handleRowClick = () => {
-        setShowDetailTable(!showDetailTable);
-    };
-
-    const handleRowEditClick = (record) => {
-        setSelectedRow(record);
-        setFormData({
-            bannerGroup: '',
-            bannerName: record.bannerName,
-            link: record.link,
-            order: record.order,
-            text1: record.text,
-            text2: '',
-            text3: '',
-            image: record.imageUrl,
-            status: 'active',
-        });
-        setShowDetailTable(true);
-    };
-
     const [formData, setFormData] = useState({
+        bannerId: 0,
         bannerGroup: '',
         bannerName: '',
         link: '',
@@ -89,39 +71,66 @@ const MainBannerListTable = () => {
         text2: '',
         text3: '',
         image: '',
-        status: 'active',
+        status: 'O',
     });
 
-    useEffect(() => {
-        if (selectedRow) {
-            setFormData({
-                bannerGroup: '',
-                bannerName: selectedRow.bannerName,
-                link: selectedRow.link,
-                order: selectedRow.order,
-                text1: selectedRow.text1,
-                text2: selectedRow.text2,
-                text3: selectedRow.text3,
-                image: selectedRow.image,
-                status: 'active',
-            });
-        }
-    }, [selectedRow]);
+    const handleRegisterClick = () => {
+        setFormData({
+            bannerId: 0,
+            bannerGroup: '',
+            bannerName: '',
+            link: '',
+            order: '',
+            text1: '',
+            text2: '',
+            text3: '',
+            image: '',
+            status: 'O',
+        });
+        setModal3(true);
+    };
 
-    const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        setFormData({ ...formData, [name]: value });
+    const handleEditClick = (record: RowData) => {
+        setFormData({
+            bannerId: record.bannerId as number,
+            bannerGroup: record.bannerGroup || '',
+            bannerName: record.bannerName,
+            link: record.link,
+            order: record.order,
+            text1: record.text1 || 'TTA통합표준포털서비스',
+            text2: record.text2 || 'ICT 표준화의 기준',
+            text3: record.text3 || 'ICT기술 표준화를 선도하는 TTA의 통합 표준포털 서비스 입니다.',
+            image: record.image || '',
+            status: record.status || 'O',
+        });
+        setModal3(true);
     };
 
     const handleFileChange = (e) => {
-        setFormData({ ...formData, image: e.target.files[0] });
+        const uploadedFile = e.target.files[0];
+        if (uploadedFile) {
+            setFile(uploadedFile);
+        }
+    };
+
+    const handleUploadClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleRemoveFile = () => {
+        setFile(null);
+    };
+
+    const handleChange = (e: { target: { name: any; value: any } }) => {
+        const { name, value } = e.target;
+        setFormData((prevData) => ({ ...prevData, [name]: value }));
     };
 
     return (
         <div className="panel mt-6">
             <>
                 <div className="mb-4 flex items-center justify-end">
-                    <button className="mt-4 flex gap-2 rounded-md border bg-blue-600 px-4 py-2 text-white" onClick={handleRowClick}>
+                    <button className="mt-4 flex gap-2 rounded-md border bg-blue-600 px-4 py-2 text-white" onClick={handleRegisterClick}>
                         <IconPlus />
                         <span>등록</span>
                     </button>
@@ -147,8 +156,8 @@ const MainBannerListTable = () => {
                                 accessor: 'link',
                                 title: '링크',
                                 render: (record) => (
-                                    <a href={record.link} target="_blank" rel="noopener noreferrer">
-                                        {record.link}
+                                    <a href={record.link as string} target="_blank" rel="noopener noreferrer">
+                                        {record.link as string}
                                     </a>
                                 ),
                             },
@@ -168,15 +177,10 @@ const MainBannerListTable = () => {
                             {
                                 accessor: 'edit',
                                 title: '수정',
-                                render: (record) => (
-                                    <div
-                                        className="flex h-7 w-12 items-center justify-center rounded-md bg-green-500 shadow-md transition-colors duration-200 hover:bg-green-600"
-                                        onClick={() => setModal3(true)}
-                                    >
-                                        <button type="button" className="btn btn-success">
-                                            수정
-                                        </button>
-                                    </div>
+                                render: (record: Record<string, unknown>) => (
+                                    <button onClick={() => handleEditClick(record as RowData)} type="button" className="btn btn-success">
+                                        상세
+                                    </button>
                                 ),
                             },
                             {
@@ -220,105 +224,117 @@ const MainBannerListTable = () => {
                                         leaveTo="opacity-0 scale-95"
                                     >
                                         <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
-                                            <div>
-                                                <div className="mb-8 grid grid-cols-1 gap-2 bg-gray-200 p-2 sm:grid-cols-5 sm:gap-px sm:p-0">
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">배너그룹</div>
-                                                    <div className="col-span-4 border-r border-t bg-white p-2">
-                                                        <select
-                                                            name="bannerGroup"
-                                                            value={formData.bannerGroup}
-                                                            onChange={handleInputChange}
-                                                            className="w-full rounded border border-gray-300 p-2 focus:outline-none sm:w-[20rem]"
-                                                        >
-                                                            <option value="">배너그룹 선택</option>
-                                                            <option value="group1">Group 1</option>
-                                                            <option value="group2">Group 2</option>
+                                            <button
+                                                type="button"
+                                                onClick={() => setModal3(false)}
+                                                className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+
+                                            <div className="p-5">
+                                                <form>
+                                                    <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                        <label htmlFor="title" className="w-24 shrink-0">
+                                                            배너그룹
+                                                        </label>
+                                                        <select id="ctnSelect1" className="form-select text-white-dark" required>
+                                                            <option>배너그룹 선택</option>
+                                                            <option>하나</option>
+                                                            <option>둘</option>
+                                                            <option>삼</option>
                                                         </select>
                                                     </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">배너명</div>
-                                                    <div className="col-span-4 border-r border-t bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="sitename"
-                                                            value={formData.bannerName}
-                                                            readOnly
-                                                            placeholder="배너명 입력"
-                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                        />
+                                                    <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                        <label htmlFor="title" className="w-24 shrink-0">
+                                                            배너명
+                                                        </label>
+                                                        <input id="title" type="text" placeholder="메인배너 테스트 01" className="form-input" value={formData.bannerName} />
                                                     </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">링크</div>
-                                                    <div className="col-span-4 border-b border-r border-t bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="sitename"
-                                                            value={formData.link}
-                                                            placeholder="링크 주소 입력"
-                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                        />
+                                                    <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                        <label htmlFor="title" className="w-24 shrink-0">
+                                                            링크
+                                                        </label>
+                                                        <input id="title" type="text" placeholder="링크 주소 입력" className="form-input" value={formData.link} />
                                                     </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">순서</div>
-                                                    <div className="col-span-4 flex flex-col border-b border-r border-t bg-white p-2 sm:flex-row">
-                                                        <input
-                                                            type="text"
-                                                            name="sitename"
-                                                            value={formData.order}
-                                                            placeholder="0"
-                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none sm:w-[20rem]"
-                                                        />
-                                                        <span className="mt-2 text-sm sm:ml-2 sm:mt-0">*숫자가 높을수록 먼저 출력됩니다.</span>
+                                                    <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                        <label htmlFor="title" className="w-24 shrink-0">
+                                                            순서
+                                                        </label>
+                                                        <input id="title" type="text" placeholder="0" className="form-input ml-0 w-36" value={formData.order} />
+                                                        <span>*숫자가 높을수록 먼저 출력됩니다.</span>
                                                     </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">텍스트1</div>
-                                                    <div className="col-span-4 border-b border-r border-t bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="sitename"
-                                                            value={formData.text1}
-                                                            placeholder="텍스트 입력"
-                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                        />
+                                                    <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                        <label htmlFor="title" className="w-24 shrink-0">
+                                                            텍스트1
+                                                        </label>
+                                                        <input id="title" type="text" placeholder="텍스트1 입력" className="form-input" value={formData.text1} />
                                                     </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">텍스트2</div>
-                                                    <div className="col-span-4 border-b border-r border-t bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="sitename"
-                                                            value={formData.text2}
-                                                            placeholder="텍스트 입력"
-                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                        />
+                                                    <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                        <label htmlFor="title" className="w-24 shrink-0">
+                                                            텍스트2
+                                                        </label>
+                                                        <input id="title" type="text" placeholder="텍스트2 입력" className="form-input" value={formData.text2} />
                                                     </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">텍스트3</div>
-                                                    <div className="col-span-4 border-b border-r border-t bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="sitename"
-                                                            value={formData.text3}
-                                                            placeholder="텍스트 입력"
-                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                        />
+                                                    <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                        <label htmlFor="title" className="w-24 shrink-0">
+                                                            텍스트3
+                                                        </label>
+                                                        <input id="title" type="text" placeholder="텍스트3 입력" className="form-input" value={formData.text3} />
                                                     </div>
-                                                    <div className="col-span-1 flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold sm:col-span-5">텍스트 추가 +</div>
+                                                    <div className="mb-4 items-center justify-between gap-5 rounded-md bg-gray-300 p-2 sm:flex md:gap-10">
+                                                        <h1 className="flex w-full items-center justify-center text-center">텍스트 추가 +</h1>
+                                                    </div>
 
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출여부</div>
-                                                    <div className="col-span-4 flex flex-col items-start gap-2 border-b border-r bg-white p-2 sm:flex-row sm:items-center">
-                                                        <label className="flex items-center">
-                                                            <input type="radio" name="status" value="active" checked={formData.status === 'active'} onChange={handleInputChange} className="mr-2" />
-                                                            표출함
+                                                    <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                        <label htmlFor="attachment" className="w-24 shrink-0">
+                                                            첨부파일
                                                         </label>
-                                                        <label className="flex items-center">
-                                                            <input type="radio" name="status" value="inactive" checked={formData.status === 'inactive'} onChange={handleInputChange} className="mr-2" />
-                                                            표출안함
-                                                        </label>
+                                                        <div className="flex grow">
+                                                            <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
+                                                                파일선택
+                                                            </button>
+                                                            <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
+                                                            <input
+                                                                type="text"
+                                                                id="attachment"
+                                                                placeholder="No file selected"
+                                                                value={file ? file.name : ''}
+                                                                readOnly
+                                                                className={`form-input rounded-l-none ${file && 'rounded-none'}`}
+                                                            />
+                                                            {file && (
+                                                                <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
+                                                                    파일삭제
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div className={`mt-8 flex items-center justify-end`}>
-                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
-                                                        목록
-                                                    </button>
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModal3(false)}>
-                                                        등록
-                                                    </button>
-                                                </div>
+                                                    <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                        <label htmlFor="activate" className="w-28 shrink-0">
+                                                            표출여부
+                                                        </label>
+                                                        <div className="flex gap-4">
+                                                            <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
+                                                                <input type="radio" className="form-radio" name="status" value="O" checked={formData.status === 'O'} onChange={handleChange} />
+                                                                <span className="ltr:pl-2 rtl:pr-2">노출</span>
+                                                            </label>
+                                                            <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
+                                                                <input type="radio" className="form-radio" name="status" value="X" checked={formData.status === 'X'} onChange={handleChange} />
+                                                                <span className="ltr:pl-2 rtl:pr-2">일시정지</span>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className={`mt-8 flex items-center justify-end`}>
+                                                        <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
+                                                            목록
+                                                        </button>
+                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModal3(false)}>
+                                                            등록
+                                                        </button>
+                                                    </div>
+                                                </form>
                                             </div>
                                         </Dialog.Panel>
                                     </Transition.Child>

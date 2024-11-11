@@ -9,6 +9,7 @@ import PerfectScrollbar from 'react-perfect-scrollbar';
 import { useDispatch, useSelector } from 'react-redux';
 import IconCaretsDown from '../icon/icon-carets-down';
 import { usePathname } from 'next/navigation';
+import { menuData } from '../data';
 
 const Sidebar = () => {
     const dispatch = useDispatch();
@@ -68,321 +69,76 @@ const Sidebar = () => {
 
                 <PerfectScrollbar className="h-[calc(100vh-80px)]">
                     <ul className="space-y-1 p-4">
-                        <li className={`menu nav-item ${isActive('/') ? 'border-l-4 border-blue-500 bg-blue-100 dark:bg-blue-900' : ''}`} onClick={() => handleItemClick('/')}>
-                            <Link href="/" className="nav-link flex items-center space-x-3">
-                                <span>홈 (대시보드)</span>
-                            </Link>
-                        </li>
-
-                        <li className="menu nav-item">
-                            <button type="button" className={`${submenuOpen['표준화포털'] ? 'active' : ''} nav-link group w-full`} onClick={() => toggleMenu('표준화포털')}>
-                                <span>표준화포털</span>
-                                <IconCaretDown className={`${submenuOpen['표준화포털'] ? 'rotate-0' : '-rotate-90'}`} />
-                            </button>
-                            <AnimateHeight duration={300} height={submenuOpen['표준화포털'] ? 'auto' : 0}>
-                                <ul className="sub-menu border-l border-gray-300 pl-4 text-gray-700 dark:border-gray-700 dark:text-gray-300">
-                                    <li>
-                                        <button type="button" className={`${subSubmenuOpen['시스템 관리'] ? 'active' : ''} nav-link group w-full`} onClick={() => toggleSubMenu('시스템 관리')}>
-                                            <span className="pr-8">시스템 관리</span>
-                                            <IconCaretDown className={`${subSubmenuOpen['시스템 관리'] ? 'rotate-0' : '-rotate-90'}`} />
+                        {menuData.map((item, index) => (
+                            <li key={index} className="menu nav-item">
+                                {item.href ? (
+                                    <Link href={item.href} className={`nav-link flex items-center space-x-3 ${isActive(item.activeCondition as string) ? 'font-semibold text-blue-500' : ''}`}>
+                                        <span>{item.label}</span>
+                                    </Link>
+                                ) : (
+                                    <>
+                                        <button type="button" className={`nav-link group w-full ${submenuOpen[item.label] ? 'active' : ''}`} onClick={() => toggleMenu(item.label)}>
+                                            <span>{item.label}</span>
+                                            <IconCaretDown className={`${submenuOpen[item.label] ? 'rotate-0' : '-rotate-90'}`} />
                                         </button>
-                                        <AnimateHeight duration={300} height={subSubmenuOpen['시스템 관리'] ? 'auto' : 0}>
-                                            <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
-                                                <li className={isActive('/apps/mainbannerManager/list') ? 'font-semibold text-blue-500' : ''}>
-                                                    <Link href="/apps/mainbannerManager/list" onClick={() => handleItemClick('/apps/mainbannerManager/list')}>
-                                                        메인배너 관리
-                                                    </Link>
-                                                </li>
-                                                <li className={isActive('/apps/popups/list') ? 'font-semibold text-blue-500' : ''}>
-                                                    <Link href="/apps/popups/list" onClick={() => handleItemClick('/apps/popups/list')}>
-                                                        팝업 관리
-                                                    </Link>
-                                                </li>
-                                                <li className={isActive('/apps/majorEvent/list') ? 'font-semibold text-blue-500' : ''}>
-                                                    <Link href="/apps/majorEvent/list" onClick={() => handleItemClick('/apps/majorEvent/list')}>
-                                                        주요행사 관리
-                                                    </Link>
-                                                </li>
-                                                <li className={isActive('/apps/siteManager/list') ? 'font-semibold text-blue-500' : ''}>
-                                                    <Link href="/apps/siteManager/list" onClick={() => handleItemClick('/apps/siteManager/list')}>
-                                                        사이트 관리
-                                                    </Link>
-                                                </li>
-                                                <li className={isActive('/apps/menuManager/list') ? 'font-semibold text-blue-500' : ''}>
-                                                    <Link href="/apps/menuManager/list" onClick={() => handleItemClick('/apps/menuManager/list')}>
-                                                        메뉴 관리
-                                                    </Link>
-                                                </li>
-                                                <li className={isActive('/apps/termsManager/list') ? 'font-semibold text-blue-500' : ''}>
-                                                    <Link href="/apps/termsManager/list" onClick={() => handleItemClick('/apps/termsManager/list')}>
-                                                        약관 관리
-                                                    </Link>
-                                                </li>
-                                                <li className={isActive('/apps/codeManager/list') ? 'font-semibold text-blue-500' : ''}>
-                                                    <Link href="/apps/codeManager/list" onClick={() => handleItemClick('/apps/codeManager/list')}>
-                                                        코드 관리
-                                                    </Link>
-                                                </li>
-                                                <li className={isActive('/apps/IPblockManager/list') ? 'font-semibold text-blue-500' : ''}>
-                                                    <Link href="/apps/IPblockManager/list" onClick={() => handleItemClick('/apps/IPblockManager/list')}>
-                                                        IP 차단 관리
-                                                    </Link>
-                                                </li>
+                                        <AnimateHeight duration={300} height={submenuOpen[item.label] ? 'auto' : 0}>
+                                            <ul className="sub-menu border-l border-gray-300 pl-4 text-gray-700 dark:border-gray-700 dark:text-gray-300">
+                                                {item.submenu?.map((subitem, subIndex) => (
+                                                    <li key={subIndex}>
+                                                        <button
+                                                            type="button"
+                                                            className={`nav-link group w-full ${subSubmenuOpen[subitem.label] ? 'active' : ''}`}
+                                                            onClick={() => toggleSubMenu(subitem.label)}
+                                                        >
+                                                            <span>{subitem.label}</span>
+                                                            <IconCaretDown className={`${subSubmenuOpen[subitem.label] ? 'rotate-0' : '-rotate-90'}`} />
+                                                        </button>
+                                                        <AnimateHeight duration={300} height={subSubmenuOpen[subitem.label] ? 'auto' : 0}>
+                                                            <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
+                                                                {subitem.subSubmenu?.map((subsubitem, subsubIndex) => (
+                                                                    <li key={subsubIndex}>
+                                                                        {subsubitem.href ? (
+                                                                            <Link href={subsubitem.href} className={`nav-link ${pathName === subsubitem.href ? 'font-semibold text-blue-500' : ''}`}>
+                                                                                {subsubitem.label}
+                                                                            </Link>
+                                                                        ) : (
+                                                                            <>
+                                                                                <button
+                                                                                    type="button"
+                                                                                    className={`nav-link group w-full ${sub2SubmenuOpen[subsubitem.label] ? 'active' : ''}`}
+                                                                                    onClick={() => toggleSub2Menu(subsubitem.label)}
+                                                                                >
+                                                                                    {subsubitem.label}
+                                                                                    <IconCaretDown className={`${sub2SubmenuOpen[subsubitem.label] ? 'rotate-0' : '-rotate-90'}`} />
+                                                                                </button>
+                                                                                <AnimateHeight duration={300} height={sub2SubmenuOpen[subsubitem.label] ? 'auto' : 0}>
+                                                                                    <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
+                                                                                        {subsubitem.sub2Submenu?.map((sub2item, sub2Index) => (
+                                                                                            <li key={sub2Index}>
+                                                                                                <Link
+                                                                                                    href={sub2item.href}
+                                                                                                    className={`nav-link ${pathName === sub2item.href ? 'font-semibold text-blue-500' : ''}`}
+                                                                                                >
+                                                                                                    {sub2item.label}
+                                                                                                </Link>
+                                                                                            </li>
+                                                                                        ))}
+                                                                                    </ul>
+                                                                                </AnimateHeight>
+                                                                            </>
+                                                                        )}
+                                                                    </li>
+                                                                ))}
+                                                            </ul>
+                                                        </AnimateHeight>
+                                                    </li>
+                                                ))}
                                             </ul>
                                         </AnimateHeight>
-                                    </li>
-                                    <li>
-                                        <button type="button" className={`${subSubmenuOpen['사용자 관리'] ? 'active' : ''} nav-link group w-full`} onClick={() => toggleSubMenu('사용자 관리')}>
-                                            <span className="pr-4">사용자 관리</span>
-                                            <IconCaretDown className={`${subSubmenuOpen['사용자 관리'] ? 'rotate-0' : '-rotate-90'}`} />
-                                        </button>
-                                        <AnimateHeight duration={300} height={subSubmenuOpen['사용자 관리'] ? 'auto' : 0}>
-                                            <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
-                                                <li className={isActive('/apps/memberManager/list') ? 'font-semibold text-blue-500' : ''}>
-                                                    <Link href="/apps/memberManager/list" onClick={() => handleItemClick('/apps/memberManager/list')}>
-                                                        회원관리
-                                                    </Link>
-                                                </li>
-                                                <li className={isActive('/apps/TTAStaffManager/list') ? 'font-semibold text-blue-500' : ''}>
-                                                    <Link href="/apps/TTAStaffManager/list" onClick={() => handleItemClick('/apps/TTAStaffManager/list')}>
-                                                        TTA직원관리
-                                                    </Link>
-                                                </li>
-                                                <li className={isActive('/apps/infoProcessingLog/list') ? 'font-semibold text-blue-500' : ''}>
-                                                    <Link href="/apps/infoProcessingLog/list" onClick={() => handleItemClick('/apps/infoProcessingLog/list')}>
-                                                        개인정보처리이력
-                                                    </Link>
-                                                </li>
-                                            </ul>
-                                        </AnimateHeight>
-                                    </li>
-                                    <li>
-                                        <button type="button" className={`${subSubmenuOpen['권한관리'] ? 'active' : ''} nav-link group w-full`} onClick={() => toggleSubMenu('권한관리')}>
-                                            <span className="pr-8">권한관리</span>
-                                            <IconCaretDown className={`${subSubmenuOpen['권한관리'] ? 'rotate-0' : '-rotate-90'}`} />
-                                        </button>
-                                        <AnimateHeight duration={300} height={subSubmenuOpen['권한관리'] ? 'auto' : 0}>
-                                            <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
-                                                <li className={isActive('/apps/memberManager/list') ? 'font-semibold text-blue-500' : ''}>
-                                                    <Link href="/apps/topManager/list" onClick={() => handleItemClick('/apps/memberManager/list')}>
-                                                        최고관리자 관리
-                                                    </Link>
-                                                </li>
-                                                <li className={isActive('/apps/TTAStaffManager/list') ? 'font-semibold text-blue-500' : ''}>
-                                                    <Link href="/apps/permissionsManager/list" onClick={() => handleItemClick('/apps/TTAStaffManager/list')}>
-                                                        권한 관리
-                                                    </Link>
-                                                </li>
-                                                <li className={isActive('/apps/employeeAccess/list') ? 'font-semibold text-blue-500' : ''}>
-                                                    <Link href="/apps/employeeAccess/list" onClick={() => handleItemClick('/apps/employeeAccess/list')}>
-                                                        직원권한 관리
-                                                    </Link>
-                                                </li>
-                                            </ul>
-                                        </AnimateHeight>
-                                    </li>
-
-                                    <li>
-                                        <button type="button" className={`${subSubmenuOpen['발간물 관리'] ? 'active' : ''} nav-link group w-full`} onClick={() => toggleSubMenu('발간물 관리')}>
-                                            <span className="pr-8">발간물 관리</span>
-                                            <IconCaretDown className={`${subSubmenuOpen['발간물 관리'] ? 'rotate-0' : '-rotate-90'}`} />
-                                        </button>
-                                        <AnimateHeight duration={300} height={subSubmenuOpen['발간물 관리'] ? 'auto' : 0}>
-                                            <ul className="pl-4">
-                                                <li>
-                                                    <button
-                                                        type="button"
-                                                        className={`${sub2SubmenuOpen['정기간행물 관리'] ? 'active' : ''} nav-link group w-full`}
-                                                        onClick={() => toggleSub2Menu('정기간행물 관리')}
-                                                    >
-                                                        <span className="pr-8">정기간행물 관리</span>
-                                                        <IconCaretDown className={`${sub2SubmenuOpen['정기간행물 관리'] ? 'rotate-0' : '-rotate-90'}`} />
-                                                    </button>
-                                                    <AnimateHeight duration={300} height={sub2SubmenuOpen['정기간행물 관리'] ? 'auto' : 0}>
-                                                        <ul className="pl-4">
-                                                            <li>
-                                                                <Link
-                                                                    href="/apps/periodicals-management/tta-journal"
-                                                                    className={`${pathName === `/apps/periodicals-management/tta-journal` ? 'font-semibold text-blue-500' : ''}`}
-                                                                >
-                                                                    TTA 저널
-                                                                </Link>
-                                                            </li>
-                                                            <li>
-                                                                <Link
-                                                                    href="/apps/periodicals-management/ict-standard-weekly"
-                                                                    className={`${pathName === `/apps/periodicals-management/ict-standard-weekly` ? 'font-semibold text-blue-500' : ''}`}
-                                                                >
-                                                                    ICT Standard Weekly
-                                                                </Link>
-                                                            </li>
-                                                            <li>
-                                                                <Link
-                                                                    href="/apps/periodicals-management/ict-standard-trend-information"
-                                                                    className={`${pathName === `/apps/periodicals-management/ict-standard-trend-information` ? 'font-semibold text-blue-500' : ''}`}
-                                                                >
-                                                                    해외 ICT표준화 동향정보
-                                                                </Link>
-                                                            </li>
-                                                        </ul>
-                                                    </AnimateHeight>
-                                                </li>
-                                                <li>
-                                                    <button
-                                                        type="button"
-                                                        className={`${sub2SubmenuOpen['단행본 관리'] ? 'active' : ''} nav-link group w-full`}
-                                                        onClick={() => toggleSub2Menu('단행본 관리')}
-                                                    >
-                                                        <span className="pr-8">단행본 관리</span>
-                                                        <IconCaretDown className={`${sub2SubmenuOpen['단행본 관리'] ? 'rotate-0' : '-rotate-90'}`} />
-                                                    </button>
-                                                    <AnimateHeight duration={300} height={sub2SubmenuOpen['단행본 관리'] ? 'auto' : 0}>
-                                                        <ul className="pl-4">
-                                                            <li>
-                                                                <Link
-                                                                    href="/apps/single-volume-management/advisory-casebook"
-                                                                    className={`${pathName === `/apps/single-volume-management/advisory-casebook` ? 'font-semibold text-blue-500' : ''}`}
-                                                                >
-                                                                    표준해설서/자문사례집
-                                                                </Link>
-                                                            </li>
-                                                            <li>
-                                                                <Link
-                                                                    href="/apps/single-volume-management/promotion-system-analysis-report"
-                                                                    className={`${pathName === `/apps/single-volume-management/promotion-system-analysis-report` ? 'font-semibold text-blue-500' : ''}`}
-                                                                >
-                                                                    ICT 표준화 추진체계 분석서
-                                                                </Link>
-                                                            </li>
-                                                            <li>
-                                                                <Link
-                                                                    href="/apps/single-volume-management/issue-report"
-                                                                    className={`${pathName === `/apps/single-volume-management/issue-report` ? 'font-semibold text-blue-500' : ''}`}
-                                                                >
-                                                                    이슈리포트
-                                                                </Link>
-                                                            </li>
-                                                            <li>
-                                                                <Link
-                                                                    href="/apps/single-volume-management/convergence-standard-framework"
-                                                                    className={`${pathName === `/apps/single-volume-management/convergence-standard-framework` ? 'font-semibold text-blue-500' : ''}`}
-                                                                >
-                                                                    ICT 융합 표준 프레임워크
-                                                                </Link>
-                                                            </li>
-                                                            <li>
-                                                                <Link
-                                                                    href="/apps/single-volume-management/hot-issues"
-                                                                    className={`${pathName === `/apps/single-volume-management/hot-issues` ? 'font-semibold text-blue-500' : ''}`}
-                                                                >
-                                                                    ICT 우수표준/핫이슈
-                                                                </Link>
-                                                            </li>
-                                                            <li>
-                                                                <Link
-                                                                    href="/apps/single-volume-management/standard-video-management"
-                                                                    className={`${pathName === `/apps/single-volume-management/standard-video-management` ? 'font-semibold text-blue-500' : ''}`}
-                                                                >
-                                                                    표준동영상 관리
-                                                                </Link>
-                                                            </li>
-                                                        </ul>
-                                                    </AnimateHeight>
-                                                </li>
-                                            </ul>
-                                        </AnimateHeight>
-                                    </li>
-
-                                    <li>
-                                        <button type="button" className={`${sub2SubmenuOpen['게시판 관리'] ? 'active' : ''} nav-link group w-full`} onClick={() => toggleSub2Menu('게시판 관리')}>
-                                            <span className="pr-8">게시판 관리</span>
-                                            <IconCaretDown className={`${sub2SubmenuOpen['게시판 관리'] ? 'rotate-0' : '-rotate-90'}`} />
-                                        </button>
-                                        <AnimateHeight duration={300} height={sub2SubmenuOpen['게시판 관리'] ? 'auto' : 0}>
-                                            <ul className="pl-4">
-                                                <li>
-                                                    <Link
-                                                        href="/apps/bulletin-board-management/announcements"
-                                                        className={`${pathName === `/apps/bulletin-board-management/announcements` ? 'font-semibold text-blue-500' : ''}`}
-                                                    >
-                                                        공지사항 관리
-                                                    </Link>
-                                                </li>
-                                                <li>
-                                                    <Link
-                                                        href="/apps/bulletin-board-management/faq"
-                                                        className={`${pathName === `/apps/bulletin-board-management/faq` ? 'font-semibold text-blue-500' : ''}`}
-                                                    >
-                                                        FAQ 관리
-                                                    </Link>
-                                                </li>
-                                                <li>
-                                                    <Link
-                                                        href="/apps/bulletin-board-management/q&a"
-                                                        className={`${pathName === `/apps/bulletin-board-management/q&a` ? 'font-semibold text-blue-500' : ''}`}
-                                                    >
-                                                        Q&A 관리
-                                                    </Link>
-                                                </li>
-                                                <li>
-                                                    <Link
-                                                        href="/apps/bulletin-board-management/data-room"
-                                                        className={`${pathName === `/apps/bulletin-board-management/data-room` ? 'font-semibold text-blue-500' : ''}`}
-                                                    >
-                                                        자료실 관리
-                                                    </Link>
-                                                </li>
-                                            </ul>
-                                        </AnimateHeight>
-                                    </li>
-                                </ul>
-                            </AnimateHeight>
-                        </li>
-                        <li className={`menu nav-item `}>
-                            <Link href="/" className="nav-link flex items-center space-x-3">
-                                <span>ICT표준화전략</span>
-                            </Link>
-                        </li>
-                        <li className={`menu nav-item `}>
-                            <Link href="/" className="nav-link flex items-center space-x-3">
-                                <span>표준화위원회</span>
-                            </Link>
-                        </li>
-                        <li className={`menu nav-item `}>
-                            <Link href="/" className="nav-link flex items-center space-x-3">
-                                <span>사업참가자</span>
-                            </Link>
-                        </li>
-                        <li className={`menu nav-item `}>
-                            <Link href="/" className="nav-link flex items-center space-x-3">
-                                <span>ICT 표준화 포럼</span>
-                            </Link>
-                        </li>
-                        <li className={`menu nav-item `}>
-                            <Link href="/" className="nav-link flex items-center space-x-3">
-                                <span>ICT 자문시스템</span>
-                            </Link>
-                        </li>
-                        <li className={`menu nav-item `}>
-                            <Link href="/" className="nav-link flex items-center space-x-3">
-                                <span>국제표준전문가</span>
-                            </Link>
-                        </li>
-                        <li className={`menu nav-item `}>
-                            <Link href="/" className="nav-link flex items-center space-x-3">
-                                <span>ISO/IEC/JTC1</span>
-                            </Link>
-                        </li>
-                        <li className={`menu nav-item `}>
-                            <Link href="/" className="nav-link flex items-center space-x-3">
-                                <span>3GPP</span>
-                            </Link>
-                        </li>
-                        <li className={`menu nav-item `}>
-                            <Link href="/" className="nav-link flex items-center space-x-3">
-                                <span>용어사전</span>
-                            </Link>
-                        </li>
+                                    </>
+                                )}
+                            </li>
+                        ))}
                     </ul>
                 </PerfectScrollbar>
             </nav>

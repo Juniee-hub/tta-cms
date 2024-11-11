@@ -48,11 +48,7 @@ const IPblockManagerListTable = () => {
     });
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-    const [selectedTitle, setSelectedTitle] = useState<string>('');
-    const [selectedIP, setSelectedIP] = useState<string>('');
     const [modal3, setModal3] = useState(false);
-
-    const [showDetailContent, setShowDetailContent] = useState(false);
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
@@ -108,18 +104,6 @@ const IPblockManagerListTable = () => {
         setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
         setPage(1);
     }, [sortStatus]);
-
-    const handleDetailButtonClick = (record) => {
-        setSelectedIP(record.ip);
-        setSelectedTitle(record.name);
-        setShowDetailContent(!showDetailContent);
-    };
-
-    const handleRowClick = (record) => {
-        setSelectedTitle(record.classifycode_name);
-        setSelectedIP(record.classifycode);
-        setShowDetailContent(true);
-    };
 
     return (
         <div className="panel mt-6">

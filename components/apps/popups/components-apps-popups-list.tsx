@@ -1,6 +1,6 @@
 'use client';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Fragment, useRef } from 'react';
 import sortBy from 'lodash/sortBy';
 import { useSelector } from 'react-redux';
 import { IRootState } from '@/store';
@@ -8,6 +8,7 @@ import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
 import Link from 'next/link';
 import IconPlus from '@/components/icon/icon-plus';
+import { Dialog, Transition } from '@headlessui/react';
 
 const rowData = [
     {
@@ -201,7 +202,8 @@ const PopUpsListTable = () => {
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
     const [recordsData, setRecordsData] = useState(initialRecords);
-
+    const [file, setFile] = useState<any>(null);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
@@ -210,6 +212,7 @@ const PopUpsListTable = () => {
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [showDetailContent, setShowDetailContent] = useState(false);
+    const [modal3, setModal3] = useState(false);
 
     const [formData, setFormData] = useState({
         priority: '',
@@ -223,6 +226,7 @@ const PopUpsListTable = () => {
         displayAgain: '사용',
         imageFileName: '',
         imageUploadPath: '',
+        status: 'O',
     });
 
     const formatDate = (date: any) => {
@@ -241,6 +245,21 @@ const PopUpsListTable = () => {
         } else {
             setHideCols([...hideCols, col]);
         }
+    };
+
+    const handleFileChange = (e) => {
+        const uploadedFile = e.target.files[0];
+        if (uploadedFile) {
+            setFile(uploadedFile);
+        }
+    };
+
+    const handleUploadClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleRemoveFile = () => {
+        setFile(null);
     };
 
     const cols = [
@@ -303,8 +322,9 @@ const PopUpsListTable = () => {
             displayAgain: '사용',
             imageFileName: '',
             imageUploadPath: '',
+            status: 'O',
         });
-        setShowDetailContent(true);
+        setModal3(true);
     };
 
     const handleEditClick = (record) => {
@@ -315,297 +335,309 @@ const PopUpsListTable = () => {
             registeredBy: '관리자',
             lastModifiedDate: record.last_modified_date,
             lastModifiedBy: '관리자',
-            displayPeriodStart: record.display_period_start,
-            displayPeriodEnd: record.display_period_end,
+            displayPeriodStart: '2024.10.10',
+            displayPeriodEnd: '2024.10.25',
             displayAgain: '사용',
             imageFileName: '파일이름.jpg',
             imageUploadPath: '업로드경로/파일이름.jpg',
+            status: 'O',
         });
-        setShowDetailContent(true);
-    };
-
-    const handleListClick = () => {
-        setShowDetailContent(false);
+        setModal3(true);
     };
 
     return (
         <div className="panel mt-6">
-            {!showDetailContent ? (
-                <>
-                    <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                        <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                            {/* Dropdown */}
-                            <div className="dropdown">
-                                <Dropdown
-                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                    button={
-                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                        </div>
-                                    }
-                                >
-                                    <ul className="!min-w-[140px]">
-                                        {cols.map((col, i) => (
-                                            <li
-                                                key={i}
-                                                className="flex flex-col"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                }}
-                                            >
-                                                <div className="flex items-center px-4 py-1">
-                                                    <label className="mb-0 cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={!hideCols.includes(col.accessor)}
-                                                            className="form-checkbox"
-                                                            defaultValue={col.accessor}
-                                                            onChange={(event) => {
-                                                                setHideCols(event.target.value);
-                                                                showHideColumns(col.accessor, event.target.checked);
-                                                            }}
-                                                        />
-                                                        <span>{col.title}</span>
-                                                    </label>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </Dropdown>
-                            </div>
+            <>
+                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
+                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
+                        {/* Dropdown */}
+                        <div className="dropdown">
+                            <Dropdown
+                                placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
+                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                button={
+                                    <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
+                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
+                                        <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
+                                    </div>
+                                }
+                            >
+                                <ul className="!min-w-[140px]">
+                                    {cols.map((col, i) => (
+                                        <li
+                                            key={i}
+                                            className="flex flex-col"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                            }}
+                                        >
+                                            <div className="flex items-center px-4 py-1">
+                                                <label className="mb-0 cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={!hideCols.includes(col.accessor)}
+                                                        className="form-checkbox"
+                                                        defaultValue={col.accessor}
+                                                        onChange={(event) => {
+                                                            setHideCols(event.target.value);
+                                                            showHideColumns(col.accessor, event.target.checked);
+                                                        }}
+                                                    />
+                                                    <span>{col.title}</span>
+                                                </label>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </Dropdown>
+                        </div>
 
-                            <div className="w-full">
-                                <div className="flex">
-                                    <input
-                                        type="text"
-                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
-                                        placeholder="검색어 입력"
-                                        value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
-                                    />
+                        <div className="w-full">
+                            <div className="flex">
+                                <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-                                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
-                                        검색
-                                    </button>
-                                </div>
+                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                    검색
+                                </button>
                             </div>
                         </div>
-                    </div>
-                    <div className="mb-4 flex items-center justify-end">
-                        <button onClick={handleRegisterClick} className="mt-4 flex gap-2 rounded-md border bg-blue-600 px-4 py-2 text-white">
-                            <IconPlus />
-                            <span>등록</span>
-                        </button>
-                    </div>
-                    <div className="datatables">
-                        <DataTable
-                            className="table-hover whitespace-nowrap"
-                            records={recordsData}
-                            columns={[
-                                {
-                                    accessor: 'title',
-                                    title: '우선순위',
-                                    sortable: true,
-                                    hidden: hideCols.includes('title'),
-                                    // textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'priority',
-                                    title: '우선순위',
-                                    sortable: true,
-                                    hidden: hideCols.includes('priority'),
-                                    // textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'display_period',
-                                    title: '표출기간',
-                                    sortable: true,
-                                    hidden: hideCols.includes('display_period'),
-                                    // textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'status',
-                                    title: '표출여부',
-                                    sortable: true,
-                                    textAlign: 'center',
-                                    render: (record) => <span className="font-bold">{record.status as React.ReactNode}</span>,
-                                },
-                                {
-                                    accessor: 'registration_date',
-                                    title: '등록일',
-                                    sortable: true,
-                                    hidden: hideCols.includes('registration_date'),
-                                    // textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'last_modified_date',
-                                    title: '마지막 수정일',
-                                    sortable: true,
-                                    hidden: hideCols.includes('last_modified_date'),
-                                    // textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'edit',
-                                    title: '수정',
-                                    render: (record) => (
-                                        <div className="flex">
-                                            <button onClick={() => handleEditClick(record)} type="button" className="btn btn-success">
-                                                수정
-                                            </button>
-                                        </div>
-                                    ),
-                                },
-                            ]}
-                            highlightOnHover
-                            totalRecords={initialRecords.length}
-                            recordsPerPage={pageSize}
-                            page={page}
-                            onPageChange={(p) => setPage(p)}
-                            onRecordsPerPageChange={setPageSize}
-                            sortStatus={sortStatus}
-                            onSortStatusChange={setSortStatus}
-                            recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                            minHeight={200}
-                        />
-                    </div>
-                </>
-            ) : (
-                <div className="mx-auto bg-white p-6">
-                    <div className="grid grid-cols-5 gap-x-2 gap-y-4">
-                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출 우선순위</div>
-                        <input
-                            type="text"
-                            name="priority"
-                            value={formData.priority}
-                            onChange={handleChange}
-                            placeholder="우선순위를 입력하세요"
-                            className="col-span-4 rounded border border-gray-300 px-2 py-1 focus:outline-none"
-                        />
-
-                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">타이틀</div>
-                        <input
-                            type="text"
-                            name="title"
-                            value={formData.title}
-                            onChange={handleChange}
-                            placeholder="타이틀을 입력하세요"
-                            className="col-span-4 rounded border border-gray-300 px-2 py-1 focus:outline-none"
-                        />
-
-                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록일</div>
-                        <input
-                            type="text"
-                            name="registrationDate"
-                            value={formData.registrationDate}
-                            readOnly
-                            placeholder="등록일이 자동으로 표시됩니다"
-                            className="col-span-4 rounded border border-gray-300 bg-gray-100 px-2 py-1 focus:outline-none"
-                        />
-
-                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록자</div>
-                        <input
-                            type="text"
-                            name="registeredBy"
-                            value={formData.registeredBy}
-                            readOnly
-                            placeholder="등록자가 자동으로 표시됩니다"
-                            className="col-span-4 rounded border border-gray-300 bg-gray-100 px-2 py-1 focus:outline-none"
-                        />
-
-                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정일</div>
-                        <input
-                            type="text"
-                            name="lastModifiedDate"
-                            value={formData.lastModifiedDate}
-                            readOnly
-                            placeholder="마지막 수정일이 자동으로 표시됩니다"
-                            className="col-span-4 rounded border border-gray-300 bg-gray-100 px-2 py-1 focus:outline-none"
-                        />
-
-                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정자</div>
-                        <input
-                            type="text"
-                            name="lastModifiedBy"
-                            value={formData.lastModifiedBy}
-                            readOnly
-                            placeholder="마지막 수정자가 자동으로 표시됩니다"
-                            className="col-span-4 rounded border border-gray-300 bg-gray-100 px-2 py-1 focus:outline-none"
-                        />
-
-                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">이미지</div>
-                        <div className="col-span-4 flex flex-col items-center rounded bg-blue-700 p-4 text-center text-sm text-white">
-                            <p>“표출형 팝업 관리 기능</p>
-                            <p>테스트용 팝업 입니다.”</p>
-                            <p>이 영역에 팝업이 출력됩니다.</p>
-                        </div>
-
-                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">이미지 업로드</div>
-                        <div className="col-span-4 flex items-center gap-2">
-                            <input
-                                type="text"
-                                name="imageFileName"
-                                value={formData.imageFileName}
-                                readOnly
-                                placeholder="파일 이름이 자동으로 표시됩니다"
-                                className="flex-grow rounded border border-gray-300 bg-gray-100 px-2 py-1 focus:outline-none"
-                            />
-                            <button className="rounded bg-red-500 px-4 py-1 text-white">파일선택</button>
-                        </div>
-
-                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">저장경로</div>
-                        <input
-                            type="text"
-                            name="imageUploadPath"
-                            value={formData.imageUploadPath}
-                            readOnly
-                            placeholder="파일 경로가 자동으로 표시됩니다"
-                            className="col-span-4 rounded border border-gray-300 bg-gray-100 px-2 py-1 focus:outline-none"
-                        />
-
-                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출기간</div>
-                        <div className="col-span-4 flex items-center gap-2">
-                            <input
-                                type="date"
-                                name="displayPeriodStart"
-                                value={formData.displayPeriodStart}
-                                onChange={handleChange}
-                                className="rounded border border-gray-300 px-2 py-1 focus:outline-none"
-                            />
-                            <span>~</span>
-                            <input
-                                type="date"
-                                name="displayPeriodEnd"
-                                value={formData.displayPeriodEnd}
-                                onChange={handleChange}
-                                className="rounded border border-gray-300 px-2 py-1 focus:outline-none"
-                            />
-                        </div>
-
-                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">다시표시 여부</div>
-                        <div className="col-span-4 flex items-center space-x-4">
-                            <label className="flex items-center">
-                                <input type="radio" name="displayAgain" value="사용" checked={formData.displayAgain === '사용'} onChange={handleChange} className="form-radio" />
-                                <span className="ml-2">사용</span>
-                            </label>
-                            <label className="flex items-center">
-                                <input type="radio" name="displayAgain" value="미사용" checked={formData.displayAgain === '미사용'} onChange={handleChange} className="form-radio" />
-                                <span className="ml-2">미사용</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div className="mt-6 flex justify-end space-x-4">
-                        <button className="rounded border border-gray-300 px-4 py-2" onClick={handleListClick}>
-                            목록
-                        </button>
-                        <button className="rounded bg-blue-500 px-4 py-2 text-white" onClick={handleListClick}>
-                            등록
-                        </button>
                     </div>
                 </div>
-            )}
+                <div className="mb-4 flex items-center justify-end">
+                    <button onClick={handleRegisterClick} className="mt-4 flex gap-2 rounded-md border bg-blue-600 px-4 py-2 text-white">
+                        <IconPlus />
+                        <span>등록</span>
+                    </button>
+                </div>
+                <div className="datatables">
+                    <DataTable
+                        className="table-hover whitespace-nowrap"
+                        records={recordsData}
+                        columns={[
+                            {
+                                accessor: 'title',
+                                title: '우선순위',
+                                sortable: true,
+                                hidden: hideCols.includes('title'),
+                                // textAlign: 'center',
+                            },
+                            {
+                                accessor: 'priority',
+                                title: '우선순위',
+                                sortable: true,
+                                hidden: hideCols.includes('priority'),
+                                // textAlign: 'center',
+                            },
+                            {
+                                accessor: 'display_period',
+                                title: '표출기간',
+                                sortable: true,
+                                hidden: hideCols.includes('display_period'),
+                                // textAlign: 'center',
+                            },
+                            {
+                                accessor: 'status',
+                                title: '표출여부',
+                                sortable: true,
+                                textAlign: 'center',
+                                render: (record) => <span className="font-bold">{record.status as React.ReactNode}</span>,
+                            },
+                            {
+                                accessor: 'registration_date',
+                                title: '등록일',
+                                sortable: true,
+                                hidden: hideCols.includes('registration_date'),
+                                // textAlign: 'center',
+                            },
+                            {
+                                accessor: 'last_modified_date',
+                                title: '마지막 수정일',
+                                sortable: true,
+                                hidden: hideCols.includes('last_modified_date'),
+                                // textAlign: 'center',
+                            },
+                            {
+                                accessor: 'edit',
+                                title: '수정',
+                                render: (record) => (
+                                    <div className="flex">
+                                        <button onClick={() => handleEditClick(record)} type="button" className="btn btn-success">
+                                            수정
+                                        </button>
+                                    </div>
+                                ),
+                            },
+                        ]}
+                        highlightOnHover
+                        totalRecords={initialRecords.length}
+                        recordsPerPage={pageSize}
+                        page={page}
+                        onPageChange={(p) => setPage(p)}
+                        onRecordsPerPageChange={setPageSize}
+                        sortStatus={sortStatus}
+                        onSortStatusChange={setSortStatus}
+                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
+                        minHeight={200}
+                    />
+                    <Transition appear show={modal3} as={Fragment}>
+                        <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0"
+                                enterTo="opacity-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100"
+                                leaveTo="opacity-0"
+                            >
+                                <div className="fixed inset-0" />
+                            </Transition.Child>
+                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                <div className="flex min-h-screen items-center justify-center px-4">
+                                    <Transition.Child
+                                        as={Fragment}
+                                        enter="ease-out duration-300"
+                                        enterFrom="opacity-0 scale-95"
+                                        enterTo="opacity-100 scale-100"
+                                        leave="ease-in duration-200"
+                                        leaveFrom="opacity-100 scale-100"
+                                        leaveTo="opacity-0 scale-95"
+                                    >
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-7xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                            <div className="p-5">
+                                                <form>
+                                                    <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
+                                                        <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                            표출 우선순위
+                                                        </label>
+                                                        <input id="title" type="text" placeholder="메인배너 테스트 01" className="form-input w-full" value={formData.priority} />
+                                                    </div>
+
+                                                    <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
+                                                        <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                            타이틀
+                                                        </label>
+                                                        <input id="title" type="text" placeholder="링크 주소 입력" className="form-input w-full" value={formData.title} />
+                                                    </div>
+
+                                                    <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
+                                                        <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                            등록일
+                                                        </label>
+                                                        <input id="title" type="text" placeholder="0" className="form-input ml-0 w-full" value={formData.registrationDate} />
+                                                    </div>
+
+                                                    <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
+                                                        <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                            등록자
+                                                        </label>
+                                                        <input id="title" type="text" placeholder="텍스트1 입력" className="form-input w-full" value={formData.registeredBy} />
+                                                    </div>
+
+                                                    <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
+                                                        <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                            마지막 수정일
+                                                        </label>
+                                                        <input id="title" type="text" placeholder="텍스트2 입력" className="form-input w-full" value={formData.lastModifiedDate} />
+                                                    </div>
+
+                                                    <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
+                                                        <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                            마지막 수정자
+                                                        </label>
+                                                        <input id="title" type="text" placeholder="텍스트3 입력" className="form-input w-full" value={formData.lastModifiedBy} />
+                                                    </div>
+
+                                                    <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
+                                                        <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                            이미지
+                                                        </label>
+                                                        <div className="flex h-72 w-full items-center justify-center border p-4 sm:justify-between sm:pl-4">
+                                                            <div className="flex h-full w-full items-center justify-center bg-blue-800 p-4 text-center font-bold text-white sm:h-64 sm:w-auto">
+                                                                “표준화 포탈 관리 기능 <br />
+                                                                테스트용 팝업 입니다.” <br />
+                                                                <br /> 이용에 불편을 드려 죄송합니다.
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
+                                                        <label htmlFor="attachment" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                            첨부파일
+                                                        </label>
+                                                        <div className="flex w-full">
+                                                            <button type="button" className="btn btn-info shrink-0" onClick={handleUploadClick}>
+                                                                파일선택
+                                                            </button>
+                                                            <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
+                                                            <input type="text" id="attachment" placeholder="No file selected" value={file ? file.name : ''} readOnly className="form-input w-full" />
+                                                            {file && (
+                                                                <button type="button" className="btn btn-danger shrink-0" onClick={handleRemoveFile}>
+                                                                    파일삭제
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
+                                                        <label htmlFor="displayPeriod" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                            표출기간
+                                                        </label>
+                                                        <div className="flex w-full items-center">
+                                                            <input type="text" className="form-input w-full sm:w-1/2" placeholder="2024.10.10" value={formData.displayPeriodStart} />
+                                                            <span className="mx-2 text-gray-500">~</span>
+                                                            <input type="text" className="form-input w-full sm:w-1/2" placeholder="2024.10.25" value={formData.displayPeriodEnd} />
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
+                                                        <label htmlFor="activate" className="w-full shrink-0 text-center sm:w-28 sm:text-left">
+                                                            표출여부
+                                                        </label>
+                                                        <div className="flex gap-4">
+                                                            <label className="inline-flex items-center">
+                                                                <input
+                                                                    type="radio"
+                                                                    className="form-radio"
+                                                                    name="status"
+                                                                    value="O"
+                                                                    checked={formData.status === 'O'}
+                                                                    onChange={() => setFormData((prevData) => ({ ...prevData, status: 'O' }))}
+                                                                />
+                                                                <span className="ml-2">노출</span>
+                                                            </label>
+                                                            <label className="inline-flex items-center">
+                                                                <input
+                                                                    type="radio"
+                                                                    className="form-radio"
+                                                                    name="status"
+                                                                    value="X"
+                                                                    checked={formData.status === 'X'}
+                                                                    onChange={() => setFormData((prevData) => ({ ...prevData, status: 'X' }))}
+                                                                />
+                                                                <span className="ml-2">일시정지</span>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="mt-8 flex flex-col-reverse items-center justify-end gap-2 sm:flex-row">
+                                                        <button type="button" className="btn btn-outline-dark" onClick={() => setModal3(false)}>
+                                                            목록
+                                                        </button>
+                                                        <button type="button" className="btn btn-primary" onClick={() => setModal3(false)}>
+                                                            등록
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </Dialog.Panel>
+                                    </Transition.Child>
+                                </div>
+                            </div>
+                        </Dialog>
+                    </Transition>
+                </div>
+            </>
         </div>
     );
 };
