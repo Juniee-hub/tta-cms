@@ -49,6 +49,7 @@ const ComponentsPortalList = () => {
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
     const [date1, setDate1] = useState<any>('2024-11-10');
+    const [dateModify, setdateModify] = useState<any>('2024-11-14');
     const [file, setFile] = useState<any>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -313,6 +314,20 @@ const ComponentsPortalList = () => {
                                                 />
                                                 <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
                                             </div>
+                                            {params.turn && (
+                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                    <label className="w-24 shrink-0" htmlFor="dateExport">
+                                                        수정일
+                                                    </label>
+                                                    <Flatpickr
+                                                        value={dateModify}
+                                                        options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                        className="form-input"
+                                                        onChange={(date) => setdateModify(date)}
+                                                    />
+                                                    <input type="text" id="dateExport" value={dateModify} readOnly className="hidden" />
+                                                </div>
+                                            )}
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="title" className="w-24 shrink-0">
                                                     제목

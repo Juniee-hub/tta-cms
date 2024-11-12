@@ -305,6 +305,12 @@ const ComponentsFaqList = () => {
                                                 </label>
                                                 <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
                                             </div>
+                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                <label htmlFor="title" className="w-24 shrink-0">
+                                                    작성자
+                                                </label>
+                                                <input id="title" type="text" placeholder="TTA (단순표출)" className="form-input" value={'TTA (단순표출)'} onChange={(e) => changeValue(e)} />
+                                            </div>
 
                                             <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="desc">
@@ -337,7 +343,7 @@ const ComponentsFaqList = () => {
                                                     목록
                                                 </button>
                                                 <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
-                                                    등록
+                                                    {params.turn ? '수정' : '등록'}
                                                 </button>
                                             </div>
                                         </form>

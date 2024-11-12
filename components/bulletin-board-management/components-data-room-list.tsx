@@ -355,7 +355,7 @@ const ComponentsDataRoomList = () => {
                                                     목록
                                                 </button>
                                                 <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
-                                                    등록
+                                                    {params.turn ? '수정' : '등록'}
                                                 </button>
                                             </div>
                                         </form>

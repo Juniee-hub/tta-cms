@@ -24,11 +24,34 @@ const Sidebar = () => {
     useEffect(() => {
         // Set the current active path when the component mounts
         setActivePath(window.location.pathname);
-    }, []);
 
-    const handleItemClick = (path: string) => {
-        setActivePath(path);
-    };
+        // Check if any menu item is active, and open corresponding submenus
+        menuData.forEach((item) => {
+            if (item.href && pathName === item.href) {
+                setSubmenuOpen((prev) => ({
+                    ...prev,
+                    [item.label]: true,
+                }));
+            }
+
+            item.submenu?.forEach((subitem) => {
+                if (subitem.subSubmenu) {
+                    subitem.subSubmenu.forEach((subsubitem) => {
+                        if (subsubitem.href && pathName === subsubitem.href) {
+                            setSubmenuOpen((prev) => ({
+                                ...prev,
+                                [item.label]: true,
+                            }));
+                            setSubSubmenuOpen((prev) => ({
+                                ...prev,
+                                [subitem.label]: true,
+                            }));
+                        }
+                    });
+                }
+            });
+        });
+    }, [pathName]);
 
     const toggleMenu = (menu: string) => {
         setSubmenuOpen((prev) => ({
