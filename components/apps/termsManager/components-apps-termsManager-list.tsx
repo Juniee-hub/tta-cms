@@ -259,7 +259,7 @@ const TermsManagerListTable = () => {
                                         type="button"
                                         className="btn btn-success"
                                     >
-                                        상세
+                                        수정
                                     </button>
                                 ),
                             },

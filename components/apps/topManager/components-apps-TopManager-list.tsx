@@ -99,14 +99,14 @@ const TopManagerListTable = () => {
                         },
                         {
                             accessor: 'change',
-                            title: '변화',
+                            title: '최고관리자 변경',
                             sortable: true,
                             render: () => (
                                 <>
                                     <div className="mb-5">
                                         <div className="flex ">
                                             <button type="button" className="btn btn-success" onClick={() => setModal2(true)}>
-                                                탈퇴
+                                                변경
                                             </button>
                                         </div>
                                         <Transition appear show={modal2} as={Fragment}>

@@ -195,8 +195,8 @@ const ComponentsPromotionSystemAnalysisList = () => {
                         <div className="flex">
                             <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-                            <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
-                                Button
+                            <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                검색
                             </button>
                         </div>
                     </div>
@@ -392,20 +392,18 @@ const ComponentsPromotionSystemAnalysisList = () => {
                                                     onChange={(e) => changeValue(e)}
                                                 ></textarea>
                                             </div>
-                                            <div className={`mt-8 flex items-center ${params.turn ? 'justify-between' : 'justify-end'}`}>
+                                            <div className={`mt-8 flex items-center justify-end`}>
                                                 <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddPublication}>
                                                     삭제
                                                 </button>
-                                                <div className="flex">
-                                                    {params.turn && (
-                                                        <button type="button" className="btn btn-outline-danger gap-2" onClick={openAddPublication}>
-                                                            삭제
-                                                        </button>
-                                                    )}
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
-                                                        {params.turn ? '수정' : '등록'}
+                                                {params.turn && (
+                                                    <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
+                                                        삭제
                                                     </button>
-                                                </div>
+                                                )}
+                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
+                                                    {params.turn ? '수정' : '등록'}
+                                                </button>
                                             </div>
                                         </form>
                                     </div>

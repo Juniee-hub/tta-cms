@@ -157,19 +157,13 @@ const ComponentsQAndAList = () => {
                         <div className="flex">
                             <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-                            <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
-                                Button
+                            <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                검색
                             </button>
                         </div>
                     </div>
                 </div>
             </div>
-            <div className="mb-4 text-right">
-                <button type="button" className="btn btn-primary inline-block" onClick={openAddPublication}>
-                    등록
-                </button>
-            </div>
-
             <div className="datatables">
                 <DataTable
                     className="table-hover whitespace-nowrap"

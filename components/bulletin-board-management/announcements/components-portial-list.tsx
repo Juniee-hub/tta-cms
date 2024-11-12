@@ -48,7 +48,7 @@ const ComponentsPortalList = () => {
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
-    const [date1, setDate1] = useState<any>('2024-11');
+    const [date1, setDate1] = useState<any>('2024-11-10');
     const [file, setFile] = useState<any>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -189,8 +189,8 @@ const ComponentsPortalList = () => {
                         <div className="flex">
                             <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-                            <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
-                                Button
+                            <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                검색
                             </button>
                         </div>
                     </div>
@@ -307,7 +307,7 @@ const ComponentsPortalList = () => {
                                                 </label>
                                                 <Flatpickr
                                                     value={date1}
-                                                    options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
+                                                    options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
                                                     className="form-input"
                                                     onChange={(date) => setDate1(date)}
                                                 />

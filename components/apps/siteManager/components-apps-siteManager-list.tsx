@@ -128,7 +128,7 @@ const SiteManagerListTable = () => {
                                         type="button"
                                         className="btn btn-success"
                                     >
-                                        상세
+                                        수정
                                     </button>
                                 ),
                             },
@@ -348,8 +348,7 @@ const SiteManagerListTable = () => {
                                                                                     <img src="/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
                                                                                 </div>
                                                                                 <div className="mt-4 border border-gray-400 px-40 py-8">
-                                                                                    이전 버전을 불러오시겠습니까? <br />
-                                                                                    ‘예'를 누르면 기존 작성 내용이 삭제됩니다.
+                                                                                    이전 버전을 불러오시겠습니까? <br />예 를 누르면 기존 작성 내용이 삭제됩니다.
                                                                                 </div>
                                                                             </div>
                                                                         </>
@@ -414,7 +413,7 @@ const SiteManagerListTable = () => {
                                                                     <div className="flex h-8 w-12 items-center justify-center rounded-md bg-green-500 shadow-md transition-colors duration-200 hover:bg-green-600">
                                                                         <button
                                                                             type="button"
-                                                                            className="btn btn-danger"
+                                                                            className="btn btn-success"
                                                                             onClick={() => {
                                                                                 setModal3(true);
                                                                             }}

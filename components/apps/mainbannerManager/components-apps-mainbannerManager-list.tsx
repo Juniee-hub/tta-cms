@@ -48,6 +48,7 @@ const MainBannerListTable = () => {
     const initialRecords = rowData.slice(0, pageSize);
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [modal3, setModal3] = useState(false);
+    const [editmode, setEditmode] = useState(false);
     const [modaldel, setModalDel] = useState(false);
     const [file, setFile] = useState<any>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -88,6 +89,7 @@ const MainBannerListTable = () => {
             status: 'O',
         });
         setModal3(true);
+        setEditmode(false);
     };
 
     const handleEditClick = (record: RowData) => {
@@ -104,6 +106,7 @@ const MainBannerListTable = () => {
             status: record.status || 'O',
         });
         setModal3(true);
+        setEditmode(true);
     };
 
     const handleFileChange = (e) => {
@@ -179,7 +182,7 @@ const MainBannerListTable = () => {
                                 title: '수정',
                                 render: (record: Record<string, unknown>) => (
                                     <button onClick={() => handleEditClick(record as RowData)} type="button" className="btn btn-success">
-                                        상세
+                                        수정
                                     </button>
                                 ),
                             },
@@ -331,7 +334,7 @@ const MainBannerListTable = () => {
                                                             목록
                                                         </button>
                                                         <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModal3(false)}>
-                                                            등록
+                                                            {editmode ? '수정' : '등록'}
                                                         </button>
                                                     </div>
                                                 </form>

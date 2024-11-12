@@ -213,6 +213,7 @@ const PopUpsListTable = () => {
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [showDetailContent, setShowDetailContent] = useState(false);
     const [modal3, setModal3] = useState(false);
+    const [editmode, setEditmode] = useState(false);
 
     const [formData, setFormData] = useState({
         priority: '',
@@ -325,6 +326,7 @@ const PopUpsListTable = () => {
             status: 'O',
         });
         setModal3(true);
+        setEditmode(false);
     };
 
     const handleEditClick = (record) => {
@@ -343,6 +345,7 @@ const PopUpsListTable = () => {
             status: 'O',
         });
         setModal3(true);
+        setEditmode(true);
     };
 
     return (
@@ -510,42 +513,42 @@ const PopUpsListTable = () => {
                                                         <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             표출 우선순위
                                                         </label>
-                                                        <input id="title" type="text" placeholder="메인배너 테스트 01" className="form-input w-full" value={formData.priority} />
+                                                        <input id="title" type="text" placeholder="01" className="form-input w-full" value={formData.priority} />
                                                     </div>
 
                                                     <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
                                                         <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             타이틀
                                                         </label>
-                                                        <input id="title" type="text" placeholder="링크 주소 입력" className="form-input w-full" value={formData.title} />
+                                                        <input id="title" type="text" placeholder="팝업 타이틀 01" className="form-input w-full" value={formData.title} />
                                                     </div>
 
                                                     <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
                                                         <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             등록일
                                                         </label>
-                                                        <input id="title" type="text" placeholder="0" className="form-input ml-0 w-full" value={formData.registrationDate} />
+                                                        <input id="title" type="text" placeholder="2024. 10. 10 (단순표출)" className="form-input ml-0 w-full" value={formData.registrationDate} />
                                                     </div>
 
                                                     <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
                                                         <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             등록자
                                                         </label>
-                                                        <input id="title" type="text" placeholder="텍스트1 입력" className="form-input w-full" value={formData.registeredBy} />
+                                                        <input id="title" type="text" placeholder="김표준 (단순표출)" className="form-input w-full" value={formData.registeredBy} />
                                                     </div>
 
                                                     <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
                                                         <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             마지막 수정일
                                                         </label>
-                                                        <input id="title" type="text" placeholder="텍스트2 입력" className="form-input w-full" value={formData.lastModifiedDate} />
+                                                        <input id="title" type="text" placeholder="2024. 10. 20 (단순표출)" className="form-input w-full" value={formData.lastModifiedDate} />
                                                     </div>
 
                                                     <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
                                                         <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             마지막 수정자
                                                         </label>
-                                                        <input id="title" type="text" placeholder="텍스트3 입력" className="form-input w-full" value={formData.lastModifiedBy} />
+                                                        <input id="title" type="text" placeholder="김표준 (단순표출)" className="form-input w-full" value={formData.lastModifiedBy} />
                                                     </div>
 
                                                     <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
@@ -592,7 +595,7 @@ const PopUpsListTable = () => {
 
                                                     <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
                                                         <label htmlFor="activate" className="w-full shrink-0 text-center sm:w-28 sm:text-left">
-                                                            표출여부
+                                                            다시보지 않기
                                                         </label>
                                                         <div className="flex gap-4">
                                                             <label className="inline-flex items-center">
@@ -604,7 +607,7 @@ const PopUpsListTable = () => {
                                                                     checked={formData.status === 'O'}
                                                                     onChange={() => setFormData((prevData) => ({ ...prevData, status: 'O' }))}
                                                                 />
-                                                                <span className="ml-2">노출</span>
+                                                                <span className="ml-2">사용</span>
                                                             </label>
                                                             <label className="inline-flex items-center">
                                                                 <input
@@ -615,7 +618,7 @@ const PopUpsListTable = () => {
                                                                     checked={formData.status === 'X'}
                                                                     onChange={() => setFormData((prevData) => ({ ...prevData, status: 'X' }))}
                                                                 />
-                                                                <span className="ml-2">일시정지</span>
+                                                                <span className="ml-2">미사용</span>
                                                             </label>
                                                         </div>
                                                     </div>
@@ -625,7 +628,7 @@ const PopUpsListTable = () => {
                                                             목록
                                                         </button>
                                                         <button type="button" className="btn btn-primary" onClick={() => setModal3(false)}>
-                                                            등록
+                                                            {editmode ? '수정' : '등록'}
                                                         </button>
                                                     </div>
                                                 </form>
