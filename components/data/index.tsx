@@ -88,7 +88,7 @@ export const menuData = [
             },
             {
                 label: '설문조사 관리',
-                href: '/ict-strategy/survey',
+                href: '/apps/survey-manager',
             },
             {
                 label: '코드 관리',

@@ -384,6 +384,7 @@ const RoadmapStrategyMapList = () => {
                                             </div>
                                         </div>
                                     ),
+                                    textAlign: 'center',
                                 },
                                 {
                                     accessor: 'version',
@@ -398,19 +399,22 @@ const RoadmapStrategyMapList = () => {
                                             {row.title}
                                         </div>
                                     ),
+                                    textAlign: 'center',
                                 },
                                 {
                                     accessor: 'date',
                                     title: '발행일',
+                                    textAlign: 'center',
                                 },
                                 {
                                     accessor: 'edit',
                                     title: '수정',
                                     render: (row: RoadmapData) => (
-                                        <button type="button" className="btn btn-success" onClick={() => openEditDialog(row)}>
+                                        <button type="button" className="btn btn-success mx-auto" onClick={() => openEditDialog(row)}>
                                             수정
                                         </button>
                                     ),
+                                    textAlign: 'center',
                                 },
                             ]}
                             totalRecords={rowData.length}
@@ -637,13 +641,13 @@ const RoadmapStrategyMapList = () => {
                             {
                                 accessor: 'number',
                                 title: 'NO',
-                                width: 70,
+                                textAlign: 'center',
                                 render: ({ number }) => <div className="text-center">{number}</div>,
                             },
                             {
                                 accessor: 'version',
                                 title: 'Ver.',
-                                width: 100,
+                                textAlign: 'center',
                                 render: ({ version }) => <div className="text-center">{version}</div>,
                             },
                             {
@@ -654,29 +658,30 @@ const RoadmapStrategyMapList = () => {
                                         {row.title}
                                     </div>
                                 ),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'date',
                                 title: '발행일',
-                                width: 100,
+                                textAlign: 'center',
                                 render: ({ date }) => <div className="text-center">{date}</div>,
                             },
                             {
                                 accessor: 'department',
                                 title: '저자',
-                                width: 100,
+                                textAlign: 'center',
                                 render: ({ department }) => <div className="text-center">{department}</div>,
                             },
                             {
                                 accessor: 'hits',
                                 title: '다운수',
-                                width: 100,
+                                textAlign: 'center',
                                 render: ({ hits }) => <div className="text-center">{hits.toLocaleString()}</div>,
                             },
                             {
                                 accessor: 'pdf',
                                 title: 'PDF보기',
-                                width: 100,
+                                textAlign: 'center',
                                 render: ({ hasPdf }) => (
                                     <div className="flex justify-center">
                                         {hasPdf && (
@@ -690,7 +695,7 @@ const RoadmapStrategyMapList = () => {
                             {
                                 accessor: 'file',
                                 title: '파일',
-                                width: 100,
+                                textAlign: 'center',
                                 render: ({ hasReport }) => <div className="flex justify-center">{hasReport && <IconPdf />}</div>,
                             },
                         ]}

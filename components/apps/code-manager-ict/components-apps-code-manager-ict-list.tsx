@@ -211,8 +211,8 @@ const CodeManagerICT = () => {
                         className="table-hover whitespace-nowrap"
                         records={recordsData}
                         columns={[
-                            { accessor: 'id', title: '번호' },
-                            { accessor: 'category', title: '버전' },
+                            { accessor: 'id', title: '번호', textAlign: 'center', },
+                            { accessor: 'category', title: '버전', textAlign: 'center' },
                             {
                                 accessor: '정책명',
                                 title: '정책명',
@@ -220,9 +220,9 @@ const CodeManagerICT = () => {
                                     <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
                                         {row.policyName}
                                     </div>
-                                ),
+                                ), textAlign: 'center'
                             },
-                            { accessor: 'createdDate', title: '생성일' },
+                            { accessor: 'createdDate', title: '생성일', textAlign: 'center' },
                         ]}
                         totalRecords={rowData.length}
                         recordsPerPage={pageSize}

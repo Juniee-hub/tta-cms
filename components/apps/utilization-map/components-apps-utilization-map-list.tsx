@@ -384,8 +384,8 @@ const UtilizationMap = () => {
                             className="table-hover whitespace-nowrap"
                             records={recordsData}
                             columns={[
-                                { accessor: 'no', title: 'No.', width: 50 },
-                                { accessor: 'version', title: '버전', width: 100 },
+                                { accessor: 'no', title: 'No.', width: 50, textAlign: 'center', },
+                                { accessor: 'version', title: '버전', width: 100, textAlign: 'center', },
                                 {
                                     accessor: 'title',
                                     title: '제목',
@@ -394,17 +394,19 @@ const UtilizationMap = () => {
                                             {row.title}
                                         </div>
                                     ),
+                                    textAlign: 'center',
                                 },
-                                { accessor: 'publishDate', title: '발행일' },
-                                { accessor: 'author', title: '저자' },
+                                { accessor: 'publishDate', title: '발행일', textAlign: 'center', },
+                                { accessor: 'author', title: '저자', textAlign: 'center', },
                                 {
                                     accessor: 'edit',
                                     title: '수정',
                                     render: (row: RoadmapData) => (
-                                        <button type="button" className="btn btn-success" onClick={() => openEditDialog(row)}>
+                                        <button type="button" className="btn btn-success mx-auto" onClick={() => openEditDialog(row)}>
                                             수정
                                         </button>
                                     ),
+                                    textAlign: 'center',
                                 },
                             ]}
                             totalRecords={rowData.length}
@@ -608,17 +610,20 @@ const UtilizationMap = () => {
                                 accessor: 'number',
                                 title: 'NO',
                                 width: 70,
+                                textAlign: 'center',
                                 render: ({ number }) => <div className="text-center">{number}</div>,
                             },
                             {
                                 accessor: 'version',
                                 title: 'Ver.',
                                 width: 100,
+                                textAlign: 'center',
                                 render: ({ version }) => <div className="text-center">{version}</div>,
                             },
                             {
                                 accessor: 'title',
                                 title: '제목',
+                                textAlign: 'center',
                                 render: (row: DetailData) => (
                                     <div className="cursor-pointer text-primary hover:text-blue-600" onClick={() => openEditDialogDetail(row)}>
                                         {row.title}
@@ -629,26 +634,30 @@ const UtilizationMap = () => {
                                 accessor: 'date',
                                 title: '발행일',
                                 width: 100,
+                                textAlign: 'center',
                                 render: ({ date }) => <div className="text-center">{date}</div>,
                             },
                             {
                                 accessor: 'author',
                                 title: '저자',
                                 width: 100,
+                                textAlign: 'center',
                                 render: ({ author }) => <div className="text-center">{author}</div>,
                             },
                             {
                                 accessor: 'hits',
                                 title: '다운수',
                                 width: 100,
+                                textAlign: 'center',
                                 render: ({ hits }) => <div className="text-center">{hits.toLocaleString()}</div>,
                             },
                             {
                                 accessor: 'pdf',
                                 title: 'PDF보기',
                                 width: 100,
+                                textAlign: 'center',
                                 render: ({ hasPdf }) => (
-                                    <div className="flex justify-center">
+                                    <div className="flex justify-center ">
                                         {hasPdf && (
                                             <button onClick={() => setIsOpenPDF(true)}>
                                                 <IconPdf />
@@ -661,6 +670,7 @@ const UtilizationMap = () => {
                                 accessor: 'file',
                                 title: '파일',
                                 width: 100,
+                                textAlign: 'center',
                                 render: ({ hasReport }) => <div className="flex justify-center">{hasReport && <IconPdf />}</div>,
                             },
                         ]}
