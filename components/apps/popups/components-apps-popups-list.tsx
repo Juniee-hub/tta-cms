@@ -6,7 +6,6 @@ import { useSelector } from 'react-redux';
 import { IRootState } from '@/store';
 import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
-import Link from 'next/link';
 import IconPlus from '@/components/icon/icon-plus';
 import { Dialog, Transition } from '@headlessui/react';
 
@@ -211,7 +210,6 @@ const PopUpsListTable = () => {
     });
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-    const [showDetailContent, setShowDetailContent] = useState(false);
     const [modal3, setModal3] = useState(false);
     const [editmode, setEditmode] = useState(false);
 

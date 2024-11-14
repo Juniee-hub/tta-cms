@@ -1,10 +1,10 @@
 'use client';
 import IconPlus from '@/components/icon/icon-plus';
-import { DataTable } from 'mantine-datatable';
-import { useEffect, useState, Fragment, useRef } from 'react';
-import 'tippy.js/dist/tippy.css';
-import { Dialog, Transition } from '@headlessui/react';
 import IconX from '@/components/icon/icon-x';
+import { Dialog, Transition } from '@headlessui/react';
+import { DataTable } from 'mantine-datatable';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import 'tippy.js/dist/tippy.css';
 import Image from 'next/image';
 
 const rowData = [
@@ -28,18 +28,21 @@ const rowData = [
     },
 ];
 
-type RowData = {
-    bannerId: number;
-    bannerGroup: string;
+interface BannerData {
+    bannerId: string;
+    order: string;
     bannerName: string;
     link: string;
-    order: string;
-    text1: string;
-    text2: string;
-    text3: string;
-    image: string;
-    status: string;
-};
+    text: string;
+    date: string;
+    imageUrl: string;
+    bannerGroup?: string;
+    text1?: string;
+    text2?: string;
+    text3?: string;
+    image?: string;
+    status?: string;
+}
 
 const MainBannerListTable = () => {
     const [page, setPage] = useState(1);
@@ -92,9 +95,9 @@ const MainBannerListTable = () => {
         setEditmode(false);
     };
 
-    const handleEditClick = (record: RowData) => {
+    const handleEditClick = (record: BannerData) => {
         setFormData({
-            bannerId: record.bannerId as number,
+            bannerId: Number(record.bannerId),
             bannerGroup: record.bannerGroup || '',
             bannerName: record.bannerName,
             link: record.link,
@@ -139,7 +142,7 @@ const MainBannerListTable = () => {
                     </button>
                 </div>
                 <div className="datatables">
-                    <DataTable
+                    <DataTable<BannerData>
                         className="table-hover whitespace-nowrap"
                         records={rowData}
                         columns={[
@@ -167,6 +170,12 @@ const MainBannerListTable = () => {
                             {
                                 accessor: 'text',
                                 title: '텍스트',
+                                width: 500,
+                                render: ({ text }: BannerData) => (
+                                    <div className="whitespace-normal break-words" title={text}>
+                                        {text}
+                                    </div>
+                                ),
                             },
                             {
                                 accessor: 'date',
@@ -175,13 +184,17 @@ const MainBannerListTable = () => {
                             {
                                 accessor: 'imageUrl',
                                 title: '이미지',
-                                render: (record) => <img src={record.imageUrl} alt={record.bannerName} className="mx-auto h-16 w-32 object-cover" />,
+                                render: ({ imageUrl, bannerName }: BannerData) => (
+                                    <div className="relative mx-auto h-16 w-32">
+                                        <Image src={imageUrl} alt={bannerName} fill className="object-cover" sizes="(max-width: 128px) 100vw, 128px" />
+                                    </div>
+                                ),
                             },
                             {
                                 accessor: 'edit',
                                 title: '수정',
-                                render: (record: Record<string, unknown>) => (
-                                    <button onClick={() => handleEditClick(record as RowData)} type="button" className="btn btn-success">
+                                render: (record: BannerData) => (
+                                    <button onClick={() => handleEditClick(record)} type="button" className="btn btn-success">
                                         수정
                                     </button>
                                 ),

@@ -22,22 +22,34 @@ const Sidebar = () => {
     const [activePath, setActivePath] = useState<string | null>(null);
 
     useEffect(() => {
-        // Set the current active path when the component mounts
         setActivePath(window.location.pathname);
 
-        // Check if any menu item is active, and open corresponding submenus
         menuData.forEach((item) => {
-            if (item.href && pathName === item.href) {
+            // Active for first level
+            if (item.href === pathName) {
                 setSubmenuOpen((prev) => ({
                     ...prev,
                     [item.label]: true,
                 }));
             }
 
+            // Check ICT표준화전략 submenu
+            if (item.subSubmenu) {
+                item.subSubmenu.forEach((subitem) => {
+                    if (subitem.href === pathName) {
+                        setSubmenuOpen((prev) => ({
+                            ...prev,
+                            [item.label]: true,
+                        }));
+                    }
+                });
+            }
+
+            // Check 표준화포털 submenu structure
             item.submenu?.forEach((subitem) => {
                 if (subitem.subSubmenu) {
                     subitem.subSubmenu.forEach((subsubitem) => {
-                        if (subsubitem.href && pathName === subsubitem.href) {
+                        if (subsubitem.href === pathName) {
                             setSubmenuOpen((prev) => ({
                                 ...prev,
                                 [item.label]: true,
@@ -47,11 +59,74 @@ const Sidebar = () => {
                                 [subitem.label]: true,
                             }));
                         }
+
+                        // Check for deepest level
+                        if (subsubitem.sub2Submenu) {
+                            subsubitem.sub2Submenu.forEach((sub2item) => {
+                                if (sub2item.href === pathName) {
+                                    setSubmenuOpen((prev) => ({
+                                        ...prev,
+                                        [item.label]: true,
+                                    }));
+                                    setSubSubmenuOpen((prev) => ({
+                                        ...prev,
+                                        [subitem.label]: true,
+                                    }));
+                                    setSub2SubmenuOpen((prev) => ({
+                                        ...prev,
+                                        [subsubitem.label]: true,
+                                    }));
+                                }
+                            });
+                        }
                     });
                 }
             });
         });
     }, [pathName]);
+
+    const isMenuActive = (item: any): boolean => {
+        if (item.href === pathName) return true;
+        if (item.subSubmenu) {
+            return item.subSubmenu.some((subitem: any) => subitem.href === pathName);
+        }
+        if (item.submenu) {
+            return item.submenu.some((subitem: any) => {
+                if (subitem.subSubmenu) {
+                    return subitem.subSubmenu.some((subsubitem: any) => {
+                        if (subsubitem.href === pathName) return true;
+                        if (subsubitem.sub2Submenu) {
+                            return subsubitem.sub2Submenu.some((sub2item: any) => sub2item.href === pathName);
+                        }
+                        return false;
+                    });
+                }
+                return false;
+            });
+        }
+        return false;
+    };
+
+    const isSubMenuActive = (subitem: any): boolean => {
+        if (subitem.subSubmenu) {
+            return subitem.subSubmenu.some((subsubitem: any) => {
+                if (subsubitem.href === pathName) return true;
+                if (subsubitem.sub2Submenu) {
+                    return subsubitem.sub2Submenu.some((sub2item: any) => sub2item.href === pathName);
+                }
+                return false;
+            });
+        }
+        return false;
+    };
+
+    const isSubSubmenuActive = (subsubitem: any): boolean => {
+        if (subsubitem.href === pathName) return true;
+        if (subsubitem.sub2Submenu) {
+            return subsubitem.sub2Submenu.some((sub2item: any) => sub2item.href === pathName);
+        }
+        return false;
+    };
 
     const toggleMenu = (menu: string) => {
         setSubmenuOpen((prev) => ({
@@ -62,17 +137,17 @@ const Sidebar = () => {
 
     const toggleSubMenu = (menu: string) => {
         setSubSubmenuOpen((prev) => ({
+            ...prev,
             [menu]: !prev[menu],
         }));
     };
 
     const toggleSub2Menu = (menu: string) => {
         setSub2SubmenuOpen((prev) => ({
+            ...prev,
             [menu]: !prev[menu],
         }));
     };
-
-    const isActive = (path: string) => activePath === path;
 
     return (
         <div className={semidark ? 'dark' : ''}>
@@ -95,67 +170,114 @@ const Sidebar = () => {
                         {menuData.map((item, index) => (
                             <li key={index} className="menu nav-item">
                                 {item.href ? (
-                                    <Link href={item.href} className={`nav-link flex items-center space-x-3 ${isActive(item.activeCondition as string) ? 'font-semibold text-blue-500' : ''}`}>
+                                    <Link
+                                        href={item.href}
+                                        className={`nav-link flex items-center space-x-3 ${pathName === item.href ? '!bg-gray-100 font-semibold text-primary dark:!bg-gray-800' : ''}`}
+                                    >
                                         <span>{item.label}</span>
                                     </Link>
                                 ) : (
                                     <>
-                                        <button type="button" className={`nav-link group w-full ${submenuOpen[item.label] ? 'active' : ''}`} onClick={() => toggleMenu(item.label)}>
+                                        <button
+                                            type="button"
+                                            className={`nav-link group flex w-full items-center justify-between ${
+                                                submenuOpen[item.label] && isMenuActive(item) ? '!bg-gray-100 font-semibold text-primary dark:!bg-gray-800' : ''
+                                            }`}
+                                            onClick={() => toggleMenu(item.label)}
+                                        >
                                             <span>{item.label}</span>
-                                            <IconCaretDown className={`${submenuOpen[item.label] ? 'rotate-0' : '-rotate-90'}`} />
+                                            <IconCaretDown className={`h-4 w-4 transition-transform duration-300 ${submenuOpen[item.label] ? 'rotate-0' : '-rotate-90'}`} />
                                         </button>
                                         <AnimateHeight duration={300} height={submenuOpen[item.label] ? 'auto' : 0}>
                                             <ul className="sub-menu border-l border-gray-300 pl-4 text-gray-700 dark:border-gray-700 dark:text-gray-300">
-                                                {item.submenu?.map((subitem, subIndex) => (
-                                                    <li key={subIndex}>
-                                                        <button
-                                                            type="button"
-                                                            className={`nav-link group w-full ${subSubmenuOpen[subitem.label] ? 'active' : ''}`}
-                                                            onClick={() => toggleSubMenu(subitem.label)}
-                                                        >
-                                                            <span>{subitem.label}</span>
-                                                            <IconCaretDown className={`${subSubmenuOpen[subitem.label] ? 'rotate-0' : '-rotate-90'}`} />
-                                                        </button>
-                                                        <AnimateHeight duration={300} height={subSubmenuOpen[subitem.label] ? 'auto' : 0}>
-                                                            <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
-                                                                {subitem.subSubmenu?.map((subsubitem, subsubIndex) => (
-                                                                    <li key={subsubIndex}>
-                                                                        {subsubitem.href ? (
-                                                                            <Link href={subsubitem.href} className={`nav-link ${pathName === subsubitem.href ? 'font-semibold text-blue-500' : ''}`}>
-                                                                                {subsubitem.label}
-                                                                            </Link>
-                                                                        ) : (
-                                                                            <>
-                                                                                <button
-                                                                                    type="button"
-                                                                                    className={`nav-link group w-full ${sub2SubmenuOpen[subsubitem.label] ? 'active' : ''}`}
-                                                                                    onClick={() => toggleSub2Menu(subsubitem.label)}
-                                                                                >
-                                                                                    {subsubitem.label}
-                                                                                    <IconCaretDown className={`${sub2SubmenuOpen[subsubitem.label] ? 'rotate-0' : '-rotate-90'}`} />
-                                                                                </button>
-                                                                                <AnimateHeight duration={300} height={sub2SubmenuOpen[subsubitem.label] ? 'auto' : 0}>
-                                                                                    <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
-                                                                                        {subsubitem.sub2Submenu?.map((sub2item, sub2Index) => (
-                                                                                            <li key={sub2Index}>
-                                                                                                <Link
-                                                                                                    href={sub2item.href}
-                                                                                                    className={`nav-link ${pathName === sub2item.href ? 'font-semibold text-blue-500' : ''}`}
-                                                                                                >
-                                                                                                    {sub2item.label}
-                                                                                                </Link>
-                                                                                            </li>
-                                                                                        ))}
-                                                                                    </ul>
-                                                                                </AnimateHeight>
-                                                                            </>
-                                                                        )}
-                                                                    </li>
-                                                                ))}
-                                                            </ul>
-                                                        </AnimateHeight>
-                                                    </li>
-                                                ))}
+                                                {item.subSubmenu
+                                                    ? // Render cho ICT표준화전략
+                                                      item.subSubmenu.map((subitem, subIndex) => (
+                                                          <li key={subIndex}>
+                                                              <Link
+                                                                  href={subitem.href || '/'}
+                                                                  className={`nav-link ${pathName === subitem.href ? '!bg-gray-50 font-semibold text-primary dark:!bg-gray-900' : ''}`}
+                                                              >
+                                                                  {subitem.label}
+                                                              </Link>
+                                                          </li>
+                                                      ))
+                                                    : // Render cho 표준화포털
+                                                      item.submenu?.map((subitem, subIndex) => (
+                                                          <li key={subIndex}>
+                                                              <button
+                                                                  type="button"
+                                                                  className={`nav-link group flex w-full items-center justify-between pr-1.5 ${
+                                                                      subSubmenuOpen[subitem.label] && isSubMenuActive(subitem) ? '!bg-gray-50 font-semibold text-primary dark:!bg-gray-900' : ''
+                                                                  }`}
+                                                                  onClick={() => toggleSubMenu(subitem.label)}
+                                                              >
+                                                                  <span>{subitem.label}</span>
+                                                                  <span className="ml-auto">
+                                                                      <IconCaretDown
+                                                                          className={`h-3.5 w-3.5 transition-transform duration-300 ${subSubmenuOpen[subitem.label] ? 'rotate-0' : '-rotate-90'}`}
+                                                                      />
+                                                                  </span>
+                                                              </button>
+                                                              <AnimateHeight duration={300} height={subSubmenuOpen[subitem.label] ? 'auto' : 0}>
+                                                                  <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
+                                                                      {subitem.subSubmenu?.map((subsubitem, subsubIndex) => (
+                                                                          <li key={subsubIndex}>
+                                                                              {subsubitem.href ? (
+                                                                                  <Link
+                                                                                      href={subsubitem.href}
+                                                                                      className={`nav-link ${
+                                                                                          pathName === subsubitem.href ? '!bg-gray-50/50 font-semibold text-primary dark:!bg-gray-900/50' : ''
+                                                                                      }`}
+                                                                                  >
+                                                                                      {subsubitem.label}
+                                                                                  </Link>
+                                                                              ) : (
+                                                                                  <>
+                                                                                      <button
+                                                                                          type="button"
+                                                                                          className={`nav-link group flex w-full items-center justify-between pr-1.5 ${
+                                                                                              sub2SubmenuOpen[subsubitem.label] && isSubSubmenuActive(subsubitem)
+                                                                                                  ? '!bg-gray-50/50 font-semibold text-primary dark:!bg-gray-900/50'
+                                                                                                  : ''
+                                                                                          }`}
+                                                                                          onClick={() => toggleSub2Menu(subsubitem.label)}
+                                                                                      >
+                                                                                          <span>{subsubitem.label}</span>
+                                                                                          <span className="ml-auto">
+                                                                                              <IconCaretDown
+                                                                                                  className={`h-3.5 w-3.5 transition-transform duration-300 ${
+                                                                                                      sub2SubmenuOpen[subsubitem.label] ? 'rotate-0' : '-rotate-90'
+                                                                                                  }`}
+                                                                                              />
+                                                                                          </span>
+                                                                                      </button>
+                                                                                      <AnimateHeight duration={300} height={sub2SubmenuOpen[subsubitem.label] ? 'auto' : 0}>
+                                                                                          <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
+                                                                                              {subsubitem.sub2Submenu?.map((sub2item, sub2Index) => (
+                                                                                                  <li key={sub2Index}>
+                                                                                                      <Link
+                                                                                                          href={sub2item.href}
+                                                                                                          className={`nav-link ${
+                                                                                                              pathName === sub2item.href
+                                                                                                                  ? '!bg-gray-50/25 font-semibold text-primary dark:!bg-gray-900/25'
+                                                                                                                  : ''
+                                                                                                          }`}
+                                                                                                      >
+                                                                                                          {sub2item.label}
+                                                                                                      </Link>
+                                                                                                  </li>
+                                                                                              ))}
+                                                                                          </ul>
+                                                                                      </AnimateHeight>
+                                                                                  </>
+                                                                              )}
+                                                                          </li>
+                                                                      ))}
+                                                                  </ul>
+                                                              </AnimateHeight>
+                                                          </li>
+                                                      ))}
                                             </ul>
                                         </AnimateHeight>
                                     </>
