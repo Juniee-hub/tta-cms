@@ -92,7 +92,7 @@ export const menuData = [
             },
             {
                 label: '코드 관리',
-                href: '/ict-strategy/code',
+                href: '/apps/code-manager-ict',
             },
         ],
     },

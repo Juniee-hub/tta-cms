@@ -25,7 +25,6 @@ const Sidebar = () => {
         setActivePath(window.location.pathname);
 
         menuData.forEach((item) => {
-            // Active for first level
             if (item.href === pathName) {
                 setSubmenuOpen((prev) => ({
                     ...prev,
@@ -33,7 +32,6 @@ const Sidebar = () => {
                 }));
             }
 
-            // Check ICT표준화전략 submenu
             if (item.subSubmenu) {
                 item.subSubmenu.forEach((subitem) => {
                     if (subitem.href === pathName) {
@@ -45,7 +43,6 @@ const Sidebar = () => {
                 });
             }
 
-            // Check 표준화포털 submenu structure
             item.submenu?.forEach((subitem) => {
                 if (subitem.subSubmenu) {
                     subitem.subSubmenu.forEach((subsubitem) => {
@@ -60,7 +57,6 @@ const Sidebar = () => {
                             }));
                         }
 
-                        // Check for deepest level
                         if (subsubitem.sub2Submenu) {
                             subsubitem.sub2Submenu.forEach((sub2item) => {
                                 if (sub2item.href === pathName) {
@@ -191,8 +187,7 @@ const Sidebar = () => {
                                         <AnimateHeight duration={300} height={submenuOpen[item.label] ? 'auto' : 0}>
                                             <ul className="sub-menu border-l border-gray-300 pl-4 text-gray-700 dark:border-gray-700 dark:text-gray-300">
                                                 {item.subSubmenu
-                                                    ? // Render cho ICT표준화전략
-                                                      item.subSubmenu.map((subitem, subIndex) => (
+                                                    ? item.subSubmenu.map((subitem, subIndex) => (
                                                           <li key={subIndex}>
                                                               <Link
                                                                   href={subitem.href || '/'}
@@ -202,8 +197,7 @@ const Sidebar = () => {
                                                               </Link>
                                                           </li>
                                                       ))
-                                                    : // Render cho 표준화포털
-                                                      item.submenu?.map((subitem, subIndex) => (
+                                                    : item.submenu?.map((subitem, subIndex) => (
                                                           <li key={subIndex}>
                                                               <button
                                                                   type="button"
