@@ -84,7 +84,7 @@ export const menuData = [
             },
             {
                 label: '표준구조모델',
-                href: '/ict-strategy/standard-structure',
+                href: '/apps/ict-strategy/standard-structure',
             },
             {
                 label: '설문조사 관리',
