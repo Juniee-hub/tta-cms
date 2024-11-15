@@ -8,10 +8,10 @@ export type ManageData = {
 };
 
 export const makeData = (rowCount: number = 10): ManageData[] => {
-    const field = ['John', 'Jane', 'Alice', 'Bob', 'Charlie', 'Eve'];
-    const dataName = ['Smith', 'Johnson', 'Williams', 'Jones', 'Brown', 'Davis'];
+    const field = ['인공지능', '데이터', '이동통신', '차세대보안', '디지털콘텐츠', '양자정보통신'];
+    const dataName = ['인공지능_231013_csv', '인공지능_231013_csv', '인공지능_231013_csv', '인공지능_231013_csv', '인공지능_231013_csv', '인공지능_231013_csv'];
     const registerDate = ['2023-10-13', '2023-10-13', '2023-10-13', '2023-10-13', '2023-10-13', '2023-10-13'];
-    const icon = ['data.png', 'data1.png', 'data2.png', 'data3.png', 'data4.png', 'data5.png'];
+    const icon = ['AI.png', 'Data1.png', 'data2.png', 'data3.png', 'data4.png', 'data5.png'];
     const color = ['red', 'green', 'green', 'green', 'green', 'yellow'];
 
     const randomElement = (arr: string[]) => arr[Math.floor(Math.random() * arr.length)];
