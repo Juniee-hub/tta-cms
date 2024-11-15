@@ -1,0 +1,300 @@
+import { IRootState } from '@/store';
+import { useEffect, useState } from 'react';
+import ReactApexChart from 'react-apexcharts';
+import { useSelector } from 'react-redux';
+import Select from 'react-select';
+import Flatpickr from 'react-flatpickr';
+import 'flatpickr/dist/flatpickr.css';
+
+const yearOptions = [
+    { value: '2020', label: '2020' },
+    { value: '2021', label: '2021' },
+    { value: '2022', label: '2022' },
+    { value: '2023', label: '2023' },
+    { value: '2024', label: '2024' },
+];
+
+const ComponentsTab1 = () => {
+    const isDark = useSelector((state: IRootState) => state.themeConfig.theme === 'dark' || state.themeConfig.isDarkMode);
+    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
+    const [date1, setDate1] = useState<any>('2024-11-15');
+
+    // columnChartOptions
+    const columnChart: any = {
+        series: [
+            {
+                name: '전체',
+                type: 'column',
+                data: [440, 505, 414, 671, 227, 413, 201, 352, 752, 320, 257, 160],
+            },
+            {
+                name: '인공지능',
+                type: 'line',
+                data: [23, 42, 35, 27, 43, 22, 17, 31, 22, 22, 12, 16],
+            },
+            {
+                name: '데이터',
+                type: 'line',
+                data: [21, 10, 35, 18, 29, 42, 17, 71, 22, 82, 12, 16],
+            },
+            {
+                name: '양자정보통신',
+                type: 'line',
+                data: [44, 10, 85, 18, 33, 42, 10, 71, 22, 95, 40, 16],
+            },
+        ],
+        options: {
+            chart: {
+                height: 350,
+                type: 'line',
+                toolbar: {
+                    show: false,
+                },
+            },
+            stroke: {
+                width: [0, 4, 4, 4],
+            },
+            dataLabels: {
+                enabled: false,
+            },
+            labels: ['2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023'],
+            yaxis: [
+                { show: false },
+                {
+                    opposite: isRtl ? true : false,
+                    labels: {
+                        offsetX: isRtl ? -10 : 0,
+                    },
+                },
+            ],
+        },
+    };
+
+    const columnChart1: any = {
+        series: [
+            {
+                name: '전체',
+                type: 'column',
+                data: [440, 505, 414, 671, 227, 413, 201],
+                color: '#dadadada',
+            },
+            {
+                name: '인공지능',
+                type: 'line',
+                data: [23, 42, 35, 27, 43, 22, 17],
+                color: '#73D7EE',
+            },
+        ],
+        options: {
+            chart: {
+                height: 350,
+                type: 'line',
+                toolbar: {
+                    show: false,
+                },
+            },
+            stroke: {
+                width: [0, 4],
+            },
+            dataLabels: {
+                enabled: false,
+            },
+            labels: ['2024-08-10', '2024-08-11', '2024-08-12', '2024-08-13', '2024-08-14', '2024-08-15', '2024-08-16'],
+            yaxis: [
+                { show: false },
+                {
+                    opposite: isRtl ? true : false,
+                    labels: {
+                        offsetX: isRtl ? -10 : 0,
+                    },
+                },
+            ],
+        },
+    };
+
+    const pieChart: any = {
+        series: [44, 55, 13, 43, 22],
+        options: {
+            chart: {
+                height: 300,
+                type: 'pie',
+                zoom: {
+                    enabled: false,
+                },
+                toolbar: {
+                    show: false,
+                },
+            },
+            labels: ['Team A', 'Team B', 'Team C', 'Team D', 'Team E'],
+            colors: ['#4361ee', '#805dca', '#00ab55', '#e7515a', '#e2a03f'],
+            responsive: [
+                {
+                    breakpoint: 480,
+                    options: {
+                        chart: {
+                            width: 200,
+                        },
+                    },
+                },
+            ],
+            stroke: {
+                show: false,
+            },
+            legend: {
+                position: 'bottom',
+            },
+        },
+    };
+
+    // barChartOptions
+    const barChart: any = {
+        series: [
+            {
+                name: 'Sales',
+                data: [44, 55, 41, 67, 22, 43, 21, 70],
+            },
+        ],
+        options: {
+            chart: {
+                height: 300,
+                type: 'bar',
+                zoom: {
+                    enabled: false,
+                },
+                toolbar: {
+                    show: false,
+                },
+            },
+            dataLabels: {
+                enabled: false,
+            },
+            stroke: {
+                show: true,
+                width: 1,
+            },
+            colors: ['#4361ee'],
+            xaxis: {
+                categories: ['Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat'],
+                axisBorder: {
+                    color: isDark ? '#191e3a' : '#e0e6ed',
+                },
+            },
+            yaxis: {
+                opposite: isRtl ? true : false,
+                reversed: isRtl ? true : false,
+            },
+            grid: {
+                borderColor: isDark ? '#191e3a' : '#e0e6ed',
+            },
+            plotOptions: {
+                bar: {
+                    horizontal: true,
+                },
+            },
+            fill: {
+                opacity: 0.8,
+            },
+        },
+    };
+
+    const [isMounted, setIsMounted] = useState(false);
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
+
+    return (
+        <div>
+            <div className="grid grid-cols-2 gap-10 pt-5">
+                <div>
+                    <div className="flex items-center justify-between">
+                        <h2 className="font-bold">ICT 표준데이터 증감 추이</h2>
+                        <div className="flex items-center gap-2">
+                            <Select defaultValue={yearOptions[0]} options={yearOptions} isSearchable={false} />
+                            <span>-</span>
+                            <Select defaultValue={yearOptions[4]} options={yearOptions} isSearchable={false} />
+                        </div>
+                    </div>
+                    {isMounted && <ReactApexChart series={columnChart.series} options={columnChart.options} className="rounded-lg bg-white dark:bg-black" type="line" height={300} width={'100%'} />}
+                </div>
+                <div>
+                    <div className="flex items-center justify-between">
+                        <h2 className="font-bold">이용자 통계</h2>
+                        <div className="flex items-center gap-4">
+                            <Flatpickr
+                                value={date1}
+                                options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                className="form-input h-full max-w-32"
+                                onChange={(date) => setDate1(date)}
+                            />
+                            <div className="flex gap-1">
+                                <button type="button" className="btn btn-primary">
+                                    일별통계
+                                </button>
+                                <button type="button" className="btn btn-outline-primary">
+                                    월별통계
+                                </button>
+                                <button type="button" className="btn btn-outline-primary">
+                                    연별통계
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {isMounted && <ReactApexChart series={columnChart1.series} options={columnChart1.options} className="rounded-lg bg-white dark:bg-black" type="line" height={300} width={'100%'} />}
+                </div>
+                <div>
+                    <div className="mb-4 flex items-center justify-between">
+                        <h2 className="font-bold">데이터 활용 목적 통계</h2>
+                        <div className="flex items-center gap-4">
+                            <Flatpickr
+                                value={date1}
+                                options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                className="form-input h-full max-w-32"
+                                onChange={(date) => setDate1(date)}
+                            />
+                            <div className="flex gap-1">
+                                <button type="button" className="btn btn-primary">
+                                    일별통계
+                                </button>
+                                <button type="button" className="btn btn-outline-primary">
+                                    월별통계
+                                </button>
+                                <button type="button" className="btn btn-outline-primary">
+                                    연별통계
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {isMounted && <ReactApexChart series={pieChart.series} options={pieChart.options} className="rounded-lg bg-white dark:bg-black" type="pie" height={300} width={'100%'} />}
+                </div>
+                <div>
+                    <div className="mb-4 flex items-center justify-between">
+                        <h2 className="font-bold">인기표준데이터(조회수)</h2>
+                        <div className="flex items-center gap-4">
+                            <Flatpickr
+                                value={date1}
+                                options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                className="form-input h-full max-w-32"
+                                onChange={(date) => setDate1(date)}
+                            />
+                            <div className="flex gap-1">
+                                <button type="button" className="btn btn-primary">
+                                    일별통계
+                                </button>
+                                <button type="button" className="btn btn-outline-primary">
+                                    월별통계
+                                </button>
+                                <button type="button" className="btn btn-outline-primary">
+                                    연별통계
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {isMounted && <ReactApexChart series={barChart.series} options={barChart.options} className="rounded-lg bg-white dark:bg-black" type="bar" height={300} width={'100%'} />}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default ComponentsTab1;
