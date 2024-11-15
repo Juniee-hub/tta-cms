@@ -1,6 +1,9 @@
 'use client';
 import ComponentsTab1 from '@/components/apps/ict-strategy/standard-structure/components-tab1';
 import ComponentsTab2 from '@/components/apps/ict-strategy/standard-structure/components-tab2';
+import ComponentsTab3 from '@/components/apps/ict-strategy/standard-structure/components-tab3';
+import ComponentsTab4 from '@/components/apps/ict-strategy/standard-structure/components-tab4';
+import ComponentsTab6 from '@/components/apps/ict-strategy/standard-structure/components-tab6';
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react';
 import Link from 'next/link';
 import { Fragment } from 'react';
@@ -28,7 +31,7 @@ const menuTabs = [
 
 const ICTStandardStructure = () => {
     return (
-        <div>
+        <div className="p-4 md:p-6 lg:p-8">
             <ul className="mb-4 flex space-x-2 rtl:space-x-reverse">
                 <li>
                     <Link href="/" className="text-primary hover:underline">
@@ -37,20 +40,22 @@ const ICTStandardStructure = () => {
                 </li>
             </ul>
             <TabGroup className="panel">
-                <TabList className="mt-3 flex flex-wrap border-b border-white-light dark:border-[#191e3a]">
-                    {menuTabs.map((item, i) => (
-                        <Tab as={Fragment} key={`tab-ict-${i}`}>
-                            {({ selected }) => (
-                                <button
-                                    className={`${selected ? '!border-white-light !border-b-white  text-primary !outline-none dark:!border-[#191e3a] dark:!border-b-black' : ''}
-                    -mb-[1px] block border border-transparent p-3.5 py-2 hover:text-primary dark:hover:border-b-black`}
-                                >
-                                    {item.label}
-                                </button>
-                            )}
-                        </Tab>
-                    ))}
-                </TabList>
+                <div className="overflow-x-auto">
+                    <TabList className="mt-3 flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
+                        {menuTabs.map((item, i) => (
+                            <Tab as={Fragment} key={`tab-ict-${i}`}>
+                                {({ selected }) => (
+                                    <button
+                                        className={`${selected ? '!border-white-light !border-b-white text-primary !outline-none dark:!border-[#191e3a] dark:!border-b-black' : ''} 
+                                        -mb-[1px] block whitespace-nowrap border border-transparent p-2 text-sm hover:text-primary dark:hover:border-b-black sm:p-3 sm:text-base`}
+                                    >
+                                        {item.label}
+                                    </button>
+                                )}
+                            </Tab>
+                        ))}
+                    </TabList>
+                </div>
                 <TabPanels>
                     <TabPanel>
                         <ComponentsTab1 />
@@ -59,16 +64,16 @@ const ICTStandardStructure = () => {
                         <ComponentsTab2 />
                     </TabPanel>
                     <TabPanel>
-                        <div className="pt-5">content3</div>
+                        <ComponentsTab3 />
                     </TabPanel>
                     <TabPanel>
-                        <div className="pt-5">content4</div>
+                        <ComponentsTab4 />
                     </TabPanel>
                     <TabPanel>
-                        <div className="pt-5">content5</div>
+                        <div className="pt-5 text-center text-gray-600">Implementation after mid-December</div>
                     </TabPanel>
                     <TabPanel>
-                        <div className="pt-5">content6</div>
+                        <ComponentsTab6 />
                     </TabPanel>
                 </TabPanels>
             </TabGroup>
