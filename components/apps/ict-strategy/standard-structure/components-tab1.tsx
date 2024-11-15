@@ -6,18 +6,18 @@ import Select from 'react-select';
 import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.css';
 
-const yearOptions = [
-    { value: '2020', label: '2020' },
-    { value: '2021', label: '2021' },
-    { value: '2022', label: '2022' },
-    { value: '2023', label: '2023' },
-    { value: '2024', label: '2024' },
-];
-
 const ComponentsTab1 = () => {
     const isDark = useSelector((state: IRootState) => state.themeConfig.theme === 'dark' || state.themeConfig.isDarkMode);
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [date1, setDate1] = useState<any>('2024-11-15');
+
+    const yearOptions = [
+        { value: '2020', label: '2020' },
+        { value: '2021', label: '2021' },
+        { value: '2022', label: '2022' },
+        { value: '2023', label: '2023' },
+        { value: '2024', label: '2024' },
+    ];
 
     // columnChartOptions
     const columnChart: any = {
@@ -25,22 +25,22 @@ const ComponentsTab1 = () => {
             {
                 name: '전체',
                 type: 'column',
-                data: [440, 505, 414, 671, 227, 413, 201, 352, 752, 320, 257, 160],
+                data: [440, 505, 414, 671, 227, 413, 201, 352, 752, 320],
             },
             {
                 name: '인공지능',
                 type: 'line',
-                data: [23, 42, 35, 27, 43, 22, 17, 31, 22, 22, 12, 16],
+                data: [23, 42, 35, 27, 43, 22, 17, 31, 22, 22],
             },
             {
                 name: '데이터',
                 type: 'line',
-                data: [21, 10, 35, 18, 29, 42, 17, 71, 22, 82, 12, 16],
+                data: [21, 10, 35, 18, 29, 42, 17, 71, 22, 82],
             },
             {
                 name: '양자정보통신',
                 type: 'line',
-                data: [44, 10, 85, 18, 33, 42, 10, 71, 22, 95, 40, 16],
+                data: [44, 10, 85, 18, 33, 42, 10, 71, 22, 95],
             },
         ],
         options: {
