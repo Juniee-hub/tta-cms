@@ -13,7 +13,7 @@ table > thead > tr > th.mantine-187dsit {
     @apply bg-transparent;
 }
 .datatables table tbody tr td {
-    @apply !border-0 !border-none;
+    @apply whitespace-normal !border-0 !border-none;
 }
 table tr .mantine-Checkbox-root {
     @apply flex;
@@ -142,9 +142,9 @@ table tr .mantine-Checkbox-root {
 .mantine-focus-auto.mantine-active.mantine-datatable-pagination-pages-control.m_326d024a.mantine-Pagination-control.m_87cf2631.mantine-UnstyledButton-root {
     height: 2rem;
     width: 2rem;
-    border: 1px solid var(--mantine-color-gray-3); 
-    background-color: var(--mantine-color-white); 
-    color: var(--mantine-color-text); 
+    border: 1px solid var(--mantine-color-gray-3);
+    background-color: var(--mantine-color-white);
+    color: var(--mantine-color-text);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -155,12 +155,12 @@ table tr .mantine-Checkbox-root {
 }
 
 .mantine-focus-auto.mantine-active.mantine-datatable-pagination-pages-control.m_326d024a.mantine-Pagination-control.m_87cf2631.mantine-UnstyledButton-root[data-active] {
-    background-color: var(--mantine-primary-color-7); 
-    color: var(--mantine-color-white); 
+    background-color: var(--mantine-primary-color-7);
+    color: var(--mantine-color-white);
 }
 
 .mantine-focus-auto.mantine-active.mantine-datatable-pagination-pages-control.m_326d024a.mantine-Pagination-control.m_87cf2631.mantine-UnstyledButton-root:hover {
-    background-color: var(--mantine-color-gray-1); 
+    background-color: var(--mantine-color-gray-1);
     color: var(--mantine-color-text);
 }
 

@@ -5,6 +5,7 @@ export type ManageData = {
     icon: string;
     color: string;
     display: boolean;
+    actions: boolean;
 };
 
 export interface TableDataType {
@@ -39,7 +40,8 @@ export const makeData = (rowCount: number = 10): ManageData[] => {
         registerDate: randomElement(registerDate),
         icon: randomElement(icon),
         color: randomElement(color),
-        display: false,
+        display: true,
+        actions: true,
     }));
 
     return data;
