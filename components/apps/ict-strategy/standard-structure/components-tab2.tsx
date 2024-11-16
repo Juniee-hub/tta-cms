@@ -6,10 +6,9 @@ import ClassifyDialog from '../children-tab2/classify-dialog';
 import DetailedDialog from '../children-tab2/detailed-dialog';
 import RoadmapDialog from '../children-tab2/roadmap-dialog';
 import TableAIUpdate from '../children-tab2/table-AI-update';
-import { data as initData, ManageData, tableData, TableDataType } from './makeDataTab2';
-import RoadmapTable from './components-tab2/roadmap-table';
 import ChangeFile from './components-tab2/change-file';
 import ModifierData from './components-tab2/modifier-data';
+import { data as initData, ManageData, tableData, TableDataType } from './makeDataTab2';
 
 const ComponentsTab2 = () => {
     const [showRoadMap, setShowRoadMap] = useState(false);
