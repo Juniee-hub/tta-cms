@@ -312,7 +312,7 @@ const ComponentsTab3 = () => {
                     />
                 </div>
                 <Transition appear show={showDialog} as={Fragment}>
-                    <Dialog as="div" open={showDialog} onClose={() => setShowDialog(false)}>
+                    <Dialog as="div" open={showDialog} onClose={() => setShowDialog(false)} className="relative z-50">
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -324,8 +324,9 @@ const ComponentsTab3 = () => {
                         >
                             <div className="fixed inset-0 bg-[black]/60" />
                         </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto">
-                            <div className="flex min-h-screen items-center justify-center px-4">
+
+                        <div className="fixed inset-0 overflow-y-auto">
+                            <div className="flex min-h-full items-center justify-center px-4 py-8">
                                 <Transition.Child
                                     as={Fragment}
                                     enter="ease-out duration-300"
@@ -335,14 +336,14 @@ const ComponentsTab3 = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel className="panel w-full max-w-2xl overflow-hidden rounded-lg border-0 bg-white p-0 px-4 text-black dark:bg-[#1b2e4b] dark:text-white-dark sm:px-8">
+                                    <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
                                         <h1 className="py-6 text-lg font-bold sm:text-xl">키워드 별 상세 표준 정보 목록</h1>
 
                                         {/* Filter and Search Section */}
                                         <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center">
                                             <div className="flex w-full flex-col items-center gap-2 md:flex-row md:justify-start">
                                                 {/* Dropdown */}
-                                                <div className="dropdown w-full md:w-auto">
+                                                <div className="dropdown w-full md:w-auto text-nowrap">
                                                     <Dropdown
                                                         placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
                                                         btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
@@ -384,7 +385,7 @@ const ComponentsTab3 = () => {
                                                 </div>
 
                                                 {/* Search Input */}
-                                                <div className="w-full md:w-auto">
+                                                <div className="w-full">
                                                     <div className="flex">
                                                         <input
                                                             type="text"
