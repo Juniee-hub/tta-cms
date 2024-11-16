@@ -5,6 +5,7 @@ import ComponentsTab1 from './components-tab1';
 import ComponentsTab3 from './components-tab3';
 import ComponentsTab4 from './components-tab4';
 import ComponentsTab6 from './components-tab6';
+import ComponentsTab2 from './components-tab2';
 
 const menuTabs = [
     {
@@ -50,7 +51,9 @@ const TabsStandard = () => {
                 <TabPanel>
                     <ComponentsTab1 />
                 </TabPanel>
-                <TabPanel>{/* <ComponentsTab2 /> */}</TabPanel>
+                <TabPanel>
+                    <ComponentsTab2 />
+                </TabPanel>
                 <TabPanel>
                     <ComponentsTab3 />
                 </TabPanel>
