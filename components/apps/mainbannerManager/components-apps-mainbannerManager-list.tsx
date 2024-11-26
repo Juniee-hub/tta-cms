@@ -149,18 +149,22 @@ const MainBannerListTable = () => {
                             {
                                 accessor: 'bannerId',
                                 title: '배너ID',
+                                width: 80,
                             },
                             {
                                 accessor: 'order',
                                 title: '순번',
+                                width: 60,
                             },
                             {
                                 accessor: 'bannerName',
                                 title: '배너명',
+                                width: 150,
                             },
                             {
                                 accessor: 'link',
                                 title: '링크',
+                                width: 180,
                                 render: (record) => (
                                     <a href={record.link as string} target="_blank" rel="noopener noreferrer">
                                         {record.link as string}
@@ -170,7 +174,7 @@ const MainBannerListTable = () => {
                             {
                                 accessor: 'text',
                                 title: '텍스트',
-                                width: 500,
+                                width: 350,
                                 render: ({ text }: BannerData) => (
                                     <div className="whitespace-normal break-words" title={text}>
                                         {text}
@@ -180,19 +184,23 @@ const MainBannerListTable = () => {
                             {
                                 accessor: 'date',
                                 title: '등록일',
+                                width: 120,
                             },
                             {
                                 accessor: 'imageUrl',
+                                width: 400,
                                 title: '이미지',
+                                textAlign: 'center',
                                 render: ({ imageUrl, bannerName }: BannerData) => (
-                                    <div className="relative mx-auto h-16 w-32">
-                                        <Image src={imageUrl} alt={bannerName} fill className="object-cover" sizes="(max-width: 128px) 100vw, 128px" />
+                                    <div className="relative mx-auto h-32 w-52">
+                                        <Image src={imageUrl} alt={bannerName} fill className="object-cover" />
                                     </div>
                                 ),
                             },
                             {
                                 accessor: 'edit',
                                 title: '수정',
+                                width: 120,
                                 render: (record: BannerData) => (
                                     <button onClick={() => handleEditClick(record)} type="button" className="btn btn-success">
                                         수정
@@ -203,7 +211,7 @@ const MainBannerListTable = () => {
                                 accessor: 'delete',
                                 title: '삭제',
                                 render: () => (
-                                    <div className="flex h-7 w-12 items-center justify-center rounded-md bg-red-500 shadow-md transition-colors duration-200 hover:bg-red-600">
+                                    <div className="flex h-7 w-12 items-center justify-center text-nowrap rounded-md bg-red-500 shadow-md transition-colors duration-200 hover:bg-red-600">
                                         <button type="button" className="btn btn-danger" onClick={() => setModalDel(true)}>
                                             삭제
                                         </button>

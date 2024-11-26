@@ -11,7 +11,12 @@ import IconCaretsDown from '../icon/icon-carets-down';
 import { usePathname } from 'next/navigation';
 import { menuData } from '../data';
 
-const Sidebar = () => {
+type BreadProp = {
+    setBreadcrumbs: (newBreadcrumbs: string[]) => void;
+    setActiveMenuName: (currentLabel: string) => void;
+};
+
+const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     const dispatch = useDispatch();
     const pathName = usePathname();
     const themeConfig = useSelector((state: IRootState) => state.themeConfig);
@@ -20,6 +25,10 @@ const Sidebar = () => {
     const [subSubmenuOpen, setSubSubmenuOpen] = useState<{ [key: string]: boolean }>({});
     const [sub2SubmenuOpen, setSub2SubmenuOpen] = useState<{ [key: string]: boolean }>({});
     const [activePath, setActivePath] = useState<string | null>(null);
+    const updateBreadcrumbs = (currentLabel: string, parentLabels: string[] = []) => {
+        setBreadcrumbs([...parentLabels, currentLabel]);
+        setActiveMenuName(currentLabel);
+    };
 
     useEffect(() => {
         setActivePath(window.location.pathname);
@@ -168,6 +177,7 @@ const Sidebar = () => {
                                 {item.href ? (
                                     <Link
                                         href={item.href}
+                                        onClick={() => updateBreadcrumbs(item.label)}
                                         className={`nav-link flex items-center space-x-3 ${pathName === item.href ? '!bg-gray-100 font-semibold text-primary dark:!bg-gray-800' : ''}`}
                                     >
                                         <span>{item.label}</span>
@@ -176,10 +186,13 @@ const Sidebar = () => {
                                     <>
                                         <button
                                             type="button"
+                                            onClick={() => {
+                                                toggleMenu(item.label);
+                                                updateBreadcrumbs(item.label);
+                                            }}
                                             className={`nav-link group flex w-full items-center justify-between ${
                                                 submenuOpen[item.label] && isMenuActive(item) ? '!bg-gray-100 font-semibold text-primary dark:!bg-gray-800' : ''
                                             }`}
-                                            onClick={() => toggleMenu(item.label)}
                                         >
                                             <span>{item.label}</span>
                                             <IconCaretDown className={`h-4 w-4 transition-transform duration-300 ${submenuOpen[item.label] ? 'rotate-0' : '-rotate-90'}`} />
@@ -191,6 +204,7 @@ const Sidebar = () => {
                                                           <li key={subIndex}>
                                                               <Link
                                                                   href={subitem.href || '/'}
+                                                                  onClick={() => updateBreadcrumbs(subitem.label, [item.label])}
                                                                   className={`nav-link ${pathName === subitem.href ? '!bg-gray-50 font-semibold text-primary dark:!bg-gray-900' : ''}`}
                                                               >
                                                                   {subitem.label}
@@ -201,10 +215,13 @@ const Sidebar = () => {
                                                           <li key={subIndex}>
                                                               <button
                                                                   type="button"
+                                                                  onClick={() => {
+                                                                      toggleSubMenu(subitem.label);
+                                                                      updateBreadcrumbs(subitem.label, [item.label]);
+                                                                  }}
                                                                   className={`nav-link group flex w-full items-center justify-between pr-1.5 ${
                                                                       subSubmenuOpen[subitem.label] && isSubMenuActive(subitem) ? '!bg-gray-50 font-semibold text-primary dark:!bg-gray-900' : ''
                                                                   }`}
-                                                                  onClick={() => toggleSubMenu(subitem.label)}
                                                               >
                                                                   <span>{subitem.label}</span>
                                                                   <span className="ml-auto">
@@ -213,6 +230,7 @@ const Sidebar = () => {
                                                                       />
                                                                   </span>
                                                               </button>
+
                                                               <AnimateHeight duration={300} height={subSubmenuOpen[subitem.label] ? 'auto' : 0}>
                                                                   <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
                                                                       {subitem.subSubmenu?.map((subsubitem, subsubIndex) => (
@@ -220,6 +238,7 @@ const Sidebar = () => {
                                                                               {subsubitem.href ? (
                                                                                   <Link
                                                                                       href={subsubitem.href}
+                                                                                      onClick={() => updateBreadcrumbs(subsubitem.label, [item.label, subitem.label])}
                                                                                       className={`nav-link ${
                                                                                           pathName === subsubitem.href ? '!bg-gray-50/50 font-semibold text-primary dark:!bg-gray-900/50' : ''
                                                                                       }`}
@@ -230,12 +249,15 @@ const Sidebar = () => {
                                                                                   <>
                                                                                       <button
                                                                                           type="button"
+                                                                                          onClick={() => {
+                                                                                              toggleSub2Menu(subsubitem.label);
+                                                                                              updateBreadcrumbs(subsubitem.label, [item.label, subitem.label]);
+                                                                                          }}
                                                                                           className={`nav-link group flex w-full items-center justify-between pr-1.5 ${
                                                                                               sub2SubmenuOpen[subsubitem.label] && isSubSubmenuActive(subsubitem)
                                                                                                   ? '!bg-gray-50/50 font-semibold text-primary dark:!bg-gray-900/50'
                                                                                                   : ''
                                                                                           }`}
-                                                                                          onClick={() => toggleSub2Menu(subsubitem.label)}
                                                                                       >
                                                                                           <span>{subsubitem.label}</span>
                                                                                           <span className="ml-auto">

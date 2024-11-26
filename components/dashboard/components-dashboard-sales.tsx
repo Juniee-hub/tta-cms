@@ -180,14 +180,6 @@ const ComponentsDashboardSales = () => {
     return (
         <>
             <div>
-                <ul className="flex space-x-2 rtl:space-x-reverse">
-                    <li>
-                        <Link href="/" className="text-primary hover:underline">
-                            대시보드
-                        </Link>
-                    </li>
-                </ul>
-
                 <div className="pt-5">
                     <h4 className="mb-5 text-xl font-semibold dark:text-white-light">접속자 현황</h4>
                     <div className="mb-6 grid gap-y-6 sm:grid-cols-7 sm:gap-x-6 sm:gap-y-0">

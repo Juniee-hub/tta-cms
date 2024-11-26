@@ -1,45 +1,69 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import Link from 'next/link';
-import { IRootState } from '@/store';
-import { toggleTheme, toggleSidebar, toggleRTL } from '@/store/themeConfigSlice';
 import Dropdown from '@/components/dropdown';
-import IconMenu from '@/components/icon/icon-menu';
-import IconCalendar from '@/components/icon/icon-calendar';
-import IconEdit from '@/components/icon/icon-edit';
-import IconChatNotification from '@/components/icon/icon-chat-notification';
-import IconSearch from '@/components/icon/icon-search';
-import IconXCircle from '@/components/icon/icon-x-circle';
-import IconSun from '@/components/icon/icon-sun';
-import IconMoon from '@/components/icon/icon-moon';
-import IconLaptop from '@/components/icon/icon-laptop';
-import IconMailDot from '@/components/icon/icon-mail-dot';
 import IconArrowLeft from '@/components/icon/icon-arrow-left';
-import IconInfoCircle from '@/components/icon/icon-info-circle';
 import IconBellBing from '@/components/icon/icon-bell-bing';
-import IconUser from '@/components/icon/icon-user';
-import IconMail from '@/components/icon/icon-mail';
+import IconCaretDown from '@/components/icon/icon-caret-down';
+import IconInfoCircle from '@/components/icon/icon-info-circle';
+import IconLaptop from '@/components/icon/icon-laptop';
 import IconLockDots from '@/components/icon/icon-lock-dots';
 import IconLogout from '@/components/icon/icon-logout';
-import IconMenuDashboard from '@/components/icon/menu/icon-menu-dashboard';
-import IconCaretDown from '@/components/icon/icon-caret-down';
+import IconMail from '@/components/icon/icon-mail';
+import IconMailDot from '@/components/icon/icon-mail-dot';
+import IconMenu from '@/components/icon/icon-menu';
+import IconMoon from '@/components/icon/icon-moon';
+import IconSun from '@/components/icon/icon-sun';
+import IconUser from '@/components/icon/icon-user';
+import IconXCircle from '@/components/icon/icon-x-circle';
 import IconMenuApps from '@/components/icon/menu/icon-menu-apps';
 import IconMenuComponents from '@/components/icon/menu/icon-menu-components';
-import IconMenuElements from '@/components/icon/menu/icon-menu-elements';
+import IconMenuDashboard from '@/components/icon/menu/icon-menu-dashboard';
 import IconMenuDatatables from '@/components/icon/menu/icon-menu-datatables';
+import IconMenuElements from '@/components/icon/menu/icon-menu-elements';
 import IconMenuForms from '@/components/icon/menu/icon-menu-forms';
-import IconMenuPages from '@/components/icon/menu/icon-menu-pages';
 import IconMenuMore from '@/components/icon/menu/icon-menu-more';
-import { usePathname, useRouter } from 'next/navigation';
+import IconMenuPages from '@/components/icon/menu/icon-menu-pages';
 import { getTranslation } from '@/i18n';
+import { IRootState } from '@/store';
+import { toggleRTL, toggleSidebar, toggleTheme } from '@/store/themeConfigSlice';
 import { signOut } from 'next-auth/react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import IconHome from '../icon/icon-home';
 
-const Header = () => {
+type BreadProp = {
+    breadcrumbs: string[];
+    activeMenuName: string;
+};
+
+const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
     const pathname = usePathname();
     const dispatch = useDispatch();
     const router = useRouter();
     const { t, i18n } = getTranslation();
+    const [timeSpent, setTimeSpent] = useState(0);
+
+    useEffect(() => {
+        setTimeSpent(0);
+        localStorage.setItem('timeSpent', '0');
+    }, [activeMenuName]);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setTimeSpent((prevTime) => prevTime + 1);
+        }, 1000);
+
+        return () => clearInterval(interval);
+    }, []);
+
+    const formatTime = (seconds: number) => {
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const remainingSeconds = seconds % 60;
+
+        return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+    };
 
     useEffect(() => {
         const selector = document.querySelector('ul.horizontal-menu a[href="' + window.location.pathname + '"]');
@@ -144,8 +168,6 @@ const Header = () => {
         setNotifications(notifications.filter((user) => user.id !== value));
     };
 
-    const [search, setSearch] = useState(false);
-
     const handleSignOut = async () => {
         await signOut(); // Sign the user out
         router.push('/auth/login'); // Manually redirect to login after sign-out
@@ -168,53 +190,12 @@ const Header = () => {
                         </button>
                     </div>
 
-                    <div className="hidden sm:block ltr:mr-2 rtl:ml-2">
-                        <ul className="flex items-center space-x-2 dark:text-[#d0d2d6] rtl:space-x-reverse">
-                            <li>
-                                <Link href="/apps/calendar" className="block rounded-full bg-white-light/40 p-2 hover:bg-white-light/90 hover:text-primary dark:bg-dark/40 dark:hover:bg-dark/60">
-                                    <IconCalendar />
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/apps/todolist" className="block rounded-full bg-white-light/40 p-2 hover:bg-white-light/90 hover:text-primary dark:bg-dark/40 dark:hover:bg-dark/60">
-                                    <IconEdit />
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/apps/chat" className="block rounded-full bg-white-light/40 p-2 hover:bg-white-light/90 hover:text-primary dark:bg-dark/40 dark:hover:bg-dark/60">
-                                    <IconChatNotification />
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
                     <div className="flex items-center space-x-1.5 dark:text-[#d0d2d6] sm:flex-1 lg:space-x-2 ltr:ml-auto ltr:sm:ml-0 rtl:mr-auto rtl:space-x-reverse sm:rtl:mr-0">
-                        <div className="sm:ltr:mr-auto sm:rtl:ml-auto">
-                            <form
-                                className={`${search && '!block'} absolute inset-x-0 top-1/2 z-10 mx-4 hidden -translate-y-1/2 sm:relative sm:top-0 sm:mx-0 sm:block sm:translate-y-0`}
-                                onSubmit={() => setSearch(false)}
-                            >
-                                <div className="relative">
-                                    <input
-                                        type="text"
-                                        className="peer form-input bg-gray-100 placeholder:tracking-widest sm:bg-transparent ltr:pl-9 ltr:pr-9 ltr:sm:pr-4 rtl:pl-9 rtl:pr-9 rtl:sm:pl-4"
-                                        placeholder="Search..."
-                                    />
-                                    <button type="button" className="absolute inset-0 h-9 w-9 appearance-none peer-focus:text-primary ltr:right-auto rtl:left-auto">
-                                        <IconSearch className="mx-auto" />
-                                    </button>
-                                    <button type="button" className="absolute top-1/2 block -translate-y-1/2 hover:opacity-80 sm:hidden ltr:right-2 rtl:left-2" onClick={() => setSearch(false)}>
-                                        <IconXCircle />
-                                    </button>
-                                </div>
-                            </form>
-                            <button
-                                type="button"
-                                onClick={() => setSearch(!search)}
-                                className="search_btn rounded-full bg-white-light/40 p-2 hover:bg-white-light/90 dark:bg-dark/40 dark:hover:bg-dark/60 sm:hidden"
-                            >
-                                <IconSearch className="mx-auto h-4.5 w-4.5 dark:text-[#d0d2d6]" />
-                            </button>
+                        <div className="ml-auto mr-4 flex gap-4">
+                            <p className="text-base">김 다은: 73.227.130.85</p>
+                            <p className="text-base">접속시간: {formatTime(timeSpent)}</p>
                         </div>
+
                         <div>
                             {themeConfig.theme === 'light' ? (
                                 <button
@@ -434,7 +415,7 @@ const Header = () => {
                                     <li>
                                         <Link href="/users/profile" className="dark:hover:text-white">
                                             <IconUser className="h-4.5 w-4.5 shrink-0 ltr:mr-2 rtl:ml-2" />
-                                            Profile
+                                            My Page
                                         </Link>
                                     </li>
                                     <li>
@@ -460,7 +441,15 @@ const Header = () => {
                         </div>
                     </div>
                 </div>
-
+                <div className="flex border">
+                    <div className="flex items-center border-r px-6">{activeMenuName}</div>
+                    <div className="ml-auto flex gap-2 border-l p-2">
+                        <Link href="/" className="main-logo flex shrink-0 items-center gap-2">
+                            <IconHome /> {' > '}
+                        </Link>
+                        <div className="breadcrumbs text-sm text-gray-600 dark:text-gray-300">{breadcrumbs.join(' > ')}</div>
+                    </div>
+                </div>
                 {/* horizontal menu */}
                 <ul className="horizontal-menu hidden border-t border-[#ebedf2] bg-white px-6 py-1.5 font-semibold text-black dark:border-[#191e3a] dark:bg-black dark:text-white-dark lg:space-x-1.5 xl:space-x-8 rtl:space-x-reverse">
                     <li className="menu nav-item relative">
