@@ -212,7 +212,7 @@ const ComponentsPublicationList = () => {
                         },
                         {
                             accessor: 'division',
-                            title: '구분',
+                            title: '구분(연도)',
                             sortable: true,
                             hidden: hideCols.includes('division'),
                             textAlign: 'center',

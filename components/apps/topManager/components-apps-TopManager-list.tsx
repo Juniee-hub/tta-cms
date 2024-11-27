@@ -138,7 +138,7 @@ const TopManagerListTable = () => {
                                                                 className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark"
                                                             >
                                                                 <div className="flex items-center justify-center py-12 dark:bg-[#121c2c]">
-                                                                    <h5 className="text-center text-lg font-bold">개인정보 열람 사유 입력</h5>
+                                                                    <h5 className="text-center text-lg font-bold">TTA 직원 검색 모달</h5>
                                                                 </div>
                                                                 <>
                                                                     <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">

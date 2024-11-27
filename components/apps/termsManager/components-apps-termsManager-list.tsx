@@ -303,20 +303,20 @@ const TermsManagerListTable = () => {
                                         <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
                                             <div>
                                                 <div className="grid grid-cols-5 gap-px bg-gray-200">
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사명</div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출 우선순위</div>
                                                     <div className="col-span-4 bg-white p-2">
                                                         <input type="text" name="sitename" value={formData.turn} className="p-1r h-8 w-full rounded border ps-2 focus:outline-none" />
                                                     </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">구분</div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">타이틀</div>
                                                     <div className="col-span-4 bg-white p-2">
                                                         <input type="text" name="category" value={formData.title} className="p-1r h-8 w-full rounded border ps-2 focus:outline-none" />
                                                     </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사기간</div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록일</div>
                                                     <div className="col-span-4 bg-white p-2">
                                                         <input type="text" name="displayPeriod" value={formData.registrationDate} className="h-8 w-full rounded border p-1 ps-2 focus:outline-none" />
                                                     </div>
 
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사기간</div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록자</div>
                                                     <div className="col-span-4 bg-white p-2">
                                                         <input
                                                             type="text"
@@ -325,15 +325,15 @@ const TermsManagerListTable = () => {
                                                             className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
                                                         />
                                                     </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사기간</div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정일</div>
                                                     <div className="col-span-4 bg-white p-2">
                                                         <input type="text" name="displayPeriod" value={formData.modificationDate} className="h-8 w-full rounded border p-1 ps-2 focus:outline-none" />
                                                     </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사기간</div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정자</div>
                                                     <div className="col-span-4 bg-white p-2">
                                                         <input type="text" name="displayPeriod" value={formData.Last_modified_by} className="h-8 w-full rounded border p-1 ps-2 focus:outline-none" />
                                                     </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사내용</div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">이미지</div>
                                                     <div className="col-span-4 bg-white p-2">
                                                         <ReactQuill
                                                             value={content}

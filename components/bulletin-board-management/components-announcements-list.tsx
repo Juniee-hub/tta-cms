@@ -13,7 +13,7 @@ import IconX from '../icon/icon-x';
 const rowData = [
     {
         turn: '1',
-        title: '표준동영상',
+        title: '표준화포털',
         activate: 'O',
         detail: '/apps/bulletin-board-management/announcements/portal',
     },
@@ -122,8 +122,8 @@ const ComponentsAnnouncementsList = () => {
 
     const cols = [
         { accessor: 'turn', title: '순번' },
-        { accessor: 'title', title: '제목' },
-        { accessor: 'activate', title: '활성화 여부' },
+        { accessor: 'title', title: '사이트명' },
+        { accessor: 'activate', title: '표출여부' },
     ];
 
     useEffect(() => {
@@ -166,21 +166,21 @@ const ComponentsAnnouncementsList = () => {
                         },
                         {
                             accessor: 'title',
-                            title: '제목',
+                            title: '사이트명',
                             sortable: true,
                             textAlign: 'center',
                             render: ({ detail, title }) => <Link href={`${detail}`}>{`${title}`}</Link>,
                         },
                         {
                             accessor: 'activate',
-                            title: '활성화 여부',
+                            title: '표출여부',
                             sortable: true,
                             textAlign: 'center',
                             // hidden: hideCols.includes('activate'),
                         },
                         {
                             accessor: 'detail',
-                            title: '동영상 보기',
+                            title: '상세',
                             sortable: true,
                             textAlign: 'center',
                             render: ({ turn }) => (

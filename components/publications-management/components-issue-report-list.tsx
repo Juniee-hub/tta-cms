@@ -202,7 +202,7 @@ const ComponentsIssueReportList = () => {
                         },
                         {
                             accessor: 'year',
-                            title: '구분',
+                            title: '구분(연도)',
                             sortable: true,
                             hidden: hideCols.includes('year'),
                             textAlign: 'center',
@@ -361,7 +361,7 @@ const ComponentsIssueReportList = () => {
                                             </div>
                                             <div className={`mt-8 flex items-center justify-end`}>
                                                 <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddPublication}>
-                                                    삭제
+                                                    목록
                                                 </button>
                                                 {params.turn && (
                                                     <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>

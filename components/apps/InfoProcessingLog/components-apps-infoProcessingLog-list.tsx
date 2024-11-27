@@ -141,12 +141,16 @@ const InfoProcessingLogListTable = () => {
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
 
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
+    const [checkboxes, setCheckboxes] = useState({
+        수행업무: false,
+        '정보주체 이름': false,
+        취급자정보: false,
+    });
+    const handleCheckboxChange = (option) => {
+        setCheckboxes((prev) => ({
+            ...prev,
+            [option]: !prev[option],
+        }));
     };
 
     const cols = [
@@ -205,17 +209,17 @@ const InfoProcessingLogListTable = () => {
                             btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
                             button={
                                 <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                    <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
+                                    <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">수행업무</span>
                                     <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
                                 </div>
                             }
                         >
                             <ul className="!min-w-[140px]">
-                                {['option1', 'option2', 'option3'].map((option, index) => (
+                                {['조회', '저장', '삭제'].map((option, index) => (
                                     <li key={index} className="flex flex-col" onClick={(e) => e.stopPropagation()}>
                                         <div className="flex items-center px-4 py-1">
                                             <label className="mb-0 cursor-pointer">
-                                                <input type="checkbox" checked={false} className="form-checkbox" defaultValue={option} />
+                                                <input type="checkbox" checked={checkboxes[option]} onChange={() => handleCheckboxChange(option)} className="form-checkbox" defaultValue={option} />
                                                 <span>{option}</span>
                                             </label>
                                         </div>
@@ -232,27 +236,18 @@ const InfoProcessingLogListTable = () => {
                             btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
                             button={
                                 <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                    <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
+                                    <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">검색필터</span>
                                     <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
                                 </div>
                             }
                         >
-                            <ul className="!min-w-[140px]">
-                                {cols.map((col, i) => (
-                                    <li key={i} className="flex flex-col" onClick={(e) => e.stopPropagation()}>
+                            <ul className="!min-w-[140px] text-nowrap">
+                                {['정보주체 이름', '취급자정보', '수행업무'].map((option, index) => (
+                                    <li key={index} className="flex flex-col" onClick={(e) => e.stopPropagation()}>
                                         <div className="flex items-center px-4 py-1">
                                             <label className="mb-0 cursor-pointer">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={!hideCols.includes(col.accessor)}
-                                                    className="form-checkbox"
-                                                    defaultValue={col.accessor}
-                                                    onChange={(event) => {
-                                                        setHideCols(event.target.value);
-                                                        showHideColumns(col.accessor, event.target.checked);
-                                                    }}
-                                                />
-                                                <span>{col.title}</span>
+                                                <input type="checkbox" checked={checkboxes[option]} onChange={() => handleCheckboxChange(option)} className="form-checkbox" defaultValue={option} />
+                                                <span>{option}</span>
                                             </label>
                                         </div>
                                     </li>
@@ -271,8 +266,8 @@ const InfoProcessingLogListTable = () => {
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                             />
-                           <button type="button" className="btn btn-outline-primary bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none text-nowrap">
-                            검색
+                            <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                검색
                             </button>
                         </div>
                     </div>

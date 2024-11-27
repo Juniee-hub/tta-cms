@@ -62,6 +62,7 @@ const MemberManagerListTable = () => {
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [showDetailTable, setShowDetailTable] = useState(false);
     const [selectedTitle, setSelectedTitle] = useState<string>('');
+    const [content, setContent] = useState('');
 
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
@@ -125,6 +126,9 @@ const MemberManagerListTable = () => {
     };
     const handleClose = () => {
         setShowDetailTable(false);
+    };
+    const handleChange = (e) => {
+        setContent(e.target.value);
     };
     return (
         <div className="panel mt-6">
@@ -263,44 +267,44 @@ const MemberManagerListTable = () => {
                         {/* Section 1 */}
                         <div className="mb-6">
                             <h2 className="mb-4 text-lg font-semibold">TTA 통합회원정보</h2>
-                            <div className="grid grid-cols-3 gap-4">
+                            <div className="grid grid-cols-8 gap-4 rounded bg-[#dde7ee] p-6">
                                 <label className="flex items-center">회원ID</label>
-                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" value="navymrn1234" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" value="navymrn1234" readOnly />
 
                                 <label className="flex items-center">성명</label>
-                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" value="김포준" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" value="김포준" readOnly />
 
                                 <label className="flex items-center">이메일</label>
-                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly />
 
                                 <label className="flex items-center">업종</label>
-                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly />
 
                                 <label className="flex items-center">업무분야</label>
-                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly />
                             </div>
                         </div>
 
                         {/* Section 2 */}
-                        <div className="mb-6">
+                        <div className="mb-6 ">
                             <h2 className="mb-4 text-lg font-semibold">표준화 포탈 회원정보</h2>
-                            <div className="grid grid-cols-3 gap-4">
+                            <div className="grid grid-cols-8 gap-4 rounded bg-[#dde7ee] p-6">
                                 <label className="flex items-center">연락처</label>
-                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly />
 
                                 <label className="flex items-center">소속</label>
-                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" value="(주)한국정보통신" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" value="(주)한국정보통신" readOnly />
 
                                 <label className="flex items-center">부서</label>
-                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly />
 
                                 <label className="flex items-center">직위</label>
-                                <input type="text" className="col-span-2 rounded-md border border-gray-300 p-2" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly />
                             </div>
                         </div>
 
                         <div className="flex justify-end">
-                            <div className="mb-5">
+                            <div>
                                 <div className="flex items-end justify-center">
                                     <button type="button" onClick={() => setModal2(true)} className="btn btn-dark">
                                         마스킹 해제
@@ -335,18 +339,21 @@ const MemberManagerListTable = () => {
                                                             <h5 className="text-center text-lg font-bold">개인정보 열람 사유 입력</h5>
                                                         </div>
                                                         <div className="grid h-40 grid-cols-12 gap-px rounded-md border border-gray-300">
-                                                            {/* Label */}
-                                                            <div className="col-span-2 flex items-center justify-center border-r bg-gray-100 p-2 text-center text-sm font-semibold">행사내용</div>
-
-                                                            {/* Input Area */}
+                                                            <div className="col-span-2 flex items-center justify-center border-r bg-gray-100 p-2 text-center text-sm font-semibold">열람사유</div>
                                                             <div className="col-span-10 bg-white p-2">
-                                                                <textarea name="content" value={'input area'} className="h-full w-full resize-none border-none pt-14 focus:outline-none " readOnly />
+                                                                <textarea
+                                                                    name="content"
+                                                                    placeholder="텍스트 입력"
+                                                                    className="h-full w-full resize-none rounded border p-2 focus:outline-none"
+                                                                    value={content}
+                                                                    onChange={handleChange}
+                                                                />
                                                             </div>
                                                         </div>
 
                                                         <div className="my-10 flex items-center justify-center pr-2">
-                                                            <button type="button" className="btn btn-dark" onClick={() => setModal2(false)}>
-                                                                목록
+                                                            <button type="button" className="btn btn-dark" onClick={() => setModal2(false)} disabled={content === ''}>
+                                                                완료
                                                             </button>
                                                         </div>
                                                     </Dialog.Panel>

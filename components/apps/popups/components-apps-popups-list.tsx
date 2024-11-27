@@ -8,6 +8,8 @@ import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
 import IconPlus from '@/components/icon/icon-plus';
 import { Dialog, Transition } from '@headlessui/react';
+import Image from 'next/image';
+import IconX from '@/components/icon/icon-x';
 
 const rowData = [
     {
@@ -212,7 +214,7 @@ const PopUpsListTable = () => {
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [modal3, setModal3] = useState(false);
     const [editmode, setEditmode] = useState(false);
-
+    const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [formData, setFormData] = useState({
         priority: '',
         title: '',
@@ -228,16 +230,6 @@ const PopUpsListTable = () => {
         status: 'O',
     });
 
-    const formatDate = (date: any) => {
-        if (date) {
-            const dt = new Date(date);
-            const month = dt.getMonth() + 1 < 10 ? '0' + (dt.getMonth() + 1) : dt.getMonth() + 1;
-            const day = dt.getDate() < 10 ? '0' + dt.getDate() : dt.getDate();
-            return day + '/' + month + '/' + dt.getFullYear();
-        }
-        return '';
-    };
-
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
             setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
@@ -246,10 +238,13 @@ const PopUpsListTable = () => {
         }
     };
 
-    const handleFileChange = (e) => {
-        const uploadedFile = e.target.files[0];
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const uploadedFile = e.target.files?.[0];
         if (uploadedFile) {
             setFile(uploadedFile);
+
+            const fileUrl = URL.createObjectURL(uploadedFile);
+            setImagePreview(fileUrl);
         }
     };
 
@@ -259,10 +254,14 @@ const PopUpsListTable = () => {
 
     const handleRemoveFile = () => {
         setFile(null);
+        if (imagePreview) {
+            URL.revokeObjectURL(imagePreview);
+            setImagePreview(null);
+        }
     };
 
     const cols = [
-        { accessor: 'title', title: '우선순위' },
+        { accessor: 'title', title: '타이틀' },
         { accessor: 'priority', title: '우선순위' },
         { accessor: 'display_period', title: '표출기간' },
         { accessor: 'status', title: '활성화 여부' },
@@ -417,7 +416,7 @@ const PopUpsListTable = () => {
                         columns={[
                             {
                                 accessor: 'title',
-                                title: '우선순위',
+                                title: '타이틀',
                                 sortable: true,
                                 hidden: hideCols.includes('title'),
                                 // textAlign: 'center',
@@ -438,7 +437,7 @@ const PopUpsListTable = () => {
                             },
                             {
                                 accessor: 'status',
-                                title: '표출여부',
+                                title: '활성화 여부',
                                 sortable: true,
                                 textAlign: 'center',
                                 render: (record) => <span className="font-bold">{record.status as React.ReactNode}</span>,
@@ -508,57 +507,169 @@ const PopUpsListTable = () => {
                                             <div className="p-5">
                                                 <form>
                                                     <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
-                                                        <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                        <label htmlFor="priority" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             표출 우선순위
                                                         </label>
-                                                        <input id="title" type="text" placeholder="01" className="form-input w-full" value={formData.priority} />
+                                                        <div className="relative w-full">
+                                                            <input
+                                                                id="priority"
+                                                                type="text"
+                                                                placeholder="01"
+                                                                className="form-input w-full pr-10"
+                                                                value={formData.priority}
+                                                                onChange={(e) => setFormData((prev) => ({ ...prev, priority: e.target.value }))}
+                                                            />
+                                                            {formData.priority && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                    onClick={() => setFormData((prev) => ({ ...prev, priority: '' }))}
+                                                                >
+                                                                    <IconX className="h-4 w-4" />
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     </div>
 
                                                     <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
                                                         <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             타이틀
                                                         </label>
-                                                        <input id="title" type="text" placeholder="팝업 타이틀 01" className="form-input w-full" value={formData.title} />
+                                                        <div className="relative w-full">
+                                                            <input
+                                                                id="title"
+                                                                type="text"
+                                                                placeholder="팝업 타이틀 01"
+                                                                className="form-input w-full pr-10"
+                                                                value={formData.title}
+                                                                onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
+                                                            />
+                                                            {formData.title && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                    onClick={() => setFormData((prev) => ({ ...prev, title: '' }))}
+                                                                >
+                                                                    <IconX className="h-4 w-4" />
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     </div>
 
                                                     <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
-                                                        <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                        <label htmlFor="registrationDate" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             등록일
                                                         </label>
-                                                        <input id="title" type="text" placeholder="2024. 10. 10 (단순표출)" className="form-input ml-0 w-full" value={formData.registrationDate} />
+                                                        <div className="relative w-full">
+                                                            <input
+                                                                id="registrationDate"
+                                                                type="text"
+                                                                placeholder="2024. 10. 10 (단순표출)"
+                                                                className="form-input w-full pr-10"
+                                                                value={formData.registrationDate}
+                                                                onChange={(e) => setFormData((prev) => ({ ...prev, registrationDate: e.target.value }))}
+                                                            />
+                                                            {formData.registrationDate && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                    onClick={() => setFormData((prev) => ({ ...prev, registrationDate: '' }))}
+                                                                >
+                                                                    <IconX className="h-4 w-4" />
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     </div>
 
                                                     <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
-                                                        <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                        <label htmlFor="registeredBy" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             등록자
                                                         </label>
-                                                        <input id="title" type="text" placeholder="김표준 (단순표출)" className="form-input w-full" value={formData.registeredBy} />
+                                                        <div className="relative w-full">
+                                                            <input
+                                                                id="registeredBy"
+                                                                type="text"
+                                                                placeholder="김표준 (단순표출)"
+                                                                className="form-input w-full pr-10"
+                                                                value={formData.registeredBy}
+                                                                onChange={(e) => setFormData((prev) => ({ ...prev, registeredBy: e.target.value }))}
+                                                            />
+                                                            {formData.registeredBy && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                    onClick={() => setFormData((prev) => ({ ...prev, registeredBy: '' }))}
+                                                                >
+                                                                    <IconX className="h-4 w-4" />
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     </div>
 
                                                     <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
-                                                        <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                        <label htmlFor="lastModifiedDate" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             마지막 수정일
                                                         </label>
-                                                        <input id="title" type="text" placeholder="2024. 10. 20 (단순표출)" className="form-input w-full" value={formData.lastModifiedDate} />
+                                                        <div className="relative w-full">
+                                                            <input
+                                                                id="lastModifiedDate"
+                                                                type="text"
+                                                                placeholder="2024. 10. 20 (단순표출)"
+                                                                className="form-input w-full pr-10"
+                                                                value={formData.lastModifiedDate}
+                                                                onChange={(e) => setFormData((prev) => ({ ...prev, lastModifiedDate: e.target.value }))}
+                                                            />
+                                                            {formData.lastModifiedDate && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                    onClick={() => setFormData((prev) => ({ ...prev, lastModifiedDate: '' }))}
+                                                                >
+                                                                    <IconX className="h-4 w-4" />
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     </div>
 
                                                     <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
-                                                        <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                        <label htmlFor="lastModifiedBy" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             마지막 수정자
                                                         </label>
-                                                        <input id="title" type="text" placeholder="김표준 (단순표출)" className="form-input w-full" value={formData.lastModifiedBy} />
+                                                        <div className="relative w-full">
+                                                            <input
+                                                                id="lastModifiedBy"
+                                                                type="text"
+                                                                placeholder="김표준 (단순표출)"
+                                                                className="form-input w-full pr-10"
+                                                                value={formData.lastModifiedBy}
+                                                                onChange={(e) => setFormData((prev) => ({ ...prev, lastModifiedBy: e.target.value }))}
+                                                            />
+                                                            {formData.lastModifiedDate && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                    onClick={() => setFormData((prev) => ({ ...prev, lastModifiedDate: '' }))}
+                                                                >
+                                                                    <IconX className="h-4 w-4" />
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     </div>
 
                                                     <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
-                                                        <label htmlFor="title" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                        <label htmlFor="image" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             이미지
                                                         </label>
                                                         <div className="flex h-72 w-full items-center justify-center border p-4 sm:justify-between sm:pl-4">
-                                                            <div className="flex h-full w-full items-center justify-center bg-blue-800 p-4 text-center font-bold text-white sm:h-64 sm:w-auto">
-                                                                “표준화 포탈 관리 기능 <br />
-                                                                테스트용 팝업 입니다.” <br />
-                                                                <br /> 이용에 불편을 드려 죄송합니다.
-                                                            </div>
+                                                            {imagePreview ? (
+                                                                <div className="relative h-full w-full">
+                                                                    <Image src={imagePreview} alt="Preview" fill className="object-contain" sizes="(max-width: 768px) 100vw, 700px" priority />
+                                                                </div>
+                                                            ) : (
+                                                                <div className="flex h-full w-full items-center justify-center bg-blue-800 p-4 text-center font-bold text-white sm:h-64 sm:w-64">
+                                                                    이미지 리뷰
+                                                                </div>
+                                                            )}
                                                         </div>
                                                     </div>
 
@@ -570,7 +681,7 @@ const PopUpsListTable = () => {
                                                             <button type="button" className="btn btn-info shrink-0" onClick={handleUploadClick}>
                                                                 파일선택
                                                             </button>
-                                                            <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
+                                                            <input ref={fileInputRef} id="fileInput" type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
                                                             <input type="text" id="attachment" placeholder="No file selected" value={file ? file.name : ''} readOnly className="form-input w-full" />
                                                             {file && (
                                                                 <button type="button" className="btn btn-danger shrink-0" onClick={handleRemoveFile}>
@@ -585,14 +696,48 @@ const PopUpsListTable = () => {
                                                             표출기간
                                                         </label>
                                                         <div className="flex w-full items-center">
-                                                            <input type="text" className="form-input w-full sm:w-1/2" placeholder="2024.10.10" value={formData.displayPeriodStart} />
+                                                            <div className="relative w-full sm:w-1/2">
+                                                                <input
+                                                                    type="text"
+                                                                    className="form-input w-full pr-10"
+                                                                    placeholder="2024.10.10"
+                                                                    value={formData.displayPeriodStart}
+                                                                    onChange={(e) => setFormData((prev) => ({ ...prev, displayPeriodStart: e.target.value }))}
+                                                                />
+                                                                {formData.displayPeriodStart && (
+                                                                    <button
+                                                                        type="button"
+                                                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                        onClick={() => setFormData((prev) => ({ ...prev, displayPeriodStart: '' }))}
+                                                                    >
+                                                                        <IconX className="h-4 w-4" />
+                                                                    </button>
+                                                                )}
+                                                            </div>
                                                             <span className="mx-2 text-gray-500">~</span>
-                                                            <input type="text" className="form-input w-full sm:w-1/2" placeholder="2024.10.25" value={formData.displayPeriodEnd} />
+                                                            <div className="relative w-full sm:w-1/2">
+                                                                <input
+                                                                    type="text"
+                                                                    className="form-input w-full pr-10"
+                                                                    placeholder="2024.10.25"
+                                                                    value={formData.displayPeriodEnd}
+                                                                    onChange={(e) => setFormData((prev) => ({ ...prev, displayPeriodEnd: e.target.value }))}
+                                                                />
+                                                                {formData.displayPeriodEnd && (
+                                                                    <button
+                                                                        type="button"
+                                                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                        onClick={() => setFormData((prev) => ({ ...prev, displayPeriodEnd: '' }))}
+                                                                    >
+                                                                        <IconX className="h-4 w-4" />
+                                                                    </button>
+                                                                )}
+                                                            </div>
                                                         </div>
                                                     </div>
 
                                                     <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
-                                                        <label htmlFor="activate" className="w-full shrink-0 text-center sm:w-28 sm:text-left">
+                                                        <label htmlFor="status" className="w-full shrink-0 text-center sm:w-28 sm:text-left">
                                                             다시보지 않기
                                                         </label>
                                                         <div className="flex gap-4">
@@ -603,7 +748,7 @@ const PopUpsListTable = () => {
                                                                     name="status"
                                                                     value="O"
                                                                     checked={formData.status === 'O'}
-                                                                    onChange={() => setFormData((prevData) => ({ ...prevData, status: 'O' }))}
+                                                                    onChange={() => setFormData((prev) => ({ ...prev, status: 'O' }))}
                                                                 />
                                                                 <span className="ml-2">사용</span>
                                                             </label>
@@ -614,7 +759,7 @@ const PopUpsListTable = () => {
                                                                     name="status"
                                                                     value="X"
                                                                     checked={formData.status === 'X'}
-                                                                    onChange={() => setFormData((prevData) => ({ ...prevData, status: 'X' }))}
+                                                                    onChange={() => setFormData((prev) => ({ ...prev, status: 'X' }))}
                                                                 />
                                                                 <span className="ml-2">미사용</span>
                                                             </label>

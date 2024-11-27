@@ -54,6 +54,7 @@ const MainBannerListTable = () => {
     const [editmode, setEditmode] = useState(false);
     const [modaldel, setModalDel] = useState(false);
     const [file, setFile] = useState<any>(null);
+    const [additionalTextFields, setAdditionalTextFields] = useState<{ id: number; value: string }[]>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     useEffect(() => {
         setPage(1);
@@ -64,6 +65,20 @@ const MainBannerListTable = () => {
         const to = from + pageSize;
         setRecordsData(rowData.slice(from, to));
     }, [page, pageSize]);
+
+    const addTextField = () => {
+        setAdditionalTextFields([...additionalTextFields, { id: Date.now(), value: '' }]);
+    };
+
+    // Hàm xử lý thay đổi giá trị của additional text fields
+    const handleAdditionalTextChange = (id: number, value: string) => {
+        setAdditionalTextFields(additionalTextFields.map((field) => (field.id === id ? { ...field, value } : field)));
+    };
+
+    // Hàm xóa additional text field
+    const removeTextField = (id: number) => {
+        setAdditionalTextFields(additionalTextFields.filter((field) => field.id !== id));
+    };
 
     const [formData, setFormData] = useState({
         bannerId: 0,
@@ -110,6 +125,22 @@ const MainBannerListTable = () => {
         });
         setModal3(true);
         setEditmode(true);
+    };
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { id, value } = e.target;
+        setFormData((prev) => ({
+            ...prev,
+            [id]: value,
+        }));
+    };
+
+    // Hàm xóa giá trị input
+    const handleClearInput = (fieldName: string) => {
+        setFormData((prev) => ({
+            ...prev,
+            [fieldName]: '',
+        }));
     };
 
     const handleFileChange = (e) => {
@@ -259,7 +290,7 @@ const MainBannerListTable = () => {
                                             <div className="p-5">
                                                 <form>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                        <label htmlFor="title" className="w-24 shrink-0">
+                                                        <label htmlFor="bannerGroup" className="w-24 shrink-0">
                                                             배너그룹
                                                         </label>
                                                         <select id="ctnSelect1" className="form-select text-white-dark" required>
@@ -269,46 +300,146 @@ const MainBannerListTable = () => {
                                                             <option>삼</option>
                                                         </select>
                                                     </div>
+
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                        <label htmlFor="title" className="w-24 shrink-0">
+                                                        <label htmlFor="bannerName" className="w-24 shrink-0">
                                                             배너명
                                                         </label>
-                                                        <input id="title" type="text" placeholder="메인배너 테스트 01" className="form-input" value={formData.bannerName} />
+                                                        <div className="relative flex-1">
+                                                            <input
+                                                                id="bannerName"
+                                                                type="text"
+                                                                placeholder="메인배너 테스트 01"
+                                                                className="form-input pr-10"
+                                                                value={formData.bannerName}
+                                                                onChange={handleInputChange}
+                                                            />
+                                                            {formData.bannerName && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                    onClick={() => handleClearInput('bannerName')}
+                                                                >
+                                                                    <IconX className="h-4 w-4" />
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     </div>
+
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                        <label htmlFor="title" className="w-24 shrink-0">
+                                                        <label htmlFor="link" className="w-24 shrink-0">
                                                             링크
                                                         </label>
-                                                        <input id="title" type="text" placeholder="링크 주소 입력" className="form-input" value={formData.link} />
+                                                        <div className="relative flex-1">
+                                                            <input id="link" type="text" placeholder="링크 주소 입력" className="form-input pr-10" value={formData.link} onChange={handleInputChange} />
+                                                            {formData.link && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                    onClick={() => handleClearInput('link')}
+                                                                >
+                                                                    <IconX className="h-4 w-4" />
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     </div>
+
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                        <label htmlFor="title" className="w-24 shrink-0">
+                                                        <label htmlFor="order" className="w-24 shrink-0">
                                                             순서
                                                         </label>
-                                                        <input id="title" type="text" placeholder="0" className="form-input ml-0 w-36" value={formData.order} />
+                                                        <div className="relative w-36">
+                                                            <input id="order" type="text" placeholder="0" className="form-input pr-10" value={formData.order} onChange={handleInputChange} />
+                                                            {formData.order && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                    onClick={() => handleClearInput('order')}
+                                                                >
+                                                                    <IconX className="h-4 w-4" />
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                         <span>*숫자가 높을수록 먼저 출력됩니다.</span>
                                                     </div>
+
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                        <label htmlFor="title" className="w-24 shrink-0">
+                                                        <label htmlFor="text1" className="w-24 shrink-0">
                                                             텍스트1
                                                         </label>
-                                                        <input id="title" type="text" placeholder="텍스트1 입력" className="form-input" value={formData.text1} />
+                                                        <div className="relative flex-1">
+                                                            <input id="text1" type="text" placeholder="텍스트1 입력" className="form-input pr-10" value={formData.text1} onChange={handleInputChange} />
+                                                            {formData.text1 && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                    onClick={() => handleClearInput('text1')}
+                                                                >
+                                                                    <IconX className="h-4 w-4" />
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     </div>
+
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                        <label htmlFor="title" className="w-24 shrink-0">
+                                                        <label htmlFor="text2" className="w-24 shrink-0">
                                                             텍스트2
                                                         </label>
-                                                        <input id="title" type="text" placeholder="텍스트2 입력" className="form-input" value={formData.text2} />
+                                                        <div className="relative flex-1">
+                                                            <input id="text2" type="text" placeholder="텍스트2 입력" className="form-input pr-10" value={formData.text2} onChange={handleInputChange} />
+                                                            {formData.text2 && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                    onClick={() => handleClearInput('text2')}
+                                                                >
+                                                                    <IconX className="h-4 w-4" />
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     </div>
+
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                        <label htmlFor="title" className="w-24 shrink-0">
+                                                        <label htmlFor="text3" className="w-24 shrink-0">
                                                             텍스트3
                                                         </label>
-                                                        <input id="title" type="text" placeholder="텍스트3 입력" className="form-input" value={formData.text3} />
+                                                        <div className="relative flex-1">
+                                                            <input id="text3" type="text" placeholder="텍스트3 입력" className="form-input pr-10" value={formData.text3} onChange={handleInputChange} />
+                                                            {formData.text3 && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                    onClick={() => handleClearInput('text3')}
+                                                                >
+                                                                    <IconX className="h-4 w-4" />
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     </div>
-                                                    <div className="mb-4 items-center justify-between gap-5 rounded-md bg-gray-300 p-2 sm:flex md:gap-10">
+
+                                                    <div
+                                                        className="mb-4 cursor-pointer items-center justify-between gap-5 rounded-md bg-gray-300 p-2 hover:bg-gray-400 sm:flex md:gap-10"
+                                                        onClick={addTextField}
+                                                    >
                                                         <h1 className="flex w-full items-center justify-center text-center">텍스트 추가 +</h1>
                                                     </div>
+                                                    {additionalTextFields.map((field) => (
+                                                        <div key={field.id} className="mb-4 flex items-start gap-5 sm:flex md:gap-2">
+                                                            <label className="w-24 shrink-0">추가 텍스트</label>
+                                                            <div className="relative flex-1">
+                                                                <textarea
+                                                                    rows={3}
+                                                                    placeholder="추가 텍스트 입력"
+                                                                    className="form-input pr-10"
+                                                                    value={field.value}
+                                                                    onChange={(e) => handleAdditionalTextChange(field.id, e.target.value)}
+                                                                />
+                                                            </div>
+                                                            <button type="button" className="rounded border bg-red-500 px-1.5 text-white hover:bg-red-600" onClick={() => removeTextField(field.id)}>
+                                                                삭제
+                                                            </button>
+                                                        </div>
+                                                    ))}
 
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="attachment" className="w-24 shrink-0">
@@ -334,6 +465,7 @@ const MainBannerListTable = () => {
                                                             )}
                                                         </div>
                                                     </div>
+
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="activate" className="w-28 shrink-0">
                                                             표출여부

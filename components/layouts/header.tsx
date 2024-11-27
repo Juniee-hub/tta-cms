@@ -45,9 +45,11 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
     const [timeSpent, setTimeSpent] = useState(0);
 
     useEffect(() => {
-        setTimeSpent(0);
-        localStorage.setItem('timeSpent', '0');
-    }, [activeMenuName]);
+        if (breadcrumbs.length === 3) {
+            setTimeSpent(0);
+            localStorage.setItem('timeSpent', '0');
+        }
+    }, [activeMenuName, breadcrumbs]);
 
     useEffect(() => {
         const interval = setInterval(() => {
@@ -441,7 +443,7 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
                         </div>
                     </div>
                 </div>
-                <div className="flex border">
+                <div className="flex border bg-white">
                     <div className="flex items-center border-r px-6">{activeMenuName}</div>
                     <div className="ml-auto flex gap-2 border-l p-2">
                         <Link href="/" className="main-logo flex shrink-0 items-center gap-2">

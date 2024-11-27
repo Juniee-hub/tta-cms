@@ -16,17 +16,9 @@ const rowData = [
     { turn: 6, sitename: 'ISO/IEC/JTC1', status: 'O' },
     { turn: 7, sitename: '3GPP', status: 'X' },
     { turn: 8, sitename: '용어사전', status: 'O' },
-    { turn: 5, sitename: '국제표준전문가', status: 'O' },
-    { turn: 6, sitename: 'ISO/IEC/JTC1', status: 'O' },
-    { turn: 7, sitename: '3GPP', status: 'X' },
-    { turn: 8, sitename: '용어사전', status: 'O' },
-    { turn: 5, sitename: '국제표준전문가', status: 'O' },
-    { turn: 6, sitename: 'ISO/IEC/JTC1', status: 'O' },
-    { turn: 7, sitename: '3GPP', status: 'X' },
-    { turn: 8, sitename: '용어사전', status: 'O' },
 ];
 const rowData2 = [
-    { turn: 1, sitename: '사이트 1', displayPeriod: '2024.10.10 - 2024.10.11', status: 'O' },
+    { turn: 1, sitename: '행사1', displayPeriod: '2024.10.10 - 2024.10.11', status: 'O' },
     { turn: 2, sitename: '사이트 2', displayPeriod: '2024.10.11', status: 'O' },
     { turn: 3, sitename: '사이트 3', displayPeriod: '2024.10.12', status: 'O' },
     { turn: 4, sitename: '사이트 4', displayPeriod: '2024.10.12 - 2024.10.13', status: 'O' },
@@ -60,9 +52,6 @@ const MajorEventListTable = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [showDetailTable, setShowDetailTable] = useState(false);
-    const [showDetailContent, setShowDetailContent] = useState(false);
-    const [showEditForm, setShowEditForm] = useState(false);
     const [selectedTitle, setSelectedTitle] = useState<string>('');
     const [selectedRow, setSelectedRow] = useState<RowData2 | null>(null);
     const [modal1, setModal1] = useState(false);
@@ -121,32 +110,6 @@ const MajorEventListTable = () => {
         setInitialRecords2(sortStatus.direction === 'desc' ? data2.reverse() : data2);
         setPage(1);
     }, [sortStatus]);
-
-    const handleRowClick = (record: RowData) => {
-        setSelectedTitle(record.sitename);
-        setShowDetailTable(true);
-    };
-
-    const handleDetailClick = (record: RowData2) => {
-        setSelectedRow(record);
-        setShowEditForm(true);
-    };
-
-    const handleBackClick = () => {
-        setShowDetailTable(false);
-        setShowEditForm(false);
-        setSelectedRow(null);
-    };
-
-    const handleListClick = () => {
-        setShowEditForm(false);
-        setSelectedRow(null);
-    };
-
-    const handleDetailButtonClick = (record) => {
-        setSelectedTitle(record.sitename);
-        setShowDetailContent(!showDetailContent);
-    };
 
     const handleChange = (e: { target: { name: any; value: any } }) => {
         const { name, value } = e.target;
@@ -207,14 +170,6 @@ const MajorEventListTable = () => {
                         },
                     ]}
                     highlightOnHover
-                    totalRecords={initialRecords.length}
-                    recordsPerPage={pageSize}
-                    page={page}
-                    onPageChange={(p) => setPage(p)}
-                    onRecordsPerPageChange={setPageSize}
-                    sortStatus={sortStatus}
-                    onSortStatusChange={setSortStatus}
-                    recordsPerPageOptions={[10, 20, 30, 50, 100]}
                     minHeight={200}
                 />
                 <Transition appear show={modal3} as={Fragment}>
@@ -425,15 +380,7 @@ const MajorEventListTable = () => {
                                         <div>
                                             <div className="grid grid-cols-5 gap-px bg-gray-200">
                                                 <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사명</div>
-                                                <div className="col-span-4 bg-white p-2">
-                                                    <input
-                                                        type="text"
-                                                        name="sitename"
-                                                        value={formData.sitename}
-                                                        onChange={handleChange}
-                                                        className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
-                                                    />
-                                                </div>
+                                                <div className="col-span-4 border-t bg-white p-2 ps-4">{formData.sitename}</div>
                                                 <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">구분</div>
                                                 <div className="col-span-4 bg-white p-2">
                                                     <input
@@ -455,19 +402,9 @@ const MajorEventListTable = () => {
                                                     </label>
                                                 </div>
                                                 <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사기간</div>
-                                                <div className="col-span-4 bg-white p-2">
-                                                    <input
-                                                        type="text"
-                                                        name="displayPeriod"
-                                                        value={formData.displayPeriod}
-                                                        onChange={handleChange}
-                                                        className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
-                                                    />
-                                                </div>
+                                                <div className="col-span-4 bg-white p-2 ps-4">{formData.displayPeriod}</div>
                                                 <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사내용</div>
-                                                <div className="col-span-4 bg-white p-2">
-                                                    <textarea name="content" value={formData.content} onChange={handleChange} className="h-80 w-full rounded border p-1 ps-2 focus:outline-none" />
-                                                </div>
+                                                <div className="col-span-4 h-48 border-b bg-white p-2 ps-4">행사내용 단순 표출</div>
                                             </div>
                                             <div className={`mt-8 flex items-center justify-end`}>
                                                 <button

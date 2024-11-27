@@ -13,11 +13,11 @@ import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
 
 const rowData = [
-    { turn: '57', division: '회원가입 & 로그인', title: 'FAQ 제목', dateIssue: '2024.08' },
-    { turn: '58', division: '회원가입 & 로그인', title: 'FAQ 제목', dateIssue: '2024.08' },
-    { turn: '59', division: '회원가입 & 로그인', title: 'FAQ 제목', dateIssue: '2024.08' },
-    { turn: '60', division: '회원가입 & 로그인', title: 'FAQ 제목 ', dateIssue: '2024.08' },
-    { turn: '61', division: '회원가입 & 로그인', title: 'FAQ 제목 ', dateIssue: '2024.08' },
+    { turn: '57', division: '회원가입 & 로그인', title: 'FAQ 제목', dateIssue: '2024.08', author: 'TTA (단순표출)' },
+    { turn: '58', division: '회원가입 & 로그인', title: 'FAQ 제목', dateIssue: '2024.08', author: 'TTA (단순표출)' },
+    { turn: '59', division: '회원가입 & 로그인', title: 'FAQ 제목', dateIssue: '2024.08', author: 'TTA (단순표출)' },
+    { turn: '60', division: '회원가입 & 로그인', title: 'FAQ 제목 ', dateIssue: '2024.08', author: 'TTA (단순표출)' },
+    { turn: '61', division: '회원가입 & 로그인', title: 'FAQ 제목 ', dateIssue: '2024.08', author: 'TTA (단순표출)' },
 ];
 
 const ComponentsFaqList = () => {
@@ -28,6 +28,7 @@ const ComponentsFaqList = () => {
         division: '',
         title: '',
         user: '',
+        author: '',
     };
 
     // show/hide
@@ -199,7 +200,7 @@ const ComponentsFaqList = () => {
                         },
                         {
                             accessor: 'dateIssue',
-                            title: '발행일',
+                            title: '등록일',
                             sortable: true,
                             hidden: hideCols.includes('dateIssue'),
                         },
@@ -273,7 +274,7 @@ const ComponentsFaqList = () => {
                                         <form>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="dateExport">
-                                                    발행일
+                                                    등록일
                                                 </label>
                                                 <Flatpickr
                                                     value={date1}
@@ -309,7 +310,7 @@ const ComponentsFaqList = () => {
                                                 <label htmlFor="title" className="w-24 shrink-0">
                                                     작성자
                                                 </label>
-                                                <input id="title" type="text" placeholder="TTA (단순표출)" className="form-input" value={'TTA (단순표출)'} onChange={(e) => changeValue(e)} />
+                                                <input id="author" type="text" placeholder="TTA (단순표출)" className="form-input" value={params.author} onChange={(e) => changeValue(e)} />
                                             </div>
 
                                             <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">

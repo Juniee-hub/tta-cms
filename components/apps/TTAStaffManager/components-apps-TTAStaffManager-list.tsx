@@ -160,15 +160,13 @@ const TTAStaffManagerListTable = () => {
     const [modaldel, setModalDel] = useState(false);
 
     const [search, setSearch] = useState('');
+    const [search2, setSearch2] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
         direction: 'asc',
     });
-    const [selectedTitle, setSelectedTitle] = useState<string>('');
-    const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-    const [showDetailContent, setShowDetailContent] = useState(false);
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
             setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
@@ -184,18 +182,6 @@ const TTAStaffManagerListTable = () => {
         department: '부서명',
         point: '',
     });
-
-    useEffect(() => {
-        if (selectedRow) {
-            setFormData({
-                id: selectedRow.id,
-                name: selectedRow.name,
-                link: 'TTA',
-                department: '부서명',
-                point: '직위명',
-            });
-        }
-    }, [selectedRow]);
 
     const cols = [
         { accessor: 'number', title: '순번' },
@@ -402,8 +388,8 @@ const TTAStaffManagerListTable = () => {
                                                                     type="text"
                                                                     className="form-input ltr:rounded-r-none rtl:rounded-l-none"
                                                                     placeholder="검색어 입력"
-                                                                    value={search}
-                                                                    onChange={(e) => setSearch(e.target.value)}
+                                                                    value={search2}
+                                                                    onChange={(e) => setSearch2(e.target.value)}
                                                                 />
 
                                                                 <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
@@ -453,11 +439,11 @@ const TTAStaffManagerListTable = () => {
                                             </>
 
                                             <div className="my-4 flex items-center justify-center gap-2">
-                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal2(false)}>
-                                                    목록
-                                                </button>
                                                 <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModal2(false)}>
                                                     등록
+                                                </button>
+                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal2(false)}>
+                                                    목록
                                                 </button>
                                             </div>
                                         </Dialog.Panel>
@@ -509,7 +495,7 @@ const TTAStaffManagerListTable = () => {
                             },
                             {
                                 accessor: 'department',
-                                title: '소속',
+                                title: '부서',
                                 sortable: true,
                                 hidden: hideCols.includes('department'),
                             },
@@ -533,7 +519,7 @@ const TTAStaffManagerListTable = () => {
                             },
                             {
                                 accessor: 'delete',
-                                title: '지우다',
+                                title: '삭제',
                                 sortable: true,
                                 hidden: hideCols.includes('delete'),
                                 render: () => (

@@ -1,14 +1,13 @@
 'use client';
 
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import Link from 'next/link';
-import { useEffect, useState, Fragment } from 'react';
-import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.snow.css';
-import { Dialog, Transition } from '@headlessui/react';
 import IconSearch from '@/components/icon/icon-search';
 import IconX from '@/components/icon/icon-x';
+import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
+import sortBy from 'lodash/sortBy';
+import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { Fragment, useEffect, useState } from 'react';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 
 const rowData = [
     { turn: 1, siteID: 'intro', sitename: '인사말' },
@@ -23,6 +22,18 @@ const rowData2 = [
     { turn: 3, date: '2024.08.31', siteName: 'TTA대표홈페이지', author: '이00' },
     { turn: 2, date: '2024.06.03', siteName: 'TTA대표홈페이지', author: '이00' },
     { turn: 1, date: '2024.04.18', siteName: 'TTA대표홈페이지', author: '이00' },
+];
+
+const menuTabs = [
+    {
+        label: '인사말',
+    },
+    {
+        label: '연간 표준화 일정',
+    },
+    {
+        label: '  표준화 현황',
+    },
 ];
 
 type RowData = {
@@ -90,7 +101,6 @@ const SiteManagerListTable = () => {
     return (
         <>
             <div className="panel mt-6">
-                <h2 className="mb-4 text-xl font-bold">이전버전 불러오기</h2>
                 <div className="datatables mt-6">
                     <DataTable
                         className="table-hover whitespace-nowrap"
@@ -260,12 +270,24 @@ const SiteManagerListTable = () => {
                                                                                             </div>
 
                                                                                             <div className="mx-auto flex items-center space-x-2">
-                                                                                                <button className="border bg-black px-4 py-1 text-sm text-white">TTA표준화(가칭)</button>
-                                                                                                <button className="border border-gray-400 px-4 py-1 text-sm">표준화서비스(가칭)</button>
-                                                                                                <button className="border border-gray-400 px-4 py-1 text-sm">회원사</button>
-                                                                                                <button className="border border-gray-400 px-4 py-1 text-sm">발간물</button>
-                                                                                                <button className="border border-gray-400 px-4 py-1 text-sm">알림마당</button>
-                                                                                                <button className="border border-gray-400 px-4 py-1 text-sm">마이페이지</button>
+                                                                                                <button className="border bg-black px-4 py-1 text-sm text-white hover:bg-slate-600 hover:text-white">
+                                                                                                    TTA표준화(가칭)
+                                                                                                </button>
+                                                                                                <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
+                                                                                                    표준화서비스(가칭)
+                                                                                                </button>
+                                                                                                <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
+                                                                                                    회원사
+                                                                                                </button>
+                                                                                                <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
+                                                                                                    발간물
+                                                                                                </button>
+                                                                                                <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
+                                                                                                    알림마당
+                                                                                                </button>
+                                                                                                <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
+                                                                                                    마이페이지
+                                                                                                </button>
                                                                                             </div>
 
                                                                                             <div className="ml-auto">
@@ -273,33 +295,68 @@ const SiteManagerListTable = () => {
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
-                                                                                    <div className="mx-auto w-full max-w-screen-2xl p-4">
-                                                                                        <div className="flex justify-center border-gray-300">
-                                                                                            <button className="w-[20rem] rounded-l-md border border-b-0 border-gray-300 bg-blue-800 px-4 py-2 font-semibold text-white">
-                                                                                                인사말
-                                                                                            </button>
-                                                                                            <button className="w-[20rem] border-b border-t border-gray-300 px-4 py-2 text-gray-700">
-                                                                                                연간 표준화 일정
-                                                                                            </button>
-                                                                                            <button className="w-[20rem] rounded-r-md border-b border-l border-r border-t border-gray-300 px-4 py-2 text-gray-700">
-                                                                                                표준화 현황
-                                                                                            </button>
+                                                                                    <TabGroup className="panel">
+                                                                                        <div className="overflow-x-auto">
+                                                                                            <TabList className="mt-3 flex flex-nowrap">
+                                                                                                {menuTabs.map((item, i) => (
+                                                                                                    <Tab as={Fragment} key={`tab-ict-${i}`}>
+                                                                                                        {({ selected }) => (
+                                                                                                            <button
+                                                                                                                className={`
+                                                                                                               ${selected ? 'bg-[#014693] text-white' : 'border border-[#e0e6ed] bg-white text-black'}
+                                                                                                               ${i === 0 ? 'rounded-l-lg' : ''} 
+                                                                                                               ${i === menuTabs.length - 1 ? 'rounded-r-lg' : ''}
+                                                                                                               w-full p-2 text-center text-sm font-medium
+                                                                                                           `}
+                                                                                                            >
+                                                                                                                {item.label}
+                                                                                                            </button>
+                                                                                                        )}
+                                                                                                    </Tab>
+                                                                                                ))}
+                                                                                            </TabList>
                                                                                         </div>
+                                                                                        <TabPanels>
+                                                                                            <TabPanel>
+                                                                                                {' '}
+                                                                                                <div className="mt-4 flex">
+                                                                                                    <div className="flex h-48 w-1/5 items-center justify-center border border-gray-300 bg-gray-200 font-semibold text-gray-500">
+                                                                                                        이미지 영역
+                                                                                                    </div>
 
-                                                                                        <div className="mt-4 flex">
-                                                                                            <div className="flex h-48 w-1/5 items-center justify-center border border-gray-300 bg-gray-200 font-semibold text-gray-500">
-                                                                                                이미지 영역
-                                                                                            </div>
+                                                                                                    <div className="ml-4 h-[40rem] flex-1 border border-gray-300 p-4">
+                                                                                                        <h2 className="mb-2 font-semibold text-gray-700">인사말 영역</h2>
+                                                                                                        <p className="text-sm leading-relaxed text-gray-600">
+                                                                                                            여기에 인사말 내용을 입력합니다. 이 영역은 사용자가 인사말을 입력하여 미리보기를 확인할 수
+                                                                                                            있는 부분입니다.
+                                                                                                        </p>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </TabPanel>
+                                                                                            <TabPanel>
+                                                                                                <div className="mt-4 flex">
+                                                                                                    <div className="flex h-48 w-1/5 items-center justify-center border border-gray-300 bg-gray-200 font-semibold text-gray-500">
+                                                                                                        이미지 영역
+                                                                                                    </div>
 
-                                                                                            <div className="ml-4 h-[40rem] flex-1 border border-gray-300 p-4">
-                                                                                                <h2 className="mb-2 font-semibold text-gray-700">인사말 영역</h2>
-                                                                                                <p className="text-sm leading-relaxed text-gray-600">
-                                                                                                    여기에 인사말 내용을 입력합니다. 이 영역은 사용자가 인사말을 입력하여 미리보기를 확인할 수 있는
-                                                                                                    부분입니다.
-                                                                                                </p>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
+                                                                                                    <div className="ml-4 h-[40rem] flex-1 border border-gray-300 p-4">
+                                                                                                        <div className="pt-5 text-center text-gray-600">No Data</div>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </TabPanel>
+                                                                                            <TabPanel>
+                                                                                                <div className="mt-4 flex">
+                                                                                                    <div className="flex h-48 w-1/5 items-center justify-center border border-gray-300 bg-gray-200 font-semibold text-gray-500">
+                                                                                                        이미지 영역
+                                                                                                    </div>
+
+                                                                                                    <div className="ml-4 h-[40rem] flex-1 border border-gray-300 p-4">
+                                                                                                        <div className="pt-5 text-center text-gray-600">No Data</div>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </TabPanel>
+                                                                                        </TabPanels>
+                                                                                    </TabGroup>
                                                                                 </div>
                                                                             </Dialog.Panel>
                                                                         </Transition.Child>
@@ -413,7 +470,7 @@ const SiteManagerListTable = () => {
                                                                     <div className="flex h-8 w-12 items-center justify-center rounded-md bg-green-500 shadow-md transition-colors duration-200 hover:bg-green-600">
                                                                         <button
                                                                             type="button"
-                                                                            className="btn btn-success"
+                                                                            className="btn btn-success text-nowrap"
                                                                             onClick={() => {
                                                                                 setModal3(true);
                                                                             }}

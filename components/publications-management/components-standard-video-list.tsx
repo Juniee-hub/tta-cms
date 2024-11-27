@@ -271,7 +271,7 @@ const ComponentsStandardVideoList = () => {
                                         <IconX />
                                     </button>
                                     <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        {params.turn ? 'ICT 우수표준-핫이슈 상세' : 'ICT 우수표준-핫이슈 등록'}
+                                        {params.turn ? '표준동영상 상세' : 'ICT 우수표준-핫이슈 등록'}
                                     </div>
                                     <div className="p-5">
                                         <form>

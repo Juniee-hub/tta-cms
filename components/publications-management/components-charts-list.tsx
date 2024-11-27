@@ -153,7 +153,7 @@ const ComponentsChartsList = () => {
             <div className="mb-6 grid gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-0">
                 <div className="h-full rounded border border-gray-300 p-0">
                     <div className="absolute w-full p-5">
-                        <h5 className="text-xl font-semibold dark:text-white-light ltr:text-left rtl:text-right">당일 접속자</h5>
+                        <h5 className="text-xl font-semibold dark:text-white-light ltr:text-left rtl:text-right">접속자</h5>
                     </div>
                     <div className="rounded-lg bg-transparent">
                         {/* loader */}
@@ -162,7 +162,7 @@ const ComponentsChartsList = () => {
                 </div>
                 <div className="h-full rounded border border-gray-300 p-0">
                     <div className="absolute w-full p-5">
-                        <h5 className="text-xl font-semibold dark:text-white-light ltr:text-left rtl:text-right">당일 접속자</h5>
+                        <h5 className="text-xl font-semibold dark:text-white-light ltr:text-left rtl:text-right">접속자</h5>
                     </div>
                     <div className="rounded-lg bg-transparent">
                         {/* loader */}
@@ -189,7 +189,7 @@ const ComponentsChartsList = () => {
             <div className="mb-6 grid gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-0">
                 <div className="h-full rounded border border-gray-300 p-0">
                     <div className="absolute w-full p-5">
-                        <h5 className="text-xl font-semibold dark:text-white-light ltr:text-left rtl:text-right">당일 접속자</h5>
+                        <h5 className="text-xl font-semibold dark:text-white-light ltr:text-left rtl:text-right">접속자</h5>
                     </div>
                     <div className="rounded-lg bg-transparent">
                         {/* loader */}
@@ -198,7 +198,7 @@ const ComponentsChartsList = () => {
                 </div>
                 <div className="h-full rounded border border-gray-300 p-0">
                     <div className="absolute w-full p-5">
-                        <h5 className="text-xl font-semibold dark:text-white-light ltr:text-left rtl:text-right">당일 접속자</h5>
+                        <h5 className="text-xl font-semibold dark:text-white-light ltr:text-left rtl:text-right">접속자</h5>
                     </div>
                     <div className="rounded-lg bg-transparent">
                         {/* loader */}

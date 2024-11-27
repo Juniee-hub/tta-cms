@@ -449,25 +449,25 @@ const CodeManagerListTable = () => {
                                                         columns={[
                                                             {
                                                                 accessor: 'id',
-                                                                title: '번호',
+                                                                title: '순번',
                                                                 sortable: true,
                                                                 hidden: hideCols.includes('id'),
                                                             },
                                                             {
                                                                 accessor: 'code',
-                                                                title: '분류코드',
+                                                                title: '코드',
                                                                 sortable: true,
                                                                 hidden: hideCols.includes('classifycode'),
                                                             },
                                                             {
                                                                 accessor: 'codeName',
-                                                                title: '분류코드명',
+                                                                title: '코드명',
                                                                 sortable: true,
                                                                 hidden: hideCols.includes('codeName'),
                                                             },
                                                             {
                                                                 accessor: 'codeDesc',
-                                                                title: '분류코드설명',
+                                                                title: '코드설명',
                                                                 sortable: true,
                                                                 hidden: hideCols.includes('codeDesc'),
                                                             },

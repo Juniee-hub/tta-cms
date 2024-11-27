@@ -123,7 +123,7 @@ const PermissionsManagerListTable = () => {
                                 sortable: true,
                                 render: () => (
                                     <div className="flex h-8 w-12 items-center justify-center rounded-md shadow-md transition-colors duration-200">
-                                        <button type="button" className="btn btn-danger" onClick={() => setModalDel(true)}>
+                                        <button type="button" className="btn btn-danger text-nowrap" onClick={() => setModalDel(true)}>
                                             삭제
                                         </button>
                                     </div>
