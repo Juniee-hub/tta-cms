@@ -177,6 +177,8 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                 {item.href ? (
                                     <Link
                                         href={item.href}
+                                        target={item.label === 'ICT 자문시스템' ? '_blank' : '_self'}
+                                        rel={item.label === 'ICT 자문시스템' ? 'noopener noreferrer' : ''}
                                         onClick={() => updateBreadcrumbs(item.label)}
                                         className={`nav-link flex items-center space-x-3 ${pathName === item.href ? '!bg-gray-100 font-semibold text-primary dark:!bg-gray-800' : ''}`}
                                     >

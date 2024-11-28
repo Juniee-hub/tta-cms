@@ -99,7 +99,7 @@ export const menuData = [
     { label: '표준화위원회', href: '/error' },
     { label: '사업참가자', href: '/error' },
     { label: 'ICT 표준화 포럼', href: '/error' },
-    { label: 'ICT 자문시스템', href: '/error' },
+    { label: 'ICT 자문시스템', href: 'http://118.69.183.202:47103/' },
     { label: '국제표준전문가', href: '/error' },
     { label: 'ISO/IEC/JTC1', href: '/error' },
     { label: '3GPP', href: '/error' },
