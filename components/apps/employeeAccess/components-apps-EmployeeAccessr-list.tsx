@@ -104,17 +104,17 @@ const rowData2 = [
         updateDate: '2024.10.28',
     },
     {
-        permissionName: '권한 명 00',
+        permissionName: '권한 명 001',
         createDate: '2024.10.28',
         updateDate: '2024.10.28',
     },
     {
-        permissionName: '권한 명 00',
+        permissionName: '권한 명 002',
         createDate: '2024.10.28',
         updateDate: '2024.10.28',
     },
     {
-        permissionName: '권한 명 00',
+        permissionName: '권한 명 003',
         createDate: '2024.10.28',
         updateDate: '2024.10.28',
     },
@@ -153,10 +153,11 @@ const EmployeeAccessListTable = () => {
     const initialRecords = rowData.slice(0, pageSize);
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [showDetailTable, setShowDetailTable] = useState(false);
-    const [hidden, setHidden] = useState(false);
     const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
     const [modal3, setModal3] = useState(false);
-
+    const [temporarySelected, setTemporarySelected] = useState<string[]>([]);
+    const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
+    const [checkboxState, setCheckboxState] = useState<{ [key: string]: boolean }>({});
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
@@ -192,14 +193,24 @@ const EmployeeAccessListTable = () => {
         }
     }, [selectedRow]);
 
-    const [selectedPermissions, setSelectedPermissions] = useState(['정보화팀 기본 관리자']);
+    const handleCheckboxChange = (permissionName: string, checked: boolean) => {
+        setCheckboxState((prev) => ({ ...prev, [permissionName]: checked }));
 
-    const handleRemove = (permission) => {
-        setSelectedPermissions(selectedPermissions.filter((item) => item !== permission));
+        if (checked) {
+            setTemporarySelected((prev) => [...prev, permissionName]);
+        } else {
+            setTemporarySelected((prev) => prev.filter((item) => item !== permissionName));
+        }
     };
 
-    const handleClickhidden = () => {
-        setHidden(!hidden);
+    const handleAddPermissions = () => {
+        setSelectedPermissions((prev) => [...prev, ...temporarySelected]);
+        setTemporarySelected([]);
+    };
+
+    const handleRemovePermission = (permissionName: string) => {
+        setSelectedPermissions((prev) => prev.filter((name) => name !== permissionName));
+        setCheckboxState((prev) => ({ ...prev, [permissionName]: false }));
     };
 
     return (
@@ -304,24 +315,19 @@ const EmployeeAccessListTable = () => {
                                                             />
                                                         </div>
                                                     </div>
-                                                    {hidden && (
-                                                        <div className="p-4">
-                                                            <h2 className="mb-2 font-semibold">선택된 권한</h2>
-                                                            <div className="mb-8 h-20 rounded border border-gray-300 p-2">
-                                                                {selectedPermissions.map((permission) => (
-                                                                    <span
-                                                                        key={permission}
-                                                                        className="mb-2 mr-2 inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-2 py-1 text-sm"
-                                                                    >
-                                                                        {permission}
-                                                                        <button onClick={() => handleRemove(permission)} className="ml-2 text-gray-500 hover:text-red-500">
-                                                                            X
-                                                                        </button>
-                                                                    </span>
-                                                                ))}
-                                                            </div>
+                                                    <div className="mt-4">
+                                                        <h2 className="mb-2 font-semibold">선택된 권한</h2>
+                                                        <div className="mb-8 h-20 rounded border border-gray-300 p-2">
+                                                            {selectedPermissions.map((permission, idx) => (
+                                                                <div key={idx} className="mb-2 mr-2 inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-2 py-1 text-sm">
+                                                                    {permission}
+                                                                    <button onClick={() => handleRemovePermission(permission)} className="ml-2 text-red-500 hover:text-red-700">
+                                                                        X
+                                                                    </button>
+                                                                </div>
+                                                            ))}
                                                         </div>
-                                                    )}
+                                                    </div>
                                                     <h5 className="text-md mb-5 font-semibold dark:text-white-light">권한 추가</h5>
                                                     <div className="w-full">
                                                         <div className="mb-8 flex">
@@ -345,13 +351,19 @@ const EmployeeAccessListTable = () => {
                                                                 {
                                                                     accessor: 'permissions',
                                                                     title: '선택',
-                                                                    render: () => <input type="checkbox" />,
+                                                                    render: (record) => (
+                                                                        <input
+                                                                            type="checkbox"
+                                                                            checked={checkboxState[record.permissionName] || false}
+                                                                            onChange={(e) => handleCheckboxChange(record.permissionName, e.target.checked)}
+                                                                        />
+                                                                    ),
                                                                 },
                                                             ]}
                                                             minHeight={200}
                                                         />
-                                                        <div className="flex justify-end gap-2">
-                                                            <button type="button" className="btn btn-outline-primary mt-4" onClick={handleClickhidden}>
+                                                        <div className="mt-4 flex justify-end">
+                                                            <button className="rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600" onClick={handleAddPermissions}>
                                                                 선택항목 추가
                                                             </button>
                                                         </div>

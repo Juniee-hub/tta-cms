@@ -15,19 +15,49 @@ import IconX from '../icon/icon-x';
 
 const rowData = [
     {
-        turn: '10',
+        turn: '7',
         classification: '표준동영상',
         title: 'ISO/IEC JTC1 소개',
         activate: 'Y',
         video: {
             videoId: '761ae_KDg_Q',
-            thumb: 'img-video-ytb.jpg',
+            thumb: 'img-video-ytb4.png',
+        },
+    },
+    {
+        turn: '8',
+        classification: '표준동영상',
+        title: '코로나19 확진자 동선은 어떻게 파악하는 걸까?',
+        activate: 'Y',
+        video: {
+            videoId: '761ae_KDg_Q',
+            thumb: 'img-video-ytb3.png',
+        },
+    },
+    {
+        turn: '9',
+        classification: '표준동영상',
+        title: 'PS-LTE 표준 (재난으로 통신이 끊겼을 때 경찰과 소방관은 어떻게 연락할까?)',
+        activate: 'Y',
+        video: {
+            videoId: '761ae_KDg_Q',
+            thumb: 'img-video-ytb2.png',
+        },
+    },
+    {
+        turn: '10',
+        classification: '표준동영상',
+        title: '한국방송통신 기술의 역사와 표준',
+        activate: 'Y',
+        video: {
+            videoId: '761ae_KDg_Q',
+            thumb: 'img-video-ytb1.png',
         },
     },
     {
         turn: '11',
         classification: '표준동영상',
-        title: '코로나19 확진자 동선은 어떻게 파악하는 걸까?',
+        title: '방송기술분야 - TTA 표준',
         activate: 'Y',
         video: {
             videoId: '761ae_KDg_Q',

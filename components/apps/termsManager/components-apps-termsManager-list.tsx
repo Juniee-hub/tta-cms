@@ -1,17 +1,16 @@
 'use client';
 
-import { useEffect, useState, Fragment } from 'react';
-import sortBy from 'lodash/sortBy';
-import { useSelector } from 'react-redux';
-import { IRootState } from '@/store';
 import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
-import Link from 'next/link';
 import IconPlus from '@/components/icon/icon-plus';
+import { IRootState } from '@/store';
+import { Dialog, Transition } from '@headlessui/react';
+import sortBy from 'lodash/sortBy';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { Fragment, useEffect, useState } from 'react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
-import { Dialog, Transition } from '@headlessui/react';
+import { useSelector } from 'react-redux';
 
 const rowData = [
     { turn: 2, title: '개인정보 수집 및 이용 동의', modificationDate: '2024.10.10', registrationDate: '2024.07.21' },
@@ -84,6 +83,12 @@ const TermsManagerListTable = () => {
         { accessor: 'registrationDate', title: '등록일' },
     ];
 
+    const handleRowClick = (record: RowData) => {
+        setModal3(true);
+        setSelectedRow(record);
+        setShowEditForm(true);
+    };
+
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
@@ -113,17 +118,9 @@ const TermsManagerListTable = () => {
         setPage(1);
     }, [sortStatus]);
 
-    const handleDetailClick = (record: RowData) => {
-        setSelectedRow(record);
-        setShowEditForm(true);
-    };
-
-    const handleListClick = () => {
-        setShowEditForm(false);
-        setSelectedRow(null);
-    };
-
-    const [content, setContent] = useState('');
+    const [content, setContent] = useState(
+        '제 1 장 총 칙\n\n제 1 조 (목적)\n이 약관은 한국정보통신기술협회가 제공하는 모든 서비스를 이용자가 이용함에 있어 한국정보통신기술협회와 이용자의 권리, 의무 및 책임사항을 정함을 목적으로 합니다.\n\n\n제 2 조 (약관의 효력 및 변경)\n① 이 약관은 한국정보통신기술협회의 서비스화면으로, 이용고객에게 그 내용을 공지함으로써 효력이 발생합니다.\n② 한국정보통신기술협회가 필요하다고 인정하는 경우에 이 약관을 개정할'
+    );
 
     const handleChange = (value) => {
         setContent(value);
@@ -203,10 +200,10 @@ const TermsManagerListTable = () => {
                     </div>
                 </div>
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <Link href="" className="btn btn-primary gap-2">
+                    <button className="btn btn-primary gap-2" onClick={() => setModal3(true)}>
                         <IconPlus />
                         등록
-                    </Link>
+                    </button>
                 </div>
                 <div className="datatables">
                     <DataTable
@@ -242,23 +239,8 @@ const TermsManagerListTable = () => {
                                 title: '수정',
                                 sortable: true,
                                 hidden: hideCols.includes('edit'),
-                                render: (record: Record<string, unknown>) => (
-                                    <button
-                                        onClick={() => {
-                                            const row = record as RowData;
-                                            setFormData({
-                                                turn: row.turn as number,
-                                                title: row.title as string,
-                                                modificationDate: row.modificationDate as string,
-                                                Last_modified_by: '김표준 (단순표출)',
-                                                registrationDate_by: '김표준 (단순표출)',
-                                                registrationDate: row.registrationDate as string,
-                                            });
-                                            setModal3(true);
-                                        }}
-                                        type="button"
-                                        className="btn btn-success"
-                                    >
+                                render: (record) => (
+                                    <button onClick={() => handleRowClick(record as RowData)} type="button" className="btn btn-success">
                                         수정
                                     </button>
                                 ),
@@ -305,15 +287,33 @@ const TermsManagerListTable = () => {
                                                 <div className="grid grid-cols-5 gap-px bg-gray-200">
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출 우선순위</div>
                                                     <div className="col-span-4 bg-white p-2">
-                                                        <input type="text" name="sitename" value={formData.turn} className="p-1r h-8 w-full rounded border ps-2 focus:outline-none" />
+                                                        <input
+                                                            type="text"
+                                                            name="sitename"
+                                                            value={showEditForm ? formData.turn : ''}
+                                                            className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
+                                                            placeholder="표출 우선순위"
+                                                        />
                                                     </div>
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">타이틀</div>
                                                     <div className="col-span-4 bg-white p-2">
-                                                        <input type="text" name="category" value={formData.title} className="p-1r h-8 w-full rounded border ps-2 focus:outline-none" />
+                                                        <input
+                                                            type="text"
+                                                            name="category"
+                                                            value={showEditForm ? formData.title : ''}
+                                                            className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
+                                                            placeholder="개인정보 수집 및 이용 동의"
+                                                        />
                                                     </div>
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록일</div>
                                                     <div className="col-span-4 bg-white p-2">
-                                                        <input type="text" name="displayPeriod" value={formData.registrationDate} className="h-8 w-full rounded border p-1 ps-2 focus:outline-none" />
+                                                        <input
+                                                            type="text"
+                                                            name="displayPeriod"
+                                                            value={showEditForm ? formData.registrationDate : ''}
+                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                            placeholder="2024. 07. 21 (단순표출)"
+                                                        />
                                                     </div>
 
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록자</div>
@@ -321,22 +321,35 @@ const TermsManagerListTable = () => {
                                                         <input
                                                             type="text"
                                                             name="displayPeriod"
-                                                            value={formData.registrationDate_by}
+                                                            value={showEditForm ? formData.registrationDate_by : ''}
                                                             className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                            placeholder="김표준 (단순표출)"
                                                         />
                                                     </div>
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정일</div>
                                                     <div className="col-span-4 bg-white p-2">
-                                                        <input type="text" name="displayPeriod" value={formData.modificationDate} className="h-8 w-full rounded border p-1 ps-2 focus:outline-none" />
+                                                        <input
+                                                            type="text"
+                                                            name="displayPeriod"
+                                                            value={showEditForm ? formData.modificationDate : ''}
+                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                            placeholder="2024. 10. 10 (단순표출)"
+                                                        />
                                                     </div>
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정자</div>
                                                     <div className="col-span-4 bg-white p-2">
-                                                        <input type="text" name="displayPeriod" value={formData.Last_modified_by} className="h-8 w-full rounded border p-1 ps-2 focus:outline-none" />
+                                                        <input
+                                                            type="text"
+                                                            name="displayPeriod"
+                                                            value={showEditForm ? formData.Last_modified_by : ''}
+                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                            placeholder="김표준 (단순표출)"
+                                                        />
                                                     </div>
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">이미지</div>
                                                     <div className="col-span-4 bg-white p-2">
                                                         <ReactQuill
-                                                            value={content}
+                                                            value={showEditForm ? content : ''}
                                                             onChange={handleChange}
                                                             modules={quillModules}
                                                             formats={quillFormats}

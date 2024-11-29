@@ -79,7 +79,7 @@ export const menuData = [
                 href: '/apps/roadmap-strategymap',
             },
             {
-                label: '활용편',
+                label: '활용맵',
                 href: '/apps/utilization-map',
             },
             {

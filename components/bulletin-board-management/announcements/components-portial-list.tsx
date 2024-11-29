@@ -16,19 +16,19 @@ import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 
 const rowData = [
-    { turn: '55', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '56', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '57', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '58', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '59', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '60', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '61', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '62', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '63', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'X ' },
-    { turn: '64', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '65', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '66', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '67', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
+    { turn: '55', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', description: '기존 공지사항 내용', author: '김철수' },
+    { turn: '56', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', description: '기존 공지사항 내용', author: '김철수' },
+    { turn: '57', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', description: '기존 공지사항 내용', author: '김철수' },
+    { turn: '58', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', description: '기존 공지사항 내용', author: '김철수' },
+    { turn: '59', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', description: '기존 공지사항 내용', author: '김철수' },
+    { turn: '60', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', description: '기존 공지사항 내용', author: '김철수' },
+    { turn: '61', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', description: '기존 공지사항 내용', author: '김철수' },
+    { turn: '62', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', description: '기존 공지사항 내용', author: '김철수' },
+    { turn: '63', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'X ', description: '기존 공지사항 내용', author: '김철수' },
+    { turn: '64', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', description: '기존 공지사항 내용', author: '김철수' },
+    { turn: '65', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', description: '기존 공지사항 내용', author: '김철수' },
+    { turn: '66', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', description: '기존 공지사항 내용', author: '김철수' },
+    { turn: '67', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', description: '기존 공지사항 내용', author: '김철수' },
 ];
 
 const ComponentsPortalList = () => {
@@ -379,6 +379,7 @@ const ComponentsPortalList = () => {
                                                     className="form-textarea min-h-[130px] resize-none"
                                                     placeholder="요약(키워드)를 입력해주세요"
                                                     value={params.description}
+                                                    readOnly
                                                     onChange={(e) => changeValue(e)}
                                                 ></textarea>
                                             </div>

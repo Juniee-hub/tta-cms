@@ -1,4 +1,3 @@
-import ComponentsChartsList from '@/components/publications-management/components-charts-list';
 import ComponentsStandardVideoList from '@/components/publications-management/components-standard-video-list';
 import Link from 'next/link';
 
@@ -14,7 +13,6 @@ const PromotionSystemAnalysisReportPage = async () => {
             </ul>
 
             <div className="panel overflow-x-hidden pt-5">
-                <ComponentsChartsList />
                 <ComponentsStandardVideoList />
             </div>
         </div>

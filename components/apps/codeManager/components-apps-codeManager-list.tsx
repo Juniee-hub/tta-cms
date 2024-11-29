@@ -12,17 +12,32 @@ import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { Dialog, Transition } from '@headlessui/react';
 import IconX from '@/components/icon/icon-x';
 
+type RowData = {
+    id: number;
+    classifycode: string;
+    classifycode_name: string;
+    classifycode_desc: string;
+};
+
+type RowData2 = {
+    id: number;
+    code: string;
+    codeName: string;
+    codeDesc: string;
+    detailCode: string;
+};
+
 const rowData = [
-    { id: 2, classifycode: 'PRC', classifycode_name: '프로그램코드', classifycode_desc: '프로그램코드' },
+    { id: 2, classifycode: 'PRC', classifycode_name: '프로그램코드', classifycode_desc: '코드설명 입력' },
     { id: 1, classifycode: 'SYS', classifycode_name: '시스템코드', classifycode_desc: '시스템코드' },
 ];
 
 const rowData2 = [
-    { id: 5, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명' },
-    { id: 4, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명' },
-    { id: 3, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명' },
-    { id: 2, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명' },
-    { id: 1, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명' },
+    { id: 5, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명', detailCode: '상세코드 ID 입력' },
+    { id: 4, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명', detailCode: '상세코드 ID 입력' },
+    { id: 3, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명', detailCode: '상세코드 ID 입력' },
+    { id: 2, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명', detailCode: '상세코드 ID 입력' },
+    { id: 1, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명', detailCode: '상세코드 ID 입력' },
 ];
 
 const CodeManagerListTable = () => {
@@ -36,13 +51,13 @@ const CodeManagerListTable = () => {
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [initialRecords2, setInitialRecords2] = useState(sortBy(rowData2, 'id'));
     const [recordsData2, setRecordsData2] = useState(initialRecords2);
-    const [showDetailContent, setShowDetailContent] = useState(false);
-    const [showTable2, setShowTable2] = useState(false);
-    const [showEditForm, setShowEditForm] = useState(false);
     const [modal1, setModal1] = useState(false);
     const [modal2, setModal2] = useState(false);
     const [modal3, setModal3] = useState(false);
     const [modaldel, setModalDel] = useState(false);
+    const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
+    const [selectedRow2, setSelectedRow2] = useState<RowData2 | null>(null);
+    const [isEdit, setIsEdit] = useState(false);
 
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
@@ -109,16 +124,50 @@ const CodeManagerListTable = () => {
         setPage(1);
     }, [sortStatus]);
 
-    const handleDetailButtonClick = () => {
-        setShowDetailContent(!showDetailContent);
+    const [formData, setFormData] = useState({
+        id: '',
+        classifycode: '',
+        classifycode_name: '',
+        classifycode_desc: '',
+    });
+
+    const [formData2, setFormData2] = useState({
+        id: '',
+        code: '',
+        codeName: '',
+        codeDesc: '',
+        detailCode: '',
+    });
+
+    useEffect(() => {
+        if (selectedRow) {
+            setFormData({
+                id: '',
+                classifycode: selectedRow.classifycode,
+                classifycode_name: selectedRow.classifycode_name,
+                classifycode_desc: selectedRow.classifycode_desc,
+            });
+        } else if (selectedRow2) {
+            setFormData2({
+                id: '',
+                code: selectedRow2.code,
+                codeName: selectedRow2.codeName,
+                codeDesc: selectedRow2.codeDesc,
+                detailCode: selectedRow2.detailCode,
+            });
+        }
+    }, [selectedRow, selectedRow2]);
+
+    const handleRowClick = (record: RowData) => {
+        setModal3(true);
+        setSelectedRow(record);
+        setIsEdit(true);
     };
 
-    const handleRowClick = () => {
-        setShowTable2(!showTable2);
-    };
-
-    const handleAddClick = () => {
-        setShowEditForm(!showEditForm);
+    const handleRowClick2 = (record: RowData2) => {
+        setModal1(true);
+        setSelectedRow2(record);
+        setIsEdit(true);
     };
 
     return (
@@ -229,9 +278,9 @@ const CodeManagerListTable = () => {
                                 title: '수정',
                                 sortable: true,
                                 hidden: hideCols.includes('edit'),
-                                render: () => (
+                                render: (record) => (
                                     <div className="flex h-8 w-12 items-center justify-center rounded-md shadow-md transition-colors duration-200 ">
-                                        <button type="button" className="btn btn-success gap-2">
+                                        <button type="button" className="btn btn-success gap-2" onClick={() => handleRowClick(record as RowData)}>
                                             수정
                                         </button>
                                     </div>
@@ -295,7 +344,7 @@ const CodeManagerListTable = () => {
                                                         <input
                                                             type="text"
                                                             name="sitename"
-                                                            value={''}
+                                                            value={isEdit ? formData.classifycode : ''}
                                                             placeholder="공통코드 ID 입력"
                                                             className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
                                                         />
@@ -305,7 +354,7 @@ const CodeManagerListTable = () => {
                                                         <input
                                                             type="text"
                                                             name="sitename"
-                                                            value={''}
+                                                            value={isEdit ? formData.classifycode_name : ''}
                                                             placeholder="코드명 입력"
                                                             className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
                                                         />
@@ -315,7 +364,7 @@ const CodeManagerListTable = () => {
                                                         <input
                                                             type="text"
                                                             name="sitename"
-                                                            value={''}
+                                                            value={isEdit ? formData.classifycode_desc : ''}
                                                             placeholder="코드설명 입력"
                                                             className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
                                                         />
@@ -476,9 +525,9 @@ const CodeManagerListTable = () => {
                                                                 title: '수정',
                                                                 sortable: true,
                                                                 hidden: hideCols.includes('edit'),
-                                                                render: () => (
+                                                                render: (record) => (
                                                                     <div className="flex h-8 w-12 items-center justify-center rounded-md shadow-md transition-colors duration-200 ">
-                                                                        <button type="button" className="btn btn-success gap-2">
+                                                                        <button type="button" className="btn btn-success gap-2" onClick={() => handleRowClick2(record as RowData2)}>
                                                                             수정
                                                                         </button>
                                                                     </div>
@@ -550,7 +599,7 @@ const CodeManagerListTable = () => {
                                                         <input
                                                             type="text"
                                                             name="sitename"
-                                                            value={''}
+                                                            value={isEdit ? formData2.code : ''}
                                                             placeholder="공통코드 ID 입력"
                                                             className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
                                                         />
@@ -560,7 +609,7 @@ const CodeManagerListTable = () => {
                                                         <input
                                                             type="text"
                                                             name="sitename"
-                                                            value={''}
+                                                            value={isEdit ? formData2.detailCode : ''}
                                                             placeholder="상세코드 ID 입력"
                                                             className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
                                                         />
@@ -570,7 +619,7 @@ const CodeManagerListTable = () => {
                                                         <input
                                                             type="text"
                                                             name="sitename"
-                                                            value={''}
+                                                            value={isEdit ? formData2.codeName : ''}
                                                             placeholder="코드명 입력"
                                                             className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
                                                         />
@@ -580,7 +629,7 @@ const CodeManagerListTable = () => {
                                                         <input
                                                             type="text"
                                                             name="sitename"
-                                                            value={''}
+                                                            value={isEdit ? formData2.codeDesc : ''}
                                                             placeholder="코드설명 입력"
                                                             className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
                                                         />

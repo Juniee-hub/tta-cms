@@ -13,11 +13,11 @@ import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
 
 const rowData = [
-    { turn: '57', category: '사이트 구분', title: '자료제목', dateIssue: '2024.08' },
-    { turn: '58', category: '사이트 구분', title: '자료제목', dateIssue: '2024.08' },
-    { turn: '59', category: '사이트 구분', title: '자료제목', dateIssue: '2024.08' },
-    { turn: '60', category: '사이트 구분', title: '자료제목 ', dateIssue: '2024.08' },
-    { turn: '61', category: '사이트 구분', title: '자료제목 ', dateIssue: '2024.08' },
+    { turn: '57', category: '사이트 구분', title: '서브 사이트 선택', dateIssue: '2024.08' },
+    { turn: '58', category: '사이트 구분', title: '서브 사이트 선택', dateIssue: '2024.08' },
+    { turn: '59', category: '사이트 구분', title: '서브 사이트 선택', dateIssue: '2024.08' },
+    { turn: '60', category: '사이트 구분', title: '서브 사이트 선택 ', dateIssue: '2024.08' },
+    { turn: '61', category: '사이트 구분', title: '서브 사이트 선택 ', dateIssue: '2024.08' },
 ];
 
 const ComponentsDataRoomList = () => {
@@ -39,6 +39,7 @@ const ComponentsDataRoomList = () => {
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
     const [date1, setDate1] = useState<any>('2024-11-10');
+    const [date, setDate] = useState<any>('2024-03-20');
     const [modal2, setModal2] = useState(false);
 
     const [file, setFile] = useState<any>(null);
@@ -284,7 +285,7 @@ const ComponentsDataRoomList = () => {
                                         <IconX />
                                     </button>
                                     <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        {params.turn ? '자료실 관리 수정' : '자료실 관리 등록'}
+                                        {params.turn ? '자료수정' : '자료실 관리 등록'}
                                     </div>
                                     <div className="p-5">
                                         <form>
@@ -298,20 +299,46 @@ const ComponentsDataRoomList = () => {
                                                     className="form-input"
                                                     onChange={(date) => setDate1(date)}
                                                 />
-                                                <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
+                                                <input type="text" id="dateExport" value={date1} className="hidden" />
                                             </div>
-
+                                            {params.turn && (
+                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                    <label className="w-24 shrink-0" htmlFor="dateExport">
+                                                        수정일
+                                                    </label>
+                                                    <Flatpickr
+                                                        value={date}
+                                                        options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                        className="form-input"
+                                                        onChange={(date) => setDate(date)}
+                                                    />
+                                                    <input type="text" id="dateExport" value={date} className="hidden" />
+                                                </div>
+                                            )}
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="title" className="w-24 shrink-0">
                                                     제목
                                                 </label>
-                                                <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
+                                                <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.category} onChange={(e) => changeValue(e)} />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="title" className="w-24 shrink-0">
                                                     사이트 구분
                                                 </label>
-                                                <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
+                                                <input
+                                                    id="title"
+                                                    type="text"
+                                                    placeholder="서브 사이트 선택"
+                                                    className="form-input"
+                                                    value={params.turn ? `서브 사이트 선택` : ''}
+                                                    onChange={(e) => changeValue(e)}
+                                                />
+                                            </div>
+                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                <label htmlFor="title" className="w-24 shrink-0">
+                                                    작성자(옵션)
+                                                </label>
+                                                <input id="title" type="text" placeholder="TTA (단순표출)" className="form-input" onChange={(e) => changeValue(e)} />
                                             </div>
                                             <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="desc">
@@ -321,7 +348,7 @@ const ComponentsDataRoomList = () => {
                                                     id="description"
                                                     rows={3}
                                                     className="form-textarea min-h-[130px] resize-none"
-                                                    placeholder="요약(키워드)를 입력해주세요"
+                                                    placeholder="자료 상세설명"
                                                     value={params.description}
                                                     onChange={(e) => changeValue(e)}
                                                 ></textarea>

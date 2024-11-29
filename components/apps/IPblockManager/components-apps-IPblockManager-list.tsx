@@ -40,7 +40,9 @@ const IPblockManagerListTable = () => {
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
     const [recordsData, setRecordsData] = useState(initialRecords);
-
+    const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
+    const [isEdit, setIsEdit] = useState(false);
+    const [isAllowed, setIsAllowed] = useState<boolean | null>(null);
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
@@ -63,6 +65,12 @@ const IPblockManagerListTable = () => {
         name: '',
         status: true,
     });
+
+    const handleRowClick = (record: RowData) => {
+        setModal3(true);
+        setSelectedRow(record);
+        setIsEdit(true);
+    };
 
     const handleChange = (e: { target: { name: any; value: any } }) => {
         const { name, value } = e.target;
@@ -104,6 +112,10 @@ const IPblockManagerListTable = () => {
         setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
         setPage(1);
     }, [sortStatus]);
+
+    const handleButtonClick = (isAllowed: boolean) => {
+        setIsAllowed(isAllowed);
+    };
 
     return (
         <div className="panel mt-6">
@@ -166,18 +178,22 @@ const IPblockManagerListTable = () => {
                 <div className="mb-4 flex flex-col items-center space-y-2 rounded-md border-2 border-gray-300 p-2 sm:flex-row sm:space-y-0">
                     <span className="px-2 text-sm text-gray-600 sm:px-6 sm:text-base">허용/차단여부</span>
                     <div className="flex space-x-2 sm:space-x-4">
-                        <button className="btn btn-outline shadow-none">허용</button>
-                        <button className="btn btn-outline shadow-none">차단</button>
+                        <button onClick={() => handleButtonClick(true)} className={`btn btn-outline shadow-none ${isAllowed === true ? 'bg-blue-500 text-white' : ''}`}>
+                            허용
+                        </button>
+                        <button onClick={() => handleButtonClick(false)} className={`btn btn-outline shadow-none ${isAllowed === false ? 'bg-blue-500 text-white' : ''}`}>
+                            차단
+                        </button>
                     </div>
                     <div className="flex-grow"></div>
                     <button className="btn btn-primary">적용</button>
                 </div>
 
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <Link href="" className="btn btn-primary gap-2">
+                    <button className="btn btn-primary gap-2" onClick={() => setModal3(true)}>
                         <IconPlus />
                         등록
-                    </Link>
+                    </button>
                 </div>
                 <div className="datatables">
                     <DataTable
@@ -212,16 +228,10 @@ const IPblockManagerListTable = () => {
                                 accessor: 'edit',
                                 title: '수정',
                                 sortable: true,
-                                render: (record: Record<string, unknown>) => (
+                                render: (record) => (
                                     <button
                                         onClick={() => {
-                                            const row = record as RowData;
-                                            setFormData({
-                                                ip: row.ip as string,
-                                                name: row.name as string,
-                                                status: row.status as boolean,
-                                            });
-                                            setModal3(true);
+                                            handleRowClick(record as RowData);
                                         }}
                                         type="button"
                                         className="btn btn-success"
@@ -275,14 +285,20 @@ const IPblockManagerListTable = () => {
                                                         <input
                                                             type="text"
                                                             name="sitename"
-                                                            value={formData.name}
-                                                            readOnly
+                                                            value={isEdit ? formData.name : ''}
                                                             className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
+                                                            placeholder="기존 관리용 이름"
                                                         />
                                                     </div>
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">IP주소</div>
                                                     <div className="col-span-4 border-r border-t bg-white p-2">
-                                                        <input type="text" name="sitename" value={formData.ip} readOnly className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none" />
+                                                        <input
+                                                            type="text"
+                                                            name="sitename"
+                                                            value={isEdit ? formData.ip : ''}
+                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
+                                                            placeholder="IP 주소"
+                                                        />
                                                     </div>
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">허용/차단 여부</div>
                                                     <div className="col-span-4 flex items-center border-b border-r bg-white p-2">

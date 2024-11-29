@@ -13,11 +13,11 @@ import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
 
 const rowData = [
-    { turn: '57', status: '답변대기', title: '표준기술 자문전문가 등록', author: '윤00', dateIssue: '2024.08' },
-    { turn: '58', status: '답변대기', title: '표준기술 자문전문가 등록', author: '윤00', dateIssue: '2024.08' },
-    { turn: '59', status: '답변완료', title: '표준기술 자문전문가 등록', author: '윤00', dateIssue: '2024.08' },
-    { turn: '60', status: '답변완료', title: '표준기술 자문전문가 등록 ', author: '윤00', dateIssue: '2024.08' },
-    { turn: '61', status: '답변완료', title: '표준기술 자문전문가 등록 ', author: '윤00', dateIssue: '2024.08' },
+    { turn: '57', status: '답변대기', title: '표준기술 자문전문가 등록', author: '김철수', dateIssue: '2024.08', description: '등록시 입력된 Q 내용' },
+    { turn: '58', status: '답변대기', title: '표준기술 자문전문가 등록', author: '김철수', dateIssue: '2024.08', description: '등록시 입력된 Q 내용' },
+    { turn: '59', status: '답변완료', title: '표준기술 자문전문가 등록', author: '김철수', dateIssue: '2024.08', description: '등록시 입력된 Q 내용' },
+    { turn: '60', status: '답변완료', title: '표준기술 자문전문가 등록 ', author: '김철수', dateIssue: '2024.08', description: '등록시 입력된 Q 내용' },
+    { turn: '61', status: '답변완료', title: '표준기술 자문전문가 등록 ', author: '김철수', dateIssue: '2024.08', description: '등록시 입력된 Q 내용' },
 ];
 
 const ComponentsQAndAList = () => {
@@ -264,7 +264,7 @@ const ComponentsQAndAList = () => {
                                     >
                                         <IconX />
                                     </button>
-                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">FAQ 관리 상세</div>
+                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">Q&A 관리 상세</div>
                                     <div className="p-5">
                                         <form>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -287,9 +287,9 @@ const ComponentsQAndAList = () => {
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="title" className="w-24 shrink-0">
-                                                    제목
+                                                    작성자
                                                 </label>
-                                                <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
+                                                <input id="title" type="text" placeholder="김철수" className="form-input" value={params.author} onChange={(e) => changeValue(e)} />
                                             </div>
 
                                             <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
@@ -302,6 +302,7 @@ const ComponentsQAndAList = () => {
                                                     className="form-textarea min-h-[130px] resize-none"
                                                     placeholder="요약(키워드)를 입력해주세요"
                                                     value={params.description}
+                                                    readOnly
                                                     onChange={(e) => changeValue(e)}
                                                 ></textarea>
                                             </div>
@@ -310,11 +311,11 @@ const ComponentsQAndAList = () => {
                                                     A 내용
                                                 </label>
                                                 <textarea
-                                                    id="description"
+                                                    id="description1"
                                                     rows={3}
                                                     className="form-textarea min-h-[130px] resize-none"
                                                     placeholder="요약(키워드)를 입력해주세요"
-                                                    value={params.description}
+                                                    value={params.description1}
                                                     onChange={(e) => changeValue(e)}
                                                 ></textarea>
                                             </div>

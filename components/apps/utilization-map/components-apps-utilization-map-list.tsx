@@ -384,8 +384,8 @@ const UtilizationMap = () => {
                             className="table-hover whitespace-nowrap"
                             records={recordsData}
                             columns={[
-                                { accessor: 'no', title: 'No.', width: 50, textAlign: 'center', },
-                                { accessor: 'version', title: '버전', width: 100, textAlign: 'center', },
+                                { accessor: 'no', title: 'No.', width: 50, textAlign: 'center' },
+                                { accessor: 'version', title: '버전', width: 100, textAlign: 'center' },
                                 {
                                     accessor: 'title',
                                     title: '제목',
@@ -396,8 +396,8 @@ const UtilizationMap = () => {
                                     ),
                                     textAlign: 'center',
                                 },
-                                { accessor: 'publishDate', title: '발행일', textAlign: 'center', },
-                                { accessor: 'author', title: '저자', textAlign: 'center', },
+                                { accessor: 'publishDate', title: '발행일', textAlign: 'center' },
+                                { accessor: 'author', title: '저자', textAlign: 'center' },
                                 {
                                     accessor: 'edit',
                                     title: '수정',
@@ -451,7 +451,7 @@ const UtilizationMap = () => {
                                                 <IconX />
                                             </button>
                                             <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                                {isEdit ? '로드맵/전략맵 상위 수정' : '로드맵/전략맵 상위 등록'}
+                                                {isEdit ? '활용맵 상위 수정' : '활용맵 상위 등록'}
                                             </div>
                                             <div className="p-5">
                                                 <form>
@@ -459,7 +459,11 @@ const UtilizationMap = () => {
                                                         <label className="w-24 shrink-0" htmlFor="version">
                                                             Ver.
                                                         </label>
-                                                        <input id="version" type="text" className="form-input" placeholder="2025" value={selectedRow?.version || ''} readOnly={isEdit} />
+                                                        {isEdit ? (
+                                                            <input id="version" type="text" className="form-input" placeholder="2025" value={selectedRow?.version || ''} />
+                                                        ) : (
+                                                            <div className="h-9 w-full rounded border p-2 ps-4 text-sm">2024</div>
+                                                        )}
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="date" className="w-24 shrink-0">
@@ -477,11 +481,11 @@ const UtilizationMap = () => {
                                                         <label className="w-24 shrink-0" htmlFor="version">
                                                             제목
                                                         </label>
-                                                        <input id="version" type="text" placeholder="제목없음" className="form-input" value={selectedRow?.title || ''} readOnly={isEdit} />
+                                                        <input id="version" type="text" placeholder="제목없음" className="form-input" value={selectedRow?.title || ''} />
                                                     </div>
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="activate" className="w-24 shrink-0">
-                                                            분류
+                                                            정책
                                                         </label>
                                                         <select className="form-select">
                                                             <option value="">제품명</option>
@@ -491,7 +495,7 @@ const UtilizationMap = () => {
                                                     </div>
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="activate" className="w-24 shrink-0">
-                                                            표출여부
+                                                            발행여부
                                                         </label>
                                                         <div className="flex gap-4">
                                                             <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">

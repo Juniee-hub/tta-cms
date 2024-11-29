@@ -39,7 +39,9 @@ const ComponentsFaqList = () => {
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
-    const [date1, setDate1] = useState<any>('2024-11');
+    const [date1, setDate1] = useState<any>('2024-11-12');
+    const [date, setDate] = useState<any>('2024-11-13');
+
     const [modal2, setModal2] = useState(false);
 
     const [search, setSearch] = useState('');
@@ -278,12 +280,26 @@ const ComponentsFaqList = () => {
                                                 </label>
                                                 <Flatpickr
                                                     value={date1}
-                                                    options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
+                                                    options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
                                                     className="form-input"
                                                     onChange={(date) => setDate1(date)}
                                                 />
                                                 <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
                                             </div>
+                                            {params.turn && (
+                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                    <label className="w-24 shrink-0" htmlFor="dateExport">
+                                                        수정일
+                                                    </label>
+                                                    <Flatpickr
+                                                        value={date}
+                                                        options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                        className="form-input"
+                                                        onChange={(date) => setDate(date)}
+                                                    />
+                                                    <input type="text" id="dateExport" value={date} readOnly className="hidden" />
+                                                </div>
+                                            )}
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="division">
                                                     구분
