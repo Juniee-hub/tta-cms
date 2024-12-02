@@ -217,6 +217,54 @@ const RoadmapStrategyMapList = () => {
         { accessor: 'edit', title: '수정' },
     ];
 
+    const [formData, setFormData] = useState({
+        version: '2024',
+        title: '',
+        date: '',
+        department: ''
+    });
+
+    // Update initializeFormData when opening edit dialog
+    const openEditDialogDetail = (row: DetailData) => {
+        setSelectedRowDetail(row);
+        setSelectedDate(new Date(row.date));
+        setIsEditDetail(true);
+        // Initialize form data with existing values
+        setFormData({
+            version: row.version,
+            title: row.title,
+            date: row.date,
+            department: row.department
+        });
+        setShowDialogDetail(true);
+    };
+
+    // Clear form data when opening add dialog
+    const openAddDialogDetail = () => {
+        setSelectedRowDetail(null);
+        setSelectedDate(undefined);
+        setFile(null);
+        setIsEditDetail(false);
+        // Reset form data
+        setFormData({
+            version: '2024',
+            title: '',
+            date: '',
+            department: ''
+        });
+        setShowDialogDetail(true);
+    };
+
+    // Handle form input changes
+    const handleFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { id, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [id]: value
+        }));
+    };
+
+
     useEffect(() => {
         setPage(1);
     }, [pageSize, search]);
@@ -253,21 +301,6 @@ const RoadmapStrategyMapList = () => {
         setShowDialog(true);
     };
 
-    const openEditDialogDetail = (row: DetailData) => {
-        setSelectedRowDetail(row);
-        setSelectedDate(new Date(row.date));
-        setIsEditDetail(true);
-        setShowDialogDetail(true);
-    };
-
-    const openAddDialogDetail = () => {
-        setSelectedRowDetail(null);
-        setSelectedDate(undefined);
-        setFile(null);
-        setIsEditDetail(false);
-        setShowDialogDetail(true);
-    };
-
     const handleFileChange = (e) => {
         const uploadedFile = e.target.files[0];
         if (uploadedFile) {
@@ -295,6 +328,15 @@ const RoadmapStrategyMapList = () => {
 
     const handleBack = () => {
         setShowDetailView(false);
+    };
+
+    const handleDownloadClick = () => {
+        const link = document.createElement("a");
+        link.href = "/file_example_1.pdff";
+        link.download = `example.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     };
 
     return (
@@ -459,15 +501,15 @@ const RoadmapStrategyMapList = () => {
                                                 <IconX />
                                             </button>
                                             <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                                {isEdit ? '로드맵/전략맵 상위 수정' : '로드맵/전략맵 상위 등록'}
+                                                {isEdit ? '로드맵/전략맵 상위 수정' : '활용맵 상위 등록'}
                                             </div>
                                             <div className="p-5">
                                                 <form>
-                                                    <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                    <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10" >
                                                         <label className="w-24 shrink-0" htmlFor="version">
                                                             Ver.
                                                         </label>
-                                                        <input id="version" type="text" className="form-input" value={selectedRow?.version || ''} readOnly={isEdit} />
+                                                        <input id="version" type="text" className="form-input" value={isEdit ? selectedRow?.version : formData.version} disabled />
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="date" className="w-24 shrink-0">
@@ -478,11 +520,12 @@ const RoadmapStrategyMapList = () => {
                                                             options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
                                                             className="form-input"
                                                             onChange={(date) => setSelectedDate(date[0])}
+                                                            placeholder="2024-10-20"
                                                         />
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="attachment" className="w-24 shrink-0">
-                                                            첨부파일
+                                                            대표이미지
                                                         </label>
                                                         <div className="flex grow flex-col">
                                                             <div className="mb-2 flex">
@@ -498,15 +541,13 @@ const RoadmapStrategyMapList = () => {
                                                                     readOnly
                                                                     className={`form-input rounded-l-none ${file && 'rounded-none'}`}
                                                                 />
-                                                                {file && (
-                                                                    <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
-                                                                        파일삭제
-                                                                    </button>
-                                                                )}
+                                                                <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
+                                                                    파일삭제
+                                                                </button>
                                                             </div>
                                                             {isEdit && (
                                                                 <div className="items-center justify-between gap-5 text-xs text-red-600 sm:flex md:gap-10">
-                                                                    * 결제과정을 다시 확인 후 신규 고객으로 다시 진행해 주십시오.
+                                                                    * 첨부파일을 다시 올릴 경우, 신규 파일로 대체됩니다
                                                                 </div>
                                                             )}
                                                         </div>
@@ -523,7 +564,7 @@ const RoadmapStrategyMapList = () => {
                                                     </div>
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="activate" className="w-24 shrink-0">
-                                                            표출여부
+                                                            발행여부
                                                         </label>
                                                         <div className="flex gap-4">
                                                             <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
@@ -696,7 +737,7 @@ const RoadmapStrategyMapList = () => {
                                 accessor: 'file',
                                 title: '파일',
                                 textAlign: 'center',
-                                render: ({ hasReport }) => <div className="flex justify-center">{hasReport && <IconPdf />}</div>,
+                                render: ({ hasReport }) => <div className="flex justify-center cursor-pointer" onClick={handleDownloadClick}>{hasReport && <IconPdf />}</div>,
                             },
                         ]}
                         totalRecords={detailRowData.length}
@@ -817,12 +858,12 @@ const RoadmapStrategyMapList = () => {
                                                             제목
                                                         </label>
                                                         <input
-                                                            id="department"
+                                                            id="title"
                                                             type="text"
                                                             placeholder="제목을 입력하세요"
                                                             className="form-input"
-                                                            value={selectedRowDetail?.title || ''}
-                                                            readOnly={isEditDetail}
+                                                            value={formData.title}
+                                                            onChange={handleFormChange}
                                                         />
                                                     </div>
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
@@ -842,10 +883,10 @@ const RoadmapStrategyMapList = () => {
                                                         <input
                                                             id="department"
                                                             type="text"
-                                                            placeholder="TTA"
+                                                            placeholder="제목을 입력하세요"
                                                             className="form-input"
-                                                            value={selectedRowDetail?.department || ''}
-                                                            readOnly={isEditDetail}
+                                                            value={formData.department}
+                                                            onChange={handleFormChange}
                                                         />
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -856,7 +897,7 @@ const RoadmapStrategyMapList = () => {
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="attachment" className="w-24 shrink-0 sm:w-32">
-                                                            첨부파일
+                                                            대표이미지
                                                         </label>
                                                         <div className="flex grow flex-col">
                                                             <div className="mb-2 flex">
@@ -872,11 +913,9 @@ const RoadmapStrategyMapList = () => {
                                                                     readOnly
                                                                     className={`form-input rounded-l-none ${file && 'rounded-none'}`}
                                                                 />
-                                                                {file && (
-                                                                    <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
-                                                                        파일삭제
-                                                                    </button>
-                                                                )}
+                                                                <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
+                                                                    파일삭제
+                                                                </button>
                                                             </div>
 
                                                             <div className="items-center justify-between gap-5 text-xs text-red-600 sm:flex md:gap-10">

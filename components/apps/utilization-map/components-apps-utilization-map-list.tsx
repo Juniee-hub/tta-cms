@@ -249,10 +249,47 @@ const UtilizationMap = () => {
         }
     };
 
+    const [formData, setFormData] = useState({
+        version: '',
+        title: '',
+        publishDate: '',
+        status: '미받행'
+    });
+
+    const [detailFormData, setDetailFormData] = useState({
+        title: '',
+        author: '',
+        department: ''  // for 소속
+    });
+
+    // Update openEditDialog to initialize formData
     const openEditDialog = (row: RoadmapData) => {
         setSelectedRow(row);
+        setFormData({
+            ...formData,
+            version: row.version,
+            title: row.title,
+            publishDate: row.publishDate,
+        });
         setIsEdit(true);
         setShowDialog(true);
+    };
+
+    // Add handleInputChange function
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { id, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [id]: value
+        }));
+    };
+
+    const handleDetailInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { id, value } = e.target;
+        setDetailFormData(prev => ({
+            ...prev,
+            [id]: value
+        }));
     };
 
     const openAddDialog = () => {
@@ -267,6 +304,11 @@ const UtilizationMap = () => {
     const openEditDialogDetail = (row: DetailData) => {
         setSelectedRowDetail(row);
         setSelectedDate(new Date(row.date));
+        setDetailFormData({
+            title: row.title,
+            author: row.author,
+            department: ''  // Initialize with empty or existing value if available
+        });
         setIsEditDetail(true);
         setShowDialogDetail(true);
     };
@@ -478,10 +520,11 @@ const UtilizationMap = () => {
                                                         />
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                        <label className="w-24 shrink-0" htmlFor="version">
+                                                        <label className="w-24 shrink-0" htmlFor="title">
                                                             제목
                                                         </label>
-                                                        <input id="version" type="text" placeholder="제목없음" className="form-input" value={selectedRow?.title || ''} />
+                                                        <input id="title" type="text" placeholder="제목없음" className="form-input" value={formData.title}
+                                                            onChange={handleInputChange} />
                                                     </div>
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="activate" className="w-24 shrink-0">
@@ -806,12 +849,12 @@ const UtilizationMap = () => {
                                                             제목
                                                         </label>
                                                         <input
-                                                            id="author"
+                                                            id="title"
                                                             type="text"
                                                             placeholder="제목을 입력하세요"
                                                             className="form-input"
-                                                            value={selectedRowDetail?.title || ''}
-                                                            readOnly={isEditDetail}
+                                                            value={detailFormData.title}
+                                                            onChange={handleDetailInputChange}
                                                         />
                                                     </div>
 
@@ -819,13 +862,28 @@ const UtilizationMap = () => {
                                                         <label className="w-24 shrink-0 sm:w-32" htmlFor="author">
                                                             저자
                                                         </label>
-                                                        <input id="author" type="text" placeholder="TTA" className="form-input" value={selectedRowDetail?.author || ''} readOnly={isEditDetail} />
+                                                        <input
+                                                            id="author"
+                                                            type="text"
+                                                            placeholder="TTA"
+                                                            className="form-input"
+                                                            value={detailFormData.author}
+                                                            onChange={handleDetailInputChange}
+                                                        />
                                                     </div>
+
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                        <label className="w-24 shrink-0 sm:w-32" htmlFor="title">
+                                                        <label className="w-24 shrink-0 sm:w-32" htmlFor="department">
                                                             소속
                                                         </label>
-                                                        <input id="version" type="text" placeholder="표준기획단" className="form-input" value={''} />
+                                                        <input
+                                                            id="department"
+                                                            type="text"
+                                                            placeholder="표준기획단"
+                                                            className="form-input"
+                                                            value={detailFormData.department}
+                                                            onChange={handleDetailInputChange}
+                                                        />
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="attachment" className="w-24 shrink-0 sm:w-32">

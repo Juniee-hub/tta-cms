@@ -149,7 +149,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
         <>
             {!activeClassification && (
                 <div className="pt-5">
-                    <h2 className="mb-4 text-lg font-semibold">데이터 파일 변경</h2>
+                    <h2 className="mb-4 text-lg font-semibold">데이터 수정</h2>
                     <div className="mb-5 flex w-full items-center justify-between">
                         <div className="flex items-center gap-2">
                             <label htmlFor="" className="shrink-0">
@@ -179,7 +179,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                     <div className="datatables">
                         <DataTable
                             className="table-hover whitespace-nowrap"
-                            records={recordsData}
+                            records={rowData}
                             columns={[
                                 { accessor: 'system', title: '분류체계', width: 250, textAlign: 'center' },
                                 { accessor: 'classification', title: '표준분류', textAlign: 'center' },
@@ -195,11 +195,11 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                     accessor: 'actions',
                                     title: '관리',
                                     render: (row: RoadmapData) => (
-                                        <div className="flex gap-1">
-                                            <button type="button" className="btn btn-success mx-auto" onClick={() => {}}>
+                                        <div className="flex gap-1 text-nowrap">
+                                            <button type="button" className="btn btn-success mx-auto" onClick={() => { }}>
                                                 수정
                                             </button>
-                                            <button type="button" className="btn btn-danger mx-auto" onClick={() => {}}>
+                                            <button type="button" className="btn btn-danger mx-auto" onClick={() => { }}>
                                                 수정
                                             </button>
                                         </div>
