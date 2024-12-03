@@ -253,13 +253,13 @@ const UtilizationMap = () => {
         version: '',
         title: '',
         publishDate: '',
-        status: '미받행'
+        status: '미받행',
     });
 
     const [detailFormData, setDetailFormData] = useState({
         title: '',
         author: '',
-        department: ''  // for 소속
+        department: '', // for 소속
     });
 
     // Update openEditDialog to initialize formData
@@ -278,17 +278,17 @@ const UtilizationMap = () => {
     // Add handleInputChange function
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { id, value } = e.target;
-        setFormData(prev => ({
+        setFormData((prev) => ({
             ...prev,
-            [id]: value
+            [id]: value,
         }));
     };
 
     const handleDetailInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { id, value } = e.target;
-        setDetailFormData(prev => ({
+        setDetailFormData((prev) => ({
             ...prev,
-            [id]: value
+            [id]: value,
         }));
     };
 
@@ -307,7 +307,7 @@ const UtilizationMap = () => {
         setDetailFormData({
             title: row.title,
             author: row.author,
-            department: ''  // Initialize with empty or existing value if available
+            department: '', // Initialize with empty or existing value if available
         });
         setIsEditDetail(true);
         setShowDialogDetail(true);
@@ -349,7 +349,6 @@ const UtilizationMap = () => {
     const handleBack = () => {
         setShowDetailView(false);
     };
-
     return (
         <>
             {!showDetailView ? (
@@ -523,8 +522,7 @@ const UtilizationMap = () => {
                                                         <label className="w-24 shrink-0" htmlFor="title">
                                                             제목
                                                         </label>
-                                                        <input id="title" type="text" placeholder="제목없음" className="form-input" value={formData.title}
-                                                            onChange={handleInputChange} />
+                                                        <input id="title" type="text" placeholder="제목없음" className="form-input" value={formData.title} onChange={handleInputChange} />
                                                     </div>
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="activate" className="w-24 shrink-0">
@@ -703,12 +701,14 @@ const UtilizationMap = () => {
                                 title: 'PDF보기',
                                 width: 100,
                                 textAlign: 'center',
-                                render: ({ hasPdf }) => (
-                                    <div className="flex justify-center ">
+                                render: (hasPdf) => (
+                                    <div className="flex justify-center">
                                         {hasPdf && (
-                                            <button onClick={() => setIsOpenPDF(true)}>
-                                                <IconPdf />
-                                            </button>
+                                            <>
+                                                <button onClick={() => setIsOpenPDF(true)} className="hover:text-blue-500">
+                                                    <IconPdf />
+                                                </button>
+                                            </>
                                         )}
                                     </div>
                                 ),
@@ -734,7 +734,7 @@ const UtilizationMap = () => {
                         </button>
                     </div>
                     <Transition appear show={isOpenPDF} as={Fragment}>
-                        <Dialog as="div" open={isOpenPDF} onClose={() => setIsOpenPDF(false)} className="relative z-50">
+                        <Dialog as="div" className="relative z-50" onClose={() => setIsOpenPDF(false)}>
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -744,11 +744,11 @@ const UtilizationMap = () => {
                                 leaveFrom="opacity-100"
                                 leaveTo="opacity-0"
                             >
-                                <div className="fixed inset-0 bg-[black]/60" />
+                                <div className="fixed inset-0 bg-black/60" />
                             </Transition.Child>
 
                             <div className="fixed inset-0 overflow-y-auto">
-                                <div className="flex min-h-full items-center justify-center px-4 py-8">
+                                <div className="flex min-h-full items-center justify-center p-4">
                                     <Transition.Child
                                         as={Fragment}
                                         enter="ease-out duration-300"
@@ -758,19 +758,25 @@ const UtilizationMap = () => {
                                         leaveFrom="opacity-100 scale-100"
                                         leaveTo="opacity-0 scale-95"
                                     >
-                                        <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                            <Dialog.Title className="text-center text-xl font-semibold">PDF 뷰어</Dialog.Title>
+                                        <Dialog.Panel className="panel w-full max-w-5xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                            <div className="flex items-center justify-between bg-[#fbfbfb] px-5 py-3 dark:bg-[#121c2c]">
+                                                <div className="text-lg font-bold">PDF Viewer</div>
+                                                <button onClick={() => setIsOpenPDF(false)} className="text-gray-400 hover:text-gray-800 dark:hover:text-gray-600">
+                                                    <IconX className="h-5 w-5" />
+                                                </button>
+                                            </div>
 
-                                            <button className="btn btn-outline-dark w-full" onClick={() => setIsOpenPDF(false)}>
-                                                닫기
-                                            </button>
+                                            <div className="p-5">
+                                                <div className="h-[80vh] w-full">
+                                                    <iframe src="/file_example_1.pdf" className="h-full w-full" title="PDF Document" />
+                                                </div>
+                                            </div>
                                         </Dialog.Panel>
                                     </Transition.Child>
                                 </div>
                             </div>
                         </Dialog>
                     </Transition>
-
                     <Transition appear show={showDialogDetail} as={Fragment}>
                         <Dialog as="div" open={showDialogDetail} onClose={() => setShowDialogDetail(false)} className="relative z-50">
                             <Transition.Child
@@ -862,14 +868,7 @@ const UtilizationMap = () => {
                                                         <label className="w-24 shrink-0 sm:w-32" htmlFor="author">
                                                             저자
                                                         </label>
-                                                        <input
-                                                            id="author"
-                                                            type="text"
-                                                            placeholder="TTA"
-                                                            className="form-input"
-                                                            value={detailFormData.author}
-                                                            onChange={handleDetailInputChange}
-                                                        />
+                                                        <input id="author" type="text" placeholder="TTA" className="form-input" value={detailFormData.author} onChange={handleDetailInputChange} />
                                                     </div>
 
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">

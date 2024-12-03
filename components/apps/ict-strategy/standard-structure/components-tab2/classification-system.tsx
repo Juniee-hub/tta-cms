@@ -1,6 +1,5 @@
-import IconArrowUpDown from '@/components/icon/icon-arrow-up-down';
 import { DataTable } from 'mantine-datatable';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Select from 'react-select';
 
 interface RoadmapData {
@@ -179,8 +178,10 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize] = useState(PAGE_SIZES[0]);
+    const [editRow, setEditRow] = useState<number | null>(null);
+    const [editedValue, setEditedValue] = useState('');
 
-    const [recordsData, setRecordsData] = useState<any>();
+    const [recordsData, setRecordsData] = useState(rowData);
 
     useEffect(() => {
         setPage(1);
@@ -191,6 +192,18 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
         const to = from + pageSize;
         setRecordsData(rowData.slice(from, to));
     }, [page, pageSize]);
+
+    const handleDeleteRow = (index: number) => {
+        const updatedData = recordsData.filter((_, i) => i !== index);
+        setRecordsData(updatedData);
+    };
+
+    const swapRows = (index1: number, index2: number) => {
+        if (index2 < 0 || index2 >= recordsData.length) return;
+        const updatedData = [...recordsData];
+        [updatedData[index1], updatedData[index2]] = [updatedData[index2], updatedData[index1]];
+        setRecordsData(updatedData);
+    };
 
     return (
         <div className="pt-5">
@@ -226,7 +239,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                     className="table-hover whitespace-nowrap"
                     records={recordsData}
                     columns={[
-                        { accessor: 'classification', title: '표준분류', width: 250, textAlign: 'center' },
+                        { accessor: 'classification', title: '표준분류', textAlign: 'center' },
                         { accessor: 'organization', title: '표준화기구', textAlign: 'center' },
                         { accessor: 'number', title: '표준번호', textAlign: 'center' },
                         { accessor: 'name', title: '표준명', textAlign: 'center' },
@@ -234,23 +247,49 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                         { accessor: 'url', title: '표준URL', textAlign: 'center' },
                         { accessor: 'option', title: '채낵연도', textAlign: 'center' },
                         { accessor: 'service', title: '융합서비스', textAlign: 'center' },
-                        { accessor: 'unique', title: '과제고유번호', textAlign: 'center' },
+                        {
+                            accessor: 'unique',
+                            title: '과제고유번호',
+                            textAlign: 'center',
+                            render: (row, index) =>
+                                editRow === index ? <input type="text" value={editedValue} onChange={(e) => setEditedValue(e.target.value)} className="border px-2 py-1" /> : <span>{row.unique}</span>,
+                        },
                         {
                             accessor: 'order',
                             title: '순서',
                             textAlign: 'center',
-                            render: (row) => <div>{row.order && <IconArrowUpDown />}</div>,
+                            render: (record, index) => (
+                                <div className="flex items-center justify-center gap-2">
+                                    <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => swapRows(index, index - 1)} disabled={index === 0}>
+                                        ↑
+                                    </button>
+                                    <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => swapRows(index, index + 1)} disabled={index === recordsData.length - 1}>
+                                        ↓
+                                    </button>
+                                </div>
+                            ),
                         },
                         {
                             accessor: 'actions',
                             title: '관리',
-                            render: () => (
+                            render: (row, index) => (
                                 <div className="flex gap-1">
-                                    <button type="button" className="btn btn-success mx-auto" onClick={() => {}}>
-                                        수정
+                                    <button
+                                        type="button"
+                                        className={`btn ${editRow === index ? 'btn-secondary' : 'btn-success'} mx-auto text-nowrap`}
+                                        onClick={() => {
+                                            if (editRow === index) {
+                                                setEditRow(null);
+                                            } else {
+                                                setEditRow(index);
+                                                setEditedValue(row.unique);
+                                            }
+                                        }}
+                                    >
+                                        {editRow === index ? '취소' : '수정'}
                                     </button>
-                                    <button type="button" className="btn btn-danger mx-auto" onClick={() => {}}>
-                                        수정
+                                    <button type="button" className="btn btn-danger mx-auto text-nowrap" onClick={() => handleDeleteRow(index)}>
+                                        삭제
                                     </button>
                                 </div>
                             ),

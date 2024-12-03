@@ -1,7 +1,7 @@
 import { Button } from '@headlessui/react';
 import { Box } from '@mantine/core';
 import { MantineReactTable, MRT_ColumnDef, MRT_Row } from 'mantine-react-table';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import ClassifyDialog from '../children-tab2/classify-dialog';
 import DetailedDialog from '../children-tab2/detailed-dialog';
 import RoadmapDialog from '../children-tab2/roadmap-dialog';
@@ -9,6 +9,13 @@ import TableAIUpdate from '../children-tab2/table-AI-update';
 import ChangeFile from './components-tab2/change-file';
 import ModifierData from './components-tab2/modifier-data';
 import { data as initData, ManageData, tableData, TableDataType } from './makeDataTab2';
+import React from 'react';
+import ColorPicker from '@/components/colorPicker';
+import Image from 'next/image';
+
+interface ManageDataWithId extends ManageData {
+    id: string;
+}
 
 const ComponentsTab2 = () => {
     const [showRoadMap, setShowRoadMap] = useState(false);
@@ -19,7 +26,7 @@ const ComponentsTab2 = () => {
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
     const currentItems = tableData.slice(indexOfFirstItem, indexOfLastItem);
     const totalPages = Math.ceil(tableData.length / itemsPerPage);
-    const [data, setData] = useState(() => initData);
+    const [data, setData] = useState<ManageDataWithId[]>(() => initData.map((row) => ({ ...row, id: crypto.randomUUID() })));
     const [changeFile, setChangeFile] = useState<boolean>(false);
     const [modifierData, setModifierData] = useState<boolean>(false);
     const [isEdit, setIsEdit] = useState(false);
@@ -29,6 +36,20 @@ const ComponentsTab2 = () => {
     const [showDetailed, setShowDetailed] = useState(false);
     const [standardItems, setStandardItems] = useState([{ id: 1, title: '예시 중점 항목 1', pageStart: '21', pageEnd: '31' }]);
     const [selectedType, setSelectedType] = useState('');
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [file, setFile] = useState<File | null>(null);
+    const [newRowIds, setNewRowIds] = useState<string[]>([]);
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const uploadedFile = e.target.files?.[0];
+        if (uploadedFile) {
+            setFile(uploadedFile);
+        }
+    };
+
+    const handleUploadClick = () => {
+        fileInputRef.current?.click();
+    };
 
     const labelStyle = 'w-32 text-right font-medium whitespace-nowrap';
     const handleCellClick = (e: React.MouseEvent<HTMLTableDataCellElement>, data: TableDataType) => {
@@ -51,16 +72,31 @@ const ComponentsTab2 = () => {
     };
 
     const handleAddRow = () => {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        const currentDate = `${year}-${month}-${day}`;
+
+        const newRowId = crypto.randomUUID(); // Generate unique ID
         const newRow = {
+            id: newRowId,
             field: '',
             dataName: '',
-            registerDate: 'Unknown',
+            registerDate: currentDate,
             icon: '',
             color: '',
             display: true,
             actions: false,
         };
-        setData((prevData: any) => [...prevData, newRow]);
+
+        setData((prevData) => [...prevData, newRow]);
+        setNewRowIds((prev) => [...prev, newRowId]);
+    };
+
+    const handleDeleteRow = (rowId: string) => {
+        setData((prevData) => prevData.filter((row) => row.id !== rowId));
+        setNewRowIds((prev) => prev.filter((id) => id !== rowId));
     };
 
     const handleFileUpload = (rowIndex: number, file?: File) => {
@@ -110,28 +146,37 @@ const ComponentsTab2 = () => {
         setStandardItems(standardItems.filter((item) => item.id !== id));
     };
 
+    const handleDownloadClick = () => {
+        const link = document.createElement('a');
+        link.href = 'industry.csv';
+        link.download = `example.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
     const columns = useMemo<MRT_ColumnDef<ManageData>[]>(
         () => [
             {
                 accessorKey: 'number',
                 header: '순서',
-                Cell: ({ row }) => row.index + 1,
-                size: 50,
+                Cell: ({ row }) => <div className="whitespace-nowrap">{row.index + 1}</div>,
             },
             {
                 accessorKey: 'field',
                 header: '분야',
-                size: 100,
                 Cell: ({ cell, row, column }) => (
-                    <input
-                        type="text"
-                        value={(cell.getValue() as string) || ''}
-                        readOnly={cell.getValue() ? true : false}
-                        disabled={cell.getValue() ? true : false}
-                        placeholder="분야명 입력"
-                        onChange={(e) => handleCellChange(row.index, column.id as keyof ManageData, e.target.value)}
-                        className="w-full rounded border px-2 py-1"
-                    />
+                    <div className="whitespace-nowrap">
+                        <input
+                            type="text"
+                            value={(cell.getValue() as string) || ''}
+                            readOnly={cell.getValue() ? true : false}
+                            disabled={cell.getValue() ? true : false}
+                            placeholder="분야명 입력"
+                            onChange={(e) => handleCellChange(row.index, column.id as keyof ManageData, e.target.value)}
+                            className="w-full rounded border px-2 py-1"
+                        />
+                    </div>
                 ),
             },
             {
@@ -139,7 +184,7 @@ const ComponentsTab2 = () => {
                 header: '데이터',
                 Cell: ({ cell, row }) => {
                     return (
-                        <>
+                        <div className="whitespace-nowrap">
                             {cell.getValue() ? (
                                 <div className="flex w-full items-center justify-between">
                                     <p className="">{row.original.dataName}</p>
@@ -147,7 +192,9 @@ const ComponentsTab2 = () => {
                                         <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={() => setChangeFile(true)}>
                                             파일변경
                                         </Button>
-                                        <Button className="btn btn-success h-auto px-3 py-1 text-[8px]">다운로드</Button>
+                                        <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={handleDownloadClick}>
+                                            다운로드
+                                        </Button>
                                         <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={() => setShowTaleAI(true)}>
                                             AI업데이트
                                         </Button>
@@ -155,19 +202,27 @@ const ComponentsTab2 = () => {
                                 </div>
                             ) : (
                                 <div className="flex items-center gap-2">
-                                    <input
-                                        type="file"
-                                        placeholder="선택한 파일 없음"
-                                        onChange={(e) => handleFileUpload(row.index, e.target.files?.[0])}
-                                        className="block w-48 rounded border px-2 py-1"
-                                    />
-                                    <Button className="btn btn-primary h-auto px-3 py-1 text-[8px]">파일선택</Button>
+                                    <form className="flex items-center gap-4">
+                                        <div className="flex grow items-center">
+                                            <input
+                                                type="text"
+                                                id="attachment"
+                                                placeholder="파일명을 입력해주세요"
+                                                value={file ? file.name : ''}
+                                                readOnly
+                                                className="block w-28 rounded border px-2 py-1"
+                                            />
+                                        </div>
+                                        <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
+                                        <Button className="btn btn-primary h-auto text-nowrap px-3 py-1 text-[8px]" onClick={handleUploadClick}>
+                                            파일첨부
+                                        </Button>
+                                    </form>
                                 </div>
                             )}
-                        </>
+                        </div>
                     );
                 },
-                size: 350,
             },
             {
                 accessorKey: 'registerDate',
@@ -177,22 +232,47 @@ const ComponentsTab2 = () => {
                 accessorKey: 'icon',
                 header: '기술아이콘',
                 Cell: ({ cell, row }) => {
+                    const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+                    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                            handleFileUpload(row.index, file);
+                        }
+                    };
+
+                    const handleChangeClick = () => {
+                        fileInputRef.current?.click();
+                    };
+
                     return (
                         <>
                             {cell.getValue() ? (
                                 <div className="flex w-full items-center justify-between gap-3">
-                                    <p className="">{row.original.icon}</p>
-                                    <Button className="btn btn-success h-auto min-w-8 px-3 py-1 text-[8px]">변경</Button>
+                                    <p className="whitespace-nowrap">{row.original.icon}</p>
+                                    <input type="file" ref={fileInputRef} onChange={handleFileSelect} accept="image/*" className="hidden" />
+                                    <Button className="btn btn-success h-auto min-w-8 whitespace-nowrap px-3 py-1 text-[8px]" onClick={handleChangeClick}>
+                                        변경
+                                    </Button>
                                 </div>
                             ) : (
                                 <div className="flex items-center gap-2">
-                                    <input
-                                        type="file"
-                                        placeholder="선택한 파일 없음"
-                                        onChange={(e) => handleFileUpload(row.index, e.target.files?.[0])}
-                                        className="block w-24 rounded border px-2 py-1"
-                                    />
-                                    <Button className="btn btn-primary h-auto px-3 py-1 text-[8px]">파일선택</Button>
+                                    <form className="flex items-center gap-4">
+                                        <div className="flex grow items-center">
+                                            <input
+                                                type="text"
+                                                id="attachment"
+                                                placeholder="파일명을 입력해주세요"
+                                                value={file ? file.name : ''}
+                                                readOnly
+                                                className="block w-28 rounded border px-2 py-1"
+                                            />
+                                        </div>
+                                        <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
+                                        <Button className="btn btn-primary h-auto text-nowrap px-3 py-1 text-[8px]" onClick={handleUploadClick}>
+                                            파일첨부
+                                        </Button>
+                                    </form>
                                 </div>
                             )}
                         </>
@@ -203,22 +283,7 @@ const ComponentsTab2 = () => {
             {
                 accessorKey: 'color',
                 header: '색상',
-                Cell: ({ cell }) => {
-                    return (
-                        <>
-                            {cell.getValue() ? (
-                                <div className="flex w-full items-center justify-between gap-2">
-                                    <p className="h-4 w-4 bg-red-600"></p>
-                                    <Button className="btn btn-success h-auto min-w-8 px-3 py-1 text-[8px]">변경</Button>
-                                </div>
-                            ) : (
-                                <div className="flex justify-center">
-                                    <p className="h-4 w-4 bg-red-600"></p>
-                                </div>
-                            )}
-                        </>
-                    );
-                },
+                Cell: ({ cell, row }) => <ColorPicker value={cell.getValue() as string} onChange={(newColor) => handleCellChange(row.index, 'color', newColor)} showButton={!!cell.getValue()} />,
                 size: 60,
             },
             {
@@ -235,29 +300,33 @@ const ComponentsTab2 = () => {
                 header: '관리',
                 Cell: ({ row }) => {
                     const { actions } = row.original;
+                    const isNewRow = newRowIds.includes((row.original as ManageDataWithId).id);
+
                     return (
                         <>
                             {actions ? (
                                 <Box className="flex gap-1">
-                                    <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={() => setOpenCalssify(true)}>
+                                    <Button className="btn btn-success h-auto text-nowrap px-3 py-1 text-[8px]" onClick={() => setOpenCalssify(true)}>
                                         분류설정
                                     </Button>
-                                    <Button className="btn btn-secondary h-auto px-3 py-1 text-[8px]" onClick={() => setShowRoadMap(true)}>
+                                    <Button className="btn btn-secondary h-auto text-nowrap px-3 py-1 text-[8px]" onClick={() => setShowRoadMap(true)}>
                                         로드맵 전략맵 키워드 연결
                                     </Button>
-                                    <Button className="btn btn-danger h-auto px-3 py-1 text-[8px]">분야삭제</Button>
+                                    <Button className="btn btn-danger h-auto text-nowrap px-3 py-1 text-[8px]">분야삭제</Button>
                                 </Box>
                             ) : (
                                 <Box className="flex justify-center gap-1">
-                                    <p>{row.original.actions}</p>
                                     <Button className="btn btn-primary h-auto px-3 py-1 text-[8px]">확인</Button>
-                                    <Button className="btn btn-dark h-auto px-3 py-1 text-[8px]">취소</Button>
+                                    {isNewRow && (
+                                        <Button className="btn btn-dark h-auto px-3 py-1 text-[8px]" onClick={() => handleDeleteRow((row.original as ManageDataWithId).id)}>
+                                            취소
+                                        </Button>
+                                    )}
                                 </Box>
                             )}
                         </>
                     );
                 },
-                // Optional: You can disable sorting and filtering for the actions column if needed
                 enableSorting: false,
                 enableFiltering: false,
             },
@@ -305,17 +374,86 @@ const ComponentsTab2 = () => {
                             };
                         }}
                         mantineTableProps={{
-                            className: '[&_.mantine-TableHeadCell-Content]:justify-center [&_.mantine-TableHeadCell-Content]:items-center [&_.mantine-TableHeadCell-Content]:text-center',
+                            className:
+                                '[&_.mantine-TableHeadCell-Content]:justify-center [&_.mantine-TableHeadCell-Content]:items-center [&_.mantine-TableHeadCell-Content]:text-center [&_.mantine-Table-td]:whitespace-nowrap [&_.mantine-Table-th]:whitespace-nowrap [&_.mantine-TableHeadCell-Content]:whitespace-nowrap',
                         }}
                     />
                     <div className="my-4">
                         <button className="btn btn-success" onClick={handleAddRow}>
-                            데이터 수정
+                            분야 수정
                         </button>
                     </div>
                     <br />
                     <h2 className="mb-4 text-lg font-semibold">데이터 시각화 형태</h2>
-                    <img src="/assets/images/stategy-ict-table.png" alt="table-sample" className="-mx-2 w-full object-cover" />
+                    <div className="w-full">
+                        <div className="w-full border-collapse">
+                            <div className="grid grid-cols-4 border-b">
+                                <div className="flex items-center justify-center border-l border-r border-t p-4">구조모델 형태</div>
+                                <div className="flex flex-col items-center justify-center gap-2 border-r border-t p-4">
+                                    블록모델
+                                    <div className="mb-4">
+                                        <Image src="/assets/images/block1.png" alt="Block Model" width={24} height={24} />
+                                    </div>
+                                </div>
+                                <div className="flex flex-col items-center justify-center gap-2 border-r border-t p-4">
+                                    선버스트 모델
+                                    <div className="mb-4">
+                                        <Image src="/assets/images/block2.png" alt="Sunburst Model" width={30} height={30} />
+                                    </div>
+                                </div>
+                                <div className="flex flex-col items-center justify-center gap-2 border-r border-t p-4">
+                                    트리모델
+                                    <div className="mb-4">
+                                        <Image src="/assets/images/block3.png" alt="Tree Model" width={35} height={35} />
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-4 border-b">
+                                <div className="border-l border-r p-4">
+                                    <div className="flex flex-col items-center justify-center">출력여부</div>
+                                </div>
+                                <div className="flex flex-col items-center border-r p-4">
+                                    <div className="flex items-center gap-4">
+                                        <label className="inline-flex items-center">
+                                            <input type="radio" name="block" className="form-radio text-blue-600" defaultChecked />
+                                            <span className="ml-2">출력</span>
+                                        </label>
+                                        <label className="inline-flex items-center">
+                                            <input type="radio" name="block" className="form-radio text-blue-600" />
+                                            <span className="ml-2">미출력</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div className="flex flex-col items-center border-r p-4">
+                                    <div className="flex items-center gap-4">
+                                        <label className="inline-flex items-center">
+                                            <input type="radio" name="census" className="form-radio text-blue-600" defaultChecked />
+                                            <span className="ml-2">출력</span>
+                                        </label>
+                                        <label className="inline-flex items-center">
+                                            <input type="radio" name="census" className="form-radio text-blue-600" />
+                                            <span className="ml-2">미출력</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div className="flex flex-col items-center border-r p-4">
+                                    <div className="flex items-center gap-4">
+                                        <label className="inline-flex items-center">
+                                            <input type="radio" name="block2" className="form-radio text-blue-600" defaultChecked />
+                                            <span className="ml-2">출력</span>
+                                        </label>
+                                        <label className="inline-flex items-center">
+                                            <input type="radio" name="block2" className="form-radio text-blue-600" />
+                                            <span className="ml-2">미출력</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="mt-6 flex justify-center">
+                            <button className="btn btn-primary px-12">적용</button>
+                        </div>
+                    </div>{' '}
                 </div>
             )}{' '}
             {showRoadMap && (

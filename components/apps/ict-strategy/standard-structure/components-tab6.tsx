@@ -13,6 +13,8 @@ const minuteOptions = Array.from({ length: 60 }, (_, i) => ({
 const ComponentsTab6 = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [date1, setDate1] = useState<any>('2024-02-20');
+    const [textareaValue, setTextareaValue] = useState<string>('서비스 접점주관니다.\n이용에 불편을 드려 죄송합니다.');
+
     return (
         <>
             <div className="pt-5">
@@ -20,7 +22,7 @@ const ComponentsTab6 = () => {
                 <form className="mt-4 overflow-x-auto text-nowrap border-b border-t-2 border-t-black">
                     <div className="mb-4 mt-4 items-center justify-start gap-5 sm:flex md:gap-10">
                         <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                            접점실접수
+                            점검시작일시
                         </label>
                         <div className="flex items-center justify-start gap-2">
                             <Flatpickr
@@ -38,7 +40,7 @@ const ComponentsTab6 = () => {
 
                     <div className="mb-4 mt-4 items-center justify-start gap-5 sm:flex md:gap-10">
                         <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                            접점총관리
+                            점검종료일시
                         </label>
                         <div className="flex items-center justify-start gap-2">
                             <Flatpickr
@@ -56,9 +58,9 @@ const ComponentsTab6 = () => {
 
                     <div className="mb-4 mt-4 items-center justify-between gap-5 sm:flex md:gap-10">
                         <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                            안내 문구
+                            점검안내문구
                         </label>
-                        <textarea value={'서비스 접점주관니다.\n이용에 불편을 드려 죄송합니다.'} rows={4} cols={50} className="w-full border p-2" />
+                        <textarea value={textareaValue} onChange={(e) => setTextareaValue(e.target.value)} rows={4} cols={50} className="w-full border p-2" />
                     </div>
                 </form>
                 <div className={`mt-6 flex flex-col items-center justify-center sm:flex-row`}>

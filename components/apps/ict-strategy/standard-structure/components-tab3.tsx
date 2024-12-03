@@ -243,18 +243,19 @@ const ComponentsTab3 = () => {
     const [pageSizeDetail, setPageSizeDetail] = useState(PAGE_SIZES[0]);
     const [recordsData, setRecordsData] = useState(rowData.slice(0, pageSize));
     const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'keyword'));
-    const [hideCols, setHideCols] = useState<any>(['thumbnail', 'date', 'status']);
     const [search, setSearch] = useState('');
     const [showDialog, setShowDialog] = useState(false);
+    const [checkboxes, setCheckboxes] = useState({
+        '로드맵/전략맵': false,
+        활용맵: false,
+    });
 
-    const cols = [
-        { accessor: 'no', title: 'No' },
-        { accessor: 'version', title: '버전' },
-        { accessor: 'title', title: '제목' },
-        { accessor: 'publishDate', title: '발행일' },
-        { accessor: 'author', title: '저자' },
-        { accessor: 'edit', title: '수정' },
-    ];
+    const handleCheckboxChangeDropdown = (option) => {
+        setCheckboxes((prev) => ({
+            ...prev,
+            [option]: !prev[option],
+        }));
+    };
 
     useEffect(() => {
         setPage(1);
@@ -267,12 +268,13 @@ const ComponentsTab3 = () => {
         setRecordsData([...initialRecords.slice(from, to)]);
     }, [page, pageSize, initialRecords]);
 
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
+    const handleDownloadClick = () => {
+        const link = document.createElement('a');
+        link.href = 'industry.csv';
+        link.download = `example.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     };
 
     return (
@@ -343,39 +345,30 @@ const ComponentsTab3 = () => {
                                         <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center">
                                             <div className="flex w-full flex-col items-center gap-2 md:flex-row md:justify-start">
                                                 {/* Dropdown */}
-                                                <div className="dropdown w-full md:w-auto text-nowrap">
+                                                <div className="dropdown w-full sm:w-auto">
                                                     <Dropdown
                                                         placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                                        btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                                        btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
                                                         button={
                                                             <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                                                <span className="text-xs sm:text-sm">타이틀</span>
+                                                                <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">선택하다</span>
                                                                 <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
                                                             </div>
                                                         }
                                                     >
                                                         <ul className="!min-w-[140px]">
-                                                            {cols.map((col, i) => (
-                                                                <li
-                                                                    key={i}
-                                                                    className="flex flex-col"
-                                                                    onClick={(e) => {
-                                                                        e.stopPropagation();
-                                                                    }}
-                                                                >
+                                                            {['표준번호', '표준명', '주요내용'].map((option, index) => (
+                                                                <li key={index} className="flex flex-col text-nowrap" onClick={(e) => e.stopPropagation()}>
                                                                     <div className="flex items-center px-4 py-1">
                                                                         <label className="mb-0 cursor-pointer">
                                                                             <input
                                                                                 type="checkbox"
-                                                                                checked={!hideCols.includes(col.accessor)}
+                                                                                checked={checkboxes[option]}
+                                                                                onChange={() => handleCheckboxChangeDropdown(option)}
                                                                                 className="form-checkbox"
-                                                                                defaultValue={col.accessor}
-                                                                                onChange={(event) => {
-                                                                                    setHideCols(event.target.value);
-                                                                                    showHideColumns(col.accessor, event.target.checked);
-                                                                                }}
+                                                                                defaultValue={option}
                                                                             />
-                                                                            <span>{col.title}</span>
+                                                                            <span>{option}</span>
                                                                         </label>
                                                                     </div>
                                                                 </li>
@@ -403,7 +396,7 @@ const ComponentsTab3 = () => {
                                         </div>
 
                                         {/* Data Table */}
-                                        <div className="datatables overflow-x-auto">
+                                        <div className="datatables overflow-x-auto" style={{ maxHeight: '420px', overflowY: 'auto' }}>
                                             <DataTable
                                                 className="table-hover whitespace-nowrap"
                                                 records={detailRowData}
@@ -425,7 +418,7 @@ const ComponentsTab3 = () => {
 
                                         {/* Buttons */}
                                         <div className="my-4 flex flex-col items-center justify-center gap-2 sm:flex-row">
-                                            <button type="button" className="btn btn-outline-dark w-full sm:w-auto" onClick={() => setShowDialog(false)}>
+                                            <button type="button" className="btn btn-outline-dark w-full sm:w-auto" onClick={handleDownloadClick}>
                                                 전체 데이터 다운로드
                                             </button>
                                             <button type="button" className="btn btn-primary w-full sm:w-auto" onClick={() => setShowDialog(false)}>

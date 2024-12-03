@@ -3,7 +3,6 @@ import { Dialog, Transition } from '@headlessui/react';
 import IconX from '@/components/icon/icon-x';
 import { TableDataType } from '../standard-structure/makeDataTab2';
 
-
 interface RoadmapDialogProps {
     showDialog: boolean;
     setShowDialog: (show: boolean) => void;
@@ -27,25 +26,17 @@ const RoadmapDialog = ({
     setShowDialog,
     isEdit,
     selectedRow,
-    selectedType,
+    selectedType = '로드맵',
     setSelectedType,
     standardItems,
     setStandardItems,
     addStandardItem,
-    removeStandardItem
+    removeStandardItem,
 }: RoadmapDialogProps) => {
     return (
         <Transition appear show={showDialog} as={Fragment}>
             <Dialog as="div" open={showDialog} onClose={() => setShowDialog(false)} className="relative z-50">
-                <Transition.Child
-                    as={Fragment}
-                    enter="ease-out duration-300"
-                    enterFrom="opacity-0"
-                    enterTo="opacity-100"
-                    leave="ease-in duration-200"
-                    leaveFrom="opacity-100"
-                    leaveTo="opacity-0"
-                >
+                <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                     <div className="fixed inset-0 bg-[black]/60" />
                 </Transition.Child>
 
@@ -77,13 +68,7 @@ const RoadmapDialog = ({
                                             <label htmlFor="type" className="w-24 shrink-0">
                                                 종류
                                             </label>
-                                            <select
-                                                id="type"
-                                                className="form-select"
-                                                value={selectedType}
-                                                onChange={(e) => setSelectedType(e.target.value)}
-                                            >
-                                                <option value="">값 선택</option>
+                                            <select id="type" className="form-select" value={selectedType} onChange={(e) => setSelectedType(e.target.value)} defaultValue="로드맵">
                                                 <option value="로드맵">로드맵</option>
                                                 <option value="전략맵">전략맵</option>
                                             </select>
@@ -92,13 +77,7 @@ const RoadmapDialog = ({
                                             <label className="w-24 shrink-0 " htmlFor="version">
                                                 분야
                                             </label>
-                                            <input
-                                                id="version"
-                                                type="text"
-                                                className="form-input"
-                                                placeholder="인공지능"
-                                                value={selectedRow?.type || ''}
-                                            />
+                                            <input id="version" type="text" className="form-input" placeholder="인공지능" value={selectedRow?.type || ''} />
                                         </div>
                                         <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                             <label htmlFor="activate" className="w-24 shrink-0">
@@ -164,13 +143,7 @@ const RoadmapDialog = ({
                                             <label htmlFor="activate" className="w-24 shrink-0">
                                                 전략 검색기준 페이지
                                             </label>
-                                            <input
-                                                id="version"
-                                                type="text"
-                                                className="form-input"
-                                                placeholder="시작 페이지 ~ 종료 페이지"
-                                                value={selectedRow?.techName || ''}
-                                            />
+                                            <input id="version" type="text" className="form-input" placeholder="시작 페이지 ~ 종료 페이지" value={selectedRow?.techName || ''} />
                                         </div>
                                         {selectedType === '로드맵' && (
                                             <>
@@ -187,33 +160,23 @@ const RoadmapDialog = ({
                                                                         className="form-input flex-1"
                                                                         value={item.title}
                                                                         onChange={(e) => {
-                                                                            const newItems = standardItems.map(i =>
-                                                                                i.id === item.id ? { ...i, title: e.target.value } : i
-                                                                            );
+                                                                            const newItems = standardItems.map((i) => (i.id === item.id ? { ...i, title: e.target.value } : i));
                                                                             setStandardItems(newItems);
                                                                         }}
                                                                         placeholder="예시 중점 항목 1"
                                                                     />
-                                                                    <button
-                                                                        type="button"
-                                                                        className="btn bg-blue-600 text-white px-3"
-                                                                        onClick={addStandardItem}
-                                                                    >
+                                                                    <button type="button" className="btn bg-blue-600 px-3 text-white" onClick={addStandardItem}>
                                                                         +
                                                                     </button>
                                                                     {standardItems.length > 1 && (
-                                                                        <button
-                                                                            type="button"
-                                                                            className="btn bg-red-600 text-white px-3"
-                                                                            onClick={() => removeStandardItem(item.id)}
-                                                                        >
+                                                                        <button type="button" className="btn bg-red-600 px-3 text-white" onClick={() => removeStandardItem(item.id)}>
                                                                             -
                                                                         </button>
                                                                     )}
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div className="mb-4 items-center gap-5 sm:flex md:gap-10 mt-2">
+                                                        <div className="mb-4 mt-2 items-center gap-5 sm:flex md:gap-10">
                                                             <label htmlFor="activate" className="w-24 shrink-0">
                                                                 전략 검색기준페이지
                                                             </label>
@@ -223,9 +186,7 @@ const RoadmapDialog = ({
                                                                     className="form-input w-20"
                                                                     value={item.pageStart}
                                                                     onChange={(e) => {
-                                                                        const newItems = standardItems.map(i =>
-                                                                            i.id === item.id ? { ...i, pageStart: e.target.value } : i
-                                                                        );
+                                                                        const newItems = standardItems.map((i) => (i.id === item.id ? { ...i, pageStart: e.target.value } : i));
                                                                         setStandardItems(newItems);
                                                                     }}
                                                                 />
@@ -235,28 +196,21 @@ const RoadmapDialog = ({
                                                                     className="form-input w-20"
                                                                     value={item.pageEnd}
                                                                     onChange={(e) => {
-                                                                        const newItems = standardItems.map(i =>
-                                                                            i.id === item.id ? { ...i, pageEnd: e.target.value } : i
-                                                                        );
+                                                                        const newItems = standardItems.map((i) => (i.id === item.id ? { ...i, pageEnd: e.target.value } : i));
                                                                         setStandardItems(newItems);
                                                                     }}
                                                                 />
                                                             </div>
                                                         </div>
                                                     </div>
-                                                ))}</>
+                                                ))}
+                                            </>
                                         )}
                                         <div className="mb-4 items-center gap-5 sm:flex md:gap-10 ">
                                             <label htmlFor="activate" className="w-24 shrink-0">
                                                 표준화 대상 기술명
                                             </label>
-                                            <input
-                                                id="version"
-                                                type="text"
-                                                className="form-input"
-                                                placeholder="텍스트 입력폼"
-                                                value={selectedRow?.focusItem || ''}
-                                            />
+                                            <input id="version" type="text" className="form-input" placeholder="텍스트 입력폼" value={selectedRow?.focusItem || ''} />
                                         </div>
                                         <div className={`mt-8 flex items-center   ${isEdit ? 'justify-center' : 'justify-end'}`}>
                                             <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setShowDialog(false)}>

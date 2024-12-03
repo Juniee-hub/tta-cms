@@ -89,21 +89,37 @@ const CodeManagerICT = () => {
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [recordsData, setRecordsData] = useState(rowData.slice(0, pageSize));
-    const [hideCols, setHideCols] = useState<any>(['thumbnail', 'date', 'status']);
     const [search, setSearch] = useState('');
     const [showDialog, setShowDialog] = useState(false);
     const [selectedRow, setSelectedRow] = useState<Data | null>(null);
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
     const [isEdit, setIsEdit] = useState(false);
-    const [modaldel, setModalDel] = useState(false);
+    const [modalDel, setModalDel] = useState(false);
     const [handler2, setHandler2] = useState(items1);
+    const [deleteId, setDeleteId] = useState<number | null>(null);
+    const [checkboxes, setCheckboxes] = useState({
+        '로드맵/전략맵': false,
+        활용맵: false,
+    });
 
-    const cols = [
-        { accessor: 'id', title: '번호' },
-        { accessor: 'category', title: '구분' },
-        { accessor: 'policyName', title: '정책명' },
-        { accessor: 'createdDate', title: '생성일' },
-    ];
+    const [formData, setFormData] = useState({
+        policyName: '',
+    });
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { id, value } = e.target;
+        setFormData((prev) => ({
+            ...prev,
+            [id]: value,
+        }));
+    };
+
+    const handleCheckboxChangeDropdown = (option) => {
+        setCheckboxes((prev) => ({
+            ...prev,
+            [option]: !prev[option],
+        }));
+    };
 
     useEffect(() => {
         if (isEdit && !selectedDate) {
@@ -122,16 +138,12 @@ const CodeManagerICT = () => {
         setRecordsData(filteredData.slice(from, to));
     }, [page, pageSize, search]);
 
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
-
     const openEditDialog = (row: Data) => {
         setSelectedRow(row);
+        setFormData({
+            ...formData,
+            policyName: row.policyName,
+        });
         setIsEdit(true);
         setShowDialog(true);
     };
@@ -147,45 +159,57 @@ const CodeManagerICT = () => {
         setHandler2(handler2.map((item) => (item.id === id ? { ...item, isActive: !item.isActive } : item)));
     };
 
+    const handleCategoryChange = (id, newValue) => {
+        setHandler2((prev) => prev.map((item) => (item.id === id ? { ...item, category: newValue } : item)));
+    };
+
+    const handleAddRow = () => {
+        const newRow = {
+            id: Date.now(),
+            orderIndex: handler2.length + 1,
+            category: '',
+            isActive: false,
+        };
+
+        setHandler2((prev) => [...prev, newRow]);
+    };
+
+    const handleDelete = (id) => {
+        setHandler2((prev) => prev.filter((item) => item.id !== id));
+        setModalDel(false);
+        setDeleteId(null);
+    };
+
     return (
         <>
             <div className="panel mt-6">
                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                         {/* Dropdown */}
-                        <div className="dropdown">
+                        <div className="dropdown w-full sm:w-auto">
                             <Dropdown
                                 placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
                                 button={
                                     <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
+                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">구분</span>
                                         <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
                                     </div>
                                 }
                             >
                                 <ul className="!min-w-[140px]">
-                                    {cols.map((col, i) => (
-                                        <li
-                                            key={i}
-                                            className="flex flex-col"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                            }}
-                                        >
+                                    {['로드맵/전략맵', '활용맵'].map((option, index) => (
+                                        <li key={index} className="flex flex-col text-nowrap" onClick={(e) => e.stopPropagation()}>
                                             <div className="flex items-center px-4 py-1">
                                                 <label className="mb-0 cursor-pointer">
                                                     <input
                                                         type="checkbox"
-                                                        checked={!hideCols.includes(col.accessor)}
+                                                        checked={checkboxes[option]}
+                                                        onChange={() => handleCheckboxChangeDropdown(option)}
                                                         className="form-checkbox"
-                                                        defaultValue={col.accessor}
-                                                        onChange={(event) => {
-                                                            setHideCols(event.target.value);
-                                                            showHideColumns(col.accessor, event.target.checked);
-                                                        }}
+                                                        defaultValue={option}
                                                     />
-                                                    <span>{col.title}</span>
+                                                    <span>{option}</span>
                                                 </label>
                                             </div>
                                         </li>
@@ -211,7 +235,7 @@ const CodeManagerICT = () => {
                         className="table-hover whitespace-nowrap"
                         records={recordsData}
                         columns={[
-                            { accessor: 'id', title: '번호', textAlign: 'center', },
+                            { accessor: 'id', title: '번호', textAlign: 'center' },
                             { accessor: 'category', title: '버전', textAlign: 'center' },
                             {
                                 accessor: '정책명',
@@ -220,7 +244,8 @@ const CodeManagerICT = () => {
                                     <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
                                         {row.policyName}
                                     </div>
-                                ), textAlign: 'center'
+                                ),
+                                textAlign: 'center',
                             },
                             { accessor: 'createdDate', title: '생성일', textAlign: 'center' },
                         ]}
@@ -278,34 +303,40 @@ const CodeManagerICT = () => {
                                                         구분
                                                     </label>
                                                     <select className="form-select">
-                                                        <option value="">드랍다운</option>
-                                                        <option value="선택 1">선택 1</option>
-                                                        <option value="선택 2 ">선택 2 </option>
+                                                        <option value="">구분</option>
+                                                        <option value="로드맵/전략맵">로드맵/전략맵</option>
+                                                        <option value="활용맵 ">활용맵</option>
                                                     </select>
                                                 </div>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
                                                         정책명
                                                     </label>
-                                                    <input id="policyName" type="text" className="form-input" placeholder="텍스트 입력폼" value={selectedRow?.policyName || ''} readOnly={isEdit} />
+                                                    <input id="policyName" type="text" className="form-input" placeholder="텍스트 입력폼" value={formData.policyName} onChange={handleInputChange} />
                                                 </div>
 
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="date" className="w-24 shrink-0 sm:w-32">
+                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
                                                         생성일
                                                     </label>
-                                                    <Flatpickr
-                                                        value={selectedDate}
-                                                        options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                    <input
+                                                        id="createdDate"
+                                                        type="text"
                                                         className="form-input"
-                                                        onChange={(date) => setSelectedDate(date[0])}
-                                                        placeholder="상위뎁스(자동완성)"
+                                                        placeholder="텍스트 입력폼"
+                                                        value={isEdit ? selectedRow?.createdDate : '2023.12.01.'}
+                                                        disabled
                                                     />
                                                 </div>
                                             </form>
                                         </div>
                                         <div className="mx-auto w-full p-6">
-                                            <h1 className="mb-2 text-2xl font-bold">하위 카테고리</h1>
+                                            <h1 className="text-2xl font-bold">하위 카테고리</h1>
+                                            <div className="mb-2 flex justify-end">
+                                                <button className="btn btn-primary" onClick={handleAddRow}>
+                                                    추가
+                                                </button>
+                                            </div>
                                             <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
                                                 <table className="w-full border-collapse">
                                                     <thead>
@@ -314,7 +345,7 @@ const CodeManagerICT = () => {
                                                             <th className="w-16 border-b border-slate-200 p-3 text-sm font-semibold text-slate-900">순서</th>
                                                             <th className="border-b border-slate-200 p-3 text-sm font-semibold text-slate-900">카테고리명</th>
                                                             {isEdit && <th className="border-b border-slate-200 p-3 text-sm font-semibold text-slate-900">사용여부</th>}
-                                                            <th className="w-24 border-b border-slate-200 p-3 text-sm font-semibold text-slate-900">추가</th>
+                                                            <th className="w-24 border-b border-slate-200 p-3 text-sm font-semibold text-slate-900">삭제</th>
                                                         </tr>
                                                     </thead>
                                                     <ReactSortable
@@ -334,7 +365,14 @@ const CodeManagerICT = () => {
                                                                     <button className="handle cursor-move rounded p-1 transition-colors duration-200 hover:bg-slate-100">⋮⋮</button>
                                                                 </td>
                                                                 <td className="border-b border-slate-200 p-3 text-center text-sm text-slate-600">{item.orderIndex}</td>
-                                                                <td className="text-nowrap border-b  border-slate-200 p-3 text-center text-sm text-slate-600">{item.category}</td>
+                                                                <td className="text-nowrap border-b border-slate-200 p-3 text-center text-sm text-slate-600">
+                                                                    <input
+                                                                        type="text"
+                                                                        value={item.category}
+                                                                        onChange={(e) => handleCategoryChange(item.id, e.target.value)}
+                                                                        className="form-input w-full rounded border border-gray-300 p-1"
+                                                                    />
+                                                                </td>
                                                                 {isEdit && (
                                                                     <td className="border-b border-slate-200 p-3 text-center">
                                                                         <input
@@ -346,7 +384,13 @@ const CodeManagerICT = () => {
                                                                     </td>
                                                                 )}
                                                                 <td className="border-b border-slate-200 p-3 text-center">
-                                                                    <button className="btn btn-danger text-nowrap" onClick={() => setModalDel(true)}>
+                                                                    <button
+                                                                        className="btn btn-danger text-nowrap"
+                                                                        onClick={() => {
+                                                                            setModalDel(true);
+                                                                            setDeleteId(item.id);
+                                                                        }}
+                                                                    >
                                                                         제거
                                                                     </button>
                                                                 </td>
@@ -375,8 +419,8 @@ const CodeManagerICT = () => {
                         </div>
                     </Dialog>
                 </Transition>
-                <Transition appear show={modaldel} as={Fragment}>
-                    <Dialog as="div" open={modaldel} onClose={() => setModalDel(false)}>
+                <Transition appear show={modalDel} as={Fragment}>
+                    <Dialog as="div" open={modalDel} onClose={() => setModalDel(false)}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -402,37 +446,26 @@ const CodeManagerICT = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                         <button
                                             type="button"
-                                            onClick={() => {
-                                                setModalDel(false);
-                                                setShowDialog(true);
-                                            }}
+                                            onClick={() => setModalDel(false)}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
                                         </button>
-                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">Confirm Delete</div>
+                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">삭제 확인</div>
                                         <div className="p-5">
-                                            <p>Do you want delete item?</p>
+                                            <p>이 항목을 삭제하시겠습니까?</p>
                                             <div className="mt-8 flex items-center justify-end">
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-outline-danger"
-                                                    onClick={() => {
-                                                        setModalDel(false);
-                                                        setShowDialog(true);
-                                                    }}
-                                                >
-                                                    Cancel
+                                                <button type="button" className="btn btn-outline-danger" onClick={() => setModalDel(false)}>
+                                                    취소
                                                 </button>
                                                 <button
                                                     type="button"
                                                     className="btn btn-primary ltr:ml-4 rtl:mr-4"
                                                     onClick={() => {
-                                                        setModalDel(false);
-                                                        setShowDialog(true);
+                                                        handleDelete(deleteId);
                                                     }}
                                                 >
-                                                    OK
+                                                    확인
                                                 </button>
                                             </div>
                                         </div>

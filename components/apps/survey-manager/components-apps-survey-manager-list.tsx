@@ -6,9 +6,10 @@ import { IRootState } from '@/store';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { DataTable } from 'mantine-datatable';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
+import { Calendar } from 'lucide-react';
 
 interface RoadmapData {
     no: number;
@@ -77,6 +78,20 @@ const rowData = [
     },
 ];
 
+interface SurveyQuestion {
+    id: number;
+    question: string;
+    questionType: '객관식' | '주관식' | '만족도';
+    satisfactionLevel: number;
+    answers: string[];
+    isMultipleChoice: boolean;
+    isRequired: boolean;
+    isOtherEnabled: boolean;
+    textAnswer?: string;
+    ratingLevel?: number;
+    selectedRating?: number;
+}
+
 const SurveyManager = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
@@ -84,7 +99,6 @@ const SurveyManager = () => {
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [recordsData, setRecordsData] = useState(rowData.slice(0, pageSize));
-    const [hideCols, setHideCols] = useState<any>(['thumbnail', 'date', 'status']);
     const [search, setSearch] = useState('');
     const [showDialog, setShowDialog] = useState(false);
     const [download, setDownload] = useState(false);
@@ -103,6 +117,71 @@ const SurveyManager = () => {
     const [customPurpose, setCustomPurpose] = useState('');
     const [improvementSuggestions, setImprovementSuggestions] = useState('');
     const [satisfaction, setSatisfaction] = useState(5);
+    const [selectedStartDate, setSelectedStartDate] = useState<Date | undefined>(undefined);
+    const [selectedEndDate, setSelectedEndDate] = useState<Date | undefined>(undefined);
+    const startPickrRef = useRef(null);
+    const endPickrRef = useRef(null);
+    const [checkboxes, setCheckboxes] = useState({
+        '로드맵/전략맵': false,
+        활용맵: false,
+    });
+
+    const [questions, setQuestions] = useState<SurveyQuestion[]>([
+        {
+            id: 1,
+            question: '귀하의 소속 조직은 다음 중 어느 유형입니까?',
+            questionType: '객관식',
+            satisfactionLevel: 10,
+            answers: ['공기업/국책(정부출연) 연구기관', '정부부처', '일반 기업체(대기업, 중소기업)', '대학교'],
+            isMultipleChoice: false,
+            isRequired: false,
+            isOtherEnabled: false,
+        },
+        {
+            id: 2,
+            question: '로드맵/전략맵/표준구조모델의 활용범위나 활용하실 목적은 무엇입니까?',
+            questionType: '객관식',
+            satisfactionLevel: 10,
+            answers: ['ICT 동향 파악 및 지식 습득', '사업 기획, 전략 및 정책 수립', '기술개발(R&D) 및 표준화 활동 기초자료', '제품 개발 및 사업화'],
+            isMultipleChoice: true,
+            isRequired: false,
+            isOtherEnabled: false,
+        },
+    ]);
+
+    const [formDataQuestion, setFormDataQuestion] = useState({
+        question3: '',
+        question4: '',
+        questionType: '객관식',
+        satisfactionLevel: 10,
+        isRequired: false,
+        guideMessage: '본 설문조사 결과는 로드맵/전략맵/표준구조모델 활용도 파악을 위한 기초자료로만 활용할 예정이오니, 번거로우시더라도 응답해 주시면 감사하겠습니다.',
+    });
+
+    const handleChangeQuestion = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+        const { name, value, type } = e.target;
+
+        setFormDataQuestion((prev) => ({
+            ...prev,
+            [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value,
+        }));
+    };
+
+    const handleCalendarClick = (pickerRef) => {
+        pickerRef.current?.flatpickr.open();
+    };
+
+    const [formData, setFormData] = useState({
+        title: '',
+    });
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { id, value } = e.target;
+        setFormData((prev) => ({
+            ...prev,
+            [id]: value,
+        }));
+    };
 
     const handleUsagePurposeChange = (value) => {
         setUsagePurpose((prev) => (prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]));
@@ -111,18 +190,16 @@ const SurveyManager = () => {
         setIsChecked(!isChecked);
     };
 
-    const cols = [
-        { accessor: 'no', title: 'No' },
-        { accessor: 'version', title: '버전' },
-        { accessor: 'title', title: '제목' },
-        { accessor: 'publishDate', title: '발행일' },
-        { accessor: 'author', title: '저자' },
-        { accessor: 'edit', title: '수정' },
-    ];
-
     useEffect(() => {
         setPage(1);
     }, [pageSize, search]);
+
+    const handleCheckboxChangeDropdown = (option) => {
+        setCheckboxes((prev) => ({
+            ...prev,
+            [option]: !prev[option],
+        }));
+    };
 
     useEffect(() => {
         const filteredData = rowData.filter((item) => item.title.toLowerCase().includes(search.toLowerCase()));
@@ -131,17 +208,13 @@ const SurveyManager = () => {
         setRecordsData(filteredData.slice(from, to));
     }, [page, pageSize, search]);
 
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
-
     const openEditDialog = (row: RoadmapData) => {
         setSelectedDate(row.publishDate);
         setSelectedRow(row);
+        setFormData({
+            ...formData,
+            title: row.title,
+        });
         setIsEdit(true);
         setShowDialog(true);
     };
@@ -159,45 +232,112 @@ const SurveyManager = () => {
         setSelectedStatus(event.target.value);
     };
 
+    const handleQuestionChange = (id: number, field: keyof SurveyQuestion, value: any) => {
+        setQuestions(questions.map((q) => (q.id === id ? { ...q, [field]: value } : q)));
+    };
+
+    const handleAnswerChange = (questionId: number, answerIndex: number, value: string) => {
+        setQuestions(
+            questions.map((q) => {
+                if (q.id === questionId) {
+                    const newAnswers = [...q.answers];
+                    newAnswers[answerIndex] = value;
+                    return { ...q, answers: newAnswers };
+                }
+                return q;
+            })
+        );
+    };
+
+    const addAnswer = (questionId: number) => {
+        setQuestions(
+            questions.map((q) => {
+                if (q.id === questionId) {
+                    return { ...q, answers: [...q.answers, ''] };
+                }
+                return q;
+            })
+        );
+    };
+
+    const addQuestion = () => {
+        const newId = Math.max(...questions.map((q) => q.id)) + 1;
+        setQuestions([
+            ...questions,
+            {
+                id: newId,
+                question: '',
+                questionType: '객관식',
+                satisfactionLevel: 10,
+                answers: [''],
+                isMultipleChoice: false,
+                isRequired: false,
+                isOtherEnabled: false,
+            },
+        ]);
+    };
+
     return (
         <>
             <div className="panel mt-6">
                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                         {/* Dropdown */}
-                        <div className="dropdown">
+                        <div className="dropdown w-full sm:w-auto">
                             <Dropdown
                                 placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
                                 button={
                                     <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
+                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">구분</span>
                                         <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
                                     </div>
                                 }
                             >
                                 <ul className="!min-w-[140px]">
-                                    {cols.map((col, i) => (
-                                        <li
-                                            key={i}
-                                            className="flex flex-col"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                            }}
-                                        >
+                                    {['로드맵/전략맵', '표준구조모델'].map((option, index) => (
+                                        <li key={index} className="flex flex-col text-nowrap" onClick={(e) => e.stopPropagation()}>
                                             <div className="flex items-center px-4 py-1">
                                                 <label className="mb-0 cursor-pointer">
                                                     <input
                                                         type="checkbox"
-                                                        checked={!hideCols.includes(col.accessor)}
+                                                        checked={checkboxes[option]}
+                                                        onChange={() => handleCheckboxChangeDropdown(option)}
                                                         className="form-checkbox"
-                                                        defaultValue={col.accessor}
-                                                        onChange={(event) => {
-                                                            setHideCols(event.target.value);
-                                                            showHideColumns(col.accessor, event.target.checked);
-                                                        }}
+                                                        defaultValue={option}
                                                     />
-                                                    <span>{col.title}</span>
+                                                    <span>{option}</span>
+                                                </label>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </Dropdown>
+                        </div>
+                        <div className="dropdown w-full sm:w-auto">
+                            <Dropdown
+                                placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
+                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                button={
+                                    <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
+                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">활성 여부</span>
+                                        <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
+                                    </div>
+                                }
+                            >
+                                <ul className="!min-w-[140px]">
+                                    {['사용', '미사용'].map((option, index) => (
+                                        <li key={index} className="flex flex-col text-nowrap" onClick={(e) => e.stopPropagation()}>
+                                            <div className="flex items-center px-4 py-1">
+                                                <label className="mb-0 cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={checkboxes[option]}
+                                                        onChange={() => handleCheckboxChangeDropdown(option)}
+                                                        className="form-checkbox"
+                                                        defaultValue={option}
+                                                    />
+                                                    <span>{option}</span>
                                                 </label>
                                             </div>
                                         </li>
@@ -316,16 +456,16 @@ const SurveyManager = () => {
                                                         구분
                                                     </label>
                                                     <select className="form-select">
-                                                        <option value="">드랍다운</option>
-                                                        <option value="선택 1">선택 1</option>
-                                                        <option value="선택 2 ">선택 2 </option>
+                                                        <option value="">구분</option>
+                                                        <option value="로드맵/전략맵">로드맵/전략맵</option>
+                                                        <option value="표준구조모델">표준구조모델</option>
                                                     </select>
                                                 </div>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
+                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="title">
                                                         설문명
                                                     </label>
-                                                    <input id="version" type="text" className="form-input" placeholder="텍스트 입력폼" value={selectedRow?.title || ''} />
+                                                    <input id="title" type="text" className="form-input" placeholder="텍스트 입력폼" value={formData.title} onChange={handleInputChange} />
                                                 </div>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="date" className="w-24 shrink-0 sm:w-32">
@@ -337,11 +477,12 @@ const SurveyManager = () => {
                                                         className="form-input"
                                                         onChange={(date) => setSelectedDate(date[0])}
                                                         placeholder="2023.10 자동완성"
+                                                        disabled={isEdit}
                                                     />
                                                 </div>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="activate" className="w-24 shrink-0 sm:w-32">
-                                                        표출여부
+                                                        활성여부
                                                     </label>
                                                     <div className="flex gap-4">
                                                         <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
@@ -400,7 +541,7 @@ const SurveyManager = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                    <Dialog.Panel className="panel w-full max-w-lg overflow-hidden rounded-lg border-0 px-10 text-black dark:text-white-dark">
                                         <button
                                             type="button"
                                             onClick={() => setDownload(false)}
@@ -408,29 +549,52 @@ const SurveyManager = () => {
                                         >
                                             <IconX />
                                         </button>
-                                        <div className="bg-[#fbfbfb] py-4 text-center text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                            설문조사 통계 데이터 기간 선택
-                                        </div>
+                                        <div className="py-4 text-center text-xl font-bold  ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">설문조사 통계 데이터 기간 선택</div>
                                         <div className="p-5">
                                             <form>
                                                 <div className="mb-4 flex items-center justify-between gap-4 sm:flex md:gap-4">
-                                                    <Flatpickr
-                                                        value={selectedDate}
-                                                        options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
-                                                        className="form-input"
-                                                        onChange={(date) => setSelectedDate(date[0])}
-                                                        placeholder="2023.10 자동완성"
-                                                    />
+                                                    <div className="relative flex-1">
+                                                        <Flatpickr
+                                                            ref={startPickrRef}
+                                                            value={selectedStartDate}
+                                                            options={{
+                                                                dateFormat: 'Y.m',
+                                                                position: isRtl ? 'auto right' : 'auto left',
+                                                                clickOpens: false,
+                                                            }}
+                                                            className="form-input"
+                                                            onChange={(date) => setSelectedStartDate(date[0])}
+                                                            placeholder="2023.10 자동완성"
+                                                        />
+                                                        <Calendar
+                                                            className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 cursor-pointer text-gray-500"
+                                                            onClick={() => handleCalendarClick(startPickrRef)}
+                                                        />
+                                                    </div>
+
                                                     <div className="text-2xl font-bold">~</div>
-                                                    <Flatpickr
-                                                        value={selectedDate}
-                                                        options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
-                                                        className="form-input"
-                                                        onChange={(date) => setSelectedDate(date[0])}
-                                                        placeholder="2023.10 자동완성"
-                                                    />
+
+                                                    <div className="relative flex-1">
+                                                        <Flatpickr
+                                                            ref={endPickrRef}
+                                                            value={selectedEndDate}
+                                                            options={{
+                                                                dateFormat: 'Y.m',
+                                                                position: isRtl ? 'auto right' : 'auto left',
+                                                                clickOpens: false,
+                                                            }}
+                                                            className="form-input"
+                                                            onChange={(date) => setSelectedEndDate(date[0])}
+                                                            placeholder="2023.10 자동완성"
+                                                        />
+                                                        <Calendar
+                                                            className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 cursor-pointer text-gray-500"
+                                                            onClick={() => handleCalendarClick(endPickrRef)}
+                                                        />
+                                                    </div>
                                                 </div>
-                                                <div className={`mt-8 flex flex-col items-center justify-center sm:flex-row`}>
+
+                                                <div className="mt-8 flex flex-col items-center justify-center sm:flex-row">
                                                     <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setDownload(false)}>
                                                         다운로드
                                                     </button>
@@ -481,147 +645,138 @@ const SurveyManager = () => {
                                         </button>
                                         <div className="py-4 text-center text-2xl font-bold ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">2024년도 로드맵/전략맵 설문조사</div>
                                         <div className="p-5">
-                                            <form className="overflow-x-auto text-nowrap border-b border-t-2 border-t-black">
-                                                <div className="mb-4 mt-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                        절문 1
-                                                    </label>
-                                                    <input id="version" type="text" className="form-input" placeholder="귀하의 소속 조직은 다음 중 어느 유형입니까?" value={''} />
-                                                </div>
-                                                <div className="mb-4 flex items-center gap-10 text-nowrap">
-                                                    <label htmlFor="activate" className="w-24 shrink-0 sm:w-32">
-                                                        절문 유형
-                                                    </label>
-                                                    <div className="flex gap-6">
-                                                        {['객관식', '주관식', '만족도'].map((type) => (
-                                                            <label key={type} className="inline-flex cursor-pointer items-center gap-2">
-                                                                <input type="radio" className="form-radio" name="status" value={type} checked={selectedStatus === type} onChange={handleChange} />
-                                                                <span>{type}</span>
-                                                            </label>
-                                                        ))}
+                                            {questions.map((question) => (
+                                                <form key={question.id} className="overflow-x-auto text-nowrap border-t-2 border-t-black">
+                                                    <div className="mb-4 mt-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                        <label className="w-24 shrink-0 sm:w-32">절문 {question.id}</label>
+                                                        <input
+                                                            type="text"
+                                                            className="form-input"
+                                                            value={question.question}
+                                                            onChange={(e) => handleQuestionChange(question.id, 'question', e.target.value)}
+                                                            placeholder="귀하의 소속 조직은 다음 중 어느 유형입니까?"
+                                                        />
                                                     </div>
-                                                    <label htmlFor="satisfaction" className="w-24 shrink-0 sm:w-20">
-                                                        만족도 수준
-                                                    </label>
-                                                    <select id="satisfaction" className="form-select">
-                                                        {[10, 20, 30].map((value) => (
-                                                            <option key={value} value={value}>
-                                                                {value}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                </div>
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                        답변1
-                                                    </label>
-                                                    <div className="flex w-full flex-col gap-4">
-                                                        <input id="version" type="text" className="form-input" placeholder="공기업/국책(정부출연) 연구기관" value={''} />
-                                                        <input id="version" type="text" className="form-input" placeholder="정부부처" value={''} />
-                                                        <input id="version" type="text" className="form-input" placeholder="일반 기업체(대기업, 중소기업)" value={''} />
-                                                        <input id="version" type="text" className="form-input" placeholder="대학교" value={''} />
-                                                        <button className="pointer-events-none flex h-8 w-8 items-center justify-center rounded-md bg-primary text-xl text-white">+</button>
-                                                        <label htmlFor="agree" className="flex items-center gap-2">
-                                                            <input type="checkbox" id="agree" className="form-checkbox" onChange={handleCheckboxChange} />
-                                                            <span>기타 답변 (텍스트 자유 입력) 추가</span>
+
+                                                    <div className="mb-4 flex items-center gap-10 text-nowrap">
+                                                        <label className="w-24 shrink-0 sm:w-32">절문 유형</label>
+                                                        <div className="flex gap-6">
+                                                            {['객관식', '주관식', '만족도'].map((type) => (
+                                                                <label key={type} className="inline-flex cursor-pointer items-center gap-2">
+                                                                    <input
+                                                                        type="radio"
+                                                                        className="form-radio"
+                                                                        name={`questionType-${question.id}`}
+                                                                        checked={question.questionType === type}
+                                                                        onChange={() => handleQuestionChange(question.id, 'questionType', type)}
+                                                                    />
+                                                                    <span>{type}</span>
+                                                                </label>
+                                                            ))}
+                                                        </div>
+                                                        <label className="w-24 shrink-0 sm:w-20">만족도 수준</label>
+                                                        <select
+                                                            className="form-select"
+                                                            value={question.satisfactionLevel}
+                                                            onChange={(e) => handleQuestionChange(question.id, 'satisfactionLevel', parseInt(e.target.value))}
+                                                        >
+                                                            {[10, 20, 30].map((value) => (
+                                                                <option key={value} value={value}>
+                                                                    {value}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    </div>
+
+                                                    <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                        <label className="w-24 shrink-0 sm:w-32">답변</label>
+                                                        <div className="flex w-full flex-col gap-4">
+                                                            {question.answers.map((answer, index) => (
+                                                                <input
+                                                                    key={index}
+                                                                    type="text"
+                                                                    className="form-input"
+                                                                    value={answer}
+                                                                    onChange={(e) => handleAnswerChange(question.id, index, e.target.value)}
+                                                                />
+                                                            ))}
+                                                            <button
+                                                                type="button"
+                                                                className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-xl text-white"
+                                                                onClick={() => addAnswer(question.id)}
+                                                            >
+                                                                +
+                                                            </button>
+                                                            <label className="flex items-center gap-2">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    className="form-checkbox"
+                                                                    checked={question.isOtherEnabled}
+                                                                    onChange={(e) => handleQuestionChange(question.id, 'isOtherEnabled', e.target.checked)}
+                                                                />
+                                                                <span>기타 답변 (텍스트 자유 입력) 추가</span>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="mb-4 gap-5 sm:flex md:gap-10">
+                                                        <label className="w-24 shrink-0 sm:w-32">복수 선택 여부</label>
+                                                        <label className="flex items-start gap-2">
+                                                            <input
+                                                                type="checkbox"
+                                                                className="form-checkbox"
+                                                                checked={question.isMultipleChoice}
+                                                                onChange={(e) => handleQuestionChange(question.id, 'isMultipleChoice', e.target.checked)}
+                                                            />
+                                                            <span>복수 선택 가능</span>
                                                         </label>
                                                     </div>
-                                                </div>
-                                                <div className="mb-4 gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                        복수 선택 여부
-                                                    </label>
-                                                    <label htmlFor="agree" className="flex items-start gap-2">
-                                                        <input type="checkbox" id="agree" className="form-checkbox" checked={!isChecked} onChange={handleCheckboxChange} />
-                                                        <span>복수 선택 가능</span>
-                                                    </label>
-                                                </div>
-                                            </form>
-                                            <form className="mt-6 overflow-x-auto text-nowrap border-b border-t-2 border-t-black">
+                                                </form>
+                                            ))}
+                                            <form className="mt-6 overflow-x-auto text-nowrap border-t-2 border-t-black">
                                                 <div className="mb-4 mt-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                        절문 1
-                                                    </label>
-                                                    <input id="version" type="text" className="form-input" placeholder="귀하의 소속 조직은 다음 중 어느 유형입니까?" value={''} />
-                                                </div>
-                                                <div className="mb-4 flex items-center gap-10 text-nowrap">
-                                                    <label htmlFor="activate" className="w-24 shrink-0 sm:w-32">
-                                                        절문 유형
-                                                    </label>
-                                                    <div className="flex gap-6">
-                                                        {['객관식', '주관식', '만족도'].map((type) => (
-                                                            <label key={type} className="inline-flex cursor-pointer items-center gap-2">
-                                                                <input type="radio" className="form-radio" name="status" value={type} checked={selectedStatus === type} onChange={handleChange} />
-                                                                <span>{type}</span>
-                                                            </label>
-                                                        ))}
-                                                    </div>
-                                                    <label htmlFor="satisfaction" className="w-24 shrink-0 sm:w-20">
-                                                        만족도 수준
-                                                    </label>
-                                                    <select id="satisfaction" className="form-select">
-                                                        {[10, 20, 30].map((value) => (
-                                                            <option key={value} value={value}>
-                                                                {value}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                </div>
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                        답변1
-                                                    </label>
-                                                    <div className="flex w-full flex-col gap-4">
-                                                        <input id="version" type="text" className="form-input" placeholder="공기업/국책(정부출연) 연구기관" value={''} />
-                                                        <input id="version" type="text" className="form-input" placeholder="정부부처" value={''} />
-                                                        <input id="version" type="text" className="form-input" placeholder="일반 기업체(대기업, 중소기업)" value={''} />
-                                                        <input id="version" type="text" className="form-input" placeholder="대학교" value={''} />
-                                                        <button className="pointer-events-none flex h-8 w-8 items-center justify-center rounded-md bg-primary text-xl text-white">+</button>
-                                                        <label htmlFor="agree" className="flex items-center gap-2">
-                                                            <input type="checkbox" id="agree" className="form-checkbox" onChange={handleCheckboxChange} />
-                                                            <span>기타 답변 (텍스트 자유 입력) 추가</span>
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                                <div className="mb-4 gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                        복수 선택 여부
-                                                    </label>
-                                                    <label htmlFor="agree" className="flex items-start gap-2">
-                                                        <input type="checkbox" id="agree" className="form-checkbox" checked={!isChecked} onChange={handleCheckboxChange} />
-                                                        <span>복수 선택 가능</span>
-                                                    </label>
-                                                </div>
-                                            </form>
-                                            <form className="mt-6 overflow-x-auto text-nowrap border-b border-t-2 border-t-black">
-                                                <div className="mb-4 mt-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
+                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="question3">
                                                         절문 3
                                                     </label>
                                                     <input
-                                                        id="version"
+                                                        id="question3"
+                                                        name="question3"
                                                         type="text"
                                                         className="form-input"
                                                         placeholder="로드맵/전략맵/표준구조모델 관련 자유의견(개선방안)이 있으시다면 작성부탁드립니다."
-                                                        value={''}
+                                                        value={formDataQuestion.question3}
+                                                        onChange={handleChangeQuestion}
                                                     />
                                                 </div>
                                                 <div className="mb-4 flex items-center gap-10 text-nowrap">
-                                                    <label htmlFor="activate" className="w-24 shrink-0 sm:w-32">
+                                                    <label htmlFor="questionType" className="w-24 shrink-0 sm:w-32">
                                                         절문 유형
                                                     </label>
                                                     <div className="flex gap-6">
                                                         {['객관식', '주관식', '만족도'].map((type) => (
                                                             <label key={type} className="inline-flex cursor-pointer items-center gap-2">
-                                                                <input type="radio" className="form-radio" name="status" value={type} checked={selectedStatus === type} onChange={handleChange} />
+                                                                <input
+                                                                    type="radio"
+                                                                    className="form-radio"
+                                                                    name="questionType"
+                                                                    value={type}
+                                                                    checked={formDataQuestion.questionType === type}
+                                                                    onChange={handleChangeQuestion}
+                                                                />
                                                                 <span>{type}</span>
                                                             </label>
                                                         ))}
                                                     </div>
-                                                    <label htmlFor="satisfaction" className="w-24 shrink-0 sm:w-20">
+                                                    <label htmlFor="satisfactionLevel" className="w-24 shrink-0 sm:w-20">
                                                         만족도 수준
                                                     </label>
-                                                    <select id="satisfaction" className="form-select">
+                                                    <select
+                                                        id="satisfactionLevel"
+                                                        name="satisfactionLevel"
+                                                        className="form-select"
+                                                        value={formDataQuestion.satisfactionLevel}
+                                                        onChange={handleChangeQuestion}
+                                                    >
                                                         {[10, 20, 30].map((value) => (
                                                             <option key={value} value={value}>
                                                                 {value}
@@ -630,44 +785,68 @@ const SurveyManager = () => {
                                                     </select>
                                                 </div>
                                                 <div className="mb-4 gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
+                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="isRequired">
                                                         필수 응답 여부
                                                     </label>
-                                                    <label htmlFor="agree" className="flex items-start gap-2">
-                                                        <input type="checkbox" id="agree" className="form-checkbox" checked={isChecked} onChange={handleCheckboxChange} />
+                                                    <label htmlFor="isRequired" className="flex items-start gap-2">
+                                                        <input
+                                                            type="checkbox"
+                                                            id="isRequired"
+                                                            name="isRequired"
+                                                            className="form-checkbox"
+                                                            checked={formDataQuestion.isRequired}
+                                                            onChange={handleChangeQuestion}
+                                                        />
                                                         <span>필수응답</span>
                                                     </label>
                                                 </div>
                                             </form>
-                                            <form className="mt-6 overflow-x-auto text-nowrap border-b border-t-2 border-t-black">
+
+                                            {/* Form Question 4 */}
+                                            <form className="mt-6 overflow-x-auto text-nowrap border-t-2 border-t-black">
                                                 <div className="mb-4 mt-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
+                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="question4">
                                                         절문 4
                                                     </label>
                                                     <input
-                                                        id="version"
+                                                        id="question4"
+                                                        name="question4"
                                                         type="text"
                                                         className="form-input"
                                                         placeholder="로드맵/전략맵/표준구조모델 서비스의 만족도를 1~10중 선택해 주세요."
-                                                        value={''}
+                                                        value={formDataQuestion.question4}
+                                                        onChange={handleChangeQuestion}
                                                     />
                                                 </div>
                                                 <div className="mb-4 flex items-center gap-10 text-nowrap">
-                                                    <label htmlFor="activate" className="w-24 shrink-0 sm:w-32">
+                                                    <label htmlFor="questionType" className="w-24 shrink-0 sm:w-32">
                                                         절문 유형
                                                     </label>
                                                     <div className="flex gap-6">
                                                         {['객관식', '주관식', '만족도'].map((type) => (
                                                             <label key={type} className="inline-flex cursor-pointer items-center gap-2">
-                                                                <input type="radio" className="form-radio" name="status" value={type} checked={selectedStatus === type} onChange={handleChange} />
+                                                                <input
+                                                                    type="radio"
+                                                                    className="form-radio"
+                                                                    name="questionType"
+                                                                    value={type}
+                                                                    checked={formDataQuestion.questionType === type}
+                                                                    onChange={handleChangeQuestion}
+                                                                />
                                                                 <span>{type}</span>
                                                             </label>
                                                         ))}
                                                     </div>
-                                                    <label htmlFor="satisfaction" className="w-24 shrink-0 sm:w-20">
+                                                    <label htmlFor="satisfactionLevel" className="w-24 shrink-0 sm:w-20">
                                                         만족도 수준
                                                     </label>
-                                                    <select id="satisfaction" className="form-select">
+                                                    <select
+                                                        id="satisfactionLevel"
+                                                        name="satisfactionLevel"
+                                                        className="form-select"
+                                                        value={formDataQuestion.satisfactionLevel}
+                                                        onChange={handleChangeQuestion}
+                                                    >
                                                         {[10, 20, 30].map((value) => (
                                                             <option key={value} value={value}>
                                                                 {value}
@@ -676,23 +855,27 @@ const SurveyManager = () => {
                                                     </select>
                                                 </div>
                                             </form>
-                                            <form className="mt-6 overflow-x-auto text-nowrap border-b border-t-2 border-t-black">
+
+                                            {/* Guide Message */}
+                                            <form className="mt-6 overflow-x-auto text-nowrap border-t-2 border-t-black">
                                                 <div className="mb-4 mt-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
+                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="guideMessage">
                                                         안내 문구
                                                     </label>
                                                     <textarea
-                                                        value={
-                                                            '본 설문조사 결과는 로드맵/전략맵/표준구조모델 활용도 파악을 위한 기초자료로만 활용할 예정이오니,번거로우시더라도 응답해 주시면 감사하겠습니다.'
-                                                        }
+                                                        id="guideMessage"
+                                                        name="guideMessage"
                                                         rows={4}
                                                         cols={50}
                                                         className="w-full border p-2"
+                                                        value={formDataQuestion.guideMessage}
+                                                        onChange={handleChangeQuestion}
                                                     />
                                                 </div>
                                             </form>
-                                            <div className={`mt-8 flex flex-col items-center justify-center sm:flex-row`}>
-                                                <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setViewer(false)}>
+
+                                            <div className="mt-8 flex flex-col items-center justify-center sm:flex-row">
+                                                <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={addQuestion}>
                                                     질문추가
                                                 </button>
                                                 <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setFinalapply(true)}>

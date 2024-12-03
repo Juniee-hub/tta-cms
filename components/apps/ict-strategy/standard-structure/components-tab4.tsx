@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Chart from 'react-apexcharts';
 import { ApexOptions } from 'apexcharts';
 
 const ComponentsTab4: React.FC = () => {
+    const [startYear, setStartYear] = useState(2014);
+    const [endYear, setEndYear] = useState(2023);
     const options: ApexOptions = {
         chart: {
             height: 350,
@@ -118,9 +120,45 @@ const ComponentsTab4: React.FC = () => {
     ];
 
     return (
-        <div className="pt-5">
-            <Chart options={options} series={series} height={350} />
-        </div>
+        <>
+            <div className="pt-5">
+                <div className="flex items-end justify-end gap-4">
+                    <div>
+                        <select value={startYear} onChange={(e) => setStartYear(Number(e.target.value))} className="form-select rounded-md border border-gray-300 px-6">
+                            {[2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023].map((year) => (
+                                <option key={year} value={year}>
+                                    {year}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="flex items-center justify-center text-2xl">~</div>
+                    <div>
+                        <select value={endYear} onChange={(e) => setEndYear(Number(e.target.value))} className="form-select rounded-md border border-gray-300 px-6">
+                            {[2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023].map((year) => (
+                                <option key={year} value={year}>
+                                    {year}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div>
+                        <button type="button" className="btn btn-primary">
+                            확인
+                        </button>
+                    </div>
+                </div>
+                <Chart options={options} series={series} height={350} />
+            </div>
+            <div className="mt-4 flex justify-center">
+                <button type="button" className="btn btn-primary ltr:mr-2 rtl:ml-2">
+                    데이터 다운로드
+                </button>
+                <button type="button" className="btn btn-primary">
+                    그래프 다운로드
+                </button>
+            </div>
+        </>
     );
 };
 

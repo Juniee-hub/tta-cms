@@ -181,7 +181,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                             className="table-hover whitespace-nowrap"
                             records={rowData}
                             columns={[
-                                { accessor: 'system', title: '분류체계', width: 250, textAlign: 'center' },
+                                { accessor: 'system', title: '분류체계', textAlign: 'center' },
                                 { accessor: 'classification', title: '표준분류', textAlign: 'center' },
                                 { accessor: 'organization', title: '표준화기구', textAlign: 'center' },
                                 { accessor: 'number', title: '표준번호', textAlign: 'center' },
@@ -196,10 +196,10 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                     title: '관리',
                                     render: (row: RoadmapData) => (
                                         <div className="flex gap-1 text-nowrap">
-                                            <button type="button" className="btn btn-success mx-auto" onClick={() => { }}>
+                                            <button type="button" className="btn btn-success mx-auto" onClick={() => {}}>
                                                 수정
                                             </button>
-                                            <button type="button" className="btn btn-danger mx-auto" onClick={() => { }}>
+                                            <button type="button" className="btn btn-danger mx-auto" onClick={() => {}}>
                                                 수정
                                             </button>
                                         </div>

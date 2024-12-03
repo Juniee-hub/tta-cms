@@ -17,27 +17,11 @@ interface DetailedDialogProps {
     labelStyle: string;
 }
 
-const DetailedDialog = ({
-    showDetailed,
-    setShowDetailed,
-    standardItems,
-    setStandardItems,
-    addStandardItem,
-    removeStandardItem,
-    labelStyle
-}: DetailedDialogProps) => {
+const DetailedDialog = ({ showDetailed, setShowDetailed, standardItems, setStandardItems, addStandardItem, removeStandardItem, labelStyle }: DetailedDialogProps) => {
     return (
         <Transition appear show={showDetailed} as={Fragment}>
             <Dialog as="div" open={showDetailed} onClose={() => setShowDetailed(false)} className="relative z-50">
-                <Transition.Child
-                    as={Fragment}
-                    enter="ease-out duration-300"
-                    enterFrom="opacity-0"
-                    enterTo="opacity-100"
-                    leave="ease-in duration-200"
-                    leaveFrom="opacity-100"
-                    leaveTo="opacity-0"
-                >
+                <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                     <div className="fixed inset-0 bg-[black]/60" />
                 </Transition.Child>
                 <div className="fixed inset-0 overflow-y-auto">
@@ -59,9 +43,7 @@ const DetailedDialog = ({
                                 >
                                     <IconX />
                                 </button>
-                                <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                    로드맵 전략맵 키워드 연결 상세
-                                </div>
+                                <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">로드맵 전략맵 키워드 연결 상세</div>
                                 <div className="p-5">
                                     <form>
                                         <div className="mb-4">
@@ -160,7 +142,9 @@ const DetailedDialog = ({
                                         <div className="mb-4">
                                             <div className="flex items-center gap-5">
                                                 <label className={labelStyle}>
-                                                    전략 검색기준<br />페이지
+                                                    전략 검색기준
+                                                    <br />
+                                                    페이지
                                                 </label>
                                                 <div className="flex-1">
                                                     <input type="text" className="form-input w-20" defaultValue="20" />
@@ -171,7 +155,9 @@ const DetailedDialog = ({
                                         <div className="mb-4">
                                             <div className="flex items-center gap-5">
                                                 <label className={labelStyle}>
-                                                    표준화 대상<br />기술명
+                                                    표준화 대상
+                                                    <br />
+                                                    기술명
                                                 </label>
                                                 <div className="flex flex-1 items-center gap-2">
                                                     <input type="text" className="form-input flex-1" placeholder="예시 기술 1" />
@@ -186,7 +172,9 @@ const DetailedDialog = ({
                                             <div key={item.id} className="mb-4">
                                                 <div className="flex items-center gap-5">
                                                     <label className={labelStyle}>
-                                                        중점 표준화<br />항목명
+                                                        중점 표준화
+                                                        <br />
+                                                        항목명
                                                     </label>
                                                     <div className="flex-1">
                                                         <div className="flex gap-2">
@@ -195,35 +183,27 @@ const DetailedDialog = ({
                                                                 className="form-input flex-1"
                                                                 value={item.title}
                                                                 onChange={(e) => {
-                                                                    const newItems = standardItems.map(i =>
-                                                                        i.id === item.id ? { ...i, title: e.target.value } : i
-                                                                    );
+                                                                    const newItems = standardItems.map((i) => (i.id === item.id ? { ...i, title: e.target.value } : i));
                                                                     setStandardItems(newItems);
                                                                 }}
                                                                 placeholder="예시 중점 항목 1"
                                                             />
-                                                            <button
-                                                                type="button"
-                                                                className="btn bg-blue-600 text-white px-3"
-                                                                onClick={addStandardItem}
-                                                            >
+                                                            <button type="button" className="btn bg-blue-600 px-3 text-white" onClick={addStandardItem}>
                                                                 +
                                                             </button>
                                                             {standardItems.length > 1 && (
-                                                                <button
-                                                                    type="button"
-                                                                    className="btn bg-red-600 text-white px-3"
-                                                                    onClick={() => removeStandardItem(item.id)}
-                                                                >
+                                                                <button type="button" className="btn bg-red-600 px-3 text-white" onClick={() => removeStandardItem(item.id)}>
                                                                     -
                                                                 </button>
                                                             )}
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div className="flex items-center gap-5 mt-2">
+                                                <div className="mt-2 flex items-center gap-5">
                                                     <label className={labelStyle}>
-                                                        전략 검색기준<br />페이지
+                                                        전략 검색기준
+                                                        <br />
+                                                        페이지
                                                     </label>
                                                     <div className="flex items-center gap-2">
                                                         <input
@@ -231,9 +211,7 @@ const DetailedDialog = ({
                                                             className="form-input w-20"
                                                             value={item.pageStart}
                                                             onChange={(e) => {
-                                                                const newItems = standardItems.map(i =>
-                                                                    i.id === item.id ? { ...i, pageStart: e.target.value } : i
-                                                                );
+                                                                const newItems = standardItems.map((i) => (i.id === item.id ? { ...i, pageStart: e.target.value } : i));
                                                                 setStandardItems(newItems);
                                                             }}
                                                         />
@@ -243,9 +221,7 @@ const DetailedDialog = ({
                                                             className="form-input w-20"
                                                             value={item.pageEnd}
                                                             onChange={(e) => {
-                                                                const newItems = standardItems.map(i =>
-                                                                    i.id === item.id ? { ...i, pageEnd: e.target.value } : i
-                                                                );
+                                                                const newItems = standardItems.map((i) => (i.id === item.id ? { ...i, pageEnd: e.target.value } : i));
                                                                 setStandardItems(newItems);
                                                             }}
                                                         />
@@ -254,7 +230,9 @@ const DetailedDialog = ({
                                             </div>
                                         ))}
                                         <div className="mt-8 flex justify-center gap-2">
-                                            <button type="button" className="btn btn-primary">등록</button>
+                                            <button type="button" className="btn btn-primary">
+                                                등록
+                                            </button>
                                             <button type="button" className="btn btn-outline-dark" onClick={() => setShowDetailed(false)}>
                                                 취소/xí
                                             </button>
