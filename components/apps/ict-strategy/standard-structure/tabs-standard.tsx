@@ -6,6 +6,7 @@ import ComponentsTab3 from './components-tab3';
 import ComponentsTab4 from './components-tab4';
 import ComponentsTab6 from './components-tab6';
 import ComponentsTab2 from './components-tab2';
+import ComponentsTab5 from './components-tab5';
 
 const menuTabs = [
     {
@@ -61,7 +62,7 @@ const TabsStandard = () => {
                     <ComponentsTab4 />
                 </TabPanel>
                 <TabPanel>
-                    <div className="pt-5 text-center text-gray-600">Implementation after mid-December</div>
+                    <ComponentsTab5 />
                 </TabPanel>
                 <TabPanel>
                     <ComponentsTab6 />
