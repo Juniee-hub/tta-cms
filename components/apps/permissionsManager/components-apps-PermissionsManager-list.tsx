@@ -61,9 +61,22 @@ const PermissionsManagerListTable = () => {
         user5: false,
         user6: false,
         user7: false,
+        user8: false,
         permission: false,
         forum: false,
     });
+
+    const [openSubSections, setOpenSubSections] = useState({
+        option1: false,
+        option2: false,
+    });
+
+    const toggleSubDropdown = (section: string) => {
+        setOpenSubSections((prev) => ({
+            ...prev,
+            [section]: !prev[section],
+        }));
+    };
 
     const toggleDropdown = (section) => {
         setOpenSections((prev) => ({
@@ -241,10 +254,28 @@ const PermissionsManagerListTable = () => {
                                                                     {openSections.system && (
                                                                         <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
                                                                             <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 1
+                                                                                메인배너 관리
                                                                             </li>
                                                                             <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 2
+                                                                                팝업 관리
+                                                                            </li>
+                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
+                                                                                주요행사 관리
+                                                                            </li>
+                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
+                                                                                사이트 관리
+                                                                            </li>
+                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
+                                                                                메뉴 관리
+                                                                            </li>
+                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
+                                                                                약관 관리
+                                                                            </li>
+                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
+                                                                                코드 관리
+                                                                            </li>
+                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
+                                                                                IP 차단 관리
                                                                             </li>
                                                                         </ul>
                                                                     )}
@@ -257,10 +288,13 @@ const PermissionsManagerListTable = () => {
                                                                     {openSections.user && (
                                                                         <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
                                                                             <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 1
+                                                                                회원관리
                                                                             </li>
                                                                             <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 2
+                                                                                TTA직원관리
+                                                                            </li>
+                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
+                                                                                개인정보처리이력
                                                                             </li>
                                                                         </ul>
                                                                     )}
@@ -269,30 +303,17 @@ const PermissionsManagerListTable = () => {
                                                                     <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
                                                                         {openSections.user1 ? '-' : '+'}
                                                                     </span>
-                                                                    권한 관리
+                                                                    권한관리
                                                                     {openSections.user1 && (
                                                                         <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
                                                                             <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 1
+                                                                                최고관리자 관리
                                                                             </li>
                                                                             <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 2
-                                                                            </li>
-                                                                        </ul>
-                                                                    )}
-                                                                </li>
-                                                                <li className="mb-2 cursor-pointer pl-4" onClick={() => toggleDropdown('user2')}>
-                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                                                                        {openSections.user2 ? '-' : '+'}
-                                                                    </span>
-                                                                    발간물 관리
-                                                                    {openSections.user2 && (
-                                                                        <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 1
+                                                                                권한 관리
                                                                             </li>
                                                                             <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 2
+                                                                                직원권한 관리
                                                                             </li>
                                                                         </ul>
                                                                     )}
@@ -301,14 +322,74 @@ const PermissionsManagerListTable = () => {
                                                                     <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
                                                                         {openSections.user3 ? '-' : '+'}
                                                                     </span>
-                                                                    게시판 관리
+                                                                    발간물 관리
                                                                     {openSections.user3 && (
                                                                         <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
+                                                                            <li
+                                                                                onClick={(e) => {
+                                                                                    e.stopPropagation();
+                                                                                    toggleSubDropdown('option1');
+                                                                                }}
+                                                                                className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400"
+                                                                            >
+                                                                                <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
+                                                                                    {openSubSections.option1 ? '-' : '+'}
+                                                                                </span>
                                                                                 Option 1
+                                                                                {openSubSections.option1 && (
+                                                                                    <ul className="ml-6 mt-1">
+                                                                                        <li className="mb-1">TTA 저널</li>
+                                                                                        <li className="mb-1">ICT Standard Weekly</li>
+                                                                                        <li className="mb-1">해외 ICT표준화 동향정보</li>
+                                                                                    </ul>
+                                                                                )}
+                                                                            </li>
+                                                                            <li
+                                                                                onClick={(e) => {
+                                                                                    e.stopPropagation();
+                                                                                    toggleSubDropdown('option2');
+                                                                                }}
+                                                                                className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400"
+                                                                            >
+                                                                                <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
+                                                                                    {openSubSections.option2 ? '-' : '+'}
+                                                                                </span>
+                                                                                Option 2
+                                                                                {openSubSections.option2 && (
+                                                                                    <ul className="ml-6 mt-1">
+                                                                                        <li className="mb-1">표준해설서/자문사례집</li>
+                                                                                        <li className="mb-1">ICT 표준화 추진체계 분석서</li>
+                                                                                        <li className="mb-1">이슈리포트</li>
+                                                                                        <li className="mb-1">ICT 융합 표준 프레임워크</li>
+                                                                                        <li className="mb-1">ICT 우수표준/핫이슈</li>
+                                                                                        <li className="mb-1">표준동영상 관리</li>
+                                                                                    </ul>
+                                                                                )}
+                                                                            </li>
+                                                                        </ul>
+                                                                    )}
+                                                                </li>
+                                                                <li className="mb-2 cursor-pointer pl-4" onClick={() => toggleDropdown('user8')}>
+                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
+                                                                        {openSections.user8 ? '-' : '+'}
+                                                                    </span>
+                                                                    게시판 관리
+                                                                    {openSections.user8 && (
+                                                                        <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
+                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
+                                                                                로드맵/전략맵
                                                                             </li>
                                                                             <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 2
+                                                                                활용맵
+                                                                            </li>
+                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
+                                                                                표준구조모델
+                                                                            </li>
+                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
+                                                                                설문조사 관리
+                                                                            </li>
+                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
+                                                                                코드 관리
                                                                             </li>
                                                                         </ul>
                                                                     )}
@@ -318,64 +399,24 @@ const PermissionsManagerListTable = () => {
                                                                         {openSections.user4 ? '-' : '+'}
                                                                     </span>
                                                                     ICT표준화전략
-                                                                    {openSections.user4 && (
-                                                                        <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 1
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 2
-                                                                            </li>
-                                                                        </ul>
-                                                                    )}
                                                                 </li>
                                                                 <li className="mb-2 cursor-pointer pl-4" onClick={() => toggleDropdown('user5')}>
                                                                     <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
                                                                         {openSections.user5 ? '-' : '+'}
                                                                     </span>
                                                                     표준화위원회
-                                                                    {openSections.user5 && (
-                                                                        <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 1
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 2
-                                                                            </li>
-                                                                        </ul>
-                                                                    )}
                                                                 </li>
                                                                 <li className="mb-2 cursor-pointer pl-4" onClick={() => toggleDropdown('user6')}>
                                                                     <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
                                                                         {openSections.user6 ? '-' : '+'}
                                                                     </span>
                                                                     사업참가자
-                                                                    {openSections.user6 && (
-                                                                        <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 1
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 2
-                                                                            </li>
-                                                                        </ul>
-                                                                    )}
                                                                 </li>
                                                                 <li className="mb-2 cursor-pointer pl-4" onClick={() => toggleDropdown('user7')}>
                                                                     <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
                                                                         {openSections.user7 ? '-' : '+'}
                                                                     </span>
                                                                     ICT 표준화 포럼
-                                                                    {openSections.user7 && (
-                                                                        <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 1
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                Option 2
-                                                                            </li>
-                                                                        </ul>
-                                                                    )}
                                                                 </li>
                                                             </ul>
                                                         </div>

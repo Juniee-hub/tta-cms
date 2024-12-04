@@ -25,27 +25,23 @@ const ClassifyDialog: React.FC<ClassifyDialogProps> = ({ openCalssify, setOpenCa
     const [dragItem, setDragItem] = useState<string | null>(null);
 
     const [levels, setLevels] = useState<LevelBoxes>({
-        분류: [
-            { id: '1', title: '전공자능' },
-            { id: '2', title: '전공자능 기반' },
-        ],
-        'Lv.1': [],
+        분류: [{ id: '1', title: '전공자능' }],
+        'Lv.1': [{ id: '2', title: '전공자능 기반' }],
         'Lv.2': [
-            { id: '3', title: '학습' },
-            { id: '4', title: '진자' },
+            { id: '3', title: '인지' },
+            { id: '5', title: '학습' },
         ],
-        'Lv.3': [],
-        'Lv.4': [
-            { id: '5', title: '자기학습관점' },
-            { id: '6', title: '기본학습' },
-            { id: '7', title: '응용학습' },
-            { id: '8', title: '개념형성' },
+        'Lv.3': [
+            { id: '4', title: '기본학습' },
+            { id: '5', title: '응용학습' },
         ],
+        'Lv.4': [{ id: '6', title: '자기지도학습' }],
         'Lv.5': [
-            { id: '9', title: '융스페이스' },
-            { id: '10', title: '창조구조' },
-            { id: '11', title: '데이터모델' },
-            { id: '12', title: '프로토콜' },
+            { id: '7', title: '개념/정의' },
+            { id: '8', title: '융스페이스' },
+            { id: '9', title: '창조구조' },
+            { id: '10', title: '데이터모델' },
+            { id: '11', title: '프로토콜' },
         ],
         'Lv.6': [],
     });
@@ -150,18 +146,11 @@ const ClassifyDialog: React.FC<ClassifyDialogProps> = ({ openCalssify, setOpenCa
                                                                     }));
                                                                 }}
                                                                 group="shared"
-                                                                animation={200}
-                                                                delay={50}
-                                                                delayOnTouchOnly={true}
-                                                                touchStartThreshold={3}
-                                                                dragClass="dragging"
-                                                                ghostClass="ghost"
-                                                                forceFallback={true}
-                                                                onStart={() => (document.body.style.cursor = 'grabbing')}
-                                                                onEnd={() => (document.body.style.cursor = 'default')}
-                                                                className="min-h-[50px] flex-grow space-y-8"
-                                                                fallbackOnBody={true}
-                                                                direction="vertical"
+                                                                sort={false} // Disable sorting
+                                                                disabled={true} // Disable dragging
+                                                                className={`min-h-[50px] flex-grow space-y-8 ${
+                                                                    level === 'Lv.3' ? 'mt-[76px]' : level === 'Lv.4' ? 'mt-[152px]' : level === 'Lv.5' ? 'mt-[152px]' : ''
+                                                                }`}
                                                             >
                                                                 {boxes.map((box, index) => (
                                                                     <div
@@ -207,7 +196,9 @@ const ClassifyDialog: React.FC<ClassifyDialogProps> = ({ openCalssify, setOpenCa
                                                                             transition-colors hover:border-t-blue-400
                                                                             ${index === boxes.length - 1 ? 'cursor-not-allowed opacity-50' : ''}`}
                                                                             />
-
+                                                                            <div className="absolute left-2 top-1/2 -translate-y-1/2 transform border px-0.5">
+                                                                                <button className="text-lg text-gray-500">+</button>
+                                                                            </div>
                                                                             <span className="select-none text-sm">{box.title}</span>
 
                                                                             {level !== '분류' && (

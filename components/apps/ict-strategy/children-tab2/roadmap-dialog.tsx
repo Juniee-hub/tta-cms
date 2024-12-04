@@ -144,6 +144,8 @@ const RoadmapDialog = ({
                                                 전략 검색기준 페이지
                                             </label>
                                             <input id="version" type="text" className="form-input" placeholder="시작 페이지 ~ 종료 페이지" value={selectedRow?.techName || ''} />
+                                            <div className="text-lg font-bold">~</div>
+                                            <input id="version" type="text" className="form-input" placeholder="시작 페이지 ~ 종료 페이지" value={selectedRow?.techName2 || ''} />
                                         </div>
                                         {selectedType === '로드맵' && (
                                             <>
@@ -217,7 +219,7 @@ const RoadmapDialog = ({
                                                 {isEdit ? '수정' : '등록'}
                                             </button>
                                             <button type="button" className="btn btn-outline-dark ltr:ml-3 rtl:mr-3" onClick={() => setShowDialog(false)}>
-                                                {isEdit ? '목록' : '취소'}
+                                                {isEdit ? '목록' : '삭제'}
                                             </button>
                                         </div>
                                     </form>

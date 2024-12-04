@@ -52,6 +52,7 @@ const ComponentsPortalList = () => {
     const [dateModify, setdateModify] = useState<any>('2024-11-14');
     const [file, setFile] = useState<any>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [isEdit, setIsEdit] = useState<any>(false);
 
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
@@ -72,6 +73,7 @@ const ComponentsPortalList = () => {
     const openAddPublication = () => {
         setParams(JSON.parse(JSON.stringify(defaultParams)));
         setAddContactModal(!addContactModal);
+        setIsEdit(false);
     };
 
     const changeValue = (e: any) => {
@@ -85,6 +87,7 @@ const ComponentsPortalList = () => {
             setParams(filteredData);
         }
         setAddContactModal(true);
+        setIsEdit(true);
     };
 
     const handleFileChange = (e) => {
@@ -298,7 +301,7 @@ const ComponentsPortalList = () => {
                                         <IconX />
                                     </button>
                                     <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        {params.turn ? '표준화포털 공지사항 관리 수정' : ' 표준화포털 공지사항 관리 등록'}
+                                        {params.turn ? '공지사항 수정' : '표준화포털 공지사항 관리 등록'}
                                     </div>
                                     <div className="p-5">
                                         <form>
@@ -311,6 +314,7 @@ const ComponentsPortalList = () => {
                                                     options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
                                                     className="form-input"
                                                     onChange={(date) => setDate1(date)}
+                                                    disabled={isEdit}
                                                 />
                                                 <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
                                             </div>
@@ -324,6 +328,7 @@ const ComponentsPortalList = () => {
                                                         options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
                                                         className="form-input"
                                                         onChange={(date) => setdateModify(date)}
+                                                        disabled={isEdit}
                                                     />
                                                     <input type="text" id="dateExport" value={dateModify} readOnly className="hidden" />
                                                 </div>

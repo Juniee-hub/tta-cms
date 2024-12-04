@@ -231,10 +231,10 @@ const DetailedDialog = ({ showDetailed, setShowDetailed, standardItems, setStand
                                         ))}
                                         <div className="mt-8 flex justify-center gap-2">
                                             <button type="button" className="btn btn-primary">
-                                                등록
+                                                수정
                                             </button>
                                             <button type="button" className="btn btn-outline-dark" onClick={() => setShowDetailed(false)}>
-                                                취소/xí
+                                                목록
                                             </button>
                                         </div>
                                     </form>

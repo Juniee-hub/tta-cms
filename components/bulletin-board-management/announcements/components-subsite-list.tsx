@@ -21,19 +21,19 @@ type SubsiteProp = {
 };
 
 const rowData = [
-    { turn: '55', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '56', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '57', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '58', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '59', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '60', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '61', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '62', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '63', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'X ' },
-    { turn: '64', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '65', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '66', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
-    { turn: '67', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O' },
+    { turn: '55', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', url: '파일명.pdf', content: '공지내용 본문 표출' },
+    { turn: '56', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', url: '파일명.pdf', content: '공지내용 본문 표출' },
+    { turn: '57', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', url: '파일명.pdf', content: '공지내용 본문 표출' },
+    { turn: '58', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', url: '파일명.pdf', content: '공지내용 본문 표출' },
+    { turn: '59', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', url: '파일명.pdf', content: '공지내용 본문 표출' },
+    { turn: '60', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', url: '파일명.pdf', content: '공지내용 본문 표출' },
+    { turn: '61', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', url: '파일명.pdf', content: '공지내용 본문 표출' },
+    { turn: '62', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', url: '파일명.pdf', content: '공지내용 본문 표출' },
+    { turn: '63', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'X ', url: '파일명.pdf', content: '공지내용 본문 표출' },
+    { turn: '64', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', url: '파일명.pdf', content: '공지내용 본문 표출' },
+    { turn: '65', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', url: '파일명.pdf', content: '공지내용 본문 표출' },
+    { turn: '66', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', url: '파일명.pdf', content: '공지내용 본문 표출' },
+    { turn: '67', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', attachment: 'pdf', downloadNumber: '131', activate: 'O', url: '파일명.pdf', content: '공지내용 본문 표출' },
 ];
 
 const ComponentsSubsiteList = ({ title, titleModal }: SubsiteProp) => {
@@ -43,6 +43,9 @@ const ComponentsSubsiteList = ({ title, titleModal }: SubsiteProp) => {
         turn: '',
         title: '',
         user: '',
+        author: '',
+        url: '',
+        content: '',
     };
 
     // show/hide
@@ -54,7 +57,7 @@ const ComponentsSubsiteList = ({ title, titleModal }: SubsiteProp) => {
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
     const [date1, setDate1] = useState<any>('2024-11');
-
+    const [hidden, setHidden] = useState<any>(false);
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
@@ -74,6 +77,7 @@ const ComponentsSubsiteList = ({ title, titleModal }: SubsiteProp) => {
     const openAddPublication = () => {
         setParams(JSON.parse(JSON.stringify(defaultParams)));
         setAddContactModal(!addContactModal);
+        setHidden(false);
     };
 
     const changeValue = (e: any) => {
@@ -271,14 +275,14 @@ const ComponentsSubsiteList = ({ title, titleModal }: SubsiteProp) => {
                                     >
                                         <IconX />
                                     </button>
-                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">{titleModal}</div>
+                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">공지사항 수정</div>
                                     <div className="p-5">
                                         <form>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="title" className="w-28 shrink-0">
                                                     제목
                                                 </label>
-                                                <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
+                                                <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} disabled />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-28 shrink-0" htmlFor="dateExport">
@@ -289,20 +293,37 @@ const ComponentsSubsiteList = ({ title, titleModal }: SubsiteProp) => {
                                                     options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
                                                     className="form-input"
                                                     onChange={(date) => setDate1(date)}
+                                                    disabled
                                                 />
                                                 <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="author" className="w-28 shrink-0">
-                                                    첨부파일
+                                                    작성자
                                                 </label>
-                                                <input id="author" type="text" placeholder="작성자를 입력해 주세요" className="form-input" value={params.author} onChange={(e) => changeValue(e)} />
+                                                <input
+                                                    id="author"
+                                                    type="text"
+                                                    placeholder="작성자를 입력해 주세요"
+                                                    className="form-input"
+                                                    value={params.url}
+                                                    onChange={(e) => changeValue(e)}
+                                                    disabled
+                                                />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="author" className="w-28 shrink-0">
                                                     파일 다운로드수
                                                 </label>
-                                                <input id="author" type="text" placeholder="작성자를 입력해 주세요" className="form-input" value={params.author} onChange={(e) => changeValue(e)} />
+                                                <input
+                                                    id="author"
+                                                    type="text"
+                                                    placeholder="작성자를 입력해 주세요"
+                                                    className="form-input"
+                                                    value={params.downloadNumber}
+                                                    onChange={(e) => changeValue(e)}
+                                                    disabled
+                                                />
                                             </div>
                                             <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-28 shrink-0" htmlFor="desc">
@@ -313,8 +334,9 @@ const ComponentsSubsiteList = ({ title, titleModal }: SubsiteProp) => {
                                                     rows={3}
                                                     className="form-textarea min-h-[130px] resize-none"
                                                     placeholder="요약(키워드)를 입력해주세요"
-                                                    value={params.description}
+                                                    value={params.content}
                                                     onChange={(e) => changeValue(e)}
+                                                    disabled
                                                 ></textarea>
                                             </div>
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
@@ -350,7 +372,7 @@ const ComponentsSubsiteList = ({ title, titleModal }: SubsiteProp) => {
                                                 <button type="button" className="btn btn-outline-dark" onClick={openAddPublication}>
                                                     목록
                                                 </button>
-                                                {params.turn && (
+                                                {params.turn && hidden && (
                                                     <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
                                                         삭제
                                                     </button>

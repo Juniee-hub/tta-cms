@@ -22,6 +22,7 @@ export interface TableDataType {
     version: string;
     page: string;
     techName: string;
+    techName2: string;
     focusItem: string;
 }
 
@@ -65,6 +66,7 @@ export const tableData = [
         version: 'Ver.2024',
         page: '20 ~ 25',
         techName: '기술명 1',
+        techName2: '기술명 2',
         focusItem: '-',
     },
     {
@@ -81,6 +83,7 @@ export const tableData = [
         version: 'Ver.2025',
         page: '21 ~ 30',
         techName: '기술명 1',
+        techName2: '기술명 2',
         focusItem: '항목명 1, 항목명 2',
     },
     {
@@ -97,6 +100,7 @@ export const tableData = [
         version: 'Ver.2026',
         page: '21 ~ 30',
         techName: '기술명 1',
+        techName2: '기술명 2',
         focusItem: '항목명 1',
     },
     {
@@ -113,6 +117,7 @@ export const tableData = [
         version: 'Ver.2027',
         page: '21 ~ 30',
         techName: '기술명 1',
+        techName2: '기술명 2',
         focusItem: '항목명 1, 항목명 2',
     },
     {
@@ -129,6 +134,7 @@ export const tableData = [
         version: 'Ver.2024',
         page: '20 ~ 25',
         techName: '기술명 1',
+        techName2: '기술명 2',
         focusItem: '-',
     },
     {
@@ -145,7 +151,8 @@ export const tableData = [
         version: 'Ver.2025',
         page: '21 ~ 30',
         techName: '기술명 1',
-        focusItem: '항목명 1, 항목명 2, ...',
+        techName2: '기술명 2',
+        focusItem: '항목명 1, 항목명 2, 항목명 3',
     },
     {
         id: 7,
@@ -161,6 +168,7 @@ export const tableData = [
         version: 'Ver.2026',
         page: '21 ~ 30',
         techName: '기술명 1',
+        techName2: '기술명 2',
         focusItem: '항목명 1',
     },
     {
@@ -177,7 +185,8 @@ export const tableData = [
         version: 'Ver.2027',
         page: '21 ~ 30',
         techName: '기술명 1',
-        focusItem: '항목명 1',
+        techName2: '기술명 2',
+        focusItem: '항목명 1, 항목명 2, 항목명 3, 항목명 4',
     },
     {
         id: 9,
@@ -193,6 +202,7 @@ export const tableData = [
         version: 'Ver.2024',
         page: '20 ~ 25',
         techName: '기술명 1',
+        techName2: '기술명 2',
         focusItem: '-',
     },
     {
@@ -209,6 +219,7 @@ export const tableData = [
         version: 'Ver.2025',
         page: '21 ~ 30',
         techName: '기술명 1',
+        techName2: '기술명 2',
         focusItem: '항목명 1',
     },
     {
@@ -225,6 +236,7 @@ export const tableData = [
         version: 'Ver.2026',
         page: '21 ~ 30',
         techName: '기술명 1',
+        techName2: '기술명 2',
         focusItem: '항목명 1',
     },
     {
@@ -241,6 +253,7 @@ export const tableData = [
         version: 'Ver.2027',
         page: '21 ~ 30',
         techName: '기술명 1',
+        techName2: '기술명 2',
         focusItem: '항목명 1',
     },
 ];

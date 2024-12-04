@@ -12,6 +12,10 @@ import { data as initData, ManageData, tableData, TableDataType } from './makeDa
 import React from 'react';
 import ColorPicker from '@/components/colorPicker';
 import Image from 'next/image';
+import Dropdown from '@/components/dropdown';
+import IconCaretDown from '@/components/icon/icon-caret-down';
+import { useSelector } from 'react-redux';
+import { IRootState } from '@/store';
 
 interface ManageDataWithId extends ManageData {
     id: string;
@@ -35,10 +39,51 @@ const ComponentsTab2 = () => {
     const [selectedRow, setSelectedRow] = useState<TableDataType | null>(null);
     const [showDetailed, setShowDetailed] = useState(false);
     const [standardItems, setStandardItems] = useState([{ id: 1, title: '예시 중점 항목 1', pageStart: '21', pageEnd: '31' }]);
+    const [search, setSearch] = useState('');
     const [selectedType, setSelectedType] = useState('');
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [file, setFile] = useState<File | null>(null);
     const [newRowIds, setNewRowIds] = useState<string[]>([]);
+    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
+    const [selectedRows, setSelectedRows] = useState<number[]>([]);
+    const [selectAll, setSelectAll] = useState(false);
+    const [checkboxes, setCheckboxes] = useState({
+        '로드맵/전략맵': false,
+        활용맵: false,
+    });
+
+    const handleSelectAll = () => {
+        setSelectAll(!selectAll);
+        if (!selectAll) {
+            const allIds = currentItems.map((item) => item.id);
+            setSelectedRows(allIds);
+        } else {
+            setSelectedRows([]);
+        }
+    };
+
+    const handleSelectRow = (id: number) => {
+        setSelectedRows((prev) => {
+            if (prev.includes(id)) {
+                const newSelected = prev.filter((item) => item !== id);
+                setSelectAll(false);
+                return newSelected;
+            } else {
+                const newSelected = [...prev, id];
+                if (newSelected.length === currentItems.length) {
+                    setSelectAll(true);
+                }
+                return newSelected;
+            }
+        });
+    };
+
+    const handleCheckboxChangeDropdown = (option) => {
+        setCheckboxes((prev) => ({
+            ...prev,
+            [option]: !prev[option],
+        }));
+    };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const uploadedFile = e.target.files?.[0];
@@ -52,7 +97,7 @@ const ComponentsTab2 = () => {
     };
 
     const labelStyle = 'w-32 text-right font-medium whitespace-nowrap';
-    const handleCellClick = (e: React.MouseEvent<HTMLTableDataCellElement>, data: TableDataType) => {
+    const handleCellClick = (e: React.MouseEvent<HTMLElement>, data: TableDataType) => {
         e.preventDefault();
         if (data.type === '로드맵') {
             setSelectedRow(data);
@@ -459,11 +504,123 @@ const ComponentsTab2 = () => {
             {showRoadMap && (
                 <div>
                     <div className="table-responsive mb-5">
+                        <h1 className="my-6 text-lg font-bold">로드맵 전략맵 키워드 연결 관리</h1>
+                        <div className="mb-6 flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
+                            {/* Dropdown */}
+                            <div className="dropdown w-full sm:w-auto">
+                                <Dropdown
+                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
+                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                    button={
+                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
+                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">분야</span>
+                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
+                                        </div>
+                                    }
+                                >
+                                    <ul className="!min-w-[140px]">
+                                        {['로드맵/전략맵', '활용맵'].map((option, index) => (
+                                            <li key={index} className="flex flex-col text-nowrap" onClick={(e) => e.stopPropagation()}>
+                                                <div className="flex items-center px-4 py-1">
+                                                    <label className="mb-0 cursor-pointer">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={checkboxes[option]}
+                                                            onChange={() => handleCheckboxChangeDropdown(option)}
+                                                            className="form-checkbox"
+                                                            defaultValue={option}
+                                                        />
+                                                        <span>{option}</span>
+                                                    </label>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </Dropdown>
+                            </div>
+                            <div className="dropdown w-full sm:w-auto">
+                                <Dropdown
+                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
+                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                    button={
+                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
+                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">종류</span>
+                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
+                                        </div>
+                                    }
+                                >
+                                    <ul className="!min-w-[140px]">
+                                        {['로드맵/전략맵', '활용맵'].map((option, index) => (
+                                            <li key={index} className="flex flex-col text-nowrap" onClick={(e) => e.stopPropagation()}>
+                                                <div className="flex items-center px-4 py-1">
+                                                    <label className="mb-0 cursor-pointer">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={checkboxes[option]}
+                                                            onChange={() => handleCheckboxChangeDropdown(option)}
+                                                            className="form-checkbox"
+                                                            defaultValue={option}
+                                                        />
+                                                        <span>{option}</span>
+                                                    </label>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </Dropdown>
+                            </div>
+                            <div className="dropdown w-full sm:w-auto">
+                                <Dropdown
+                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
+                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                    button={
+                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
+                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">구분</span>
+                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
+                                        </div>
+                                    }
+                                >
+                                    <ul className="!min-w-[140px]">
+                                        {['로드맵/전략맵', '활용맵'].map((option, index) => (
+                                            <li key={index} className="flex flex-col text-nowrap" onClick={(e) => e.stopPropagation()}>
+                                                <div className="flex items-center px-4 py-1">
+                                                    <label className="mb-0 cursor-pointer">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={checkboxes[option]}
+                                                            onChange={() => handleCheckboxChangeDropdown(option)}
+                                                            className="form-checkbox"
+                                                            defaultValue={option}
+                                                        />
+                                                        <span>{option}</span>
+                                                    </label>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </Dropdown>
+                            </div>
+                            <div className="w-full">
+                                <div className="flex">
+                                    <input
+                                        type="text"
+                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                        placeholder="검색어 입력"
+                                        value={search}
+                                        onChange={(e) => setSearch(e.target.value)}
+                                    />
+
+                                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                        검색
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                         <table>
                             <thead>
                                 <tr>
                                     <th className="text-center">
-                                        <input type="checkbox" className="form-checkbox" />
+                                        <input type="checkbox" className="form-checkbox" checked={selectAll} onChange={handleSelectAll} />
                                     </th>
                                     <th className="text-center">No</th>
                                     <th className="text-center">분야</th>
@@ -477,14 +634,14 @@ const ComponentsTab2 = () => {
                                     <th className="text-center">버전</th>
                                     <th className="text-center">전략 검색기준 페이지</th>
                                     <th className="text-center">표준화 대상 기술명</th>
-                                    <th className="text-center">중점 표준화 항목명</th>
+                                    <th className="max-w-[140px] text-center">중점 표준화 항목명</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {currentItems.map((data) => (
-                                    <tr key={data.id}>
-                                        <td className="text-center">
-                                            <input type="checkbox" className="form-checkbox" />
+                                    <tr key={data.id} onClick={(e) => handleCellClick(e, data)} className="cursor-pointer hover:bg-gray-100">
+                                        <td className="text-center" onClick={(e) => e.stopPropagation()}>
+                                            <input type="checkbox" className="form-checkbox" checked={selectedRows.includes(data.id)} onChange={() => handleSelectRow(data.id)} />
                                         </td>
                                         <td className="text-center">
                                             <div className="whitespace-nowrap">{data.no}</div>
@@ -496,13 +653,18 @@ const ComponentsTab2 = () => {
                                         <td className="text-center">{data.lv4}</td>
                                         <td className="text-center">{data.lv5}</td>
                                         <td className="text-center">{data.lv6}</td>
-                                        <td className="cursor-pointer text-center hover:bg-gray-100" onClick={(e) => handleCellClick(e, data)}>
-                                            {data.type}
-                                        </td>
+                                        <td className="text-center">{data.type}</td>
                                         <td className="text-center">{data.version}</td>
                                         <td className="text-center">{data.page}</td>
                                         <td className="text-center">{data.techName}</td>
-                                        <td className="text-center">{data.focusItem}</td>
+                                        <td className="group relative text-center">
+                                            <div className="max-w-[200px] truncate">{data.focusItem}</div>
+                                            {data.focusItem.length > 30 && (
+                                                <div className="invisible absolute left-0 z-50 w-auto min-w-[200px] whitespace-normal rounded bg-black p-2 text-white opacity-0 group-hover:visible group-hover:opacity-100">
+                                                    {data.focusItem}
+                                                </div>
+                                            )}
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -539,7 +701,7 @@ const ComponentsTab2 = () => {
                                 등록
                             </button>
                             <button type="button" className="btn btn-outline-dark mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3">
-                                취소
+                                삭제
                             </button>
                         </div>
                     </div>

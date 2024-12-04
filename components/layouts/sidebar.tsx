@@ -24,6 +24,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     const [submenuOpen, setSubmenuOpen] = useState<{ [key: string]: boolean }>({});
     const [subSubmenuOpen, setSubSubmenuOpen] = useState<{ [key: string]: boolean }>({});
     const [sub2SubmenuOpen, setSub2SubmenuOpen] = useState<{ [key: string]: boolean }>({});
+    const [sub3SubmenuOpen, setSub3SubmenuOpen] = useState<{ [key: string]: boolean }>({});
     const [activePath, setActivePath] = useState<string | null>(null);
     const updateBreadcrumbs = (currentLabel: string, parentLabels: string[] = []) => {
         setBreadcrumbs([...parentLabels, currentLabel]);
@@ -133,6 +134,14 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
         return false;
     };
 
+    const isSub2MenuActive = (sub2item: any): boolean => {
+        if (sub2item.href === pathName) return true;
+        if (sub2item.sub3Submenu) {
+            return sub2item.sub3Submenu.some((sub3item: any) => sub3item.href === pathName);
+        }
+        return false;
+    };
+
     const toggleMenu = (menu: string) => {
         setSubmenuOpen((prev) => ({
             ...prev,
@@ -149,6 +158,13 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
 
     const toggleSub2Menu = (menu: string) => {
         setSub2SubmenuOpen((prev) => ({
+            ...prev,
+            [menu]: !prev[menu],
+        }));
+    };
+
+    const toggleSub3Menu = (menu: string) => {
+        setSub3SubmenuOpen((prev) => ({
             ...prev,
             [menu]: !prev[menu],
         }));
@@ -226,11 +242,9 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                                   }`}
                                                               >
                                                                   <span>{subitem.label}</span>
-                                                                  <span className="ml-auto">
-                                                                      <IconCaretDown
-                                                                          className={`h-3.5 w-3.5 transition-transform duration-300 ${subSubmenuOpen[subitem.label] ? 'rotate-0' : '-rotate-90'}`}
-                                                                      />
-                                                                  </span>
+                                                                  <IconCaretDown
+                                                                      className={`h-3.5 w-3.5 transition-transform duration-300 ${subSubmenuOpen[subitem.label] ? 'rotate-0' : '-rotate-90'}`}
+                                                                  />
                                                               </button>
 
                                                               <AnimateHeight duration={300} height={subSubmenuOpen[subitem.label] ? 'auto' : 0}>
@@ -262,28 +276,79 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                                                           }`}
                                                                                       >
                                                                                           <span>{subsubitem.label}</span>
-                                                                                          <span className="ml-auto">
-                                                                                              <IconCaretDown
-                                                                                                  className={`h-3.5 w-3.5 transition-transform duration-300 ${
-                                                                                                      sub2SubmenuOpen[subsubitem.label] ? 'rotate-0' : '-rotate-90'
-                                                                                                  }`}
-                                                                                              />
-                                                                                          </span>
+                                                                                          <IconCaretDown
+                                                                                              className={`h-3.5 w-3.5 transition-transform duration-300 ${
+                                                                                                  sub2SubmenuOpen[subsubitem.label] ? 'rotate-0' : '-rotate-90'
+                                                                                              }`}
+                                                                                          />
                                                                                       </button>
                                                                                       <AnimateHeight duration={300} height={sub2SubmenuOpen[subsubitem.label] ? 'auto' : 0}>
                                                                                           <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
                                                                                               {subsubitem.sub2Submenu?.map((sub2item, sub2Index) => (
                                                                                                   <li key={sub2Index}>
-                                                                                                      <Link
-                                                                                                          href={sub2item.href}
-                                                                                                          className={`nav-link ${
-                                                                                                              pathName === sub2item.href
-                                                                                                                  ? '!bg-gray-50/25 font-semibold text-primary dark:!bg-gray-900/25'
-                                                                                                                  : ''
-                                                                                                          }`}
-                                                                                                      >
-                                                                                                          {sub2item.label}
-                                                                                                      </Link>
+                                                                                                      {sub2item.sub3Submenu ? (
+                                                                                                          <>
+                                                                                                              <button
+                                                                                                                  type="button"
+                                                                                                                  onClick={() => {
+                                                                                                                      toggleSub3Menu(sub2item.label);
+                                                                                                                      updateBreadcrumbs(sub2item.label, [item.label, subitem.label, subsubitem.label]);
+                                                                                                                  }}
+                                                                                                                  className={`nav-link group flex w-full items-center justify-between pr-1.5 ${
+                                                                                                                      sub3SubmenuOpen[sub2item.label] && isSub2MenuActive(sub2item)
+                                                                                                                          ? '!bg-gray-50/25 font-semibold text-primary dark:!bg-gray-900/25'
+                                                                                                                          : ''
+                                                                                                                  }`}
+                                                                                                              >
+                                                                                                                  <span>{sub2item.label}</span>
+                                                                                                                  <IconCaretDown
+                                                                                                                      className={`h-3.5 w-3.5 transition-transform duration-300 ${
+                                                                                                                          sub3SubmenuOpen[sub2item.label] ? 'rotate-0' : '-rotate-90'
+                                                                                                                      }`}
+                                                                                                                  />
+                                                                                                              </button>
+                                                                                                              <AnimateHeight duration={300} height={sub3SubmenuOpen[sub2item.label] ? 'auto' : 0}>
+                                                                                                                  <ul className="border-l border-gray-300 pl-4 dark:border-gray-700">
+                                                                                                                      {sub2item.sub3Submenu?.map((sub3item, sub3Index) => (
+                                                                                                                          <li key={sub3Index}>
+                                                                                                                              <Link
+                                                                                                                                  href={sub3item.href}
+                                                                                                                                  onClick={() =>
+                                                                                                                                      updateBreadcrumbs(sub3item.label, [
+                                                                                                                                          item.label,
+                                                                                                                                          subitem.label,
+                                                                                                                                          subsubitem.label,
+                                                                                                                                          sub2item.label,
+                                                                                                                                      ])
+                                                                                                                                  }
+                                                                                                                                  className={`nav-link ${
+                                                                                                                                      pathName === sub3item.href
+                                                                                                                                          ? '!bg-gray-50/10 font-semibold text-primary dark:!bg-gray-900/10'
+                                                                                                                                          : ''
+                                                                                                                                  }`}
+                                                                                                                              >
+                                                                                                                                  {sub3item.label}
+                                                                                                                              </Link>
+                                                                                                                          </li>
+                                                                                                                      ))}
+                                                                                                                  </ul>
+                                                                                                              </AnimateHeight>
+                                                                                                          </>
+                                                                                                      ) : (
+                                                                                                          <Link
+                                                                                                              href={sub2item.href}
+                                                                                                              onClick={() =>
+                                                                                                                  updateBreadcrumbs(sub2item.label, [item.label, subitem.label, subsubitem.label])
+                                                                                                              }
+                                                                                                              className={`nav-link ${
+                                                                                                                  pathName === sub2item.href
+                                                                                                                      ? '!bg-gray-50/25 font-semibold text-primary dark:!bg-gray-900/25'
+                                                                                                                      : ''
+                                                                                                              }`}
+                                                                                                          >
+                                                                                                              {sub2item.label}
+                                                                                                          </Link>
+                                                                                                      )}
                                                                                                   </li>
                                                                                               ))}
                                                                                           </ul>
