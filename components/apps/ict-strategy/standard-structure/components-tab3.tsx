@@ -286,7 +286,7 @@ const ComponentsTab3 = () => {
                         className="table-hover whitespace-nowrap"
                         records={recordsData}
                         columns={[
-                            { accessor: 'keywords', title: '키워드', textAlign: 'center', textAlign: 'center' },
+                            { accessor: 'keywords', title: '키워드', textAlign: 'center' },
                             { accessor: 'artificial_intelligence', title: '인공지능', textAlign: 'center' },
                             { accessor: 'data', title: '데이터', textAlign: 'center' },
                             { accessor: 'mobile_communications', title: '이동통신', textAlign: 'center' },
