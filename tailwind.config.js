@@ -61,6 +61,14 @@ module.exports = {
                     light: '#e0e6ed',
                     dark: '#888ea8',
                 },
+                blue: {
+                    300:"#0053A0",
+                    900: "#00386B",
+                    light:"#D1E9FF"
+                },
+                gray: {
+                200:"#CDD7E1"
+                },
             },
             fontFamily: {
                 nunito: ['var(--font-nunito)'],

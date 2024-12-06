@@ -345,12 +345,12 @@ const ComponentsTab4: React.FC = () => {
                         {
                             accessor: 'standard_number',
                             title: '표준번호',
-                            textAlign: 'left',
+                            textAlign: 'center',
                         },
                         {
                             accessor: 'standard_name',
                             title: '표준명',
-                            textAlign: 'left',
+                            textAlign: 'center',
                         },
                         {
                             accessor: 'views',

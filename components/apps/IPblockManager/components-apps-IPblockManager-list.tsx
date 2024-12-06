@@ -205,39 +205,46 @@ const IPblockManagerListTable = () => {
                                 title: '순번',
                                 sortable: true,
                                 hidden: hideCols.includes('turn'),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'name',
                                 title: '관리용 이름',
                                 sortable: true,
                                 hidden: hideCols.includes('name'),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'ip',
                                 title: 'IP주소',
                                 sortable: true,
                                 hidden: hideCols.includes('modificipationDate'),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'status',
                                 title: '허용/차단 여부',
                                 sortable: true,
                                 hidden: hideCols.includes('status'),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'edit',
                                 title: '수정',
                                 sortable: true,
+                                textAlign: 'center',
                                 render: (record) => (
-                                    <button
-                                        onClick={() => {
-                                            handleRowClick(record as RowData);
-                                        }}
-                                        type="button"
-                                        className="btn btn-success"
-                                    >
-                                        수정
-                                    </button>
+                                    <div className="flex justify-center">
+                                        <button
+                                            onClick={() => {
+                                                handleRowClick(record as RowData);
+                                            }}
+                                            type="button"
+                                            className="btn btn-success"
+                                        >
+                                            수정
+                                        </button>
+                                    </div>
                                 ),
                             },
                         ]}

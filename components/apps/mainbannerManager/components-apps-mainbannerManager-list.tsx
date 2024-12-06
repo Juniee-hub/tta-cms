@@ -181,21 +181,25 @@ const MainBannerListTable = () => {
                                 accessor: 'bannerId',
                                 title: '배너ID',
                                 width: 80,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'order',
                                 title: '순번',
                                 width: 60,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'bannerName',
                                 title: '배너명',
                                 width: 150,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'link',
                                 title: '링크',
                                 width: 180,
+                                textAlign: 'center',
                                 render: (record) => (
                                     <a href={record.link as string} target="_blank" rel="noopener noreferrer">
                                         {record.link as string}
@@ -216,6 +220,7 @@ const MainBannerListTable = () => {
                                 accessor: 'date',
                                 title: '등록일',
                                 width: 120,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'imageUrl',
@@ -232,6 +237,7 @@ const MainBannerListTable = () => {
                                 accessor: 'edit',
                                 title: '수정',
                                 width: 120,
+                                textAlign: 'center',
                                 render: (record: BannerData) => (
                                     <button onClick={() => handleEditClick(record)} type="button" className="btn btn-success">
                                         수정
@@ -241,6 +247,7 @@ const MainBannerListTable = () => {
                             {
                                 accessor: 'delete',
                                 title: '삭제',
+                                textAlign: 'center',
                                 render: () => (
                                     <div className="flex h-7 w-12 items-center justify-center text-nowrap rounded-md bg-red-500 shadow-md transition-colors duration-200 hover:bg-red-600">
                                         <button type="button" className="btn btn-danger" onClick={() => setModalDel(true)}>
@@ -252,7 +259,6 @@ const MainBannerListTable = () => {
                         ]}
                         highlightOnHover
                         minHeight={200}
-                        withColumnBorders
                     />
                     <Transition appear show={modal3} as={Fragment}>
                         <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>

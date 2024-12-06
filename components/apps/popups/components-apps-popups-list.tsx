@@ -419,6 +419,7 @@ const PopUpsListTable = () => {
                                 title: '타이틀',
                                 sortable: true,
                                 hidden: hideCols.includes('title'),
+                                textAlign: 'center',
                                 // textAlign: 'center',
                             },
                             {
@@ -426,6 +427,7 @@ const PopUpsListTable = () => {
                                 title: '우선순위',
                                 sortable: true,
                                 hidden: hideCols.includes('priority'),
+                                textAlign: 'center',
                                 // textAlign: 'center',
                             },
                             {
@@ -433,6 +435,7 @@ const PopUpsListTable = () => {
                                 title: '표출기간',
                                 sortable: true,
                                 hidden: hideCols.includes('display_period'),
+                                textAlign: 'center',
                                 // textAlign: 'center',
                             },
                             {
@@ -447,6 +450,7 @@ const PopUpsListTable = () => {
                                 title: '등록일',
                                 sortable: true,
                                 hidden: hideCols.includes('registration_date'),
+                                textAlign: 'center',
                                 // textAlign: 'center',
                             },
                             {
@@ -454,13 +458,15 @@ const PopUpsListTable = () => {
                                 title: '마지막 수정일',
                                 sortable: true,
                                 hidden: hideCols.includes('last_modified_date'),
+                                textAlign: 'center',
                                 // textAlign: 'center',
                             },
                             {
                                 accessor: 'edit',
                                 title: '수정',
+                                textAlign: 'center',
                                 render: (record) => (
-                                    <div className="flex">
+                                    <div className="flex justify-center">
                                         <button onClick={() => handleEditClick(record)} type="button" className="btn btn-success">
                                             수정
                                         </button>

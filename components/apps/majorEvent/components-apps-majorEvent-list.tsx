@@ -134,9 +134,11 @@ const MajorEventListTable = () => {
                             title: '사이트명',
                             sortable: true,
                             render: (record) => (
-                                <button onClick={() => setModal2(true)} className="w-full text-left text-blue-500 underline">
-                                    {(record as RowData).sitename}
-                                </button>
+                                <div className="flex justify-center">
+                                    <button onClick={() => setModal2(true)} className="w-full text-left text-blue-500 underline">
+                                        {(record as RowData).sitename}
+                                    </button>
+                                </div>
                             ),
                         },
                         {

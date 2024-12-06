@@ -110,20 +110,24 @@ const SiteManagerListTable = () => {
                                 accessor: 'turn',
                                 title: '순번',
                                 sortable: true,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'siteID',
                                 title: '사이트ID',
                                 sortable: true,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'sitename',
                                 title: '사이트명',
                                 sortable: true,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'edit',
                                 title: '수정',
+                                textAlign: 'center',
                                 render: (record: Record<string, unknown>) => (
                                     <button
                                         onClick={() => {
@@ -446,25 +450,30 @@ const SiteManagerListTable = () => {
                                                             accessor: 'turn',
                                                             title: '순번',
                                                             sortable: true,
+                                                            textAlign: 'center',
                                                         },
                                                         {
                                                             accessor: 'date',
                                                             title: '일자',
                                                             sortable: true,
+                                                            textAlign: 'center',
                                                         },
                                                         {
                                                             accessor: 'siteName',
                                                             title: '사이트명',
                                                             sortable: true,
+                                                            textAlign: 'center',
                                                         },
                                                         {
                                                             accessor: 'author',
                                                             title: '작성자',
                                                             sortable: true,
+                                                            textAlign: 'center',
                                                         },
                                                         {
                                                             accessor: 'delete',
                                                             title: '선택',
+                                                            textAlign: 'center',
                                                             render: () => (
                                                                 <>
                                                                     <div className="flex h-8 w-12 items-center justify-center rounded-md bg-green-500 shadow-md transition-colors duration-200 hover:bg-green-600">

@@ -431,6 +431,7 @@ const RoadmapStrategyMapList = () => {
                                     accessor: 'version',
                                     title: 'Ver.',
                                     width: 120,
+                                    textAlign: 'center',
                                 },
                                 {
                                     accessor: 'title',

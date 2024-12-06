@@ -205,21 +205,26 @@ const MemberManagerListTable = () => {
                                     title: '순번',
                                     sortable: true,
                                     hidden: hideCols.includes('number'),
+                                    textAlign: 'center',
                                 },
                                 {
                                     accessor: 'id',
                                     title: 'ID',
                                     sortable: true,
                                     hidden: hideCols.includes('id'),
+                                    textAlign: 'center',
                                 },
                                 {
                                     accessor: 'name',
                                     title: '이름',
                                     sortable: true,
+                                    textAlign: 'center',
                                     render: (record) => (
-                                        <button onClick={() => handleRowClick(record as RowData)} className="w-full text-left text-blue-500 underline">
-                                            {(record as RowData).name}
-                                        </button>
+                                        <div className="flex justify-center">
+                                            <button onClick={() => handleRowClick(record as RowData)} className="w-full text-left text-blue-500 underline">
+                                                {(record as RowData).name}
+                                            </button>
+                                        </div>
                                     ),
                                 },
                                 {
@@ -227,17 +232,20 @@ const MemberManagerListTable = () => {
                                     title: '소속',
                                     sortable: true,
                                     hidden: hideCols.includes('department'),
+                                    textAlign: 'center',
                                 },
                                 {
                                     accessor: 'activationStatus',
                                     title: '활성화 여부',
                                     sortable: true,
                                     hidden: hideCols.includes('activationStatus'),
+                                    textAlign: 'center',
                                 },
                                 {
                                     accessor: 'firstLoginDate',
                                     title: '포털 최초 접속일',
                                     sortable: true,
+                                    textAlign: 'center',
                                     hidden: hideCols.includes('firstLoginDate'),
                                 },
                                 {
@@ -245,6 +253,7 @@ const MemberManagerListTable = () => {
                                     title: '포털 마지막 접속일',
                                     sortable: true,
                                     hidden: hideCols.includes('lastLoginDate'),
+                                    textAlign: 'center',
                                 },
                             ]}
                             highlightOnHover

@@ -13,7 +13,25 @@ table > thead > tr > th.mantine-187dsit {
     @apply bg-transparent;
 }
 .datatables table tbody tr td {
-    @apply whitespace-normal !border-0 !border-none;
+    @apply whitespace-normal border border-gray-200 dark:border-[#191e3a];
+}
+
+/* Bỏ border-left của cột đầu tiên */
+.datatables table tbody tr td:first-child {
+    @apply !border-l-0;
+}
+
+/* Bỏ border-right của cột cuối cùng */
+.datatables table tbody tr td:last-child {
+    @apply !border-r-0;
+}
+
+/* Đảm bảo các ô header (th) cũng bỏ viền tương tự */
+.datatables table thead tr th:first-child {
+    @apply !border-l-0;
+}
+.datatables table thead tr th:last-child {
+    @apply !border-r-0;
 }
 table tr .mantine-Checkbox-root {
     @apply flex;

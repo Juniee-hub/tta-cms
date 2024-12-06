@@ -215,34 +215,41 @@ const TermsManagerListTable = () => {
                                 title: '순번',
                                 sortable: true,
                                 hidden: hideCols.includes('turn'),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
                                 title: '제목',
                                 sortable: true,
                                 hidden: hideCols.includes('title'),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'modificationDate',
                                 title: '수정일',
                                 sortable: true,
                                 hidden: hideCols.includes('modificationDate'),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'registrationDate',
                                 title: '등록일',
                                 sortable: true,
                                 hidden: hideCols.includes('registrationDate'),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'edit',
                                 title: '수정',
                                 sortable: true,
                                 hidden: hideCols.includes('edit'),
+                                textAlign: 'center',
                                 render: (record) => (
-                                    <button onClick={() => handleRowClick(record as RowData)} type="button" className="btn btn-success">
-                                        수정
-                                    </button>
+                                    <div className="flex justify-center">
+                                        <button onClick={() => handleRowClick(record as RowData)} type="button" className="btn btn-success">
+                                            수정
+                                        </button>
+                                    </div>
                                 ),
                             },
                         ]}

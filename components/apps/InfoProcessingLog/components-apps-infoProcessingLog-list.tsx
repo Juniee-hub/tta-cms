@@ -283,12 +283,14 @@ const InfoProcessingLogListTable = () => {
                             title: '순번',
                             sortable: true,
                             hidden: hideCols.includes('number'),
+                            textAlign: 'center',
                         },
                         {
                             accessor: 'infoProviderId',
                             title: '정보주체 ID',
                             sortable: true,
                             hidden: hideCols.includes('infoProviderId'),
+                            textAlign: 'center',
                         },
 
                         {
@@ -296,42 +298,49 @@ const InfoProcessingLogListTable = () => {
                             title: '정보주체 이름',
                             sortable: true,
                             hidden: hideCols.includes('infoProviderName'),
+                            textAlign: 'center',
                         },
                         {
                             accessor: 'handlerId',
                             title: '처리자 정보 ID',
                             sortable: true,
                             hidden: hideCols.includes('handlerId'),
+                            textAlign: 'center',
                         },
                         {
                             accessor: 'handlerName',
                             title: '처리자명 이름',
                             sortable: true,
                             hidden: hideCols.includes('handlerName'),
+                            textAlign: 'center',
                         },
                         {
                             accessor: 'task',
                             title: '수행업무',
                             sortable: true,
                             hidden: hideCols.includes('task'),
+                            textAlign: 'center',
                         },
                         {
                             accessor: 'subject',
                             title: '목적',
                             sortable: true,
                             hidden: hideCols.includes('subject'),
+                            textAlign: 'center',
                         },
                         {
                             accessor: 'ipAddress',
                             title: '접속지',
                             sortable: true,
                             hidden: hideCols.includes('ipAddress'),
+                            textAlign: 'center',
                         },
                         {
                             accessor: 'accessDate',
                             title: '접속일자',
                             sortable: true,
                             hidden: hideCols.includes('accessDate'),
+                            textAlign: 'center',
                         },
                     ]}
                     highlightOnHover

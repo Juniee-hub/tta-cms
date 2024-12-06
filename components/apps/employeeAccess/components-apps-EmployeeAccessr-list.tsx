@@ -226,24 +226,30 @@ const EmployeeAccessListTable = () => {
                         className="table-hover whitespace-nowrap"
                         records={recordsData}
                         columns={[
-                            { accessor: 'index', title: '순번' },
+                            { accessor: 'index', title: '순번', textAlign: 'center' },
                             {
                                 accessor: 'id_employee',
                                 title: 'ID',
+                                textAlign: 'center',
                                 render: (record) => (
-                                    <button onClick={() => handleRowClick(record as RowData)} className="w-full text-left text-blue-500 underline">
-                                        {(record as RowData).id_employee}
-                                    </button>
+                                    <div className="flex justify-center">
+                                        <button onClick={() => handleRowClick(record as RowData)} className="w-full text-left text-blue-500 underline">
+                                            {(record as RowData).id_employee}
+                                        </button>
+                                    </div>
                                 ),
                             },
-                            { accessor: 'name', title: '이름' },
-                            { accessor: 'department', title: '소속' },
+                            { accessor: 'name', title: '이름', textAlign: 'center' },
+                            { accessor: 'department', title: '소속', textAlign: 'center' },
                             {
                                 accessor: 'permissions',
                                 title: '부여된 권한명',
+                                textAlign: 'center',
                                 render: (record) => (
                                     <Tippy content={<TooltipContent />} placement="bottom" theme="custom-white">
-                                        <button className="w-full text-left">{(record as RowData).permissions}</button>
+                                        <div className="flex justify-center">
+                                            <button className="w-full text-left">{(record as RowData).permissions}</button>
+                                        </div>
                                     </Tippy>
                                 ),
                             },
@@ -345,11 +351,12 @@ const EmployeeAccessListTable = () => {
                                                             className="table-hover whitespace-nowrap"
                                                             records={rowData2}
                                                             columns={[
-                                                                { accessor: 'permissionName', title: '권한 명' },
-                                                                { accessor: 'createDate', title: '등록일' },
-                                                                { accessor: 'updateDate', title: '수정일' },
+                                                                { accessor: 'permissionName', title: '권한 명', textAlign: 'center' },
+                                                                { accessor: 'createDate', title: '등록일', textAlign: 'center' },
+                                                                { accessor: 'updateDate', title: '수정일', textAlign: 'center' },
                                                                 {
                                                                     accessor: 'permissions',
+                                                                    textAlign: 'center',
                                                                     title: '선택',
                                                                     render: (record) => (
                                                                         <input

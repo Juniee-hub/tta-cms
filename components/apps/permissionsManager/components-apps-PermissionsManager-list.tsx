@@ -119,21 +119,25 @@ const PermissionsManagerListTable = () => {
                                 accessor: 'permissionName',
                                 title: '권한 명',
                                 sortable: true,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'registrationDate',
                                 title: '등록일',
                                 sortable: true,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'modificationDate',
                                 title: '수정일',
+                                textAlign: 'center',
                                 sortable: true,
                             },
                             {
                                 accessor: 'delete',
                                 title: '삭제',
                                 sortable: true,
+                                textAlign: 'center',
                                 render: () => (
                                     <div className="flex h-8 w-12 items-center justify-center rounded-md shadow-md transition-colors duration-200">
                                         <button type="button" className="btn btn-danger text-nowrap" onClick={() => setModalDel(true)}>

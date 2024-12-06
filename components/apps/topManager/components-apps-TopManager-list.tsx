@@ -86,21 +86,25 @@ const TopManagerListTable = () => {
                             accessor: 'number',
                             title: '순번',
                             sortable: true,
+                            textAlign: 'center',
                         },
                         {
                             accessor: 'adminName',
                             title: '최고관리자',
                             sortable: true,
+                            textAlign: 'center',
                         },
                         {
                             accessor: 'userID',
                             title: '아이디',
                             sortable: true,
+                            textAlign: 'center',
                         },
                         {
                             accessor: 'change',
                             title: '최고관리자 변경',
                             sortable: true,
+                            textAlign: 'center',
                             render: () => (
                                 <>
                                     <div className="mb-5">
@@ -214,24 +218,28 @@ const TopManagerListTable = () => {
                                                                                     title: '순번',
                                                                                     sortable: true,
                                                                                     hidden: hideCols.includes('turn'),
+                                                                                    textAlign: 'center',
                                                                                 },
                                                                                 {
                                                                                     accessor: 'name',
                                                                                     title: '이름',
                                                                                     sortable: true,
                                                                                     hidden: hideCols.includes('name'),
+                                                                                    textAlign: 'center',
                                                                                 },
                                                                                 {
                                                                                     accessor: 'department',
                                                                                     title: '부서',
                                                                                     sortable: true,
                                                                                     hidden: hideCols.includes('department'),
+                                                                                    textAlign: 'center',
                                                                                 },
                                                                                 {
                                                                                     accessor: 'point',
                                                                                     title: '직위',
                                                                                     sortable: true,
                                                                                     hidden: hideCols.includes('point'),
+                                                                                    textAlign: 'center',
                                                                                 },
                                                                             ]}
                                                                             highlightOnHover

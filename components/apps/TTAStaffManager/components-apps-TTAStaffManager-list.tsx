@@ -409,24 +409,28 @@ const TTAStaffManagerListTable = () => {
                                                                 title: '순번',
                                                                 sortable: true,
                                                                 hidden: hideCols.includes('turn'),
+                                                                textAlign: 'center',
                                                             },
                                                             {
                                                                 accessor: 'name',
                                                                 title: '이름',
                                                                 sortable: true,
                                                                 hidden: hideCols.includes('name'),
+                                                                textAlign: 'center',
                                                             },
                                                             {
                                                                 accessor: 'department',
                                                                 title: '부서',
                                                                 sortable: true,
                                                                 hidden: hideCols.includes('department'),
+                                                                textAlign: 'center',
                                                             },
                                                             {
                                                                 accessor: 'point',
                                                                 title: '직위',
                                                                 sortable: true,
                                                                 hidden: hideCols.includes('point'),
+                                                                textAlign: 'center',
                                                             },
                                                         ]}
                                                         highlightOnHover
@@ -463,22 +467,27 @@ const TTAStaffManagerListTable = () => {
                                 title: '순번',
                                 sortable: true,
                                 hidden: hideCols.includes('number'),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'id',
                                 title: 'ID',
                                 sortable: true,
                                 hidden: hideCols.includes('id'),
+                                textAlign: 'center',
                             },
 
                             {
                                 accessor: 'name',
                                 title: '이름',
                                 sortable: true,
+                                textAlign: 'center',
                                 render: (record) => (
-                                    <button onClick={() => handleRowClick(record as RowData)} className="w-full text-left text-blue-500 underline">
-                                        {(record as RowData).name}
-                                    </button>
+                                    <div className="flex justify-center">
+                                        <button onClick={() => handleRowClick(record as RowData)} className="w-full text-left text-blue-500 underline">
+                                            {(record as RowData).name}
+                                        </button>
+                                    </div>
                                 ),
                             },
                             {
@@ -486,42 +495,49 @@ const TTAStaffManagerListTable = () => {
                                 title: '이메일',
                                 sortable: true,
                                 hidden: hideCols.includes('email'),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'organization',
                                 title: '소속',
                                 sortable: true,
                                 hidden: hideCols.includes('organization'),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'department',
                                 title: '부서',
                                 sortable: true,
                                 hidden: hideCols.includes('department'),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'position',
                                 title: '직위',
                                 sortable: true,
                                 hidden: hideCols.includes('position'),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'activationStatus',
                                 title: '활성화 여부',
                                 sortable: true,
                                 hidden: hideCols.includes('activationStatus'),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'lastLoginDate',
                                 title: '포털 마지막 접속일',
                                 sortable: true,
                                 hidden: hideCols.includes('lastLoginDate'),
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'delete',
                                 title: '삭제',
                                 sortable: true,
                                 hidden: hideCols.includes('delete'),
+                                textAlign: 'center',
                                 render: () => (
                                     <div className="flex h-8 w-12 items-center justify-center transition-colors duration-200">
                                         <div className=" cursor-pointer" onClick={() => setModalDel(true)}>
