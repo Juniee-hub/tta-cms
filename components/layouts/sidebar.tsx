@@ -227,9 +227,13 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                               <Link
                                                                   href={subitem.href || '/'}
                                                                   onClick={() => updateBreadcrumbs(subitem.label, [item.label])}
-                                                                  className={`nav-link rounded-md hover:!bg-gray-50/50 hover:!text-white ${
-                                                                      pathName === subitem.href ? '!bg-gray-50 font-semibold text-blue-300 dark:!bg-gray-900' : ''
-                                                                  }`}
+                                                                  className={`nav-link rounded-md 
+                                                                    ${
+                                                                        pathName === subitem.href
+                                                                            ? '!bg-blue-light font-semibold text-blue-300 dark:!bg-gray-900'
+                                                                            : 'hover:!bg-gray-50/50 hover:!text-white'
+                                                                    }
+                                                                `}
                                                               >
                                                                   {subitem.label}
                                                               </Link>
