@@ -467,19 +467,6 @@ const SurveyManager = () => {
                                                     </label>
                                                     <input id="title" type="text" className="form-input" placeholder="텍스트 입력폼" value={formData.title} onChange={handleInputChange} />
                                                 </div>
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="date" className="w-24 shrink-0 sm:w-32">
-                                                        발행일
-                                                    </label>
-                                                    <Flatpickr
-                                                        value={selectedDate}
-                                                        options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
-                                                        className="form-input"
-                                                        onChange={(date) => setSelectedDate(date[0])}
-                                                        placeholder="2023.10 자동완성"
-                                                        disabled={isEdit}
-                                                    />
-                                                </div>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="activate" className="w-24 shrink-0 sm:w-32">
                                                         활성여부
