@@ -124,7 +124,7 @@ const MajorEventListTable = () => {
         try {
             const data = await postGetStdScheduleSite({ showFlagId });
             setFormData(data);
-            setModal3(false);
+            // setModal3(false);
         } catch (err) {
             console.log({ err });
         }
@@ -173,7 +173,7 @@ const MajorEventListTable = () => {
         try {
             const response = await postGetStdSchedules(requestData);
             setStdSchedules(response.content);
-            setModal2(false);
+            // setModal2(false);
             console.log('Fetched Standard Schedules:', response.content);
             console.log('Pagination Info:', response.pageable);
         } catch (error) {
@@ -192,8 +192,8 @@ const MajorEventListTable = () => {
             const response = await postGetStdSchedule(requestData);
             console.log('Fetched Standard Schedule:', response);
             setStdSchedule(response);
-            setModal1(false);
-            setModal2(true);
+            // setModal1(false);
+            // setModal2(true);
         } catch (error) {
             console.error('Error fetching standard schedule:', error);
         }
@@ -221,8 +221,8 @@ const MajorEventListTable = () => {
 
         try {
             const response = await postUpdateStdSchedule(requestData);
-            setModal1(false);
-            setModal2(true);
+            // setModal1(false);
+            // setModal2(true);
             console.log('Standard Schedule updated successfully:', response);
         } catch (error) {
             console.error('Error updating standard schedule:', error);

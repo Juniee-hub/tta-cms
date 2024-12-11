@@ -2,6 +2,9 @@
 
 import IconSearch from '@/components/icon/icon-search';
 import IconX from '@/components/icon/icon-x';
+import { useApiPortals } from '@/services/portals';
+import { StdScheduleRequest, StdSchedulesRequest } from '@/types/parameters';
+import { StdSchedule, StdScheduleResponse } from '@/types/portals/types';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
 import sortBy from 'lodash/sortBy';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
@@ -57,6 +60,50 @@ const SiteManagerListTable = () => {
     const [modal2, setModal2] = useState(false);
     const [modal3, setModal3] = useState(false);
 
+    const [stdSchedules, setStdSchedules] = useState<StdSchedule[]>([]);
+    const [stdSchedule, setStdSchedule] = useState<StdScheduleResponse>();
+
+    const { postGetStdSchedules, postGetStdSchedule } = useApiPortals();
+
+    const fetchGetStdSchedules = async () => {
+        const requestData: StdSchedulesRequest = {
+            siteCodeId: 1,
+            searchType: 'title',
+            keyword: '행사1',
+        };
+
+        try {
+            const response = await postGetStdSchedules(requestData);
+            setStdSchedules(response.content);
+            console.log('Fetched Standard Schedules:', response.content);
+            console.log('Pagination Info:', response.pageable);
+        } catch (error) {
+            console.error('Error fetching standard schedules:', error);
+        }
+    };
+
+    const handleOpenDetailSchedule = async (stdScheduleId: number) => {
+        setModal1(true);
+        setModal2(false);
+        const requestData: StdScheduleRequest = {
+            stdScheduleId,
+        };
+
+        try {
+            const response = await postGetStdSchedule(requestData);
+            console.log('Fetched Standard Schedule:', response);
+            setStdSchedule(response);
+            // setModal1(false);
+            // setModal2(true);
+        } catch (error) {
+            console.error('Error fetching standard schedule:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchGetStdSchedules();
+    }, []);
+
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
@@ -102,62 +149,47 @@ const SiteManagerListTable = () => {
         <>
             <div className="panel mt-6">
                 <div className="datatables mt-6">
-                    <DataTable
+                    <DataTable<StdSchedule>
                         className="table-hover whitespace-nowrap"
-                        records={recordsData}
+                        records={stdSchedules}
                         columns={[
                             {
-                                accessor: 'turn',
+                                accessor: 'siteCodeId',
                                 title: '순번',
                                 sortable: true,
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'siteID',
-                                title: '사이트ID',
-                                sortable: true,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'sitename',
+                                accessor: 'siteNameEng',
                                 title: '사이트명',
                                 sortable: true,
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'edit',
-                                title: '수정',
+                                accessor: 'title',
+                                title: '표출기간',
+                                sortable: true,
                                 textAlign: 'center',
-                                render: (record: Record<string, unknown>) => (
-                                    <button
-                                        onClick={() => {
-                                            const row = record as RowData;
-                                            setFormData({
-                                                siteID: row.siteID as string,
-                                                sitename: row.sitename as string,
-                                            });
-                                            setModal1(true);
-                                            setModal2(false);
-                                        }}
-                                        type="button"
-                                        className="btn btn-success"
-                                    >
-                                        수정
+                            },
+                            {
+                                accessor: 'potShowFlag',
+                                title: '표출여부',
+                                sortable: true,
+                                textAlign: 'center',
+                                render: (record) => <span className="font-bold">{record.potShowFlag}</span>,
+                            },
+                            {
+                                accessor: 'details',
+                                title: '상세',
+                                render: (record: StdSchedule) => (
+                                    <button onClick={() => handleOpenDetailSchedule(record.stdScheduleId)} type="button" className="btn btn-success">
+                                        상세
                                     </button>
                                 ),
                             },
                         ]}
                         highlightOnHover
-                        totalRecords={initialRecords.length}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        onRecordsPerPageChange={setPageSize}
-                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                        sortStatus={sortStatus}
-                        onSortStatusChange={setSortStatus}
                         minHeight={200}
-                        withTableBorder={true}
                     />
                     <Transition appear show={modal1} as={Fragment}>
                         <Dialog as="div" open={modal1} onClose={() => setModal1(false)}>
