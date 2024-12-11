@@ -16,6 +16,39 @@ module.exports = {
         },
         extend: {
             colors: {
+                background: 'hsl(var(--background))',
+                foreground: 'hsl(var(--foreground))',
+                card: {
+                    DEFAULT: 'hsl(var(--card))',
+                    foreground: 'hsl(var(--card-foreground))',
+                },
+                popover: {
+                    DEFAULT: 'hsl(var(--popover))',
+                    foreground: 'hsl(var(--popover-foreground))',
+                },
+                primary: {
+                    DEFAULT: 'hsl(var(--primary))',
+                    foreground: 'hsl(var(--primary-foreground))',
+                },
+                secondary: {
+                    DEFAULT: 'hsl(var(--secondary))',
+                    foreground: 'hsl(var(--secondary-foreground))',
+                },
+                muted: {
+                    DEFAULT: 'hsl(var(--muted))',
+                    foreground: 'hsl(var(--muted-foreground))',
+                },
+                accent: {
+                    DEFAULT: 'hsl(var(--accent))',
+                    foreground: 'hsl(var(--accent-foreground))',
+                },
+                destructive: {
+                    DEFAULT: 'hsl(var(--destructive))',
+                    foreground: 'hsl(var(--destructive-foreground))',
+                },
+                border: 'hsl(var(--border))',
+                input: 'hsl(var(--input))',
+                ring: 'hsl(var(--ring))',
                 primary: {
                     DEFAULT: '#4361ee',
                     light: '#eaf1ff',
@@ -62,12 +95,12 @@ module.exports = {
                     dark: '#888ea8',
                 },
                 blue: {
-                    300:"#0053A0",
-                    900: "#00386B",
-                    light:"#D1E9FF"
+                    300: '#0053A0',
+                    900: '#00386B',
+                    light: '#D1E9FF',
                 },
                 gray: {
-                200:"#CDD7E1"
+                    200: '#CDD7E1',
                 },
             },
             fontFamily: {
