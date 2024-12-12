@@ -1,207 +1,28 @@
 'use client';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { useEffect, useState, Fragment, useRef } from 'react';
-import sortBy from 'lodash/sortBy';
-import { useSelector } from 'react-redux';
-import { IRootState } from '@/store';
 import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
 import IconPlus from '@/components/icon/icon-plus';
-import { Dialog, Transition } from '@headlessui/react';
-import Image from 'next/image';
 import IconX from '@/components/icon/icon-x';
-
-const rowData = [
-    {
-        id: 1,
-        title: '표준화포털 테스트용',
-        priority: '1',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'X',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 2,
-        title: '표준화포털 테스트용',
-        priority: '2',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'X',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 3,
-        title: '표준화포털 테스트용',
-        priority: '3',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'X',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 4,
-        title: '표준화포털 테스트용',
-        priority: '4',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'X',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 5,
-        title: '표준화포털 테스트용',
-        priority: '5',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'X',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 6,
-        title: '표준화포털 테스트용',
-        priority: '6',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'O',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 7,
-        title: '표준화포털 테스트용',
-        priority: '7',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'O',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 8,
-        title: '표준화포털 테스트용',
-        priority: '8',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'O',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 9,
-        title: '표준화포털 테스트용',
-        priority: '9',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'O',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 10,
-        title: '표준화포털 테스트용',
-        priority: '10',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'X',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 11,
-        title: '표준화포털 테스트용',
-        priority: '11',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'O',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 12,
-        title: '표준화포털 테스트용',
-        priority: '12',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'O',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 13,
-        title: '표준화포털 테스트용',
-        priority: '13',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'X',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 14,
-        title: '표준화포털 테스트용',
-        priority: '14',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'X',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 15,
-        title: '1111',
-        priority: '15',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'X',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 16,
-        title: '1122',
-        priority: '16',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'X',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 17,
-        title: '표준화포털 테스트용',
-        priority: '17',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'X',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 18,
-        title: '표준화포털 테스트용',
-        priority: '18',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'X',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 19,
-        title: '표준화포털 테스트용',
-        priority: '19',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'X',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-    {
-        id: 20,
-        title: '표준화포털 테스트용',
-        priority: '20',
-        display_period: '2024.07.10 ~ 2024.12.31',
-        status: 'O',
-        registration_date: '2024.07.10',
-        last_modified_date: '2024.07.21',
-    },
-];
+import { useApiPortals } from '@/services/portals';
+import { IRootState } from '@/store';
+import { PopupRequestDTO, PopupRequestEditDTO } from '@/types/parameters';
+import { PopupInfo, UserDetails } from '@/types/portals/types';
+import { Dialog, Transition } from '@headlessui/react';
+import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import Image from 'next/image';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 const PopUpsListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
+    const [popups, setPopups] = useState<PopupInfo[]>([]);
+    const { postGetPopups, postCreatePopup, postUpdatePopup } = useApiPortals();
 
     // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
+    const [initialRecords, setInitialRecords] = useState();
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [file, setFile] = useState<any>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -216,18 +37,15 @@ const PopUpsListTable = () => {
     const [editmode, setEditmode] = useState(false);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [formData, setFormData] = useState({
-        priority: '',
+        popupId: 0,
         title: '',
-        registrationDate: '',
-        registeredBy: '',
-        lastModifiedDate: '',
-        lastModifiedBy: '',
-        displayPeriodStart: '',
-        displayPeriodEnd: '',
-        displayAgain: '사용',
-        imageFileName: '',
-        imageUploadPath: '',
-        status: 'O',
+        displayOrder: 0,
+        startDate: '',
+        endDate: '',
+        activeFlag: 'Y',
+        createdDate: '',
+        updatedDate: '',
+        imageUrl: '',
     });
 
     const showHideColumns = (col: any, value: any) => {
@@ -262,45 +80,34 @@ const PopUpsListTable = () => {
 
     const cols = [
         { accessor: 'title', title: '타이틀' },
-        { accessor: 'priority', title: '우선순위' },
-        { accessor: 'display_period', title: '표출기간' },
-        { accessor: 'status', title: '활성화 여부' },
-        { accessor: 'registration_date', title: '등록일' },
-        { accessor: 'last_modified_date', title: '마지막 수정일' },
+        { accessor: 'displayOrder', title: '표출기간' },
+        { accessor: 'activeFlag', title: '활성화 여부' },
+        { accessor: 'startDate', title: '등록일' },
+        { accessor: 'endDate', title: '마지막 수정일' },
         { accessor: 'edit', title: '수정' },
     ];
+
+    const fetchPopupInfos = async () => {
+        const requestData = {
+            siteCodeId: 0,
+            type: 'title',
+            keyword: '테스',
+        };
+        try {
+            const data = await postGetPopups(requestData);
+            setPopups(data.content);
+        } catch (err) {
+            console.log({ err });
+        }
+    };
+
+    useEffect(() => {
+        fetchPopupInfos();
+    }, []);
 
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
-
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
-
-    useEffect(() => {
-        setInitialRecords(() => {
-            return rowData.filter((item) => {
-                return (
-                    item.id.toString().includes(search.toLowerCase()) ||
-                    item.title.toLowerCase().includes(search.toLowerCase()) ||
-                    item.priority.toLowerCase().includes(search.toLowerCase()) ||
-                    item.display_period.toLowerCase().includes(search.toLowerCase()) ||
-                    item.status.toLowerCase().includes(search.toLowerCase()) ||
-                    item.registration_date.toString().toLowerCase().includes(search.toLowerCase()) ||
-                    item.last_modified_date.toLowerCase().includes(search.toLowerCase())
-                );
-            });
-        });
-    }, [search]);
-
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
@@ -308,39 +115,91 @@ const PopUpsListTable = () => {
     };
 
     const handleRegisterClick = () => {
-        setFormData({
-            priority: '',
-            title: '',
-            registrationDate: '',
-            registeredBy: '',
-            lastModifiedDate: '',
-            lastModifiedBy: '',
-            displayPeriodStart: '',
-            displayPeriodEnd: '',
-            displayAgain: '사용',
-            imageFileName: '',
-            imageUploadPath: '',
-            status: 'O',
-        });
         setModal3(true);
         setEditmode(false);
     };
 
+    const handleCreate = async () => {
+        const file = new File(['sample content'], 'popup.jpg', { type: 'image/jpeg' });
+
+        const reqDTO: PopupRequestDTO = {
+            displayOrder: 1,
+            title: '테스트 팝업1',
+            startDate: '2024-11-08T03:13:33.761Z',
+            endDate: '2024-12-11T09:34:07.047Z',
+            notAgainFlag: 'Y',
+        };
+
+        const userDetails: UserDetails = {
+            accountNonLocked: true,
+            accountNonExpired: true,
+            credentialsNonExpired: true,
+            userRole: 'string',
+            authorities: [
+                {
+                    authority: 'string',
+                },
+            ],
+            username: 'string',
+            password: 'string',
+            enabled: true,
+        };
+
+        try {
+            const response = await postCreatePopup(file, reqDTO, userDetails);
+            console.log('Popup created without user details:', response);
+            setModal3(false);
+            setEditmode(false);
+        } catch (error) {
+            console.error('Error creating Popup:', error);
+            setModal3(false);
+            setEditmode(false);
+        }
+    };
+
+    const handleEdit = async () => {
+        const file = new File(['sample content'], 'popup.jpg', { type: 'image/jpeg' });
+
+        const reqDTO: PopupRequestEditDTO = {
+            popupId: 7,
+            displayOrder: 1,
+            title: '테스트 팝업 - 1',
+            startDate: '2024-11-08T03:13:33.761Z',
+            endDate: '2024-11-15T03:13:33.761Z',
+            notAgainFlag: 'N',
+            activeFlag: 'N',
+            deleteFileIds: [1, 2, 3],
+        };
+
+        const userDetails: UserDetails = {
+            accountNonLocked: true,
+            accountNonExpired: true,
+            credentialsNonExpired: true,
+            userRole: 'string',
+            authorities: [
+                {
+                    authority: 'string',
+                },
+            ],
+            username: 'string',
+            password: 'string',
+            enabled: true,
+        };
+
+        try {
+            const response = await postUpdatePopup(file, reqDTO, userDetails);
+            console.log('Popup created without user details:', response);
+            setModal3(false);
+            setEditmode(false);
+        } catch (error) {
+            console.error('Error creating Popup:', error);
+            setModal3(false);
+            setEditmode(false);
+        }
+    };
+
     const handleEditClick = (record) => {
-        setFormData({
-            priority: record.priority,
-            title: record.title,
-            registrationDate: record.registration_date,
-            registeredBy: '관리자',
-            lastModifiedDate: record.last_modified_date,
-            lastModifiedBy: '관리자',
-            displayPeriodStart: '2024.10.10',
-            displayPeriodEnd: '2024.10.25',
-            displayAgain: '사용',
-            imageFileName: '파일이름.jpg',
-            imageUploadPath: '업로드경로/파일이름.jpg',
-            status: 'O',
-        });
+        setFormData(record);
         setModal3(true);
         setEditmode(true);
     };
@@ -410,9 +269,9 @@ const PopUpsListTable = () => {
                     </button>
                 </div>
                 <div className="datatables">
-                    <DataTable
+                    <DataTable<PopupInfo>
                         className="table-hover whitespace-nowrap"
-                        records={recordsData}
+                        records={popups}
                         columns={[
                             {
                                 accessor: 'title',
@@ -423,41 +282,33 @@ const PopUpsListTable = () => {
                                 // textAlign: 'center',
                             },
                             {
-                                accessor: 'priority',
+                                accessor: 'displayOrder',
                                 title: '우선순위',
                                 sortable: true,
-                                hidden: hideCols.includes('priority'),
+                                hidden: hideCols.includes('displayOrder'),
                                 textAlign: 'center',
                                 // textAlign: 'center',
                             },
                             {
-                                accessor: 'display_period',
-                                title: '표출기간',
-                                sortable: true,
-                                hidden: hideCols.includes('display_period'),
-                                textAlign: 'center',
-                                // textAlign: 'center',
-                            },
-                            {
-                                accessor: 'status',
+                                accessor: 'activeFlag',
                                 title: '활성화 여부',
                                 sortable: true,
                                 textAlign: 'center',
-                                render: (record) => <span className="font-bold">{record.status as React.ReactNode}</span>,
+                                render: (record) => <span className="font-bold">{record.activeFlag as React.ReactNode}</span>,
                             },
                             {
-                                accessor: 'registration_date',
+                                accessor: 'createdDate',
                                 title: '등록일',
                                 sortable: true,
-                                hidden: hideCols.includes('registration_date'),
+                                hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
                                 // textAlign: 'center',
                             },
                             {
-                                accessor: 'last_modified_date',
+                                accessor: 'endDate',
                                 title: '마지막 수정일',
                                 sortable: true,
-                                hidden: hideCols.includes('last_modified_date'),
+                                hidden: hideCols.includes('endDate'),
                                 textAlign: 'center',
                                 // textAlign: 'center',
                             },
@@ -475,14 +326,6 @@ const PopUpsListTable = () => {
                             },
                         ]}
                         highlightOnHover
-                        totalRecords={initialRecords.length}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        onRecordsPerPageChange={setPageSize}
-                        sortStatus={sortStatus}
-                        onSortStatusChange={setSortStatus}
-                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
                         minHeight={200}
                     />
                     <Transition appear show={modal3} as={Fragment}>
@@ -522,10 +365,10 @@ const PopUpsListTable = () => {
                                                                 type="text"
                                                                 placeholder="01"
                                                                 className="form-input w-full pr-10"
-                                                                value={formData.priority}
+                                                                value={formData.displayOrder}
                                                                 onChange={(e) => setFormData((prev) => ({ ...prev, priority: e.target.value }))}
                                                             />
-                                                            {formData.priority && (
+                                                            {formData.displayOrder && (
                                                                 <button
                                                                     type="button"
                                                                     className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
@@ -572,10 +415,10 @@ const PopUpsListTable = () => {
                                                                 type="text"
                                                                 placeholder="2024. 10. 10 (단순표출)"
                                                                 className="form-input w-full pr-10"
-                                                                value={formData.registrationDate}
+                                                                value={formData.startDate}
                                                                 onChange={(e) => setFormData((prev) => ({ ...prev, registrationDate: e.target.value }))}
                                                             />
-                                                            {formData.registrationDate && (
+                                                            {formData.startDate && (
                                                                 <button
                                                                     type="button"
                                                                     className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
@@ -597,10 +440,10 @@ const PopUpsListTable = () => {
                                                                 type="text"
                                                                 placeholder="김표준 (단순표출)"
                                                                 className="form-input w-full pr-10"
-                                                                value={formData.registeredBy}
+                                                                value={formData.endDate}
                                                                 onChange={(e) => setFormData((prev) => ({ ...prev, registeredBy: e.target.value }))}
                                                             />
-                                                            {formData.registeredBy && (
+                                                            {formData.endDate && (
                                                                 <button
                                                                     type="button"
                                                                     className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
@@ -622,14 +465,14 @@ const PopUpsListTable = () => {
                                                                 type="text"
                                                                 placeholder="2024. 10. 20 (단순표출)"
                                                                 className="form-input w-full pr-10"
-                                                                value={formData.lastModifiedDate}
-                                                                onChange={(e) => setFormData((prev) => ({ ...prev, lastModifiedDate: e.target.value }))}
+                                                                value={formData.updatedDate}
+                                                                onChange={(e) => setFormData((prev) => ({ ...prev, updatedDate: e.target.value }))}
                                                             />
-                                                            {formData.lastModifiedDate && (
+                                                            {formData.updatedDate && (
                                                                 <button
                                                                     type="button"
                                                                     className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
-                                                                    onClick={() => setFormData((prev) => ({ ...prev, lastModifiedDate: '' }))}
+                                                                    onClick={() => setFormData((prev) => ({ ...prev, updatedDate: '' }))}
                                                                 >
                                                                     <IconX className="h-4 w-4" />
                                                                 </button>
@@ -647,14 +490,14 @@ const PopUpsListTable = () => {
                                                                 type="text"
                                                                 placeholder="김표준 (단순표출)"
                                                                 className="form-input w-full pr-10"
-                                                                value={formData.lastModifiedBy}
-                                                                onChange={(e) => setFormData((prev) => ({ ...prev, lastModifiedBy: e.target.value }))}
+                                                                value={formData.createdDate}
+                                                                onChange={(e) => setFormData((prev) => ({ ...prev, createdDate: e.target.value }))}
                                                             />
-                                                            {formData.lastModifiedDate && (
+                                                            {formData.createdDate && (
                                                                 <button
                                                                     type="button"
                                                                     className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
-                                                                    onClick={() => setFormData((prev) => ({ ...prev, lastModifiedDate: '' }))}
+                                                                    onClick={() => setFormData((prev) => ({ ...prev, createdDate: '' }))}
                                                                 >
                                                                     <IconX className="h-4 w-4" />
                                                                 </button>
@@ -707,14 +550,14 @@ const PopUpsListTable = () => {
                                                                     type="text"
                                                                     className="form-input w-full pr-10"
                                                                     placeholder="2024.10.10"
-                                                                    value={formData.displayPeriodStart}
-                                                                    onChange={(e) => setFormData((prev) => ({ ...prev, displayPeriodStart: e.target.value }))}
+                                                                    value={formData.startDate}
+                                                                    onChange={(e) => setFormData((prev) => ({ ...prev, startDate: e.target.value }))}
                                                                 />
-                                                                {formData.displayPeriodStart && (
+                                                                {formData.startDate && (
                                                                     <button
                                                                         type="button"
                                                                         className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
-                                                                        onClick={() => setFormData((prev) => ({ ...prev, displayPeriodStart: '' }))}
+                                                                        onClick={() => setFormData((prev) => ({ ...prev, startDate: '' }))}
                                                                     >
                                                                         <IconX className="h-4 w-4" />
                                                                     </button>
@@ -726,14 +569,14 @@ const PopUpsListTable = () => {
                                                                     type="text"
                                                                     className="form-input w-full pr-10"
                                                                     placeholder="2024.10.25"
-                                                                    value={formData.displayPeriodEnd}
-                                                                    onChange={(e) => setFormData((prev) => ({ ...prev, displayPeriodEnd: e.target.value }))}
+                                                                    value={formData.endDate}
+                                                                    onChange={(e) => setFormData((prev) => ({ ...prev, endDate: e.target.value }))}
                                                                 />
-                                                                {formData.displayPeriodEnd && (
+                                                                {formData.endDate && (
                                                                     <button
                                                                         type="button"
                                                                         className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
-                                                                        onClick={() => setFormData((prev) => ({ ...prev, displayPeriodEnd: '' }))}
+                                                                        onClick={() => setFormData((prev) => ({ ...prev, endDate: '' }))}
                                                                     >
                                                                         <IconX className="h-4 w-4" />
                                                                     </button>
@@ -753,8 +596,8 @@ const PopUpsListTable = () => {
                                                                     className="form-radio"
                                                                     name="status"
                                                                     value="O"
-                                                                    checked={formData.status === 'O'}
-                                                                    onChange={() => setFormData((prev) => ({ ...prev, status: 'O' }))}
+                                                                    checked={formData.activeFlag === 'N'}
+                                                                    onChange={() => setFormData((prev) => ({ ...prev, status: 'N' }))}
                                                                 />
                                                                 <span className="ml-2">사용</span>
                                                             </label>
@@ -763,9 +606,9 @@ const PopUpsListTable = () => {
                                                                     type="radio"
                                                                     className="form-radio"
                                                                     name="status"
-                                                                    value="X"
-                                                                    checked={formData.status === 'X'}
-                                                                    onChange={() => setFormData((prev) => ({ ...prev, status: 'X' }))}
+                                                                    value="Y"
+                                                                    checked={formData.activeFlag === 'Y'}
+                                                                    onChange={() => setFormData((prev) => ({ ...prev, status: 'Y' }))}
                                                                 />
                                                                 <span className="ml-2">미사용</span>
                                                             </label>
@@ -776,9 +619,15 @@ const PopUpsListTable = () => {
                                                         <button type="button" className="btn btn-outline-dark" onClick={() => setModal3(false)}>
                                                             목록
                                                         </button>
-                                                        <button type="button" className="btn btn-primary" onClick={() => setModal3(false)}>
-                                                            {editmode ? '수정' : '등록'}
-                                                        </button>
+                                                        {editmode ? (
+                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleEdit}>
+                                                                수정
+                                                            </button>
+                                                        ) : (
+                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleCreate}>
+                                                                등록
+                                                            </button>
+                                                        )}
                                                     </div>
                                                 </form>
                                             </div>

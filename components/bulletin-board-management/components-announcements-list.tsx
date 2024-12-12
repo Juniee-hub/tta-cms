@@ -9,6 +9,9 @@ import Link from 'next/link';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
+import { useApiPortals } from '@/services/portals';
+import { NoticeSiteShow, NoticeSiteShowResponse } from '@/types/portals/types';
+import { NoticeSiteShowRequest } from '@/types/parameters';
 
 const rowData = [
     {
@@ -102,22 +105,9 @@ const ComponentsAnnouncementsList = () => {
         }
     };
 
-    const openAddPublication = () => {
-        setParams(JSON.parse(JSON.stringify(defaultParams)));
-        setAddContactModal(!addContactModal);
-    };
-
     const changeValue = (e: any) => {
         const { value, id } = e.target;
         setParams((prevParams) => ({ ...prevParams, [id]: value }));
-    };
-
-    const handleTitleClick = (id: string) => {
-        const filteredData = rowData.find((row) => row.turn === id);
-        if (filteredData) {
-            setParams(filteredData);
-        }
-        setAddContactModal(true);
     };
 
     const cols = [
@@ -125,6 +115,48 @@ const ComponentsAnnouncementsList = () => {
         { accessor: 'title', title: '사이트명' },
         { accessor: 'activate', title: '표출여부' },
     ];
+
+    const { postGetNoticeSiteShows, postGetNoticeSiteShow } = useApiPortals();
+    const [noticeSiteShows, setNoticeSiteShows] = useState<NoticeSiteShow[]>([]);
+    const [noticeSiteDetail, setNoticeSiteDetail] = useState<NoticeSiteShowResponse>();
+
+    const handleTitleClick = async (showFlagId: number) => {
+        setAddContactModal(true);
+        const requestData: NoticeSiteShowRequest = {
+            showFlagId,
+        };
+        try {
+            const response = await postGetNoticeSiteShow(requestData);
+            setNoticeSiteDetail(response);
+            console.log('Fetched Notice Site Show:', response);
+        } catch (error) {
+            console.error('Error fetching notice site show:', error);
+        }
+    };
+
+    const openAddPublication = () => {
+        setAddContactModal(!addContactModal);
+    };
+
+    const onUpdateNoticeSite = (showFlagId: number) => {
+        //TODO update api
+        console.log({ showFlagId });
+        setAddContactModal(false);
+    };
+
+    const fetchNoticeSiteShows = async () => {
+        try {
+            const response = await postGetNoticeSiteShows();
+            setNoticeSiteShows(response);
+            console.log('Fetched Notice Site Shows:', response);
+        } catch (error) {
+            console.error('Error fetching notice site shows:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchNoticeSiteShows();
+    }, []);
 
     useEffect(() => {
         setPage(1);
@@ -153,26 +185,26 @@ const ComponentsAnnouncementsList = () => {
     return (
         <div className="mt-6">
             <div className="datatables">
-                <DataTable
+                <DataTable<NoticeSiteShow>
                     className="table-hover whitespace-nowrap"
-                    records={recordsData}
+                    records={noticeSiteShows}
                     columns={[
                         {
-                            accessor: 'turn',
+                            accessor: 'showFlagId',
                             title: '순번',
                             sortable: true,
                             // hidden: hideCols.includes('turn'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'title',
+                            accessor: 'siteNameEng',
                             title: '사이트명',
                             sortable: true,
                             textAlign: 'center',
-                            render: ({ detail, title }) => <Link href={`${detail}`}>{`${title}`}</Link>,
+                            render: ({ siteNameEng }) => <Link href={`#`}>{`${siteNameEng}`}</Link>,
                         },
                         {
-                            accessor: 'activate',
+                            accessor: 'showFlag',
                             title: '표출여부',
                             sortable: true,
                             textAlign: 'center',
@@ -183,22 +215,14 @@ const ComponentsAnnouncementsList = () => {
                             title: '상세',
                             sortable: true,
                             textAlign: 'center',
-                            render: ({ turn }) => (
-                                <button className="btn btn-success mx-auto" onClick={() => handleTitleClick(`${turn}`)}>
+                            render: (row: NoticeSiteShow) => (
+                                <button className="btn btn-success mx-auto" onClick={() => handleTitleClick(row.showFlagId)}>
                                     상세
                                 </button>
                             ),
                         },
                     ]}
                     highlightOnHover
-                    totalRecords={initialRecords.length}
-                    recordsPerPage={pageSize}
-                    page={page}
-                    onPageChange={(p) => setPage(p)}
-                    onRecordsPerPageChange={setPageSize}
-                    recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                    sortStatus={sortStatus}
-                    onSortStatusChange={setSortStatus}
                     minHeight={200}
                     withTableBorder={true}
                 />
@@ -230,54 +254,63 @@ const ComponentsAnnouncementsList = () => {
                                         <IconX />
                                     </button>
                                     <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">사이트 상세</div>
-                                    <div className="p-5">
-                                        <form>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="title" className="w-24 shrink-0">
-                                                    사이트명
-                                                </label>
-                                                <input id="title" type="text" placeholder="작성자를 입력해 주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
-                                            </div>
-                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="activate" className="w-24 shrink-0">
-                                                    표출여부
-                                                </label>
-                                                <div className="flex gap-4">
-                                                    <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                        <input
-                                                            type="radio"
-                                                            className="form-radio"
-                                                            name="type"
-                                                            value="O"
-                                                            checked={params.activate === 'O'}
-                                                            onChange={(e) => setParams({ ...params, activate: e.target.value })}
-                                                        />
-                                                        <span className="ltr:pl-2 rtl:pr-2">표출함</span>
+                                    {noticeSiteDetail && (
+                                        <div className="p-5">
+                                            <form>
+                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                    <label htmlFor="title" className="w-24 shrink-0">
+                                                        사이트명
                                                     </label>
-                                                    <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                        <input
-                                                            type="radio"
-                                                            className="form-radio"
-                                                            name="type"
-                                                            value="X"
-                                                            checked={params.activate === 'X'}
-                                                            onChange={(e) => setParams({ ...params, activate: e.target.value })}
-                                                        />
-                                                        <span className="ltr:pl-2 rtl:pr-2">표출안함</span>
-                                                    </label>
+                                                    <input
+                                                        id="title"
+                                                        type="text"
+                                                        placeholder="작성자를 입력해 주세요"
+                                                        className="form-input"
+                                                        value={noticeSiteDetail.siteNameEng}
+                                                        onChange={(e) => changeValue(e)}
+                                                    />
                                                 </div>
-                                            </div>
-                                            <div className={`mt-8 flex items-center justify-end`}>
-                                                <button type="button" className="btn btn-outline-dark" onClick={openAddPublication}>
-                                                    목록
-                                                </button>
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                    <label htmlFor="activate" className="w-24 shrink-0">
+                                                        표출여부
+                                                    </label>
+                                                    <div className="flex gap-4">
+                                                        <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
+                                                            <input
+                                                                type="radio"
+                                                                className="form-radio"
+                                                                name="type"
+                                                                value="O"
+                                                                checked={noticeSiteDetail.showFlag === 'N'}
+                                                                onChange={(e) => setParams({ ...params, activate: e.target.value })}
+                                                            />
+                                                            <span className="ltr:pl-2 rtl:pr-2">표출함</span>
+                                                        </label>
+                                                        <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
+                                                            <input
+                                                                type="radio"
+                                                                className="form-radio"
+                                                                name="type"
+                                                                value="X"
+                                                                checked={noticeSiteDetail.showFlag === 'Y'}
+                                                                onChange={(e) => setParams({ ...params, activate: e.target.value })}
+                                                            />
+                                                            <span className="ltr:pl-2 rtl:pr-2">표출안함</span>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div className={`mt-8 flex items-center justify-end`}>
+                                                    <button type="button" className="btn btn-outline-dark" onClick={openAddPublication}>
+                                                        목록
+                                                    </button>
 
-                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
-                                                    {params.turn ? '수정' : '등록'}
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => onUpdateNoticeSite(noticeSiteDetail.showFlagId)}>
+                                                        수정
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    )}
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>

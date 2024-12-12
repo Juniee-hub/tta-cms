@@ -1,0 +1,158 @@
+import { UpdateContentDTO, UpdateStdScheduleSiteDTO, UserDetails } from './portals/types';
+
+export interface LoginRequest {
+    loginId: string;
+    password: string;
+}
+
+export interface PaginationRequest {
+    page: number;
+    size: number;
+    sort: string[];
+}
+
+export interface ScheduleSearchRequest {
+    siteName: string;
+    searchDate: string;
+}
+
+export interface SearchRequest {
+    type: string; // The type of search (e.g., "제목")
+    keyword: string; // The search keyword (e.g., "흥미로운")
+}
+
+export interface BannerRequest {
+    siteCodeId: number;
+    type: string;
+    searchType: string;
+    keyword: string;
+}
+
+export interface BannerRequestDTO {
+    siteCodeId: number;
+    type: string;
+    activeFlag: string; // "Y" or "N"
+    title: string;
+    url: string;
+    displayOrder: number;
+    contents: string[];
+}
+
+export interface PopupSearchRequest {
+    siteCodeId: number;
+    type: string; // e.g., "title"
+    keyword: string; // The search keyword (e.g., "테스")
+}
+
+export interface PopupRequestDTO {
+    displayOrder: number;
+    title: string;
+    startDate: string;
+    endDate: string;
+    notAgainFlag: string;
+}
+export interface PopupRequestEditDTO {
+    popupId: number;
+    displayOrder: number;
+    title: string;
+    startDate: string;
+    endDate: string;
+    notAgainFlag: string;
+    activeFlag: string;
+    deleteFileIds: number[];
+}
+
+export interface StdScheduleSiteRequest {
+    showFlagId: number;
+}
+
+export interface UpdateStdScheduleSiteRequest {
+    reqDTO: UpdateStdScheduleSiteDTO;
+    userDetails: UserDetails;
+}
+
+export interface StdSchedulesRequest {
+    siteCodeId: number;
+    searchType: string; // e.g., "title"
+    keyword: string;
+}
+
+export interface StdScheduleRequest {
+    stdScheduleId: number;
+}
+
+export interface UpdateStdScheduleDTO {
+    stdScheduleId: number;
+    potShowFlag: string; // "Y" or "N"
+}
+
+export interface UpdateStdScheduleRequest {
+    reqDTO: UpdateStdScheduleDTO;
+    userDetails: UserDetails;
+}
+
+export interface GetContentCurrentRequest {
+    section: number;
+}
+
+export interface UpdateContentRequest {
+    reqDTO: UpdateContentDTO;
+    userDetails: UserDetails;
+}
+
+export interface PrivacysRequest {
+    siteCodeId: number;
+    searchType: string; // e.g., "title"
+    keyword: string; // Search keyword
+}
+
+export interface PrivacyRequest {
+    privacyPolicyId: number;
+}
+
+export interface PublicationsRequest {
+    searchType: string; // e.g., "title"
+    keyword: string; // Search keyword
+    mainSection: number; // Main section ID
+    subSection: number; // Sub-section ID
+    category: number; // Category ID
+}
+
+export interface VideosRequest {
+    searchType: string; // e.g., "title"
+    keyword: string; // Search keyword
+    videoType: number; // Video type ID
+}
+
+export interface VideoRequest {
+    videoId: number;
+}
+
+export interface CreateVideoRequest {
+    videoType: number; // Type of the video
+    publishedDate: string; // ISO 8601 format
+    title: string; // Title of the video
+    activeFlag: string; // "Y" or "N"
+    url: string; // Video URL
+}
+
+export interface UpdateVideoRequest {
+    videoId: number; // ID of the video to update
+    videoType: number; // Type of the video
+    publishedDate: string; // ISO 8601 format
+    title: string; // Title of the video
+    activeFlag: string; // "Y" or "N"
+    url: string; // Video URL
+}
+
+export interface NoticeSiteShowRequest {
+    showFlagId: number;
+}
+
+export interface DeleteBoardRequest {
+    boardId: number; // ID of the board to delete
+}
+
+export interface GetAnswersRequest {
+    boardId: number; // ID of the board to fetch answers for
+}

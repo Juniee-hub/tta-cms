@@ -1,0 +1,240 @@
+import {
+    BannerRequest,
+    BannerRequestDTO,
+    CreateVideoRequest,
+    DeleteBoardRequest,
+    GetAnswersRequest,
+    GetContentCurrentRequest,
+    NoticeSiteShowRequest,
+    PopupRequestDTO,
+    PopupSearchRequest,
+    PrivacyRequest,
+    PrivacysRequest,
+    PublicationsRequest,
+    StdScheduleRequest,
+    StdScheduleSiteRequest,
+    StdSchedulesRequest,
+    UpdateContentRequest,
+    UpdateStdScheduleRequest,
+    UpdateStdScheduleSiteRequest,
+    UpdateVideoRequest,
+    VideoRequest,
+    VideosRequest,
+} from '@/types/parameters';
+import {
+    Answer,
+    BannerResponse,
+    ContentCode,
+    DeleteBoardResponse,
+    GetContentCurrentResponse,
+    NoticeSiteShow,
+    NoticeSiteShowResponse,
+    PopupInfoResponse,
+    PrivacyResponse,
+    PrivacysResponse,
+    PublicationsResponse,
+    StdScheduleResponse,
+    StdScheduleSite,
+    StdScheduleSiteResponse,
+    StdSchedulesResponse,
+    UserDetails,
+    VideoResponse,
+    VideosResponse,
+} from '@/types/portals/types';
+import { useApi } from './apiService';
+
+export const useApiPortals = () => {
+    const { postData } = useApi();
+
+    //get-banners
+    const postBanners = async (request: BannerRequest): Promise<BannerResponse> => {
+        return postData<BannerResponse>('/api/v1/portal/cms/banners/get-banners', request);
+    };
+
+    //create-banners
+    const postCreateBanner = async (file: File, reqDTO: BannerRequestDTO, userDetails?: UserDetails): Promise<any> => {
+        // Create FormData
+        const formData = new FormData();
+
+        // Append the file
+        formData.append('file', file);
+
+        // Append the request DTO as a string
+        formData.append('reqDTO', JSON.stringify(reqDTO));
+
+        // Append the request userDetails as a string
+        formData.append('userDetails', JSON.stringify(userDetails));
+
+        // Send the POST request
+        return postData<any>('/api/v1/portal/cms/banners/create-banner', formData, 'multipart/form-data');
+    };
+
+    //get-popups
+    const postGetPopups = async (data: PopupSearchRequest): Promise<PopupInfoResponse> => {
+        return postData<PopupInfoResponse>('/api/v1/portal/cms/popups/get-popups', data);
+    };
+
+    //create-popup
+    const postCreatePopup = async (file: File, reqDTO: PopupRequestDTO, userDetails?: UserDetails): Promise<any> => {
+        // Create FormData
+        const formData = new FormData();
+
+        // Append the file
+        formData.append('file', file);
+
+        // Append the request DTO as a string
+        formData.append('reqDTO', JSON.stringify(reqDTO));
+
+        // Append the request userDetails as a string
+        formData.append('userDetails', JSON.stringify(userDetails));
+
+        // Send the POST request
+        return postData<any>('/api/v1/portal/cms/popups/create-popup', formData, 'multipart/form-data');
+    };
+
+    //update-popup
+    const postUpdatePopup = async (file: File, reqDTO: PopupRequestDTO, userDetails?: UserDetails): Promise<any> => {
+        // update FormData
+        const formData = new FormData();
+
+        // Append the file
+        formData.append('file', file);
+
+        // Append the request DTO as a string
+        formData.append('reqDTO', JSON.stringify(reqDTO));
+
+        // Append the request userDetails as a string
+        formData.append('userDetails', JSON.stringify(userDetails));
+
+        // Send the POST request
+        return postData<any>('/api/v1/portal/cms/popups/update-popup', formData, 'multipart/form-data');
+    };
+
+    //get-GetStdScheduleSites
+    const postGetStdScheduleSites = async (): Promise<StdScheduleSite[]> => {
+        return postData<StdScheduleSite[]>('/api/v1/portal/cms/schedules/get-std-schedule-sites', {});
+    };
+
+    //get-GetStdScheduleSite
+    const postGetStdScheduleSite = async (data: StdScheduleSiteRequest): Promise<StdScheduleSiteResponse> => {
+        return postData<StdScheduleSiteResponse>('/api/v1/portal/cms/schedules/get-std-schedule-site', data);
+    };
+
+    //update-GetStdScheduleSite
+    const postUpdateStdScheduleSite = async (data: UpdateStdScheduleSiteRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/schedules/update-std-schedule-site', data);
+    };
+
+    //GetStdSchedules
+    const postGetStdSchedules = async (data: StdSchedulesRequest): Promise<StdSchedulesResponse> => {
+        return postData<StdSchedulesResponse>('/api/v1/portal/cms/schedules/get-std-schedules', data);
+    };
+
+    //GetStdSchedule
+    const postGetStdSchedule = async (data: StdScheduleRequest): Promise<StdScheduleResponse> => {
+        return postData<StdScheduleResponse>('/api/v1/portal/cms/schedules/get-std-schedule', data);
+    };
+
+    //postUpdateStdSchedule
+    const postUpdateStdSchedule = async (data: UpdateStdScheduleRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/schedules/update-std-schedule', data);
+    };
+
+    // postGetContentCurrent
+    const postGetContentCurrent = async (data: GetContentCurrentRequest): Promise<GetContentCurrentResponse> => {
+        return postData<GetContentCurrentResponse>('/api/v1/portal/cms/contents/get-content-current', data);
+    };
+
+    // postUpdateContent
+    const postUpdateContent = async (data: UpdateContentRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/contents/update-content', data);
+    };
+
+    //postGetContentCodes
+    const postGetContentCodes = async (): Promise<ContentCode[]> => {
+        return postData<ContentCode[]>('/api/v1/portal/cms/contents/get-content-codes', {});
+    };
+
+    // postGetPrivacys
+    const postGetPrivacys = async (data: PrivacysRequest): Promise<PrivacysResponse> => {
+        return postData<PrivacysResponse>('/api/v1/portal/cms/privacys/get-privacys', data);
+    };
+
+    //postGetPrivacy
+    const postGetPrivacy = async (data: PrivacyRequest): Promise<PrivacyResponse> => {
+        return postData<PrivacyResponse>('/api/v1/portal/cms/privacys/get-privacy', data);
+    };
+
+    // postGetPublications
+    const postGetPublications = async (data: PublicationsRequest): Promise<PublicationsResponse> => {
+        return postData<PublicationsResponse>('/api/v1/portal/cms/publications/get-publications', data);
+    };
+
+    // postGetVideos
+    const postGetVideos = async (data: VideosRequest): Promise<VideosResponse> => {
+        return postData<VideosResponse>('/api/v1/portal/cms/videos/get-videos', data);
+    };
+
+    //postGetVideo
+    const postGetVideo = async (data: VideoRequest): Promise<VideoResponse> => {
+        return postData<VideoResponse>('/api/v1/portal/cms/videos/get-video', data);
+    };
+
+    //postCreateVideo
+    const postCreateVideo = async (data: CreateVideoRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/videos/create-video', data);
+    };
+
+    // postUpdateVideo
+    const postUpdateVideo = async (data: UpdateVideoRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/videos/update-video', data);
+    };
+
+    //postGetNoticeSiteShows
+    const postGetNoticeSiteShows = async (): Promise<NoticeSiteShow[]> => {
+        return postData<NoticeSiteShow[]>('/api/v1/portal/cms/boards/get-notice-site-shows', {});
+    };
+
+    // postGetNoticeSiteShow
+    const postGetNoticeSiteShow = async (data: NoticeSiteShowRequest): Promise<NoticeSiteShowResponse> => {
+        return postData<NoticeSiteShowResponse>('/api/v1/portal/cms/boards/get-notice-site-show', data);
+    };
+
+    // /postDeleteBoard
+    const postDeleteBoard = async (data: DeleteBoardRequest): Promise<DeleteBoardResponse> => {
+        return postData<DeleteBoardResponse>('/api/v1/portal/cms/boards/delete-board', data);
+    };
+
+    // /postGetAnswers
+    const postGetAnswers = async (data: GetAnswersRequest): Promise<Answer[]> => {
+        return postData<Answer[]>('/api/v1/portal/cms/boards/get-answers', data);
+    };
+
+    return {
+        postBanners,
+        postCreateBanner,
+        postGetPopups,
+        postCreatePopup,
+        postUpdatePopup,
+        postGetStdScheduleSites,
+        postGetStdScheduleSite,
+        postUpdateStdScheduleSite,
+        postGetStdSchedules,
+        postGetStdSchedule,
+        postUpdateStdSchedule,
+        postGetContentCodes,
+        postGetContentCurrent,
+        postUpdateContent,
+        postGetPrivacys,
+        postGetPrivacy,
+        postGetPublications,
+        postGetVideos,
+        postGetVideo,
+        postCreateVideo,
+        postUpdateVideo,
+        postGetNoticeSiteShows,
+        postGetNoticeSiteShow,
+        postDeleteBoard,
+        postGetAnswers,
+    };
+};

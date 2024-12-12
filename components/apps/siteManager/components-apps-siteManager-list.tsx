@@ -2,6 +2,8 @@
 
 import IconSearch from '@/components/icon/icon-search';
 import IconX from '@/components/icon/icon-x';
+import { useApiPortals } from '@/services/portals';
+import { ContentCode } from '@/types/portals/types';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
 import sortBy from 'lodash/sortBy';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
@@ -56,6 +58,22 @@ const SiteManagerListTable = () => {
     const [modal1, setModal1] = useState(false);
     const [modal2, setModal2] = useState(false);
     const [modal3, setModal3] = useState(false);
+    const [contentCodes, setContentCodes] = useState<ContentCode[]>([]);
+
+    const { postGetContentCodes } = useApiPortals();
+
+    const fetchContentCodes = async () => {
+        try {
+            const data = await postGetContentCodes();
+            setContentCodes(data);
+        } catch (err) {
+            console.log({ err });
+        }
+    };
+
+    useEffect(() => {
+        fetchContentCodes();
+    }, []);
 
     useEffect(() => {
         setPage(1);
@@ -77,6 +95,12 @@ const SiteManagerListTable = () => {
 
     const handleChange = (value) => {
         setContent(value);
+    };
+
+    const onOpenDetailContent = (codeId: number) => {
+        setModal1(true);
+        setModal2(false);
+        //TODO
     };
 
     const [formData, setFormData] = useState({
@@ -102,24 +126,24 @@ const SiteManagerListTable = () => {
         <>
             <div className="panel mt-6">
                 <div className="datatables mt-6">
-                    <DataTable
+                    <DataTable<ContentCode>
                         className="table-hover whitespace-nowrap"
-                        records={recordsData}
+                        records={contentCodes}
                         columns={[
                             {
-                                accessor: 'turn',
+                                accessor: 'displayOrder',
                                 title: '순번',
                                 sortable: true,
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'siteID',
+                                accessor: 'codeId',
                                 title: '사이트ID',
                                 sortable: true,
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'sitename',
+                                accessor: 'codeNameKr',
                                 title: '사이트명',
                                 sortable: true,
                                 textAlign: 'center',
@@ -128,34 +152,14 @@ const SiteManagerListTable = () => {
                                 accessor: 'edit',
                                 title: '수정',
                                 textAlign: 'center',
-                                render: (record: Record<string, unknown>) => (
-                                    <button
-                                        onClick={() => {
-                                            const row = record as RowData;
-                                            setFormData({
-                                                siteID: row.siteID as string,
-                                                sitename: row.sitename as string,
-                                            });
-                                            setModal1(true);
-                                            setModal2(false);
-                                        }}
-                                        type="button"
-                                        className="btn btn-success"
-                                    >
+                                render: (record: ContentCode) => (
+                                    <button onClick={() => onOpenDetailContent(record.codeId)} type="button" className="btn btn-success">
                                         수정
                                     </button>
                                 ),
                             },
                         ]}
                         highlightOnHover
-                        totalRecords={initialRecords.length}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        onRecordsPerPageChange={setPageSize}
-                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                        sortStatus={sortStatus}
-                        onSortStatusChange={setSortStatus}
                         minHeight={200}
                         withTableBorder={true}
                     />

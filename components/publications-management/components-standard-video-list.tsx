@@ -2,13 +2,16 @@
 
 import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
+import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
+import { CreateVideoRequest, UpdateVideoRequest, VideoRequest, VideosRequest } from '@/types/parameters';
+import { Video, VideoResponse } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import sortBy from 'lodash/sortBy';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import Image from 'next/image';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
@@ -90,6 +93,7 @@ const ComponentsStandardVideoList = () => {
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
     const [date1, setDate1] = useState<any>('2024-11');
+    const [modeEdit, setModeEdit] = useState<boolean>(false);
 
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
@@ -107,22 +111,9 @@ const ComponentsStandardVideoList = () => {
         }
     };
 
-    const openAddPublication = () => {
-        setParams(JSON.parse(JSON.stringify(defaultParams)));
-        setAddContactModal(!addContactModal);
-    };
-
     const changeValue = (e: any) => {
         const { value, id } = e.target;
         setParams((prevParams) => ({ ...prevParams, [id]: value }));
-    };
-
-    const handleTitleClick = (id: string) => {
-        const filteredData = rowData.find((row) => row.turn === id);
-        if (filteredData) {
-            setParams(filteredData);
-        }
-        setAddContactModal(true);
     };
 
     const cols = [
@@ -132,6 +123,95 @@ const ComponentsStandardVideoList = () => {
         { accessor: 'activate', title: '활성화 여부' },
         { accessor: 'video', title: '동영상 보기' },
     ];
+
+    const { postGetVideos, postGetVideo, postCreateVideo, postUpdateVideo } = useApiPortals();
+    const [videos, setVideos] = useState<Video[]>([]);
+    const [videoDetail, setVideoDetail] = useState<VideoResponse>();
+
+    const handleTitleClick = async (videoId: number) => {
+        setModeEdit(true);
+        setAddContactModal(true);
+        const requestData: VideoRequest = {
+            videoId,
+        };
+
+        try {
+            const response = await postGetVideo(requestData);
+            setVideoDetail(response);
+            console.log('Fetched Video:', response);
+        } catch (error) {
+            console.error('Error fetching video:', error);
+        }
+    };
+
+    const openAddPublication = () => {
+        setModeEdit(false);
+        setAddContactModal(true);
+    };
+
+    const openUpdateVideo = async (videoId: number) => {
+        const requestData: UpdateVideoRequest = {
+            videoId,
+            videoType: 27,
+            publishedDate: '2024-11-08T03:13:33.761Z',
+            title: 'ISO/IEC JTC1 소개',
+            activeFlag: 'Y',
+            url: 'https://youtu.be/NPavxVLCS0w?si=lU8L4HcW9okdjCwx',
+        };
+
+        try {
+            const response = await postUpdateVideo(requestData);
+            if (response.success) {
+                console.log('Video updated successfully:', response);
+            } else {
+                console.error('Video update failed:', response.message);
+            }
+        } catch (error) {
+            console.error('Error updating video:', error);
+        }
+    };
+
+    const openCreateVideo = async () => {
+        const requestData: CreateVideoRequest = {
+            videoType: 27,
+            publishedDate: '2024-11-08T03:13:33.761Z',
+            title: 'ISO/IEC JTC1 소개',
+            activeFlag: 'Y',
+            url: 'https://youtu.be/NPavxVLCS0w?si=lU8L4HcW9okdjCwx',
+        };
+
+        try {
+            const response = await postCreateVideo(requestData);
+            if (response.success) {
+                console.log('Video created successfully:', response);
+            } else {
+                console.error('Video creation failed:', response.message);
+            }
+        } catch (error) {
+            console.error('Error creating video:', error);
+        }
+    };
+
+    const fetchVideos = async () => {
+        const requestData: VideosRequest = {
+            searchType: 'title',
+            keyword: '글로벌',
+            videoType: 67,
+        };
+
+        try {
+            const response = await postGetVideos(requestData);
+            setVideos(response.content);
+            console.log('Fetched Videos:', response.content);
+            console.log('Pagination Info:', response.pageable);
+        } catch (error) {
+            console.error('Error fetching videos:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchVideos();
+    }, []);
 
     useEffect(() => {
         setPage(1);
@@ -221,55 +301,47 @@ const ComponentsStandardVideoList = () => {
             </div>
 
             <div className="datatables">
-                <DataTable
+                <DataTable<Video>
                     className="table-hover whitespace-nowrap"
-                    records={recordsData}
+                    records={videos}
                     columns={[
                         {
-                            accessor: 'turn',
+                            accessor: 'videoId',
                             title: '순번',
                             sortable: true,
-                            hidden: hideCols.includes('turn'),
+                            hidden: hideCols.includes('videoId'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'classification',
+                            accessor: 'videoType',
                             title: '분류',
                             sortable: true,
                             textAlign: 'center',
-                            hidden: hideCols.includes('classification'),
+                            hidden: hideCols.includes('videoType'),
                         },
                         {
                             accessor: 'title',
                             title: '제목',
                             sortable: true,
                             textAlign: 'center',
-                            render: ({ turn, title }) => <button onClick={() => handleTitleClick(`${turn}`)}>{`${title}`}</button>,
+                            render: ({ videoId, title }) => <button onClick={() => handleTitleClick(videoId)}>{`${title}`}</button>,
                         },
                         {
-                            accessor: 'activate',
+                            accessor: 'activeFlag',
                             title: '활성화 여부',
                             sortable: true,
                             textAlign: 'center',
-                            hidden: hideCols.includes('activate'),
+                            hidden: hideCols.includes('activeFlag'),
                         },
                         {
-                            accessor: 'video',
+                            accessor: 'url',
                             title: '동영상 보기',
                             sortable: true,
                             textAlign: 'center',
-                            render: ({ video }: any) => <Image className="mx-auto" src={`/assets/images/${video.thumb}`} alt="thumb" width={110} height={62} />,
+                            render: (video: Video) => <Image className="mx-auto" src={video.url} alt="thumb" width={110} height={62} />,
                         },
                     ]}
                     highlightOnHover
-                    totalRecords={initialRecords.length}
-                    recordsPerPage={pageSize}
-                    page={page}
-                    onPageChange={(p) => setPage(p)}
-                    onRecordsPerPageChange={setPageSize}
-                    recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                    sortStatus={sortStatus}
-                    onSortStatusChange={setSortStatus}
                     minHeight={200}
                     withTableBorder={true}
                 />
@@ -301,7 +373,7 @@ const ComponentsStandardVideoList = () => {
                                         <IconX />
                                     </button>
                                     <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        {params.turn ? '표준동영상 상세' : 'ICT 우수표준-핫이슈 등록'}
+                                        {modeEdit ? '표준동영상 상세' : 'ICT 우수표준-핫이슈 등록'}
                                     </div>
                                     <div className="p-5">
                                         <form>
@@ -314,7 +386,7 @@ const ComponentsStandardVideoList = () => {
                                                     type="text"
                                                     placeholder="제목을 입력해주세요"
                                                     className="form-input"
-                                                    value={params.classification}
+                                                    value={videoDetail ? videoDetail.videoType : ''}
                                                     onChange={(e) => changeValue(e)}
                                                 />
                                             </div>
@@ -323,18 +395,25 @@ const ComponentsStandardVideoList = () => {
                                                     발행일
                                                 </label>
                                                 <Flatpickr
-                                                    value={date1}
+                                                    value={videoDetail ? videoDetail.createdDate : ''}
                                                     options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
                                                     className="form-input"
                                                     onChange={(date) => setDate1(date)}
                                                 />
-                                                <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
+                                                <input type="text" id="dateExport" value={videoDetail ? videoDetail.createdDate : ''} readOnly className="hidden" />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="title" className="w-24 shrink-0">
                                                     제목
                                                 </label>
-                                                <input id="title" type="text" placeholder="작성자를 입력해 주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
+                                                <input
+                                                    id="title"
+                                                    type="text"
+                                                    placeholder="작성자를 입력해 주세요"
+                                                    className="form-input"
+                                                    value={videoDetail ? videoDetail.title : ''}
+                                                    onChange={(e) => changeValue(e)}
+                                                />
                                             </div>
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="activate" className="w-24 shrink-0">
@@ -347,7 +426,7 @@ const ComponentsStandardVideoList = () => {
                                                             className="form-radio"
                                                             name="type"
                                                             value="Y"
-                                                            checked={params.activate === 'Y'}
+                                                            checked={videoDetail ? videoDetail.createdDate === 'Y' : false}
                                                             onChange={(e) => setParams({ ...params, activate: e.target.value })}
                                                         />
                                                         <span className="ltr:pl-2 rtl:pr-2">활성화</span>
@@ -358,7 +437,7 @@ const ComponentsStandardVideoList = () => {
                                                             className="form-radio"
                                                             name="type"
                                                             value="N"
-                                                            checked={params.activate === 'N'}
+                                                            checked={videoDetail ? videoDetail.createdDate === 'N' : false}
                                                             onChange={(e) => setParams({ ...params, activate: e.target.value })}
                                                         />
                                                         <span className="ltr:pl-2 rtl:pr-2">비활성화</span>
@@ -374,22 +453,28 @@ const ComponentsStandardVideoList = () => {
                                                     type="text"
                                                     placeholder="이름을 입력하세요"
                                                     className="form-input"
-                                                    value={params.video.videoId && `https://www.youtube.com/watch?v=${params.video.videoId}`}
+                                                    value={videoDetail ? videoDetail.url : ''}
                                                     onChange={(e) => changeValue(e)}
                                                 />
                                             </div>
                                             <div className={`mt-8 flex items-center justify-end`}>
-                                                <button type="button" className="btn btn-outline-dark" onClick={openAddPublication}>
+                                                <button type="button" className="btn btn-outline-dark" onClick={() => setAddContactModal(false)}>
                                                     목록
                                                 </button>
-                                                {params.turn && (
-                                                    <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
+                                                {modeEdit && (
+                                                    <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => setAddContactModal(false)}>
                                                         삭제
                                                     </button>
                                                 )}
-                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
-                                                    {params.turn ? '수정' : '등록'}
-                                                </button>
+                                                {modeEdit ? (
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => openUpdateVideo(videoDetail?.videoId || 0)}>
+                                                        수정
+                                                    </button>
+                                                ) : (
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openCreateVideo}>
+                                                        등록
+                                                    </button>
+                                                )}
                                             </div>
                                         </form>
                                     </div>

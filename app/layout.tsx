@@ -5,6 +5,7 @@ import 'mantine-datatable/styles.layer.css';
 import '../styles/tailwind.css';
 import { Metadata } from 'next';
 import { Nunito } from 'next/font/google';
+import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
     title: {
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <html lang="en">
             <body className={nunito.variable}>
                 <ProviderComponent>{children}</ProviderComponent>
+                <Toaster />
             </body>
         </html>
     );

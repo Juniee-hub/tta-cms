@@ -1,11 +1,14 @@
 'use client';
 import IconPlus from '@/components/icon/icon-plus';
 import IconX from '@/components/icon/icon-x';
+import { useApiPortals } from '@/services/portals';
+import { BannerRequestDTO } from '@/types/parameters';
+import { Banner, UserDetails } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTable } from 'mantine-datatable';
+import Image from 'next/image';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import 'tippy.js/dist/tippy.css';
-import Image from 'next/image';
 
 const rowData = [
     {
@@ -54,8 +57,29 @@ const MainBannerListTable = () => {
     const [editmode, setEditmode] = useState(false);
     const [modaldel, setModalDel] = useState(false);
     const [file, setFile] = useState<any>(null);
+    const [banners, setBanners] = useState<Banner[]>([]);
     const [additionalTextFields, setAdditionalTextFields] = useState<{ id: number; value: string }[]>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const { postBanners, postCreateBanner } = useApiPortals();
+
+    const fetchBanners = async () => {
+        try {
+            const data = await postBanners({
+                siteCodeId: 0,
+                type: 'carousel',
+                searchType: 'title',
+                keyword: '환영',
+            }); // Fetch banners with type "carousel"
+            setBanners(data.content); // Update state with fetched banners
+        } catch (err) {
+            console.log({ err });
+        }
+    };
+
+    useEffect(() => {
+        fetchBanners();
+    }, []);
+
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
@@ -80,49 +104,66 @@ const MainBannerListTable = () => {
         setAdditionalTextFields(additionalTextFields.filter((field) => field.id !== id));
     };
 
-    const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState<Banner>({
+        siteCodeId: 0,
+        type: 'banner',
         bannerId: 0,
-        bannerGroup: '',
-        bannerName: '',
-        link: '',
-        order: '',
-        text1: '',
-        text2: '',
-        text3: '',
-        image: '',
-        status: 'O',
+        displayOrder: 1,
+        title: '',
+        url: '',
+        openType: '',
+        activeFlag: 'Y',
+        bannerContents: [],
+        imageUrl: '',
     });
 
     const handleRegisterClick = () => {
-        setFormData({
-            bannerId: 0,
-            bannerGroup: '',
-            bannerName: '',
-            link: '',
-            order: '',
-            text1: '',
-            text2: '',
-            text3: '',
-            image: '',
-            status: 'O',
-        });
         setModal3(true);
         setEditmode(false);
     };
 
-    const handleEditClick = (record: BannerData) => {
-        setFormData({
-            bannerId: Number(record.bannerId),
-            bannerGroup: record.bannerGroup || '',
-            bannerName: record.bannerName,
-            link: record.link,
-            order: record.order,
-            text1: record.text1 || 'TTA통합표준포털서비스',
-            text2: record.text2 || 'ICT 표준화의 기준',
-            text3: record.text3 || 'ICT기술 표준화를 선도하는 TTA의 통합 표준포털 서비스 입니다.',
-            image: record.image || '',
-            status: record.status || 'O',
-        });
+    const handleCreate = async () => {
+        const file = new File(['sample content'], 'banner-image.jpg', { type: 'image/jpeg' });
+
+        const reqDTO: BannerRequestDTO = {
+            siteCodeId: 0,
+            type: 'carousel',
+            activeFlag: 'Y',
+            title: 'Test 배너명',
+            url: 'https://tta.or.kr',
+            displayOrder: 1,
+            contents: ['content1', 'content2', 'content3'],
+        };
+
+        const userDetails: UserDetails = {
+            accountNonLocked: true,
+            accountNonExpired: true,
+            credentialsNonExpired: true,
+            userRole: 'string',
+            authorities: [
+                {
+                    authority: 'string',
+                },
+            ],
+            username: 'string',
+            password: 'string',
+            enabled: true,
+        };
+
+        try {
+            const response = await postCreateBanner(file, reqDTO, userDetails);
+            console.log('Banner created without user details:', response);
+            setModal3(false);
+            setEditmode(false);
+        } catch (error) {
+            console.error('Error creating banner:', error);
+            setModal3(false);
+            setEditmode(false);
+        }
+    };
+
+    const handleEditClick = (record: Banner) => {
+        setFormData(record);
         setModal3(true);
         setEditmode(true);
     };
@@ -173,9 +214,9 @@ const MainBannerListTable = () => {
                     </button>
                 </div>
                 <div className="datatables">
-                    <DataTable<BannerData>
+                    <DataTable<Banner>
                         className="table-hover whitespace-nowrap"
-                        records={rowData}
+                        records={banners}
                         columns={[
                             {
                                 accessor: 'bannerId',
@@ -184,37 +225,33 @@ const MainBannerListTable = () => {
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'order',
+                                accessor: 'displayOrder',
                                 title: '순번',
                                 width: 60,
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'bannerName',
+                                accessor: 'title',
                                 title: '배너명',
                                 width: 150,
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'link',
+                                accessor: 'url',
                                 title: '링크',
                                 width: 180,
                                 textAlign: 'center',
                                 render: (record) => (
-                                    <a href={record.link as string} target="_blank" rel="noopener noreferrer">
-                                        {record.link as string}
+                                    <a href={record.url as string} target="_blank" rel="noopener noreferrer">
+                                        {record.url as string}
                                     </a>
                                 ),
                             },
                             {
-                                accessor: 'text',
+                                accessor: 'activeFlag',
                                 title: '텍스트',
                                 width: 350,
-                                render: ({ text }: BannerData) => (
-                                    <div className="whitespace-normal break-words" title={text}>
-                                        {text}
-                                    </div>
-                                ),
+                                render: (row) => <div className="whitespace-normal break-words">{row.activeFlag}</div>,
                             },
                             {
                                 accessor: 'date',
@@ -227,9 +264,9 @@ const MainBannerListTable = () => {
                                 width: 400,
                                 title: '이미지',
                                 textAlign: 'center',
-                                render: ({ imageUrl, bannerName }: BannerData) => (
+                                render: ({ imageUrl, title }: Banner) => (
                                     <div className="relative mx-auto h-32 w-52">
-                                        <Image src={imageUrl} alt={bannerName} fill className="object-cover" />
+                                        <Image src={imageUrl} alt={title} fill className="object-cover" />
                                     </div>
                                 ),
                             },
@@ -238,7 +275,7 @@ const MainBannerListTable = () => {
                                 title: '수정',
                                 width: 120,
                                 textAlign: 'center',
-                                render: (record: BannerData) => (
+                                render: (record: Banner) => (
                                     <button onClick={() => handleEditClick(record)} type="button" className="btn btn-success">
                                         수정
                                     </button>
@@ -317,10 +354,10 @@ const MainBannerListTable = () => {
                                                                 type="text"
                                                                 placeholder="메인배너 테스트 01"
                                                                 className="form-input pr-10"
-                                                                value={formData.bannerName}
+                                                                value={formData.title}
                                                                 onChange={handleInputChange}
                                                             />
-                                                            {formData.bannerName && (
+                                                            {formData.title && (
                                                                 <button
                                                                     type="button"
                                                                     className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
@@ -337,8 +374,8 @@ const MainBannerListTable = () => {
                                                             링크
                                                         </label>
                                                         <div className="relative flex-1">
-                                                            <input id="link" type="text" placeholder="링크 주소 입력" className="form-input pr-10" value={formData.link} onChange={handleInputChange} />
-                                                            {formData.link && (
+                                                            <input id="link" type="text" placeholder="링크 주소 입력" className="form-input pr-10" value={formData.url} onChange={handleInputChange} />
+                                                            {formData.url && (
                                                                 <button
                                                                     type="button"
                                                                     className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
@@ -355,8 +392,8 @@ const MainBannerListTable = () => {
                                                             순서
                                                         </label>
                                                         <div className="relative w-36">
-                                                            <input id="order" type="text" placeholder="0" className="form-input pr-10" value={formData.order} onChange={handleInputChange} />
-                                                            {formData.order && (
+                                                            <input id="order" type="text" placeholder="0" className="form-input pr-10" value={formData.displayOrder} onChange={handleInputChange} />
+                                                            {formData.displayOrder && (
                                                                 <button
                                                                     type="button"
                                                                     className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
@@ -374,16 +411,14 @@ const MainBannerListTable = () => {
                                                             텍스트1
                                                         </label>
                                                         <div className="relative flex-1">
-                                                            <input id="text1" type="text" placeholder="텍스트1 입력" className="form-input pr-10" value={formData.text1} onChange={handleInputChange} />
-                                                            {formData.text1 && (
-                                                                <button
-                                                                    type="button"
-                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
-                                                                    onClick={() => handleClearInput('text1')}
-                                                                >
-                                                                    <IconX className="h-4 w-4" />
-                                                                </button>
-                                                            )}
+                                                            <input id="text1" type="text" placeholder="텍스트1 입력" className="form-input pr-10" onChange={handleInputChange} />
+                                                            <button
+                                                                type="button"
+                                                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                onClick={() => handleClearInput('text1')}
+                                                            >
+                                                                <IconX className="h-4 w-4" />
+                                                            </button>
                                                         </div>
                                                     </div>
 
@@ -392,16 +427,14 @@ const MainBannerListTable = () => {
                                                             텍스트2
                                                         </label>
                                                         <div className="relative flex-1">
-                                                            <input id="text2" type="text" placeholder="텍스트2 입력" className="form-input pr-10" value={formData.text2} onChange={handleInputChange} />
-                                                            {formData.text2 && (
-                                                                <button
-                                                                    type="button"
-                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
-                                                                    onClick={() => handleClearInput('text2')}
-                                                                >
-                                                                    <IconX className="h-4 w-4" />
-                                                                </button>
-                                                            )}
+                                                            <input id="text2" type="text" placeholder="텍스트2 입력" className="form-input pr-10" onChange={handleInputChange} />
+                                                            <button
+                                                                type="button"
+                                                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                onClick={() => handleClearInput('text2')}
+                                                            >
+                                                                <IconX className="h-4 w-4" />
+                                                            </button>
                                                         </div>
                                                     </div>
 
@@ -410,16 +443,14 @@ const MainBannerListTable = () => {
                                                             텍스트3
                                                         </label>
                                                         <div className="relative flex-1">
-                                                            <input id="text3" type="text" placeholder="텍스트3 입력" className="form-input pr-10" value={formData.text3} onChange={handleInputChange} />
-                                                            {formData.text3 && (
-                                                                <button
-                                                                    type="button"
-                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
-                                                                    onClick={() => handleClearInput('text3')}
-                                                                >
-                                                                    <IconX className="h-4 w-4" />
-                                                                </button>
-                                                            )}
+                                                            <input id="text3" type="text" placeholder="텍스트3 입력" className="form-input pr-10" onChange={handleInputChange} />
+                                                            <button
+                                                                type="button"
+                                                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                                                                onClick={() => handleClearInput('text3')}
+                                                            >
+                                                                <IconX className="h-4 w-4" />
+                                                            </button>
                                                         </div>
                                                     </div>
 
@@ -478,11 +509,11 @@ const MainBannerListTable = () => {
                                                         </label>
                                                         <div className="flex gap-4">
                                                             <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                                <input type="radio" className="form-radio" name="status" value="O" checked={formData.status === 'O'} onChange={handleChange} />
+                                                                <input type="radio" className="form-radio" name="status" value="O" checked={formData.activeFlag === 'N'} onChange={handleChange} />
                                                                 <span className="ltr:pl-2 rtl:pr-2">노출</span>
                                                             </label>
                                                             <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                                <input type="radio" className="form-radio" name="status" value="X" checked={formData.status === 'X'} onChange={handleChange} />
+                                                                <input type="radio" className="form-radio" name="status" value="X" checked={formData.activeFlag === 'Y'} onChange={handleChange} />
                                                                 <span className="ltr:pl-2 rtl:pr-2">일시정지</span>
                                                             </label>
                                                         </div>
@@ -492,9 +523,15 @@ const MainBannerListTable = () => {
                                                         <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
                                                             목록
                                                         </button>
-                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModal3(false)}>
-                                                            {editmode ? '수정' : '등록'}
-                                                        </button>
+                                                        {editmode ? (
+                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModal3(false)}>
+                                                                수정
+                                                            </button>
+                                                        ) : (
+                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleCreate}>
+                                                                등록
+                                                            </button>
+                                                        )}
                                                     </div>
                                                 </form>
                                             </div>

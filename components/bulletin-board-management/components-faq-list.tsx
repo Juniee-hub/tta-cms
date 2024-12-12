@@ -11,6 +11,9 @@ import { Fragment, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
+import { useApiPortals } from '@/services/portals';
+import { GetAnswersRequest } from '@/types/parameters';
+import { Answer } from '@/types/portals/types';
 
 const rowData = [
     { turn: '57', division: '회원가입 & 로그인', title: 'FAQ 제목', dateIssue: '2024.08', author: 'TTA (단순표출)' },
@@ -60,11 +63,6 @@ const ComponentsFaqList = () => {
         }
     };
 
-    const openAddPublication = () => {
-        setParams(JSON.parse(JSON.stringify(defaultParams)));
-        setAddContactModal(!addContactModal);
-    };
-
     const changeValue = (e: any) => {
         const { value, id } = e.target;
         setParams((prevParams) => ({ ...prevParams, [id]: value }));
@@ -84,6 +82,52 @@ const ComponentsFaqList = () => {
         { accessor: 'title', title: '제목' },
         { accessor: 'dateIssue', title: '등록일' },
     ];
+
+    const { postGetAnswers } = useApiPortals();
+    const [modeEdit, setModeEdit] = useState<boolean>(false);
+    const [answers, setAnswers] = useState<Answer[]>([]);
+    const [answersDetail, setAnswersDetail] = useState<Answer>();
+
+    const handleOpenDetail = (answer: Answer) => {
+        setModal2(true);
+        setModeEdit(true);
+        setAnswersDetail(answer);
+    };
+
+    const openAddPublication = () => {
+        setAddContactModal(!addContactModal);
+    };
+
+    const openUpdateNewAws = () => {
+        //TODO
+    };
+
+    const openCreateNewAws = () => {
+        //TODO
+    };
+
+    const openOpenNewAws = () => {
+        setModeEdit(false);
+        setAddContactModal(true);
+    };
+
+    const fetchAnswers = async () => {
+        const requestData: GetAnswersRequest = {
+            boardId: 1,
+        };
+
+        try {
+            const response = await postGetAnswers(requestData);
+            setAnswers(response);
+            console.log('Fetched Answers:', response);
+        } catch (error) {
+            console.error('Error fetching answers:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchAnswers();
+    }, []);
 
     useEffect(() => {
         setPage(1);
@@ -169,42 +213,36 @@ const ComponentsFaqList = () => {
                 </div>
             </div>
             <div className="mb-4 text-right">
-                <button type="button" className="btn btn-primary inline-block" onClick={openAddPublication}>
+                <button type="button" className="btn btn-primary inline-block" onClick={openOpenNewAws}>
                     등록
                 </button>
             </div>
 
             <div className="datatables">
-                <DataTable
+                <DataTable<Answer>
                     className="table-hover whitespace-nowrap"
-                    records={recordsData}
+                    records={answers}
                     columns={[
                         {
-                            accessor: 'turn',
+                            accessor: 'boardId',
                             title: '순번',
                             sortable: true,
-                            hidden: hideCols.includes('turn'),
+                            hidden: hideCols.includes('boardId'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'division',
+                            accessor: 'answerId',
                             title: '구분',
                             sortable: true,
-                            hidden: hideCols.includes('division'),
+                            hidden: hideCols.includes('answerId'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'title',
+                            accessor: 'answer',
                             title: '제목',
                             sortable: true,
                             textAlign: 'center',
-                            hidden: hideCols.includes('title'),
-                        },
-                        {
-                            accessor: 'dateIssue',
-                            title: '등록일',
-                            sortable: true,
-                            hidden: hideCols.includes('dateIssue'),
+                            hidden: hideCols.includes('answer'),
                         },
                         {
                             accessor: 'action1',
@@ -221,8 +259,8 @@ const ComponentsFaqList = () => {
                             accessor: 'action1',
                             title: '삭제',
                             sortable: true,
-                            render: ({ turn }: any) => (
-                                <button onClick={() => setModal2(true)} className="btn btn-danger mx-auto">
+                            render: (row: Answer) => (
+                                <button onClick={() => handleOpenDetail(row)} className="btn btn-danger mx-auto">
                                     삭제
                                 </button>
                             ),
@@ -230,14 +268,6 @@ const ComponentsFaqList = () => {
                         },
                     ]}
                     highlightOnHover
-                    totalRecords={initialRecords.length}
-                    recordsPerPage={pageSize}
-                    page={page}
-                    onPageChange={(p) => setPage(p)}
-                    onRecordsPerPageChange={setPageSize}
-                    recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                    sortStatus={sortStatus}
-                    onSortStatusChange={setSortStatus}
                     minHeight={200}
                     withTableBorder={true}
                 />
@@ -270,8 +300,9 @@ const ComponentsFaqList = () => {
                                     </button>
                                     <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
                                         {' '}
-                                        {params.turn ? 'FAQ 관리 수정' : 'FAQ 관리 등록'}
+                                        {modeEdit ? 'FAQ 관리 수정' : 'FAQ 관리 등록'}
                                     </div>
+
                                     <div className="p-5">
                                         <form>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -359,9 +390,15 @@ const ComponentsFaqList = () => {
                                                 <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddPublication}>
                                                     목록
                                                 </button>
-                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
-                                                    {params.turn ? '수정' : '등록'}
-                                                </button>
+                                                {modeEdit ? (
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openUpdateNewAws}>
+                                                        수정
+                                                    </button>
+                                                ) : (
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openCreateNewAws}>
+                                                        등록
+                                                    </button>
+                                                )}
                                             </div>
                                         </form>
                                     </div>

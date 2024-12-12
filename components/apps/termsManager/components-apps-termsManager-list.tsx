@@ -3,7 +3,10 @@
 import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
 import IconPlus from '@/components/icon/icon-plus';
+import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
+import { PrivacyRequest, PrivacysRequest } from '@/types/parameters';
+import { PrivacyPolicy, PrivacyResponse } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import sortBy from 'lodash/sortBy';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
@@ -36,8 +39,9 @@ const TermsManagerListTable = () => {
     const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [showEditForm, setShowEditForm] = useState(false);
-    const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
+    const [selectedRow, setSelectedRow] = useState<PrivacyResponse>();
     const [modal3, setModal3] = useState(false);
+    const [privacys, setPrivacys] = useState<PrivacyPolicy[]>([]);
 
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
@@ -63,18 +67,28 @@ const TermsManagerListTable = () => {
         Last_modified_by: '김표준 (단순표출)',
     });
 
-    useEffect(() => {
-        if (selectedRow) {
-            setFormData({
-                turn: selectedRow.turn,
-                title: selectedRow.title,
-                registrationDate: selectedRow.registrationDate,
-                registrationDate_by: '김표준 (단순표출)',
-                modificationDate: selectedRow.modificationDate,
-                Last_modified_by: '김표준 (단순표출)',
-            });
+    const { postGetPrivacys, postGetPrivacy } = useApiPortals();
+
+    const fetchPrivacys = async () => {
+        const requestData: PrivacysRequest = {
+            siteCodeId: 2,
+            searchType: 'title',
+            keyword: '활용',
+        };
+
+        try {
+            const response = await postGetPrivacys(requestData);
+            setPrivacys(response.content);
+            console.log('Fetched Privacy Policies:', response.content);
+            console.log('Pagination Info:', response.pageable);
+        } catch (error) {
+            console.error('Error fetching privacy policies:', error);
         }
-    }, [selectedRow]);
+    };
+
+    useEffect(() => {
+        fetchPrivacys();
+    }, []);
 
     const cols = [
         { accessor: 'turn', title: '순번' },
@@ -83,10 +97,21 @@ const TermsManagerListTable = () => {
         { accessor: 'registrationDate', title: '등록일' },
     ];
 
-    const handleRowClick = (record: RowData) => {
+    const handleRowClick = async (privacyPolicyId: number) => {
         setModal3(true);
-        setSelectedRow(record);
+        // setSelectedRow(record);
         setShowEditForm(true);
+        const requestData: PrivacyRequest = {
+            privacyPolicyId,
+        };
+
+        try {
+            const response = await postGetPrivacy(requestData);
+            console.log('Fetched Privacy Policy:', response);
+            setSelectedRow(response);
+        } catch (error) {
+            console.error('Error fetching privacy policy:', error);
+        }
     };
 
     useEffect(() => {
@@ -206,15 +231,15 @@ const TermsManagerListTable = () => {
                     </button>
                 </div>
                 <div className="datatables">
-                    <DataTable
+                    <DataTable<PrivacyPolicy>
                         className="table-hover whitespace-nowrap"
-                        records={recordsData}
+                        records={privacys}
                         columns={[
                             {
-                                accessor: 'turn',
+                                accessor: 'privacyPolicyId',
                                 title: '순번',
                                 sortable: true,
-                                hidden: hideCols.includes('turn'),
+                                hidden: hideCols.includes('privacyPolicyId'),
                                 textAlign: 'center',
                             },
                             {
@@ -225,17 +250,17 @@ const TermsManagerListTable = () => {
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'modificationDate',
+                                accessor: 'updatedDate',
                                 title: '수정일',
                                 sortable: true,
-                                hidden: hideCols.includes('modificationDate'),
+                                hidden: hideCols.includes('updatedDate'),
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'registrationDate',
+                                accessor: 'createdDate',
                                 title: '등록일',
                                 sortable: true,
-                                hidden: hideCols.includes('registrationDate'),
+                                hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
                             },
                             {
@@ -244,9 +269,9 @@ const TermsManagerListTable = () => {
                                 sortable: true,
                                 hidden: hideCols.includes('edit'),
                                 textAlign: 'center',
-                                render: (record) => (
+                                render: (record: PrivacyPolicy) => (
                                     <div className="flex justify-center">
-                                        <button onClick={() => handleRowClick(record as RowData)} type="button" className="btn btn-success">
+                                        <button onClick={() => handleRowClick(record.privacyPolicyId)} type="button" className="btn btn-success">
                                             수정
                                         </button>
                                     </div>
@@ -254,14 +279,6 @@ const TermsManagerListTable = () => {
                             },
                         ]}
                         highlightOnHover
-                        totalRecords={initialRecords.length}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        onRecordsPerPageChange={setPageSize}
-                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                        sortStatus={sortStatus}
-                        onSortStatusChange={setSortStatus}
                         minHeight={200}
                         withTableBorder={true}
                     />
@@ -290,90 +307,92 @@ const TermsManagerListTable = () => {
                                         leaveTo="opacity-0 scale-95"
                                     >
                                         <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
-                                            <div>
-                                                <div className="grid grid-cols-5 gap-px bg-gray-200">
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출 우선순위</div>
-                                                    <div className="col-span-4 bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="sitename"
-                                                            value={showEditForm ? formData.turn : ''}
-                                                            className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
-                                                            placeholder="표출 우선순위"
-                                                        />
-                                                    </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">타이틀</div>
-                                                    <div className="col-span-4 bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="category"
-                                                            value={showEditForm ? formData.title : ''}
-                                                            className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
-                                                            placeholder="개인정보 수집 및 이용 동의"
-                                                        />
-                                                    </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록일</div>
-                                                    <div className="col-span-4 bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="displayPeriod"
-                                                            value={showEditForm ? formData.registrationDate : ''}
-                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
-                                                            placeholder="2024. 07. 21 (단순표출)"
-                                                        />
-                                                    </div>
+                                            {selectedRow && (
+                                                <div>
+                                                    <div className="grid grid-cols-5 gap-px bg-gray-200">
+                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출 우선순위</div>
+                                                        <div className="col-span-4 bg-white p-2">
+                                                            <input
+                                                                type="text"
+                                                                name="sitename"
+                                                                value={showEditForm ? selectedRow.privacyPolicyId : ''}
+                                                                className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
+                                                                placeholder="표출 우선순위"
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">타이틀</div>
+                                                        <div className="col-span-4 bg-white p-2">
+                                                            <input
+                                                                type="text"
+                                                                name="category"
+                                                                value={showEditForm ? selectedRow.title : ''}
+                                                                className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
+                                                                placeholder="개인정보 수집 및 이용 동의"
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록일</div>
+                                                        <div className="col-span-4 bg-white p-2">
+                                                            <input
+                                                                type="text"
+                                                                name="displayPeriod"
+                                                                value={showEditForm ? selectedRow.createdDate : ''}
+                                                                className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                                placeholder="2024. 07. 21 (단순표출)"
+                                                            />
+                                                        </div>
 
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록자</div>
-                                                    <div className="col-span-4 bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="displayPeriod"
-                                                            value={showEditForm ? formData.registrationDate_by : ''}
-                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
-                                                            placeholder="김표준 (단순표출)"
-                                                        />
+                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록자</div>
+                                                        <div className="col-span-4 bg-white p-2">
+                                                            <input
+                                                                type="text"
+                                                                name="displayPeriod"
+                                                                value={showEditForm ? selectedRow.creator : ''}
+                                                                className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                                placeholder="김표준 (단순표출)"
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정일</div>
+                                                        <div className="col-span-4 bg-white p-2">
+                                                            <input
+                                                                type="text"
+                                                                name="displayPeriod"
+                                                                value={showEditForm ? selectedRow.updatedDate : ''}
+                                                                className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                                placeholder="2024. 10. 10 (단순표출)"
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정자</div>
+                                                        <div className="col-span-4 bg-white p-2">
+                                                            <input
+                                                                type="text"
+                                                                name="displayPeriod"
+                                                                value={showEditForm ? selectedRow.updater : ''}
+                                                                className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                                placeholder="김표준 (단순표출)"
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">이미지</div>
+                                                        <div className="col-span-4 bg-white p-2">
+                                                            <ReactQuill
+                                                                value={showEditForm ? content : ''}
+                                                                onChange={handleChange}
+                                                                modules={quillModules}
+                                                                formats={quillFormats}
+                                                                placeholder="내용을 입력하세요..."
+                                                                style={{ height: '80%', borderRadius: '8px' }}
+                                                            />
+                                                        </div>
                                                     </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정일</div>
-                                                    <div className="col-span-4 bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="displayPeriod"
-                                                            value={showEditForm ? formData.modificationDate : ''}
-                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
-                                                            placeholder="2024. 10. 10 (단순표출)"
-                                                        />
-                                                    </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정자</div>
-                                                    <div className="col-span-4 bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="displayPeriod"
-                                                            value={showEditForm ? formData.Last_modified_by : ''}
-                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
-                                                            placeholder="김표준 (단순표출)"
-                                                        />
-                                                    </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">이미지</div>
-                                                    <div className="col-span-4 bg-white p-2">
-                                                        <ReactQuill
-                                                            value={showEditForm ? content : ''}
-                                                            onChange={handleChange}
-                                                            modules={quillModules}
-                                                            formats={quillFormats}
-                                                            placeholder="내용을 입력하세요..."
-                                                            style={{ height: '80%', borderRadius: '8px' }}
-                                                        />
+                                                    <div className={`mt-8 flex items-center justify-end`}>
+                                                        <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
+                                                            목록
+                                                        </button>
+                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModal3(false)}>
+                                                            수정
+                                                        </button>
                                                     </div>
                                                 </div>
-                                                <div className={`mt-8 flex items-center justify-end`}>
-                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
-                                                        목록
-                                                    </button>
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModal3(false)}>
-                                                        수정
-                                                    </button>
-                                                </div>
-                                            </div>
+                                            )}
                                         </Dialog.Panel>
                                     </Transition.Child>
                                 </div>
