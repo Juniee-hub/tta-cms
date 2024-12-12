@@ -1,0 +1,13 @@
+version: '3'
+name: tta-standar-cms-portal-frontend-cloud-compose
+services:
+    fe_cms_client:
+        container_name: tta_standar_cms_portal_cloud_fe
+        restart: always
+        build:
+            dockerfile: ./Dockerfile
+        ports:
+            - '47101:47101'
+            # - "80:80"
+        extra_hosts:
+            - host.docker.internal:host-gateway
