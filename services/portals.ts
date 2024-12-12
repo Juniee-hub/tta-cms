@@ -1,15 +1,46 @@
 import {
     BannerRequest,
     BannerRequestDTO,
+    CreateVideoRequest,
+    DeleteBoardRequest,
+    GetAnswersRequest,
+    GetContentCurrentRequest,
+    NoticeSiteShowRequest,
     PopupRequestDTO,
     PopupSearchRequest,
+    PrivacyRequest,
+    PrivacysRequest,
+    PublicationsRequest,
     StdScheduleRequest,
     StdScheduleSiteRequest,
     StdSchedulesRequest,
+    UpdateContentRequest,
     UpdateStdScheduleRequest,
     UpdateStdScheduleSiteRequest,
+    UpdateVideoRequest,
+    VideoRequest,
+    VideosRequest,
 } from '@/types/parameters';
-import { BannerResponse, PopupInfoResponse, StdScheduleResponse, StdScheduleSite, StdScheduleSiteResponse, StdSchedulesResponse, UserDetails } from '@/types/portals/types';
+import {
+    Answer,
+    BannerResponse,
+    ContentCode,
+    DeleteBoardResponse,
+    GetContentCurrentResponse,
+    NoticeSiteShow,
+    NoticeSiteShowResponse,
+    PopupInfoResponse,
+    PrivacyResponse,
+    PrivacysResponse,
+    PublicationsResponse,
+    StdScheduleResponse,
+    StdScheduleSite,
+    StdScheduleSiteResponse,
+    StdSchedulesResponse,
+    UserDetails,
+    VideoResponse,
+    VideosResponse,
+} from '@/types/portals/types';
 import { useApi } from './apiService';
 
 export const useApiPortals = () => {
@@ -109,6 +140,76 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/portal/cms/schedules/update-std-schedule', data);
     };
 
+    // postGetContentCurrent
+    const postGetContentCurrent = async (data: GetContentCurrentRequest): Promise<GetContentCurrentResponse> => {
+        return postData<GetContentCurrentResponse>('/api/v1/portal/cms/contents/get-content-current', data);
+    };
+
+    // postUpdateContent
+    const postUpdateContent = async (data: UpdateContentRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/contents/update-content', data);
+    };
+
+    //postGetContentCodes
+    const postGetContentCodes = async (): Promise<ContentCode[]> => {
+        return postData<ContentCode[]>('/api/v1/portal/cms/contents/get-content-codes', {});
+    };
+
+    // postGetPrivacys
+    const postGetPrivacys = async (data: PrivacysRequest): Promise<PrivacysResponse> => {
+        return postData<PrivacysResponse>('/api/v1/portal/cms/privacys/get-privacys', data);
+    };
+
+    //postGetPrivacy
+    const postGetPrivacy = async (data: PrivacyRequest): Promise<PrivacyResponse> => {
+        return postData<PrivacyResponse>('/api/v1/portal/cms/privacys/get-privacy', data);
+    };
+
+    // postGetPublications
+    const postGetPublications = async (data: PublicationsRequest): Promise<PublicationsResponse> => {
+        return postData<PublicationsResponse>('/api/v1/portal/cms/publications/get-publications', data);
+    };
+
+    // postGetVideos
+    const postGetVideos = async (data: VideosRequest): Promise<VideosResponse> => {
+        return postData<VideosResponse>('/api/v1/portal/cms/videos/get-videos', data);
+    };
+
+    //postGetVideo
+    const postGetVideo = async (data: VideoRequest): Promise<VideoResponse> => {
+        return postData<VideoResponse>('/api/v1/portal/cms/videos/get-video', data);
+    };
+
+    //postCreateVideo
+    const postCreateVideo = async (data: CreateVideoRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/videos/create-video', data);
+    };
+
+    // postUpdateVideo
+    const postUpdateVideo = async (data: UpdateVideoRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/videos/update-video', data);
+    };
+
+    //postGetNoticeSiteShows
+    const postGetNoticeSiteShows = async (): Promise<NoticeSiteShow[]> => {
+        return postData<NoticeSiteShow[]>('/api/v1/portal/cms/boards/get-notice-site-shows', {});
+    };
+
+    // postGetNoticeSiteShow
+    const postGetNoticeSiteShow = async (data: NoticeSiteShowRequest): Promise<NoticeSiteShowResponse> => {
+        return postData<NoticeSiteShowResponse>('/api/v1/portal/cms/boards/get-notice-site-show', data);
+    };
+
+    // /postDeleteBoard
+    const postDeleteBoard = async (data: DeleteBoardRequest): Promise<DeleteBoardResponse> => {
+        return postData<DeleteBoardResponse>('/api/v1/portal/cms/boards/delete-board', data);
+    };
+
+    // /postGetAnswers
+    const postGetAnswers = async (data: GetAnswersRequest): Promise<Answer[]> => {
+        return postData<Answer[]>('/api/v1/portal/cms/boards/get-answers', data);
+    };
+
     return {
         postBanners,
         postCreateBanner,
@@ -121,5 +222,19 @@ export const useApiPortals = () => {
         postGetStdSchedules,
         postGetStdSchedule,
         postUpdateStdSchedule,
+        postGetContentCodes,
+        postGetContentCurrent,
+        postUpdateContent,
+        postGetPrivacys,
+        postGetPrivacy,
+        postGetPublications,
+        postGetVideos,
+        postGetVideo,
+        postCreateVideo,
+        postUpdateVideo,
+        postGetNoticeSiteShows,
+        postGetNoticeSiteShow,
+        postDeleteBoard,
+        postGetAnswers,
     };
 };

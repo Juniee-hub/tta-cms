@@ -141,3 +141,149 @@ export interface StdScheduleResponse {
     endDate: string; // ISO 8601 format
     summary: string;
 }
+
+export interface GetContentCurrentResponse {
+    section: number;
+    sectionName: string;
+    contentId: number;
+    content: string;
+    createdDate: string; // ISO 8601 format
+    creator: string;
+}
+
+export interface UpdateContentDTO {
+    contentType: number;
+    content: string; // Rich text content to update
+}
+
+export interface ContentCode {
+    codeId: number;
+    codeNameKr: string;
+    displayOrder: number;
+}
+
+export interface PrivacyPolicy {
+    privacyPolicyId: number;
+    siteCodeId: number;
+    siteNameEng: string;
+    displayOrder: number;
+    title: string;
+    createdDate: string; // ISO 8601 format
+    updatedDate: string; // ISO 8601 format
+}
+
+export interface PrivacysResponse {
+    content: PrivacyPolicy[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
+export interface PrivacyResponse {
+    privacyPolicyId: number;
+    siteCodeId: number;
+    siteNameEng: string;
+    title: string;
+    content: string; // Rich text content
+    activeFlag: string; // "Y" or "N"
+    displayOrder: number;
+    createdDate: string; // ISO 8601 format
+    updatedDate: string; // ISO 8601 format
+    creator: string;
+    updater: string;
+}
+
+export interface Publication {
+    publicationId: number;
+    mainSection: string;
+    subSection: string;
+    category: string;
+    mainSectionId: number;
+    subSectionId: number;
+    categoryId: number;
+    year: number;
+    publishedDate: string; // ISO 8601 format
+    title: string;
+    writer: string;
+    summary: string;
+    files: number[]; // Array of file IDs
+}
+
+export interface PublicationsResponse {
+    content: Publication[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
+export interface Video {
+    videoId: number;
+    videoType: string;
+    title: string;
+    activeFlag: string; // "Y" or "N"
+    url: string; // Video URL
+}
+
+export interface VideosResponse {
+    content: Video[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
+export interface VideoResponse {
+    videoId: number;
+    videoType: string;
+    publishedDate: string; // ISO 8601 format
+    title: string;
+    activeFlag: string; // "Y" or "N"
+    url: string; // Video URL
+    createdDate: string; // ISO 8601 format
+    updatedDate: string; // ISO 8601 format
+    creator: string;
+    updater: string;
+}
+
+export interface NoticeSiteShow {
+    showFlagId: number;
+    siteNameEng: string;
+    siteCodeId: number;
+    displayOrder: number;
+    showFlag: string; // "Y" or "N"
+}
+
+export interface NoticeSiteShowResponse {
+    showFlagId: number;
+    siteNameEng: string;
+    displayOrder: number;
+    showFlag: string; // "Y" or "N"
+}
+
+export interface DeleteBoardResponse {
+    success: boolean; // Example field indicating success
+    message?: string; // Example optional message field
+}
+
+export interface Answer {
+    boardId: number;
+    answerId: number;
+    answer: string;
+}

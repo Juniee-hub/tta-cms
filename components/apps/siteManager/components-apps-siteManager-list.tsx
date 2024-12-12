@@ -3,8 +3,7 @@
 import IconSearch from '@/components/icon/icon-search';
 import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/portals';
-import { StdScheduleRequest, StdSchedulesRequest } from '@/types/parameters';
-import { StdSchedule, StdScheduleResponse } from '@/types/portals/types';
+import { ContentCode } from '@/types/portals/types';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
 import sortBy from 'lodash/sortBy';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
@@ -59,49 +58,21 @@ const SiteManagerListTable = () => {
     const [modal1, setModal1] = useState(false);
     const [modal2, setModal2] = useState(false);
     const [modal3, setModal3] = useState(false);
+    const [contentCodes, setContentCodes] = useState<ContentCode[]>([]);
 
-    const [stdSchedules, setStdSchedules] = useState<StdSchedule[]>([]);
-    const [stdSchedule, setStdSchedule] = useState<StdScheduleResponse>();
+    const { postGetContentCodes } = useApiPortals();
 
-    const { postGetStdSchedules, postGetStdSchedule } = useApiPortals();
-
-    const fetchGetStdSchedules = async () => {
-        const requestData: StdSchedulesRequest = {
-            siteCodeId: 1,
-            searchType: 'title',
-            keyword: '행사1',
-        };
-
+    const fetchContentCodes = async () => {
         try {
-            const response = await postGetStdSchedules(requestData);
-            setStdSchedules(response.content);
-            console.log('Fetched Standard Schedules:', response.content);
-            console.log('Pagination Info:', response.pageable);
-        } catch (error) {
-            console.error('Error fetching standard schedules:', error);
-        }
-    };
-
-    const handleOpenDetailSchedule = async (stdScheduleId: number) => {
-        setModal1(true);
-        setModal2(false);
-        const requestData: StdScheduleRequest = {
-            stdScheduleId,
-        };
-
-        try {
-            const response = await postGetStdSchedule(requestData);
-            console.log('Fetched Standard Schedule:', response);
-            setStdSchedule(response);
-            // setModal1(false);
-            // setModal2(true);
-        } catch (error) {
-            console.error('Error fetching standard schedule:', error);
+            const data = await postGetContentCodes();
+            setContentCodes(data);
+        } catch (err) {
+            console.log({ err });
         }
     };
 
     useEffect(() => {
-        fetchGetStdSchedules();
+        fetchContentCodes();
     }, []);
 
     useEffect(() => {
@@ -124,6 +95,12 @@ const SiteManagerListTable = () => {
 
     const handleChange = (value) => {
         setContent(value);
+    };
+
+    const onOpenDetailContent = (codeId: number) => {
+        setModal1(true);
+        setModal2(false);
+        //TODO
     };
 
     const [formData, setFormData] = useState({
@@ -149,47 +126,42 @@ const SiteManagerListTable = () => {
         <>
             <div className="panel mt-6">
                 <div className="datatables mt-6">
-                    <DataTable<StdSchedule>
+                    <DataTable<ContentCode>
                         className="table-hover whitespace-nowrap"
-                        records={stdSchedules}
+                        records={contentCodes}
                         columns={[
                             {
-                                accessor: 'siteCodeId',
+                                accessor: 'displayOrder',
                                 title: '순번',
                                 sortable: true,
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'siteNameEng',
+                                accessor: 'codeId',
+                                title: '사이트ID',
+                                sortable: true,
+                                textAlign: 'center',
+                            },
+                            {
+                                accessor: 'codeNameKr',
                                 title: '사이트명',
                                 sortable: true,
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'title',
-                                title: '표출기간',
-                                sortable: true,
+                                accessor: 'edit',
+                                title: '수정',
                                 textAlign: 'center',
-                            },
-                            {
-                                accessor: 'potShowFlag',
-                                title: '표출여부',
-                                sortable: true,
-                                textAlign: 'center',
-                                render: (record) => <span className="font-bold">{record.potShowFlag}</span>,
-                            },
-                            {
-                                accessor: 'details',
-                                title: '상세',
-                                render: (record: StdSchedule) => (
-                                    <button onClick={() => handleOpenDetailSchedule(record.stdScheduleId)} type="button" className="btn btn-success">
-                                        상세
+                                render: (record: ContentCode) => (
+                                    <button onClick={() => onOpenDetailContent(record.codeId)} type="button" className="btn btn-success">
+                                        수정
                                     </button>
                                 ),
                             },
                         ]}
                         highlightOnHover
                         minHeight={200}
+                        withTableBorder={true}
                     />
                     <Transition appear show={modal1} as={Fragment}>
                         <Dialog as="div" open={modal1} onClose={() => setModal1(false)}>

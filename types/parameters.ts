@@ -1,4 +1,4 @@
-import { UpdateStdScheduleSiteDTO, UserDetails } from './portals/types';
+import { UpdateContentDTO, UpdateStdScheduleSiteDTO, UserDetails } from './portals/types';
 
 export interface LoginRequest {
     loginId: string;
@@ -89,4 +89,70 @@ export interface UpdateStdScheduleDTO {
 export interface UpdateStdScheduleRequest {
     reqDTO: UpdateStdScheduleDTO;
     userDetails: UserDetails;
+}
+
+export interface GetContentCurrentRequest {
+    section: number;
+}
+
+export interface UpdateContentRequest {
+    reqDTO: UpdateContentDTO;
+    userDetails: UserDetails;
+}
+
+export interface PrivacysRequest {
+    siteCodeId: number;
+    searchType: string; // e.g., "title"
+    keyword: string; // Search keyword
+}
+
+export interface PrivacyRequest {
+    privacyPolicyId: number;
+}
+
+export interface PublicationsRequest {
+    searchType: string; // e.g., "title"
+    keyword: string; // Search keyword
+    mainSection: number; // Main section ID
+    subSection: number; // Sub-section ID
+    category: number; // Category ID
+}
+
+export interface VideosRequest {
+    searchType: string; // e.g., "title"
+    keyword: string; // Search keyword
+    videoType: number; // Video type ID
+}
+
+export interface VideoRequest {
+    videoId: number;
+}
+
+export interface CreateVideoRequest {
+    videoType: number; // Type of the video
+    publishedDate: string; // ISO 8601 format
+    title: string; // Title of the video
+    activeFlag: string; // "Y" or "N"
+    url: string; // Video URL
+}
+
+export interface UpdateVideoRequest {
+    videoId: number; // ID of the video to update
+    videoType: number; // Type of the video
+    publishedDate: string; // ISO 8601 format
+    title: string; // Title of the video
+    activeFlag: string; // "Y" or "N"
+    url: string; // Video URL
+}
+
+export interface NoticeSiteShowRequest {
+    showFlagId: number;
+}
+
+export interface DeleteBoardRequest {
+    boardId: number; // ID of the board to delete
+}
+
+export interface GetAnswersRequest {
+    boardId: number; // ID of the board to fetch answers for
 }

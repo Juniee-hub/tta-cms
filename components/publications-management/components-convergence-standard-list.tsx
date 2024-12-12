@@ -1,17 +1,20 @@
 'use client';
 
-import { Transition, Dialog } from '@headlessui/react';
 import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
 import { IRootState } from '@/store';
+import { PublicationsRequest } from '@/types/parameters';
+import { Publication } from '@/types/portals/types';
+import { Dialog, Transition } from '@headlessui/react';
+import 'flatpickr/dist/flatpickr.css';
 import sortBy from 'lodash/sortBy';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 import Flatpickr from 'react-flatpickr';
-import 'flatpickr/dist/flatpickr.css';
+import { useSelector } from 'react-redux';
 import IconPdf from '../icon/icon-pdf';
 import IconX from '../icon/icon-x';
+import { useApiPortals } from '@/services/portals';
 
 const rowData = [
     { turn: '57', title: '2024년 알기쉬운 ICT 표준해설서', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '2941' },
@@ -99,6 +102,32 @@ const ComponentsConvergenceStandardList = () => {
         { accessor: 'attachment', title: '첨부파일' },
         { accessor: 'downloadNumber', title: 'PDF 다운로드 수' },
     ];
+
+    const { postGetPublications } = useApiPortals();
+    const [publications, setPublications] = useState<Publication[]>([]);
+
+    const fetchPublications = async () => {
+        const requestData: PublicationsRequest = {
+            searchType: 'title',
+            keyword: '동향정보',
+            mainSection: 0,
+            subSection: 0,
+            category: 0,
+        };
+
+        try {
+            const response = await postGetPublications(requestData);
+            setPublications(response.content);
+            console.log('Fetched Publications:', response.content);
+            console.log('Pagination Info:', response.pageable);
+        } catch (error) {
+            console.error('Error fetching publications:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchPublications();
+    }, []);
 
     useEffect(() => {
         setPage(1);
@@ -188,15 +217,22 @@ const ComponentsConvergenceStandardList = () => {
             </div>
 
             <div className="datatables">
-                <DataTable
+                <DataTable<Publication>
                     className="table-hover whitespace-nowrap"
-                    records={recordsData}
+                    records={publications}
                     columns={[
                         {
-                            accessor: 'turn',
+                            accessor: 'publicationId',
                             title: '순번',
                             sortable: true,
-                            hidden: hideCols.includes('turn'),
+                            hidden: hideCols.includes('publicationId'),
+                            textAlign: 'center',
+                        },
+                        {
+                            accessor: 'mainSection',
+                            title: '구분(연도)',
+                            sortable: true,
+                            hidden: hideCols.includes('mainSection'),
                             textAlign: 'center',
                         },
                         {
@@ -204,7 +240,7 @@ const ComponentsConvergenceStandardList = () => {
                             title: '제목',
                             sortable: true,
                             textAlign: 'center',
-                            render: ({ turn, title }) => <button onClick={() => handleTitleClick(`${turn}`)}>{`${title}`}</button>,
+                            render: ({ publicationId, title }) => <button onClick={() => handleTitleClick(`${publicationId}`)}>{`${title}`}</button>,
                         },
                         {
                             accessor: 'dateIssue',
@@ -213,36 +249,28 @@ const ComponentsConvergenceStandardList = () => {
                             hidden: hideCols.includes('dateIssue'),
                         },
                         {
-                            accessor: 'author',
+                            accessor: 'writer',
                             title: '저자',
                             sortable: true,
-                            hidden: hideCols.includes('author'),
+                            hidden: hideCols.includes('writer'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'attachment',
+                            accessor: 'summary',
                             title: '첨부파일',
                             sortable: true,
                             render: () => <IconPdf className="!mx-auto" />,
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'downloadNumber',
+                            accessor: 'files',
                             title: 'PDF 다운로드 수',
                             sortable: true,
-                            hidden: hideCols.includes('downloadNumber'),
+                            hidden: hideCols.includes('files'),
                             textAlign: 'center',
                         },
                     ]}
                     highlightOnHover
-                    totalRecords={initialRecords.length}
-                    recordsPerPage={pageSize}
-                    page={page}
-                    onPageChange={(p) => setPage(p)}
-                    onRecordsPerPageChange={setPageSize}
-                    recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                    sortStatus={sortStatus}
-                    onSortStatusChange={setSortStatus}
                     minHeight={200}
                     withTableBorder={true}
                 />
