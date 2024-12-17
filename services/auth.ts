@@ -1,30 +1,51 @@
-import { LoginRequest, SearchRequest } from '@/types/parameters';
-import { useApi } from './apiService';
-import { AddInfoRequest, BizInfoRequest, BizInfoResponse, LoginResponse, Privacy } from '@/types/portals/types';
+import { LoginRequest } from '@/types/parameters';
+import axiosInstance from './axiosInstance';
+
+interface LoginResponse {
+    isSuccess: string;
+    token: string;
+}
 
 export const useApiAuth = () => {
-    const { postData } = useApi();
+    const postLogin = async (credentials: LoginRequest): Promise<boolean> => {
+        try {
+            const response = await axiosInstance.post<LoginResponse>('/api/v1/portal/cms/users/login', credentials);
 
-    const postLogin = async (data: LoginRequest): Promise<LoginResponse> => {
-        return postData<LoginResponse>('/api/v1/portal/users/login', data);
+            // Check if login is successful
+            if (response.data.isSuccess === 'Y') {
+                const token = response.data.token;
+
+                // Save the token to localStorage
+                localStorage.setItem('token', token);
+
+                console.log('Login successful. Token saved.');
+                return true;
+            } else {
+                console.error('Login failed:', response.data);
+                return false;
+            }
+        } catch (error) {
+            console.error('Error during login:', error);
+            return false;
+        }
     };
 
-    const postPrivacys = async (searchData: SearchRequest): Promise<Privacy[]> => {
-        return postData<Privacy[]>('/api/v1/portal/privacys/get-privacys', searchData);
-    };
+    // const postPrivacys = async (searchData: SearchRequest): Promise<Privacy[]> => {
+    //     return postData<Privacy[]>('/api/v1/portal/privacys/get-privacys', searchData);
+    // };
 
-    const postAddInfo = async (data: AddInfoRequest): Promise<void> => {
-        return postData<void>('/api/v1/portal/users/create-add-info', data);
-    };
+    // const postAddInfo = async (data: AddInfoRequest): Promise<void> => {
+    //     return postData<void>('/api/v1/portal/users/create-add-info', data);
+    // };
 
-    const postBizInfo = async (data: BizInfoRequest): Promise<BizInfoResponse> => {
-        return postData<BizInfoResponse>('/api/v1/portal/externals/get-biz-info', data);
-    };
+    // const postBizInfo = async (data: BizInfoRequest): Promise<BizInfoResponse> => {
+    //     return postData<BizInfoResponse>('/api/v1/portal/externals/get-biz-info', data);
+    // };
 
     return {
         postLogin,
-        postPrivacys,
-        postAddInfo,
-        postBizInfo,
+        // postPrivacys,
+        // postAddInfo,
+        // postBizInfo,
     };
 };

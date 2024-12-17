@@ -1,14 +1,17 @@
 'use client';
 import IconLockDots from '@/components/icon/icon-lock-dots';
 import IconMail from '@/components/icon/icon-mail';
-import { signIn, useSession } from 'next-auth/react';
+import { useToast } from '@/hooks/use-toast';
+import { useApiAuth } from '@/services/auth';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 const ComponentsAuthLoginForm = () => {
     const router = useRouter();
-    const [credentials, setCredentials] = useState({ username: 'admin', password: '123' });
+    const { toast } = useToast();
+    const { postLogin } = useApiAuth();
+    const [credentials, setCredentials] = useState({ username: '', password: '' });
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -18,16 +21,15 @@ const ComponentsAuthLoginForm = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        const result = await signIn('credentials', {
-            redirect: false,
-            username: credentials.username,
-            password: credentials.password,
-        });
-
-        if (result?.error) {
-            console.log('Invalid credentials. Please try again.');
+        const isSuccess = await postLogin({ loginId: credentials.username, password: credentials.password });
+        if (isSuccess) {
+            console.log('Redirecting to dashboard...');
+            router.push('/'); // Redirect user after successful login
         } else {
-            router.push('/'); // Redirect to home page on success
+            toast({
+                title: 'Login failed.',
+                variant: 'destructive',
+            });
         }
     };
 
