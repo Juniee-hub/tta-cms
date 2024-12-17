@@ -23,8 +23,7 @@ const ComponentsAuthLoginForm = () => {
 
         const isSuccess = await postLogin({ loginId: credentials.username, password: credentials.password });
         if (isSuccess) {
-            console.log('Redirecting to dashboard...');
-            router.push('/'); // Redirect user after successful login
+            router.push('/');
         } else {
             toast({
                 title: 'Login failed.',

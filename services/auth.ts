@@ -1,5 +1,6 @@
 import { LoginRequest } from '@/types/parameters';
 import axiosInstance from './axiosInstance';
+import { setCookie } from 'nookies';
 
 interface LoginResponse {
     isSuccess: string;
@@ -13,12 +14,10 @@ export const useApiAuth = () => {
 
             // Check if login is successful
             if (response.data.isSuccess === 'Y') {
-                const token = response.data.token;
-
-                // Save the token to localStorage
-                localStorage.setItem('token', token);
-
-                console.log('Login successful. Token saved.');
+                setCookie(null, 'token', response.data.token, {
+                    maxAge: 60 * 60 * 24, // 1 day in seconds
+                    path: '/', // Available throughout the app
+                });
                 return true;
             } else {
                 console.error('Login failed:', response.data);
