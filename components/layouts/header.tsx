@@ -31,6 +31,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import IconHome from '../icon/icon-home';
+import { setCookie } from 'nookies';
 
 type BreadProp = {
     breadcrumbs: string[];
@@ -171,7 +172,10 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
     };
 
     const handleSignOut = async () => {
-        await signOut(); // Sign the user out
+        setCookie(null, 'token', '', {
+        maxAge: 0,  // Immediately expires the cookie
+        path: '/',  // Make sure the cookie is deleted across the entire app
+        });
         router.push('/auth/login'); // Manually redirect to login after sign-out
     };
 

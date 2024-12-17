@@ -5,10 +5,11 @@ import { useToast } from '@/hooks/use-toast';
 import { useApiAuth } from '@/services/auth';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { setCookie } from 'nookies';
 import { useState } from 'react';
 
 const ComponentsAuthLoginForm = () => {
-    const router = useRouter();
+    const router = useRouter(); 
     const { toast } = useToast();
     const { postLogin } = useApiAuth();
     const [credentials, setCredentials] = useState({ username: '', password: '' });
@@ -21,9 +22,16 @@ const ComponentsAuthLoginForm = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        const isSuccess = await postLogin({ loginId: credentials.username, password: credentials.password });
-        if (isSuccess) {
+        const response = await postLogin({ loginId: credentials.username, password: credentials.password });
+        if (response.isSuccess === 'Y') {
+            setCookie(null, 'token', response.token, {
+                maxAge: 60 * 60 * 24, // 1 day in seconds
+                path: '/', // Available throughout the app
+            });
             router.push('/');
+            toast({
+                title: 'Login Success'
+            });
         } else {
             toast({
                 title: 'Login failed.',

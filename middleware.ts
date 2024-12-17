@@ -1,23 +1,20 @@
-// // middleware.ts
 import { NextRequest, NextResponse } from 'next/server';
-import { getToken } from 'next-auth/jwt'; // Assuming NextAuth is used for session handling
+import { parse } from 'cookie';
 
-export default async function middleware(req: NextRequest) {
-    const { pathname } = req.nextUrl;
+export async function middleware(req: NextRequest) {
+  const cookies = req.headers.get('cookie');
+  const token = cookies ? parse(cookies)['token'] : null;  // Extract token from cookies
 
-    // Protect dashboard and other private routes
-    if (pathname.startsWith('/')) {
-        const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+  if (!token) {
+    // If no token found, redirect to login page
+    return NextResponse.redirect(new URL('/auth/login', req.url));
+  }
 
-        if (!token) {
-            return NextResponse.redirect(new URL('/auth/login', req.url));
-        }
-    }
-
-    return NextResponse.next();
+  // If token exists, allow the request to continue
+  return NextResponse.next();
 }
 
-// Middleware matcher configuration to specify the routes to protect
+// Middleware matcher configuration
 export const config = {
-    matcher: ['/apps/:path*', '/'],
+  matcher: ['/', '/apps/:path*'],  // Protect the home page and sub-paths of '/apps'
 };

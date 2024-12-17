@@ -1,6 +1,7 @@
 import { LoginRequest } from '@/types/parameters';
 import axiosInstance from './axiosInstance';
 import { setCookie } from 'nookies';
+import { useApi } from './apiService';
 
 interface LoginResponse {
     isSuccess: string;
@@ -8,25 +9,9 @@ interface LoginResponse {
 }
 
 export const useApiAuth = () => {
-    const postLogin = async (credentials: LoginRequest): Promise<boolean> => {
-        try {
-            const response = await axiosInstance.post<LoginResponse>('/api/v1/portal/cms/users/login', credentials);
-
-            // Check if login is successful
-            if (response.data.isSuccess === 'Y') {
-                setCookie(null, 'token', response.data.token, {
-                    maxAge: 60 * 60 * 24, // 1 day in seconds
-                    path: '/', // Available throughout the app
-                });
-                return true;
-            } else {
-                console.error('Login failed:', response.data);
-                return false;
-            }
-        } catch (error) {
-            console.error('Error during login:', error);
-            return false;
-        }
+    const { postData } = useApi();
+    const postLogin = async (credentials: LoginRequest): Promise<LoginResponse> => {
+        return await postData<LoginResponse>('/api/v1/portal/cms/users/login', credentials);
     };
 
     // const postPrivacys = async (searchData: SearchRequest): Promise<Privacy[]> => {
