@@ -65,10 +65,10 @@ const MainBannerListTable = () => {
     const fetchBanners = async () => {
         try {
             const data = await postBanners({
-                siteCodeId: 0,
+                siteCodeId: 2,
                 type: 'carousel',
                 searchType: 'title',
-                keyword: '환영',
+                keyword: '',
             }); // Fetch banners with type "carousel"
             setBanners(data.content); // Update state with fetched banners
         } catch (err) {
@@ -105,7 +105,8 @@ const MainBannerListTable = () => {
     };
 
     const [formData, setFormData] = useState<Banner>({
-        siteCodeId: 0,
+        // siteCodeId: 0,
+        siteCodeId: 2,
         type: 'banner',
         bannerId: 0,
         displayOrder: 1,
@@ -126,29 +127,29 @@ const MainBannerListTable = () => {
         const file = new File(['sample content'], 'banner-image.jpg', { type: 'image/jpeg' });
 
         const reqDTO: BannerRequestDTO = {
-            siteCodeId: 0,
+            siteCodeId: 2,
             type: 'carousel',
             activeFlag: 'Y',
-            title: 'Test 배너명',
+            title: 'Test 배너명 Test',
             url: 'https://tta.or.kr',
             displayOrder: 1,
             contents: ['content1', 'content2', 'content3'],
         };
 
-        const userDetails: UserDetails = {
-            accountNonLocked: true,
-            accountNonExpired: true,
-            credentialsNonExpired: true,
-            userRole: 'string',
-            authorities: [
-                {
-                    authority: 'string',
-                },
-            ],
-            username: 'string',
-            password: 'string',
-            enabled: true,
-        };
+        // const userDetails: UserDetails = {
+        //     accountNonLocked: true,
+        //     accountNonExpired: true,
+        //     credentialsNonExpired: true,
+        //     userRole: 'string',
+        //     authorities: [
+        //         {
+        //             authority: 'string',
+        //         },
+        //     ],
+        //     username: 'string',
+        //     password: 'string',
+        //     enabled: true,
+        // };
 
         try {
             const response = await postCreateBanner(file, reqDTO, userDetails);

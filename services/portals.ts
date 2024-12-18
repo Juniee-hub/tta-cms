@@ -52,7 +52,8 @@ export const useApiPortals = () => {
     };
 
     //create-banners
-    const postCreateBanner = async (file: File, reqDTO: BannerRequestDTO, userDetails?: UserDetails): Promise<any> => {
+    // const postCreateBanner = async (file: File, reqDTO: BannerRequestDTO, userDetails?: UserDetails): Promise<any> => {
+    const postCreateBanner = async (file: File, reqDTO: BannerRequestDTO): Promise<any> => {
         // Create FormData
         const formData = new FormData();
 
@@ -62,8 +63,8 @@ export const useApiPortals = () => {
         // Append the request DTO as a string
         formData.append('reqDTO', JSON.stringify(reqDTO));
 
-        // Append the request userDetails as a string
-        formData.append('userDetails', JSON.stringify(userDetails));
+        // // Append the request userDetails as a string
+        // formData.append('userDetails', JSON.stringify(userDetails));
 
         // Send the POST request
         return postData<any>('/api/v1/portal/cms/banners/create-banner', formData, 'multipart/form-data');

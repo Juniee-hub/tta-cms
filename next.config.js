@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const url = new URL(process.env.NEXT_PUBLIC_BASE_URL);
+
 const nextConfig = {
     reactStrictMode: true,
     swcMinify: true,
@@ -11,6 +13,16 @@ const nextConfig = {
     },
     typescript: {
         ignoreBuildErrors: true, // Ignores TypeScript errors during build
+    },
+    images: {
+        remotePatterns: [
+            {
+                protocol: url.protocol.replace(":", ""),  // 'http' or 'https'
+                hostname: url.hostname,                     // e.g., '211.253.241.175'
+                port: url.port,                             // e.g., '8090'
+                pathname: '/api/v1/portal/cms/banners/file/**',
+            },
+        ],
     },
 };
 

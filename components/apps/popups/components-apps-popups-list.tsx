@@ -89,9 +89,9 @@ const PopUpsListTable = () => {
 
     const fetchPopupInfos = async () => {
         const requestData = {
-            siteCodeId: 0,
+            siteCodeId: 2,
             type: 'title',
-            keyword: '테스',
+            keyword: '',
         };
         try {
             const data = await postGetPopups(requestData);
