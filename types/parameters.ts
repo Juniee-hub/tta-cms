@@ -38,6 +38,17 @@ export interface BannerRequestDTO {
     contents: string[];
 }
 
+export interface BannerRequestUpdateDTO {
+    siteCodeId: number;
+    bannerId: number;
+    type: string;
+    activeFlag: string; // "Y" or "N"
+    title: string;
+    url: string;
+    displayOrder: number;
+    contents: string[];
+}
+
 export interface PopupSearchRequest {
     siteCodeId: number;
     type: string; // e.g., "title"

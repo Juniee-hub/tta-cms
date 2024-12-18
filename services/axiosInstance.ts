@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { parseCookies } from 'nookies';
+import { parseCookies, setCookie } from 'nookies';
 
 // Create an Axios instance with default settings
 const axiosInstance = axios.create({
@@ -13,46 +13,60 @@ const axiosInstance = axios.create({
 // Request Interceptor
 axiosInstance.interceptors.request.use(
     (config) => {
-        const { token } = parseCookies(); // Retrieve the token from cookies
+        // Retrieve the token from cookies
+        const cookies = parseCookies();
+        const token = cookies.token;
+
         if (token) {
+            // Add the token to the Authorization header
             config.headers.Authorization = `Bearer ${token}`;
         }
+
         return config;
     },
-    (error) => Promise.reject(error)
+    (error) => {
+        // Handle errors in the request configuration
+        console.error('Request Error:', error);
+        return Promise.reject(error);
+    }
 );
 
 // Response Interceptor
 axiosInstance.interceptors.response.use(
     (response) => {
-        // Successful response handling
-        console.log('Response Data:', response.data); // Debugging: Log response data
+        // Extract Authorization header
+        const authHeader = response.headers['authorization'];
+        if (authHeader && authHeader.startsWith('Bearer ')) {
+            const token = authHeader.split('Bearer ')[1];
+            if (token) {
+                // Save the token in cookies
+                setCookie(null, 'token', token, {
+                    maxAge: 60 * 60 * 24, // 1 day in seconds
+                    path: '/', // Make cookie available application-wide
+                });
+
+                console.log('Token saved to cookies:', token);
+            }
+        }
+
+        if (response.status === 201) {
+            console.log('Status 201 received, re-requesting API');
+
+            // Reload the page to trigger a fresh data fetch
+            window.location.reload();
+
+            return response;
+        }
+
         return response;
     },
     (error) => {
-        // Handle error responses
-        if (error.response) {
-            // The server responded with a status outside the 2xx range
-            console.error('Response Error Data:', error.response.data);
-            console.error('Response Status:', error.response.status);
-            console.error('Response Headers:', error.response.headers);
-        } else if (error.request) {
-            // The request was made but no response was received
-            console.error('No Response Received:', error.request);
-        } else {
-            // Something happened during request setup
-            console.error('Error Setting Up Request:', error.message);
-        }
-
-        // Optionally, handle specific status codes globally
+        console.error('Response Error:', error.response?.data);
         if (error.response?.status === 401) {
-            // Example: Handle unauthorized access (401)
             console.warn('Unauthorized! Redirecting to login...');
-            // Redirect user to login or refresh the token
-            window.location.href = '/login'; // Adjust this path for your app
+            window.location.href = '/auth/login';
         }
-
-        return Promise.reject(error); // Pass the error to the caller
+        return Promise.reject(error);
     }
 );
 

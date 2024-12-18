@@ -1,6 +1,7 @@
 import {
     BannerRequest,
     BannerRequestDTO,
+    BannerRequestUpdateDTO,
     CreateVideoRequest,
     DeleteBoardRequest,
     GetAnswersRequest,
@@ -73,6 +74,24 @@ export const useApiPortals = () => {
 
         // Send the POST request
         return postData<any>('/api/v1/portal/cms/banners/create-banner', formData, 'multipart/form-data');
+    };
+
+    //update
+    const postUpdateBanner = async (file: File, reqDTO: BannerRequestUpdateDTO): Promise<any> => {
+        // Create FormData
+        const formData = new FormData();
+
+        // Append the file
+        formData.append('file', file);
+
+        // Append the request DTO as a string
+        formData.append('reqDTO', JSON.stringify(reqDTO));
+
+        // // Append the request userDetails as a string
+        // formData.append('userDetails', JSON.stringify(userDetails));
+
+        // Send the POST request
+        return postData<any>('/api/v1/portal/cms/banners/update-banner', formData, 'multipart/form-data');
     };
 
     //get-popups
@@ -220,6 +239,7 @@ export const useApiPortals = () => {
         postBanners,
         getBannerImage,
         postCreateBanner,
+        postUpdateBanner,
         postGetPopups,
         postCreatePopup,
         postUpdatePopup,
