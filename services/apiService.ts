@@ -10,6 +10,21 @@ export interface ApiResponse<T> {
 
 export const useApi = () => {
   const { toast } = useToast();
+  // Get Image File
+  const getImageFile = async <T>(url: string, params?: Record<string, any>): Promise<T> => {
+    try {
+      const response = await axiosInstance.get(url, {
+        params,
+        responseType: 'blob', // receive blob data
+      });
+  
+      return response.data as T;  // return blob
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  };
+
   // Generic GET Request
   const getData = async <T>(
     url: string,
@@ -113,6 +128,7 @@ export const useApi = () => {
     }
   };
   return {
+    getImageFile,
     getData,
     postData,
     putData,

@@ -44,11 +44,16 @@ import {
 import { useApi } from './apiService';
 
 export const useApiPortals = () => {
-    const { postData } = useApi();
+    const { postData, getImageFile } = useApi();
 
     //get-banners
     const postBanners = async (request: BannerRequest): Promise<BannerResponse> => {
         return postData<BannerResponse>('/api/v1/portal/cms/banners/get-banners', request);
+    };
+
+    //get-banners
+    const getBannerImage = async (url: string): Promise<Blob> => {
+        return getImageFile<Blob>(url);
     };
 
     //create-banners
@@ -213,6 +218,7 @@ export const useApiPortals = () => {
 
     return {
         postBanners,
+        getBannerImage,
         postCreateBanner,
         postGetPopups,
         postCreatePopup,

@@ -60,7 +60,7 @@ const MainBannerListTable = () => {
     const [banners, setBanners] = useState<Banner[]>([]);
     const [additionalTextFields, setAdditionalTextFields] = useState<{ id: number; value: string }[]>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const { postBanners, postCreateBanner } = useApiPortals();
+    const { postBanners, postCreateBanner, getBannerImage } = useApiPortals();
 
     const fetchBanners = async () => {
         try {
@@ -75,6 +75,37 @@ const MainBannerListTable = () => {
             console.log({ err });
         }
     };
+
+    const useBase64Image = (imageUrl: string): string | null => {
+        const [base64Image, setBase64Image] = useState<string | null>(null);
+      
+        const convertBlobToBase64 = (blob: Blob): Promise<string> => {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+        };
+      
+        const fetchBase64Image = async (url: string) => {
+          try {
+            const response = await getBannerImage(url); // Call API (url) and return Blob (binary)
+            const base64Data = await convertBlobToBase64(response); // Blob to Base64
+            setBase64Image(base64Data);
+          } catch (error) {
+            console.error("Error converting image to Base64:", error);
+          }
+        };
+      
+        useEffect(() => {
+          if (imageUrl) {
+            fetchBase64Image(imageUrl); // imageUrl to Base64
+          }
+        }, [imageUrl]);
+      
+        return base64Image;
+      };
 
     useEffect(() => {
         fetchBanners();
@@ -152,7 +183,8 @@ const MainBannerListTable = () => {
         // };
 
         try {
-            const response = await postCreateBanner(file, reqDTO, userDetails);
+            // const response = await postCreateBanner(file, reqDTO, userDetails);
+            const response = await postCreateBanner(file, reqDTO);
             console.log('Banner created without user details:', response);
             setModal3(false);
             setEditmode(false);
@@ -260,16 +292,35 @@ const MainBannerListTable = () => {
                                 width: 120,
                                 textAlign: 'center',
                             },
+                            // {
+                            //     accessor: 'imageUrl',
+                            //     width: 400,
+                            //     title: '이미지',
+                            //     textAlign: 'center',
+                            //     render: ({ imageUrl, title }: Banner) => (
+                            //         <div className="relative mx-auto h-32 w-52">
+                            //             <Image src={imageUrl} alt={title} fill className="object-cover" />
+                            //         </div>
+                            //     ),
+                            // },
                             {
-                                accessor: 'imageUrl',
-                                width: 400,
-                                title: '이미지',
-                                textAlign: 'center',
-                                render: ({ imageUrl, title }: Banner) => (
-                                    <div className="relative mx-auto h-32 w-52">
-                                        <Image src={imageUrl} alt={title} fill className="object-cover" />
-                                    </div>
-                                ),
+                            accessor: 'imageUrl',
+                            width: 400,
+                            title: '이미지',
+                            textAlign: 'center',
+                            render: ({ imageUrl, title }: Banner) => {
+                                const base64Image = useBase64Image(imageUrl); // custom hook?
+
+                                return (
+                                <div className="relative mx-auto h-32 w-52">
+                                    {base64Image ? (
+                                    <Image src={base64Image} alt={title} fill className="object-cover" />
+                                    ) : (
+                                    <p>Loading...</p> // 로딩 중 표시
+                                    )}
+                                </div>
+                                );
+                            },
                             },
                             {
                                 accessor: 'edit',
