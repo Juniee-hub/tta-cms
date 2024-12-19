@@ -22,7 +22,7 @@ const MainBannerListTable = () => {
 
     const defaultData = {
         siteCodeId: 2,
-        type: 'banner',
+        type: 'carousel',
         activeFlag: 'N',
         title: '',
         url: '',
@@ -359,12 +359,12 @@ const MainBannerListTable = () => {
                                                     </div>
 
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                        <label htmlFor="order" className="w-24 shrink-0">
+                                                        <label htmlFor="displayOrder" className="w-24 shrink-0">
                                                             순서
                                                         </label>
                                                         <div className="relative w-36">
                                                             <input
-                                                                id="order"
+                                                                id="displayOrder"
                                                                 type="text"
                                                                 placeholder="0"
                                                                 className="form-input pr-10"

@@ -67,7 +67,7 @@ export const useApiPortals = () => {
         formData.append('file', file);
 
         // Append the request DTO as a string
-        formData.append('reqDTO', JSON.stringify(reqDTO));
+        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], {type: 'application/json'}));
 
         // // Append the request userDetails as a string
         // formData.append('userDetails', JSON.stringify(userDetails));
