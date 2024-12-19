@@ -11,6 +11,9 @@ import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.css';
 import IconX from '@/components/icon/icon-x';
 import IconPdf from '@/components/icon/icon-pdf';
+import { PaginationRequest, RoadmapsDetailsRequest, RoadmapsRequest } from '@/types/parameters';
+import { useApiPortals } from '@/services/icts';
+import { RoadmapsList, RoadmapsDetails, Roadmap } from '@/types/icts/types';
 
 interface RoadmapData {
     id: string;
@@ -183,19 +186,19 @@ interface DetailData {
 }
 
 const RoadmapStrategyMapList = () => {
+    const { getRoadmaps, getDetails, getRoadmap } = useApiPortals();
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-
+    const [loading, setLoading] = useState(false);
     const [showDetailView, setShowDetailView] = useState(false);
-    const [selectedRoadmap, setSelectedRoadmap] = useState<RoadmapData | null>(null);
-    const [detailRecords, setDetailRecords] = useState<DetailData[]>([]);
+    const [detailRecords, setDetailRecords] = useState<RoadmapsDetails['content']>([]);
     const [detailPage, setDetailPage] = useState(1);
     const [detailPageSize, setDetailPageSize] = useState(10);
 
     const [page, setPage] = useState(1);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [recordsData, setRecordsData] = useState(rowData.slice(0, pageSize));
-    const [hideCols, setHideCols] = useState<any>(['thumbnail', 'date', 'status']);
+    const [pageSize, setPageSize] = useState(10);
+    const [records, setRecords] = useState<RoadmapsList['content']>([]);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [hideCols, setHideCols] = useState<string[]>(['thumbnail', 'date', 'status']);
     const [search, setSearch] = useState('');
     const [showDialog, setShowDialog] = useState(false);
     const [selectedRow, setSelectedRow] = useState<RoadmapData | null>(null);
@@ -223,6 +226,35 @@ const RoadmapStrategyMapList = () => {
         date: '',
         department: '',
     });
+
+    const fetchRoadmaps = async () => {
+        setLoading(true);
+        try {
+            const paginationData: PaginationRequest = {
+                page: 0, // API uses 0-based indexing
+                size: 1,
+                sort: ['publishedDate,desc'],
+            };
+
+            const searchData: RoadmapsRequest = {
+                masterCategory: 23, // Default category
+                searchType: 'title',
+                keyword: '',
+            };
+
+            const response = await getRoadmaps(paginationData, searchData);
+            setRecords(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error fetching roadmaps:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchRoadmaps();
+    }, [page, pageSize, search]);
 
     // Update initializeFormData when opening edit dialog
     const openEditDialogDetail = (row: DetailData) => {
@@ -272,7 +304,6 @@ const RoadmapStrategyMapList = () => {
         const filteredData = rowData.filter((item) => item.title.toLowerCase().includes(search.toLowerCase()));
         const from = (page - 1) * pageSize;
         const to = from + pageSize;
-        setRecordsData(filteredData.slice(from, to));
     }, [page, pageSize, search]);
 
     const showHideColumns = (col: any, value: any) => {
@@ -283,12 +314,25 @@ const RoadmapStrategyMapList = () => {
         }
     };
 
-    const openEditDialog = (row: RoadmapData) => {
-        setSelectedRow(row);
-        setSelectedDate(new Date(row.date));
-        setSelectedStatus(row.status === '받행' || row.status === '미받행' ? row.status : '받행');
-        setIsEdit(true);
-        setShowDialog(true);
+    const openEditDialog = async (row: Roadmap['content'][0]) => {
+        setLoading(true);
+        try {
+            const response = await getRoadmap({ masterId: row.masterId });
+            setSelectedRow({
+                version: response.version,
+                date: new Date(response.publishedDate).toISOString(),
+                status: response.activeFlag ? '받행' : '미받행',
+                ...row,
+            });
+            setSelectedDate(new Date(response.publishedDate));
+            setSelectedStatus(response.activeFlag ? '받행' : '미받행');
+            setIsEdit(true);
+            setShowDialog(true);
+        } catch (error) {
+            console.error('Error fetching roadmap:', error);
+        } finally {
+            setLoading(false);
+        }
     };
 
     const openAddDialog = () => {
@@ -319,19 +363,39 @@ const RoadmapStrategyMapList = () => {
         setSelectedStatus(event.target.value);
     };
 
-    const handleTitleClick = (row: RoadmapData) => {
-        setSelectedRoadmap(row);
-        setDetailRecords(detailRowData);
-        setShowDetailView(true);
+    const handleTitleClick = async (row: RoadmapsList['content'][0]) => {
+        setLoading(true);
+        try {
+            const paginationData: PaginationRequest = {
+                page: 0,
+                size: 10,
+                sort: ['publishedDate,desc'],
+            };
+
+            const searchData: RoadmapsDetailsRequest = {
+                masterId: row.masterId,
+                searchType: 'title',
+                keyword: '',
+            };
+
+            const response = await getDetails(paginationData, searchData);
+            setDetailRecords(response.content);
+            setShowDetailView(true);
+        } catch (error) {
+            console.error('Error fetching details:', error);
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleBack = () => {
         setShowDetailView(false);
     };
 
-    const handleDownloadClick = () => {
+    const handleDownloadClick = (url: string) => {
+        console.log(url);
         const link = document.createElement('a');
-        link.href = '/file_example_1.pdff';
+        link.href = url;
         link.download = `example.pdf`;
         document.body.appendChild(link);
         link.click();
@@ -412,16 +476,16 @@ const RoadmapStrategyMapList = () => {
                     <div className="datatables">
                         <DataTable
                             className="table-hover whitespace-nowrap"
-                            records={recordsData}
+                            records={records}
                             columns={[
                                 {
-                                    accessor: 'thumbnail',
+                                    accessor: 'fileApi',
                                     title: '이미지',
                                     width: 120,
-                                    render: ({ thumbnail, title }: RoadmapData) => (
+                                    render: ({ fileApi, title }) => (
                                         <div className="flex items-center justify-center py-2">
                                             <div className="relative h-[120px] w-[90px] overflow-hidden rounded-md">
-                                                <Image src={thumbnail} alt={title} fill className="object-cover transition-transform duration-300 hover:scale-105" sizes="90px" priority />
+                                                <Image src={fileApi} alt={title} fill className="object-cover transition-transform duration-300 hover:scale-105" sizes="90px" priority />
                                             </div>
                                         </div>
                                     ),
@@ -432,11 +496,12 @@ const RoadmapStrategyMapList = () => {
                                     title: 'Ver.',
                                     width: 120,
                                     textAlign: 'center',
+                                    render: ({ version }) => `Ver. ${version}`,
                                 },
                                 {
                                     accessor: 'title',
                                     title: '제목',
-                                    render: (row: RoadmapData) => (
+                                    render: (row) => (
                                         <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => handleTitleClick(row)}>
                                             {row.title}
                                         </div>
@@ -444,14 +509,19 @@ const RoadmapStrategyMapList = () => {
                                     textAlign: 'center',
                                 },
                                 {
-                                    accessor: 'date',
+                                    accessor: 'publishedDate',
                                     title: '발행일',
+                                    render: ({ publishedDate }) =>
+                                        new Date(publishedDate).toLocaleDateString('ko-KR', {
+                                            year: 'numeric',
+                                            month: '2-digit',
+                                        }),
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'edit',
                                     title: '수정',
-                                    render: (row: RoadmapData) => (
+                                    render: (row) => (
                                         <button type="button" className="btn btn-success mx-auto" onClick={() => openEditDialog(row)}>
                                             수정
                                         </button>
@@ -459,10 +529,10 @@ const RoadmapStrategyMapList = () => {
                                     textAlign: 'center',
                                 },
                             ]}
-                            totalRecords={rowData.length}
+                            totalRecords={totalRecords}
                             recordsPerPage={pageSize}
                             page={page}
-                            onPageChange={(p) => setPage(p)}
+                            onPageChange={setPage}
                             minHeight={200}
                             paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
                         />
@@ -676,25 +746,22 @@ const RoadmapStrategyMapList = () => {
                     </div>
 
                     <DataTable
-                        className="table-hover whitespace-nowrap"
-                        records={detailRowData}
+                        records={detailRecords}
                         columns={[
                             {
-                                accessor: 'number',
+                                accessor: 'detailId',
                                 title: 'NO',
                                 textAlign: 'center',
-                                render: ({ number }) => <div className="text-center">{number}</div>,
                             },
                             {
-                                accessor: 'version',
+                                accessor: 'ver',
                                 title: 'Ver.',
                                 textAlign: 'center',
-                                render: ({ version }) => <div className="text-center">{version}</div>,
                             },
                             {
                                 accessor: 'title',
                                 title: '제목',
-                                render: (row: DetailData) => (
+                                render: (row) => (
                                     <div className="cursor-pointer text-primary hover:text-blue-600" onClick={() => openEditDialogDetail(row)}>
                                         {row.title}
                                     </div>
@@ -702,54 +769,51 @@ const RoadmapStrategyMapList = () => {
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'date',
+                                accessor: 'publishedDate',
                                 title: '발행일',
                                 textAlign: 'center',
-                                render: ({ date }) => <div className="text-center">{date}</div>,
+                                render: ({ publishedDate }) =>
+                                    new Date(publishedDate).toLocaleDateString('ko-KR', {
+                                        year: 'numeric',
+                                        month: '2-digit',
+                                    }),
                             },
                             {
-                                accessor: 'department',
+                                accessor: 'writer',
                                 title: '저자',
                                 textAlign: 'center',
-                                render: ({ department }) => <div className="text-center">{department}</div>,
                             },
                             {
-                                accessor: 'hits',
+                                accessor: 'downloadCount',
                                 title: '다운수',
                                 textAlign: 'center',
-                                render: ({ hits }) => <div className="text-center">{hits.toLocaleString()}</div>,
+                                render: ({ downloadCount }) => (downloadCount || 0).toLocaleString(),
                             },
                             {
-                                accessor: 'pdf',
+                                accessor: 'fileViewerApi',
                                 title: 'PDF보기',
-                                textAlign: 'center',
-                                render: ({ hasPdf }) => (
+                                render: ({ fileViewerApi }) => (
                                     <div className="flex justify-center">
-                                        {hasPdf && (
+                                        {fileViewerApi && (
                                             <button onClick={() => setIsOpenPDF(true)}>
                                                 <IconPdf />
                                             </button>
                                         )}
                                     </div>
                                 ),
+                                textAlign: 'center',
                             },
                             {
-                                accessor: 'file',
+                                accessor: 'fileDownloadApi',
                                 title: '파일',
-                                textAlign: 'center',
-                                render: ({ hasReport }) => (
-                                    <div className="flex cursor-pointer justify-center" onClick={handleDownloadClick}>
-                                        {hasReport && <IconPdf />}
+                                render: ({ fileDownloadApi }) => (
+                                    <div className="flex cursor-pointer justify-center" onClick={() => handleDownloadClick(fileDownloadApi)}>
+                                        {fileDownloadApi && <IconPdf />}
                                     </div>
                                 ),
+                                textAlign: 'center',
                             },
                         ]}
-                        totalRecords={detailRowData.length}
-                        recordsPerPage={detailPageSize}
-                        page={detailPage}
-                        onPageChange={(p) => setDetailPage(p)}
-                        minHeight={200}
-                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
                     />
                     <div className="absolute bottom-7 right-5 items-center justify-end">
                         <button type="button" className=" btn btn-primary text-nowrap" onClick={openAddDialogDetail}>

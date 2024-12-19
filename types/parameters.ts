@@ -172,3 +172,20 @@ export interface CreatePublicationRequest {
     files: File[];
     reqDTO: PublicationRequestDTO;
 }
+
+/////////////////////////////////////////////////////
+export interface RoadmapsRequest {
+    masterCategory: number;
+    searchType: string;
+    keyword: string;
+}
+
+export interface RequestRoadmap {
+    masterId: number;
+}
+
+export interface RoadmapsDetailsRequest {
+    masterId: number;
+    searchType: string;
+    keyword: string;
+}

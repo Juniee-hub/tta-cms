@@ -23,6 +23,7 @@ const nextConfig = {
                 pathname: '/api/v1/portal/cms/banners/file/**',
             },
         ],
+        domains: ['211.253.241.175'],
     },
 };
 
