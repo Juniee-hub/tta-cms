@@ -287,3 +287,15 @@ export interface Answer {
     answerId: number;
     answer: string;
 }
+
+export interface PublicationRequestDTO {
+    mainSection: number;
+    subSection: number;
+    category: number;
+    year: number;
+    publishedDate: string; // ISO 8601 date string
+    title: string;
+    writer: string;
+    department: string;
+    summary: string;
+}

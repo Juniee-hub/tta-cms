@@ -1,4 +1,4 @@
-import { UpdateContentDTO, UpdateStdScheduleSiteDTO, UserDetails } from './portals/types';
+import { PublicationRequestDTO, UpdateContentDTO, UpdateStdScheduleSiteDTO, UserDetails } from './portals/types';
 
 export interface LoginRequest {
     loginId: string;
@@ -166,4 +166,9 @@ export interface DeleteBoardRequest {
 
 export interface GetAnswersRequest {
     boardId: number; // ID of the board to fetch answers for
+}
+
+export interface CreatePublicationRequest {
+    files: File[];
+    reqDTO: PublicationRequestDTO;
 }

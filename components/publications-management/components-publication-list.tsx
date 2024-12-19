@@ -1,168 +1,154 @@
 'use client';
 
-import { Transition, Dialog } from '@headlessui/react';
 import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
+import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
-import Flatpickr from 'react-flatpickr';
+import { CreatePublicationRequest, PublicationsRequest } from '@/types/parameters';
+import { Publication } from '@/types/portals/types';
+import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
+import { DataTable } from 'mantine-datatable';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import Flatpickr from 'react-flatpickr';
+import { useSelector } from 'react-redux';
 import IconPdf from '../icon/icon-pdf';
 import IconX from '../icon/icon-x';
-import { useApiPortals } from '@/services/portals';
-import { PublicationsRequest } from '@/types/parameters';
-import { Publication } from '@/types/portals/types';
-
-const rowData = [
-    { turn: '655', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '656', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '657', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '658', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '659', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '660', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '661', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '662', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '663', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '664', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '665', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '666', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-    { turn: '667', division: '월간정보', title: '해외 ICT 표준화 동향정보(2024년 8월)', dateIssue: '2024.08', author: 'TTA', attachment: 'pdf', downloadNumber: '131' },
-];
 
 const ComponentsPublicationList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     const defaultParams = {
-        turn: '',
+        mainSection: 34,
+        subSection: 39,
+        category: 47,
+        year: 2024,
+        publishedDate: new Date().toISOString().slice(0, 7),
         title: '',
-        user: '',
+        writer: '',
+        department: '',
+        summary: '',
     };
 
     // show/hide
-    const [page, setPage] = useState(1);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
-    const [date1, setDate1] = useState<any>('2024-11');
+    const [editmode, setEditmode] = useState(false);
+
     const [file, setFile] = useState<any>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-
     const [search, setSearch] = useState('');
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
-
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: y) => d !== col));
+            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
         } else {
             setHideCols([...hideCols, col]);
         }
     };
 
     const openAddPublication = () => {
-        setParams(JSON.parse(JSON.stringify(defaultParams)));
-        setAddContactModal(!addContactModal);
-    };
-
-    const changeValue = (e: any) => {
-        const { value, id } = e.target;
-        setParams((prevParams) => ({ ...prevParams, [id]: value }));
-    };
-
-    const handleTitleClick = (id: string) => {
-        const filteredData = rowData.find((row) => row.turn === id);
-        if (filteredData) {
-            setParams(filteredData);
-        }
+        setEditmode(false);
         setAddContactModal(true);
     };
 
-    const handleFileChange = (e) => {
-        const uploadedFile = e.target.files[0];
-        if (uploadedFile) {
-            setFile(uploadedFile);
+    const changeValue = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { id, value } = e.target;
+        setParams((prev) => ({ ...prev, [id]: value }));
+    };
+
+    const handleSelectDate = (id: string, value: string) => {
+        setParams((prev) => ({ ...prev, [id]: value }));
+    };
+
+    const handleTitleClick = (id: string) => {
+        setAddContactModal(true);
+    };
+
+    const handleUploadClick = () => {
+        if (fileInputRef.current) {
+            fileInputRef.current.click();
+        }
+    };
+
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const selectedFile = e.target.files?.[0];
+        if (selectedFile) {
+            setFile(selectedFile);
+            const base64 = await fileToBase64(selectedFile);
+            setParams((prev) => ({ ...prev, files: [...(prev.files || []), base64] }));
         }
     };
 
     const handleRemoveFile = () => {
         setFile(null);
+        setParams((prev) => ({ ...prev, file: undefined }));
+        if (fileInputRef.current) {
+            fileInputRef.current.value = ''; // Clear the file input value
+        }
     };
 
-    const handleUploadClick = () => {
-        fileInputRef.current?.click();
+    const fileToBase64 = (file: File): Promise<string> => {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
     };
 
     const cols = [
-        { accessor: 'turn', title: '순번' },
-        { accessor: 'division', title: '구분' },
+        { accessor: 'publicationId', title: '순번' },
+        { accessor: 'mainSection', title: '구분' },
         { accessor: 'title', title: '제목' },
-        { accessor: 'dateIssue', title: '발행일' },
-        { accessor: 'author', title: '저자' },
-        { accessor: 'attachment', title: '첨부파일' },
+        { accessor: 'publishedDate', title: '발행일' },
+        { accessor: 'writer', title: '저자' },
+        { accessor: 'files', title: '첨부파일' },
         { accessor: 'downloadNumber', title: 'PDF 다운로드 수' },
     ];
 
-    const { postGetPublications } = useApiPortals();
+    const { postGetPublications, postCreatePublication } = useApiPortals();
     const [publications, setPublications] = useState<Publication[]>([]);
 
     const fetchPublications = async () => {
         const requestData: PublicationsRequest = {
-            searchType: 'title',
-            keyword: '동향정보',
-            mainSection: 0,
-            subSection: 0,
-            category: 0,
+            searchType: '',
+            keyword: '',
+            mainSection: 34,
+            subSection: 39,
+            category: 47,
         };
 
         try {
             const response = await postGetPublications(requestData);
             setPublications(response.content);
-            console.log('Fetched Publications:', response.content);
-            console.log('Pagination Info:', response.pageable);
+            // console.log('Fetched Publications:', response.content);
+            // console.log('Pagination Info:', response.pageable);
         } catch (error) {
             console.error('Error fetching publications:', error);
+        }
+    };
+
+    const handleCreatePublication = async () => {
+        const reqPub: CreatePublicationRequest = params;
+
+        try {
+            const response = await postCreatePublication(reqPub);
+            console.log('Banner created without user details:', response);
+            setAddContactModal(false);
+            setParams(defaultParams);
+            setFile(null);
+            fetchPublications();
+        } catch (error) {
+            console.error('Error creating banner:', error);
+            setAddContactModal(false);
         }
     };
 
     useEffect(() => {
         fetchPublications();
     }, []);
-
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
-
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
-
-    useEffect(() => {
-        setInitialRecords(() => {
-            return rowData.filter((item) => {
-                return (
-                    item.division.toString().includes(search.toLowerCase()) || item.title.toLowerCase().includes(search.toLowerCase()) || item.dateIssue.toLowerCase().includes(search.toLowerCase())
-                );
-            });
-        });
-    }, [search]);
-
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
 
     return (
         <div className="mt-6">
@@ -254,10 +240,10 @@ const ComponentsPublicationList = () => {
                             render: ({ publicationId, title }) => <button onClick={() => handleTitleClick(`${publicationId}`)}>{`${title}`}</button>,
                         },
                         {
-                            accessor: 'dateIssue',
+                            accessor: 'publishedDate',
                             title: '발행일',
                             sortable: true,
-                            hidden: hideCols.includes('dateIssue'),
+                            hidden: hideCols.includes('publishedDate'),
                         },
                         {
                             accessor: 'writer',
@@ -273,13 +259,13 @@ const ComponentsPublicationList = () => {
                             render: () => <IconPdf className="!mx-auto" />,
                             textAlign: 'center',
                         },
-                        {
-                            accessor: 'files',
-                            title: 'PDF 다운로드 수',
-                            sortable: true,
-                            hidden: hideCols.includes('files'),
-                            textAlign: 'center',
-                        },
+                        // {
+                        //     accessor: 'files',
+                        //     title: 'PDF 다운로드 수',
+                        //     sortable: true,
+                        //     hidden: hideCols.includes('files'),
+                        //     textAlign: 'center',
+                        // },
                     ]}
                     highlightOnHover
                     minHeight={200}
@@ -307,51 +293,71 @@ const ComponentsPublicationList = () => {
                                 <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                     <button
                                         type="button"
-                                        onClick={openAddPublication}
+                                        onClick={() => setAddContactModal(false)}
                                         className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                     >
                                         <IconX />
                                     </button>
                                     <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        {params.turn ? ' ICT표준화 동향정보 상세' : ' ICT표준화 동향정보 등록'}
+                                        {editmode ? ' ICT표준화 동향정보 상세' : ' ICT표준화 동향정보 등록'}
                                     </div>
                                     <div className="p-5">
                                         <form>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="division" className="w-24 shrink-0">
+                                                <label htmlFor="department" className="w-24 shrink-0">
                                                     구분
                                                 </label>
-                                                <input id="division" type="text" placeholder="구분을 입력해주세요" className="form-input" value={params.division} onChange={(e) => changeValue(e)} />
+                                                <input
+                                                    id="department"
+                                                    type="text"
+                                                    placeholder="구분을 입력해주세요"
+                                                    className="form-input"
+                                                    defaultValue={editmode ? params.department : ''}
+                                                    onChange={(e) => changeValue(e)}
+                                                />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="dateExport">
                                                     발행일
                                                 </label>
                                                 <Flatpickr
-                                                    value={date1}
+                                                    id="publishedDate"
+                                                    defaultValue={
+                                                        editmode && params.publishedDate ? params.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
+                                                    }
                                                     options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
                                                     className="form-input"
-                                                    onChange={(date) => setDate1(date)}
+                                                    onChange={(dates) => {
+                                                        const formattedDate = dates.length > 0 ? dates[0].toISOString().slice(0, 7) : ''; // Format as "YYYY-MM"
+                                                        handleSelectDate('publishedDate', formattedDate);
+                                                    }}
                                                 />
-                                                <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="title" className="w-24 shrink-0">
                                                     제목
                                                 </label>
-                                                <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
+                                                <input
+                                                    id="title"
+                                                    type="text"
+                                                    placeholder="제목을 입력해주세요"
+                                                    className="form-input"
+                                                    defaultValue={editmode ? params.title : ''}
+                                                    onChange={(e) => changeValue(e)}
+                                                />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="author" className="w-24 shrink-0">
+                                                <label htmlFor="writer" className="w-24 shrink-0">
                                                     저자
                                                 </label>
-                                                <input id="author" type="text" placeholder="작성자를 입력해 주세요" className="form-input" value={params.author} onChange={(e) => changeValue(e)} />
-                                            </div>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="customer" className="w-24 shrink-0">
-                                                    소속
-                                                </label>
-                                                <input id="customer" type="text" placeholder="이름을 입력하세요" className="form-input" value={params.customer} onChange={(e) => changeValue(e)} />
+                                                <input
+                                                    id="writer"
+                                                    type="text"
+                                                    placeholder="작성자를 입력해 주세요"
+                                                    className="form-input"
+                                                    defaultValue={editmode ? params.writer : ''}
+                                                    onChange={(e) => changeValue(e)}
+                                                />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="attachment" className="w-24 shrink-0">
@@ -382,28 +388,27 @@ const ComponentsPublicationList = () => {
                                                     요약 (키워드)
                                                 </label>
                                                 <textarea
-                                                    id="description"
+                                                    id="summary"
                                                     rows={3}
                                                     className="form-textarea min-h-[130px] resize-none"
                                                     placeholder="요약(키워드)를 입력해주세요"
-                                                    value={params.description}
+                                                    defaultValue={editmode ? params.summary : ''}
                                                     onChange={(e) => changeValue(e)}
                                                 ></textarea>
                                             </div>
-                                            <div className={`mt-8 flex items-center ${params.turn ? 'justify-between' : 'justify-end'}`}>
-                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddPublication}>
-                                                    삭제
+                                            <div className={`mt-8 flex items-center ${editmode ? 'justify-between' : 'justify-end'}`}>
+                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setAddContactModal(false)}>
+                                                    목록
                                                 </button>
-                                                <div className="flex">
-                                                    {params.turn && (
-                                                        <button type="button" className="btn btn-outline-danger gap-2" onClick={openAddPublication}>
-                                                            삭제
-                                                        </button>
-                                                    )}
+                                                {editmode ? (
                                                     <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
-                                                        {params.turn ? '수정' : '등록'}
+                                                        수정
                                                     </button>
-                                                </div>
+                                                ) : (
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleCreatePublication}>
+                                                        등록
+                                                    </button>
+                                                )}
                                             </div>
                                         </form>
                                     </div>

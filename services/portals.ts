@@ -2,6 +2,7 @@ import {
     BannerRequest,
     BannerRequestDTO,
     BannerRequestUpdateDTO,
+    CreatePublicationRequest,
     CreateVideoRequest,
     DeleteBoardRequest,
     GetAnswersRequest,
@@ -67,7 +68,7 @@ export const useApiPortals = () => {
         formData.append('file', file);
 
         // Append the request DTO as a string
-        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], {type: 'application/json'}));
+        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
 
         // // Append the request userDetails as a string
         // formData.append('userDetails', JSON.stringify(userDetails));
@@ -85,7 +86,7 @@ export const useApiPortals = () => {
         formData.append('file', file);
 
         // Append the request DTO as a JSON Blob
-        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], {type: 'application/json'}));
+        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
 
         // // Append the request userDetails as a string
         // formData.append('userDetails', JSON.stringify(userDetails));
@@ -235,6 +236,11 @@ export const useApiPortals = () => {
         return postData<Answer[]>('/api/v1/portal/cms/boards/get-answers', data);
     };
 
+    // createPublication
+    const postCreatePublication = async (data: CreatePublicationRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/publications/create-publication', data);
+    };
+
     return {
         postBanners,
         getBannerImage,
@@ -243,6 +249,7 @@ export const useApiPortals = () => {
         postGetPopups,
         postCreatePopup,
         postUpdatePopup,
+        postCreatePublication,
         postGetStdScheduleSites,
         postGetStdScheduleSite,
         postUpdateStdScheduleSite,
