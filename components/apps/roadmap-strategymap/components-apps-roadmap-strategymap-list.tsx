@@ -1,19 +1,19 @@
 'use client';
 import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
+import IconPdf from '@/components/icon/icon-pdf';
+import IconX from '@/components/icon/icon-x';
+import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
+import { RoadmapsDetails, RoadmapsList } from '@/types/icts/types';
+import { PaginationRequest, RoadmapsDetailsRequest, RoadmapsRequest } from '@/types/parameters';
+import { Dialog, Transition } from '@headlessui/react';
+import 'flatpickr/dist/flatpickr.css';
 import { DataTable } from 'mantine-datatable';
 import Image from 'next/image';
-import { useEffect, useState, Fragment, useRef } from 'react';
-import { useSelector } from 'react-redux';
-import { Dialog, Transition } from '@headlessui/react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
-import 'flatpickr/dist/flatpickr.css';
-import IconX from '@/components/icon/icon-x';
-import IconPdf from '@/components/icon/icon-pdf';
-import { PaginationRequest, RoadmapsDetailsRequest, RoadmapsRequest } from '@/types/parameters';
-import { useApiPortals } from '@/services/icts';
-import { RoadmapsList, RoadmapsDetails, Roadmap } from '@/types/icts/types';
+import { useSelector } from 'react-redux';
 
 interface RoadmapData {
     id: string;
@@ -185,8 +185,18 @@ interface DetailData {
     hasReport: boolean;
 }
 
+interface SelectedRow {
+    masterId: number;
+    masterCategory: number;
+    masterCategoryNameKr: string;
+    version: number;
+    title: string;
+    publishedDate: string;
+    fileApi: string;
+}
+
 const RoadmapStrategyMapList = () => {
-    const { getRoadmaps, getDetails, getRoadmap } = useApiPortals();
+    const { getRoadmaps, getDetails } = useApiPortals();
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [loading, setLoading] = useState(false);
     const [showDetailView, setShowDetailView] = useState(false);
@@ -201,7 +211,7 @@ const RoadmapStrategyMapList = () => {
     const [hideCols, setHideCols] = useState<string[]>(['thumbnail', 'date', 'status']);
     const [search, setSearch] = useState('');
     const [showDialog, setShowDialog] = useState(false);
-    const [selectedRow, setSelectedRow] = useState<RoadmapData | null>(null);
+    const [selectedRow, setSelectedRow] = useState<SelectedRow | null>(null);
     const [showDialogDetail, setShowDialogDetail] = useState(false);
     const [selectedRowDetail, setSelectedRowDetail] = useState<DetailData | null>(null);
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
@@ -220,12 +230,17 @@ const RoadmapStrategyMapList = () => {
         { accessor: 'edit', title: '수정' },
     ];
 
-    const [formData, setFormData] = useState({
-        version: '2024',
+    const defaultData = {
+        masterId: 2,
+        masterCategory: 23,
+        masterCategoryNameKr: 'N',
+        version: '',
         title: '',
-        date: '',
-        department: '',
-    });
+        publishedDate: 1,
+        fileApi: ['', '', ''],
+    };
+
+    const [formData, setFormData] = useState<BannerRequestDTO>(defaultData);
 
     const fetchRoadmaps = async () => {
         setLoading(true);
@@ -314,18 +329,20 @@ const RoadmapStrategyMapList = () => {
         }
     };
 
-    const openEditDialog = async (row: Roadmap['content'][0]) => {
+    const openEditDialog = async (row: RoadmapsList['content'][0]) => {
         setLoading(true);
         try {
-            const response = await getRoadmap({ masterId: row.masterId });
             setSelectedRow({
-                version: response.version,
-                date: new Date(response.publishedDate).toISOString(),
-                status: response.activeFlag ? '받행' : '미받행',
-                ...row,
+                masterId: row.masterId,
+                masterCategory: row.masterCategory,
+                masterCategoryNameKr: row.masterCategoryNameKr,
+                version: row.version,
+                title: row.title,
+                publishedDate: row.publishedDate,
+                fileApi: row.fileApi,
             });
-            setSelectedDate(new Date(response.publishedDate));
-            setSelectedStatus(response.activeFlag ? '받행' : '미받행');
+            setSelectedDate(new Date(row.publishedDate));
+            // setSelectedStatus(response.activeFlag === 'Y' ? '받행' : '미받행');
             setIsEdit(true);
             setShowDialog(true);
         } catch (error) {
@@ -515,6 +532,7 @@ const RoadmapStrategyMapList = () => {
                                         new Date(publishedDate).toLocaleDateString('ko-KR', {
                                             year: 'numeric',
                                             month: '2-digit',
+                                            day: '2-digit',
                                         }),
                                     textAlign: 'center',
                                 },
@@ -587,7 +605,7 @@ const RoadmapStrategyMapList = () => {
                                                         </label>
                                                         <Flatpickr
                                                             value={selectedDate}
-                                                            options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
+                                                            options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
                                                             className="form-input"
                                                             onChange={(date) => setSelectedDate(date[0])}
                                                             placeholder="2024-10-20"
@@ -602,7 +620,7 @@ const RoadmapStrategyMapList = () => {
                                                                 <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
                                                                     파일선택
                                                                 </button>
-                                                                <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
+                                                                <input ref={fileInputRef} id="fileInput" type="file" accept=".png, .jpg" onChange={handleFileChange} className="hidden" />
                                                                 <input
                                                                     type="text"
                                                                     id="attachment"

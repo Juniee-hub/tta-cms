@@ -30,13 +30,3 @@ export interface RoadmapsDetails {
     size: number;
     number: number;
 }
-
-export interface Roadmap {
-    masterId: number;
-    version: string;
-    publishedDate: string;
-    imageName: string;
-    mainCodeId: number;
-    mainCodeNameKr: string;
-    activeFlag: boolean;
-}

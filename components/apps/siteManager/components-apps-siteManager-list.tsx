@@ -5,6 +5,7 @@ import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/portals';
 import { ContentCode } from '@/types/portals/types';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
+import { DEXT5Editor } from 'dext5editor-react';
 import sortBy from 'lodash/sortBy';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
@@ -187,7 +188,7 @@ const SiteManagerListTable = () => {
                                         leaveFrom="opacity-100 scale-100"
                                         leaveTo="opacity-0 scale-95"
                                     >
-                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
                                             <>
                                                 <h2 className="mb-4 text-xl font-bold">사이트 수정</h2>
                                                 <div className="mt-6 rounded border border-gray-300 bg-white p-4">
@@ -202,15 +203,16 @@ const SiteManagerListTable = () => {
                                                         <input type="text" defaultValue="김00 (단순표출)" className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none" />
 
                                                         <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
-                                                        <div className="col-span-5 h-48 rounded border border-gray-300 p-2">
-                                                            <ReactQuill
+                                                        <div className="col-span-5 w-full rounded border border-gray-300 p-2">
+                                                            {/* <ReactQuill
                                                                 value={content}
                                                                 onChange={handleChange}
                                                                 modules={quillModules}
                                                                 formats={quillFormats}
                                                                 placeholder="내용을 입력하세요..."
                                                                 style={{ height: '100%', borderRadius: '4px', overflow: 'hidden' }}
-                                                            />
+                                                            /> */}
+                                                            <DEXT5Editor />
                                                         </div>
                                                     </div>
                                                 </div>

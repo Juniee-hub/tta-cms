@@ -8,10 +8,10 @@ import { IRootState } from '@/store';
 import { PrivacyRequest, PrivacysRequest } from '@/types/parameters';
 import { PrivacyPolicy, PrivacyResponse } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
+import { DEXT5Editor } from 'dext5editor-react';
 import sortBy from 'lodash/sortBy';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
-import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { useSelector } from 'react-redux';
 
@@ -306,7 +306,7 @@ const TermsManagerListTable = () => {
                                         leaveFrom="opacity-100 scale-100"
                                         leaveTo="opacity-0 scale-95"
                                     >
-                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
                                             {selectedRow && (
                                                 <div>
                                                     <div className="grid grid-cols-5 gap-px bg-gray-200">
@@ -373,14 +373,15 @@ const TermsManagerListTable = () => {
                                                         </div>
                                                         <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">이미지</div>
                                                         <div className="col-span-4 bg-white p-2">
-                                                            <ReactQuill
+                                                            {/* <ReactQuill
                                                                 value={showEditForm ? content : ''}
                                                                 onChange={handleChange}
                                                                 modules={quillModules}
                                                                 formats={quillFormats}
                                                                 placeholder="내용을 입력하세요..."
                                                                 style={{ height: '80%', borderRadius: '8px' }}
-                                                            />
+                                                            /> */}
+                                                            <DEXT5Editor />
                                                         </div>
                                                     </div>
                                                     <div className={`mt-8 flex items-center justify-end`}>

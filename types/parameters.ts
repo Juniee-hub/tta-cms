@@ -189,3 +189,11 @@ export interface RoadmapsDetailsRequest {
     searchType: string;
     keyword: string;
 }
+
+export interface RoadmapRequestUpdateDTO {
+    masterId: number;
+    publishedDate: number;
+    mainCodeId: string;
+    activeFlag: string; // "Y" or "N"
+    fileDeleteFlag: string;
+}
