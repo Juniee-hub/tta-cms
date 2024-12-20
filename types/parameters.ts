@@ -189,11 +189,67 @@ export interface RoadmapsDetailsRequest {
     searchType: string;
     keyword: string;
 }
+export interface RoadmapDetailsUpdateDTORequest {
+    detailId: number;
+    title: string;
+    subCodeId: number;
+    writer: string; // "Y" or "N"
+    department: string;
+}
+
+export interface RoadmapDetailsCreateDTORequest {
+    title: string;
+    subCodeId: number;
+    writer: string; // "Y" or "N"
+    department: string;
+    masterId: number;
+}
+
+export interface DeleteRoadmapsDetailsRequest {
+    detailId: number;
+}
 
 export interface RoadmapRequestUpdateDTO {
     masterId: number;
-    publishedDate: number;
-    mainCodeId: string;
+    publishedDate: string;
+    mainCodeId: number;
     activeFlag: string; // "Y" or "N"
     fileDeleteFlag: string;
+}
+
+export interface RoadmapRequestCreateDTO {
+    masterCategory: number;
+    publishedDate: string;
+    activeFlag: string; // "Y" or "N"
+    mainCodeId: number;
+}
+
+export interface DeleteRoadmapsRequest {
+    masterId: number;
+}
+
+export interface UtilizationmapsRequest {
+    masterCategory: number;
+    searchType: string;
+    keyword: string;
+}
+
+export interface UtilizationmapsRequestUpdateDTO {
+    masterId: number;
+    publishedDate: string;
+    title: string;
+    mainCodeId: number;
+    activeFlag: string; // "Y" or "N"
+}
+
+export interface UtilizationmapsRequestCreateDTO {
+    masterCategory: number;
+    publishedDate: string;
+    title: string;
+    activeFlag: string; // "Y" or "N"
+    mainCodeId: number;
+}
+
+export interface DeleteUtilizationmapsRequest {
+    masterId: number;
 }

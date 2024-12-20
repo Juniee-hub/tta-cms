@@ -130,7 +130,6 @@ const MainBannerListTable = () => {
             setModal3(false);
         }
     };
-
     const handleEditClick = (record: Banner) => {
         const data = {
             ...record,

@@ -3,65 +3,17 @@ import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
 import IconPdf from '@/components/icon/icon-pdf';
 import IconX from '@/components/icon/icon-x';
+import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
+import { Utilizationmaps } from '@/types/icts/types';
+import { UtilizationmapsRequestUpdateDTO } from '@/types/parameters';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { DataTable } from 'mantine-datatable';
+import { version } from 'node:process';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
-
-interface RoadmapData {
-    no: number;
-    version: string;
-    title: string;
-    publishDate: string;
-    author: string;
-    edit: string;
-}
-
-const rowData = [
-    {
-        no: 1,
-        version: 'Ver.2024',
-        title: 'ICT 표준 연계 활용맵 Ver.2024',
-        publishDate: '발행일',
-        author: '저자',
-        edit: '수정',
-    },
-    {
-        no: 2,
-        version: 'Ver.2023',
-        title: 'ICT 표준 연계 활용맵 Ver.2023',
-        publishDate: '발행일',
-        author: '저자',
-        edit: '수정',
-    },
-    {
-        no: 3,
-        version: 'Ver.2022',
-        title: 'ICT 표준 연계 활용맵 Ver.2022',
-        publishDate: '발행일',
-        author: '저자',
-        edit: '수정',
-    },
-    {
-        no: 4,
-        version: 'Ver.2021',
-        title: 'ICT 표준 연계 활용맵 Ver.2021',
-        publishDate: '발행일',
-        author: '저자',
-        edit: '수정',
-    },
-    {
-        no: 5,
-        version: 'Ver.2020',
-        title: 'ICT 표준 연계 활용맵 Ver.2020',
-        publishDate: '발행일',
-        author: '저자',
-        edit: '수정',
-    },
-];
 
 const detailRowData: DetailData[] = [
     {
@@ -176,24 +128,22 @@ const detailRowData: DetailData[] = [
     },
 ];
 
-interface DetailData {
-    id: string;
-    number: string;
-    version: string;
+interface UtilizationmapsRequestDTO {
     title: string;
-    date: string;
-    author: string;
-    hits: number;
-    hasPdf: boolean;
-    hasReport: boolean;
+    version?: number;
+    masterCategory: number;
+    masterId: number;
+    publishedDate: string;
+    mainCodeId: number;
+    activeFlag: string; // "Y" or "N"
 }
 
 const UtilizationMap = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     const [showDetailView, setShowDetailView] = useState(false);
-    const [selectedRoadmap, setSelectedRoadmap] = useState<RoadmapData | null>(null);
-    const [detailRecords, setDetailRecords] = useState<DetailData[]>([]);
+    // const [selectedRoadmap, setSelectedRoadmap] = useState<RoadmapData | null>(null);
+    // const [detailRecords, setDetailRecords] = useState<DetailData[]>([]);
     const [detailPage, setDetailPage] = useState(1);
     const [detailPageSize, setDetailPageSize] = useState(10);
     const [showDialogDetail, setShowDialogDetail] = useState(false);
@@ -202,7 +152,6 @@ const UtilizationMap = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [recordsData, setRecordsData] = useState(rowData.slice(0, pageSize));
     const [hideCols, setHideCols] = useState<any>(['thumbnail', 'date', 'status']);
     const [search, setSearch] = useState('');
     const [showDialog, setShowDialog] = useState(false);
@@ -210,11 +159,135 @@ const UtilizationMap = () => {
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
     const [file, setFile] = useState<any>(null);
     const [selectedStatus, setSelectedStatus] = useState<string>('미받행');
-    const [isEdit, setIsEdit] = useState(false);
     const [isEditDetail, setIsEditDetail] = useState(false);
     const [isOpenPDF, setIsOpenPDF] = useState(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    //new state
+    const { postUtilizationmaps, postUpdateUtilizationmaps, postDeleteUtilizationmaps, postCreateUtilizationmaps } = useApiPortals();
+    const [utilizationmaps, setUtilizationmaps] = useState<Utilizationmaps[]>([]);
+    const [isEdit, setIsEdit] = useState(false);
+    const [utilizationmapssEditId, setUtilizationmapsEditId] = useState<number>(0);
+    const [utilizationmapsMasterid, setUtilizationmapsMasterid] = useState<number>(0);
+    const highestVersion = Math.max(...utilizationmaps.map((r) => r.version));
 
+    const defaultData = {
+        masterId: utilizationmapsMasterid,
+        masterCategory: utilizationmapssEditId,
+        publishedDate: '',
+        mainCodeId: 0,
+        activeFlag: 'N',
+        title: '',
+        version: highestVersion + 1,
+    };
+
+    const [formData, setFormData] = useState<UtilizationmapsRequestDTO>(defaultData);
+
+    const handleDateChange = (date: Date[]) => {
+        setSelectedDate(date[0]);
+        const selectedDate = new Date(date[0]);
+        selectedDate.setHours(17, 0, 0);
+
+        setFormData((prev) => ({
+            ...prev,
+            publishedDate: selectedDate.toISOString().slice(0, 19).replace('Z', ''),
+        }));
+    };
+
+    const handleRadioChange = (value: string) => {
+        setFormData((prev) => ({
+            ...prev,
+            activeFlag: value,
+        }));
+    };
+
+    const fetchUtilizationmaps = async () => {
+        try {
+            const data = await postUtilizationmaps({
+                masterCategory: 23, // Default category
+                searchType: 'title',
+                keyword: '',
+            });
+            setUtilizationmaps(data.content);
+        } catch (error) {
+            console.error('Error fetching roadmaps:', error);
+        }
+    };
+    useEffect(() => {
+        fetchUtilizationmaps();
+    }, []);
+
+    const handleEditClick = (record: UtilizationmapsRequestDTO) => {
+        const data = {
+            ...record,
+            activeFlag: 'N',
+        };
+        setUtilizationmapsEditId(record.masterCategory);
+        setUtilizationmapsMasterid(record.masterId);
+        setSelectedDate(new Date(record.publishedDate));
+        setFormData(data);
+        setIsEdit(true);
+        setShowDialog(true);
+    };
+
+    const handleEditUtilizationmaps = async () => {
+        try {
+            const response = await postUpdateUtilizationmaps({
+                masterId: defaultData.masterId,
+                mainCodeId: defaultData.mainCodeId,
+                title: formData.title,
+                publishedDate: formData.publishedDate,
+                activeFlag: formData.activeFlag,
+            });
+            console.log('Utilizationmaps created without user details:', response);
+            setIsEdit(false);
+            setFormData(defaultData);
+            setFile(null);
+            setShowDialog(false);
+            fetchUtilizationmaps();
+        } catch (error) {
+            console.error('Error creating banner:', error);
+            setShowDialog(false);
+        }
+    };
+
+    const handleRegisterClick = () => {
+        setFile(null);
+        setIsEdit(false);
+        setShowDialog(true);
+    };
+
+    const handleCreate = async () => {
+        try {
+            const response = await postCreateUtilizationmaps({
+                masterCategory: 23,
+                mainCodeId: defaultData.mainCodeId,
+                title: formData.title,
+                publishedDate: formData.publishedDate,
+                activeFlag: formData.activeFlag,
+            });
+            console.log('Banner created without user details:', response);
+            setShowDialog(false);
+            setFormData(defaultData);
+            setFile(null);
+            fetchUtilizationmaps();
+        } catch (error) {
+            console.error('Error creating banner:', error);
+            setShowDialog(false);
+        }
+    };
+
+    const handleDeleteUtilizationmaps = async (id: number) => {
+        try {
+            const response = await postDeleteUtilizationmaps({ masterId: id });
+            await fetchUtilizationmaps();
+            setShowDialog(false);
+            return response;
+        } catch (error) {
+            console.error('Error deleting roadmap:', error);
+        }
+    };
+
+    ///////////////////////////////////
     const cols = [
         { accessor: 'no', title: 'No' },
         { accessor: 'version', title: '버전' },
@@ -234,13 +307,6 @@ const UtilizationMap = () => {
         setPage(1);
     }, [pageSize, search]);
 
-    useEffect(() => {
-        const filteredData = rowData.filter((item) => item.title.toLowerCase().includes(search.toLowerCase()));
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData(filteredData.slice(from, to));
-    }, [page, pageSize, search]);
-
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
             setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
@@ -249,31 +315,11 @@ const UtilizationMap = () => {
         }
     };
 
-    const [formData, setFormData] = useState({
-        version: '',
-        title: '',
-        publishDate: '',
-        status: '미받행',
-    });
-
     const [detailFormData, setDetailFormData] = useState({
         title: '',
         author: '',
         department: '', // for 소속
     });
-
-    // Update openEditDialog to initialize formData
-    const openEditDialog = (row: RoadmapData) => {
-        setSelectedRow(row);
-        setFormData({
-            ...formData,
-            version: row.version,
-            title: row.title,
-            publishDate: row.publishDate,
-        });
-        setIsEdit(true);
-        setShowDialog(true);
-    };
 
     // Add handleInputChange function
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -319,10 +365,6 @@ const UtilizationMap = () => {
         setFile(null);
         setIsEditDetail(false);
         setShowDialogDetail(true);
-    };
-
-    const handleChange = (event) => {
-        setSelectedStatus(event.target.value);
     };
 
     const handleTitleClick = (row: RoadmapData) => {
@@ -407,7 +449,7 @@ const UtilizationMap = () => {
                                         onChange={(e) => setSearch(e.target.value)}
                                     />
 
-                                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none" onClick={handleRegisterClick}>
                                         검색
                                     </button>
                                 </div>
@@ -423,9 +465,9 @@ const UtilizationMap = () => {
                     <div className="datatables">
                         <DataTable
                             className="table-hover whitespace-nowrap"
-                            records={recordsData}
+                            records={utilizationmaps}
                             columns={[
-                                { accessor: 'no', title: 'No.', width: 50, textAlign: 'center' },
+                                { accessor: 'masterId', title: 'No.', width: 50, textAlign: 'center' },
                                 { accessor: 'version', title: '버전', width: 100, textAlign: 'center' },
                                 {
                                     accessor: 'title',
@@ -442,15 +484,15 @@ const UtilizationMap = () => {
                                 {
                                     accessor: 'edit',
                                     title: '수정',
-                                    render: (row: RoadmapData) => (
-                                        <button type="button" className="btn btn-success mx-auto" onClick={() => openEditDialog(row)}>
+                                    render: (record: Utilizationmaps) => (
+                                        <button type="button" className="btn btn-success mx-auto" onClick={() => handleEditClick(record)}>
                                             수정
                                         </button>
                                     ),
                                     textAlign: 'center',
                                 },
                             ]}
-                            totalRecords={rowData.length}
+                            totalRecords={utilizationmaps.length}
                             recordsPerPage={pageSize}
                             page={page}
                             onPageChange={(p) => setPage(p)}
@@ -500,22 +542,18 @@ const UtilizationMap = () => {
                                                         <label className="w-24 shrink-0" htmlFor="version">
                                                             Ver.
                                                         </label>
-                                                        {isEdit ? (
-                                                            <input id="version" type="text" className="form-input" placeholder="2025" value={selectedRow?.version || ''} />
-                                                        ) : (
-                                                            <div className="h-9 w-full rounded border p-2 ps-4 text-sm">2024</div>
-                                                        )}
+                                                        <input id="version" type="text" className="form-input" value={isEdit ? formData.version : defaultData.version} disabled />
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="date" className="w-24 shrink-0">
                                                             발행일
                                                         </label>
                                                         <Flatpickr
-                                                            value={selectedDate}
+                                                            value={isEdit ? formData.publishedDate : ''}
                                                             options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
                                                             className="form-input"
-                                                            onChange={(date) => setSelectedDate(date[0])}
-                                                            placeholder="2020.5.20"
+                                                            onChange={handleDateChange}
+                                                            placeholder="2024-10-20"
                                                         />
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -540,25 +578,40 @@ const UtilizationMap = () => {
                                                         </label>
                                                         <div className="flex gap-4">
                                                             <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                                <input type="radio" className="form-radio" name="status" value="받행" checked={selectedStatus === '받행'} onChange={handleChange} />
+                                                                <input
+                                                                    type="radio"
+                                                                    className="form-radio"
+                                                                    name="status"
+                                                                    defaultValue={isEdit ? formData.activeFlag : 'N'}
+                                                                    value="받행"
+                                                                    checked={formData.activeFlag === 'Y'}
+                                                                    onChange={() => handleRadioChange('Y')}
+                                                                />
                                                                 <span className="ltr:pl-2 rtl:pr-2">받행</span>
                                                             </label>
                                                             <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                                <input type="radio" className="form-radio" name="status" value="미받행" checked={selectedStatus === '미받행'} onChange={handleChange} />
+                                                                <input
+                                                                    type="radio"
+                                                                    className="form-radio"
+                                                                    name="status"
+                                                                    value="미받행"
+                                                                    checked={formData.activeFlag === 'N'}
+                                                                    onChange={() => handleRadioChange('N')}
+                                                                />
                                                                 <span className="ltr:pl-2 rtl:pr-2">미받행</span>
                                                             </label>
                                                         </div>
                                                     </div>
 
                                                     <div className={`mt-8 flex items-center   ${isEdit ? 'justify-center' : 'justify-end'}`}>
-                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setShowDialog(false)}>
+                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={isEdit ? handleEditUtilizationmaps : handleCreate}>
                                                             {isEdit ? '수정' : '등록'}
                                                         </button>
                                                         <button type="button" className="btn btn-outline-dark ltr:ml-3 rtl:mr-3" onClick={() => setShowDialog(false)}>
                                                             {isEdit ? '목록' : '취소'}
                                                         </button>
                                                         {isEdit && (
-                                                            <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => setShowDialog(false)}>
+                                                            <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => handleDeleteUtilizationmaps(formData.masterId)}>
                                                                 삭제
                                                             </button>
                                                         )}

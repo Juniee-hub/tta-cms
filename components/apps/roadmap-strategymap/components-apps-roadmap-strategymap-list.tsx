@@ -5,8 +5,8 @@ import IconPdf from '@/components/icon/icon-pdf';
 import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
-import { RoadmapsDetails, RoadmapsList } from '@/types/icts/types';
-import { PaginationRequest, RoadmapsDetailsRequest, RoadmapsRequest } from '@/types/parameters';
+import { Roadmaps, RoadmapsDetails } from '@/types/icts/types';
+import { PaginationRequest, RoadmapDetailsCreateDTORequest, RoadmapDetailsUpdateDTORequest, RoadmapRequestCreateDTO, RoadmapRequestUpdateDTO, RoadmapsDetailsRequest } from '@/types/parameters';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { DataTable } from 'mantine-datatable';
@@ -15,351 +15,87 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 
-interface RoadmapData {
-    id: string;
-    thumbnail: string;
-    version: string;
-    title: string;
-    date: string;
-    status: string;
-    downloadUrl?: string;
-}
-
-const rowData: RoadmapData[] = [
-    {
-        id: '1',
-        thumbnail: '/assets/images/itc1.png',
-        version: 'Ver. 2024',
-        title: 'ICT 표준화 전략 Ver.2024',
-        date: '2023.12',
-        status: '받행',
-    },
-    {
-        id: '2',
-        thumbnail: '/assets/images/itc2.png',
-        version: 'Ver. 2023',
-        title: 'ICT 표준화 전략 Ver.2023',
-        date: '2022.12',
-        status: '받행',
-    },
-    {
-        id: '3',
-        thumbnail: '/assets/images/itc3.png',
-        version: 'Ver. 2022',
-        title: 'ICT 표준화 전략 Ver.2022',
-        date: '2021.12',
-        status: '받행',
-    },
-    {
-        id: '4',
-        thumbnail: '/assets/images/itc4.png',
-        version: 'Ver. 2021',
-        title: 'ICT 표준화 전략 Ver.2021',
-        date: '2020.12',
-        status: '받행',
-    },
-];
-
-const detailRowData: DetailData[] = [
-    {
-        id: '15',
-        number: '15',
-        version: '2024',
-        title: '[전략보고서] AI반도체',
-        date: '2023.10',
-        department: 'TTA',
-        hits: 424,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '14',
-        number: '14',
-        version: '2024',
-        title: '[통권] ICT 표준화 전략 Ver.2024',
-        date: '2023.10',
-        department: 'TTA',
-        hits: 1536,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '13',
-        number: '13',
-        version: '2024',
-        title: '[요약보고서] ICT 표준화 전략 Ver.2024 요약보고서',
-        date: '2023.10',
-        department: 'TTA',
-        hits: 1203,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '12',
-        number: '12',
-        version: '2024',
-        title: '[전략맵] 방송미디어',
-        date: '2023.10',
-        department: 'TTA',
-        hits: 252,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '11',
-        number: '11',
-        version: '2024',
-        title: '[전략맵] 블록체인',
-        date: '2023.10',
-        department: 'TTA',
-        hits: 238,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '10',
-        number: '10',
-        version: '2024',
-        title: '[전략맵] 클라우드컴퓨팅',
-        date: '2023.10',
-        department: 'TTA',
-        hits: 248,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '9',
-        number: '9',
-        version: '2024',
-        title: '[전략맵] 사물인터넷',
-        date: '2023.10',
-        department: 'TTA',
-        hits: 284,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '8',
-        number: '8',
-        version: '2024',
-        title: '[전략맵] 전파자원·환경',
-        date: '2023.10',
-        department: 'TTA',
-        hits: 191,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '7',
-        number: '7',
-        version: '2024',
-        title: '[전략맵] 지능형네트워크',
-        date: '2023.10',
-        department: 'TTA',
-        hits: 307,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '6',
-        number: '6',
-        version: '2024',
-        title: '[로드맵] 양자정보통신',
-        date: '2023.10',
-        department: 'TTA',
-        hits: 236,
-        hasPdf: true,
-        hasReport: true,
-    },
-];
-
-interface DetailData {
-    id: string;
-    number: string;
-    version: string;
-    title: string;
-    date: string;
-    department: string;
-    hits: number;
-    hasPdf: boolean;
-    hasReport: boolean;
-}
-
-interface SelectedRow {
-    masterId: number;
+interface RoadmapRequestDTO {
+    version?: number;
     masterCategory: number;
-    masterCategoryNameKr: string;
-    version: number;
-    title: string;
+    masterId: number;
     publishedDate: string;
-    fileApi: string;
+    mainCodeId: number;
+    activeFlag: string; // "Y" or "N"
+    fileDeleteFlag: string;
+}
+
+interface RoadmapsDetailsDTO {
+    version?: number;
+    title: string;
+    writer: string;
+    department: string;
+    publishedDate: string;
+    activeFlag: string;
+    masterId: number;
+    subCodeId: number;
+    detailId: number;
 }
 
 const RoadmapStrategyMapList = () => {
-    const { getRoadmaps, getDetails } = useApiPortals();
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-    const [loading, setLoading] = useState(false);
     const [showDetailView, setShowDetailView] = useState(false);
-    const [detailRecords, setDetailRecords] = useState<RoadmapsDetails['content']>([]);
-    const [detailPage, setDetailPage] = useState(1);
-    const [detailPageSize, setDetailPageSize] = useState(10);
 
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
-    const [records, setRecords] = useState<RoadmapsList['content']>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [hideCols, setHideCols] = useState<string[]>(['thumbnail', 'date', 'status']);
     const [search, setSearch] = useState('');
-    const [showDialog, setShowDialog] = useState(false);
-    const [selectedRow, setSelectedRow] = useState<SelectedRow | null>(null);
-    const [showDialogDetail, setShowDialogDetail] = useState(false);
-    const [selectedRowDetail, setSelectedRowDetail] = useState<DetailData | null>(null);
+
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [file, setFile] = useState<any>(null);
     const [selectedStatus, setSelectedStatus] = useState<string>('받행');
-    const [isEdit, setIsEdit] = useState(false);
     const [isOpenPDF, setIsOpenPDF] = useState(false);
+    //new state
+    const {
+        postRoadmaps,
+        getDetailsRoadmaps,
+        getRoadmapImage,
+        postUpdateRoadmaps,
+        postCreateRoadmaps,
+        postDeleteRoadmaps,
+        postCreateRoadmapsDetails,
+        postUpdateRoadmapsDetails,
+        postDeleteRoadmapsDetails,
+    } = useApiPortals();
+    const [roadmaps, setRoadmaps] = useState<Roadmaps[]>([]);
+    const [roadmapsEditId, setRoadmapsEditId] = useState<number>(0);
+    const [showDialog, setShowDialog] = useState(false);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [isEdit, setIsEdit] = useState(false);
+    const [detailRecords, setDetailRecords] = useState<RoadmapsDetails[]>([]);
+    const [showDialogDetail, setShowDialogDetail] = useState(false);
     const [isEditDetail, setIsEditDetail] = useState(false);
-
-    const cols = [
-        { accessor: 'thumbnail', title: '이미지' },
-        { accessor: 'version', title: 'Ver.' },
-        { accessor: 'title', title: '제목' },
-        { accessor: 'date', title: '발행일' },
-        { accessor: 'edit', title: '수정' },
-    ];
+    const [selectedRowDetail, setSelectedRowDetail] = useState<RoadmapsDetails | null>(null);
 
     const defaultData = {
-        masterId: 2,
-        masterCategory: 23,
-        masterCategoryNameKr: 'N',
-        version: '',
+        masterId: 0,
+        masterCategory: 0,
+        publishedDate: '',
+        mainCodeId: 0,
+        activeFlag: 'N',
+        fileDeleteFlag: 'N',
         title: '',
-        publishedDate: 1,
-        fileApi: ['', '', ''],
     };
 
-    const [formData, setFormData] = useState<BannerRequestDTO>(defaultData);
+    const [formDataDetails, setFormDataDetails] = useState<RoadmapsDetailsDTO>({
+        masterId: 0,
+        subCodeId: 0,
+        version: 0,
+        title: '',
+        publishedDate: '',
+        writer: '',
+        department: '',
+        activeFlag: 'N',
+        detailId: 0,
+    });
 
-    const fetchRoadmaps = async () => {
-        setLoading(true);
-        try {
-            const paginationData: PaginationRequest = {
-                page: 0, // API uses 0-based indexing
-                size: 1,
-                sort: ['publishedDate,desc'],
-            };
-
-            const searchData: RoadmapsRequest = {
-                masterCategory: 23, // Default category
-                searchType: 'title',
-                keyword: '',
-            };
-
-            const response = await getRoadmaps(paginationData, searchData);
-            setRecords(response.content);
-            setTotalRecords(response.totalElements);
-        } catch (error) {
-            console.error('Error fetching roadmaps:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        fetchRoadmaps();
-    }, [page, pageSize, search]);
-
-    // Update initializeFormData when opening edit dialog
-    const openEditDialogDetail = (row: DetailData) => {
-        setSelectedRowDetail(row);
-        setSelectedDate(new Date(row.date));
-        setIsEditDetail(true);
-        // Initialize form data with existing values
-        setFormData({
-            version: row.version,
-            title: row.title,
-            date: row.date,
-            department: row.department,
-        });
-        setShowDialogDetail(true);
-    };
-
-    // Clear form data when opening add dialog
-    const openAddDialogDetail = () => {
-        setSelectedRowDetail(null);
-        setSelectedDate(undefined);
-        setFile(null);
-        setIsEditDetail(false);
-        // Reset form data
-        setFormData({
-            version: '2024',
-            title: '',
-            date: '',
-            department: '',
-        });
-        setShowDialogDetail(true);
-    };
-
-    // Handle form input changes
-    const handleFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { id, value } = e.target;
-        setFormData((prev) => ({
-            ...prev,
-            [id]: value,
-        }));
-    };
-
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize, search]);
-
-    useEffect(() => {
-        const filteredData = rowData.filter((item) => item.title.toLowerCase().includes(search.toLowerCase()));
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-    }, [page, pageSize, search]);
-
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
-
-    const openEditDialog = async (row: RoadmapsList['content'][0]) => {
-        setLoading(true);
-        try {
-            setSelectedRow({
-                masterId: row.masterId,
-                masterCategory: row.masterCategory,
-                masterCategoryNameKr: row.masterCategoryNameKr,
-                version: row.version,
-                title: row.title,
-                publishedDate: row.publishedDate,
-                fileApi: row.fileApi,
-            });
-            setSelectedDate(new Date(row.publishedDate));
-            // setSelectedStatus(response.activeFlag === 'Y' ? '받행' : '미받행');
-            setIsEdit(true);
-            setShowDialog(true);
-        } catch (error) {
-            console.error('Error fetching roadmap:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const openAddDialog = () => {
-        setSelectedRow(null);
-        setSelectedDate(undefined);
-        setSelectedStatus('받행');
-        setFile(null);
-        setIsEdit(false);
-        setShowDialog(true);
-    };
+    const [formData, setFormData] = useState<RoadmapRequestDTO>(defaultData);
 
     const handleFileChange = (e) => {
         const uploadedFile = e.target.files[0];
@@ -376,37 +112,226 @@ const RoadmapStrategyMapList = () => {
         setFile(null);
     };
 
-    const handleChange = (event) => {
-        setSelectedStatus(event.target.value);
+    const handleFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { id, value } = e.target;
+        setFormData((prev) => ({
+            ...prev,
+            [id]: value,
+        }));
     };
 
-    const handleTitleClick = async (row: RoadmapsList['content'][0]) => {
-        setLoading(true);
-        try {
-            const paginationData: PaginationRequest = {
-                page: 0,
-                size: 10,
-                sort: ['publishedDate,desc'],
-            };
+    const handleFormChangeDetails = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { id, value } = e.target;
+        setFormDataDetails((prev) => ({
+            ...prev,
+            [id]: value,
+        }));
+    };
 
+    const handleRadioChange = (value: string) => {
+        setFormData((prev) => ({
+            ...prev,
+            activeFlag: value,
+        }));
+    };
+
+    const handleBack = () => {
+        setShowDetailView(false);
+    };
+
+    const fetchRoadmaps = async () => {
+        try {
+            const data = await postRoadmaps({
+                masterCategory: 23, // Default category
+                searchType: 'title',
+                keyword: '',
+            });
+            setRoadmaps(data.content);
+        } catch (error) {
+            console.error('Error fetching roadmaps:', error);
+        }
+    };
+
+    const useBase64Image = (fileApi: string): string | null => {
+        const [base64Image, setBase64Image] = useState<string | null>(null);
+
+        const convertBlobToBase64 = (blob: Blob): Promise<string> => {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result as string);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+        };
+
+        const fetchBase64Image = async (url: string) => {
+            try {
+                const response = await getRoadmapImage(url); // Call API (url) and return Blob (binary)
+                const base64Data = await convertBlobToBase64(response); // Blob to Base64
+                setBase64Image(base64Data);
+            } catch (error) {
+                console.error('Error converting image to Base64:', error);
+            }
+        };
+
+        useEffect(() => {
+            if (fileApi) {
+                fetchBase64Image(fileApi); // imageUrl to Base64
+            }
+        }, [fileApi]);
+
+        return base64Image;
+    };
+
+    useEffect(() => {
+        fetchRoadmaps();
+    }, []);
+
+    const handleDateChange = (date: Date[]) => {
+        setSelectedDate(date[0]);
+        const selectedDate = new Date(date[0]);
+        selectedDate.setHours(17, 0, 0);
+
+        setFormData((prev) => ({
+            ...prev,
+            publishedDate: selectedDate.toISOString().slice(0, 19).replace('Z', ''),
+        }));
+    };
+
+    const handleEditClick = (record: RoadmapRequestDTO) => {
+        const data = {
+            ...record,
+            activeFlag: 'N',
+        };
+        setRoadmapsEditId(record.masterCategory);
+        setSelectedDate(new Date(record.publishedDate));
+        setFormData(data);
+        setIsEdit(true);
+        setShowDialog(true);
+    };
+
+    const handleEditRoadmaps = async () => {
+        const reqDTO: RoadmapRequestUpdateDTO = { ...formData, masterId: roadmapsEditId };
+
+        try {
+            const response = await postUpdateRoadmaps(file, reqDTO);
+            console.log('Banner created without user details:', response);
+            setIsEdit(false);
+            setFormData(defaultData);
+            setFile(null);
+            fetchRoadmaps();
+        } catch (error) {
+            console.error('Error creating banner:', error);
+            setShowDialog(false);
+        }
+    };
+
+    const handleRegisterClick = () => {
+        const highestVersion = Math.max(...roadmaps.map((r) => r.version));
+        const newVersion = highestVersion + 1;
+
+        setFormData({
+            ...defaultData,
+            version: newVersion,
+            masterCategory: 23, // Get last 2 digits
+        });
+        setFile(null);
+        setIsEdit(false);
+        setShowDialog(true);
+    };
+
+    const handleCreate = async () => {
+        const reqDTO: RoadmapRequestCreateDTO = formData;
+
+        try {
+            const response = await postCreateRoadmaps(file, reqDTO);
+            console.log('Banner created without user details:', response);
+            setShowDialog(false);
+            setFormData(defaultData);
+            setFile(null);
+            fetchRoadmaps();
+        } catch (error) {
+            console.error('Error creating banner:', error);
+            setShowDialog(false);
+        }
+    };
+
+    const handleDeleteRoadmaps = async (id: number) => {
+        try {
+            const response = await postDeleteRoadmaps({ masterId: id });
+            await fetchRoadmaps();
+            setShowDialog(false);
+            return response;
+        } catch (error) {
+            console.error('Error deleting roadmap:', error);
+        }
+    };
+
+    const fetchDetailRoadmaps = async (row: Roadmaps) => {
+        try {
             const searchData: RoadmapsDetailsRequest = {
                 masterId: row.masterId,
                 searchType: 'title',
                 keyword: '',
             };
 
-            const response = await getDetails(paginationData, searchData);
+            const response = await getDetailsRoadmaps(searchData);
             setDetailRecords(response.content);
             setShowDetailView(true);
         } catch (error) {
             console.error('Error fetching details:', error);
-        } finally {
-            setLoading(false);
         }
     };
 
-    const handleBack = () => {
-        setShowDetailView(false);
+    const handleEditClickDetail = (record: RoadmapsDetailsDTO) => {
+        const data = {
+            ...record,
+        };
+        setFormDataDetails(data);
+        setSelectedDate(new Date(record.publishedDate));
+        setIsEditDetail(true);
+        setShowDialogDetail(true);
+    };
+
+    const handleRegisterClickDetail = () => {
+        setSelectedRowDetail(null);
+        setSelectedDate(undefined);
+        setIsEditDetail(false);
+        setShowDialogDetail(true);
+    };
+
+    const handleCreateDetail = async (row: Roadmaps) => {
+        const reqDTO: RoadmapDetailsCreateDTORequest = formDataDetails;
+        try {
+            const response = await postCreateRoadmapsDetails(file, reqDTO);
+            setShowDialogDetail(false);
+            fetchDetailRoadmaps(row);
+        } catch (error) {
+            console.error('Error creating detail:', error);
+            setShowDialogDetail(false);
+        }
+    };
+
+    const handleEditRoadmapsDetail = async (row) => {
+        const reqDTO: RoadmapDetailsUpdateDTORequest = formDataDetails;
+        try {
+            const response = await postUpdateRoadmapsDetails(file, reqDTO);
+            setShowDialogDetail(false);
+            fetchDetailRoadmaps(row);
+        } catch (error) {
+            console.error('Error updating detail:', error);
+            setShowDialogDetail(false);
+        }
+    };
+
+    const handleDeleteRoadmapsDetail = async (id: number) => {
+        try {
+            await postDeleteRoadmapsDetails({ detailId: id });
+            setShowDialogDetail(false);
+        } catch (error) {
+            console.error('Error deleting detail:', error);
+            setShowDialogDetail(false);
+        }
     };
 
     const handleDownloadClick = (url: string) => {
@@ -425,7 +350,7 @@ const RoadmapStrategyMapList = () => {
                 <div className="panel mt-6">
                     <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                         <div className="flex items-center ">
-                            <button type="button" className=" btn btn-primary text-nowrap" onClick={() => openAddDialog()}>
+                            <button type="button" className=" btn btn-primary text-nowrap" onClick={handleRegisterClick}>
                                 <span>등록</span>
                             </button>
                         </div>
@@ -441,35 +366,7 @@ const RoadmapStrategyMapList = () => {
                                             <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
                                         </div>
                                     }
-                                >
-                                    <ul className="!min-w-[140px]">
-                                        {cols.map((col, i) => (
-                                            <li
-                                                key={i}
-                                                className="flex flex-col"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                }}
-                                            >
-                                                <div className="flex items-center px-4 py-1">
-                                                    <label className="mb-0 cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={!hideCols.includes(col.accessor)}
-                                                            className="form-checkbox"
-                                                            defaultValue={col.accessor}
-                                                            onChange={(event) => {
-                                                                setHideCols(event.target.value);
-                                                                showHideColumns(col.accessor, event.target.checked);
-                                                            }}
-                                                        />
-                                                        <span>{col.title}</span>
-                                                    </label>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </Dropdown>
+                                ></Dropdown>
                             </div>
 
                             <div className="w-full">
@@ -493,20 +390,26 @@ const RoadmapStrategyMapList = () => {
                     <div className="datatables">
                         <DataTable
                             className="table-hover whitespace-nowrap"
-                            records={records}
+                            records={roadmaps}
                             columns={[
                                 {
                                     accessor: 'fileApi',
-                                    title: '이미지',
                                     width: 120,
-                                    render: ({ fileApi, title }) => (
-                                        <div className="flex items-center justify-center py-2">
-                                            <div className="relative h-[120px] w-[90px] overflow-hidden rounded-md">
-                                                <Image src={fileApi} alt={title} fill className="object-cover transition-transform duration-300 hover:scale-105" sizes="90px" priority />
-                                            </div>
-                                        </div>
-                                    ),
+                                    title: '이미지',
                                     textAlign: 'center',
+                                    render: ({ fileApi, title }: Roadmaps) => {
+                                        const base64Image = useBase64Image(fileApi); // custom hook?
+
+                                        return (
+                                            <div className="relative mx-auto h-32 w-24">
+                                                {base64Image ? (
+                                                    <Image src={base64Image} alt={title} fill className="object-cover transition-transform duration-300 hover:scale-105" sizes="90px" priority />
+                                                ) : (
+                                                    <p>Loading...</p> // 로딩 중 표시
+                                                )}
+                                            </div>
+                                        );
+                                    },
                                 },
                                 {
                                     accessor: 'version',
@@ -519,7 +422,7 @@ const RoadmapStrategyMapList = () => {
                                     accessor: 'title',
                                     title: '제목',
                                     render: (row) => (
-                                        <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => handleTitleClick(row)}>
+                                        <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => fetchDetailRoadmaps(row)}>
                                             {row.title}
                                         </div>
                                     ),
@@ -539,8 +442,8 @@ const RoadmapStrategyMapList = () => {
                                 {
                                     accessor: 'edit',
                                     title: '수정',
-                                    render: (row) => (
-                                        <button type="button" className="btn btn-success mx-auto" onClick={() => openEditDialog(row)}>
+                                    render: (record: Roadmaps) => (
+                                        <button type="button" className="btn btn-success mx-auto" onClick={() => handleEditClick(record)}>
                                             수정
                                         </button>
                                     ),
@@ -597,17 +500,17 @@ const RoadmapStrategyMapList = () => {
                                                         <label className="w-24 shrink-0" htmlFor="version">
                                                             Ver.
                                                         </label>
-                                                        <input id="version" type="text" className="form-input" value={isEdit ? selectedRow?.version : formData.version} disabled />
+                                                        <input id="version" type="text" className="form-input" value={formData.version} disabled />
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="date" className="w-24 shrink-0">
                                                             발행일
                                                         </label>
                                                         <Flatpickr
-                                                            value={selectedDate}
+                                                            value={isEdit ? formData.publishedDate : ''}
                                                             options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
                                                             className="form-input"
-                                                            onChange={(date) => setSelectedDate(date[0])}
+                                                            onChange={handleDateChange}
                                                             placeholder="2024-10-20"
                                                         />
                                                     </div>
@@ -620,7 +523,7 @@ const RoadmapStrategyMapList = () => {
                                                                 <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
                                                                     파일선택
                                                                 </button>
-                                                                <input ref={fileInputRef} id="fileInput" type="file" accept=".png, .jpg" onChange={handleFileChange} className="hidden" />
+                                                                <input ref={fileInputRef} id="fileInput" type="file" accept=".png, .jpeg" onChange={handleFileChange} className="hidden" />
                                                                 <input
                                                                     type="text"
                                                                     id="attachment"
@@ -656,25 +559,40 @@ const RoadmapStrategyMapList = () => {
                                                         </label>
                                                         <div className="flex gap-4">
                                                             <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                                <input type="radio" className="form-radio" name="status" value="받행" checked={selectedStatus === '받행'} onChange={handleChange} />
+                                                                <input
+                                                                    type="radio"
+                                                                    className="form-radio"
+                                                                    name="status"
+                                                                    defaultValue={isEdit ? formData.activeFlag : 'N'}
+                                                                    value="받행"
+                                                                    checked={formData.activeFlag === 'Y'}
+                                                                    onChange={() => handleRadioChange('Y')}
+                                                                />
                                                                 <span className="ltr:pl-2 rtl:pr-2">받행</span>
                                                             </label>
                                                             <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                                <input type="radio" className="form-radio" name="status" value="미받행" checked={selectedStatus === '미받행'} onChange={handleChange} />
+                                                                <input
+                                                                    type="radio"
+                                                                    className="form-radio"
+                                                                    name="status"
+                                                                    value="미받행"
+                                                                    checked={formData.activeFlag === 'N'}
+                                                                    onChange={() => handleRadioChange('N')}
+                                                                />
                                                                 <span className="ltr:pl-2 rtl:pr-2">미받행</span>
                                                             </label>
                                                         </div>
                                                     </div>
 
-                                                    <div className={`mt-8 flex items-center   ${isEdit ? 'justify-center' : 'justify-end'}`}>
-                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setShowDialog(false)}>
+                                                    <div className={`mt-8 flex items-center ${isEdit ? 'justify-center' : 'justify-end'}`}>
+                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={isEdit ? handleEditRoadmaps : handleCreate}>
                                                             {isEdit ? '수정' : '등록'}
                                                         </button>
                                                         <button type="button" className="btn btn-outline-dark ltr:ml-3 rtl:mr-3" onClick={() => setShowDialog(false)}>
                                                             {isEdit ? '목록' : '취소'}
                                                         </button>
                                                         {isEdit && (
-                                                            <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => setShowDialog(false)}>
+                                                            <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => handleDeleteRoadmaps(formData.masterId)}>
                                                                 삭제
                                                             </button>
                                                         )}
@@ -715,33 +633,7 @@ const RoadmapStrategyMapList = () => {
                                         </div>
                                     }
                                 >
-                                    <ul className="!min-w-[140px]">
-                                        {cols.map((col, i) => (
-                                            <li
-                                                key={i}
-                                                className="flex flex-col"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                }}
-                                            >
-                                                <div className="flex items-center px-4 py-1">
-                                                    <label className="mb-0 cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={!hideCols.includes(col.accessor)}
-                                                            className="form-checkbox"
-                                                            defaultValue={col.accessor}
-                                                            onChange={(event) => {
-                                                                setHideCols(event.target.value);
-                                                                showHideColumns(col.accessor, event.target.checked);
-                                                            }}
-                                                        />
-                                                        <span>{col.title}</span>
-                                                    </label>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
+                                    <ul className="!min-w-[140px]"></ul>
                                 </Dropdown>
                             </div>
 
@@ -772,15 +664,20 @@ const RoadmapStrategyMapList = () => {
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'ver',
+                                accessor: 'version',
                                 title: 'Ver.',
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
                                 title: '제목',
-                                render: (row) => (
-                                    <div className="cursor-pointer text-primary hover:text-blue-600" onClick={() => openEditDialogDetail(row)}>
+                                render: (row: RoadmapsDetails) => (
+                                    <div
+                                        className="cursor-pointer text-primary hover:text-blue-600"
+                                        onClick={() => {
+                                            handleEditClickDetail(row);
+                                        }}
+                                    >
                                         {row.title}
                                     </div>
                                 ),
@@ -834,7 +731,13 @@ const RoadmapStrategyMapList = () => {
                         ]}
                     />
                     <div className="absolute bottom-7 right-5 items-center justify-end">
-                        <button type="button" className=" btn btn-primary text-nowrap" onClick={openAddDialogDetail}>
+                        <button
+                            type="button"
+                            className=" btn btn-primary text-nowrap"
+                            onClick={() => {
+                                handleRegisterClickDetail();
+                            }}
+                        >
                             <span>등록</span>
                         </button>
                     </div>
@@ -930,8 +833,8 @@ const RoadmapStrategyMapList = () => {
                                                             type="text"
                                                             className="form-input"
                                                             placeholder="2024 자동완성"
-                                                            value={selectedRowDetail?.version || ''}
-                                                            readOnly={isEditDetail}
+                                                            value={isEditDetail ? formDataDetails.version : formDataDetails.version}
+                                                            disabled
                                                         />
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -950,7 +853,14 @@ const RoadmapStrategyMapList = () => {
                                                         <label className="w-24 shrink-0 sm:w-32" htmlFor="title">
                                                             제목
                                                         </label>
-                                                        <input id="title" type="text" placeholder="제목을 입력하세요" className="form-input" value={formData.title} onChange={handleFormChange} />
+                                                        <input
+                                                            id="title"
+                                                            type="text"
+                                                            placeholder="제목을 입력하세요"
+                                                            className="form-input"
+                                                            value={formDataDetails.title}
+                                                            onChange={handleFormChangeDetails}
+                                                        />
                                                     </div>
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="activate" className="w-24 shrink-0 sm:w-32">
@@ -967,12 +877,12 @@ const RoadmapStrategyMapList = () => {
                                                             저자
                                                         </label>
                                                         <input
-                                                            id="department"
+                                                            id="writer"
                                                             type="text"
                                                             placeholder="제목을 입력하세요"
                                                             className="form-input"
-                                                            value={formData.department}
-                                                            onChange={handleFormChange}
+                                                            value={formDataDetails.writer}
+                                                            onChange={handleFormChangeDetails}
                                                         />
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -1011,14 +921,28 @@ const RoadmapStrategyMapList = () => {
                                                     </div>
 
                                                     <div className={`mt-8 flex flex-col items-center sm:flex-row ${isEditDetail ? 'justify-center' : 'justify-end'}`}>
-                                                        <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setShowDialogDetail(false)}>
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3"
+                                                            onClick={() => {
+                                                                if (isEditDetail) {
+                                                                    handleEditRoadmapsDetail(formDataDetails.detailId);
+                                                                } else {
+                                                                    handleCreateDetail(formDataDetails.masterId);
+                                                                }
+                                                            }}
+                                                        >
                                                             {isEditDetail ? '수정' : '등록'}
                                                         </button>
                                                         <button type="button" className="btn btn-outline-dark mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setShowDialogDetail(false)}>
                                                             {isEditDetail ? '목록' : '취소'}
                                                         </button>
                                                         {isEditDetail && (
-                                                            <button type="button" className="btn btn-outline-danger mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setShowDialogDetail(false)}>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-outline-danger mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3"
+                                                                onClick={() => handleDeleteRoadmapsDetail(formDataDetails.detailId)}
+                                                            >
                                                                 삭제
                                                             </button>
                                                         )}
