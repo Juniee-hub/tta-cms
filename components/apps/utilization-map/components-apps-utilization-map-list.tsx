@@ -6,127 +6,125 @@ import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
 import { Utilizationmaps } from '@/types/icts/types';
-import { UtilizationmapsRequestUpdateDTO } from '@/types/parameters';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { DataTable } from 'mantine-datatable';
-import { version } from 'node:process';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 
-const detailRowData: DetailData[] = [
-    {
-        id: '15',
-        number: '15',
-        version: '2024',
-        title: '[전략보고서] AI반도체',
-        date: '2023.10',
-        author: 'TTA',
-        hits: 424,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '14',
-        number: '14',
-        version: '2024',
-        title: '[통권] ICT 표준화 전략 Ver.2024',
-        date: '2023.10',
-        author: 'TTA',
-        hits: 1536,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '13',
-        number: '13',
-        version: '2024',
-        title: '[요약보고서] ICT 표준화 전략 Ver.2024 요약보고서',
-        date: '2023.10',
-        author: 'TTA',
-        hits: 1203,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '12',
-        number: '12',
-        version: '2024',
-        title: '[전략맵] 방송미디어',
-        date: '2023.10',
-        author: 'TTA',
-        hits: 252,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '11',
-        number: '11',
-        version: '2024',
-        title: '[전략맵] 블록체인',
-        date: '2023.10',
-        author: 'TTA',
-        hits: 238,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '10',
-        number: '10',
-        version: '2024',
-        title: '[전략맵] 클라우드컴퓨팅',
-        date: '2023.10',
-        author: 'TTA',
-        hits: 248,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '9',
-        number: '9',
-        version: '2024',
-        title: '[전략맵] 사물인터넷',
-        date: '2023.10',
-        author: 'TTA',
-        hits: 284,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '8',
-        number: '8',
-        version: '2024',
-        title: '[전략맵] 전파자원·환경',
-        date: '2023.10',
-        author: 'TTA',
-        hits: 191,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '7',
-        number: '7',
-        version: '2024',
-        title: '[전략맵] 지능형네트워크',
-        date: '2023.10',
-        author: 'TTA',
-        hits: 307,
-        hasPdf: true,
-        hasReport: true,
-    },
-    {
-        id: '6',
-        number: '6',
-        version: '2024',
-        title: '[로드맵] 양자정보통신',
-        date: '2023.10',
-        author: 'TTA',
-        hits: 236,
-        hasPdf: true,
-        hasReport: true,
-    },
-];
+// const detailRowData: DetailData[] = [
+//     {
+//         id: '15',
+//         number: '15',
+//         version: '2024',
+//         title: '[전략보고서] AI반도체',
+//         date: '2023.10',
+//         author: 'TTA',
+//         hits: 424,
+//         hasPdf: true,
+//         hasReport: true,
+//     },
+//     {
+//         id: '14',
+//         number: '14',
+//         version: '2024',
+//         title: '[통권] ICT 표준화 전략 Ver.2024',
+//         date: '2023.10',
+//         author: 'TTA',
+//         hits: 1536,
+//         hasPdf: true,
+//         hasReport: true,
+//     },
+//     {
+//         id: '13',
+//         number: '13',
+//         version: '2024',
+//         title: '[요약보고서] ICT 표준화 전략 Ver.2024 요약보고서',
+//         date: '2023.10',
+//         author: 'TTA',
+//         hits: 1203,
+//         hasPdf: true,
+//         hasReport: true,
+//     },
+//     {
+//         id: '12',
+//         number: '12',
+//         version: '2024',
+//         title: '[전략맵] 방송미디어',
+//         date: '2023.10',
+//         author: 'TTA',
+//         hits: 252,
+//         hasPdf: true,
+//         hasReport: true,
+//     },
+//     {
+//         id: '11',
+//         number: '11',
+//         version: '2024',
+//         title: '[전략맵] 블록체인',
+//         date: '2023.10',
+//         author: 'TTA',
+//         hits: 238,
+//         hasPdf: true,
+//         hasReport: true,
+//     },
+//     {
+//         id: '10',
+//         number: '10',
+//         version: '2024',
+//         title: '[전략맵] 클라우드컴퓨팅',
+//         date: '2023.10',
+//         author: 'TTA',
+//         hits: 248,
+//         hasPdf: true,
+//         hasReport: true,
+//     },
+//     {
+//         id: '9',
+//         number: '9',
+//         version: '2024',
+//         title: '[전략맵] 사물인터넷',
+//         date: '2023.10',
+//         author: 'TTA',
+//         hits: 284,
+//         hasPdf: true,
+//         hasReport: true,
+//     },
+//     {
+//         id: '8',
+//         number: '8',
+//         version: '2024',
+//         title: '[전략맵] 전파자원·환경',
+//         date: '2023.10',
+//         author: 'TTA',
+//         hits: 191,
+//         hasPdf: true,
+//         hasReport: true,
+//     },
+//     {
+//         id: '7',
+//         number: '7',
+//         version: '2024',
+//         title: '[전략맵] 지능형네트워크',
+//         date: '2023.10',
+//         author: 'TTA',
+//         hits: 307,
+//         hasPdf: true,
+//         hasReport: true,
+//     },
+//     {
+//         id: '6',
+//         number: '6',
+//         version: '2024',
+//         title: '[로드맵] 양자정보통신',
+//         date: '2023.10',
+//         author: 'TTA',
+//         hits: 236,
+//         hasPdf: true,
+//         hasReport: true,
+//     },
+// ];
 
 interface UtilizationmapsRequestDTO {
     title: string;
@@ -147,7 +145,7 @@ const UtilizationMap = () => {
     const [detailPage, setDetailPage] = useState(1);
     const [detailPageSize, setDetailPageSize] = useState(10);
     const [showDialogDetail, setShowDialogDetail] = useState(false);
-    const [selectedRowDetail, setSelectedRowDetail] = useState<DetailData | null>(null);
+    // const [selectedRowDetail, setSelectedRowDetail] = useState<DetailData | null>(null);
 
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
@@ -155,7 +153,7 @@ const UtilizationMap = () => {
     const [hideCols, setHideCols] = useState<any>(['thumbnail', 'date', 'status']);
     const [search, setSearch] = useState('');
     const [showDialog, setShowDialog] = useState(false);
-    const [selectedRow, setSelectedRow] = useState<RoadmapData | null>(null);
+    // const [selectedRow, setSelectedRow] = useState<RoadmapData | null>(null);
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
     const [file, setFile] = useState<any>(null);
     const [selectedStatus, setSelectedStatus] = useState<string>('미받행');
@@ -253,6 +251,15 @@ const UtilizationMap = () => {
     const handleRegisterClick = () => {
         setFile(null);
         setIsEdit(false);
+        setFormData({
+            masterId: 0,
+            masterCategory: 23,
+            publishedDate: '',
+            mainCodeId: 0,
+            activeFlag: 'N',
+            title: '',
+            version: highestVersion + 1,
+        });
         setShowDialog(true);
     };
 
@@ -339,7 +346,7 @@ const UtilizationMap = () => {
     };
 
     const openAddDialog = () => {
-        setSelectedRow(null);
+        // setSelectedRow(null);
         setSelectedDate(undefined);
         setSelectedStatus('받행');
         setFile(null);
@@ -347,8 +354,8 @@ const UtilizationMap = () => {
         setShowDialog(true);
     };
 
-    const openEditDialogDetail = (row: DetailData) => {
-        setSelectedRowDetail(row);
+    const openEditDialogDetail = (row: any) => {
+        // setSelectedRowDetail(row);
         setSelectedDate(new Date(row.date));
         setDetailFormData({
             title: row.title,
@@ -360,16 +367,16 @@ const UtilizationMap = () => {
     };
 
     const openAddDialogDetail = () => {
-        setSelectedRowDetail(null);
+        // setSelectedRowDetail(null);
         setSelectedDate(undefined);
         setFile(null);
         setIsEditDetail(false);
         setShowDialogDetail(true);
     };
 
-    const handleTitleClick = (row: RoadmapData) => {
-        setSelectedRoadmap(row);
-        setDetailRecords(detailRowData);
+    const handleTitleClick = (row: any) => {
+        // setSelectedRoadmap(row);
+        // setDetailRecords(detailRowData);
         setShowDetailView(true);
     };
 
@@ -463,7 +470,7 @@ const UtilizationMap = () => {
                     </div>
 
                     <div className="datatables">
-                        <DataTable
+                        <DataTable<Utilizationmaps>
                             className="table-hover whitespace-nowrap"
                             records={utilizationmaps}
                             columns={[
@@ -484,7 +491,7 @@ const UtilizationMap = () => {
                                 {
                                     accessor: 'edit',
                                     title: '수정',
-                                    render: (record: Utilizationmaps) => (
+                                    render: (record: UtilizationmapsRequestDTO) => (
                                         <button type="button" className="btn btn-success mx-auto" onClick={() => handleEditClick(record)}>
                                             수정
                                         </button>
@@ -560,7 +567,7 @@ const UtilizationMap = () => {
                                                         <label className="w-24 shrink-0" htmlFor="title">
                                                             제목
                                                         </label>
-                                                        <input id="title" type="text" placeholder="제목없음" className="form-input" value={formData.title} onChange={handleInputChange} />
+                                                        <input id="title" type="text" placeholder="제목없음" className="form-input" value={formData.title} onChange={(e) => handleInputChange(e)} />
                                                     </div>
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="activate" className="w-24 shrink-0">
@@ -702,7 +709,7 @@ const UtilizationMap = () => {
 
                     <DataTable
                         className="table-hover whitespace-nowrap"
-                        records={detailRowData}
+                        records={[]}
                         columns={[
                             {
                                 accessor: 'number',
@@ -722,7 +729,7 @@ const UtilizationMap = () => {
                                 accessor: 'title',
                                 title: '제목',
                                 textAlign: 'center',
-                                render: (row: DetailData) => (
+                                render: (row: any) => (
                                     <div className="cursor-pointer text-primary hover:text-blue-600" onClick={() => openEditDialogDetail(row)}>
                                         {row.title}
                                     </div>
@@ -774,7 +781,7 @@ const UtilizationMap = () => {
                                 render: ({ hasReport }) => <div className="flex justify-center">{hasReport && <IconPdf />}</div>,
                             },
                         ]}
-                        totalRecords={detailRowData.length}
+                        totalRecords={[].length}
                         recordsPerPage={detailPageSize}
                         page={detailPage}
                         onPageChange={(p) => setDetailPage(p)}
@@ -872,14 +879,7 @@ const UtilizationMap = () => {
                                                         <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
                                                             구분
                                                         </label>
-                                                        <input
-                                                            id="version"
-                                                            type="text"
-                                                            className="form-input"
-                                                            placeholder="표준화 활용맵(고정)"
-                                                            value={selectedRowDetail?.version || ''}
-                                                            readOnly={isEditDetail}
-                                                        />
+                                                        <input id="version" type="text" className="form-input" placeholder="표준화 활용맵(고정)" readOnly={isEditDetail} />
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="date" className="w-24 shrink-0 sm:w-32">

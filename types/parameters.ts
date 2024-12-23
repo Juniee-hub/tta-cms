@@ -79,7 +79,7 @@ export interface StdScheduleSiteRequest {
 
 export interface UpdateStdScheduleSiteRequest {
     reqDTO: UpdateStdScheduleSiteDTO;
-    userDetails: UserDetails;
+    // userDetails: UserDetails;
 }
 
 export interface StdSchedulesRequest {
@@ -99,7 +99,7 @@ export interface UpdateStdScheduleDTO {
 
 export interface UpdateStdScheduleRequest {
     reqDTO: UpdateStdScheduleDTO;
-    userDetails: UserDetails;
+    // userDetails: UserDetails;
 }
 
 export interface GetContentCurrentRequest {
@@ -252,4 +252,10 @@ export interface UtilizationmapsRequestCreateDTO {
 
 export interface DeleteUtilizationmapsRequest {
     masterId: number;
+}
+
+export interface UtilizationmapsDetailsRequest {
+    masterId: number;
+    searchType: string;
+    keyword: string;
 }

@@ -101,7 +101,7 @@ export const useApiPortals = () => {
     };
 
     //create-popup
-    const postCreatePopup = async (file: File, reqDTO: PopupRequestDTO, userDetails?: UserDetails): Promise<any> => {
+    const postCreatePopup = async (file: File, reqDTO: PopupRequestDTO): Promise<any> => {
         // Create FormData
         const formData = new FormData();
 
@@ -109,17 +109,17 @@ export const useApiPortals = () => {
         formData.append('file', file);
 
         // Append the request DTO as a string
-        formData.append('reqDTO', JSON.stringify(reqDTO));
+        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
 
         // Append the request userDetails as a string
-        formData.append('userDetails', JSON.stringify(userDetails));
+        // formData.append('userDetails', JSON.stringify(userDetails));
 
         // Send the POST request
         return postData<any>('/api/v1/portal/cms/popups/create-popup', formData, 'multipart/form-data');
     };
 
     //update-popup
-    const postUpdatePopup = async (file: File, reqDTO: PopupRequestDTO, userDetails?: UserDetails): Promise<any> => {
+    const postUpdatePopup = async (file: File, reqDTO: PopupRequestDTO): Promise<any> => {
         // update FormData
         const formData = new FormData();
 
@@ -127,10 +127,10 @@ export const useApiPortals = () => {
         formData.append('file', file);
 
         // Append the request DTO as a string
-        formData.append('reqDTO', JSON.stringify(reqDTO));
+        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
 
         // Append the request userDetails as a string
-        formData.append('userDetails', JSON.stringify(userDetails));
+        // formData.append('userDetails', JSON.stringify(userDetails));
 
         // Send the POST request
         return postData<any>('/api/v1/portal/cms/popups/update-popup', formData, 'multipart/form-data');

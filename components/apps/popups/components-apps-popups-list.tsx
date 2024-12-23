@@ -11,7 +11,17 @@ import { Dialog, Transition } from '@headlessui/react';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import Image from 'next/image';
 import { Fragment, useEffect, useRef, useState } from 'react';
+import Flatpickr from 'react-flatpickr';
+import 'flatpickr/dist/flatpickr.css';
 import { useSelector } from 'react-redux';
+
+const defaultValues = {
+    displayOrder: 1,
+    title: '',
+    startDate: '',
+    endDate: '',
+    notAgainFlag: 'Y',
+};
 
 const PopUpsListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -27,6 +37,7 @@ const PopUpsListTable = () => {
     const [file, setFile] = useState<any>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [search, setSearch] = useState('');
+    const [popupId, setPopupId] = useState<number>(0);
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
         direction: 'asc',
@@ -36,17 +47,7 @@ const PopUpsListTable = () => {
     const [modal3, setModal3] = useState(false);
     const [editmode, setEditmode] = useState(false);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
-    const [formData, setFormData] = useState({
-        popupId: 0,
-        title: '',
-        displayOrder: 0,
-        startDate: '',
-        endDate: '',
-        activeFlag: 'Y',
-        createdDate: '',
-        updatedDate: '',
-        imageUrl: '',
-    });
+    const [formData, setFormData] = useState(defaultValues);
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
@@ -56,8 +57,8 @@ const PopUpsListTable = () => {
         }
     };
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const uploadedFile = e.target.files?.[0];
+    const handleFileChange = (e) => {
+        const uploadedFile = e.target.files[0];
         if (uploadedFile) {
             setFile(uploadedFile);
 
@@ -109,47 +110,28 @@ const PopUpsListTable = () => {
         setPage(1);
     }, [pageSize]);
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { name, value } = e.target;
-        setFormData((prevData) => ({ ...prevData, [name]: value }));
-    };
+    // const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    //     const { name, value } = e.target;
+    //     setFormData((prevData) => ({ ...prevData, [name]: value }));
+    // };
 
     const handleRegisterClick = () => {
         setModal3(true);
         setEditmode(false);
+        setFormData(defaultValues);
+        setFile(null);
+        setImagePreview('');
     };
 
     const handleCreate = async () => {
-        const file = new File(['sample content'], 'popup.jpg', { type: 'image/jpeg' });
-
-        const reqDTO: PopupRequestDTO = {
-            displayOrder: 1,
-            title: '테스트 팝업1',
-            startDate: '2024-11-08T03:13:33.761Z',
-            endDate: '2024-12-11T09:34:07.047Z',
-            notAgainFlag: 'Y',
-        };
-
-        const userDetails: UserDetails = {
-            accountNonLocked: true,
-            accountNonExpired: true,
-            credentialsNonExpired: true,
-            userRole: 'string',
-            authorities: [
-                {
-                    authority: 'string',
-                },
-            ],
-            username: 'string',
-            password: 'string',
-            enabled: true,
-        };
+        const reqDTO: PopupRequestDTO = formData;
 
         try {
-            const response = await postCreatePopup(file, reqDTO, userDetails);
+            const response = await postCreatePopup(file, reqDTO);
             console.log('Popup created without user details:', response);
             setModal3(false);
             setEditmode(false);
+            fetchPopupInfos();
         } catch (error) {
             console.error('Error creating Popup:', error);
             setModal3(false);
@@ -158,36 +140,15 @@ const PopUpsListTable = () => {
     };
 
     const handleEdit = async () => {
-        const file = new File(['sample content'], 'popup.jpg', { type: 'image/jpeg' });
-
         const reqDTO: PopupRequestEditDTO = {
-            popupId: 7,
-            displayOrder: 1,
-            title: '테스트 팝업 - 1',
-            startDate: '2024-11-08T03:13:33.761Z',
-            endDate: '2024-11-15T03:13:33.761Z',
-            notAgainFlag: 'N',
-            activeFlag: 'N',
-            deleteFileIds: [1, 2, 3],
-        };
-
-        const userDetails: UserDetails = {
-            accountNonLocked: true,
-            accountNonExpired: true,
-            credentialsNonExpired: true,
-            userRole: 'string',
-            authorities: [
-                {
-                    authority: 'string',
-                },
-            ],
-            username: 'string',
-            password: 'string',
-            enabled: true,
+            ...formData,
+            popupId,
+            activeFlag: 'Y',
+            deleteFileIds: [],
         };
 
         try {
-            const response = await postUpdatePopup(file, reqDTO, userDetails);
+            const response = await postUpdatePopup(file, reqDTO);
             console.log('Popup created without user details:', response);
             setModal3(false);
             setEditmode(false);
@@ -199,9 +160,17 @@ const PopUpsListTable = () => {
     };
 
     const handleEditClick = (record) => {
-        setFormData(record);
+        setFormData({ ...record, notAgainFlag: record.activeFlag });
+        setPopupId(record.popupId);
         setModal3(true);
         setEditmode(true);
+    };
+
+    const handleDateChange = (value, field) => {
+        setFormData((prev) => ({
+            ...prev,
+            [field]: value,
+        }));
     };
 
     return (
@@ -368,15 +337,6 @@ const PopUpsListTable = () => {
                                                                 value={formData.displayOrder}
                                                                 onChange={(e) => setFormData((prev) => ({ ...prev, priority: e.target.value }))}
                                                             />
-                                                            {formData.displayOrder && (
-                                                                <button
-                                                                    type="button"
-                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
-                                                                    onClick={() => setFormData((prev) => ({ ...prev, priority: '' }))}
-                                                                >
-                                                                    <IconX className="h-4 w-4" />
-                                                                </button>
-                                                            )}
                                                         </div>
                                                     </div>
 
@@ -393,19 +353,10 @@ const PopUpsListTable = () => {
                                                                 value={formData.title}
                                                                 onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                                                             />
-                                                            {formData.title && (
-                                                                <button
-                                                                    type="button"
-                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
-                                                                    onClick={() => setFormData((prev) => ({ ...prev, title: '' }))}
-                                                                >
-                                                                    <IconX className="h-4 w-4" />
-                                                                </button>
-                                                            )}
                                                         </div>
                                                     </div>
 
-                                                    <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
+                                                    {/* <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
                                                         <label htmlFor="registrationDate" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             등록일
                                                         </label>
@@ -418,15 +369,6 @@ const PopUpsListTable = () => {
                                                                 value={formData.startDate}
                                                                 onChange={(e) => setFormData((prev) => ({ ...prev, registrationDate: e.target.value }))}
                                                             />
-                                                            {formData.startDate && (
-                                                                <button
-                                                                    type="button"
-                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
-                                                                    onClick={() => setFormData((prev) => ({ ...prev, registrationDate: '' }))}
-                                                                >
-                                                                    <IconX className="h-4 w-4" />
-                                                                </button>
-                                                            )}
                                                         </div>
                                                     </div>
 
@@ -443,19 +385,10 @@ const PopUpsListTable = () => {
                                                                 value={formData.endDate}
                                                                 onChange={(e) => setFormData((prev) => ({ ...prev, registeredBy: e.target.value }))}
                                                             />
-                                                            {formData.endDate && (
-                                                                <button
-                                                                    type="button"
-                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
-                                                                    onClick={() => setFormData((prev) => ({ ...prev, registeredBy: '' }))}
-                                                                >
-                                                                    <IconX className="h-4 w-4" />
-                                                                </button>
-                                                            )}
                                                         </div>
-                                                    </div>
+                                                    </div> */}
 
-                                                    <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
+                                                    {/* <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
                                                         <label htmlFor="lastModifiedDate" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             마지막 수정일
                                                         </label>
@@ -478,9 +411,9 @@ const PopUpsListTable = () => {
                                                                 </button>
                                                             )}
                                                         </div>
-                                                    </div>
+                                                    </div> */}
 
-                                                    <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
+                                                    {/* <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
                                                         <label htmlFor="lastModifiedBy" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             마지막 수정자
                                                         </label>
@@ -503,7 +436,7 @@ const PopUpsListTable = () => {
                                                                 </button>
                                                             )}
                                                         </div>
-                                                    </div>
+                                                    </div> */}
 
                                                     <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
                                                         <label htmlFor="image" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
@@ -546,41 +479,21 @@ const PopUpsListTable = () => {
                                                         </label>
                                                         <div className="flex w-full items-center">
                                                             <div className="relative w-full sm:w-1/2">
-                                                                <input
-                                                                    type="text"
+                                                                <Flatpickr
+                                                                    value={formData.startDate}
+                                                                    onChange={(date) => handleDateChange(date[0], 'startDate')}
                                                                     className="form-input w-full pr-10"
                                                                     placeholder="2024.10.10"
-                                                                    value={formData.startDate}
-                                                                    onChange={(e) => setFormData((prev) => ({ ...prev, startDate: e.target.value }))}
                                                                 />
-                                                                {formData.startDate && (
-                                                                    <button
-                                                                        type="button"
-                                                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
-                                                                        onClick={() => setFormData((prev) => ({ ...prev, startDate: '' }))}
-                                                                    >
-                                                                        <IconX className="h-4 w-4" />
-                                                                    </button>
-                                                                )}
                                                             </div>
                                                             <span className="mx-2 text-gray-500">~</span>
                                                             <div className="relative w-full sm:w-1/2">
-                                                                <input
-                                                                    type="text"
+                                                                <Flatpickr
+                                                                    value={formData.endDate}
+                                                                    onChange={(date) => handleDateChange(date[0], 'endDate')}
                                                                     className="form-input w-full pr-10"
                                                                     placeholder="2024.10.25"
-                                                                    value={formData.endDate}
-                                                                    onChange={(e) => setFormData((prev) => ({ ...prev, endDate: e.target.value }))}
                                                                 />
-                                                                {formData.endDate && (
-                                                                    <button
-                                                                        type="button"
-                                                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
-                                                                        onClick={() => setFormData((prev) => ({ ...prev, endDate: '' }))}
-                                                                    >
-                                                                        <IconX className="h-4 w-4" />
-                                                                    </button>
-                                                                )}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -595,9 +508,9 @@ const PopUpsListTable = () => {
                                                                     type="radio"
                                                                     className="form-radio"
                                                                     name="status"
-                                                                    value="O"
-                                                                    checked={formData.activeFlag === 'N'}
-                                                                    onChange={() => setFormData((prev) => ({ ...prev, status: 'N' }))}
+                                                                    defaultValue={formData.notAgainFlag}
+                                                                    checked={formData.notAgainFlag === 'Y'}
+                                                                    onChange={() => setFormData((prev) => ({ ...prev, notAgainFlag: 'Y' }))}
                                                                 />
                                                                 <span className="ml-2">사용</span>
                                                             </label>
@@ -606,9 +519,9 @@ const PopUpsListTable = () => {
                                                                     type="radio"
                                                                     className="form-radio"
                                                                     name="status"
-                                                                    value="Y"
-                                                                    checked={formData.activeFlag === 'Y'}
-                                                                    onChange={() => setFormData((prev) => ({ ...prev, status: 'Y' }))}
+                                                                    defaultValue={formData.notAgainFlag}
+                                                                    checked={formData.notAgainFlag === 'N'}
+                                                                    onChange={() => setFormData((prev) => ({ ...prev, notAgainFlag: 'N' }))}
                                                                 />
                                                                 <span className="ml-2">미사용</span>
                                                             </label>

@@ -1,4 +1,4 @@
-import { DeleteResponse, RoadmapsDetailsResponse, RoadmapsResponse, UtilizationmapsResponse } from '@/types/icts/types';
+import { DeleteResponse, RoadmapsDetailsResponse, RoadmapsResponse, UtilizationmapsDetailsResponse, UtilizationmapsResponse } from '@/types/icts/types';
 import {
     DeleteRoadmapsDetailsRequest,
     DeleteRoadmapsRequest,
@@ -117,6 +117,10 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/strategy/cms/roadmaps/details/update-detail', formDataDetails, 'multipart/form-data');
     };
 
+    const getDetailsUtilizationmaps = async (request: RoadmapsDetailsRequest): Promise<UtilizationmapsDetailsResponse> => {
+        return postData<UtilizationmapsDetailsResponse>('/api/v1/strategy/cms/utilizationmaps/details/get-details', request);
+    };
+
     return {
         postRoadmaps,
         getDetailsRoadmaps,
@@ -131,5 +135,6 @@ export const useApiPortals = () => {
         postCreateRoadmapsDetails,
         postUpdateRoadmapsDetails,
         postDeleteRoadmapsDetails,
+        getDetailsUtilizationmaps,
     };
 };

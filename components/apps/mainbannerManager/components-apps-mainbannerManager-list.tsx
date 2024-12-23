@@ -19,7 +19,7 @@ const MainBannerListTable = () => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const { postBanners, postCreateBanner, postUpdateBanner, getBannerImage } = useApiPortals();
     const [bannerEditId, setBannerEditId] = useState<number>(0);
-
+    console.log('hahaha');
     const defaultData = {
         siteCodeId: 2,
         type: 'carousel',
@@ -409,7 +409,7 @@ const MainBannerListTable = () => {
                                                             <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
                                                                 파일선택
                                                             </button>
-                                                            <input ref={fileInputRef} id="fileInput" type="file" accept=".png, .jpg, .jpeg" onChange={handleFileChange} className="hidden" />
+                                                            <input ref={fileInputRef} id="fileInput" type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
                                                             <input
                                                                 type="text"
                                                                 id="attachment"

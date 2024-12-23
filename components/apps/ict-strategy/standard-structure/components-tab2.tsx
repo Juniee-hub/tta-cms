@@ -21,6 +21,15 @@ interface ManageDataWithId extends ManageData {
     id: string;
 }
 
+const generateUUID = () => {
+    // Fallback UUID generator
+    return '550e8400-e29b-41d4-a716-446655440000'.replace(/[xy]/g, function (c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
+};
+
 const ComponentsTab2 = () => {
     const [showRoadMap, setShowRoadMap] = useState(false);
     const [showDialog, setShowDialog] = useState(false);
@@ -30,8 +39,9 @@ const ComponentsTab2 = () => {
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
     const currentItems = tableData.slice(indexOfFirstItem, indexOfLastItem);
     const totalPages = Math.ceil(tableData.length / itemsPerPage);
-    const [data, setData] = useState<ManageDataWithId[]>(() => initData.map((row) => ({ ...row, id: crypto.randomUUID() })));
-    const [changeFile, setChangeFile] = useState<boolean>(false);
+    const [data, setData] = useState<ManageDataWithId[]>(() =>
+        initData.map((row) => ({ ...row, id: generateUUID() }))
+    ); const [changeFile, setChangeFile] = useState<boolean>(false);
     const [modifierData, setModifierData] = useState<boolean>(false);
     const [isEdit, setIsEdit] = useState(false);
     const [openCalssify, setOpenCalssify] = useState(false);
