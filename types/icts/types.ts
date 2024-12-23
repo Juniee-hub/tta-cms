@@ -86,3 +86,113 @@ export interface UtilizationmapsResponse {
     number: number;
     empty: boolean;
 }
+
+export interface UtilizationmapsDetailsResponse {
+    detailId: number;
+    version: number;
+    title: string;
+    publishedDate: string;
+    writer: string;
+    downloadCount: number;
+    fileDownloadApi: string;
+    fileViewerApi: string;
+}
+
+export interface DataModelsResponse {
+    modelId: number;
+    techDivId: number;
+    techDivName: string;
+    fileName: string;
+    iconName: string;
+    iconPath: string;
+    filePath: string;
+    displayOrder: number;
+    updatedDate: string;
+    color: string;
+    activeFlag: string;
+}
+
+export interface LevelResponse {
+    code: '3';
+    message: string;
+}
+
+export interface UpdateDatasResponse {
+    entryId: number;
+    stdOrg: string;
+    stdOrg1: string;
+    stdOrg2: string;
+    stdOrg3: string;
+    stdNum: string;
+    stdName: string;
+    categoryName: string;
+    stdDesc: string;
+    categoryId: number;
+    url: string;
+    acceptedYear: string;
+    fusionService: number;
+    displayOrder: number;
+    levelList: number[];
+}
+
+export interface DeleteEntryResponse {
+    success: boolean;
+    message?: string;
+}
+
+export interface CreateEntryResponse {
+    success: boolean;
+    message?: string;
+}
+
+export interface KeywordLinksResponse {
+    keywordLinkId: number;
+    subCodeId: number;
+    techFieldId: number;
+    subCode: string;
+    techField: string;
+    version: number;
+    targetTechName: string;
+    itemName: string;
+    ictChildId: number;
+    startPage: number;
+    endPage: number;
+    levels: number;
+}
+
+export interface IctPlanMastersResponse {
+    masterId: number;
+    version: number;
+}
+
+export interface IctPlanDetailResponse {
+    title: string;
+    codeName: string;
+    detailId: number;
+}
+
+export interface UpdateKeywordLinkResponse {
+    success: boolean;
+    message?: string;
+}
+
+export interface FusionServiceResponse {
+    techDivName: string;
+    fusionService: string;
+    count: string;
+}
+
+export interface FusionServiceEntryResponse {
+    entryId: number;
+    techDivId: number;
+    techDivIdName: string;
+    stdOrg: string;
+    stdOrg1: string;
+    stdOrg2: string;
+    stdOrg3: string;
+    stdNum: string;
+    stdName: string;
+    stdDesc: string;
+    fusionService: number;
+    fusionServiceName: string;
+}

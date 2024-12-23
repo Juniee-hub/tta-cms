@@ -1,14 +1,42 @@
-import { DeleteResponse, RoadmapsDetailsResponse, RoadmapsResponse, UtilizationmapsDetailsResponse, UtilizationmapsResponse } from '@/types/icts/types';
 import {
+    CreateEntryResponse,
+    DataModelsResponse,
+    DeleteEntryResponse,
+    DeleteResponse,
+    FusionServiceEntryResponse,
+    FusionServiceResponse,
+    IctPlanDetailResponse,
+    IctPlanMastersResponse,
+    KeywordLinksResponse,
+    LevelResponse,
+    RoadmapsDetailsResponse,
+    RoadmapsResponse,
+    UpdateDatasResponse,
+    UpdateKeywordLinkResponse,
+    UtilizationmapsDetailsResponse,
+    UtilizationmapsResponse,
+} from '@/types/icts/types';
+import {
+    CreateEntryRequest,
+    DeleteEntryRequest,
     DeleteRoadmapsDetailsRequest,
     DeleteRoadmapsRequest,
     DeleteUtilizationmapsRequest,
+    FusionServiceEntryRequest,
+    IctPlanDetailRequest,
+    KeywordLinksRequest,
+    LevelRequest,
     RoadmapDetailsCreateDTORequest,
     RoadmapDetailsUpdateDTORequest,
     RoadmapRequestCreateDTO,
     RoadmapRequestUpdateDTO,
     RoadmapsDetailsRequest,
     RoadmapsRequest,
+    UpdateDatasRequest,
+    UpdateEntryRequest,
+    UpdateKeywordLinkRequest,
+    UpdateModelRequest,
+    UpdateViewModelRequest,
     UtilizationmapsRequest,
     UtilizationmapsRequestCreateDTO,
     UtilizationmapsRequestUpdateDTO,
@@ -121,6 +149,62 @@ export const useApiPortals = () => {
         return postData<UtilizationmapsDetailsResponse>('/api/v1/strategy/cms/utilizationmaps/details/get-details', request);
     };
 
+    const getDataModels = async (): Promise<DataModelsResponse> => {
+        return postData<DataModelsResponse>('/api/v1/strategy/cms/models/datas/get-data-models', {});
+    };
+
+    const updateModel = async (request: UpdateModelRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/models/datas/update-model', request);
+    };
+
+    const updateViewModel = async (request: UpdateViewModelRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/models/datas/update-view-model', request);
+    };
+
+    const getLevel = async (request: LevelRequest): Promise<LevelResponse> => {
+        return postData<LevelResponse>('/api/v1/strategy/cms/models/datas/get-level', request);
+    };
+
+    const updateDatas = async (request: UpdateDatasRequest): Promise<UpdateDatasResponse> => {
+        return postData<UpdateDatasResponse>('/api/v1/strategy/cms/models/datas/get-update-datas', request);
+    };
+
+    const updateEntry = async (request: UpdateEntryRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/models/datas/update-entry', request);
+    };
+
+    const createEntry = async (request: CreateEntryRequest): Promise<CreateEntryResponse> => {
+        return postData<CreateEntryResponse>('/api/v1/strategy/cms/models/datas/create-entry', request);
+    };
+
+    const deleteEntry = async (request: DeleteEntryRequest): Promise<DeleteEntryResponse> => {
+        return postData<DeleteEntryResponse>('/api/v1/strategy/cms/models/datas/update-entry', request);
+    };
+
+    const getKeywordLinks = async (request: KeywordLinksRequest): Promise<KeywordLinksResponse> => {
+        return postData<KeywordLinksResponse>('/api/v1/strategy/cms/models/datas/get-keyword-links', request);
+    };
+
+    const getIctPlanMasters = async (): Promise<IctPlanMastersResponse> => {
+        return postData<IctPlanMastersResponse>('/api/v1/strategy/cms/models/datas/get-ict-plan-masters', {});
+    };
+
+    const getIctPlanDetails = async (request: IctPlanDetailRequest): Promise<IctPlanDetailResponse> => {
+        return postData<IctPlanDetailResponse>('/api/v1/strategy/cms/models/datas/get-ict-plan-details', request);
+    };
+
+    const updateKeywordLink = async (request: UpdateKeywordLinkRequest): Promise<UpdateKeywordLinkResponse> => {
+        return postData<UpdateKeywordLinkResponse>('/api/v1/strategy/cms/models/datas/update-entry', request);
+    };
+
+    const getFusionService = async (): Promise<FusionServiceResponse> => {
+        return postData<FusionServiceResponse>('/api/v1/strategy/cms/models/datas/get-fusion-service', {});
+    };
+
+    const getFusionServiceEntry = async (request: FusionServiceEntryRequest): Promise<FusionServiceEntryResponse> => {
+        return postData<FusionServiceEntryResponse>('/api/v1/strategy/cms/models/datas/get-fusion-service-entry', request);
+    };
+
     return {
         postRoadmaps,
         getDetailsRoadmaps,
@@ -136,5 +220,19 @@ export const useApiPortals = () => {
         postUpdateRoadmapsDetails,
         postDeleteRoadmapsDetails,
         getDetailsUtilizationmaps,
+        getDataModels,
+        updateModel,
+        updateViewModel,
+        getLevel,
+        updateDatas,
+        updateEntry,
+        deleteEntry,
+        createEntry,
+        getKeywordLinks,
+        getIctPlanMasters,
+        getIctPlanDetails,
+        updateKeywordLink,
+        getFusionService,
+        getFusionServiceEntry,
     };
 };

@@ -259,3 +259,106 @@ export interface UtilizationmapsDetailsRequest {
     searchType: string;
     keyword: string;
 }
+
+export interface UpdateModelRequest {
+    modelId: number;
+    color: string;
+    activeFlag: string;
+    displayOrder: string;
+}
+
+export interface UpdateViewModelRequest {
+    activeFlag1: string;
+    activeFlag2: string;
+    activeFlag3: string;
+}
+
+export interface LevelRequest {
+    levelId: number;
+    modelId: number;
+}
+
+export interface UpdateDatasRequest {
+    stdNum: string;
+}
+
+export interface UpdateEntryRequest {
+    entryId: number;
+    stdOrg: string;
+    stdOrg1: string;
+    stdOrg2: string;
+    stdOrg3: string;
+    stdNum: string;
+    stdName: string;
+    stdDesc: string;
+    url: string;
+    acceptedYear: string;
+    fusionService: number;
+    displayOrder: number;
+}
+
+export interface DeleteEntryRequest {
+    entryId: string;
+}
+
+export interface CreateEntryRequest {
+    modelId: number;
+    levelId1: number;
+    levelId2: number;
+    levelId3: number;
+    levelId4: number;
+    levelId5: number;
+    categoryId: number;
+    stdOrg: string;
+    stdOrg1: string;
+    stdOrg2: string;
+    stdOrg3: string;
+    stdNum: string;
+    stdName: string;
+    stdDesc: string;
+    url: string;
+    acceptedYear: string;
+    fusionService: number;
+    displayOrder: number;
+}
+
+export interface KeywordLinksRequest {
+    techField: number;
+    subCodeId: number;
+    description: string;
+    keyWord: string;
+}
+
+export interface IctPlanDetailRequest {
+    masterId: string;
+}
+
+export interface UpdateKeywordLinkRequest {
+    keywordLinkId: number;
+    techField: number;
+    subCodeId: number;
+    version: number;
+    targetTechName: string;
+    startPage: number;
+    endPage: number;
+    ictDetailId: number;
+    levelId: number;
+    levelId1: number;
+    levelId2: number;
+    levelId3: number;
+    levelId4: number;
+    levelId5: number;
+    itemList: {
+        itemName: string;
+        startPage: number;
+        endPage: number;
+        focusedStdItemId: number;
+    }[];
+}
+
+export interface FusionServiceEntryRequest {
+    techField: number;
+    subCodeId: number;
+    description: string;
+    keyWord: string;
+}
