@@ -143,11 +143,12 @@ export interface StdScheduleResponse {
 }
 
 export interface GetContentCurrentResponse {
-    section: number;
-    sectionName: string;
+    contentType: number;
+    contentTypeName: string;
+    contentName: string;
     contentId: number;
     content: string;
-    createdDate: string; // ISO 8601 format
+    createdDate: string;
     creator: string;
 }
 
@@ -157,9 +158,29 @@ export interface UpdateContentDTO {
 }
 
 export interface ContentCode {
-    codeId: number;
-    codeNameKr: string;
+    contentType: number;
+    contentTypeName: string;
     displayOrder: number;
+}
+
+export interface ContentDetail {
+    contentId: number; // Unique ID of the content
+    contentType: number; // Type of the content
+    contentTypeName: string; // Name of the content type
+    contentName: string; // Name of the content
+    content: string; // Detailed content body
+    createdDate: string; // ISO 8601 format of creation date
+    updatedDate: string; // ISO 8601 format of update date
+    creator: string; // Creator's name
+    updater: string; // Updater's name
+}
+
+export interface ContentVersion {
+    contentType: number; // Content type ID
+    contentTypeName: string; // Name of the content type
+    contentId: number; // Unique ID of the content
+    createdDate: string; // ISO 8601 format date of creation
+    creator: string; // Name of the creator
 }
 
 export interface PrivacyPolicy {

@@ -2,11 +2,14 @@ import {
     BannerRequest,
     BannerRequestDTO,
     BannerRequestUpdateDTO,
+    ContentVersionsRequest,
+    CreatePrivacyRequest,
     CreatePublicationRequest,
     CreateVideoRequest,
     DeleteBoardRequest,
     GetAnswersRequest,
     GetContentCurrentRequest,
+    GetContentRequest,
     NoticeSiteShowRequest,
     PopupRequestDTO,
     PopupSearchRequest,
@@ -17,6 +20,7 @@ import {
     StdScheduleSiteRequest,
     StdSchedulesRequest,
     UpdateContentRequest,
+    UpdatePrivacyRequest,
     UpdateStdScheduleRequest,
     UpdateStdScheduleSiteRequest,
     UpdateVideoRequest,
@@ -27,6 +31,8 @@ import {
     Answer,
     BannerResponse,
     ContentCode,
+    ContentDetail,
+    ContentVersion,
     DeleteBoardResponse,
     GetContentCurrentResponse,
     NoticeSiteShow,
@@ -176,6 +182,16 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/portal/cms/contents/update-content', data);
     };
 
+    //postContentVersions
+    const postContentVersions = async (data: ContentVersionsRequest): Promise<ContentVersion[]> => {
+        return postData<ContentVersion[]>('/api/v1/portal/cms/contents/get-content-versions', data);
+    };
+
+    //postContentDetail
+    const postContentDetail = async (data: GetContentRequest): Promise<ContentDetail> => {
+        return postData<ContentDetail>('/api/v1/portal/cms/contents/get-content', data);
+    };
+
     //postGetContentCodes
     const postGetContentCodes = async (): Promise<ContentCode[]> => {
         return postData<ContentCode[]>('/api/v1/portal/cms/contents/get-content-codes', {});
@@ -189,6 +205,16 @@ export const useApiPortals = () => {
     //postGetPrivacy
     const postGetPrivacy = async (data: PrivacyRequest): Promise<PrivacyResponse> => {
         return postData<PrivacyResponse>('/api/v1/portal/cms/privacys/get-privacy', data);
+    };
+
+    //postCreatePrivacy
+    const postCreatePrivacy = async (data: CreatePrivacyRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/privacys/create-privacy', data);
+    };
+
+    //postUpdatePrivacy
+    const postUpdatePrivacy = async (data: UpdatePrivacyRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/privacys/update-privacy', data);
     };
 
     // postGetPublications
@@ -258,9 +284,13 @@ export const useApiPortals = () => {
         postUpdateStdSchedule,
         postGetContentCodes,
         postGetContentCurrent,
+        postContentVersions,
+        postContentDetail,
         postUpdateContent,
         postGetPrivacys,
         postGetPrivacy,
+        postCreatePrivacy,
+        postUpdatePrivacy,
         postGetPublications,
         postGetVideos,
         postGetVideo,

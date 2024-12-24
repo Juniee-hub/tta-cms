@@ -19,7 +19,7 @@ const MainBannerListTable = () => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const { postBanners, postCreateBanner, postUpdateBanner, getBannerImage } = useApiPortals();
     const [bannerEditId, setBannerEditId] = useState<number>(0);
-    console.log('hahaha');
+
     const defaultData = {
         siteCodeId: 2,
         type: 'carousel',

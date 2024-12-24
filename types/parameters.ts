@@ -103,12 +103,12 @@ export interface UpdateStdScheduleRequest {
 }
 
 export interface GetContentCurrentRequest {
-    section: number;
+    contentType: number;
 }
 
 export interface UpdateContentRequest {
-    reqDTO: UpdateContentDTO;
-    userDetails: UserDetails;
+    contentType: number;
+    content: string; // Rich text content to update
 }
 
 export interface PrivacysRequest {
@@ -171,6 +171,30 @@ export interface GetAnswersRequest {
 export interface CreatePublicationRequest {
     files: File[];
     reqDTO: PublicationRequestDTO;
+}
+
+export interface ContentVersionsRequest {
+    contentType: number; // Type of the content being requested
+}
+
+export interface GetContentRequest {
+    contentId: number; // Unique ID of the content being requested
+}
+
+export interface CreatePrivacyRequest {
+    siteCodeId: number; // ID of the site where privacy policy is created
+    title: string; // Title of the privacy policy
+    content: string; // Content of the privacy policy (rich text)
+    activeFlag: string; // Whether the privacy policy is active
+    displayOrder: number; // Display order of the privacy policy
+}
+
+export interface UpdatePrivacyRequest {
+    privacyPolicyId: number; // ID of the privacy policy being updated
+    title: string; // Updated title of the privacy policy
+    content: string; // Updated content of the privacy policy (rich text)
+    activeFlag: string; // Whether the privacy policy is active
+    displayOrder: number; // Display order of the privacy policy
 }
 
 /////////////////////////////////////////////////////

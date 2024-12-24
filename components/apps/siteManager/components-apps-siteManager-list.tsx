@@ -3,13 +3,12 @@
 import IconSearch from '@/components/icon/icon-search';
 import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/portals';
-import { ContentCode } from '@/types/portals/types';
+import { ContentCode, ContentDetail, ContentVersion } from '@/types/portals/types';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
 import { DEXT5Editor } from 'dext5editor-react';
 import sortBy from 'lodash/sortBy';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
-import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
 const rowData = [
@@ -39,10 +38,14 @@ const menuTabs = [
     },
 ];
 
-type RowData = {
-    turn: number;
-    siteID: string;
-    sitename: string;
+const defaultValue = {
+    contentType: 0,
+    contentTypeName: '',
+    contentName: '',
+    contentId: 0,
+    content: '',
+    createdDate: '',
+    creator: '',
 };
 
 const SiteManagerListTable = () => {
@@ -60,8 +63,11 @@ const SiteManagerListTable = () => {
     const [modal2, setModal2] = useState(false);
     const [modal3, setModal3] = useState(false);
     const [contentCodes, setContentCodes] = useState<ContentCode[]>([]);
+    const [contentVersions, setContentVersions] = useState<ContentVersion[]>([]);
+    const [contentDetail, setContentDetail] = useState<ContentDetail | null>(null);
+    const [formData, setFormData] = useState(defaultValue);
 
-    const { postGetContentCodes } = useApiPortals();
+    const { postGetContentCodes, postGetContentCurrent, postUpdateContent, postContentVersions, postContentDetail } = useApiPortals();
 
     const fetchContentCodes = async () => {
         try {
@@ -92,44 +98,86 @@ const SiteManagerListTable = () => {
         setPage(1);
     }, [sortStatus]);
 
-    const [content, setContent] = useState('');
+    useEffect(() => {
+        let previousContent = '';
+        // Function to capture value on changes
+        const handleValueChange = () => {
+            const content = (window as any).DEXT5?.getBodyValue('my-editor');
+            if (content !== previousContent) {
+                previousContent = content; // Update the previous content
+                // console.log({ content });
+                setFormData((prev) => ({ ...prev, content }));
+            }
+        };
 
-    const handleChange = (value) => {
-        setContent(value);
-    };
+        // Add a periodic check to simulate `onChange`
+        const interval = setInterval(() => {
+            handleValueChange();
+        }, 500);
 
-    const onOpenDetailContent = (codeId: number) => {
+        return () => clearInterval(interval); // Clean up on unmount
+    }, []);
+
+    const onOpenDetailContent = async (contentType: number) => {
         setModal1(true);
         setModal2(false);
-        //TODO
+        //get content
+        try {
+            const response = await postGetContentCurrent({ contentType });
+            setFormData(response);
+        } catch (error) {
+            console.error('Error GetContent:', error);
+        }
+        //get content versions
+        try {
+            const response = await postContentVersions({ contentType });
+            setContentVersions(response);
+        } catch (error) {
+            console.error('Error GetContentVersions:', error);
+        }
     };
 
-    const [formData, setFormData] = useState({
-        siteID: '',
-        sitename: '',
-    });
-
-    const quillModules = {
-        toolbar: [
-            [{ header: '1' }, { header: '2' }, { font: [] }],
-            [{ size: [] }],
-            ['bold', 'italic', 'underline', 'strike', 'blockquote'],
-            [{ align: [] }],
-            [{ list: 'ordered' }, { list: 'bullet' }],
-            [{ color: [] }, { background: [] }],
-            ['link', 'image'],
-            ['clean'],
-        ],
+    const onOpenDetailContentVersion = async (contentId: number) => {
+        setModal3(true);
+        try {
+            const response = await postContentDetail({ contentId });
+            setContentDetail(response);
+        } catch (error) {
+            console.error('Error GetContentDetail:', error);
+        }
     };
 
-    const quillFormats = ['header', 'font', 'size', 'bold', 'italic', 'underline', 'strike', 'blockquote', 'align', 'list', 'bullet', 'color', 'background', 'link', 'image'];
+    const onOpenPreviewContentVersion = async () => {
+        setModal2(true);
+        try {
+            const response = await postContentDetail({ contentId: formData.contentId });
+            setContentDetail(response);
+        } catch (error) {
+            console.error('Error GetContentDetail:', error);
+        }
+    };
+
+    const handleUpdateContent = async () => {
+        try {
+            await postUpdateContent({
+                contentType: formData.contentType,
+                content: formData.content,
+            });
+            setModal1(false);
+            setFormData(defaultValue);
+            fetchContentCodes();
+        } catch (error) {
+            console.error('Error UpdateContent:', error);
+        }
+    };
+
     return (
         <>
             <div className="panel mt-6">
                 <div className="datatables mt-6">
                     <DataTable<ContentCode>
                         className="table-hover whitespace-nowrap"
-                        records={contentCodes}
+                        records={contentCodes.map((record) => ({ ...record, key: `table-content-${record.contentType}` }))}
                         columns={[
                             {
                                 accessor: 'displayOrder',
@@ -138,13 +186,13 @@ const SiteManagerListTable = () => {
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'codeId',
+                                accessor: 'contentType',
                                 title: '사이트ID',
                                 sortable: true,
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'codeNameKr',
+                                accessor: 'contentTypeName',
                                 title: '사이트명',
                                 sortable: true,
                                 textAlign: 'center',
@@ -154,18 +202,31 @@ const SiteManagerListTable = () => {
                                 title: '수정',
                                 textAlign: 'center',
                                 render: (record: ContentCode) => (
-                                    <button onClick={() => onOpenDetailContent(record.codeId)} type="button" className="btn btn-success">
+                                    <button onClick={() => onOpenDetailContent(record.contentType)} type="button" className="btn btn-success">
                                         수정
                                     </button>
                                 ),
                             },
                         ]}
                         highlightOnHover
+                        totalRecords={contentCodes.length}
+                        recordsPerPage={pageSize}
+                        page={page}
+                        onPageChange={(p) => setPage(p)}
+                        onRecordsPerPageChange={setPageSize}
+                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
                         minHeight={200}
                         withTableBorder={true}
                     />
                     <Transition appear show={modal1} as={Fragment}>
-                        <Dialog as="div" open={modal1} onClose={() => setModal1(false)}>
+                        <Dialog
+                            as="div"
+                            open={modal1}
+                            onClose={() => {
+                                setModal1(false);
+                                setFormData(defaultValue);
+                            }}
+                        >
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -192,45 +253,56 @@ const SiteManagerListTable = () => {
                                             <>
                                                 <h2 className="mb-4 text-xl font-bold">사이트 수정</h2>
                                                 <div className="mt-6 rounded border border-gray-300 bg-white p-4">
-                                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
-                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">사이트ID</div>
-                                                        <input type="text" value={formData.siteID} className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none" />
+                                                    {formData.contentType > 0 && (
+                                                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">사이트ID</div>
+                                                            <input
+                                                                type="text"
+                                                                defaultValue={formData.contentType}
+                                                                className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none"
+                                                                readOnly
+                                                            />
 
-                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold ">사이트명</div>
-                                                        <input type="text" value={formData.sitename} className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none" />
+                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold ">사이트명</div>
+                                                            <input
+                                                                type="text"
+                                                                defaultValue={formData.contentTypeName}
+                                                                className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none"
+                                                                readOnly
+                                                            />
 
-                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">제작자</div>
-                                                        <input type="text" defaultValue="김00 (단순표출)" className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none" />
+                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">제작자</div>
+                                                            <input type="text" defaultValue={formData.creator} className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none" readOnly />
 
-                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
-                                                        <div className="col-span-5 w-full rounded border border-gray-300 p-2">
-                                                            {/* <ReactQuill
-                                                                value={content}
-                                                                onChange={handleChange}
-                                                                modules={quillModules}
-                                                                formats={quillFormats}
-                                                                placeholder="내용을 입력하세요..."
-                                                                style={{ height: '100%', borderRadius: '4px', overflow: 'hidden' }}
-                                                            /> */}
-                                                            <DEXT5Editor />
+                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
+                                                            <div className="col-span-5 w-full rounded border border-gray-300 p-2">
+                                                                <DEXT5Editor id="my-editor" initData={formData.content} />
+                                                            </div>
                                                         </div>
-                                                    </div>
+                                                    )}
                                                 </div>
                                                 <div className="flex flex-wrap justify-end gap-2">
                                                     <div className={`mt-8 flex items-center justify-end`}>
                                                         <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal1(false)}>
                                                             목록
                                                         </button>
-                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModal2(true)}>
+                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={onOpenPreviewContentVersion}>
                                                             미리보기
                                                         </button>
-                                                        <button type="button" className="btn btn-success ltr:ml-3 rtl:mr-3">
+                                                        <button type="button" className="btn btn-success ltr:ml-3 rtl:mr-3" onClick={handleUpdateContent}>
                                                             수정
                                                         </button>
                                                     </div>
                                                     <div>
                                                         <Transition appear show={modal2} as={Fragment}>
-                                                            <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
+                                                            <Dialog
+                                                                as="div"
+                                                                open={modal2}
+                                                                onClose={() => {
+                                                                    setModal2(false);
+                                                                    setContentDetail(null);
+                                                                }}
+                                                            >
                                                                 <Transition.Child
                                                                     as={Fragment}
                                                                     enter="ease-out duration-300"
@@ -335,11 +407,8 @@ const SiteManagerListTable = () => {
                                                                                                     </div>
 
                                                                                                     <div className="ml-4 h-[40rem] flex-1 border border-gray-300 p-4">
-                                                                                                        <h2 className="mb-2 font-semibold text-gray-700">인사말 영역</h2>
-                                                                                                        <p className="text-sm leading-relaxed text-gray-600">
-                                                                                                            여기에 인사말 내용을 입력합니다. 이 영역은 사용자가 인사말을 입력하여 미리보기를 확인할 수
-                                                                                                            있는 부분입니다.
-                                                                                                        </p>
+                                                                                                        <h2 className="mb-2 font-semibold text-gray-700">{contentDetail?.contentTypeName}</h2>
+                                                                                                        <p className="text-sm leading-relaxed text-gray-600">{contentDetail?.content}</p>
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </TabPanel>
@@ -406,19 +475,19 @@ const SiteManagerListTable = () => {
                                                                         as="div"
                                                                         className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark"
                                                                     >
-                                                                        <div className="flex items-center justify-center bg-[#fbfbfb] py-12 dark:bg-[#121c2c]">
-                                                                            <h5 className="text-center text-lg font-bold">이전버전 불러오기</h5>
-                                                                        </div>
-                                                                        <>
-                                                                            <div className="flex flex-col items-center text-center">
-                                                                                <div>
-                                                                                    <img src="/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
+                                                                        {contentDetail && (
+                                                                            <>
+                                                                                <div className="flex items-center justify-center bg-[#fbfbfb] py-12 dark:bg-[#121c2c]">
+                                                                                    <h5 className="text-center text-lg font-bold">{contentDetail.contentTypeName}</h5>
                                                                                 </div>
-                                                                                <div className="mt-4 border border-gray-400 px-40 py-8">
-                                                                                    이전 버전을 불러오시겠습니까? <br />예 를 누르면 기존 작성 내용이 삭제됩니다.
+                                                                                <div className="flex flex-col items-center text-center">
+                                                                                    <div>
+                                                                                        <img src="/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
+                                                                                    </div>
+                                                                                    <div className="mt-4 border border-gray-400 px-40 py-8">{contentDetail.content}</div>
                                                                                 </div>
-                                                                            </div>
-                                                                        </>
+                                                                            </>
+                                                                        )}
                                                                         <div className="my-4 flex items-center justify-center gap-2">
                                                                             <button
                                                                                 type="button"
@@ -448,30 +517,30 @@ const SiteManagerListTable = () => {
                                             </div>
                                             <h2 className="mb-4 text-xl font-bold">이전버전 불러오기</h2>
                                             <div className="datatables mt-6">
-                                                <DataTable
+                                                <DataTable<ContentVersion>
                                                     className="table-hover whitespace-nowrap"
-                                                    records={rowData2}
+                                                    records={contentVersions?.map((record) => ({ ...record, key: `table-version-${record.contentType}` }))}
                                                     columns={[
                                                         {
-                                                            accessor: 'turn',
+                                                            accessor: 'contentId',
                                                             title: '순번',
                                                             sortable: true,
                                                             textAlign: 'center',
                                                         },
                                                         {
-                                                            accessor: 'date',
+                                                            accessor: 'createdDate',
                                                             title: '일자',
                                                             sortable: true,
                                                             textAlign: 'center',
                                                         },
                                                         {
-                                                            accessor: 'siteName',
+                                                            accessor: 'contentTypeName',
                                                             title: '사이트명',
                                                             sortable: true,
                                                             textAlign: 'center',
                                                         },
                                                         {
-                                                            accessor: 'author',
+                                                            accessor: 'creator',
                                                             title: '작성자',
                                                             sortable: true,
                                                             textAlign: 'center',
@@ -480,16 +549,10 @@ const SiteManagerListTable = () => {
                                                             accessor: 'delete',
                                                             title: '선택',
                                                             textAlign: 'center',
-                                                            render: () => (
+                                                            render: (record: ContentVersion) => (
                                                                 <>
                                                                     <div className="flex h-8 w-12 items-center justify-center rounded-md bg-green-500 shadow-md transition-colors duration-200 hover:bg-green-600">
-                                                                        <button
-                                                                            type="button"
-                                                                            className="btn btn-success text-nowrap"
-                                                                            onClick={() => {
-                                                                                setModal3(true);
-                                                                            }}
-                                                                        >
+                                                                        <button type="button" className="btn btn-success text-nowrap" onClick={() => onOpenDetailContentVersion(record.contentId)}>
                                                                             선택
                                                                         </button>
                                                                     </div>
@@ -498,14 +561,12 @@ const SiteManagerListTable = () => {
                                                         },
                                                     ]}
                                                     highlightOnHover
-                                                    totalRecords={initialRecords.length}
+                                                    totalRecords={contentVersions?.length}
                                                     recordsPerPage={pageSize}
                                                     page={page}
                                                     onPageChange={(p) => setPage(p)}
                                                     onRecordsPerPageChange={setPageSize}
                                                     recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                    sortStatus={sortStatus}
-                                                    onSortStatusChange={setSortStatus}
                                                     minHeight={200}
                                                     withTableBorder={true}
                                                 />

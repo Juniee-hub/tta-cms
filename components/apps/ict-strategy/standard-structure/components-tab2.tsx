@@ -1,14 +1,14 @@
 import { Button } from '@headlessui/react';
 import { Box } from '@mantine/core';
 import { MantineReactTable, MRT_ColumnDef, MRT_Row } from 'mantine-react-table';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import ClassifyDialog from '../children-tab2/classify-dialog';
 import DetailedDialog from '../children-tab2/detailed-dialog';
 import RoadmapDialog from '../children-tab2/roadmap-dialog';
 import TableAIUpdate from '../children-tab2/table-AI-update';
 import ChangeFile from './components-tab2/change-file';
 import ModifierData from './components-tab2/modifier-data';
-import { data as initData, ManageData, tableData, TableDataType } from './makeDataTab2';
+import { data as initData, ManageData, tableData, TableDataType, useInitialData } from './makeDataTab2';
 import React from 'react';
 import ColorPicker from '@/components/colorPicker';
 import Image from 'next/image';
@@ -24,8 +24,8 @@ interface ManageDataWithId extends ManageData {
 const generateUUID = () => {
     // Fallback UUID generator
     return '550e8400-e29b-41d4-a716-446655440000'.replace(/[xy]/g, function (c) {
-        const r = Math.random() * 16 | 0;
-        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        const r = (Math.random() * 16) | 0;
+        const v = c === 'x' ? r : (r & 0x3) | 0x8;
         return v.toString(16);
     });
 };
@@ -39,9 +39,9 @@ const ComponentsTab2 = () => {
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
     const currentItems = tableData.slice(indexOfFirstItem, indexOfLastItem);
     const totalPages = Math.ceil(tableData.length / itemsPerPage);
-    const [data, setData] = useState<ManageDataWithId[]>(() =>
-        initData.map((row) => ({ ...row, id: generateUUID() }))
-    ); const [changeFile, setChangeFile] = useState<boolean>(false);
+    const { data: initialData, loading } = useInitialData(10);
+    const [data, setData] = useState<ManageDataWithId[]>([]);
+    const [changeFile, setChangeFile] = useState<boolean>(false);
     const [modifierData, setModifierData] = useState<boolean>(false);
     const [isEdit, setIsEdit] = useState(false);
     const [openCalssify, setOpenCalssify] = useState(false);
@@ -61,6 +61,16 @@ const ComponentsTab2 = () => {
         '로드맵/전략맵': false,
         활용맵: false,
     });
+
+    useEffect(() => {
+        if (initialData.length > 0) {
+            const dataWithIds = initialData.map((row) => ({
+                ...row,
+                id: generateUUID(),
+            }));
+            setData(dataWithIds);
+        }
+    }, [initialData]);
 
     const handleSelectAll = () => {
         setSelectAll(!selectAll);
@@ -399,40 +409,42 @@ const ComponentsTab2 = () => {
                             데이터 수정
                         </button>
                     </div>
-                    <MantineReactTable
-                        autoResetPageIndex={false}
-                        columns={columns}
-                        data={data}
-                        enableRowOrdering
-                        enableColumnActions={false}
-                        enableColumnFilters={false}
-                        enablePagination={false}
-                        enableBottomToolbar={false}
-                        enableTopToolbar={false}
-                        mantineRowDragHandleProps={({ table }) => ({
-                            onDragEnd: () => {
+                    <div className="relative w-full overflow-x-auto">
+                        <MantineReactTable
+                            autoResetPageIndex={false}
+                            columns={columns}
+                            data={data}
+                            enableRowOrdering
+                            enableColumnActions={false}
+                            enableColumnFilters={false}
+                            enablePagination={false}
+                            enableBottomToolbar={false}
+                            enableTopToolbar={false}
+                            mantineRowDragHandleProps={({ table }) => ({
+                                onDragEnd: () => {
+                                    const { draggingRow, hoveredRow } = table.getState();
+                                    if (hoveredRow && draggingRow) {
+                                        data.splice((hoveredRow as MRT_Row<ManageData>).index, 0, data.splice(draggingRow.index, 1)[0]);
+                                        setData([...data]);
+                                    }
+                                },
+                            })}
+                            mantineTableBodyRowProps={({ row, table }) => {
                                 const { draggingRow, hoveredRow } = table.getState();
-                                if (hoveredRow && draggingRow) {
-                                    data.splice((hoveredRow as MRT_Row<ManageData>).index, 0, data.splice(draggingRow.index, 1)[0]);
-                                    setData([...data]);
-                                }
-                            },
-                        })}
-                        mantineTableBodyRowProps={({ row, table }) => {
-                            const { draggingRow, hoveredRow } = table.getState();
 
-                            return {
-                                className: `
+                                return {
+                                    className: `
                         ${hoveredRow?.id === row.id ? 'border-2 border-dashed border-blue-600' : ''}
                         ${draggingRow?.id === row.id ? 'border-2 border-solid border-grey-200' : ''}
                       `,
-                            };
-                        }}
-                        mantineTableProps={{
-                            className:
-                                '[&_.mantine-TableHeadCell-Content]:justify-center [&_.mantine-TableHeadCell-Content]:items-center [&_.mantine-TableHeadCell-Content]:text-center [&_.mantine-Table-td]:whitespace-nowrap [&_.mantine-Table-th]:whitespace-nowrap [&_.mantine-TableHeadCell-Content]:whitespace-nowrap',
-                        }}
-                    />
+                                };
+                            }}
+                            mantineTableProps={{
+                                className:
+                                    '[&_.mantine-TableHeadCell-Content]:justify-center [&_.mantine-TableHeadCell-Content]:items-center [&_.mantine-TableHeadCell-Content]:text-center [&_.mantine-Table-td]:whitespace-nowrap [&_.mantine-Table-th]:whitespace-nowrap [&_.mantine-TableHeadCell-Content]:whitespace-nowrap',
+                            }}
+                        />
+                    </div>
                     <div className="my-4">
                         <button className="btn btn-success" onClick={handleAddRow}>
                             분야 수정

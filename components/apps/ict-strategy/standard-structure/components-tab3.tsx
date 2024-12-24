@@ -1,7 +1,9 @@
 'use client';
 import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
+import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
+import { FusionServiceResponse } from '@/types/icts/types';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { sortBy } from 'lodash';
@@ -250,6 +252,65 @@ const ComponentsTab3 = () => {
         활용맵: false,
     });
 
+    const [loading, setLoading] = useState(true);
+    const { getFusionService } = useApiPortals();
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                setLoading(true);
+                const response = (await getFusionService()) as unknown as FusionServiceResponse[];
+                console.log('API Response:', response); // Debug log
+
+                // Group by fusionService
+                const groupedData = Object.values(
+                    response.reduce((acc: Record<string, any>, item) => {
+                        // Initialize if not exists
+                        if (!acc[item.fusionService]) {
+                            acc[item.fusionService] = {
+                                keywords: item.fusionService,
+                                인공지능: '-',
+                                데이터: '-',
+                                이동통신: '-',
+                                차세대보안: '-',
+                                디지털콘텐츠: '-',
+                                양자정보통신: '-',
+                                total_standard_information: '0',
+                            };
+                        }
+
+                        // Update count for the specific tech field
+                        if (item.count && item.techDivName) {
+                            acc[item.fusionService][item.techDivName] = `${item.count}건`;
+
+                            // Update total
+                            const currentTotal = parseInt(acc[item.fusionService].total_standard_information) || 0;
+                            const itemCount = parseInt(item.count) || 0;
+                            acc[item.fusionService].total_standard_information = `${currentTotal + itemCount}건`;
+                        }
+
+                        return acc;
+                    }, {})
+                );
+
+                console.log('Transformed Data:', groupedData); // Debug log
+
+                const sortedData = sortBy(groupedData, 'keywords');
+                setInitialRecords(sortedData);
+
+                const from = (page - 1) * pageSize;
+                const to = from + pageSize;
+                setRecordsData(sortedData.slice(from, to));
+            } catch (error) {
+                console.error('Failed to fetch fusion service data:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, [page, pageSize]);
+
     const handleCheckboxChangeDropdown = (option) => {
         setCheckboxes((prev) => ({
             ...prev,
@@ -257,10 +318,17 @@ const ComponentsTab3 = () => {
         }));
     };
 
-    useEffect(() => {
-        setPage(1);
-        setPageSizeDetail(1);
-    }, [pageSize, , pageSizeDetail, search]);
+    const getTechField = (techDivName: string): string | null => {
+        const mapping = {
+            인공지능: 'artificial_intelligence',
+            데이터: 'data',
+            이동통신: 'mobile_communications',
+            차세대보안: 'next_generation_security',
+            디지털콘텐츠: 'digital_contents',
+            양자정보통신: 'quantum_information_communications',
+        };
+        return mapping[techDivName] || null;
+    };
 
     useEffect(() => {
         const from = (page - 1) * pageSize;
@@ -282,36 +350,42 @@ const ComponentsTab3 = () => {
             <div className="panel">
                 <h1 className="font-bol mb-4 text-xl">융합서비스 키워드 관리</h1>
                 <div className="datatables">
-                    <DataTable
-                        className="table-hover whitespace-nowrap"
-                        records={recordsData}
-                        columns={[
-                            { accessor: 'keywords', title: '키워드', textAlign: 'center' },
-                            { accessor: 'artificial_intelligence', title: '인공지능', textAlign: 'center' },
-                            { accessor: 'data', title: '데이터', textAlign: 'center' },
-                            { accessor: 'mobile_communications', title: '이동통신', textAlign: 'center' },
-                            { accessor: 'next_generation_security', title: '차세대보안', textAlign: 'center' },
-                            { accessor: 'digital_contents', title: '디지털콘텐츠', textAlign: 'center' },
-                            { accessor: 'quantum_information_communications', title: '양자정보통신', textAlign: 'center' },
-                            { accessor: 'total_standard_information', title: '총 해당 표준정보', textAlign: 'center' },
-                            {
-                                accessor: 'details',
-                                title: '상세목록',
-                                render: () => (
-                                    <button type="button" className="btn btn-success mx-auto" onClick={() => setShowDialog(true)}>
-                                        확인
-                                    </button>
-                                ),
-                                textAlign: 'center',
-                            },
-                        ]}
-                        totalRecords={rowData.length}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        minHeight={200}
-                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                    />
+                    {loading ? (
+                        <div className="flex min-h-[200px] items-center justify-center">
+                            <span className="text-primary">Loading...</span>
+                        </div>
+                    ) : (
+                        <DataTable
+                            className="table-hover whitespace-nowrap"
+                            records={recordsData}
+                            columns={[
+                                { accessor: 'keywords', title: '키워드', textAlign: 'center' },
+                                { accessor: '인공지능', title: '인공지능', textAlign: 'center' },
+                                { accessor: '데이터', title: '데이터', textAlign: 'center' },
+                                { accessor: '이동통신', title: '이동통신', textAlign: 'center' },
+                                { accessor: '차세대보안', title: '차세대보안', textAlign: 'center' },
+                                { accessor: '디지털콘텐츠', title: '디지털콘텐츠', textAlign: 'center' },
+                                { accessor: '양자정보통신', title: '양자정보통신', textAlign: 'center' },
+                                { accessor: 'total_standard_information', title: '총 해당 표준정보', textAlign: 'center' },
+                                {
+                                    accessor: 'details',
+                                    title: '상세목록',
+                                    render: () => (
+                                        <button type="button" className="btn btn-success mx-auto" onClick={() => setShowDialog(true)}>
+                                            확인
+                                        </button>
+                                    ),
+                                    textAlign: 'center',
+                                },
+                            ]}
+                            totalRecords={initialRecords.length}
+                            recordsPerPage={pageSize}
+                            page={page}
+                            onPageChange={(p) => setPage(p)}
+                            minHeight={200}
+                            paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
+                        />
+                    )}
                 </div>
                 <Transition appear show={showDialog} as={Fragment}>
                     <Dialog as="div" open={showDialog} onClose={() => setShowDialog(false)} className="relative z-50">

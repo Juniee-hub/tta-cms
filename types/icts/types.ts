@@ -101,7 +101,7 @@ export interface UtilizationmapsDetailsResponse {
 export interface DataModelsResponse {
     modelId: number;
     techDivId: number;
-    techDivName: string;
+    techDivName: string | null;
     fileName: string;
     iconName: string;
     iconPath: string;

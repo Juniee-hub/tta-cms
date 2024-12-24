@@ -253,7 +253,7 @@
     <develop_language desc="NET(C# 또는 ASP 환경인 경우), JAVA(JAVA 환경인 경우)">NET</develop_language>
     <handler_url></handler_url>
     <handler_url_save_for_notes desc="http://를 포함한 전체 경로"></handler_url_save_for_notes>
-    <server_domain></server_domain>
+    <server_domain url="http://14.34.53.218">http://14.34.53.218</server_domain>
     <to_save_path_url></to_save_path_url>
     <to_save_file_path_url></to_save_file_path_url>
     <save_foldername_rule allow_custom_folder="1" desc="/, YYYY/, YYYY/MM/, YYYY/MM/DD/">YYYY/MM/</save_foldername_rule>

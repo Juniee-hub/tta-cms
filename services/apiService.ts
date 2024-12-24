@@ -13,7 +13,7 @@ export const useApi = () => {
   // Get Image File
   const getImageFile = async <T>(url: string, params?: Record<string, any>): Promise<T> => {
     try {
-      const response = await axiosInstance.get(url.replace("http://211.253.241.175:8090", "http://14.34.53.218:18080"), {
+      const response = await axiosInstance.get(url.replace("http://211.253.241.175:8090", "http://14.34.53.218:47108"), {
         params,
         responseType: 'blob', // receive blob data
       });
