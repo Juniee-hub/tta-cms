@@ -1,130 +1,19 @@
 'use client';
 
-import { useEffect, useState, Fragment } from 'react';
-import sortBy from 'lodash/sortBy';
-import { useSelector } from 'react-redux';
-import { IRootState } from '@/store';
 import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
-import Link from 'next/link';
 import IconPlus from '@/components/icon/icon-plus';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import IconTrashLines from '@/components/icon/icon-trash-lines';
-import { Dialog, Transition } from '@headlessui/react';
 import IconX from '@/components/icon/icon-x';
-
-const rowData = [
-    {
-        number: '01',
-        id: 'vywnsral1234',
-        name: '김표준',
-        email: 'vywnsral1234@tta.co.kr',
-        organization: 'TTA',
-        department: '부서',
-        position: '직위',
-        activationStatus: 'Y',
-        lastLoginDate: '2024.00.00',
-    },
-    {
-        number: '02',
-        id: 'vywnsral1234',
-        name: '김표준',
-        email: 'vywnsral1234@tta.co.kr',
-        organization: 'TTA',
-        department: '부서',
-        position: '직위',
-        activationStatus: 'Y',
-        lastLoginDate: '2024.00.00',
-    },
-    {
-        number: '03',
-        id: 'vywnsral1234',
-        name: '김표준',
-        email: 'vywnsral1234@tta.co.kr',
-        organization: 'TTA',
-        department: '부서',
-        position: '직위',
-        activationStatus: 'Y',
-        lastLoginDate: '2024.00.00',
-    },
-    {
-        number: '04',
-        id: 'vywnsral1234',
-        name: '김표준',
-        email: 'vywnsral1234@tta.co.kr',
-        organization: 'TTA',
-        department: '부서',
-        position: '직위',
-        activationStatus: 'Y',
-        lastLoginDate: '2024.00.00',
-    },
-    {
-        number: '05',
-        id: 'vywnsral1234',
-        name: '김표준',
-        email: 'vywnsral1234@tta.co.kr',
-        organization: 'TTA',
-        department: '부서',
-        position: '직위',
-        activationStatus: 'Y',
-        lastLoginDate: '2024.00.00',
-    },
-    {
-        number: '06',
-        id: 'vywnsral1234',
-        name: '김표준',
-        email: 'vywnsral1234@tta.co.kr',
-        organization: 'TTA',
-        department: '부서',
-        position: '직위',
-        activationStatus: 'Y',
-        lastLoginDate: '2024.00.00',
-    },
-    {
-        number: '07',
-        id: 'vywnsral1234',
-        name: '김표준',
-        email: 'vywnsral1234@tta.co.kr',
-        organization: 'TTA',
-        department: '부서',
-        position: '직위',
-        activationStatus: 'Y',
-        lastLoginDate: '2024.00.00',
-    },
-    {
-        number: '08',
-        id: 'vywnsral1234',
-        name: '김표준',
-        email: 'vywnsral1234@tta.co.kr',
-        organization: 'TTA',
-        department: '부서',
-        position: '직위',
-        activationStatus: 'Y',
-        lastLoginDate: '2024.00.00',
-    },
-    {
-        number: '09',
-        id: 'vywnsral1234',
-        name: '김표준',
-        email: 'vywnsral1234@tta.co.kr',
-        organization: 'TTA',
-        department: '부서',
-        position: '직위',
-        activationStatus: 'Y',
-        lastLoginDate: '2024.00.00',
-    },
-    {
-        number: '10',
-        id: 'vywnsral1234',
-        name: '김표준',
-        email: 'vywnsral1234@tta.co.kr',
-        organization: 'TTA',
-        department: '부서',
-        position: '직위',
-        activationStatus: 'Y',
-        lastLoginDate: '2024.00.00',
-    },
-];
+import { useToast } from '@/hooks/use-toast';
+import { useApiPortals } from '@/services/portals';
+import { IRootState } from '@/store';
+import { UserInfo, UserInfoDetail } from '@/types/portals/types';
+import { Dialog, Transition } from '@headlessui/react';
+import { set } from 'lodash';
+import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { Fragment, useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 const rowData2 = [
     { turn: 1, name: '김표준', department: '부서', point: '직위' },
@@ -146,25 +35,24 @@ type RowData = {
     activationStatus: string;
     lastLoginDate: string;
 };
+
+const defaultValue = {
+    targetLoginId: '',
+    ttaStaffFlag: 'Y',
+    name: '',
+    department: undefined,
+    position: undefined,
+};
+
 const TTAStaffManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
-    // show/hide
-    const [page, setPage] = useState(1);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
     const [modal2, setModal2] = useState(false);
     const [modal3, setModal3] = useState(false);
     const [modaldel, setModalDel] = useState(false);
 
     const [search, setSearch] = useState('');
     const [search2, setSearch2] = useState('');
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const showHideColumns = (col: any, value: any) => {
@@ -175,13 +63,17 @@ const TTAStaffManagerListTable = () => {
         }
     };
 
-    const [formData, setFormData] = useState({
-        id: '',
-        name: '',
-        link: 'TTA',
-        department: '부서명',
-        point: '',
-    });
+    const { toast } = useToast();
+    const { postUserInfos, postUserInfoDetail, postUserDelete, postUpdateUserInfo } = useApiPortals();
+    const [users, setUsers] = useState<UserInfo[]>([]);
+    const [usersFlagN, setUsersFlagN] = useState<UserInfo[]>([]);
+    const [loginId, setLoginId] = useState('');
+
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [currentPage, setCurrentPage] = useState(1);
+    const pageSize = 20; // Number of rows per page
+
+    const [formData, setFormData] = useState<any>(defaultValue);
 
     const cols = [
         { accessor: 'number', title: '순번' },
@@ -201,47 +93,83 @@ const TTAStaffManagerListTable = () => {
         { accessor: 'department', title: '부서' },
         { accessor: 'point', title: '이름' },
     ];
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
 
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
+    const fetchUserData = async (page: number) => {
+        const requestData = {
+            searchType: 'name',
+            keyword: '',
+            ttaStaffFlag: 'Y',
+        };
 
-    useEffect(() => {
-        setInitialRecords(() => {
-            return rowData.filter((item) => {
-                return (
-                    item.name.toString().includes(search.toLowerCase()) ||
-                    item.email.toLowerCase().includes(search.toLowerCase()) ||
-                    item.organization.toLowerCase().includes(search.toLowerCase()) ||
-                    item.department.toLowerCase().includes(search.toLowerCase()) ||
-                    item.position.toLowerCase().includes(search.toLowerCase()) ||
-                    item.activationStatus.toLowerCase().includes(search.toLowerCase()) ||
-                    item.lastLoginDate.toLowerCase().includes(search.toLowerCase())
-                );
-            });
+        const response = await postUserInfos(requestData, page - 1, pageSize); // Adjust API to be 0-indexed
+        setUsers(response.content);
+        setTotalRecords(response.totalElements);
+    };
+
+    const handleDeleteUser = async () => {
+        const requestData = {
+            targetLoginId: loginId,
+        };
+
+        await postUserDelete(requestData);
+        toast({
+            title: 'User deleted successfully',
         });
-    }, [search]);
+        setModalDel(false);
+        fetchUserData(currentPage);
+    };
 
     useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
+        fetchUserData(currentPage);
+    }, [currentPage]);
 
-    const handleRowClick = (record: RowData) => {
-        setFormData({
-            id: record.id,
-            name: record.name,
-            link: record.organization,
-            department: record.department,
-            point: record.position,
+    const handleOpenListNone = async () => {
+        setModal2(true);
+        const requestData = {
+            searchType: 'name',
+            keyword: '',
+            ttaStaffFlag: 'N',
+        };
+
+        try {
+            const response = await postUserInfos(requestData, 0, 20);
+            setUsersFlagN(response.content);
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+    const handleUpdateUser = async () => {
+        const requestData = {
+            targetLoginId: formData.targetLoginId,
+            ttaStaffFlag: formData.ttaStaffFlag,
+            department: formData.department,
+            position: formData.position,
+        };
+
+        await postUpdateUserInfo(requestData);
+        toast({
+            title: 'User updated successfully',
         });
+        setModal3(false);
+        fetchUserData(currentPage);
+        setFormData(defaultValue);
+    };
+
+    const openUserDetail = async (loginId: string) => {
         setModal3(true);
+        try {
+            const response = await postUserInfoDetail({ loginId });
+            setFormData({
+                targetLoginId: response.loginId,
+                ttaStaffFlag: 'Y',
+                name: response.username,
+                department: response.department,
+                position: response.position,
+            });
+        } catch (error) {
+            console.error('Error fetching user detail:', error);
+        }
     };
 
     return (
@@ -303,8 +231,7 @@ const TTAStaffManagerListTable = () => {
                     </div>
                 </div>
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white hover:bg-blue-600" onClick={() => setModal2(true)}>
-                        <IconPlus />
+                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white hover:bg-blue-600" onClick={handleOpenListNone}>
                         등록
                     </button>
                     <Transition appear show={modal2} as={Fragment}>
@@ -400,12 +327,12 @@ const TTAStaffManagerListTable = () => {
                                                     </div>
                                                 </div>
                                                 <div className="datatables">
-                                                    <DataTable
+                                                    <DataTable<UserInfo>
                                                         className="table-hover whitespace-nowrap"
-                                                        records={rowData2}
+                                                        records={usersFlagN.map((user, i) => ({ ...user, number: i + 1 }))}
                                                         columns={[
                                                             {
-                                                                accessor: 'turn',
+                                                                accessor: 'number',
                                                                 title: '순번',
                                                                 sortable: true,
                                                                 hidden: hideCols.includes('turn'),
@@ -426,7 +353,7 @@ const TTAStaffManagerListTable = () => {
                                                                 textAlign: 'center',
                                                             },
                                                             {
-                                                                accessor: 'point',
+                                                                accessor: 'position',
                                                                 title: '직위',
                                                                 sortable: true,
                                                                 hidden: hideCols.includes('point'),
@@ -434,8 +361,6 @@ const TTAStaffManagerListTable = () => {
                                                             },
                                                         ]}
                                                         highlightOnHover
-                                                        sortStatus={sortStatus}
-                                                        onSortStatusChange={setSortStatus}
                                                         minHeight={200}
                                                         withTableBorder={true}
                                                     />
@@ -458,9 +383,13 @@ const TTAStaffManagerListTable = () => {
                     </Transition>
                 </div>
                 <div className="datatables">
-                    <DataTable
+                    <DataTable<UserInfo>
                         className="table-hover whitespace-nowrap"
-                        records={recordsData}
+                        withTableBorder={true}
+                        withColumnBorders
+                        striped
+                        highlightOnHover
+                        records={users.map((user, i) => ({ ...user, number: i + 1 }))}
                         columns={[
                             {
                                 accessor: 'number',
@@ -470,7 +399,7 @@ const TTAStaffManagerListTable = () => {
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'id',
+                                accessor: 'loginId',
                                 title: 'ID',
                                 sortable: true,
                                 hidden: hideCols.includes('id'),
@@ -482,23 +411,16 @@ const TTAStaffManagerListTable = () => {
                                 title: '이름',
                                 sortable: true,
                                 textAlign: 'center',
-                                render: (record) => (
+                                render: (record: UserInfo) => (
                                     <div className="flex justify-center">
-                                        <button onClick={() => handleRowClick(record as RowData)} className="w-full text-left text-blue-500 underline">
-                                            {(record as RowData).name}
+                                        <button onClick={() => openUserDetail(record.loginId)} className="w-full text-left text-blue-500 underline">
+                                            {record.name}
                                         </button>
                                     </div>
                                 ),
                             },
                             {
-                                accessor: 'email',
-                                title: '이메일',
-                                sortable: true,
-                                hidden: hideCols.includes('email'),
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'organization',
+                                accessor: 'company',
                                 title: '소속',
                                 sortable: true,
                                 hidden: hideCols.includes('organization'),
@@ -519,7 +441,7 @@ const TTAStaffManagerListTable = () => {
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'activationStatus',
+                                accessor: 'activeFlag',
                                 title: '활성화 여부',
                                 sortable: true,
                                 hidden: hideCols.includes('activationStatus'),
@@ -538,26 +460,25 @@ const TTAStaffManagerListTable = () => {
                                 sortable: true,
                                 hidden: hideCols.includes('delete'),
                                 textAlign: 'center',
-                                render: () => (
+                                render: (record: UserInfo) => (
                                     <div className="flex h-8 w-12 items-center justify-center transition-colors duration-200">
-                                        <div className=" cursor-pointer" onClick={() => setModalDel(true)}>
+                                        <div
+                                            className=" cursor-pointer"
+                                            onClick={() => {
+                                                setModalDel(true);
+                                                setLoginId(record.loginId);
+                                            }}
+                                        >
                                             <IconTrashLines />
                                         </div>
                                     </div>
                                 ),
                             },
                         ]}
-                        highlightOnHover
-                        totalRecords={initialRecords.length}
+                        totalRecords={totalRecords}
                         recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        onRecordsPerPageChange={setPageSize}
-                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                        sortStatus={sortStatus}
-                        onSortStatusChange={setSortStatus}
-                        minHeight={200}
-                        withTableBorder={true}
+                        page={currentPage}
+                        onPageChange={setCurrentPage}
                     />
                     <Transition appear show={modaldel} as={Fragment}>
                         <Dialog as="div" open={modaldel} onClose={() => setModalDel(false)}>
@@ -593,12 +514,12 @@ const TTAStaffManagerListTable = () => {
                                             </button>
                                             <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">Confirm Delete</div>
                                             <div className="p-5">
-                                                <p>Do you want delete item?</p>
+                                                <p>Do you want delete user {loginId}?</p>
                                                 <div className="mt-8 flex items-center justify-end">
                                                     <button type="button" className="btn btn-outline-danger" onClick={() => setModalDel(false)}>
                                                         Cancel
                                                     </button>
-                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => setModalDel(false)}>
+                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={handleDeleteUser}>
                                                         OK
                                                     </button>
                                                 </div>
@@ -638,7 +559,13 @@ const TTAStaffManagerListTable = () => {
                                                 <div className="grid grid-cols-5 gap-px bg-gray-200">
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">회원 ID</div>
                                                     <div className="col-span-4 border-r border-t bg-white p-2">
-                                                        <input type="text" name="sitename" value={formData.id} readOnly className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none" />
+                                                        <input
+                                                            type="text"
+                                                            name="loginId"
+                                                            value={formData.targetLoginId}
+                                                            readOnly
+                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
+                                                        />
                                                     </div>
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">성명</div>
                                                     <div className="col-span-4 border-r border-t bg-white p-2">
@@ -647,24 +574,34 @@ const TTAStaffManagerListTable = () => {
                                                             name="sitename"
                                                             value={formData.name}
                                                             readOnly
-                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
+                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
                                                         />
                                                     </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">부서</div>
-                                                    <div className="col-span-4 border-r border-t bg-white p-2">
-                                                        <input type="text" name="sitename" value={formData.link} className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none" />
-                                                    </div>
+
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">직위</div>
                                                     <div className="col-span-4 border-r border-t bg-white p-2">
-                                                        <input type="text" name="sitename" value={formData.department} className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none" />
+                                                        <input
+                                                            type="text"
+                                                            name="sitename"
+                                                            defaultValue={formData.department}
+                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
+                                                            onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+                                                        />
                                                     </div>
+
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">직위</div>
                                                     <div className="col-span-4 border-b border-r border-t bg-white p-2">
-                                                        <input type="text" name="sitename" value={formData.point} className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none" />
+                                                        <input
+                                                            type="text"
+                                                            name="sitename"
+                                                            defaultValue={formData.position}
+                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
+                                                            onChange={(e) => setFormData({ ...formData, position: e.target.value })}
+                                                        />
                                                     </div>
                                                 </div>
                                                 <div className="mt-4 flex justify-end gap-2">
-                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
+                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={handleUpdateUser}>
                                                         목록
                                                     </button>
                                                 </div>

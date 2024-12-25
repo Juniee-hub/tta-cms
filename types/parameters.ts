@@ -129,6 +129,10 @@ export interface PublicationsRequest {
     category: number; // Category ID
 }
 
+export interface PublicationDetailRequest {
+    publicationId: number;
+}
+
 export interface VideosRequest {
     searchType: string; // e.g., "title"
     keyword: string; // Search keyword
@@ -188,13 +192,39 @@ export interface CreatePrivacyRequest {
     activeFlag: string; // Whether the privacy policy is active
     displayOrder: number; // Display order of the privacy policy
 }
-
 export interface UpdatePrivacyRequest {
     privacyPolicyId: number; // ID of the privacy policy being updated
     title: string; // Updated title of the privacy policy
     content: string; // Updated content of the privacy policy (rich text)
     activeFlag: string; // Whether the privacy policy is active
     displayOrder: number; // Display order of the privacy policy
+}
+
+export interface GetUserInfosRequest {
+    searchType: string; // Type of search
+    keyword: string; // Search keyword (can be empty)
+    ttaStaffFlag: string; // Whether the user is a TTA staff member
+}
+
+export interface GetUserInfoDetailRequest {
+    loginId: string;
+}
+
+export interface UserDeleteRequest {
+    targetLoginId: string;
+}
+
+export interface AuditLogRequest {
+    purpose: string;
+    taskUserIp: string;
+    targetUser: string;
+}
+
+export interface UpdateUserInfoRequest {
+    targetLoginId: string;
+    ttaStaffFlag: string;
+    department: string;
+    position: string;
 }
 
 /////////////////////////////////////////////////////
@@ -287,7 +317,8 @@ export interface UtilizationmapsDetailsRequest {
 export interface UpdateModelRequest {
     modelId: number;
     color: string;
-    activeFlag: string;
+    activeFla: string;
+    deleteFlag: string;
     displayOrder: string;
 }
 
@@ -322,7 +353,7 @@ export interface UpdateEntryRequest {
 }
 
 export interface DeleteEntryRequest {
-    entryId: string;
+    entryId: number;
 }
 
 export interface CreateEntryRequest {
@@ -353,8 +384,12 @@ export interface KeywordLinksRequest {
     keyWord: string;
 }
 
+export interface KeywordLinkRequest {
+    keywordLinkId: number;
+}
+
 export interface IctPlanDetailRequest {
-    masterId: string;
+    masterId: number;
 }
 
 export interface UpdateKeywordLinkRequest {
@@ -385,4 +420,13 @@ export interface FusionServiceEntryRequest {
     subCodeId: number;
     description: string;
     keyWord: string;
+}
+
+export interface DeleteKeywordLinkRequest {
+    keywordIds: number[];
+}
+
+export interface UpdateDataLevelsRequest {
+    levelId: number;
+    categoryId: number;
 }

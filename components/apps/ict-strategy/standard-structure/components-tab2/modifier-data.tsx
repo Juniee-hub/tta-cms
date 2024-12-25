@@ -1,6 +1,7 @@
 import { DataTable } from 'mantine-datatable';
 import React, { useEffect, useState } from 'react';
 import ClassificationSystem from './classification-system';
+import { useApiPortals } from '@/services/icts';
 interface RoadmapData {
     system: string;
     classification: string;
@@ -118,13 +119,14 @@ type ModifierDataProp = {
 };
 
 const ModifierData = ({ onBack }: ModifierDataProp) => {
+    const { getLevel, deleteEntry, updateDatas, getUpdateDataLevels, createEntry } = useApiPortals();
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize] = useState(PAGE_SIZES[0]);
     const [search, setSearch] = useState('');
     const [recordsData, setRecordsData] = useState<any>();
     const [activeClassification, setActiveClassification] = useState<boolean>(false);
-
+    const [levels, setLevels] = useState<any>([]);
     useEffect(() => {
         setPage(1);
     }, [pageSize, search]);
@@ -143,6 +145,69 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
 
     const handleBackCurrent = () => {
         setActiveClassification(false);
+    };
+
+
+    const handleGetLevel = async () => {
+        try {
+            const response = await getLevel({
+                levelId: 1,
+                modelId: 1
+
+            });
+
+            if (response) {
+                setLevels(response);
+            }
+        } catch (error) {
+            console.error('Failed to get levels:', error);
+        }
+    };
+
+    const handleDeleteEntry = async () => {
+        const response = await deleteEntry({
+            entryId: 1
+        });
+        console.log('response api delete entry', response)
+    };
+
+    const handleGetUpdateDatas = async () => {
+        const response = await updateDatas({
+            stdNum: "TTA"
+        });
+        console.log('response api get update datas', response)
+    };
+
+    const handleUpdateDataLevels = async () => {
+        const response = await getUpdateDataLevels({
+            levelId: 2,
+            categoryId: 2
+        });
+        console.log('response api get update data levels', response)
+    };
+
+    const handleCreateEntry = async () => {
+        const response = await createEntry({
+            modelId: 1,
+            levelId1: 1,
+            levelId2: 1,
+            levelId3: 1,
+            levelId4: 1,
+            levelId5: 1,
+            categoryId: 1,
+            stdOrg: "표준화 기구명",
+            stdOrg1: "표준화 기구명",
+            stdOrg2: "표준화 기구명",
+            stdOrg3: "표준화 기구명",
+            stdNum: "STD123",
+            stdName: "표준명 예시",
+            stdDesc: "표준의 주요 내용입니다.",
+            url: "http://example.com",
+            acceptedYear: "2024",
+            fusionService: 1,
+            displayOrder: 10
+        });
+        console.log('response api create entry', response)
     };
 
     return (
@@ -171,7 +236,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                             <button type="button" className="btn btn-primary">
                                 표준번호로 검색
                             </button>
-                            <button type="button" className="btn btn-dark" onClick={() => setActiveClassification(true)}>
+                            <button type="button" className="btn btn-dark" onClick={() => { setActiveClassification(true); handleGetLevel() }}>
                                 분류체계 선택
                             </button>
                         </div>
@@ -196,11 +261,11 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                     title: '관리',
                                     render: (row: RoadmapData) => (
                                         <div className="flex gap-1 text-nowrap">
-                                            <button type="button" className="btn btn-success mx-auto" onClick={() => {}}>
+                                            <button type="button" className="btn btn-success mx-auto" onClick={() => { }}>
                                                 수정
                                             </button>
-                                            <button type="button" className="btn btn-danger mx-auto" onClick={() => {}}>
-                                                수정
+                                            <button type="button" className="btn btn-danger mx-auto" onClick={() => { }}>
+                                                삭제
                                             </button>
                                         </div>
                                     ),

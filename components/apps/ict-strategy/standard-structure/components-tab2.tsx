@@ -1,25 +1,28 @@
+import ColorPicker from '@/components/colorPicker';
+import Dropdown from '@/components/dropdown';
+import IconCaretDown from '@/components/icon/icon-caret-down';
+import { useApiPortals } from '@/services/icts';
+import { IRootState } from '@/store';
+import { IctPlanDetailResponse, IctPlanMastersResponse, KeywordLinkItem } from '@/types/icts/types';
+import { DeleteKeywordLinkRequest } from '@/types/parameters';
 import { Button } from '@headlessui/react';
 import { Box } from '@mantine/core';
 import { MantineReactTable, MRT_ColumnDef, MRT_Row } from 'mantine-react-table';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 import ClassifyDialog from '../children-tab2/classify-dialog';
 import DetailedDialog from '../children-tab2/detailed-dialog';
 import RoadmapDialog from '../children-tab2/roadmap-dialog';
 import TableAIUpdate from '../children-tab2/table-AI-update';
 import ChangeFile from './components-tab2/change-file';
 import ModifierData from './components-tab2/modifier-data';
-import { data as initData, ManageData, tableData, TableDataType, useInitialData } from './makeDataTab2';
-import React from 'react';
-import ColorPicker from '@/components/colorPicker';
-import Image from 'next/image';
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
-import { useSelector } from 'react-redux';
-import { IRootState } from '@/store';
+import { ManageData, tableData, useInitialData } from './makeDataTab2';
 
 interface ManageDataWithId extends ManageData {
     id: string;
 }
+
 
 const generateUUID = () => {
     // Fallback UUID generator
@@ -30,15 +33,23 @@ const generateUUID = () => {
     });
 };
 
+
 const ComponentsTab2 = () => {
+    const { getKeywordLinks, deleteKeywordLink, getIctPlanMasters, getIctPlanDetails, getLevel, updateKeywordLink, getKeywordLink, updateModel, updateViewModel } = useApiPortals();
+    const [keywordData, setKeywordData] = useState<KeywordLinkItem[]>([]);
+    const [ictPlanMastersData, setIctPlanMastersdData] = useState<IctPlanMastersResponse>();
+    const [ictPlanDetailsData, setIctPlanDetailsdData] = useState<IctPlanDetailResponse>();
+    const [levels, setLevels] = useState<any>([]);
+
     const [showRoadMap, setShowRoadMap] = useState(false);
     const [showDialog, setShowDialog] = useState(false);
     const [currentPage, setCurrentPage] = useState<number>(1);
     const itemsPerPage = 10;
     const indexOfLastItem = currentPage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-    const currentItems = tableData.slice(indexOfFirstItem, indexOfLastItem);
+    const totalItems = keywordData?.length || 0;
     const totalPages = Math.ceil(tableData.length / itemsPerPage);
+    const currentItems = keywordData?.slice(indexOfFirstItem, indexOfLastItem) || [];
     const { data: initialData, loading } = useInitialData(10);
     const [data, setData] = useState<ManageDataWithId[]>([]);
     const [changeFile, setChangeFile] = useState<boolean>(false);
@@ -46,7 +57,7 @@ const ComponentsTab2 = () => {
     const [isEdit, setIsEdit] = useState(false);
     const [openCalssify, setOpenCalssify] = useState(false);
     const [showTaleAI, setShowTaleAI] = useState(false);
-    const [selectedRow, setSelectedRow] = useState<TableDataType | null>(null);
+    const [selectedRow, setSelectedRow] = useState<KeywordLinkItem | null>(null);
     const [showDetailed, setShowDetailed] = useState(false);
     const [standardItems, setStandardItems] = useState([{ id: 1, title: '예시 중점 항목 1', pageStart: '21', pageEnd: '31' }]);
     const [search, setSearch] = useState('');
@@ -55,12 +66,96 @@ const ComponentsTab2 = () => {
     const [file, setFile] = useState<File | null>(null);
     const [newRowIds, setNewRowIds] = useState<string[]>([]);
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-    const [selectedRows, setSelectedRows] = useState<number[]>([]);
+    const [selectedRows, setSelectedRows] = useState<Set<number>>(new Set());
     const [selectAll, setSelectAll] = useState(false);
     const [checkboxes, setCheckboxes] = useState({
         '로드맵/전략맵': false,
         활용맵: false,
     });
+
+    const loadKeywordLinks = async () => {
+        try {
+            const response = await getKeywordLinks({
+                techField: 2,
+                subCodeId: 1,
+                description: "target or item",
+                keyWord: ""
+            });
+            setKeywordData(response.content); // Lấy array từ response.content
+            setShowRoadMap(true);
+        } catch (error) {
+            console.error('Failed to load keyword links:', error);
+        }
+    };
+
+    const loadIctPlanMasters = async () => {
+        try {
+            const response = await getIctPlanMasters();
+            setIctPlanMastersdData(response); // Lấy array từ response.content
+        } catch (error) {
+            console.error('Failed to load keyword links:', error);
+        }
+    };
+
+    const loadIctPlanDetails = async () => {
+        try {
+            const response = await getIctPlanDetails({
+                masterId: 1
+            });
+            setIctPlanDetailsdData(response); // Lấy array từ response.content
+        } catch (error) {
+            console.error('Failed to load keyword links:', error);
+        }
+    };
+
+    const loadGetLevel = async () => {
+        const response = await getLevel({
+            levelId: 1,
+            modelId: 1
+
+        });
+
+        if (response) {
+            setLevels(response);
+        }
+    };
+
+    const handleUpdateModel = async () => {
+        const response = await updateModel({
+            modelId: 1,
+            color: "#444",
+            activeFla: "Y",
+            deleteFlag: "N",
+            displayOrder: "1"
+        });
+        console.log('response api update model', response)
+    };
+
+    const handleUpdateViewModel = async () => {
+        const response = await updateViewModel({
+            activeFlag1: "Y",
+            activeFlag2: "Y",
+            activeFlag3: "Y"
+        });
+        console.log('response api update view model', response)
+    };
+
+    const handleDelete = async () => {
+        if (selectedRows.size === 0) return;
+
+        const deleteRequest: DeleteKeywordLinkRequest = {
+            keywordIds: Array.from(selectedRows).map(id => Number(id)) // Convert to number
+        };
+
+        try {
+            await deleteKeywordLink(deleteRequest);
+            await loadKeywordLinks(); // Reload data
+            setSelectedRows(new Set());
+            setSelectAll(false);
+        } catch (error) {
+            console.error('Failed to delete:', error);
+        }
+    };
 
     useEffect(() => {
         if (initialData.length > 0) {
@@ -75,26 +170,23 @@ const ComponentsTab2 = () => {
     const handleSelectAll = () => {
         setSelectAll(!selectAll);
         if (!selectAll) {
-            const allIds = currentItems.map((item) => item.id);
+            const allIds = new Set(keywordData.map(item => item.keywordLinkId));
             setSelectedRows(allIds);
         } else {
-            setSelectedRows([]);
+            setSelectedRows(new Set());
         }
     };
 
     const handleSelectRow = (id: number) => {
-        setSelectedRows((prev) => {
-            if (prev.includes(id)) {
-                const newSelected = prev.filter((item) => item !== id);
-                setSelectAll(false);
-                return newSelected;
+        setSelectedRows(prev => {
+            const next = new Set(prev);
+            if (next.has(id)) {
+                next.delete(id);
             } else {
-                const newSelected = [...prev, id];
-                if (newSelected.length === currentItems.length) {
-                    setSelectAll(true);
-                }
-                return newSelected;
+                next.add(id);
             }
+            setSelectAll(next.size === keywordData.length);
+            return next;
         });
     };
 
@@ -117,17 +209,14 @@ const ComponentsTab2 = () => {
     };
 
     const labelStyle = 'w-32 text-right font-medium whitespace-nowrap';
-    const handleCellClick = (e: React.MouseEvent<HTMLElement>, data: TableDataType) => {
+    const handleCellClick = (e: React.MouseEvent<HTMLElement>, data: KeywordLinkItem) => {
         e.preventDefault();
-        if (data.type === '로드맵') {
-            setSelectedRow(data);
-            setIsEdit(true);
-            setShowDialog(true);
-        } else if (data.type === '전략맵') {
-            setSelectedRow(data);
-            setIsEdit(true);
-            setShowDetailed(true);
-        }
+        loadIctPlanMasters()
+        loadIctPlanDetails()
+        loadGetLevel()
+        setSelectedRow(data);
+        setIsEdit(true);
+        setShowDialog(true);
     };
 
     const handleCheckboxChange = (index: number, checked: boolean) => {
@@ -195,6 +284,9 @@ const ComponentsTab2 = () => {
         setSelectedRow(null);
         setIsEdit(false);
         setShowDialog(true);
+        loadIctPlanMasters()
+        loadIctPlanDetails()
+        loadGetLevel()
     };
 
     const addStandardItem = () => {
@@ -218,6 +310,41 @@ const ComponentsTab2 = () => {
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+    };
+
+    const handleUpdateKeywordLink = async () => {
+        const response = await updateKeywordLink({
+            keywordLinkId: 2,
+            techField: 2,
+            subCodeId: 1,
+            version: 2024,
+            targetTechName: "표준화대상기술명",
+            startPage: 12,
+            endPage: 24,
+            ictDetailId: 1,
+            levelId: 2,
+            levelId1: 1,
+            levelId2: 1,
+            levelId3: 1,
+            levelId4: 1,
+            levelId5: 1,
+            itemList: [
+                {
+                    itemName: "항목명",
+                    startPage: 1,
+                    endPage: 4,
+                    focusedStdItemId: 4
+                }
+            ]
+        });
+        console.log('response api update keyword link', response)
+    };
+
+    const handlegetKeywordLink = async () => {
+        const response = await getKeywordLink({
+            keywordLinkId: 1
+        });
+        console.log('response api keyword link', response)
     };
 
     const columns = useMemo<MRT_ColumnDef<ManageData>[]>(
@@ -374,7 +501,7 @@ const ComponentsTab2 = () => {
                                     <Button className="btn btn-success h-auto text-nowrap px-3 py-1 text-[8px]" onClick={() => setOpenCalssify(true)}>
                                         분류설정
                                     </Button>
-                                    <Button className="btn btn-secondary h-auto text-nowrap px-3 py-1 text-[8px]" onClick={() => setShowRoadMap(true)}>
+                                    <Button onClick={loadKeywordLinks} className="btn btn-secondary h-auto text-nowrap px-3 py-1 text-[8px]">
                                         로드맵 전략맵 키워드 연결
                                     </Button>
                                     <Button className="btn btn-danger h-auto text-nowrap px-3 py-1 text-[8px]">분야삭제</Button>
@@ -660,30 +787,43 @@ const ComponentsTab2 = () => {
                                 </tr>
                             </thead>
                             <tbody>
-                                {currentItems.map((data) => (
-                                    <tr key={data.id} onClick={(e) => handleCellClick(e, data)} className="cursor-pointer hover:bg-gray-100">
-                                        <td className="text-center" onClick={(e) => e.stopPropagation()}>
-                                            <input type="checkbox" className="form-checkbox" checked={selectedRows.includes(data.id)} onChange={() => handleSelectRow(data.id)} />
+                                {keywordData.map((data, index) => (
+                                    <tr
+                                        key={`${data.keywordLinkId}-${index}`}
+                                        onClick={(e) => handleCellClick(e, data)}
+                                        className="cursor-pointer hover:bg-gray-100"
+                                    >
+                                        <td className="whitespace-nowrap text-center" onClick={(e) => e.stopPropagation()}>
+                                            <input
+                                                type="checkbox"
+                                                className="form-checkbox"
+                                                checked={selectedRows.has(data.keywordLinkId)}
+                                                onChange={() => handleSelectRow(data.keywordLinkId)}
+                                            />
                                         </td>
-                                        <td className="text-center">
-                                            <div className="whitespace-nowrap">{data.no}</div>
+                                        <td className="whitespace-nowrap text-center">
+                                            {data.keywordLinkId}
                                         </td>
-                                        <td className="text-center">{data.field}</td>
-                                        <td className="text-center">{data.lv1}</td>
-                                        <td className="text-center">{data.lv2}</td>
-                                        <td className="text-center">{data.lv3}</td>
-                                        <td className="text-center">{data.lv4}</td>
-                                        <td className="text-center">{data.lv5}</td>
-                                        <td className="text-center">{data.lv6}</td>
-                                        <td className="text-center">{data.type}</td>
-                                        <td className="text-center">{data.version}</td>
-                                        <td className="text-center">{data.page}</td>
-                                        <td className="text-center">{data.techName}</td>
+                                        <td className="whitespace-nowrap text-center">{data.techField}</td>
+                                        <td className="whitespace-nowrap text-center">{data.subCode}</td>
+                                        <td className="whitespace-nowrap text-center">{data.subCode}</td>
+                                        <td className="whitespace-nowrap text-center">{data.subCode}</td>
+                                        <td className="whitespace-nowrap text-center">{data.subCode}</td>
+                                        <td className="whitespace-nowrap text-center">{data.subCode}</td>
+                                        <td className="whitespace-nowrap text-center">{data.subCode}</td>
+                                        <td className="whitespace-nowrap text-center">{data.subCode}</td>
+                                        <td className="whitespace-nowrap text-center">{data.version}</td>
+                                        <td className="whitespace-nowrap text-center">
+                                            {data.startPage ? `${data.startPage}-${data.endPage}` : ''}
+                                        </td>
+                                        <td className="whitespace-nowrap text-center">{data.targetTechName}</td>
                                         <td className="group relative text-center">
-                                            <div className="max-w-[200px] truncate">{data.focusItem}</div>
-                                            {data.focusItem.length > 30 && (
+                                            <div className="max-w-[200px] truncate whitespace-nowrap">
+                                                {data.itemName}
+                                            </div>
+                                            {data.itemName && data.itemName.length > 30 && (
                                                 <div className="invisible absolute left-0 z-50 w-auto min-w-[200px] whitespace-normal rounded bg-black p-2 text-white opacity-0 group-hover:visible group-hover:opacity-100">
-                                                    {data.focusItem}
+                                                    {data.itemName}
                                                 </div>
                                             )}
                                         </td>
@@ -722,7 +862,12 @@ const ComponentsTab2 = () => {
                             <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => openAddDialog()}>
                                 등록
                             </button>
-                            <button type="button" className="btn btn-outline-dark mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3">
+                            <button
+                                onClick={handleDelete}
+                                type="button"
+                                className="btn btn-outline-dark mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3"
+                                disabled={selectedRows.size === 0}
+                            >
                                 삭제
                             </button>
                         </div>

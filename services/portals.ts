@@ -1,4 +1,5 @@
 import {
+    AuditLogRequest,
     BannerRequest,
     BannerRequestDTO,
     BannerRequestUpdateDTO,
@@ -10,11 +11,14 @@ import {
     GetAnswersRequest,
     GetContentCurrentRequest,
     GetContentRequest,
+    GetUserInfoDetailRequest,
+    GetUserInfosRequest,
     NoticeSiteShowRequest,
     PopupRequestDTO,
     PopupSearchRequest,
     PrivacyRequest,
     PrivacysRequest,
+    PublicationDetailRequest,
     PublicationsRequest,
     StdScheduleRequest,
     StdScheduleSiteRequest,
@@ -23,7 +27,9 @@ import {
     UpdatePrivacyRequest,
     UpdateStdScheduleRequest,
     UpdateStdScheduleSiteRequest,
+    UpdateUserInfoRequest,
     UpdateVideoRequest,
+    UserDeleteRequest,
     VideoRequest,
     VideosRequest,
 } from '@/types/parameters';
@@ -35,17 +41,22 @@ import {
     ContentVersion,
     DeleteBoardResponse,
     GetContentCurrentResponse,
+    GetUserInfosResponse,
+    MaskedUserInfo,
     NoticeSiteShow,
     NoticeSiteShowResponse,
     PopupInfoResponse,
     PrivacyResponse,
     PrivacysResponse,
+    Publication,
+    PublicationRequestDTO,
     PublicationsResponse,
     StdScheduleResponse,
     StdScheduleSite,
     StdScheduleSiteResponse,
     StdSchedulesResponse,
     UserDetails,
+    UserInfoDetail,
     VideoResponse,
     VideosResponse,
 } from '@/types/portals/types';
@@ -222,6 +233,23 @@ export const useApiPortals = () => {
         return postData<PublicationsResponse>('/api/v1/portal/cms/publications/get-publications', data);
     };
 
+    //postPublicationDetail
+    const postPublicationDetail = async (data: PublicationDetailRequest): Promise<Publication> => {
+        return postData<Publication>('/api/v1/portal/cms/publications/get-publication', data);
+    };
+
+    // createPublication
+    const postCreatePublication = async (file: File, reqDTO: PublicationRequestDTO): Promise<any> => {
+        const formData = new FormData();
+
+        // Append the file
+        formData.append('file', file);
+
+        // Append the request DTO as a string
+        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
+        return postData<any>('/api/v1/portal/cms/publications/create-publication', formData, 'multipart/form-data');
+    };
+
     // postGetVideos
     const postGetVideos = async (data: VideosRequest): Promise<VideosResponse> => {
         return postData<VideosResponse>('/api/v1/portal/cms/videos/get-videos', data);
@@ -262,9 +290,33 @@ export const useApiPortals = () => {
         return postData<Answer[]>('/api/v1/portal/cms/boards/get-answers', data);
     };
 
-    // createPublication
-    const postCreatePublication = async (data: CreatePublicationRequest): Promise<any> => {
-        return postData<any>('/api/v1/portal/cms/publications/create-publication', data);
+    //postUserInfos
+    const postUserInfos = async (data: GetUserInfosRequest, page = 0, size = 20): Promise<GetUserInfosResponse> => {
+        const url = `/api/v1/portal/cms/users/get-user-infos?page=${page}&size=${size}`;
+        return postData<GetUserInfosResponse>(url, data);
+    };
+
+    //postUserInfoDetail
+    const postUserInfoDetail = async (data: GetUserInfoDetailRequest): Promise<UserInfoDetail> => {
+        return postData<UserInfoDetail>('/api/v1/portal/cms/users/get-user-info', data);
+    };
+
+    //postMaskedUserInfo
+    const postMaskedUserInfo = async (data: GetUserInfoDetailRequest): Promise<MaskedUserInfo> => {
+        return postData<MaskedUserInfo>('/api/v1/portal/cms/users/get-masked-user-info', data);
+    };
+
+    const postUserDelete = async (data: UserDeleteRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/users/delete-user', data);
+    };
+
+    const postUpdateUserInfo = async (data: UpdateUserInfoRequest): Promise<void> => {
+        return postData<void>('/api/v1/portal/cms/users/update-user-info', data);
+    };
+
+    //postUserInfoAuditLog
+    const postUserInfoAuditLog = async (data: AuditLogRequest): Promise<void> => {
+        return postData<void>('/api/v1/portal/cms/logs/create-user-info-audit-log', data);
     };
 
     return {
@@ -276,6 +328,7 @@ export const useApiPortals = () => {
         postCreatePopup,
         postUpdatePopup,
         postCreatePublication,
+        postPublicationDetail,
         postGetStdScheduleSites,
         postGetStdScheduleSite,
         postUpdateStdScheduleSite,
@@ -291,6 +344,12 @@ export const useApiPortals = () => {
         postGetPrivacy,
         postCreatePrivacy,
         postUpdatePrivacy,
+        postUserInfos,
+        postUserInfoDetail,
+        postMaskedUserInfo,
+        postUserInfoAuditLog,
+        postUserDelete,
+        postUpdateUserInfo,
         postGetPublications,
         postGetVideos,
         postGetVideo,

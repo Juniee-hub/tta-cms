@@ -2,74 +2,24 @@
 
 import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
+import { useToast } from '@/hooks/use-toast';
+import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { useEffect, useState, Fragment } from 'react';
-import { useSelector } from 'react-redux';
+import { UserInfo, UserInfoDetail } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
+import { DataTable } from 'mantine-datatable';
+import { Fragment, useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
-const rowData = [
-    { number: '01', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '02', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '03', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '04', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '05', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '06', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '07', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '08', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '09', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '03', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '04', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '05', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '06', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '07', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '03', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '04', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '05', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '06', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '07', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '03', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '04', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '05', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '06', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '07', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '03', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '04', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '05', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '06', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-    { number: '07', id: 'vywnsral1234', name: '김표준', department: '소속', activationStatus: 'Y', firstLoginDate: '2024.00.00', lastLoginDate: '2024.00.00' },
-];
-
-type RowData = {
-    number: number;
-    id: string;
-    name: string;
-    department: string;
-    activationStatus: string;
-    firstLoginDate: string;
-    lastLoginDate: string;
+const defaultValue = {
+    purpose: '',
 };
 
 const MemberManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [modal2, setModal2] = useState(false);
-    // show/hide
-    const [page, setPage] = useState(1);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
     const [showDetailTable, setShowDetailTable] = useState(false);
-    const [selectedTitle, setSelectedTitle] = useState<string>('');
-    const [content, setContent] = useState('');
-
     const [search, setSearch] = useState('');
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
-
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
 
     const showHideColumns = (col: any, value: any) => {
@@ -79,6 +29,16 @@ const MemberManagerListTable = () => {
             setHideCols([...hideCols, col]);
         }
     };
+
+    const { toast } = useToast();
+    const { postUserInfos, postUserInfoDetail, postMaskedUserInfo, postUserInfoAuditLog } = useApiPortals();
+    const [users, setUsers] = useState<UserInfo[]>([]);
+    const [userDetail, setUserDetail] = useState<UserInfoDetail | null>(null);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [currentPage, setCurrentPage] = useState(1);
+    const pageSize = 20; // Number of rows per page
+
+    const [formData, setFormData] = useState(defaultValue);
 
     const cols = [
         { accessor: 'number', title: '순번' },
@@ -90,46 +50,70 @@ const MemberManagerListTable = () => {
         { accessor: 'lastLoginDate', title: '포털 마지막 접속일' },
     ];
 
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
+    const fetchUserData = async (page: number) => {
+        const requestData = {
+            searchType: 'name',
+            keyword: '',
+            ttaStaffFlag: 'Y',
+        };
 
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
-
-    useEffect(() => {
-        setInitialRecords(() => {
-            return rowData.filter((item) => {
-                return (
-                    item.name.toString().includes(search.toLowerCase()) ||
-                    item.department.toLowerCase().includes(search.toLowerCase()) ||
-                    item.activationStatus.toLowerCase().includes(search.toLowerCase()) ||
-                    item.firstLoginDate.toLowerCase().includes(search.toLowerCase()) ||
-                    item.lastLoginDate.toLowerCase().includes(search.toLowerCase())
-                );
-            });
-        });
-    }, [search]);
-
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
-
-    const handleRowClick = (record: RowData) => {
-        setSelectedTitle(record.name);
-        setShowDetailTable(true);
+        const response = await postUserInfos(requestData, page - 1, pageSize); // Adjust API to be 0-indexed
+        setUsers(response.content);
+        setTotalRecords(response.totalElements);
     };
+
+    // Fetch data on mount and when `currentPage` changes
+    useEffect(() => {
+        fetchUserData(currentPage);
+    }, [currentPage]);
+
+    const handleOpenUserDetail = async (loginId: string | undefined) => {
+        try {
+            if (!loginId) return;
+            const response = await postUserInfoDetail({ loginId });
+            setUserDetail(response);
+        } catch (error) {
+            console.error('Error fetching user detail:', error);
+        }
+    };
+
+    const handleMaskUser = async (loginId: string) => {
+        setShowDetailTable(true);
+        try {
+            const response = await postMaskedUserInfo({ loginId });
+            setUserDetail(response);
+        } catch (error) {
+            console.error('Error masking user:', error);
+        }
+    };
+
+    const handleOpenAuditLog = () => {
+        setModal2(true);
+        setFormData(defaultValue);
+    };
+
+    const handleRegisterAuditLog = async () => {
+        try {
+            const requestData = {
+                purpose: formData.purpose,
+                taskUserIp: '123.123.123.123',
+                targetUser: userDetail?.loginId || '',
+            }; // Fill in the rest of the fields
+            await postUserInfoAuditLog(requestData);
+            toast({
+                title: 'Audit log registered',
+            });
+            setModal2(false);
+            setFormData(defaultValue);
+        } catch (error) {
+            console.error('Error registering audit log:', error);
+        }
+    };
+
     const handleClose = () => {
         setShowDetailTable(false);
     };
-    const handleChange = (e) => {
-        setContent(e.target.value);
-    };
+
     return (
         <div className="panel mt-6">
             {!showDetailTable ? (
@@ -196,33 +180,31 @@ const MemberManagerListTable = () => {
                         </div>
                     </div>
                     <div className="detail-table">
-                        <DataTable
+                        <DataTable<UserInfo>
                             className="table-hover whitespace-nowrap"
-                            records={recordsData}
+                            withTableBorder={true}
+                            withColumnBorders
+                            striped
+                            highlightOnHover
+                            records={users}
                             columns={[
                                 {
-                                    accessor: 'number',
+                                    accessor: 'loginId',
                                     title: '순번',
                                     sortable: true,
                                     hidden: hideCols.includes('number'),
                                     textAlign: 'center',
                                 },
-                                {
-                                    accessor: 'id',
-                                    title: 'ID',
-                                    sortable: true,
-                                    hidden: hideCols.includes('id'),
-                                    textAlign: 'center',
-                                },
+
                                 {
                                     accessor: 'name',
                                     title: '이름',
                                     sortable: true,
                                     textAlign: 'center',
-                                    render: (record) => (
+                                    render: (record: UserInfo) => (
                                         <div className="flex justify-center">
-                                            <button onClick={() => handleRowClick(record as RowData)} className="w-full text-left text-blue-500 underline">
-                                                {(record as RowData).name}
+                                            <button onClick={() => handleMaskUser(record.loginId)} className="w-full text-left text-blue-500 underline">
+                                                {record.name}
                                             </button>
                                         </div>
                                     ),
@@ -235,14 +217,14 @@ const MemberManagerListTable = () => {
                                     textAlign: 'center',
                                 },
                                 {
-                                    accessor: 'activationStatus',
+                                    accessor: 'activeFlag',
                                     title: '활성화 여부',
                                     sortable: true,
                                     hidden: hideCols.includes('activationStatus'),
                                     textAlign: 'center',
                                 },
                                 {
-                                    accessor: 'firstLoginDate',
+                                    accessor: 'createdDate',
                                     title: '포털 최초 접속일',
                                     sortable: true,
                                     textAlign: 'center',
@@ -256,17 +238,10 @@ const MemberManagerListTable = () => {
                                     textAlign: 'center',
                                 },
                             ]}
-                            highlightOnHover
-                            totalRecords={initialRecords.length}
+                            totalRecords={totalRecords}
                             recordsPerPage={pageSize}
-                            page={page}
-                            onPageChange={(p) => setPage(p)}
-                            onRecordsPerPageChange={setPageSize}
-                            recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                            sortStatus={sortStatus}
-                            onSortStatusChange={setSortStatus}
-                            minHeight={200}
-                            withTableBorder={true}
+                            page={currentPage}
+                            onPageChange={setCurrentPage}
                         />
                     </div>
                 </>
@@ -278,19 +253,19 @@ const MemberManagerListTable = () => {
                             <h2 className="mb-4 text-lg font-semibold">TTA 통합회원정보</h2>
                             <div className="grid grid-cols-8 gap-4 rounded bg-[#dde7ee] p-6">
                                 <label className="flex items-center">회원ID</label>
-                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" value="navymrn1234" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" defaultValue={userDetail?.loginId} readOnly />
 
                                 <label className="flex items-center">성명</label>
-                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" value="김포준" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" defaultValue={userDetail?.username} readOnly />
 
                                 <label className="flex items-center">이메일</label>
-                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly defaultValue={userDetail?.email} />
 
                                 <label className="flex items-center">업종</label>
-                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly defaultValue={userDetail?.industry} />
 
                                 <label className="flex items-center">업무분야</label>
-                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly defaultValue={userDetail?.bizCategory} />
                             </div>
                         </div>
 
@@ -299,28 +274,42 @@ const MemberManagerListTable = () => {
                             <h2 className="mb-4 text-lg font-semibold">표준화 포탈 회원정보</h2>
                             <div className="grid grid-cols-8 gap-4 rounded bg-[#dde7ee] p-6">
                                 <label className="flex items-center">연락처</label>
-                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly />
+                                <input
+                                    type="text"
+                                    className="col-span-7 rounded-md border border-gray-300 p-2"
+                                    readOnly
+                                    value={userDetail?.telephoneHead ? `${userDetail?.telephoneHead} - ${userDetail?.telephoneMid} - ${userDetail?.telephoneTail}` : ''}
+                                />
 
                                 <label className="flex items-center">소속</label>
-                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" value="(주)한국정보통신" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" defaultValue={userDetail?.company} readOnly />
 
                                 <label className="flex items-center">부서</label>
-                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly defaultValue={userDetail?.department} />
 
                                 <label className="flex items-center">직위</label>
-                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly />
+                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly defaultValue={userDetail?.position} />
                             </div>
                         </div>
 
                         <div className="flex justify-end">
                             <div>
-                                <div className="flex items-end justify-center">
-                                    <button type="button" onClick={() => setModal2(true)} className="btn btn-dark">
+                                <div className="flex items-end justify-center gap-4">
+                                    <button type="button" onClick={() => handleOpenUserDetail(userDetail?.loginId)} className="btn btn-grey">
+                                        가득한
+                                    </button>
+                                    <button type="button" onClick={handleOpenAuditLog} className="btn btn-dark">
                                         마스킹 해제
                                     </button>
                                 </div>
                                 <Transition appear show={modal2} as={Fragment}>
-                                    <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
+                                    <Dialog
+                                        as="div"
+                                        open={modal2}
+                                        onClose={() => {
+                                            setModal2(false);
+                                        }}
+                                    >
                                         <Transition.Child
                                             as={Fragment}
                                             enter="ease-out duration-300"
@@ -351,17 +340,17 @@ const MemberManagerListTable = () => {
                                                             <div className="col-span-2 flex items-center justify-center border-r bg-gray-100 p-2 text-center text-sm font-semibold">열람사유</div>
                                                             <div className="col-span-10 bg-white p-2">
                                                                 <textarea
-                                                                    name="content"
+                                                                    name="purpose"
                                                                     placeholder="텍스트 입력"
                                                                     className="h-full w-full resize-none rounded border p-2 focus:outline-none"
-                                                                    value={content}
-                                                                    onChange={handleChange}
+                                                                    defaultValue={formData.purpose}
+                                                                    onChange={(e) => setFormData({ ...formData, purpose: e.target.value })}
                                                                 />
                                                             </div>
                                                         </div>
 
                                                         <div className="my-10 flex items-center justify-center pr-2">
-                                                            <button type="button" className="btn btn-dark" onClick={() => setModal2(false)} disabled={content === ''}>
+                                                            <button type="button" className="btn btn-dark" onClick={handleRegisterAuditLog} disabled={formData.purpose === ''}>
                                                                 완료
                                                             </button>
                                                         </div>

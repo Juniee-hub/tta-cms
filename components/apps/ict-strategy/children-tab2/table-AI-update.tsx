@@ -2,6 +2,7 @@ import React, { Fragment, useEffect, useState } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import IconX from '@/components/icon/icon-x';
 import ClassifyDialog from './classify-dialog';
+import { useApiPortals } from '@/services/icts';
 
 interface AIUPdateTablelogProps {
     showTaleAI: boolean;
@@ -12,6 +13,8 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI }: AIUPdateTablelogProps) => 
     const [openClassify, setOpenClassify] = useState(false);
     const [selectedRows, setSelectedRows] = useState<number[]>([]);
     const [selectAll, setSelectAll] = useState(false);
+    const { getLevel } = useApiPortals();
+    const [levels, setLevels] = useState<any>([]);
     const upperTableData = [
         {
             no: 1,
@@ -222,6 +225,23 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI }: AIUPdateTablelogProps) => 
         },
     ];
 
+    const handleApply = async () => {
+        try {
+            const response = await getLevel({
+                levelId: 1,
+                modelId: 1
+
+            });
+
+            if (response) {
+                setLevels(response);
+                setOpenClassify(true);
+            }
+        } catch (error) {
+            console.error('Failed to get levels:', error);
+        }
+    };
+
     const handleSelectAll = (checked: boolean) => {
         setSelectAll(checked);
         if (checked) {
@@ -354,7 +374,10 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI }: AIUPdateTablelogProps) => 
                                                 </table>
                                             </div>
                                             <div className="mt-4 flex justify-end space-x-2">
-                                                <button className="btn btn-success" onClick={() => setOpenClassify(true)}>
+                                                <button
+                                                    className="btn btn-success"
+                                                    onClick={handleApply}
+                                                >
                                                     반영 마치기
                                                 </button>
                                                 <button className="btn btn-primary">반영</button>

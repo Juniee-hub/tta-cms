@@ -220,6 +220,11 @@ export interface PrivacyResponse {
     updater: string;
 }
 
+export interface PublicationFile {
+    fileId: number;
+    fileName: string;
+}
+
 export interface Publication {
     publicationId: number;
     mainSection: string;
@@ -233,7 +238,7 @@ export interface Publication {
     title: string;
     writer: string;
     summary: string;
-    files: number[]; // Array of file IDs
+    files: PublicationFile[]; // Array of file IDs
 }
 
 export interface PublicationsResponse {
@@ -319,4 +324,48 @@ export interface PublicationRequestDTO {
     writer: string;
     department: string;
     summary: string;
+}
+
+export interface UserInfo {
+    loginId: string; // User's login ID
+    name: string; // User's name
+    company: string; // Company name
+    department: string; // Department name
+    position: string; // User's position
+    activeFlag: string; // Active status
+    createdDate: string; // Date the user was created
+    lastLoginDate: string; // Date of the last login
+}
+
+export interface UserInfoDetail {
+    loginId: string;
+    username: string;
+    email?: string;
+    industry?: string;
+    bizCategory?: string;
+    telephoneHead?: string;
+    telephoneMid?: string;
+    telephoneTail?: string;
+    company: string;
+    department?: string | undefined;
+    position?: string | undefined;
+}
+
+export interface GetUserInfosResponse {
+    content: UserInfo[]; // List of user information
+    pageable: Pageable; // Pagination details
+    totalElements: number; // Total number of elements
+    totalPages: number; // Total number of pages
+    last: boolean; // Whether it's the last page
+    numberOfElements: number; // Number of elements in the current page
+    first: boolean; // Whether it's the first page
+    size: number; // Size of the page
+    number: number; // Current page number
+    empty: boolean; // Whether the content is empty
+}
+
+export interface MaskedUserInfo {
+    loginId: string;
+    username: string;
+    company: string;
 }

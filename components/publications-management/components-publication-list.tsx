@@ -14,6 +14,7 @@ import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import IconPdf from '../icon/icon-pdf';
 import IconX from '../icon/icon-x';
+import { set } from 'lodash';
 
 const ComponentsPublicationList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -35,7 +36,7 @@ const ComponentsPublicationList = () => {
     const [addContactModal, setAddContactModal] = useState<any>(false);
     const [editmode, setEditmode] = useState(false);
 
-    const [file, setFile] = useState<any>(null);
+    const [files, setFiles] = useState<any>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [search, setSearch] = useState('');
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
@@ -53,19 +54,6 @@ const ComponentsPublicationList = () => {
         setAddContactModal(true);
     };
 
-    const changeValue = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { id, value } = e.target;
-        setParams((prev) => ({ ...prev, [id]: value }));
-    };
-
-    const handleSelectDate = (id: string, value: string) => {
-        setParams((prev) => ({ ...prev, [id]: value }));
-    };
-
-    const handleTitleClick = (id: string) => {
-        setAddContactModal(true);
-    };
-
     const handleUploadClick = () => {
         if (fileInputRef.current) {
             fileInputRef.current.click();
@@ -74,15 +62,16 @@ const ComponentsPublicationList = () => {
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
+        console.log(selectedFile);
+
         if (selectedFile) {
-            setFile(selectedFile);
-            const base64 = await fileToBase64(selectedFile);
-            setParams((prev) => ({ ...prev, files: [...(prev.files || []), base64] }));
+            // Add the selected file to the files array
+            setFiles((prevFiles) => [...prevFiles, selectedFile]);
         }
     };
 
     const handleRemoveFile = () => {
-        setFile(null);
+        setFiles([]);
         setParams((prev) => ({ ...prev, file: undefined }));
         if (fileInputRef.current) {
             fileInputRef.current.value = ''; // Clear the file input value
@@ -108,7 +97,7 @@ const ComponentsPublicationList = () => {
         { accessor: 'downloadNumber', title: 'PDF 다운로드 수' },
     ];
 
-    const { postGetPublications, postCreatePublication } = useApiPortals();
+    const { postGetPublications, postCreatePublication, postPublicationDetail } = useApiPortals();
     const [publications, setPublications] = useState<Publication[]>([]);
 
     const fetchPublications = async () => {
@@ -130,19 +119,26 @@ const ComponentsPublicationList = () => {
         }
     };
 
-    const handleCreatePublication = async () => {
-        const reqPub: CreatePublicationRequest = params;
-
+    const handlePublicationDetail = async (publicationId: number) => {
+        setAddContactModal(true);
+        setEditmode(true);
         try {
-            const response = await postCreatePublication(reqPub);
-            console.log('Banner created without user details:', response);
+            const response = await postPublicationDetail({ publicationId });
+            setParams(response);
+        } catch (error) {
+            console.error('Error fetching publication detail:', error);
+        }
+    };
+
+    const handleCreatePublication = async () => {
+        try {
+            await postCreatePublication(files, params);
             setAddContactModal(false);
             setParams(defaultParams);
-            setFile(null);
+            setFiles([]);
             fetchPublications();
         } catch (error) {
             console.error('Error creating banner:', error);
-            setAddContactModal(false);
         }
     };
 
@@ -237,7 +233,7 @@ const ComponentsPublicationList = () => {
                             title: '제목',
                             sortable: true,
                             textAlign: 'center',
-                            render: ({ publicationId, title }) => <button onClick={() => handleTitleClick(`${publicationId}`)}>{`${title}`}</button>,
+                            render: ({ publicationId, title }) => <button className="text-primary underline" onClick={() => handlePublicationDetail(publicationId)}>{`${title}`}</button>,
                         },
                         {
                             accessor: 'publishedDate',
@@ -313,7 +309,7 @@ const ComponentsPublicationList = () => {
                                                     placeholder="구분을 입력해주세요"
                                                     className="form-input"
                                                     defaultValue={editmode ? params.department : ''}
-                                                    onChange={(e) => changeValue(e)}
+                                                    onChange={(e) => setParams((prev) => ({ ...prev, department: e.target.value }))}
                                                 />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -329,7 +325,8 @@ const ComponentsPublicationList = () => {
                                                     className="form-input"
                                                     onChange={(dates) => {
                                                         const formattedDate = dates.length > 0 ? dates[0].toISOString().slice(0, 7) : ''; // Format as "YYYY-MM"
-                                                        handleSelectDate('publishedDate', formattedDate);
+                                                        // handleSelectDate('publishedDate', formattedDate);
+                                                        setParams((prev) => ({ ...prev, publishedDate: formattedDate }));
                                                     }}
                                                 />
                                             </div>
@@ -343,7 +340,7 @@ const ComponentsPublicationList = () => {
                                                     placeholder="제목을 입력해주세요"
                                                     className="form-input"
                                                     defaultValue={editmode ? params.title : ''}
-                                                    onChange={(e) => changeValue(e)}
+                                                    onChange={(e) => setParams((prev) => ({ ...prev, title: e.target.value }))}
                                                 />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -356,7 +353,7 @@ const ComponentsPublicationList = () => {
                                                     placeholder="작성자를 입력해 주세요"
                                                     className="form-input"
                                                     defaultValue={editmode ? params.writer : ''}
-                                                    onChange={(e) => changeValue(e)}
+                                                    onChange={(e) => setParams((prev) => ({ ...prev, writer: e.target.value }))}
                                                 />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -372,11 +369,11 @@ const ComponentsPublicationList = () => {
                                                         type="text"
                                                         id="attachment"
                                                         placeholder="No file selected"
-                                                        value={file ? file.name : ''}
+                                                        value={files ? files[0]?.name : ''}
                                                         readOnly
-                                                        className={`form-input rounded-l-none ${file && 'rounded-none'}`}
+                                                        className={`form-input rounded-l-none ${files && 'rounded-none'}`}
                                                     />
-                                                    {file && (
+                                                    {files && (
                                                         <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
                                                             파일삭제
                                                         </button>
@@ -393,7 +390,7 @@ const ComponentsPublicationList = () => {
                                                     className="form-textarea min-h-[130px] resize-none"
                                                     placeholder="요약(키워드)를 입력해주세요"
                                                     defaultValue={editmode ? params.summary : ''}
-                                                    onChange={(e) => changeValue(e)}
+                                                    onChange={(e) => setParams((prev) => ({ ...prev, summary: e.target.value }))}
                                                 ></textarea>
                                             </div>
                                             <div className={`mt-8 flex items-center ${editmode ? 'justify-between' : 'justify-end'}`}>

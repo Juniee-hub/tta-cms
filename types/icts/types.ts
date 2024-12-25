@@ -146,6 +146,22 @@ export interface CreateEntryResponse {
 }
 
 export interface KeywordLinksResponse {
+    content: KeywordLinkItem[];
+    totalElements: number;
+    totalPages: number;
+    pageable: {
+        pageNumber: number;
+        pageSize: number;
+    };
+}
+
+export interface KeywordLinkResponse {
+    title: string;
+    codeName: string;
+    detailId: number;
+}
+
+export interface KeywordLinkItem {
     keywordLinkId: number;
     subCodeId: number;
     techFieldId: number;
@@ -153,11 +169,11 @@ export interface KeywordLinksResponse {
     techField: string;
     version: number;
     targetTechName: string;
-    itemName: string;
-    ictChildId: number;
-    startPage: number;
-    endPage: number;
-    levels: number;
+    itemName: string | null;
+    ictChildId: number | null;
+    startPage: number | null;
+    endPage: number | null;
+    levels: any[];
 }
 
 export interface IctPlanMastersResponse {
@@ -195,4 +211,27 @@ export interface FusionServiceEntryResponse {
     stdDesc: string;
     fusionService: number;
     fusionServiceName: string;
+}
+
+export interface DeleteKeywordLinkResponse {
+    success: boolean;
+    message?: string;
+}
+
+export interface UpdateDataLevelsResponse {
+    entryId: number;
+    stdOrg: string;
+    stdOrg1: string;
+    stdOrg2: string;
+    stdOrg3: string;
+    stdNum: string;
+    stdName: string;
+    categoryName: string;
+    stdDesc: string;
+    categoryId: number;
+    url: string;
+    acceptedYear: string;
+    fusionService: number;
+    displayOrder: number;
+    levelList: number[];
 }

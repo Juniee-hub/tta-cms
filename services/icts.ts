@@ -2,15 +2,18 @@ import {
     CreateEntryResponse,
     DataModelsResponse,
     DeleteEntryResponse,
+    DeleteKeywordLinkResponse,
     DeleteResponse,
     FusionServiceEntryResponse,
     FusionServiceResponse,
     IctPlanDetailResponse,
     IctPlanMastersResponse,
+    KeywordLinkResponse,
     KeywordLinksResponse,
     LevelResponse,
     RoadmapsDetailsResponse,
     RoadmapsResponse,
+    UpdateDataLevelsResponse,
     UpdateDatasResponse,
     UpdateKeywordLinkResponse,
     UtilizationmapsDetailsResponse,
@@ -19,11 +22,13 @@ import {
 import {
     CreateEntryRequest,
     DeleteEntryRequest,
+    DeleteKeywordLinkRequest,
     DeleteRoadmapsDetailsRequest,
     DeleteRoadmapsRequest,
     DeleteUtilizationmapsRequest,
     FusionServiceEntryRequest,
     IctPlanDetailRequest,
+    KeywordLinkRequest,
     KeywordLinksRequest,
     LevelRequest,
     RoadmapDetailsCreateDTORequest,
@@ -32,6 +37,7 @@ import {
     RoadmapRequestUpdateDTO,
     RoadmapsDetailsRequest,
     RoadmapsRequest,
+    UpdateDataLevelsRequest,
     UpdateDatasRequest,
     UpdateEntryRequest,
     UpdateKeywordLinkRequest,
@@ -178,11 +184,19 @@ export const useApiPortals = () => {
     };
 
     const deleteEntry = async (request: DeleteEntryRequest): Promise<DeleteEntryResponse> => {
-        return postData<DeleteEntryResponse>('/api/v1/strategy/cms/models/datas/update-entry', request);
+        return postData<DeleteEntryResponse>('/api/v1/strategy/cms/models/datas/delete-entry', request);
     };
 
     const getKeywordLinks = async (request: KeywordLinksRequest): Promise<KeywordLinksResponse> => {
         return postData<KeywordLinksResponse>('/api/v1/strategy/cms/models/datas/get-keyword-links', request);
+    };
+
+    const getKeywordLink = async (request: KeywordLinkRequest): Promise<KeywordLinkResponse> => {
+        return postData<KeywordLinkResponse>('/api/v1/strategy/cms/models/datas/get-keyword-link', request);
+    };
+
+    const deleteKeywordLink = async (request: DeleteKeywordLinkRequest): Promise<DeleteKeywordLinkResponse> => {
+        return postData<DeleteKeywordLinkResponse>('/api/v1/strategy/cms/models/datas/delete-keyword-links', request);
     };
 
     const getIctPlanMasters = async (): Promise<IctPlanMastersResponse> => {
@@ -194,7 +208,7 @@ export const useApiPortals = () => {
     };
 
     const updateKeywordLink = async (request: UpdateKeywordLinkRequest): Promise<UpdateKeywordLinkResponse> => {
-        return postData<UpdateKeywordLinkResponse>('/api/v1/strategy/cms/models/datas/update-entry', request);
+        return postData<UpdateKeywordLinkResponse>('/api/v1/strategy/cms/models/datas/update-keyword-link', request);
     };
 
     const getFusionService = async (): Promise<FusionServiceResponse> => {
@@ -203,6 +217,10 @@ export const useApiPortals = () => {
 
     const getFusionServiceEntry = async (request: FusionServiceEntryRequest): Promise<FusionServiceEntryResponse> => {
         return postData<FusionServiceEntryResponse>('/api/v1/strategy/cms/models/datas/get-fusion-service-entry', request);
+    };
+
+    const getUpdateDataLevels = async (request: UpdateDataLevelsRequest): Promise<UpdateDataLevelsResponse> => {
+        return postData<UpdateDataLevelsResponse>('api/v1/strategy/cms/models/datas/get-update-data-levels', request);
     };
 
     return {
@@ -234,5 +252,8 @@ export const useApiPortals = () => {
         updateKeywordLink,
         getFusionService,
         getFusionServiceEntry,
+        deleteKeywordLink,
+        getKeywordLink,
+        getUpdateDataLevels,
     };
 };
