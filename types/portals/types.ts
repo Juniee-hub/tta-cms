@@ -369,3 +369,71 @@ export interface MaskedUserInfo {
     username: string;
     company: string;
 }
+
+export interface GetBoardResponse {
+    boardId: number;
+    siteNameEng: string;
+    boardType: number;
+    title: string;
+    content: string;
+    faqClass: number;
+    processStatus: number;
+    faqClassName: string;
+    processStatusName: string;
+    secretFlag: string;
+    potShowFlag: string;
+    createdDate: string;
+    updatedDate: string;
+    creator: string;
+    updaterName: string;
+    fileId: number;
+    fileName: string;
+}
+
+export interface GetBoardsResponse {
+    content: GetBoardsItem[];
+    totalElements: number;
+    totalPages: number;
+    pageable: {
+        pageNumber: number;
+        pageSize: number;
+    };
+}
+
+export interface GetBoardsItem {
+    boardId: number;
+    title: string;
+    viewCount: number;
+    faqClass: string;
+    processStatus: string;
+    secretFlag: string;
+    potShowFlag: string;
+    createdDate: string;
+    fileId: number;
+    creator: string;
+}
+
+export interface GetIpsResponse {
+    content: GetIpsItem[];
+    totalElements: number;
+    totalPages: number;
+    pageable: {
+        pageNumber: number;
+        pageSize: number;
+    };
+}
+
+export interface GetIpsItem {
+    ipId: number;
+    name: string;
+    ipAddr: string;
+    permitFlag: string;
+    createdDate: string;
+}
+
+export interface GetIpResponse {
+    ipId: number;
+    name: string;
+    ipAddr: string;
+    permitFlag: string;
+}

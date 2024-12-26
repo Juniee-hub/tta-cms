@@ -172,6 +172,11 @@ export interface GetAnswersRequest {
     boardId: number; // ID of the board to fetch answers for
 }
 
+export interface CreateAnswersRequest {
+    boardId: number;
+    answer: string; // ID of the board to fetch answers for
+}
+
 export interface CreatePublicationRequest {
     files: File[];
     reqDTO: PublicationRequestDTO;
@@ -429,4 +434,61 @@ export interface DeleteKeywordLinkRequest {
 export interface UpdateDataLevelsRequest {
     levelId: number;
     categoryId: number;
+}
+
+export interface GetBoardRequest {
+    boardId: number;
+}
+
+export interface GetBoardsRequest {
+    siteCodeId: number;
+    boardType: number;
+    searchType: string;
+    keyword: string;
+}
+
+export interface CreateBoardRequest {
+    siteCodeId: number;
+    boardType: number;
+    title: string;
+    content: string;
+    faqClass: number;
+    processStatus: number;
+    activeFlag: string;
+    potShowFlag: string;
+}
+
+export interface UpdateBoardRequest {
+    boardId: number;
+    siteCodeId: number;
+    title: string;
+    content: string;
+    faqClass: number;
+    processStatus: number;
+    secretFlag: string;
+    potShowFlag: string;
+    deleteFileId: number[];
+}
+
+export interface GetIpsRequest {
+    searchType: string;
+    keyword: string;
+    permitFlag: string;
+}
+
+export interface GetIpRequest {
+    ipId: number;
+}
+
+export interface CreateIpInfoRequest {
+    name: string;
+    ipAddr: string;
+    permitFlag: string;
+}
+
+export interface UpdateIpInfoRequest {
+    ipId: number;
+    name: string;
+    ipAddr: string;
+    permitFlag: string;
 }

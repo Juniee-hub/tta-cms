@@ -13,7 +13,7 @@ import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
 import { useApiPortals } from '@/services/portals';
 import { GetAnswersRequest } from '@/types/parameters';
-import { Answer } from '@/types/portals/types';
+import { Answer, GetBoardsItem } from '@/types/portals/types';
 
 const rowData = [
     { turn: '57', division: '회원가입 & 로그인', title: 'FAQ 제목', dateIssue: '2024.08', author: 'TTA (단순표출)' },
@@ -38,20 +38,55 @@ const ComponentsFaqList = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
+    // const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
     const [date1, setDate1] = useState<any>('2024-11-12');
     const [date, setDate] = useState<any>('2024-11-13');
-
     const [modal2, setModal2] = useState(false);
-
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
         direction: 'asc',
     });
+
+    const fetchBoardData = async () => {
+        try {
+            const response = await postGetBoards({
+                siteCodeId: 2,
+                boardType: 14,
+                searchType: '',
+                keyword: '',
+            });
+            setRecordsData(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error fetching board data:', error);
+        }
+    };
+
+    const handleGetBoard = async (boardId: number) => {
+        try {
+            const response = await postGetBoard({
+                boardId: boardId,
+            });
+            return response;
+        } catch (error) {
+            console.error('Error fetching board details:', error);
+        }
+    };
+    const handleDeleteBoard = async (boardId: number) => {
+        try {
+            const response = await postDeleteBoard({
+                boardId: boardId,
+            });
+            return response;
+        } catch (error) {
+            console.error('Error delete board details:', error);
+        }
+    };
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
 
@@ -68,12 +103,23 @@ const ComponentsFaqList = () => {
         setParams((prevParams) => ({ ...prevParams, [id]: value }));
     };
 
-    const handleTitleClick = (id: string) => {
-        const filteredData = rowData.find((row) => row.turn === id);
-        if (filteredData) {
-            setParams(filteredData);
+    const handleTitleClick = async (boardId: number) => {
+        try {
+            const [boardDetails, answersResponse] = await Promise.all([handleGetBoard(boardId), postGetAnswers({ boardId })]);
+
+            if (boardDetails && answersResponse.length > 0) {
+                setParams({
+                    ...defaultParams,
+                    ...boardDetails,
+                    description: answersResponse[0].answer,
+                });
+                setDate1(new Date(boardDetails.createdDate));
+            }
+
+            setAddContactModal(true);
+        } catch (error) {
+            console.error('Error fetching data:', error);
         }
-        setAddContactModal(true);
     };
 
     const cols = [
@@ -83,7 +129,7 @@ const ComponentsFaqList = () => {
         { accessor: 'dateIssue', title: '등록일' },
     ];
 
-    const { postGetAnswers } = useApiPortals();
+    const { postGetAnswers, postGetBoards, postGetBoard, postDeleteBoard, postCreateAnswers } = useApiPortals();
     const [modeEdit, setModeEdit] = useState<boolean>(false);
     const [answers, setAnswers] = useState<Answer[]>([]);
     const [answersDetail, setAnswersDetail] = useState<Answer>();
@@ -102,58 +148,72 @@ const ComponentsFaqList = () => {
         //TODO
     };
 
-    const openCreateNewAws = () => {
-        //TODO
+    const openCreateNewAws = async () => {
+        try {
+            const response = await postCreateAnswers({
+                boardId: 1,
+                answer: params.description,
+            });
+
+            if (response) {
+                openAddPublication();
+                fetchBoardData();
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
     };
 
     const openOpenNewAws = () => {
         setModeEdit(false);
+        setParams(JSON.parse(JSON.stringify(defaultParams)));
         setAddContactModal(true);
     };
 
-    const fetchAnswers = async () => {
-        const requestData: GetAnswersRequest = {
-            boardId: 1,
-        };
+    // const fetchAnswers = async () => {
+    //     const requestData: GetAnswersRequest = {
+    //         boardId: 1,
+    //     };
 
-        try {
-            const response = await postGetAnswers(requestData);
-            setAnswers(response);
-            console.log('Fetched Answers:', response);
-        } catch (error) {
-            console.error('Error fetching answers:', error);
-        }
-    };
+    //     try {
+    //         const response = await postGetAnswers(requestData);
+    //         setAnswers(response);
+    //         console.log('Fetched Answers:', response);
+    //     } catch (error) {
+    //         console.error('Error fetching answers:', error);
+    //     }
+    // };
 
     useEffect(() => {
-        fetchAnswers();
+        // fetchAnswers();
+        fetchBoardData();
     }, []);
 
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
 
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
+    // useEffect(() => {
+    //     const from = (page - 1) * pageSize;
+    //     const to = from + pageSize;
+    //     setRecordsData([...initialRecords.slice(from, to)]);
+    // }, [page, pageSize, initialRecords]);
 
-    useEffect(() => {
-        setInitialRecords(() => {
-            return rowData.filter((item) => {
-                return (
-                    item.division.toString().includes(search.toLowerCase()) || item.title.toLowerCase().includes(search.toLowerCase()) || item.dateIssue.toLowerCase().includes(search.toLowerCase())
-                );
-            });
-        });
-    }, [search]);
+    // useEffect(() => {
+    //     setInitialRecords(() => {
+    //         return rowData.filter((item) => {
+    //             return (
+    //                 item.division.toString().includes(search.toLowerCase()) || item.title.toLowerCase().includes(search.toLowerCase()) || item.dateIssue.toLowerCase().includes(search.toLowerCase())
+    //             );
+    //         });
+    //     });
+    // }, [search]);
 
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
+    // useEffect(() => {
+    //     const data = sortBy(initialRecords, sortStatus.columnAccessor);
+    //     setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
+    //     setPage(1);
+    // }, [sortStatus]);
 
     return (
         <div className="mt-6">
@@ -221,7 +281,7 @@ const ComponentsFaqList = () => {
             <div className="datatables">
                 <DataTable<Answer>
                     className="table-hover whitespace-nowrap"
-                    records={answers}
+                    records={recordsData as any[]}
                     columns={[
                         {
                             accessor: 'boardId',
@@ -231,25 +291,25 @@ const ComponentsFaqList = () => {
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'answerId',
+                            accessor: 'processStatus',
                             title: '구분',
                             sortable: true,
-                            hidden: hideCols.includes('answerId'),
+                            hidden: hideCols.includes('processStatus'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'answer',
+                            accessor: 'title',
                             title: '제목',
                             sortable: true,
                             textAlign: 'center',
-                            hidden: hideCols.includes('answer'),
+                            hidden: hideCols.includes('title'),
                         },
                         {
                             accessor: 'action1',
                             title: '수정',
                             sortable: true,
-                            render: ({ turn }: any) => (
-                                <button onClick={() => handleTitleClick(`${turn}`)} className="btn btn-success mx-auto">
+                            render: ({ boardId }: any) => (
+                                <button onClick={() => handleTitleClick(boardId)} className="btn btn-success mx-auto">
                                     수정
                                 </button>
                             ),
@@ -259,8 +319,8 @@ const ComponentsFaqList = () => {
                             accessor: 'action1',
                             title: '삭제',
                             sortable: true,
-                            render: (row: Answer) => (
-                                <button onClick={() => handleOpenDetail(row)} className="btn btn-danger mx-auto">
+                            render: ({ boardId }: any) => (
+                                <button onClick={() => handleDeleteBoard(boardId)} className="btn btn-danger mx-auto">
                                     삭제
                                 </button>
                             ),
@@ -357,7 +417,7 @@ const ComponentsFaqList = () => {
                                                 <label htmlFor="title" className="w-24 shrink-0">
                                                     작성자
                                                 </label>
-                                                <input id="author" type="text" placeholder="TTA (단순표출)" className="form-input" value={params.author} onChange={(e) => changeValue(e)} />
+                                                <input id="creator" type="text" placeholder="TTA (단순표출)" className="form-input" value={params.creator} onChange={(e) => changeValue(e)} />
                                             </div>
 
                                             <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
@@ -365,11 +425,11 @@ const ComponentsFaqList = () => {
                                                     Q 내용
                                                 </label>
                                                 <textarea
-                                                    id="description"
+                                                    id="content"
                                                     rows={3}
                                                     className="form-textarea min-h-[130px] resize-none"
                                                     placeholder="요약(키워드)를 입력해주세요"
-                                                    value={params.description}
+                                                    value={params.content}
                                                     onChange={(e) => changeValue(e)}
                                                 ></textarea>
                                             </div>
@@ -408,7 +468,7 @@ const ComponentsFaqList = () => {
                     </div>
                 </Dialog>
             </Transition>
-
+            {/* 
             <Transition appear show={modal2} as={Fragment}>
                 <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
@@ -450,7 +510,7 @@ const ComponentsFaqList = () => {
                         </div>
                     </div>
                 </Dialog>
-            </Transition>
+            </Transition> */}
         </div>
     );
 };

@@ -4,13 +4,19 @@ import {
     BannerRequestDTO,
     BannerRequestUpdateDTO,
     ContentVersionsRequest,
+    CreateAnswersRequest,
+    CreateBoardRequest,
+    CreateIpInfoRequest,
     CreatePrivacyRequest,
-    CreatePublicationRequest,
     CreateVideoRequest,
     DeleteBoardRequest,
     GetAnswersRequest,
+    GetBoardRequest,
+    GetBoardsRequest,
     GetContentCurrentRequest,
     GetContentRequest,
+    GetIpRequest,
+    GetIpsRequest,
     GetUserInfoDetailRequest,
     GetUserInfosRequest,
     NoticeSiteShowRequest,
@@ -23,7 +29,9 @@ import {
     StdScheduleRequest,
     StdScheduleSiteRequest,
     StdSchedulesRequest,
+    UpdateBoardRequest,
     UpdateContentRequest,
+    UpdateIpInfoRequest,
     UpdatePrivacyRequest,
     UpdateStdScheduleRequest,
     UpdateStdScheduleSiteRequest,
@@ -40,7 +48,11 @@ import {
     ContentDetail,
     ContentVersion,
     DeleteBoardResponse,
+    GetBoardResponse,
+    GetBoardsResponse,
     GetContentCurrentResponse,
+    GetIpResponse,
+    GetIpsResponse,
     GetUserInfosResponse,
     MaskedUserInfo,
     NoticeSiteShow,
@@ -55,7 +67,6 @@ import {
     StdScheduleSite,
     StdScheduleSiteResponse,
     StdSchedulesResponse,
-    UserDetails,
     UserInfoDetail,
     VideoResponse,
     VideosResponse,
@@ -280,14 +291,39 @@ export const useApiPortals = () => {
         return postData<NoticeSiteShowResponse>('/api/v1/portal/cms/boards/get-notice-site-show', data);
     };
 
-    // /postDeleteBoard
+    //postGetBoard
+    const postGetBoards = async (data: GetBoardsRequest): Promise<GetBoardsResponse> => {
+        return postData<GetBoardsResponse>('/api/v1/portal/cms/boards/get-boards', data);
+    };
+
+    //postGetBoard
+    const postGetBoard = async (data: GetBoardRequest): Promise<GetBoardResponse> => {
+        return postData<GetBoardResponse>('/api/v1/portal/cms/boards/get-board', data);
+    };
+
+    //postCreateBoard
+    const postCreateBoard = async (data: CreateBoardRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/boards/create-board', data);
+    };
+
+    //postUpdateBoard
+    const postUpdateBoard = async (data: UpdateBoardRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/boards/update-board', data);
+    };
+
+    // postDeleteBoard
     const postDeleteBoard = async (data: DeleteBoardRequest): Promise<DeleteBoardResponse> => {
         return postData<DeleteBoardResponse>('/api/v1/portal/cms/boards/delete-board', data);
     };
 
-    // /postGetAnswers
+    // postGetAnswers
     const postGetAnswers = async (data: GetAnswersRequest): Promise<Answer[]> => {
         return postData<Answer[]>('/api/v1/portal/cms/boards/get-answers', data);
+    };
+
+    // postCreateAnswers
+    const postCreateAnswers = async (data: CreateAnswersRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/boards/create-answer', data);
     };
 
     //postUserInfos
@@ -317,6 +353,23 @@ export const useApiPortals = () => {
     //postUserInfoAuditLog
     const postUserInfoAuditLog = async (data: AuditLogRequest): Promise<void> => {
         return postData<void>('/api/v1/portal/cms/logs/create-user-info-audit-log', data);
+    };
+
+    // postDeleteBoard
+    const postGetIps = async (data: GetIpsRequest): Promise<GetIpsResponse> => {
+        return postData<GetIpsResponse>('/api/v1/portal/cms/ips/get-ips', data);
+    };
+
+    const postGetIp = async (data: GetIpRequest): Promise<GetIpResponse> => {
+        return postData<GetIpResponse>('/api/v1/portal/cms/ips/get-ip', data);
+    };
+
+    const postCreateIpInfo = async (data: CreateIpInfoRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/ips/create-ip-info', data);
+    };
+
+    const postUpdateIpInfo = async (data: UpdateIpInfoRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/ips/update-ip-info', data);
     };
 
     return {
@@ -359,5 +412,14 @@ export const useApiPortals = () => {
         postGetNoticeSiteShow,
         postDeleteBoard,
         postGetAnswers,
+        postGetBoard,
+        postCreateBoard,
+        postUpdateBoard,
+        postGetBoards,
+        postCreateAnswers,
+        postGetIps,
+        postCreateIpInfo,
+        postUpdateIpInfo,
+        postGetIp,
     };
 };

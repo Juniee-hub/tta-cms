@@ -11,6 +11,8 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
+import { useApiPortals } from '@/services/portals';
+import { GetBoardsItem } from '@/types/portals/types';
 
 const rowData = [
     { turn: '57', category: '사이트 구분', title: '서브 사이트 선택', dateIssue: '2024.08' },
@@ -24,18 +26,31 @@ const ComponentsDataRoomList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     const defaultParams = {
-        turn: '',
-        division: '',
+        boardId: 0,
+        siteNameEng: '',
+        boardType: 0,
         title: '',
-        user: '',
+        content: '',
+        faqClass: 0,
+        processStatus: 0,
+        faqClassName: '',
+        processStatusName: '',
+        secretFlag: '',
+        potShowFlag: '',
+        createdDate: '',
+        updatedDate: '',
+        creator: '',
+        updaterName: '',
+        fileId: 0,
+        fileName: '',
     };
-
     // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
+    // const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
     const [date1, setDate1] = useState<any>('2024-11-10');
@@ -52,6 +67,37 @@ const ComponentsDataRoomList = () => {
     });
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
+    const { postGetBoards, postGetBoard, postDeleteBoard } = useApiPortals();
+
+    const fetchBoardData = async () => {
+        try {
+            const response = await postGetBoards({
+                siteCodeId: 2,
+                boardType: 15,
+                searchType: '',
+                keyword: '',
+            });
+            setRecordsData(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error fetching board data:', error);
+        }
+    };
+
+    const handleGetBoard = async (boardId: number) => {
+        try {
+            const response = await postGetBoard({
+                boardId: boardId,
+            });
+            return response;
+        } catch (error) {
+            console.error('Error fetching board details:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchBoardData();
+    }, []);
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
@@ -71,12 +117,26 @@ const ComponentsDataRoomList = () => {
         setParams((prevParams) => ({ ...prevParams, [id]: value }));
     };
 
-    const handleTitleClick = (id: string) => {
-        const filteredData = rowData.find((row) => row.turn === id);
-        if (filteredData) {
-            setParams(filteredData);
+    const handleTitleClick = async (boardId: number) => {
+        const boardDetails = await handleGetBoard(boardId);
+        if (boardDetails) {
+            setParams({
+                ...defaultParams,
+                ...boardDetails,
+            });
+            setDate1(new Date(boardDetails.createdDate));
         }
         setAddContactModal(true);
+    };
+    const handleDeleteBoard = async (boardId: number) => {
+        try {
+            const response = await postDeleteBoard({
+                boardId: boardId,
+            });
+            return response;
+        } catch (error) {
+            console.error('Error delete board details:', error);
+        }
     };
 
     const handleFileChange = (e) => {
@@ -105,27 +165,27 @@ const ComponentsDataRoomList = () => {
         setPage(1);
     }, [pageSize]);
 
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
+    // useEffect(() => {
+    //     const from = (page - 1) * pageSize;
+    //     const to = from + pageSize;
+    //     setRecordsData([...initialRecords.slice(from, to)]);
+    // }, [page, pageSize, initialRecords]);
 
-    useEffect(() => {
-        setInitialRecords(() => {
-            return rowData.filter((item) => {
-                return (
-                    item.category.toString().includes(search.toLowerCase()) || item.title.toLowerCase().includes(search.toLowerCase()) || item.dateIssue.toLowerCase().includes(search.toLowerCase())
-                );
-            });
-        });
-    }, [search]);
+    // useEffect(() => {
+    //     setInitialRecords(() => {
+    //         return rowData.filter((item) => {
+    //             return (
+    //                 item.category.toString().includes(search.toLowerCase()) || item.title.toLowerCase().includes(search.toLowerCase()) || item.dateIssue.toLowerCase().includes(search.toLowerCase())
+    //             );
+    //         });
+    //     });
+    // }, [search]);
 
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
+    // useEffect(() => {
+    //     const data = sortBy(initialRecords, sortStatus.columnAccessor);
+    //     setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
+    //     setPage(1);
+    // }, [sortStatus]);
 
     return (
         <div className="mt-6">
@@ -193,41 +253,48 @@ const ComponentsDataRoomList = () => {
             <div className="datatables">
                 <DataTable
                     className="table-hover whitespace-nowrap"
-                    records={recordsData}
+                    records={recordsData as any[]}
                     columns={[
                         {
-                            accessor: 'turn',
+                            accessor: 'boardId',
                             title: '순번',
                             sortable: true,
                             hidden: hideCols.includes('turn'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'category',
+                            accessor: 'title',
                             title: '사이트 구분',
                             sortable: true,
                             hidden: hideCols.includes('category'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'title',
-                            title: '제목',
-                            sortable: true,
-                            textAlign: 'center',
-                            hidden: hideCols.includes('title'),
-                        },
-                        {
-                            accessor: 'dateIssue',
+                            accessor: 'createdDate',
                             title: '등록일',
                             sortable: true,
-                            hidden: hideCols.includes('dateIssue'),
+                            hidden: hideCols.includes('createdDate'),
+                            textAlign: 'center',
+                            render: ({ createdDate }: any) => {
+                                const date = new Date(createdDate);
+                                return date
+                                    .toLocaleDateString('ko-KR', {
+                                        year: 'numeric',
+                                        month: '2-digit',
+                                        day: '2-digit',
+                                    })
+                                    .split('.')
+                                    .slice(0, 3)
+                                    .join('-')
+                                    .trim();
+                            },
                         },
                         {
                             accessor: 'action1',
                             title: '수정',
                             sortable: true,
-                            render: ({ turn }: any) => (
-                                <button onClick={() => handleTitleClick(`${turn}`)} className="btn btn-success mx-auto">
+                            render: ({ boardId }: any) => (
+                                <button onClick={() => handleTitleClick(boardId)} className="btn btn-success mx-auto">
                                     수정
                                 </button>
                             ),
@@ -237,8 +304,8 @@ const ComponentsDataRoomList = () => {
                             accessor: 'action1',
                             title: '삭제',
                             sortable: true,
-                            render: ({ turn }: any) => (
-                                <button onClick={() => setModal2(true)} className="btn btn-danger mx-auto">
+                            render: ({ boardId }: any) => (
+                                <button onClick={() => handleDeleteBoard(boardId)} className="btn btn-danger mx-auto">
                                     삭제
                                 </button>
                             ),
@@ -246,7 +313,7 @@ const ComponentsDataRoomList = () => {
                         },
                     ]}
                     highlightOnHover
-                    totalRecords={initialRecords.length}
+                    totalRecords={totalRecords}
                     recordsPerPage={pageSize}
                     page={page}
                     onPageChange={(p) => setPage(p)}
@@ -299,7 +366,7 @@ const ComponentsDataRoomList = () => {
                                                     className="form-input"
                                                     onChange={(date) => setDate1(date)}
                                                 />
-                                                <input type="text" id="dateExport" value={date1} className="hidden" />
+                                                <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
                                             </div>
                                             {params.turn && (
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -319,7 +386,7 @@ const ComponentsDataRoomList = () => {
                                                 <label htmlFor="title" className="w-24 shrink-0">
                                                     제목
                                                 </label>
-                                                <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.category} onChange={(e) => changeValue(e)} />
+                                                <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="title" className="w-24 shrink-0">

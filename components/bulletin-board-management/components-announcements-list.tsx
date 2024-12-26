@@ -88,14 +88,50 @@ const ComponentsAnnouncementsList = () => {
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
     const [date1, setDate1] = useState<any>('2024-11');
-
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
         direction: 'asc',
     });
-
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
+
+    const fetchBoardData = async () => {
+        const response = await postGetBoards({
+            siteCodeId: 2,
+            boardType: 12,
+            searchType: '',
+            keyword: '',
+        });
+        console.log('response api get update data levels', response);
+    };
+
+    const handleGetBoard = async () => {
+        const response = await postGetBoard({
+            boardId: 2,
+        });
+        console.log('response api get update data levels', response);
+    };
+
+    const handleDeleteBoard = async () => {
+        const response = await postDeleteBoard({
+            boardId: 2,
+        });
+        console.log('response api get update data levels', response);
+    };
+
+    // const handleCreateBoard = async () => {
+    //     const response = await postCreateBoard({
+    //         boardId: 2,
+    //     });
+    //     console.log('response api get update data levels', response);
+    // };
+
+    // const handleUpdateBoard = async () => {
+    //     const response = await postUpdateBoard({
+    //         boardId: 2,
+    //     });
+    //     console.log('response api get update data levels', response);
+    // };
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
@@ -116,7 +152,7 @@ const ComponentsAnnouncementsList = () => {
         { accessor: 'activate', title: '표출여부' },
     ];
 
-    const { postGetNoticeSiteShows, postGetNoticeSiteShow } = useApiPortals();
+    const { postGetNoticeSiteShows, postGetNoticeSiteShow, postDeleteBoard, postGetBoard, postCreateBoard, postUpdateBoard, postGetBoards } = useApiPortals();
     const [noticeSiteShows, setNoticeSiteShows] = useState<NoticeSiteShow[]>([]);
     const [noticeSiteDetail, setNoticeSiteDetail] = useState<NoticeSiteShowResponse>();
 
@@ -156,6 +192,7 @@ const ComponentsAnnouncementsList = () => {
 
     useEffect(() => {
         fetchNoticeSiteShows();
+        fetchBoardData();
     }, []);
 
     useEffect(() => {
@@ -201,7 +238,17 @@ const ComponentsAnnouncementsList = () => {
                             title: '사이트명',
                             sortable: true,
                             textAlign: 'center',
-                            render: ({ siteNameEng }) => <Link href={`#`}>{`${siteNameEng}`}</Link>,
+                            render: (row: NoticeSiteShow) => {
+                                const matchingRow = rowData.find((item) => item.title === row.siteNameEng);
+                                if (matchingRow) {
+                                    return (
+                                        <Link href={matchingRow.detail} className="text-blue-500 hover:text-blue-700">
+                                            {row.siteNameEng}
+                                        </Link>
+                                    );
+                                }
+                                return row.siteNameEng;
+                            },
                         },
                         {
                             accessor: 'showFlag',

@@ -11,6 +11,8 @@ import { Fragment, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
+import { useApiPortals } from '@/services/portals';
+import { GetBoardsItem, GetBoardsResponse } from '@/types/portals/types';
 
 const rowData = [
     { turn: '57', status: '답변대기', title: '표준기술 자문전문가 등록', author: '김철수', dateIssue: '2024.08', description: '등록시 입력된 Q 내용' },
@@ -24,34 +26,88 @@ const ComponentsQAndAList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     const defaultParams = {
-        turn: '',
-        division: '',
+        boardId: 0,
+        siteNameEng: '',
+        boardType: 0,
         title: '',
-        user: '',
+        content: '',
+        faqClass: 0,
+        processStatus: 0,
+        faqClassName: '',
+        processStatusName: '',
+        secretFlag: '',
+        potShowFlag: '',
+        createdDate: '',
+        updatedDate: '',
+        creator: '',
+        updaterName: '',
+        fileId: 0,
+        fileName: '',
     };
 
     // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
+    // const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
     const [date1, setDate1] = useState<any>('2024-11');
     const [modal2, setModal2] = useState(false);
-
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
         direction: 'asc',
     });
-
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
+    const { postGetBoards, postGetBoard, postDeleteBoard, postGetAnswers, postCreateAnswers } = useApiPortals();
+
+    const fetchBoardData = async () => {
+        try {
+            const response = await postGetBoards({
+                siteCodeId: 2,
+                boardType: 14,
+                searchType: '',
+                keyword: '',
+            });
+            setRecordsData(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error fetching board data:', error);
+        }
+    };
+
+    const handleGetBoard = async (boardId: number) => {
+        try {
+            const response = await postGetBoard({
+                boardId: boardId,
+            });
+            return response;
+        } catch (error) {
+            console.error('Error fetching board details:', error);
+        }
+    };
+
+    const handleDeleteBoard = async (boardId: number) => {
+        try {
+            const response = await postDeleteBoard({
+                boardId: boardId,
+            });
+            return response;
+        } catch (error) {
+            console.error('Error delete board details:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchBoardData();
+    }, [page, pageSize, search, sortStatus]);
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: y) => d !== col));
+            setHideCols((cols: any) => cols.filter((d: any) => d !== col));
         } else {
             setHideCols([...hideCols, col]);
         }
@@ -62,17 +118,44 @@ const ComponentsQAndAList = () => {
         setAddContactModal(!addContactModal);
     };
 
-    const changeValue = (e: any) => {
-        const { value, id } = e.target;
-        setParams((prevParams) => ({ ...prevParams, [id]: value }));
+    const openCreateNewAws = async () => {
+        try {
+            const response = await postCreateAnswers({
+                boardId: 1,
+                answer: params.description,
+            });
+
+            if (response) {
+                openAddPublication();
+                fetchBoardData();
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
     };
 
-    const handleTitleClick = (id: string) => {
-        const filteredData = rowData.find((row) => row.turn === id);
-        if (filteredData) {
-            setParams(filteredData);
+    const changeValue = (e: any) => {
+        const { value, id } = e.target;
+        setParams((prevParams: any) => ({ ...prevParams, [id]: value }));
+    };
+
+    const handleTitleClick = async (boardId: number) => {
+        try {
+            const [boardDetails, answersResponse] = await Promise.all([handleGetBoard(boardId), postGetAnswers({ boardId })]);
+
+            if (boardDetails && answersResponse.length > 0) {
+                setParams({
+                    ...defaultParams,
+                    ...boardDetails,
+                    description: answersResponse[0].answer,
+                });
+                setDate1(new Date(boardDetails.createdDate));
+            }
+
+            setAddContactModal(true);
+        } catch (error) {
+            console.error('Error fetching data:', error);
         }
-        setAddContactModal(true);
     };
 
     const cols = [
@@ -87,25 +170,25 @@ const ComponentsQAndAList = () => {
         setPage(1);
     }, [pageSize]);
 
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
+    // useEffect(() => {
+    //     const from = (page - 1) * pageSize;
+    //     const to = from + pageSize;
+    //     setRecordsData([...initialRecords.slice(from, to)]);
+    // }, [page, pageSize, initialRecords]);
 
-    useEffect(() => {
-        setInitialRecords(() => {
-            return rowData.filter((item) => {
-                return item.status.toString().includes(search.toLowerCase()) || item.title.toLowerCase().includes(search.toLowerCase()) || item.dateIssue.toLowerCase().includes(search.toLowerCase());
-            });
-        });
-    }, [search]);
+    // useEffect(() => {
+    //     setInitialRecords(() => {
+    //         return rowData.filter((item) => {
+    //             return item.status.toString().includes(search.toLowerCase()) || item.title.toLowerCase().includes(search.toLowerCase()) || item.dateIssue.toLowerCase().includes(search.toLowerCase());
+    //         });
+    //     });
+    // }, [search]);
 
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
+    // useEffect(() => {
+    //     const data = sortBy(initialRecords, sortStatus.columnAccessor);
+    //     setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
+    //     setPage(1);
+    // }, [sortStatus]);
 
     return (
         <div className="mt-6">
@@ -167,20 +250,20 @@ const ComponentsQAndAList = () => {
             <div className="datatables">
                 <DataTable
                     className="table-hover whitespace-nowrap"
-                    records={recordsData}
+                    records={recordsData as any[]}
                     columns={[
                         {
-                            accessor: 'turn',
+                            accessor: 'boardId',
                             title: '순번',
                             sortable: true,
-                            hidden: hideCols.includes('turn'),
+                            hidden: hideCols.includes('boardId'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'status',
+                            accessor: 'processStatus',
                             title: '처리상태',
                             sortable: true,
-                            render: ({ status }: any) => <span className={`${status === '답변완료' ? 'text-blue-600' : 'text-red-600'}`}>{status}</span>,
+                            render: ({ processStatus }: any) => <span className={`${processStatus === '답변완료' ? 'text-blue-600' : 'text-red-600'}`}>{processStatus}</span>,
                             textAlign: 'center',
                         },
                         {
@@ -191,23 +274,38 @@ const ComponentsQAndAList = () => {
                             hidden: hideCols.includes('title'),
                         },
                         {
-                            accessor: 'author',
+                            accessor: 'creator',
                             title: '작성자',
                             sortable: true,
-                            hidden: hideCols.includes('author'),
+                            hidden: hideCols.includes('creator'),
+                            textAlign: 'center',
                         },
                         {
-                            accessor: 'dateIssue',
+                            accessor: 'createdDate',
                             title: '등록일',
                             sortable: true,
-                            hidden: hideCols.includes('dateIssue'),
+                            hidden: hideCols.includes('createdDate'),
+                            textAlign: 'center',
+                            render: ({ createdDate }: any) => {
+                                const date = new Date(createdDate);
+                                return date
+                                    .toLocaleDateString('ko-KR', {
+                                        year: 'numeric',
+                                        month: '2-digit',
+                                        day: '2-digit',
+                                    })
+                                    .split('.')
+                                    .slice(0, 3)
+                                    .join('-')
+                                    .trim();
+                            },
                         },
                         {
                             accessor: 'action',
                             title: '답변달기',
                             sortable: true,
-                            render: ({ turn }: any) => (
-                                <button onClick={() => handleTitleClick(`${turn}`)} className="btn btn-success mx-auto">
+                            render: ({ boardId }: any) => (
+                                <button onClick={() => handleTitleClick(boardId)} className="btn btn-success mx-auto">
                                     답변달기
                                 </button>
                             ),
@@ -217,8 +315,8 @@ const ComponentsQAndAList = () => {
                             accessor: 'action1',
                             title: '삭제',
                             sortable: true,
-                            render: ({ turn }: any) => (
-                                <button onClick={() => setModal2(true)} className="btn btn-danger mx-auto">
+                            render: ({ boardId }: any) => (
+                                <button onClick={() => handleDeleteBoard(boardId)} className="btn btn-danger mx-auto">
                                     삭제
                                 </button>
                             ),
@@ -226,7 +324,7 @@ const ComponentsQAndAList = () => {
                         },
                     ]}
                     highlightOnHover
-                    totalRecords={initialRecords.length}
+                    totalRecords={totalRecords}
                     recordsPerPage={pageSize}
                     page={page}
                     onPageChange={(p) => setPage(p)}
@@ -273,49 +371,50 @@ const ComponentsQAndAList = () => {
                                                 </label>
                                                 <Flatpickr
                                                     value={date1}
-                                                    options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
+                                                    options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
                                                     className="form-input"
                                                     onChange={(date) => setDate1(date)}
                                                 />
                                                 <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="status" className="w-24 shrink-0">
+                                                <label htmlFor="title" className="w-24 shrink-0">
                                                     제목
                                                 </label>
-                                                <input id="status" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
+                                                <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
                                             </div>
+
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="title" className="w-24 shrink-0">
+                                                <label htmlFor="creator" className="w-24 shrink-0">
                                                     작성자
                                                 </label>
-                                                <input id="title" type="text" placeholder="김철수" className="form-input" value={params.author} onChange={(e) => changeValue(e)} />
+                                                <input id="creator" type="text" placeholder="김철수" className="form-input" value={params.creator} onChange={(e) => changeValue(e)} />
                                             </div>
 
                                             <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
-                                                <label className="w-24 shrink-0" htmlFor="desc">
+                                                <label className="w-24 shrink-0" htmlFor="content">
                                                     Q 내용
                                                 </label>
                                                 <textarea
-                                                    id="description"
+                                                    id="content"
+                                                    rows={3}
+                                                    className="form-textarea min-h-[130px] resize-none"
+                                                    placeholder="요약(키워드)를 입력해주세요"
+                                                    value={params.content}
+                                                    onChange={(e) => changeValue(e)}
+                                                ></textarea>
+                                            </div>
+
+                                            <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
+                                                <label className="w-24 shrink-0" htmlFor="answer">
+                                                    A 내용
+                                                </label>
+                                                <textarea
+                                                    id="answer"
                                                     rows={3}
                                                     className="form-textarea min-h-[130px] resize-none"
                                                     placeholder="요약(키워드)를 입력해주세요"
                                                     value={params.description}
-                                                    readOnly
-                                                    onChange={(e) => changeValue(e)}
-                                                ></textarea>
-                                            </div>
-                                            <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
-                                                <label className="w-24 shrink-0" htmlFor="desc">
-                                                    A 내용
-                                                </label>
-                                                <textarea
-                                                    id="description1"
-                                                    rows={3}
-                                                    className="form-textarea min-h-[130px] resize-none"
-                                                    placeholder="요약(키워드)를 입력해주세요"
-                                                    value={params.description1}
                                                     onChange={(e) => changeValue(e)}
                                                 ></textarea>
                                             </div>
@@ -336,7 +435,7 @@ const ComponentsQAndAList = () => {
                 </Dialog>
             </Transition>
 
-            <Transition appear show={modal2} as={Fragment}>
+            {/* <Transition appear show={modal2} as={Fragment}>
                 <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
@@ -377,7 +476,7 @@ const ComponentsQAndAList = () => {
                         </div>
                     </div>
                 </Dialog>
-            </Transition>
+            </Transition> */}
         </div>
     );
 };

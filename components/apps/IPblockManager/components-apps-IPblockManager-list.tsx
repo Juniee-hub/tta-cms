@@ -10,21 +10,11 @@ import Link from 'next/link';
 import IconPlus from '@/components/icon/icon-plus';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { Dialog, Transition } from '@headlessui/react';
-
-const rowData = [
-    { turn: 1, name: '관리용 이름 01', ip: '73.227.130.85', status: '차단' },
-    { turn: 2, name: '관리용 이름 01', ip: '73.227.130.85', status: '차단' },
-    { turn: 3, name: '관리용 이름 01', ip: '73.227.130.85', status: '차단' },
-    { turn: 4, name: '관리용 이름 01', ip: '73.227.130.85', status: '차단' },
-    { turn: 5, name: '관리용 이름 01', ip: '73.227.130.85', status: '차단' },
-    { turn: 6, name: '관리용 이름 01', ip: '73.227.130.85', status: '차단' },
-    { turn: 7, name: '관리용 이름 01', ip: '73.227.130.85', status: '차단' },
-    { turn: 8, name: '관리용 이름 01', ip: '73.227.130.85', status: '차단' },
-    { turn: 9, name: '관리용 이름 01', ip: '73.227.130.85', status: '차단' },
-    { turn: 10, name: '관리용 이름 01', ip: '73.227.130.85', status: '차단' },
-];
+import { useApiPortals } from '@/services/portals';
+import { GetIpsItem } from '@/types/portals/types';
 
 type RowData = {
+    ipId: number;
     turn: number;
     name: string;
     ip: string;
@@ -38,11 +28,12 @@ const IPblockManagerListTable = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
+    // const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [recordsData, setRecordsData] = useState<GetIpsItem[]>([]);
     const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
     const [isEdit, setIsEdit] = useState(false);
-    const [isAllowed, setIsAllowed] = useState<boolean | null>(null);
+    const [isAllowed, setIsAllowed] = useState<boolean>(true);
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
@@ -51,7 +42,39 @@ const IPblockManagerListTable = () => {
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [modal3, setModal3] = useState(false);
+    const [permitFlag, setPermitFlag] = useState<'Y' | 'N'>('Y');
+    const [idIPs, setIdIPs] = useState<number>(0);
 
+    const { postGetIps, postGetIp, postUpdateIpInfo, postCreateIpInfo } = useApiPortals();
+
+    const fetchIpData = async (permitFlag: string) => {
+        try {
+            const response = await postGetIps({
+                searchType: 'ip_addr',
+                keyword: '',
+                permitFlag: permitFlag,
+            });
+            setRecordsData(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    };
+
+    const handlePermitFlagClick = (isAllowed: boolean) => {
+        setIsAllowed(isAllowed);
+        setPermitFlag(isAllowed ? 'Y' : 'N');
+    };
+
+    const handleApplyClick = () => {
+        fetchIpData(permitFlag);
+    };
+
+    useEffect(() => {
+        handleApplyClick();
+    }, []);
+
+    //////
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
             setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
@@ -63,18 +86,72 @@ const IPblockManagerListTable = () => {
     const [formData, setFormData] = useState({
         ip: '',
         name: '',
-        status: true,
+        status: '',
     });
 
-    const handleRowClick = (record: RowData) => {
-        setModal3(true);
-        setSelectedRow(record);
-        setIsEdit(true);
+    const handleRowClick = async (ipId: number) => {
+        try {
+            const response = await postGetIp({
+                ipId: ipId,
+            });
+
+            setFormData({
+                ip: response.ipAddr,
+                name: response.name,
+                status: response.permitFlag,
+            });
+
+            setModal3(true);
+            setIsEdit(true);
+            setIdIPs(ipId);
+        } catch (error) {
+            console.error('Error:', error);
+        }
     };
 
-    const handleChange = (e: { target: { name: any; value: any } }) => {
-        const { name, value } = e.target;
-        setFormData((prevData) => ({ ...prevData, [name]: value }));
+    const handleUpdateClick = async () => {
+        try {
+            const response = await postUpdateIpInfo({
+                ipId: idIPs,
+                name: formData.name,
+                ipAddr: formData.ip,
+                permitFlag: formData.status,
+            });
+
+            if (response) {
+                fetchIpData(permitFlag);
+                setModal3(false);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    };
+
+    const handleOpen = () => {
+        setModal3(true);
+        setIsEdit(false);
+        setFormData({
+            ip: '',
+            name: '',
+            status: 'Y',
+        });
+    };
+
+    const handleCreateClick = async () => {
+        try {
+            const response = await postCreateIpInfo({
+                name: formData.name,
+                ipAddr: formData.ip,
+                permitFlag: formData.status,
+            });
+
+            if (response) {
+                fetchIpData(permitFlag);
+                setModal3(false);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
     };
 
     const cols = [
@@ -88,34 +165,34 @@ const IPblockManagerListTable = () => {
         setPage(1);
     }, [pageSize]);
 
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
+    // useEffect(() => {
+    //     const from = (page - 1) * pageSize;
+    //     const to = from + pageSize;
+    //     setRecordsData([...initialRecords.slice(from, to)]);
+    // }, [page, pageSize, initialRecords]);
 
-    useEffect(() => {
-        setInitialRecords(() => {
-            return rowData.filter((item) => {
-                return (
-                    item.turn.toString().includes(search.toLowerCase()) ||
-                    item.name.toLowerCase().includes(search.toLowerCase()) ||
-                    item.ip.toLowerCase().includes(search.toLowerCase()) ||
-                    item.status.toLowerCase().includes(search.toLowerCase())
-                );
-            });
-        });
-    }, [search]);
+    // useEffect(() => {
+    //     setInitialRecords(() => {
+    //         return rowData.filter((item) => {
+    //             return (
+    //                 item.turn.toString().includes(search.toLowerCase()) ||
+    //                 item.name.toLowerCase().includes(search.toLowerCase()) ||
+    //                 item.ip.toLowerCase().includes(search.toLowerCase()) ||
+    //                 item.status.toLowerCase().includes(search.toLowerCase())
+    //             );
+    //         });
+    //     });
+    // }, [search]);
 
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
+    // useEffect(() => {
+    //     const data = sortBy(initialRecords, sortStatus.columnAccessor);
+    //     setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
+    //     setPage(1);
+    // }, [sortStatus]);
 
-    const handleButtonClick = (isAllowed: boolean) => {
-        setIsAllowed(isAllowed);
-    };
+    // const handleButtonClick = (isAllowed: boolean) => {
+    //     setIsAllowed(isAllowed);
+    // };
 
     return (
         <div className="panel mt-6">
@@ -178,19 +255,21 @@ const IPblockManagerListTable = () => {
                 <div className="mb-4 flex flex-col items-center space-y-2 rounded-md border-2 border-gray-300 p-2 sm:flex-row sm:space-y-0">
                     <span className="px-2 text-sm text-gray-600 sm:px-6 sm:text-base">허용/차단여부</span>
                     <div className="flex space-x-2 sm:space-x-4">
-                        <button onClick={() => handleButtonClick(true)} className={`btn btn-outline shadow-none ${isAllowed === true ? 'bg-blue-500 text-white' : ''}`}>
+                        <button onClick={() => handlePermitFlagClick(true)} className={`btn btn-outline shadow-none ${isAllowed === true ? 'bg-blue-500 text-white' : ''}`}>
                             허용
                         </button>
-                        <button onClick={() => handleButtonClick(false)} className={`btn btn-outline shadow-none ${isAllowed === false ? 'bg-blue-500 text-white' : ''}`}>
+                        <button onClick={() => handlePermitFlagClick(false)} className={`btn btn-outline shadow-none ${isAllowed === false ? 'bg-blue-500 text-white' : ''}`}>
                             차단
                         </button>
                     </div>
                     <div className="flex-grow"></div>
-                    <button className="btn btn-primary">적용</button>
+                    <button className="btn btn-primary" onClick={handleApplyClick}>
+                        적용
+                    </button>
                 </div>
 
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <button className="btn btn-primary gap-2" onClick={() => setModal3(true)}>
+                    <button className="btn btn-primary gap-2" onClick={handleOpen}>
                         <IconPlus />
                         등록
                     </button>
@@ -198,13 +277,13 @@ const IPblockManagerListTable = () => {
                 <div className="datatables">
                     <DataTable
                         className="table-hover whitespace-nowrap"
-                        records={recordsData}
+                        records={recordsData as any[]}
                         columns={[
                             {
-                                accessor: 'turn',
+                                accessor: 'ipId',
                                 title: '순번',
                                 sortable: true,
-                                hidden: hideCols.includes('turn'),
+                                hidden: hideCols.includes('ipId'),
                                 textAlign: 'center',
                             },
                             {
@@ -215,17 +294,17 @@ const IPblockManagerListTable = () => {
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'ip',
+                                accessor: 'ipAddr',
                                 title: 'IP주소',
                                 sortable: true,
                                 hidden: hideCols.includes('modificipationDate'),
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'status',
+                                accessor: 'permitFlag',
                                 title: '허용/차단 여부',
                                 sortable: true,
-                                hidden: hideCols.includes('status'),
+                                hidden: hideCols.includes('permitFlag'),
                                 textAlign: 'center',
                             },
                             {
@@ -233,11 +312,11 @@ const IPblockManagerListTable = () => {
                                 title: '수정',
                                 sortable: true,
                                 textAlign: 'center',
-                                render: (record) => (
+                                render: ({ ipId }: any) => (
                                     <div className="flex justify-center">
                                         <button
                                             onClick={() => {
-                                                handleRowClick(record as RowData);
+                                                handleRowClick(ipId);
                                             }}
                                             type="button"
                                             className="btn btn-success"
@@ -249,7 +328,7 @@ const IPblockManagerListTable = () => {
                             },
                         ]}
                         highlightOnHover
-                        totalRecords={initialRecords.length}
+                        totalRecords={totalRecords}
                         recordsPerPage={pageSize}
                         page={page}
                         onPageChange={(p) => setPage(p)}
@@ -291,8 +370,9 @@ const IPblockManagerListTable = () => {
                                                     <div className="col-span-4 border-r border-t bg-white p-2">
                                                         <input
                                                             type="text"
-                                                            name="sitename"
-                                                            value={isEdit ? formData.name : ''}
+                                                            name="name"
+                                                            value={formData.name}
+                                                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                                             className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
                                                             placeholder="기존 관리용 이름"
                                                         />
@@ -301,8 +381,9 @@ const IPblockManagerListTable = () => {
                                                     <div className="col-span-4 border-r border-t bg-white p-2">
                                                         <input
                                                             type="text"
-                                                            name="sitename"
-                                                            value={isEdit ? formData.ip : ''}
+                                                            name="ip"
+                                                            value={formData.ip}
+                                                            onChange={(e) => setFormData({ ...formData, ip: e.target.value })}
                                                             className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
                                                             placeholder="IP 주소"
                                                         />
@@ -310,11 +391,11 @@ const IPblockManagerListTable = () => {
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">허용/차단 여부</div>
                                                     <div className="col-span-4 flex items-center border-b border-r bg-white p-2">
                                                         <label className="ml-2 mr-4">
-                                                            <input type="radio" name="status" checked={formData.status} onChange={handleChange} />
+                                                            <input type="radio" name="status" value="Y" checked={formData.status === 'Y'} onChange={() => setFormData({ ...formData, status: 'Y' })} />
                                                             허용
                                                         </label>
                                                         <label>
-                                                            <input type="radio" name="status" checked={formData.status} onChange={handleChange} />
+                                                            <input type="radio" name="status" value="N" checked={formData.status === 'N'} onChange={() => setFormData({ ...formData, status: 'N' })} />
                                                             차단
                                                         </label>
                                                     </div>
@@ -323,8 +404,8 @@ const IPblockManagerListTable = () => {
                                                     <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
                                                         목록
                                                     </button>
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModal3(false)}>
-                                                        수정
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={isEdit ? handleUpdateClick : handleCreateClick}>
+                                                        {isEdit ? '수정' : '등록'}
                                                     </button>
                                                 </div>
                                             </div>
