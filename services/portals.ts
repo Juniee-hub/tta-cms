@@ -254,7 +254,12 @@ export const useApiPortals = () => {
         const formData = new FormData();
 
         // Append the file
-        formData.append('file', file);
+        formData.append('files', file);
+        
+        // 변환 코드 publishedDate가 "2024-12" 이런식으로 들어가는데, iso 8601 형식으로 들어가야함
+        if (reqDTO["publishedDate"] && /^\d{4}-\d{2}$/.test(reqDTO["publishedDate"])) {
+            reqDTO["publishedDate"] = `${reqDTO["publishedDate"]}-01T00:00:00.000Z`;
+        }
 
         // Append the request DTO as a string
         formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));

@@ -60,13 +60,24 @@ const ComponentsPublicationList = () => {
         }
     };
 
+    // const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     const selectedFile = e.target.files?.[0];
+    //     console.log(selectedFile);
+    
+    //     if (selectedFile) {
+        //         // Add the selected file to the files array
+        //         setFiles((prevFiles) => [...prevFiles, selectedFile]);
+        //     }
+        // };
+        
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
         console.log(selectedFile);
 
         if (selectedFile) {
-            // Add the selected file to the files array
-            setFiles((prevFiles) => [...prevFiles, selectedFile]);
+            setFiles(selectedFile);
+            const base64 = await fileToBase64(selectedFile);
+            setParams((prev) => ({ ...prev, files: [...(prev.files || []), base64] }));
         }
     };
 
@@ -369,7 +380,7 @@ const ComponentsPublicationList = () => {
                                                         type="text"
                                                         id="attachment"
                                                         placeholder="No file selected"
-                                                        value={files ? files[0]?.name : ''}
+                                                        value={files ? files?.name : ''}
                                                         readOnly
                                                         className={`form-input rounded-l-none ${files && 'rounded-none'}`}
                                                     />

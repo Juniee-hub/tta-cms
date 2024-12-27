@@ -98,10 +98,8 @@ const MajorEventListTable = () => {
         setModal3(true);
         try {
             const requestData: UpdateStdScheduleSiteRequest = {
-                reqDTO: {
-                    showFlagId: formData.showFlagId,
-                    showFlag: formData.showFlag,
-                },
+                showFlagId: formData.showFlagId,
+                showFlag: formData.showFlag,
             };
 
             try {

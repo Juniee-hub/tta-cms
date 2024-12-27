@@ -78,8 +78,10 @@ export interface StdScheduleSiteRequest {
 }
 
 export interface UpdateStdScheduleSiteRequest {
-    reqDTO: UpdateStdScheduleSiteDTO;
+    // reqDTO: UpdateStdScheduleSiteDTO;
     // userDetails: UserDetails;
+    showFlagId: number;
+    showFlag: string; // "Y" or "N"
 }
 
 export interface StdSchedulesRequest {
