@@ -3,22 +3,28 @@ import {
     BannerRequest,
     BannerRequestDTO,
     BannerRequestUpdateDTO,
+    ChangeMasterRequest,
     ContentVersionsRequest,
     CreateAnswersRequest,
+    CreateAuthRequest,
     CreateBoardRequest,
     CreateIpInfoRequest,
     CreatePrivacyRequest,
     CreateVideoRequest,
+    DeleteAuthRequest,
     DeleteBoardRequest,
     GetAnswersRequest,
+    GetAuthRequest,
     GetBoardRequest,
     GetBoardsRequest,
     GetContentCurrentRequest,
     GetContentRequest,
     GetIpRequest,
     GetIpsRequest,
+    GetManagerAuthsRequest,
     GetUserInfoDetailRequest,
     GetUserInfosRequest,
+    ManagerAuthsRequest,
     NoticeSiteShowRequest,
     PopupRequestDTO,
     PopupSearchRequest,
@@ -38,23 +44,29 @@ import {
     UpdateUserInfoRequest,
     UpdateVideoRequest,
     UserDeleteRequest,
+    UserInfoAuditLogRequest,
     VideoRequest,
     VideosRequest,
 } from '@/types/parameters';
 import {
     Answer,
+    AuthInfoResponse,
     BannerResponse,
     ContentCode,
     ContentDetail,
     ContentVersion,
     DeleteBoardResponse,
+    GetAuthResponse,
     GetBoardResponse,
     GetBoardsResponse,
     GetContentCurrentResponse,
     GetIpResponse,
     GetIpsResponse,
+    GetMenusResponse,
     GetUserInfosResponse,
+    ManagerAuth,
     MaskedUserInfo,
+    MasterInfo,
     NoticeSiteShow,
     NoticeSiteShowResponse,
     PopupInfoResponse,
@@ -67,6 +79,8 @@ import {
     StdScheduleSite,
     StdScheduleSiteResponse,
     StdSchedulesResponse,
+    UpdateAuthRequest,
+    UserInfoAuditLogResponse,
     UserInfoDetail,
     VideoResponse,
     VideosResponse,
@@ -377,6 +391,56 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/portal/cms/ips/update-ip-info', data);
     };
 
+    const postUserInfoAuditLogs = async (params: UserInfoAuditLogRequest, page = 0, size = 20): Promise<UserInfoAuditLogResponse> => {
+        const url = `/api/v1/portal/cms/logs/get-user-info-audit-logs?page=${page}&size=${size}`;
+        return postData<UserInfoAuditLogResponse>(url, params);
+    };
+
+    const postMasterInfos = async (): Promise<MasterInfo[]> => {
+        return postData<MasterInfo[]>('/api/v1/portal/cms/auths/get-master-infos', {});
+    };
+
+    const postChangeMaster = async (params: ChangeMasterRequest): Promise<void> => {
+        return postData<void>('/api/v1/portal/cms/auths/change-master', params);
+    };
+
+    const postGetAuths = async (page = 0, size = 20): Promise<AuthInfoResponse> => {
+        const url = `/api/v1/portal/cms/auths/get-auths?page=${page}&size=${size}`;
+        return postData<AuthInfoResponse>(url, {});
+    };
+
+    const postCreateAuth = async (params: CreateAuthRequest): Promise<void> => {
+        return postData<void>('/api/v1/portal/cms/auths/create-auth', params);
+    };
+
+    const postDeleteAuth = async (params: DeleteAuthRequest): Promise<void> => {
+        return postData<void>('/api/v1/portal/cms/auths/delete-auth', params);
+    };
+
+    const postGetAuth = async (params: GetAuthRequest): Promise<GetAuthResponse> => {
+        return postData<GetAuthResponse>('/api/v1/portal/cms/auths/get-auth', params);
+    };
+
+    const postUpdateAuth = async (params: UpdateAuthRequest): Promise<void> => {
+        return postData<void>('/api/v1/portal/cms/auths/update-auth', params);
+    };
+
+    const postGetMenus = async (params: {}): Promise<GetMenusResponse> => {
+        return postData<GetMenusResponse>('/api/v1/portal/cms/menus/get-menus', params);
+    };
+
+    const postGetManagerAuths = async (params: GetManagerAuthsRequest): Promise<ManagerAuth[]> => {
+        return postData<ManagerAuth[]>('/api/v1/portal/cms/managers/get-manager-auths', params);
+    };
+
+    const postCreateManagerAuths = async (params: ManagerAuthsRequest): Promise<void> => {
+        return postData<void>('/api/v1/portal/cms/managers/create-manager-auths', params);
+    };
+
+    const postDeleteManagerAuths = async (params: ManagerAuthsRequest): Promise<void> => {
+        return postData<void>('/api/v1/portal/cms/managers/delete-manager-auths', params);
+    };
+
     return {
         postBanners,
         getBannerImage,
@@ -426,5 +490,17 @@ export const useApiPortals = () => {
         postCreateIpInfo,
         postUpdateIpInfo,
         postGetIp,
+        postUserInfoAuditLogs,
+        postMasterInfos,
+        postChangeMaster,
+        postGetAuths,
+        postCreateAuth,
+        postDeleteAuth,
+        postGetAuth,
+        postUpdateAuth,
+        postGetMenus,
+        postGetManagerAuths,
+        postCreateManagerAuths,
+        postDeleteManagerAuths,
     };
 };

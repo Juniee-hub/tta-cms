@@ -227,6 +227,13 @@ export interface AuditLogRequest {
     targetUser: string;
 }
 
+export interface UserInfoAuditLogRequest {
+    siteCodeId: number;
+    taskType: string;
+    searchType: string;
+    keyword: string;
+}
+
 export interface UpdateUserInfoRequest {
     targetLoginId: string;
     ttaStaffFlag: string;
@@ -493,4 +500,92 @@ export interface UpdateIpInfoRequest {
     name: string;
     ipAddr: string;
     permitFlag: string;
+}
+
+export interface SurveysRequest {
+    category: 1;
+    activeFlag: string;
+    surveyName: string;
+}
+export interface CreateSurveyRequest {
+    category: number;
+    activeFlag: string;
+    surveyName: string;
+}
+
+export interface UpdateSurveyRequest {
+    surveyId: number;
+    category: number;
+    activeFlag: string;
+    surveyName: string;
+}
+
+export interface GetSurveyRequest {
+    surveyId: number;
+}
+
+export interface UpdateSurveyDetailRequest {
+    surveyId: number;
+    surveyUpdateDetails: SurveyUpdateDetail[];
+}
+
+interface SurveyUpdateDetail {
+    questionId: number;
+    num: number;
+    type: number;
+    content: string;
+    optionUpdateDetails: OptionUpdateDetail[] | null;
+}
+
+interface OptionUpdateDetail {
+    optionId: number | null;
+    num: number;
+    content: string;
+}
+
+export interface CreateSurveyDetailRequest {
+    surveyId: number;
+    surveyDetails: SurveyDetail[];
+}
+
+interface SurveyDetail {
+    surveyId: number;
+    num: number;
+    type: number;
+    content: string;
+    optionDetails: OptionDetail[] | null;
+}
+
+interface OptionDetail {
+    num: number;
+    content: string;
+}
+
+export interface ChangeMasterRequest {
+    newMasterLoginId: string;
+}
+
+export interface DeleteSurveyRequest {
+    surveyId: number;
+}
+
+export interface CreateAuthRequest {
+    authName: string;
+    cmsMenuIds: number[];
+}
+
+export interface DeleteAuthRequest {
+    authId: number;
+}
+
+export interface GetAuthRequest {
+    authId: number;
+}
+export interface GetManagerAuthsRequest {
+    targetLoginId: string; // Login ID of the target manager
+}
+
+export interface ManagerAuthsRequest {
+    targetLoginId: string; // Login ID of the manager whose authorizations are to be deleted
+    authIds: number[]; // List of authorization IDs to be removed
 }

@@ -2,6 +2,7 @@
 
 import IconSearch from '@/components/icon/icon-search';
 import IconX from '@/components/icon/icon-x';
+import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { ContentCode, ContentDetail, ContentVersion } from '@/types/portals/types';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
@@ -58,6 +59,7 @@ const SiteManagerListTable = () => {
         columnAccessor: 'id',
         direction: 'asc',
     });
+    const { toast } = useToast();
     const [selectedRecord, setSelectedRecord] = useState<{ siteID: string; sitename: string } | null>(null);
     const [modal1, setModal1] = useState(false);
     const [modal2, setModal2] = useState(false);
@@ -166,6 +168,9 @@ const SiteManagerListTable = () => {
             setModal1(false);
             setFormData(defaultValue);
             fetchContentCodes();
+            toast({
+                title: 'Update content Success',
+            });
         } catch (error) {
             console.error('Error UpdateContent:', error);
         }

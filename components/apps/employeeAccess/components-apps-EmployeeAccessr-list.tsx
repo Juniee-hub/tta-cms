@@ -1,131 +1,16 @@
 'use client';
+import { useToast } from '@/hooks/use-toast';
+import { useApiPortals } from '@/services/portals';
+import { AuthInfo, ManagerAuth, UserInfo, UserInfoDetail } from '@/types/portals/types';
+import { Dialog, Transition } from '@headlessui/react';
 import Tippy from '@tippyjs/react';
 import { DataTable } from 'mantine-datatable';
-import { useEffect, useState, Fragment } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import 'tippy.js/dist/tippy.css';
-import { Dialog, Transition } from '@headlessui/react';
 
-const rowData = [
-    {
-        index: 1,
-        id_employee: 'vywnsral1234',
-        name: '김표준',
-        department: '표준화전략팀',
-        permissions: '표준화 전략 최고 관리자, 표준화위원회 콘텐츠 관리자, ICT 자문 관리자',
-    },
-    {
-        index: 2,
-        id_employee: 'dndnjsrla3341',
-        name: '김회원',
-        department: '표준화위원회',
-        permissions: '표준화위원회 전력관리자',
-    },
-    {
-        index: 3,
-        id_employee: 'rlawjqdh55',
-        name: '김정보',
-        department: '정보화팀',
-        permissions: '권한없음',
-    },
-    {
-        index: 4,
-        id_employee: 'vywnsral1234',
-        name: '나길동',
-        department: '표준화전략팀',
-        permissions: '권한없음',
-    },
-    {
-        index: 5,
-        id_employee: 'vywnsral1234',
-        name: '노현수',
-        department: '표준화전략팀',
-        permissions: '권한없음',
-    },
-    {
-        index: 6,
-        id_employee: 'vywnsral1234',
-        name: '김표준',
-        department: '표준화전략팀',
-        permissions: '권한없음',
-    },
-    {
-        index: 7,
-        id_employee: 'vywnsral1234',
-        name: '김표준',
-        department: '표준화전략팀',
-        permissions: '권한없음',
-    },
-    {
-        index: 8,
-        id_employee: 'vywnsral1234',
-        name: '김표준',
-        department: '표준화전략팀',
-        permissions: '권한없음',
-    },
-    {
-        index: 9,
-        id_employee: 'vywnsral1234',
-        name: '김표준',
-        department: '표준화전략팀',
-        permissions: '권한없음',
-    },
-    {
-        index: 10,
-        id_employee: 'vywnsral1234',
-        name: '김표준',
-        department: '표준화전략팀',
-        permissions: 'ICT 자문 시스템 최고 관리자',
-    },
-    {
-        index: 11,
-        id_employee: 'vywnsral1234',
-        name: '김표준',
-        department: '표준화전략팀',
-        permissions: '권한없음',
-    },
-    {
-        index: 12,
-        id_employee: 'vywnsral1234',
-        name: '김표준',
-        department: '표준화전략팀',
-        permissions: '권한없음',
-    },
-];
-
-const rowData2 = [
-    {
-        permissionName: '정보화기 기본관리자',
-        createDate: '2024.10.28',
-        updateDate: '2024.10.28',
-    },
-    {
-        permissionName: '권한 명 00',
-        createDate: '2024.10.28',
-        updateDate: '2024.10.28',
-    },
-    {
-        permissionName: '권한 명 001',
-        createDate: '2024.10.28',
-        updateDate: '2024.10.28',
-    },
-    {
-        permissionName: '권한 명 002',
-        createDate: '2024.10.28',
-        updateDate: '2024.10.28',
-    },
-    {
-        permissionName: '권한 명 003',
-        createDate: '2024.10.28',
-        updateDate: '2024.10.28',
-    },
-];
-
-type RowData = {
-    index: number;
-    id_employee: string;
-    name: string;
-    department: string;
-    permissions: string;
+const defaultAuthValue = {
+    targetLoginId: 'testManager',
+    authIds: [],
 };
 
 const TooltipContent = () => (
@@ -147,70 +32,86 @@ const TooltipContent = () => (
 );
 
 const EmployeeAccessListTable = () => {
-    const [page, setPage] = useState(1);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const initialRecords = rowData.slice(0, pageSize);
-    const [recordsData, setRecordsData] = useState(initialRecords);
-    const [showDetailTable, setShowDetailTable] = useState(false);
-    const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
+    const [recordsData, setRecordsData] = useState<UserInfo[]>();
+    const [userDetail, setUserDetail] = useState<UserInfoDetail | null>(null);
+    const [auths, setAuths] = useState<AuthInfo[]>([]);
     const [modal3, setModal3] = useState(false);
-    const [temporarySelected, setTemporarySelected] = useState<string[]>([]);
-    const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
     const [checkboxState, setCheckboxState] = useState<{ [key: string]: boolean }>({});
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
+    const [manageAuths, setManageAuths] = useState<ManagerAuth[]>([]);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [currentPage, setCurrentPage] = useState(1);
+    const pageSize = 20; // Number of rows per page
+
+    const { postUserInfos, postUserInfoDetail, postGetManagerAuths, postGetAuths, postDeleteManagerAuths, postCreateManagerAuths } = useApiPortals();
+
+    const fetchUserData = async (page: number) => {
+        const requestData = {
+            searchType: 'name',
+            keyword: '',
+            ttaStaffFlag: 'Y',
+        };
+
+        const response = await postUserInfos(requestData, page - 1, pageSize); // Adjust API to be 0-indexed
+        setRecordsData(response.content);
+        setTotalRecords(response.totalElements);
+    };
+
+    const fetchAuths = async (page: number) => {
+        try {
+            const response = await postGetAuths(page - 1, pageSize);
+            setAuths(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.log(error);
+        }
+    };
 
     useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData(rowData.slice(from, to));
-    }, [page, pageSize]);
+        fetchUserData(currentPage);
+        fetchAuths(currentPage);
+    }, [currentPage]);
 
-    const handleRowClick = (record: RowData) => {
-        setSelectedRow(record);
-        setShowDetailTable(true);
+    const handleOpenDetail = async (loginId: string) => {
         setModal3(true);
+        try {
+            const response = await postUserInfoDetail({ loginId });
+            setUserDetail(response);
+        } catch (err) {
+            console.error(err);
+        }
+        try {
+            const response = await postGetManagerAuths({ targetLoginId: loginId });
+            setManageAuths(response);
+        } catch (err) {
+            console.error(err);
+        }
     };
-    const [formData, setFormData] = useState({
-        index: '',
-        id_employee: '',
-        name: '',
-        department: '',
-        permissions: '',
-    });
 
-    useEffect(() => {
-        if (selectedRow) {
-            setFormData({
-                index: '',
-                id_employee: selectedRow.id_employee,
-                name: selectedRow.name,
-                department: selectedRow.department,
-                permissions: selectedRow.permissions,
+    const { toast } = useToast();
+    const [formData, setFormData] = useState(defaultAuthValue);
+
+    const handleAddPermissions = async () => {
+        try {
+            if (!userDetail?.loginId) return;
+            await postCreateManagerAuths({ targetLoginId: userDetail?.loginId, authIds: [1] });
+            toast({
+                title: 'Create Success',
             });
-        }
-    }, [selectedRow]);
-
-    const handleCheckboxChange = (permissionName: string, checked: boolean) => {
-        setCheckboxState((prev) => ({ ...prev, [permissionName]: checked }));
-
-        if (checked) {
-            setTemporarySelected((prev) => [...prev, permissionName]);
-        } else {
-            setTemporarySelected((prev) => prev.filter((item) => item !== permissionName));
+        } catch (err) {
+            console.error(err);
         }
     };
 
-    const handleAddPermissions = () => {
-        setSelectedPermissions((prev) => [...prev, ...temporarySelected]);
-        setTemporarySelected([]);
-    };
-
-    const handleRemovePermission = (permissionName: string) => {
-        setSelectedPermissions((prev) => prev.filter((name) => name !== permissionName));
-        setCheckboxState((prev) => ({ ...prev, [permissionName]: false }));
+    const handleRemovePermission = async () => {
+        try {
+            if (!userDetail?.loginId) return;
+            await postDeleteManagerAuths({ targetLoginId: userDetail?.loginId, authIds: [1] });
+            toast({
+                title: 'Delete Success',
+            });
+        } catch (err) {
+            console.error(err);
+        }
     };
 
     return (
@@ -220,21 +121,21 @@ const EmployeeAccessListTable = () => {
                     직원 권한 관리 <span className="text-red-500">(TTA 직원 목록)</span>
                 </h5>
                 <div className="datatables">
-                    <DataTable
+                    <DataTable<UserInfo>
                         noRecordsText="No results match your search query"
                         highlightOnHover
                         className="table-hover whitespace-nowrap"
-                        records={recordsData}
+                        records={recordsData?.map((record, index) => ({ ...record, index: index + 1 })) || []}
                         columns={[
                             { accessor: 'index', title: '순번', textAlign: 'center' },
                             {
-                                accessor: 'id_employee',
+                                accessor: 'loginId',
                                 title: 'ID',
                                 textAlign: 'center',
-                                render: (record) => (
+                                render: (record: UserInfo) => (
                                     <div className="flex justify-center">
-                                        <button onClick={() => handleRowClick(record as RowData)} className="w-full text-left text-blue-500 underline">
-                                            {(record as RowData).id_employee}
+                                        <button onClick={() => handleOpenDetail(record.loginId)} className="w-full text-left text-blue-500 underline">
+                                            {record.loginId}
                                         </button>
                                     </div>
                                 ),
@@ -242,24 +143,22 @@ const EmployeeAccessListTable = () => {
                             { accessor: 'name', title: '이름', textAlign: 'center' },
                             { accessor: 'department', title: '소속', textAlign: 'center' },
                             {
-                                accessor: 'permissions',
+                                accessor: 'position',
                                 title: '부여된 권한명',
                                 textAlign: 'center',
-                                render: (record) => (
+                                render: (record: UserInfo) => (
                                     <Tippy content={<TooltipContent />} placement="bottom" theme="custom-white">
                                         <div className="flex justify-center">
-                                            <button className="w-full text-left">{(record as RowData).permissions}</button>
+                                            <button className="w-full text-left">{record.position}</button>
                                         </div>
                                     </Tippy>
                                 ),
                             },
                         ]}
-                        totalRecords={rowData.length}
+                        totalRecords={totalRecords}
                         recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        recordsPerPageOptions={PAGE_SIZES}
-                        onRecordsPerPageChange={setPageSize}
+                        page={currentPage}
+                        onPageChange={setCurrentPage}
                         minHeight={200}
                         paginationText={({ from, to, totalRecords }) => `Showing  ${from} to ${to} of ${totalRecords} entries`}
                     />
@@ -296,9 +195,9 @@ const EmployeeAccessListTable = () => {
                                                             <input
                                                                 type="text"
                                                                 name="sitename"
-                                                                value={formData.id_employee}
+                                                                value={userDetail?.loginId}
                                                                 readOnly
-                                                                className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
+                                                                className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
                                                             />
                                                         </div>
                                                         <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">성명</div>
@@ -306,9 +205,9 @@ const EmployeeAccessListTable = () => {
                                                             <input
                                                                 type="text"
                                                                 name="sitename"
-                                                                value={formData.name}
+                                                                value={userDetail?.username}
                                                                 readOnly
-                                                                className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
+                                                                className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
                                                             />
                                                         </div>
                                                         <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">부서</div>
@@ -316,18 +215,20 @@ const EmployeeAccessListTable = () => {
                                                             <input
                                                                 type="text"
                                                                 name="sitename"
-                                                                value={formData.department}
-                                                                className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
+                                                                value={userDetail?.department}
+                                                                readOnly
+                                                                className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
                                                             />
                                                         </div>
                                                     </div>
                                                     <div className="mt-4">
                                                         <h2 className="mb-2 font-semibold">선택된 권한</h2>
                                                         <div className="mb-8 h-20 rounded border border-gray-300 p-2">
-                                                            {selectedPermissions.map((permission, idx) => (
+                                                            {manageAuths.length === 0 && <p>선택된 권한이 없습니다.</p>}
+                                                            {manageAuths.map((auth, idx) => (
                                                                 <div key={idx} className="mb-2 mr-2 inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-2 py-1 text-sm">
-                                                                    {permission}
-                                                                    <button onClick={() => handleRemovePermission(permission)} className="ml-2 text-red-500 hover:text-red-700">
+                                                                    {auth.authName}
+                                                                    <button onClick={() => handleRemovePermission()} className="ml-2 text-red-500 hover:text-red-700">
                                                                         X
                                                                     </button>
                                                                 </div>
@@ -345,15 +246,15 @@ const EmployeeAccessListTable = () => {
                                                         </div>
                                                     </div>
                                                     <div className="datatables">
-                                                        <DataTable
+                                                        <DataTable<AuthInfo>
                                                             noRecordsText="No results match your search query"
                                                             highlightOnHover
                                                             className="table-hover whitespace-nowrap"
-                                                            records={rowData2}
+                                                            records={auths}
                                                             columns={[
-                                                                { accessor: 'permissionName', title: '권한 명', textAlign: 'center' },
-                                                                { accessor: 'createDate', title: '등록일', textAlign: 'center' },
-                                                                { accessor: 'updateDate', title: '수정일', textAlign: 'center' },
+                                                                { accessor: 'authName', title: '권한 명', textAlign: 'center' },
+                                                                { accessor: 'createdDate', title: '등록일', textAlign: 'center' },
+                                                                { accessor: 'updatedDate', title: '수정일', textAlign: 'center' },
                                                                 {
                                                                     accessor: 'permissions',
                                                                     textAlign: 'center',
@@ -361,8 +262,8 @@ const EmployeeAccessListTable = () => {
                                                                     render: (record) => (
                                                                         <input
                                                                             type="checkbox"
-                                                                            checked={checkboxState[record.permissionName] || false}
-                                                                            onChange={(e) => handleCheckboxChange(record.permissionName, e.target.checked)}
+                                                                            checked={checkboxState[record.authId] || false}
+                                                                            onChange={(e) => setCheckboxState((prev) => ({ ...prev, checked: e.target.checked }))}
                                                                         />
                                                                     ),
                                                                 },

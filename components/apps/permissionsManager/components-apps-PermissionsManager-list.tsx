@@ -7,6 +7,10 @@ import Link from 'next/link';
 import { useEffect, useState, Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import IconX from '@/components/icon/icon-x';
+import { useApiPortals } from '@/services/portals';
+import { AuthInfo, AuthInfoResponse, GetAuthResponse, MenuItem } from '@/types/portals/types';
+import { useToast } from '@/hooks/use-toast';
+import { includes } from 'lodash';
 
 const rowData = [
     {
@@ -36,99 +40,219 @@ const rowData = [
     },
 ];
 
+const defaultValue = {
+    authId: 0,
+    authName: '',
+    cmsAuthMenuIds: [],
+};
+
 const PermissionsManagerListTable = () => {
-    // show/hide
-    const [page, setPage] = useState(1);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
+    const { toast } = useToast();
+    const [recordsData, setRecordsData] = useState<AuthInfo[]>([]);
+    const [menus, setMenus] = useState<MenuItem[]>([]);
     const [modal3, setModal3] = useState(false);
     const [modaldel, setModalDel] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const pageSize = 20;
 
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
+    const { postGetAuths, postGetAuth, postCreateAuth, postUpdateAuth, postDeleteAuth, postGetMenus } = useApiPortals();
+    const [formData, setFormData] = useState<GetAuthResponse>(defaultValue);
+    const [modeEdit, setModeEdit] = useState(false);
+    const [authIdDel, setAuthIdDel] = useState<number>();
+
+    const [sortStatus, setSortStatus] = useState<DataTableSortStatus<AuthInfo>>({
         columnAccessor: 'id',
         direction: 'asc',
     });
-    const [showTable, setShowTable] = useState(true);
-    const [openSections, setOpenSections] = useState({
-        system: false,
-        user: false,
-        user1: false,
-        user2: false,
-        user3: false,
-        user4: false,
-        user5: false,
-        user6: false,
-        user7: false,
-        user8: false,
-        permission: false,
-        forum: false,
-    });
 
-    const [openSubSections, setOpenSubSections] = useState({
-        option1: false,
-        option2: false,
-    });
+    const [openSections, setOpenSections] = useState<{ [key: string]: boolean }>({});
+    const [openSelectedSections, setOpenSelectedSections] = useState<{ [key: string]: boolean }>({});
 
-    const toggleSubDropdown = (section: string) => {
-        setOpenSubSections((prev) => ({
-            ...prev,
-            [section]: !prev[section],
-        }));
-    };
-
-    const toggleDropdown = (section) => {
+    const toggleDropdown = (section: string) => {
         setOpenSections((prev) => ({
             ...prev,
             [section]: !prev[section],
         }));
     };
 
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
+    const toggleDropdownSelected = (section: string) => {
+        setOpenSelectedSections((prev) => ({
+            ...prev,
+            [section]: !prev[section],
+        }));
+    };
+
+    const renderSubMenu = (subMenus: MenuItem[], section: string) => {
+        return (
+            <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
+                {subMenus.map((subMenu) => (
+                    <li
+                        key={`menu-${subMenu.cmsMenuId}`}
+                        className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400"
+                    >
+                        {subMenu.cmsMenuNmKr}
+                        {subMenu.subMenus && subMenu.subMenus.length > 0 && (
+                            <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">{renderSubMenu(subMenu.subMenus, `${section}-${subMenu.cmsMenuId}`)}</ul>
+                        )}
+                    </li>
+                ))}
+            </ul>
+        );
+    };
+
+    const renderSubMenuSelected = (subMenus: MenuItem[], section: string) => {
+        return (
+            <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
+                {subMenus
+                    .filter((subMenu) => formData.cmsAuthMenuIds.includes(subMenu.cmsMenuId)) // Filter based on cmsAuthMenuIds
+                    .map((subMenu) => (
+                        <li
+                            key={`menu-selected-${subMenu.cmsMenuId}`}
+                            className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400"
+                        >
+                            {subMenu.cmsMenuNmKr}
+                            {subMenu.subMenus && subMenu.subMenus.length > 0 && (
+                                <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">{renderSubMenuSelected(subMenu.subMenus, `${section}-${subMenu.cmsMenuId}`)}</ul>
+                            )}
+                        </li>
+                    ))}
+            </ul>
+        );
+    };
+
+    const fetchAuths = async (page: number) => {
+        try {
+            const response = await postGetAuths(page - 1, pageSize);
+            setRecordsData(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+    const fetchMenus = async () => {
+        try {
+            const response = await postGetMenus({});
+            setMenus(response);
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+    const openUserDetail = async (authId: number) => {
+        setModal3(true);
+        setModeEdit(true);
+        try {
+            const response = await postGetAuth({ authId });
+            setFormData(response);
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+    const handleCreateAuth = async () => {
+        const reqData = {
+            authName: formData.authName,
+            cmsMenuIds: [1, 2, 3, 4, 5, 6],
+        };
+        try {
+            await postCreateAuth(reqData);
+            setModal3(false);
+            setFormData(defaultValue);
+            fetchAuths(currentPage);
+            toast({
+                title: 'Create Success',
+            });
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+    const handleUpdateAuth = async () => {
+        const reqData = {
+            authId: formData.authId,
+            authName: formData.authName,
+            addedCmsMenuIds: [7, 8, 9, 10],
+            deletedCmsMenuIds: [1, 2, 3, 4, 5, 6],
+        };
+        try {
+            await postUpdateAuth(reqData);
+            setModal3(false);
+            setFormData(defaultValue);
+            fetchAuths(currentPage);
+            toast({
+                title: 'Update Success',
+            });
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+    const handleDeleteAuth = async () => {
+        try {
+            if (!authIdDel) return;
+            await postDeleteAuth({ authId: authIdDel });
+            setModalDel(false);
+            fetchAuths(currentPage);
+            toast({
+                title: 'Delete Success',
+            });
+        } catch (error) {
+            console.log(error);
+        }
+    };
 
     useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
+        fetchAuths(currentPage);
+    }, [currentPage]);
 
     useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
+        fetchMenus();
+    }, []);
 
     return (
         <div className="panel mt-6">
             <>
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <button className="btn btn-primary gap-2" onClick={() => setModal3(true)}>
+                    <button
+                        className="btn btn-primary gap-2"
+                        onClick={() => {
+                            setModal3(true);
+                            setFormData(defaultValue);
+                            setModeEdit(false);
+                        }}
+                    >
                         <IconPlus />
                         권한 생성
                     </button>
                 </div>
                 <div className="datatables">
-                    <DataTable
+                    <DataTable<AuthInfo>
                         className="table-hover whitespace-nowrap"
                         records={recordsData}
                         columns={[
                             {
-                                accessor: 'permissionName',
+                                accessor: 'authName',
                                 title: '권한 명',
                                 sortable: true,
                                 textAlign: 'center',
+                                render: (record: AuthInfo) => (
+                                    <div className="flex justify-center">
+                                        <button onClick={() => openUserDetail(record.authId)} className="w-full text-left text-blue-500 underline">
+                                            {record.authName}
+                                        </button>
+                                    </div>
+                                ),
                             },
                             {
-                                accessor: 'registrationDate',
+                                accessor: 'createdDate',
                                 title: '등록일',
                                 sortable: true,
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'modificationDate',
+                                accessor: 'updatedDate',
                                 title: '수정일',
                                 textAlign: 'center',
                                 sortable: true,
@@ -138,9 +262,16 @@ const PermissionsManagerListTable = () => {
                                 title: '삭제',
                                 sortable: true,
                                 textAlign: 'center',
-                                render: () => (
+                                render: (record: AuthInfo) => (
                                     <div className="flex h-8 w-12 items-center justify-center rounded-md shadow-md transition-colors duration-200">
-                                        <button type="button" className="btn btn-danger text-nowrap" onClick={() => setModalDel(true)}>
+                                        <button
+                                            type="button"
+                                            className="btn btn-danger text-nowrap"
+                                            onClick={() => {
+                                                setModalDel(true);
+                                                setAuthIdDel(record.authId);
+                                            }}
+                                        >
                                             삭제
                                         </button>
                                     </div>
@@ -148,12 +279,10 @@ const PermissionsManagerListTable = () => {
                             },
                         ]}
                         highlightOnHover
-                        totalRecords={initialRecords.length}
+                        totalRecords={totalRecords}
                         recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        onRecordsPerPageChange={setPageSize}
-                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
+                        page={currentPage}
+                        onPageChange={setCurrentPage}
                         sortStatus={sortStatus}
                         onSortStatusChange={setSortStatus}
                         minHeight={200}
@@ -198,7 +327,7 @@ const PermissionsManagerListTable = () => {
                                                     <button type="button" className="btn btn-outline-danger" onClick={() => setModalDel(false)}>
                                                         Cancel
                                                     </button>
-                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => setModalDel(false)}>
+                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={handleDeleteAuth}>
                                                         OK
                                                     </button>
                                                 </div>
@@ -210,7 +339,14 @@ const PermissionsManagerListTable = () => {
                         </Dialog>
                     </Transition>
                     <Transition appear show={modal3} as={Fragment}>
-                        <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
+                        <Dialog
+                            as="div"
+                            open={modal3}
+                            onClose={() => {
+                                setModal3(false);
+                                setModeEdit(false);
+                            }}
+                        >
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -238,9 +374,13 @@ const PermissionsManagerListTable = () => {
                                                 <div className="flex items-center justify-center">
                                                     <label className="w-24 font-bold text-gray-800">권한 명</label>
                                                     <input
+                                                        name="authName"
                                                         type="text"
+                                                        required
+                                                        value={formData.authName}
                                                         placeholder="권한 명 입력"
                                                         className="max-w-[40rem] flex-1 rounded-sm border border-gray-300 p-1 focus:border-blue-500 focus:outline-none"
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, authName: e.target.value }))}
                                                     />
                                                 </div>
                                                 <div className="flex justify-center space-x-4 p-6">
@@ -249,179 +389,22 @@ const PermissionsManagerListTable = () => {
                                                         <div className="p-2 text-sm text-red-500">*권한항목을 클릭하면 선택된 권한으로 이동합니다.</div>
                                                         <div className="bg-gray-50 p-4 text-sm">
                                                             <ul className="list-none">
-                                                                <li className="mb-2">- 관리자메뉴</li>
-                                                                <li className="mb-2 cursor-pointer pl-4" onClick={() => toggleDropdown('system')}>
-                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                                                                        {openSections.system ? '-' : '+'}
-                                                                    </span>
-                                                                    시스템 관리
-                                                                    {openSections.system && (
-                                                                        <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                메인배너 관리
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                팝업 관리
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                주요행사 관리
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                사이트 관리
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                메뉴 관리
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                약관 관리
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                코드 관리
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                IP 차단 관리
-                                                                            </li>
-                                                                        </ul>
-                                                                    )}
-                                                                </li>
-                                                                <li className="mb-2 cursor-pointer pl-4" onClick={() => toggleDropdown('user')}>
-                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                                                                        {openSections.user ? '-' : '+'}
-                                                                    </span>
-                                                                    사용자 관리
-                                                                    {openSections.user && (
-                                                                        <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                회원관리
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                TTA직원관리
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                개인정보처리이력
-                                                                            </li>
-                                                                        </ul>
-                                                                    )}
-                                                                </li>
-                                                                <li className="mb-2 cursor-pointer pl-4" onClick={() => toggleDropdown('user1')}>
-                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                                                                        {openSections.user1 ? '-' : '+'}
-                                                                    </span>
-                                                                    권한관리
-                                                                    {openSections.user1 && (
-                                                                        <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                최고관리자 관리
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                권한 관리
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                직원권한 관리
-                                                                            </li>
-                                                                        </ul>
-                                                                    )}
-                                                                </li>
-                                                                <li className="mb-2 cursor-pointer pl-4" onClick={() => toggleDropdown('user3')}>
-                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                                                                        {openSections.user3 ? '-' : '+'}
-                                                                    </span>
-                                                                    발간물 관리
-                                                                    {openSections.user3 && (
-                                                                        <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-                                                                            <li
-                                                                                onClick={(e) => {
-                                                                                    e.stopPropagation();
-                                                                                    toggleSubDropdown('option1');
-                                                                                }}
-                                                                                className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400"
-                                                                            >
-                                                                                <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                                                                                    {openSubSections.option1 ? '-' : '+'}
-                                                                                </span>
-                                                                                Option 1
-                                                                                {openSubSections.option1 && (
-                                                                                    <ul className="ml-6 mt-1">
-                                                                                        <li className="mb-1">TTA 저널</li>
-                                                                                        <li className="mb-1">ICT Standard Weekly</li>
-                                                                                        <li className="mb-1">해외 ICT표준화 동향정보</li>
-                                                                                    </ul>
-                                                                                )}
-                                                                            </li>
-                                                                            <li
-                                                                                onClick={(e) => {
-                                                                                    e.stopPropagation();
-                                                                                    toggleSubDropdown('option2');
-                                                                                }}
-                                                                                className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400"
-                                                                            >
-                                                                                <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                                                                                    {openSubSections.option2 ? '-' : '+'}
-                                                                                </span>
-                                                                                Option 2
-                                                                                {openSubSections.option2 && (
-                                                                                    <ul className="ml-6 mt-1">
-                                                                                        <li className="mb-1">표준해설서/자문사례집</li>
-                                                                                        <li className="mb-1">ICT 표준화 추진체계 분석서</li>
-                                                                                        <li className="mb-1">이슈리포트</li>
-                                                                                        <li className="mb-1">ICT 융합 표준 프레임워크</li>
-                                                                                        <li className="mb-1">ICT 우수표준/핫이슈</li>
-                                                                                        <li className="mb-1">표준동영상 관리</li>
-                                                                                    </ul>
-                                                                                )}
-                                                                            </li>
-                                                                        </ul>
-                                                                    )}
-                                                                </li>
-                                                                <li className="mb-2 cursor-pointer pl-4" onClick={() => toggleDropdown('user8')}>
-                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                                                                        {openSections.user8 ? '-' : '+'}
-                                                                    </span>
-                                                                    게시판 관리
-                                                                    {openSections.user8 && (
-                                                                        <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                로드맵/전략맵
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                활용맵
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                표준구조모델
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                설문조사 관리
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                코드 관리
-                                                                            </li>
-                                                                        </ul>
-                                                                    )}
-                                                                </li>
-                                                                <li className="mb-2 cursor-pointer pl-4" onClick={() => toggleDropdown('user4')}>
-                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                                                                        {openSections.user4 ? '-' : '+'}
-                                                                    </span>
-                                                                    ICT표준화전략
-                                                                </li>
-                                                                <li className="mb-2 cursor-pointer pl-4" onClick={() => toggleDropdown('user5')}>
-                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                                                                        {openSections.user5 ? '-' : '+'}
-                                                                    </span>
-                                                                    표준화위원회
-                                                                </li>
-                                                                <li className="mb-2 cursor-pointer pl-4" onClick={() => toggleDropdown('user6')}>
-                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                                                                        {openSections.user6 ? '-' : '+'}
-                                                                    </span>
-                                                                    사업참가자
-                                                                </li>
-                                                                <li className="mb-2 cursor-pointer pl-4" onClick={() => toggleDropdown('user7')}>
-                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                                                                        {openSections.user7 ? '-' : '+'}
-                                                                    </span>
-                                                                    ICT 표준화 포럼
-                                                                </li>
+                                                                {menus.map((menu) => (
+                                                                    <li key={menu.cmsMenuId} className="mb-1">
+                                                                        <span className="mb-2 inline-block">-{menu.cmsMenuNmKr}</span>
+                                                                        {menu.subMenus && menu.subMenus.length > 0 && (
+                                                                            <ul>
+                                                                                <li className="mb-2 cursor-pointer pl-2" onClick={() => toggleDropdown(`system-${menu.cmsMenuId}`)}>
+                                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
+                                                                                        {openSections[`system-${menu.cmsMenuId}`] ? '-' : '+'}
+                                                                                    </span>
+                                                                                    {menu.cmsMenuNmKr}
+                                                                                    {openSections[`system-${menu.cmsMenuId}`] && renderSubMenu(menu.subMenus, `system-${menu.cmsMenuId}`)}
+                                                                                </li>
+                                                                            </ul>
+                                                                        )}
+                                                                    </li>
+                                                                ))}
                                                             </ul>
                                                         </div>
                                                     </div>
@@ -433,32 +416,23 @@ const PermissionsManagerListTable = () => {
                                                         <div className="p-2 text-sm text-red-500">*권한항목을 클릭하면 선택된 권한에서 삭제됩니다.</div>
                                                         <div className="bg-gray-50 p-4 text-sm">
                                                             <ul className="list-none">
-                                                                <li className="mb-2">- 관리자메뉴</li>
-                                                                <li className="mb-2 cursor-pointer pl-4" onClick={() => toggleDropdown('forum')}>
-                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
-                                                                        {openSections.forum ? '-' : '+'}
-                                                                    </span>
-                                                                    ICT 표준화 포럼
-                                                                    {openSections.forum && (
-                                                                        <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                포럼소식
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                포럼 관리
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                게시판 관리
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                회의일정 (국내)
-                                                                            </li>
-                                                                            <li className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400">
-                                                                                기술분야 관리
-                                                                            </li>
-                                                                        </ul>
-                                                                    )}
-                                                                </li>
+                                                                {menus.map((menu) => (
+                                                                    <li key={menu.cmsMenuId} className="mb-1">
+                                                                        <span className="mb-2 inline-block">-{menu.cmsMenuNmKr}</span>
+                                                                        {menu.subMenus && menu.subMenus.length > 0 && (
+                                                                            <ul>
+                                                                                <li className="mb-2 cursor-pointer pl-2" onClick={() => toggleDropdownSelected(`system-${menu.cmsMenuId}`)}>
+                                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
+                                                                                        {openSelectedSections[`system-${menu.cmsMenuId}`] ? '-' : '+'}
+                                                                                    </span>
+                                                                                    {menu.cmsMenuNmKr}
+                                                                                    {openSelectedSections[`system-${menu.cmsMenuId}`] &&
+                                                                                        renderSubMenuSelected(menu.subMenus, `system-${menu.cmsMenuId}`)}
+                                                                                </li>
+                                                                            </ul>
+                                                                        )}
+                                                                    </li>
+                                                                ))}
                                                             </ul>
                                                         </div>
                                                     </div>
@@ -467,9 +441,15 @@ const PermissionsManagerListTable = () => {
                                                     <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
                                                         목록
                                                     </button>
-                                                    <button type="button" className="btn btn-primary gap-2" onClick={() => setModal3(false)}>
-                                                        생성
-                                                    </button>
+                                                    {modeEdit ? (
+                                                        <button type="button" className="btn btn-primary gap-2" onClick={handleUpdateAuth}>
+                                                            수정
+                                                        </button>
+                                                    ) : (
+                                                        <button type="button" disabled={!formData.authName} className="btn btn-primary gap-2" onClick={handleCreateAuth}>
+                                                            생성
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </>
                                         </Dialog.Panel>

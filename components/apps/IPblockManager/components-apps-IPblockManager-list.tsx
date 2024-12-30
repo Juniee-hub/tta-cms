@@ -1,17 +1,15 @@
 'use client';
 
-import { useEffect, useState, Fragment } from 'react';
-import sortBy from 'lodash/sortBy';
-import { useSelector } from 'react-redux';
-import { IRootState } from '@/store';
 import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
-import Link from 'next/link';
 import IconPlus from '@/components/icon/icon-plus';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { Dialog, Transition } from '@headlessui/react';
 import { useApiPortals } from '@/services/portals';
+import { IRootState } from '@/store';
 import { GetIpsItem } from '@/types/portals/types';
+import { Dialog, Transition } from '@headlessui/react';
+import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { Fragment, useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 type RowData = {
     ipId: number;

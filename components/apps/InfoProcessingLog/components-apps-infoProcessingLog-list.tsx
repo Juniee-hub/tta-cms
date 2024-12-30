@@ -1,145 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import sortBy from 'lodash/sortBy';
-import { useSelector } from 'react-redux';
-import { IRootState } from '@/store';
 import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
-import Link from 'next/link';
-import IconPlus from '@/components/icon/icon-plus';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-
-const rowData = [
-    {
-        number: '450',
-        infoProviderId: 'vywnsral1234',
-        infoProviderName: '김표준',
-        handlerId: 'wjdrltwns1234',
-        handlerName: '김00',
-        task: '수정',
-        subject: '회원정보 변경조회',
-        ipAddress: '73.227.130.85',
-        accessDate: '2024.10.07',
-    },
-    {
-        number: '449',
-        infoProviderId: 'vywnsral1234',
-        infoProviderName: '김표준',
-        handlerId: 'wjdrltwns1234',
-        handlerName: '김00',
-        task: '수정',
-        subject: '회원정보 변경조회',
-        ipAddress: '73.227.130.85',
-        accessDate: '2024.10.07',
-    },
-    {
-        number: '448',
-        infoProviderId: 'vywnsral1234',
-        infoProviderName: '김표준',
-        handlerId: 'wjdrltwns1234',
-        handlerName: '김00',
-        task: '삭제',
-        subject: '회원정보 삭제',
-        ipAddress: '73.227.130.85',
-        accessDate: '2024.10.07',
-    },
-    {
-        number: '447',
-        infoProviderId: 'vywnsral1234',
-        infoProviderName: '김표준',
-        handlerId: 'wjdrltwns1234',
-        handlerName: '김00',
-        task: '수정',
-        subject: '회원정보 변경조회',
-        ipAddress: '73.227.130.85',
-        accessDate: '2024.10.07',
-    },
-    {
-        number: '446',
-        infoProviderId: 'vywnsral1234',
-        infoProviderName: '김표준',
-        handlerId: 'wjdrltwns1234',
-        handlerName: '김00',
-        task: '수정',
-        subject: '회원정보 변경조회',
-        ipAddress: '73.227.130.85',
-        accessDate: '2024.10.07',
-    },
-    {
-        number: '445',
-        infoProviderId: 'vywnsral1234',
-        infoProviderName: '김표준',
-        handlerId: 'wjdrltwns1234',
-        handlerName: '김00',
-        task: '수정',
-        subject: '회원정보 변경조회',
-        ipAddress: '73.227.130.85',
-        accessDate: '2024.10.07',
-    },
-    {
-        number: '444',
-        infoProviderId: 'vywnsral1234',
-        infoProviderName: '김표준',
-        handlerId: 'wjdrltwns1234',
-        handlerName: '김00',
-        task: '수정',
-        subject: '회원정보 변경조회',
-        ipAddress: '73.227.130.85',
-        accessDate: '2024.10.07',
-    },
-    {
-        number: '443',
-        infoProviderId: 'vywnsral1234',
-        infoProviderName: '김표준',
-        handlerId: 'wjdrltwns1234',
-        handlerName: '김00',
-        task: '수정',
-        subject: '회원정보 변경조회',
-        ipAddress: '73.227.130.85',
-        accessDate: '2024.10.07',
-    },
-    {
-        number: '442',
-        infoProviderId: 'vywnsral1234',
-        infoProviderName: '김표준',
-        handlerId: 'wjdrltwns1234',
-        handlerName: '김00',
-        task: '수정',
-        subject: '회원정보 변경조회',
-        ipAddress: '73.227.130.85',
-        accessDate: '2024.10.07',
-    },
-    {
-        number: '441',
-        infoProviderId: 'vywnsral1234',
-        infoProviderName: '김표준',
-        handlerId: 'wjdrltwns1234',
-        handlerName: '김00',
-        task: '수정',
-        subject: '회원정보 변경조회',
-        ipAddress: '73.227.130.85',
-        accessDate: '2024.10.07',
-    },
-];
+import { useApiPortals } from '@/services/portals';
+import { IRootState } from '@/store';
+import { AuditLog } from '@/types/portals/types';
+import { DataTable } from 'mantine-datatable';
+import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 const InfoProcessingLogListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-
-    // show/hide
-    const [page, setPage] = useState(1);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
-
     const [search, setSearch] = useState('');
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
-
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
 
     const [checkboxes, setCheckboxes] = useState({
         수행업무: false,
@@ -153,50 +25,26 @@ const InfoProcessingLogListTable = () => {
         }));
     };
 
-    const cols = [
-        { accessor: 'number', title: '순번' },
-        { accessor: 'infoProviderId', title: '정보주체 ID' },
-        { accessor: 'infoProviderName', title: '정보주체 이름' },
-        { accessor: 'handlerId', title: '처리자 정보 ID' },
-        { accessor: 'handlerName', title: '처리자명 이름' },
-        { accessor: 'task', title: '수행업무' },
-        { accessor: 'subject', title: '목적' },
-        { accessor: 'ipAddress', title: '접속지' },
-        { accessor: 'accessDate', title: '접속일자' },
-    ];
+    const { postUserInfoAuditLogs } = useApiPortals();
+    const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [currentPage, setCurrentPage] = useState(1);
+    const pageSize = 20; // Number of rows per page
 
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
-
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
-
-    useEffect(() => {
-        setInitialRecords(() => {
-            return rowData.filter((item) => {
-                return (
-                    item.infoProviderId.toLowerCase().includes(search.toLowerCase()) ||
-                    item.infoProviderName.toLowerCase().includes(search.toLowerCase()) ||
-                    item.handlerId.toLowerCase().includes(search.toLowerCase()) ||
-                    item.handlerName.toLowerCase().includes(search.toLowerCase()) ||
-                    item.task.toLowerCase().includes(search.toLowerCase()) ||
-                    item.subject.toLowerCase().includes(search.toLowerCase()) ||
-                    item.ipAddress.toLowerCase().includes(search.toLowerCase()) ||
-                    item.accessDate.toLowerCase().includes(search.toLowerCase())
-                );
-            });
+    const fetchUserInfoAuditLogs = async () => {
+        const response = await postUserInfoAuditLogs({
+            siteCodeId: 2,
+            taskType: '',
+            searchType: '',
+            keyword: '',
         });
-    }, [search]);
+        setAuditLogs(response.content);
+        setTotalRecords(response.totalElements);
+    };
 
     useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
+        fetchUserInfoAuditLogs();
+    }, []);
 
     return (
         <div className="panel mt-6">
@@ -276,84 +124,72 @@ const InfoProcessingLogListTable = () => {
             <div className="datatables">
                 <DataTable
                     className="table-hover whitespace-nowrap"
-                    records={recordsData}
+                    withTableBorder={true}
+                    withColumnBorders
+                    striped
+                    highlightOnHover
+                    records={auditLogs.map((log, i) => ({ ...log, number: i + 1 }))}
                     columns={[
                         {
                             accessor: 'number',
                             title: '순번',
                             sortable: true,
-                            hidden: hideCols.includes('number'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'infoProviderId',
+                            accessor: 'auditLogId',
                             title: '정보주체 ID',
                             sortable: true,
-                            hidden: hideCols.includes('infoProviderId'),
                             textAlign: 'center',
                         },
 
                         {
-                            accessor: 'infoProviderName',
+                            accessor: 'targetUser',
                             title: '정보주체 이름',
                             sortable: true,
-                            hidden: hideCols.includes('infoProviderName'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'handlerId',
+                            accessor: 'siteCodeId',
                             title: '처리자 정보 ID',
                             sortable: true,
-                            hidden: hideCols.includes('handlerId'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'handlerName',
+                            accessor: 'siteCodeNameKr',
                             title: '처리자명 이름',
                             sortable: true,
-                            hidden: hideCols.includes('handlerName'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'task',
+                            accessor: 'taskType',
                             title: '수행업무',
                             sortable: true,
-                            hidden: hideCols.includes('task'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'subject',
+                            accessor: 'purpose',
                             title: '목적',
                             sortable: true,
-                            hidden: hideCols.includes('subject'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'ipAddress',
+                            accessor: 'taskUserIp',
                             title: '접속지',
                             sortable: true,
-                            hidden: hideCols.includes('ipAddress'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'accessDate',
+                            accessor: 'createdDate',
                             title: '접속일자',
                             sortable: true,
-                            hidden: hideCols.includes('accessDate'),
                             textAlign: 'center',
                         },
                     ]}
-                    highlightOnHover
-                    totalRecords={initialRecords.length}
+                    totalRecords={totalRecords}
                     recordsPerPage={pageSize}
-                    page={page}
-                    onPageChange={(p) => setPage(p)}
-                    onRecordsPerPageChange={setPageSize}
-                    recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                    sortStatus={sortStatus}
-                    onSortStatusChange={setSortStatus}
-                    minHeight={200}
-                    withTableBorder={true}
+                    page={currentPage}
+                    onPageChange={setCurrentPage}
                 />
             </div>
         </div>

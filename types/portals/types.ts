@@ -437,3 +437,94 @@ export interface GetIpResponse {
     ipAddr: string;
     permitFlag: string;
 }
+
+export interface AuditLog {
+    auditLogId: number;
+    siteCodeId: number;
+    siteCodeNameKr: string;
+    targetUser: string;
+    targetUserName: string;
+    creator: string;
+    creatorName: string;
+    taskType: string;
+    purpose: string;
+    taskUserIp: string;
+    createdDate: string; // Date as string
+}
+
+export interface UserInfoAuditLogResponse {
+    content: AuditLog[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    sort: {
+        unsorted: boolean;
+        sorted: boolean;
+        empty: boolean;
+    };
+    number: number;
+    size: number;
+    empty: boolean;
+}
+
+export interface MasterInfo {
+    loginId: string;
+    name: string;
+}
+
+export interface AuthInfo {
+    authId: number;
+    authName: string;
+    createdDate: string; // ISO date string
+    updatedDate: string; // ISO date string
+}
+
+export interface AuthInfoResponse {
+    content: AuthInfo[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    sort: {
+        unsorted: boolean;
+        sorted: boolean;
+        empty: boolean;
+    };
+    number: number;
+    size: number;
+    empty: boolean;
+}
+
+export interface GetAuthResponse {
+    authId: number;
+    authName: string;
+    cmsAuthMenuIds: number[];
+}
+
+export interface UpdateAuthRequest {
+    authId: number;
+    authName: string;
+    addedCmsMenuIds: number[];
+    deletedCmsMenuIds: number[];
+}
+
+export interface MenuItem {
+    cmsMenuId: number;
+    cmsMenuNmKr: string;
+    activeFlag: string;
+    displayOrder: number;
+    upMenuId: number | null;
+    subMenus: MenuItem[];
+}
+
+export type GetMenusResponse = MenuItem[];
+
+export type ManagerAuth = {
+    authId: number;
+    authName: string;
+};

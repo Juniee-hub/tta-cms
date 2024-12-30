@@ -10,6 +10,8 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import { Calendar } from 'lucide-react';
+import { useApiPortals } from '@/services/icts';
+import { SurveysItem } from '@/types/icts/types';
 
 interface RoadmapData {
     no: number;
@@ -99,6 +101,8 @@ const SurveyManager = () => {
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [recordsData, setRecordsData] = useState(rowData.slice(0, pageSize));
+    const [totalRecords, setTotalRecords] = useState(0);
+    // const [recordsData, setRecordsData] = useState<SurveysItem[]>([]);
     const [search, setSearch] = useState('');
     const [showDialog, setShowDialog] = useState(false);
     const [download, setDownload] = useState(false);
@@ -125,6 +129,7 @@ const SurveyManager = () => {
         '로드맵/전략맵': false,
         활용맵: false,
     });
+    const { Surveys, getSurvey, postDeleteSurvey, postUpdateSurvey, postCreateSurvey, postCreateSurveyDetail, postUpdateSurveyDetail } = useApiPortals();
 
     const [questions, setQuestions] = useState<SurveyQuestion[]>([
         {
@@ -148,6 +153,175 @@ const SurveyManager = () => {
             isOtherEnabled: false,
         },
     ]);
+
+    // const fetchSurveyData = async () => {
+    //     try {
+    //         const response = await Surveys({
+    //             category: 1,
+    //             activeFlag: 'Y',
+    //             surveyName: '',
+    //         });
+    //         setRecordsData(response.content);
+    //         setTotalRecords(response.totalElements);
+    //     } catch (error) {
+    //         console.error('Error fetching board data:', error);
+    //     }
+    // };
+
+    // const handleDeleteSurvey = async (surveyId: number) => {
+    //     try {
+    //         const response = await postDeleteSurvey({
+    //             surveyId: surveyId,
+    //         });
+    //         return response;
+    //     } catch (error) {
+    //         console.error('Error delete survey details:', error);
+    //     }
+    // };
+
+    // const handleCreateSurvey = async () => {
+    //     try {
+    //         const response = await postCreateSurvey({
+    //             category: 1,
+    //             activeFlag: 'Y',
+    //             surveyName: '2024-12-03 설문지 제목',
+    //         });
+    //         return response;
+    //     } catch (error) {
+    //         console.error('Error delete survey details:', error);
+    //     }
+    // };
+
+    // const handleUpdateSurvey = async () => {
+    //     try {
+    //         const response = await postUpdateSurvey({
+    //             surveyId: 1,
+    //             category: 1,
+    //             activeFlag: 'Y',
+    //             surveyName: '2024-12-03 수정된 설문명',
+    //         });
+    //         return response;
+    //     } catch (error) {
+    //         console.error('Error delete survey details:', error);
+    //     }
+    // };
+
+    // const handleTitleClick = async (surveyId: number) => {
+    //     try {
+    //         const response = await getSurvey({
+    //             surveyId: surveyId,
+    //         });
+    //         return response;
+    //     } catch (error) {
+    //         console.error('Error delete board details:', error);
+    //     }
+    // };
+
+    // const handlecreateDetailSurvey = async () => {
+    //     try {
+    //         const response = await postCreateSurveyDetail({
+    //             surveyId: 1,
+    //             surveyDetails: [
+    //                 {
+    //                     surveyId: 1,
+    //                     num: 1,
+    //                     type: 1,
+    //                     content: '첫번째 객관식 내용입니다.',
+    //                     optionDetails: [
+    //                         {
+    //                             num: 1,
+    //                             content: '첫번째 객관식 상세 질문 내용입니다.',
+    //                         },
+    //                         {
+    //                             num: 2,
+    //                             content: '두번째 객관식 상세 질문 내용입니다.',
+    //                         },
+    //                     ],
+    //                 },
+    //                 {
+    //                     surveyId: 1,
+    //                     num: 2,
+    //                     type: 2,
+    //                     content: '두번째 주관식 내용입니다.',
+    //                     optionDetails: null,
+    //                 },
+    //                 {
+    //                     surveyId: 1,
+    //                     num: 3,
+    //                     type: 1,
+    //                     content: '세번째 내용입니다.',
+    //                     optionDetails: [
+    //                         {
+    //                             num: 1,
+    //                             content: '첫번째11 객관식 상세 질문 내용입니다.',
+    //                         },
+    //                         {
+    //                             num: 2,
+    //                             content: '두번째22 객관식 상세 질문 내용입니다.',
+    //                         },
+    //                     ],
+    //                 },
+    //             ],
+    //         });
+    //         return response;
+    //     } catch (error) {
+    //         console.error('Error delete survey details:', error);
+    //     }
+    // };
+
+    // const handleUpdateDetailSurvey = async () => {
+    //     try {
+    //         const response = await postUpdateSurveyDetail({
+    //             surveyId: 1,
+    //             surveyUpdateDetails: [
+    //                 {
+    //                     questionId: 1,
+    //                     num: 1,
+    //                     type: 2,
+    //                     content: '수정된 주관식 내용입니다.',
+    //                     optionUpdateDetails: null,
+    //                 },
+    //                 {
+    //                     questionId: 2,
+    //                     num: 2,
+    //                     type: 2,
+    //                     content: '수정된 두번째 유형이 같은 내용입니다.',
+    //                     optionUpdateDetails: null,
+    //                 },
+    //                 {
+    //                     questionId: 3,
+    //                     num: 3,
+    //                     type: 1,
+    //                     content: '수정된 세번째 유형이 같은 내용입니다.',
+    //                     optionUpdateDetails: [
+    //                         {
+    //                             optionId: 1,
+    //                             num: 1,
+    //                             content: '수정된 객관식 첫번째 질문입니다.11',
+    //                         },
+    //                         {
+    //                             optionId: null,
+    //                             num: 2,
+    //                             content: '새롭게 추가된 두번째 질문입니다.22',
+    //                         },
+    //                         {
+    //                             optionId: null,
+    //                             num: 3,
+    //                             content: '새롭게 추가된 세번째 질문입니다.33',
+    //                         },
+    //                     ],
+    //                 },
+    //             ],
+    //         });
+    //         return response;
+    //     } catch (error) {
+    //         console.error('Error delete survey details:', error);
+    //     }
+    // };
+
+    // useEffect(() => {
+    //     fetchSurveyData();
+    // }, []);
 
     const [formDataQuestion, setFormDataQuestion] = useState({
         question3: '',
@@ -201,12 +375,12 @@ const SurveyManager = () => {
         }));
     };
 
-    useEffect(() => {
-        const filteredData = rowData.filter((item) => item.title.toLowerCase().includes(search.toLowerCase()));
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData(filteredData.slice(from, to));
-    }, [page, pageSize, search]);
+    // useEffect(() => {
+    //     const filteredData = rowData.filter((item) => item.title.toLowerCase().includes(search.toLowerCase()));
+    //     const from = (page - 1) * pageSize;
+    //     const to = from + pageSize;
+    //     setRecordsData(filteredData.slice(from, to));
+    // }, [page, pageSize, search]);
 
     const openEditDialog = (row: RoadmapData) => {
         setSelectedDate(row.publishDate);
@@ -400,7 +574,7 @@ const SurveyManager = () => {
                                 textAlign: 'center',
                             },
                         ]}
-                        totalRecords={rowData.length}
+                        totalRecords={totalRecords}
                         recordsPerPage={pageSize}
                         page={page}
                         onPageChange={(p) => setPage(p)}

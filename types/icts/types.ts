@@ -235,3 +235,19 @@ export interface UpdateDataLevelsResponse {
     displayOrder: number;
     levelList: number[];
 }
+
+export interface SurveysResponse {
+    content: SurveysItem[];
+    totalElements: number;
+    totalPages: number;
+    pageable: {
+        pageNumber: number;
+        pageSize: number;
+    };
+}
+
+export interface SurveysItem {
+    category: number;
+    activeFlag: string;
+    surveyName: string;
+}
