@@ -326,6 +326,18 @@ export interface PublicationRequestDTO {
     summary: string;
 }
 
+export interface PublicationUpdateRequestDTO {
+    publicationId: number;
+    category: number;
+    year: number;
+    publishedDate: string;
+    title: string;
+    writer: string;
+    department: string;
+    summary: string;
+    deleteFileIds: number[];
+}
+
 export interface UserInfo {
     loginId: string; // User's login ID
     name: string; // User's name

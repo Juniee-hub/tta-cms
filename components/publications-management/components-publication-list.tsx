@@ -5,7 +5,7 @@ import IconCaretDown from '@/components/icon/icon-caret-down';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { CreatePublicationRequest, PublicationsRequest } from '@/types/parameters';
-import { Publication } from '@/types/portals/types';
+import { Publication, PublicationUpdateRequestDTO } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { DataTable } from 'mantine-datatable';
@@ -49,11 +49,6 @@ const ComponentsPublicationList = () => {
         }
     };
 
-    const openAddPublication = () => {
-        setEditmode(false);
-        setAddContactModal(true);
-    };
-
     const handleUploadClick = () => {
         if (fileInputRef.current) {
             fileInputRef.current.click();
@@ -63,13 +58,13 @@ const ComponentsPublicationList = () => {
     // const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     //     const selectedFile = e.target.files?.[0];
     //     console.log(selectedFile);
-    
+
     //     if (selectedFile) {
-        //         // Add the selected file to the files array
-        //         setFiles((prevFiles) => [...prevFiles, selectedFile]);
-        //     }
-        // };
-        
+    //         // Add the selected file to the files array
+    //         setFiles((prevFiles) => [...prevFiles, selectedFile]);
+    //     }
+    // };
+
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
         console.log(selectedFile);
@@ -108,7 +103,7 @@ const ComponentsPublicationList = () => {
         { accessor: 'downloadNumber', title: 'PDF 다운로드 수' },
     ];
 
-    const { postGetPublications, postCreatePublication, postPublicationDetail } = useApiPortals();
+    const { postGetPublications, postCreatePublication, postPublicationDetail, postUpdatePublication } = useApiPortals();
     const [publications, setPublications] = useState<Publication[]>([]);
 
     const fetchPublications = async () => {
@@ -138,6 +133,35 @@ const ComponentsPublicationList = () => {
             setParams(response);
         } catch (error) {
             console.error('Error fetching publication detail:', error);
+        }
+    };
+
+    const openAddPublication = () => {
+        setEditmode(false);
+        setAddContactModal(true);
+    };
+
+    const handleUpdatePublication = async () => {
+        const requestData: PublicationUpdateRequestDTO = {
+            publicationId: params.publicationId,
+            category: params.category,
+            year: params.year,
+            publishedDate: params.publishedDate,
+            title: params.title,
+            writer: params.writer,
+            department: params.department,
+            summary: params.summary,
+            deleteFileIds: [1, 2],
+        };
+        try {
+            await postUpdatePublication(files, requestData);
+            setAddContactModal(false);
+            setEditmode(false);
+            setParams(defaultParams);
+            setFiles([]);
+            fetchPublications();
+        } catch (error) {
+            console.error('Error updating publication:', error);
         }
     };
 
@@ -409,7 +433,7 @@ const ComponentsPublicationList = () => {
                                                     목록
                                                 </button>
                                                 {editmode ? (
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleUpdatePublication}>
                                                         수정
                                                     </button>
                                                 ) : (

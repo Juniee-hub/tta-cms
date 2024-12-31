@@ -100,9 +100,9 @@ const SurveyManager = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [recordsData, setRecordsData] = useState(rowData.slice(0, pageSize));
+    // const [recordsData, setRecordsData] = useState(rowData.slice(0, pageSize));
     const [totalRecords, setTotalRecords] = useState(0);
-    // const [recordsData, setRecordsData] = useState<SurveysItem[]>([]);
+    const [recordsData, setRecordsData] = useState<SurveysItem[]>([]);
     const [search, setSearch] = useState('');
     const [showDialog, setShowDialog] = useState(false);
     const [download, setDownload] = useState(false);
@@ -154,19 +154,19 @@ const SurveyManager = () => {
         },
     ]);
 
-    // const fetchSurveyData = async () => {
-    //     try {
-    //         const response = await Surveys({
-    //             category: 1,
-    //             activeFlag: 'Y',
-    //             surveyName: '',
-    //         });
-    //         setRecordsData(response.content);
-    //         setTotalRecords(response.totalElements);
-    //     } catch (error) {
-    //         console.error('Error fetching board data:', error);
-    //     }
-    // };
+    const fetchSurveyData = async () => {
+        try {
+            const response = await Surveys({
+                category: 1,
+                activeFlag: 'Y',
+                surveyName: '',
+            });
+            setRecordsData(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error fetching board data:', error);
+        }
+    };
 
     // const handleDeleteSurvey = async (surveyId: number) => {
     //     try {
@@ -319,9 +319,9 @@ const SurveyManager = () => {
     //     }
     // };
 
-    // useEffect(() => {
-    //     fetchSurveyData();
-    // }, []);
+    useEffect(() => {
+        fetchSurveyData();
+    }, []);
 
     const [formDataQuestion, setFormDataQuestion] = useState({
         question3: '',

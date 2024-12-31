@@ -75,6 +75,7 @@ import {
     Publication,
     PublicationRequestDTO,
     PublicationsResponse,
+    PublicationUpdateRequestDTO,
     StdScheduleResponse,
     StdScheduleSite,
     StdScheduleSiteResponse,
@@ -269,15 +270,31 @@ export const useApiPortals = () => {
 
         // Append the file
         formData.append('files', file);
-        
+
         // 변환 코드 publishedDate가 "2024-12" 이런식으로 들어가는데, iso 8601 형식으로 들어가야함
-        if (reqDTO["publishedDate"] && /^\d{4}-\d{2}$/.test(reqDTO["publishedDate"])) {
-            reqDTO["publishedDate"] = `${reqDTO["publishedDate"]}-01T00:00:00.000Z`;
+        if (reqDTO['publishedDate'] && /^\d{4}-\d{2}$/.test(reqDTO['publishedDate'])) {
+            reqDTO['publishedDate'] = `${reqDTO['publishedDate']}-01T00:00:00.000Z`;
         }
 
         // Append the request DTO as a string
         formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
         return postData<any>('/api/v1/portal/cms/publications/create-publication', formData, 'multipart/form-data');
+    };
+
+    const postUpdatePublication = async (file: File, reqDTO: PublicationUpdateRequestDTO): Promise<any> => {
+        const formData = new FormData();
+
+        // Append the file
+        formData.append('files', file);
+
+        // 변환 코드 publishedDate가 "2024-12" 이런식으로 들어가는데, iso 8601 형식으로 들어가야함
+        if (reqDTO['publishedDate'] && /^\d{4}-\d{2}$/.test(reqDTO['publishedDate'])) {
+            reqDTO['publishedDate'] = `${reqDTO['publishedDate']}-01T00:00:00.000Z`;
+        }
+
+        // Append the request DTO as a string
+        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
+        return postData<any>('/api/v1/portal/cms/publications/update-publication', formData, 'multipart/form-data');
     };
 
     // postGetVideos
@@ -450,6 +467,7 @@ export const useApiPortals = () => {
         postCreatePopup,
         postUpdatePopup,
         postCreatePublication,
+        postUpdatePublication,
         postPublicationDetail,
         postGetStdScheduleSites,
         postGetStdScheduleSite,
