@@ -9,7 +9,7 @@ import { setCookie } from 'nookies';
 import { useState } from 'react';
 
 const ComponentsAuthLoginForm = () => {
-    const router = useRouter(); 
+    const router = useRouter();
     const { toast } = useToast();
     const { postLogin } = useApiAuth();
     const [credentials, setCredentials] = useState({ username: '', password: '' });
@@ -29,8 +29,9 @@ const ComponentsAuthLoginForm = () => {
                 path: '/', // Available throughout the app
             });
             router.push('/');
+            localStorage.setItem('user', JSON.stringify({ username: credentials.username }));
             toast({
-                title: 'Login Success'
+                title: 'Login Success',
             });
         } else {
             toast({

@@ -5,14 +5,11 @@ import IconBellBing from '@/components/icon/icon-bell-bing';
 import IconCaretDown from '@/components/icon/icon-caret-down';
 import IconInfoCircle from '@/components/icon/icon-info-circle';
 import IconLaptop from '@/components/icon/icon-laptop';
-import IconLockDots from '@/components/icon/icon-lock-dots';
 import IconLogout from '@/components/icon/icon-logout';
-import IconMail from '@/components/icon/icon-mail';
 import IconMailDot from '@/components/icon/icon-mail-dot';
 import IconMenu from '@/components/icon/icon-menu';
 import IconMoon from '@/components/icon/icon-moon';
 import IconSun from '@/components/icon/icon-sun';
-import IconUser from '@/components/icon/icon-user';
 import IconXCircle from '@/components/icon/icon-x-circle';
 import IconMenuApps from '@/components/icon/menu/icon-menu-apps';
 import IconMenuComponents from '@/components/icon/menu/icon-menu-components';
@@ -23,15 +20,16 @@ import IconMenuForms from '@/components/icon/menu/icon-menu-forms';
 import IconMenuMore from '@/components/icon/menu/icon-menu-more';
 import IconMenuPages from '@/components/icon/menu/icon-menu-pages';
 import { getTranslation } from '@/i18n';
+import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { toggleRTL, toggleSidebar, toggleTheme } from '@/store/themeConfigSlice';
-import { signOut } from 'next-auth/react';
+import { UserInfoDetail } from '@/types/portals/types';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { setCookie } from 'nookies';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import IconHome from '../icon/icon-home';
-import { setCookie } from 'nookies';
 
 type BreadProp = {
     breadcrumbs: string[];
@@ -44,6 +42,19 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
     const router = useRouter();
     const { t, i18n } = getTranslation();
     const [timeSpent, setTimeSpent] = useState(0);
+    const loginIdUser = JSON.parse(localStorage.getItem('user') || '{}').username;
+    const [user, setUser] = useState<UserInfoDetail>();
+
+    const { postUserInfoDetail } = useApiPortals();
+
+    const fetchUserInfo = async () => {
+        const response = await postUserInfoDetail({ loginId: loginIdUser });
+        setUser(response);
+    };
+
+    useEffect(() => {
+        fetchUserInfo();
+    }, [loginIdUser]);
 
     useEffect(() => {
         if (breadcrumbs.length === 3) {
@@ -173,8 +184,8 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
 
     const handleSignOut = async () => {
         setCookie(null, 'token', '', {
-        maxAge: 0,  // Immediately expires the cookie
-        path: '/',  // Make sure the cookie is deleted across the entire app
+            maxAge: 0, // Immediately expires the cookie
+            path: '/', // Make sure the cookie is deleted across the entire app
         });
         router.push('/auth/login'); // Manually redirect to login after sign-out
     };
@@ -198,7 +209,7 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
 
                     <div className="flex items-center space-x-1.5 dark:text-[#d0d2d6] sm:flex-1 lg:space-x-2 ltr:ml-auto ltr:sm:ml-0 rtl:mr-auto rtl:space-x-reverse sm:rtl:mr-0">
                         <div className="ml-auto mr-4 flex gap-4">
-                            <p className="text-base">김 다은: 73.227.130.85</p>
+                            <p className="text-base">사용자: {user?.username}</p>
                             <p className="text-base">접속시간: {formatTime(timeSpent)}</p>
                         </div>
 
@@ -403,22 +414,22 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
                                 btnClassName="relative group block"
                                 button={<img className="h-9 w-9 rounded-full object-cover saturate-50 group-hover:saturate-100" src="/assets/images/user-profile.jpeg" alt="userProfile" />}
                             >
-                                <ul className="w-[230px] !py-0 font-semibold text-dark dark:text-white-dark dark:text-white-light/90">
+                                <ul className="w-[250px] !py-0 font-semibold text-dark dark:text-white-dark dark:text-white-light/90">
                                     <li>
                                         <div className="flex items-center px-4 py-4">
                                             <img className="h-10 w-10 rounded-md object-cover" src="/assets/images/user-profile.jpeg" alt="userProfile" />
                                             <div className="truncate ltr:pl-4 rtl:pr-4">
                                                 <h4 className="text-base">
-                                                    John Doe
-                                                    <span className="rounded bg-success-light px-1 text-xs text-success ltr:ml-2 rtl:ml-2">Pro</span>
+                                                    {user?.username}
+                                                    {/* <span className="rounded bg-success-light px-1 text-xs text-success ltr:ml-2 rtl:ml-2">Pro</span> */}
                                                 </h4>
-                                                <button type="button" className="text-black/60 hover:text-primary dark:text-dark-light/60 dark:hover:text-white">
-                                                    johndoe@gmail.com
+                                                <button type="button" className="overflow-hidden text-ellipsis text-black/60 hover:text-primary dark:text-dark-light/60 dark:hover:text-white">
+                                                    {user?.email}
                                                 </button>
                                             </div>
                                         </div>
                                     </li>
-                                    <li>
+                                    {/* <li>
                                         <Link href="/users/profile" className="dark:hover:text-white">
                                             <IconUser className="h-4.5 w-4.5 shrink-0 ltr:mr-2 rtl:ml-2" />
                                             My Page
@@ -429,13 +440,13 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
                                             <IconMail className="h-4.5 w-4.5 shrink-0 ltr:mr-2 rtl:ml-2" />
                                             Inbox
                                         </Link>
-                                    </li>
-                                    <li>
+                                    </li> */}
+                                    {/* <li>
                                         <Link href="/auth/boxed-lockscreen" className="dark:hover:text-white">
                                             <IconLockDots className="h-4.5 w-4.5 shrink-0 ltr:mr-2 rtl:ml-2" />
                                             Lock Screen
                                         </Link>
-                                    </li>
+                                    </li> */}
                                     <li className="border-t border-white-light dark:border-white-light/10">
                                         <button onClick={handleSignOut} className="!py-3 text-danger">
                                             <IconLogout className="h-4.5 w-4.5 shrink-0 rotate-90 ltr:mr-2 rtl:ml-2" />
