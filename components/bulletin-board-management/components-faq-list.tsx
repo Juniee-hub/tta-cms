@@ -2,26 +2,17 @@
 
 import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
+import { useToast } from '@/hooks/use-toast';
+import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
+import { Answer, GetBoardsItem } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { DataTable } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
-import { useApiPortals } from '@/services/portals';
-import { GetAnswersRequest } from '@/types/parameters';
-import { Answer, GetBoardsItem } from '@/types/portals/types';
-
-const rowData = [
-    { turn: '57', division: '회원가입 & 로그인', title: 'FAQ 제목', dateIssue: '2024.08', author: 'TTA (단순표출)' },
-    { turn: '58', division: '회원가입 & 로그인', title: 'FAQ 제목', dateIssue: '2024.08', author: 'TTA (단순표출)' },
-    { turn: '59', division: '회원가입 & 로그인', title: 'FAQ 제목', dateIssue: '2024.08', author: 'TTA (단순표출)' },
-    { turn: '60', division: '회원가입 & 로그인', title: 'FAQ 제목 ', dateIssue: '2024.08', author: 'TTA (단순표출)' },
-    { turn: '61', division: '회원가입 & 로그인', title: 'FAQ 제목 ', dateIssue: '2024.08', author: 'TTA (단순표출)' },
-];
 
 const ComponentsFaqList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -35,31 +26,37 @@ const ComponentsFaqList = () => {
     };
 
     // show/hide
-    const [page, setPage] = useState(1);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+    // const [page, setPage] = useState(1);
+    // const PAGE_SIZES = [10, 20, 30, 50, 100];
+    // const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     // const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
+    const [currentPage, setCurrentPage] = useState(1);
+    const pageSize = 20; // Number of rows per page
     const [totalRecords, setTotalRecords] = useState(0);
     const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
     const [date1, setDate1] = useState<any>('2024-11-12');
     const [date, setDate] = useState<any>('2024-11-13');
-    const [modal2, setModal2] = useState(false);
+    // const [modal2, setModal2] = useState(false);
     const [search, setSearch] = useState('');
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
+    // const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
+    //     columnAccessor: 'id',
+    //     direction: 'asc',
+    // });
 
-    const fetchBoardData = async () => {
+    const fetchBoardData = async (page: number) => {
         try {
-            const response = await postGetBoards({
-                siteCodeId: 2,
-                boardType: 14,
-                searchType: '',
-                keyword: '',
-            });
+            const response = await postGetBoards(
+                {
+                    siteCodeId: 2,
+                    boardType: 13,
+                    searchType: '',
+                    keyword: '',
+                },
+                page - 1,
+                pageSize
+            );
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
@@ -79,10 +76,11 @@ const ComponentsFaqList = () => {
     };
     const handleDeleteBoard = async (boardId: number) => {
         try {
-            const response = await postDeleteBoard({
+            await postDeleteBoard({
                 boardId: boardId,
             });
-            return response;
+            fetchBoardData(currentPage);
+            toast({ title: 'Delete Success' });
         } catch (error) {
             console.error('Error delete board details:', error);
         }
@@ -106,6 +104,7 @@ const ComponentsFaqList = () => {
     const handleTitleClick = async (boardId: number) => {
         try {
             const [boardDetails, answersResponse] = await Promise.all([handleGetBoard(boardId), postGetAnswers({ boardId })]);
+            setModeEdit(true);
 
             if (boardDetails && answersResponse.length > 0) {
                 setParams({
@@ -129,36 +128,45 @@ const ComponentsFaqList = () => {
         { accessor: 'dateIssue', title: '등록일' },
     ];
 
-    const { postGetAnswers, postGetBoards, postGetBoard, postDeleteBoard, postCreateAnswers } = useApiPortals();
+    const { toast } = useToast();
+    const { postGetAnswers, postGetBoards, postGetBoard, postDeleteBoard, postCreateFaq, postUpdateAnswer } = useApiPortals();
     const [modeEdit, setModeEdit] = useState<boolean>(false);
-    const [answers, setAnswers] = useState<Answer[]>([]);
-    const [answersDetail, setAnswersDetail] = useState<Answer>();
-
-    const handleOpenDetail = (answer: Answer) => {
-        setModal2(true);
-        setModeEdit(true);
-        setAnswersDetail(answer);
-    };
+    // const [answers, setAnswers] = useState<Answer[]>([]);
+    // const [answersDetail, setAnswersDetail] = useState<Answer>();
 
     const openAddPublication = () => {
         setAddContactModal(!addContactModal);
     };
 
     const openUpdateNewAws = () => {
-        //TODO
+        try {
+            postUpdateAnswer({
+                answerId: params.answerId,
+                answer: params.description,
+            });
+            setAddContactModal(false);
+            fetchBoardData(currentPage);
+            toast({
+                title: 'Update Success',
+            });
+        } catch (error) {
+            console.error('Error:', error);
+        }
     };
 
     const openCreateNewAws = async () => {
         try {
-            const response = await postCreateAnswers({
-                boardId: 1,
+            await postCreateFaq({
+                title: params.title,
+                question: params.content,
                 answer: params.description,
             });
 
-            if (response) {
-                openAddPublication();
-                fetchBoardData();
-            }
+            setAddContactModal(false);
+            fetchBoardData(currentPage);
+            toast({
+                title: 'Create Success',
+            });
         } catch (error) {
             console.error('Error:', error);
         }
@@ -185,35 +193,8 @@ const ComponentsFaqList = () => {
     // };
 
     useEffect(() => {
-        // fetchAnswers();
-        fetchBoardData();
-    }, []);
-
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
-
-    // useEffect(() => {
-    //     const from = (page - 1) * pageSize;
-    //     const to = from + pageSize;
-    //     setRecordsData([...initialRecords.slice(from, to)]);
-    // }, [page, pageSize, initialRecords]);
-
-    // useEffect(() => {
-    //     setInitialRecords(() => {
-    //         return rowData.filter((item) => {
-    //             return (
-    //                 item.division.toString().includes(search.toLowerCase()) || item.title.toLowerCase().includes(search.toLowerCase()) || item.dateIssue.toLowerCase().includes(search.toLowerCase())
-    //             );
-    //         });
-    //     });
-    // }, [search]);
-
-    // useEffect(() => {
-    //     const data = sortBy(initialRecords, sortStatus.columnAccessor);
-    //     setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-    //     setPage(1);
-    // }, [sortStatus]);
+        fetchBoardData(currentPage);
+    }, [currentPage]);
 
     return (
         <div className="mt-6">
@@ -281,6 +262,10 @@ const ComponentsFaqList = () => {
             <div className="datatables">
                 <DataTable<Answer>
                     className="table-hover whitespace-nowrap"
+                    withTableBorder={true}
+                    withColumnBorders
+                    striped
+                    highlightOnHover
                     records={recordsData as any[]}
                     columns={[
                         {
@@ -316,7 +301,7 @@ const ComponentsFaqList = () => {
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'action1',
+                            accessor: 'action2',
                             title: '삭제',
                             sortable: true,
                             render: ({ boardId }: any) => (
@@ -327,9 +312,10 @@ const ComponentsFaqList = () => {
                             textAlign: 'center',
                         },
                     ]}
-                    highlightOnHover
-                    minHeight={200}
-                    withTableBorder={true}
+                    totalRecords={totalRecords}
+                    recordsPerPage={pageSize}
+                    page={currentPage}
+                    onPageChange={setCurrentPage}
                 />
             </div>
 

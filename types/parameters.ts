@@ -589,3 +589,14 @@ export interface ManagerAuthsRequest {
     targetLoginId: string; // Login ID of the manager whose authorizations are to be deleted
     authIds: number[]; // List of authorization IDs to be removed
 }
+
+export interface CreateFaqRequest {
+    title: string; // Title of the FAQ
+    question: string; // FAQ question
+    answer: string; // FAQ answer
+}
+
+export interface UpdateAnswerRequest {
+    answerId: number; // ID of the answer to update
+    answer: string; // Updated answer text
+}

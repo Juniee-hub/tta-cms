@@ -8,6 +8,7 @@ import {
     CreateAnswersRequest,
     CreateAuthRequest,
     CreateBoardRequest,
+    CreateFaqRequest,
     CreateIpInfoRequest,
     CreatePrivacyRequest,
     CreateVideoRequest,
@@ -35,6 +36,7 @@ import {
     StdScheduleRequest,
     StdScheduleSiteRequest,
     StdSchedulesRequest,
+    UpdateAnswerRequest,
     UpdateBoardRequest,
     UpdateContentRequest,
     UpdateIpInfoRequest,
@@ -328,8 +330,9 @@ export const useApiPortals = () => {
     };
 
     //postGetBoard
-    const postGetBoards = async (data: GetBoardsRequest): Promise<GetBoardsResponse> => {
-        return postData<GetBoardsResponse>('/api/v1/portal/cms/boards/get-boards', data);
+    const postGetBoards = async (data: GetBoardsRequest, page = 0, size = 20): Promise<GetBoardsResponse> => {
+        const url = `/api/v1/portal/cms/boards/get-boards?page=${page}&size=${size}`;
+        return postData<GetBoardsResponse>(url, data);
     };
 
     //postGetBoard
@@ -350,6 +353,16 @@ export const useApiPortals = () => {
     // postDeleteBoard
     const postDeleteBoard = async (data: DeleteBoardRequest): Promise<DeleteBoardResponse> => {
         return postData<DeleteBoardResponse>('/api/v1/portal/cms/boards/delete-board', data);
+    };
+
+    //postCreateFaq
+    const postCreateFaq = async (params: CreateFaqRequest): Promise<void> => {
+        return postData<void>('/api/v1/portal/cms/boards/create-faq', params);
+    };
+
+    //postUpdateAnswer
+    const postUpdateAnswer = async (params: UpdateAnswerRequest): Promise<void> => {
+        return postData<void>('/api/v1/portal/cms/boards/update-answer', params);
     };
 
     // postGetAnswers
@@ -503,7 +516,9 @@ export const useApiPortals = () => {
         postCreateBoard,
         postUpdateBoard,
         postGetBoards,
+        postCreateFaq,
         postCreateAnswers,
+        postUpdateAnswer,
         postGetIps,
         postCreateIpInfo,
         postUpdateIpInfo,

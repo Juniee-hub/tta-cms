@@ -168,156 +168,156 @@ const SurveyManager = () => {
         }
     };
 
-    // const handleDeleteSurvey = async (surveyId: number) => {
-    //     try {
-    //         const response = await postDeleteSurvey({
-    //             surveyId: surveyId,
-    //         });
-    //         return response;
-    //     } catch (error) {
-    //         console.error('Error delete survey details:', error);
-    //     }
-    // };
+    const handleDeleteSurvey = async (surveyId: number) => {
+        try {
+            const response = await postDeleteSurvey({
+                surveyId: surveyId,
+            });
+            return response;
+        } catch (error) {
+            console.error('Error delete survey details:', error);
+        }
+    };
 
-    // const handleCreateSurvey = async () => {
-    //     try {
-    //         const response = await postCreateSurvey({
-    //             category: 1,
-    //             activeFlag: 'Y',
-    //             surveyName: '2024-12-03 설문지 제목',
-    //         });
-    //         return response;
-    //     } catch (error) {
-    //         console.error('Error delete survey details:', error);
-    //     }
-    // };
+    const handleCreateSurvey = async () => {
+        try {
+            const response = await postCreateSurvey({
+                category: 1,
+                activeFlag: 'Y',
+                surveyName: '2024-12-03 설문지 제목',
+            });
+            return response;
+        } catch (error) {
+            console.error('Error delete survey details:', error);
+        }
+    };
 
-    // const handleUpdateSurvey = async () => {
-    //     try {
-    //         const response = await postUpdateSurvey({
-    //             surveyId: 1,
-    //             category: 1,
-    //             activeFlag: 'Y',
-    //             surveyName: '2024-12-03 수정된 설문명',
-    //         });
-    //         return response;
-    //     } catch (error) {
-    //         console.error('Error delete survey details:', error);
-    //     }
-    // };
+    const handleUpdateSurvey = async () => {
+        try {
+            const response = await postUpdateSurvey({
+                surveyId: 1,
+                category: 1,
+                activeFlag: 'Y',
+                surveyName: '2024-12-03 수정된 설문명',
+            });
+            return response;
+        } catch (error) {
+            console.error('Error delete survey details:', error);
+        }
+    };
 
-    // const handleTitleClick = async (surveyId: number) => {
-    //     try {
-    //         const response = await getSurvey({
-    //             surveyId: surveyId,
-    //         });
-    //         return response;
-    //     } catch (error) {
-    //         console.error('Error delete board details:', error);
-    //     }
-    // };
+    const handleTitleClick = async (surveyId: number) => {
+        try {
+            const response = await getSurvey({
+                surveyId: surveyId,
+            });
+            return response;
+        } catch (error) {
+            console.error('Error delete board details:', error);
+        }
+    };
 
-    // const handlecreateDetailSurvey = async () => {
-    //     try {
-    //         const response = await postCreateSurveyDetail({
-    //             surveyId: 1,
-    //             surveyDetails: [
-    //                 {
-    //                     surveyId: 1,
-    //                     num: 1,
-    //                     type: 1,
-    //                     content: '첫번째 객관식 내용입니다.',
-    //                     optionDetails: [
-    //                         {
-    //                             num: 1,
-    //                             content: '첫번째 객관식 상세 질문 내용입니다.',
-    //                         },
-    //                         {
-    //                             num: 2,
-    //                             content: '두번째 객관식 상세 질문 내용입니다.',
-    //                         },
-    //                     ],
-    //                 },
-    //                 {
-    //                     surveyId: 1,
-    //                     num: 2,
-    //                     type: 2,
-    //                     content: '두번째 주관식 내용입니다.',
-    //                     optionDetails: null,
-    //                 },
-    //                 {
-    //                     surveyId: 1,
-    //                     num: 3,
-    //                     type: 1,
-    //                     content: '세번째 내용입니다.',
-    //                     optionDetails: [
-    //                         {
-    //                             num: 1,
-    //                             content: '첫번째11 객관식 상세 질문 내용입니다.',
-    //                         },
-    //                         {
-    //                             num: 2,
-    //                             content: '두번째22 객관식 상세 질문 내용입니다.',
-    //                         },
-    //                     ],
-    //                 },
-    //             ],
-    //         });
-    //         return response;
-    //     } catch (error) {
-    //         console.error('Error delete survey details:', error);
-    //     }
-    // };
+    const handlecreateDetailSurvey = async () => {
+        try {
+            const response = await postCreateSurveyDetail({
+                surveyId: 1,
+                surveyDetails: [
+                    {
+                        surveyId: 1,
+                        num: 1,
+                        type: 1,
+                        content: '첫번째 객관식 내용입니다.',
+                        optionDetails: [
+                            {
+                                num: 1,
+                                content: '첫번째 객관식 상세 질문 내용입니다.',
+                            },
+                            {
+                                num: 2,
+                                content: '두번째 객관식 상세 질문 내용입니다.',
+                            },
+                        ],
+                    },
+                    {
+                        surveyId: 1,
+                        num: 2,
+                        type: 2,
+                        content: '두번째 주관식 내용입니다.',
+                        optionDetails: null,
+                    },
+                    {
+                        surveyId: 1,
+                        num: 3,
+                        type: 1,
+                        content: '세번째 내용입니다.',
+                        optionDetails: [
+                            {
+                                num: 1,
+                                content: '첫번째11 객관식 상세 질문 내용입니다.',
+                            },
+                            {
+                                num: 2,
+                                content: '두번째22 객관식 상세 질문 내용입니다.',
+                            },
+                        ],
+                    },
+                ],
+            });
+            return response;
+        } catch (error) {
+            console.error('Error delete survey details:', error);
+        }
+    };
 
-    // const handleUpdateDetailSurvey = async () => {
-    //     try {
-    //         const response = await postUpdateSurveyDetail({
-    //             surveyId: 1,
-    //             surveyUpdateDetails: [
-    //                 {
-    //                     questionId: 1,
-    //                     num: 1,
-    //                     type: 2,
-    //                     content: '수정된 주관식 내용입니다.',
-    //                     optionUpdateDetails: null,
-    //                 },
-    //                 {
-    //                     questionId: 2,
-    //                     num: 2,
-    //                     type: 2,
-    //                     content: '수정된 두번째 유형이 같은 내용입니다.',
-    //                     optionUpdateDetails: null,
-    //                 },
-    //                 {
-    //                     questionId: 3,
-    //                     num: 3,
-    //                     type: 1,
-    //                     content: '수정된 세번째 유형이 같은 내용입니다.',
-    //                     optionUpdateDetails: [
-    //                         {
-    //                             optionId: 1,
-    //                             num: 1,
-    //                             content: '수정된 객관식 첫번째 질문입니다.11',
-    //                         },
-    //                         {
-    //                             optionId: null,
-    //                             num: 2,
-    //                             content: '새롭게 추가된 두번째 질문입니다.22',
-    //                         },
-    //                         {
-    //                             optionId: null,
-    //                             num: 3,
-    //                             content: '새롭게 추가된 세번째 질문입니다.33',
-    //                         },
-    //                     ],
-    //                 },
-    //             ],
-    //         });
-    //         return response;
-    //     } catch (error) {
-    //         console.error('Error delete survey details:', error);
-    //     }
-    // };
+    const handleUpdateDetailSurvey = async () => {
+        try {
+            const response = await postUpdateSurveyDetail({
+                surveyId: 1,
+                surveyUpdateDetails: [
+                    {
+                        questionId: 1,
+                        num: 1,
+                        type: 2,
+                        content: '수정된 주관식 내용입니다.',
+                        optionUpdateDetails: null,
+                    },
+                    {
+                        questionId: 2,
+                        num: 2,
+                        type: 2,
+                        content: '수정된 두번째 유형이 같은 내용입니다.',
+                        optionUpdateDetails: null,
+                    },
+                    {
+                        questionId: 3,
+                        num: 3,
+                        type: 1,
+                        content: '수정된 세번째 유형이 같은 내용입니다.',
+                        optionUpdateDetails: [
+                            {
+                                optionId: 1,
+                                num: 1,
+                                content: '수정된 객관식 첫번째 질문입니다.11',
+                            },
+                            {
+                                optionId: null,
+                                num: 2,
+                                content: '새롭게 추가된 두번째 질문입니다.22',
+                            },
+                            {
+                                optionId: null,
+                                num: 3,
+                                content: '새롭게 추가된 세번째 질문입니다.33',
+                            },
+                        ],
+                    },
+                ],
+            });
+            return response;
+        } catch (error) {
+            console.error('Error delete survey details:', error);
+        }
+    };
 
     useEffect(() => {
         fetchSurveyData();
@@ -535,7 +535,7 @@ const SurveyManager = () => {
                 <div className="datatables">
                     <DataTable
                         className="table-hover whitespace-nowrap"
-                        records={recordsData}
+                        records={recordsData as any}
                         columns={[
                             { accessor: 'no', title: '번호', width: 50, textAlign: 'center' },
                             { accessor: 'type', title: '구분', width: 150, textAlign: 'center' },
@@ -543,7 +543,7 @@ const SurveyManager = () => {
                             {
                                 accessor: 'title',
                                 title: '설문명',
-                                render: (row) => (
+                                render: (row: RoadmapData) => (
                                     <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
                                         {row.title}
                                     </div>
