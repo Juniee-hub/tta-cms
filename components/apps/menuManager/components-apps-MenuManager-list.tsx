@@ -12,13 +12,22 @@ interface Menu {
     subMenus: Menu[];
 }
 
+interface UpdateMenuPayload {
+    cmsMenuId: number;
+    activeFlag: 'Y' | 'N';
+    upMenuId: number;
+    cmsMenuNmKr: string;
+}
+type ActiveFlagType = 'Y' | 'N';
+
 export default function TreeMenu() {
     const { postGetMenus, postGetMenuDetails, postUpdateMenu } = useApiPortals();
-
     const [menuData, setMenuData] = useState<Menu[]>([]);
     const [openSections, setOpenSections] = useState<Record<number, boolean>>({});
+    const [selectedMenu, setSelectedMenu] = useState<any>(null);
     const [menuName, setMenuName] = useState('');
     const [parentMenu, setParentMenu] = useState('');
+    const [activeFlag, setActiveFlag] = useState<ActiveFlagType>('Y');
 
     const toggleDropdown = useCallback((section: number) => {
         setOpenSections((prev) => ({
@@ -43,38 +52,55 @@ export default function TreeMenu() {
         }
     };
 
-    const handleGetMenu = async () => {
+    const handleGetMenu = async (menuId: number) => {
         try {
-            const response = await postGetMenuDetails({ cmsMenuId: 1 });
-            console.log('response', response);
+            const response = await postGetMenuDetails({ cmsMenuId: menuId });
+            setSelectedMenu(response);
+            setMenuName(response.cmsMenuNmKr);
+            setParentMenu(response.upMenuId !== null ? response.upMenuId.toString() : '');
+            setActiveFlag(response.activeFlag as ActiveFlagType);
         } catch (error) {
-            console.error('Error fetching menu data:', error);
+            console.error('Error:', error);
         }
     };
-
+    console.log('hehe', parentMenu)
     const handleUpdateMenu = async () => {
+        if (!selectedMenu) return;
+
+        const upMenuId = parseInt(parentMenu);
+        if (isNaN(upMenuId)) return;
+
         try {
-            const response = await postUpdateMenu({
-                cmsMenuId: 1,
-                activeFlag: 'Y',
-                upMenuId: 1,
-            });
-            console.log('response', response);
+            const payload: UpdateMenuPayload = {
+                cmsMenuId: selectedMenu.cmsMenuId,
+                activeFlag,
+                upMenuId,
+                cmsMenuNmKr: menuName
+            };
+
+            const response = await postUpdateMenu(payload);
+            console.log('Update response:', response);
+            fetchMenuData();
         } catch (error) {
-            console.error('Error fetching menu data:', error);
+            console.error('Error:', error);
         }
     };
 
     useEffect(() => {
         fetchMenuData();
-        handleGetMenu();
-        handleUpdateMenu();
     }, []);
 
     const renderMenu = (menus: Menu[]) =>
         menus.map((menu) => (
             <li key={menu.cmsMenuId} className="mb-2">
-                <div className="flex cursor-pointer items-center rounded p-2 hover:bg-gray-200" onClick={() => toggleDropdown(menu.cmsMenuId)}>
+                <div
+                    className="flex cursor-pointer items-center rounded p-2 hover:bg-gray-200"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        handleGetMenu(menu.cmsMenuId);
+                        toggleDropdown(menu.cmsMenuId);
+                    }}
+                >
                     <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">{openSections[menu.cmsMenuId] ? '-' : '+'}</span>
                     {menu.cmsMenuNmKr}
                 </div>
@@ -84,34 +110,52 @@ export default function TreeMenu() {
 
     return (
         <div className="flex h-screen">
-            {/* Sidebar */}
             <div className="w-1/6 border-r border-gray-300 bg-gray-50 p-4">
                 <ul className="list-none text-sm">{renderMenu(menuData)}</ul>
             </div>
 
-            {/* Main Content */}
             <div className="flex-1 p-6">
                 <div className="border border-gray-300 p-4">
                     <div className="mb-4 flex items-center">
                         <label className="w-24 font-bold text-gray-800">상위메뉴</label>
-                        <input type="text" value={parentMenu} onChange={(e) => setParentMenu(e.target.value)} className="max-w-40 flex-1 rounded border border-gray-300 p-2 focus:outline-none" />
+                        <input
+                            type="text"
+                            value={parentMenu}
+                            onChange={(e) => setParentMenu(e.target.value)}
+                            className="max-w-40 flex-1 rounded border border-gray-300 p-2 focus:outline-none"
+                        />
                         <button className="ml-4 rounded bg-primary px-4 py-1 text-white">상위메뉴 변경</button>
                     </div>
 
                     <div className="mb-4 flex items-center">
                         <label className="w-24 font-bold text-gray-800">메뉴 명</label>
-                        <input type="text" value={menuName} onChange={(e) => setMenuName(e.target.value)} className="flex-1 rounded border border-gray-300 p-2 focus:outline-none" />
+                        <input
+                            type="text"
+                            value={menuName}
+                            onChange={(e) => setMenuName(e.target.value)}
+                            className="flex-1 rounded border border-gray-300 p-2 focus:outline-none"
+                        />
                     </div>
 
                     <div className="mb-4 flex items-center">
                         <label className="w-24 font-bold text-gray-800">상태메뉴</label>
                         <div className="flex items-center space-x-4">
                             <label className="flex items-center">
-                                <input type="radio" name="status" className="mr-2" />
+                                <input
+                                    type="radio"
+                                    name="status"
+                                    checked={activeFlag === 'Y'}
+                                    onChange={(e) => setActiveFlag('Y')}
+                                />
                                 활성화
                             </label>
                             <label className="flex items-center">
-                                <input type="radio" name="status" className="mr-2" />
+                                <input
+                                    type="radio"
+                                    name="status"
+                                    checked={activeFlag === 'N'}
+                                    onChange={() => setActiveFlag('N' as ActiveFlagType)}
+                                />
                                 비활성화
                             </label>
                         </div>
@@ -120,7 +164,7 @@ export default function TreeMenu() {
 
                 {/* Save Button */}
                 <div className="mt-4 flex justify-end">
-                    <button type="button" className="rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600">
+                    <button type="button" className="rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600" onClick={handleUpdateMenu}>
                         수정
                     </button>
                 </div>
