@@ -28,6 +28,10 @@ export interface BannerRequest {
     keyword: string;
 }
 
+export interface DeleteBannerRequest {
+    bannerId: number; // ID of the banner to delete
+}
+
 export interface BannerRequestDTO {
     siteCodeId: number;
     type: string;
@@ -503,9 +507,9 @@ export interface UpdateIpInfoRequest {
 }
 
 export interface SurveysRequest {
-    category: 1;
-    activeFlag: string;
-    surveyName: string;
+    category: null;
+    activeFlag: null;
+    surveyName: null;
 }
 export interface CreateSurveyRequest {
     category: number;
@@ -599,4 +603,14 @@ export interface CreateFaqRequest {
 export interface UpdateAnswerRequest {
     answerId: number; // ID of the answer to update
     answer: string; // Updated answer text
+}
+
+export interface GetMenuRequest {
+    cmsMenuId: number;
+}
+
+export interface UpdateMenuRequest {
+    cmsMenuId: number;
+    activeFlag: string;
+    upMenuId: number;
 }

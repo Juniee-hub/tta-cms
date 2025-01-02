@@ -304,6 +304,7 @@ const IPblockManagerListTable = () => {
                                 sortable: true,
                                 hidden: hideCols.includes('permitFlag'),
                                 textAlign: 'center',
+                                render: ({ permitFlag }: any) => (permitFlag === 'Y' ? '허용' : permitFlag === 'N' ? '차단' : ''),
                             },
                             {
                                 accessor: 'edit',

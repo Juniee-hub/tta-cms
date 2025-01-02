@@ -536,6 +536,19 @@ export interface MenuItem {
 
 export type GetMenusResponse = MenuItem[];
 
+export interface GetMenuDetailsResponse {
+    cmsMenuId: number;
+    cmsMenuNmKr: string;
+    cmsMenuNmEng: string;
+    activeFlag: string;
+    displayOrder: number;
+    upMenuId: number | null;
+    createdDate: string;
+    updatedDate: string;
+    creator: string;
+    updater: string;
+}
+
 export type ManagerAuth = {
     authId: number;
     authName: string;

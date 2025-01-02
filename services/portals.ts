@@ -13,6 +13,7 @@ import {
     CreatePrivacyRequest,
     CreateVideoRequest,
     DeleteAuthRequest,
+    DeleteBannerRequest,
     DeleteBoardRequest,
     GetAnswersRequest,
     GetAuthRequest,
@@ -23,6 +24,7 @@ import {
     GetIpRequest,
     GetIpsRequest,
     GetManagerAuthsRequest,
+    GetMenuRequest,
     GetUserInfoDetailRequest,
     GetUserInfosRequest,
     ManagerAuthsRequest,
@@ -40,6 +42,7 @@ import {
     UpdateBoardRequest,
     UpdateContentRequest,
     UpdateIpInfoRequest,
+    UpdateMenuRequest,
     UpdatePrivacyRequest,
     UpdateStdScheduleRequest,
     UpdateStdScheduleSiteRequest,
@@ -64,6 +67,7 @@ import {
     GetContentCurrentResponse,
     GetIpResponse,
     GetIpsResponse,
+    GetMenuDetailsResponse,
     GetMenusResponse,
     GetUserInfosResponse,
     ManagerAuth,
@@ -138,6 +142,10 @@ export const useApiPortals = () => {
 
         // Send the POST request
         return postData<any>('/api/v1/portal/cms/banners/update-banner', formData, 'multipart/form-data');
+    };
+
+    const postDeleteBanner = async (params: DeleteBannerRequest): Promise<void> => {
+        return postData<void>('/api/v1/portal/cms/banners/delete-banner', params);
     };
 
     //get-popups
@@ -459,6 +467,14 @@ export const useApiPortals = () => {
         return postData<GetMenusResponse>('/api/v1/portal/cms/menus/get-menus', params);
     };
 
+    const postGetMenuDetails = async (params: GetMenuRequest): Promise<GetMenuDetailsResponse> => {
+        return postData<GetMenuDetailsResponse>('/api/v1/portal/cms/menus/get-menu', params);
+    };
+
+    const postUpdateMenu = async (params: UpdateMenuRequest): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/menus/update-menu', params);
+    };
+
     const postGetManagerAuths = async (params: GetManagerAuthsRequest): Promise<ManagerAuth[]> => {
         return postData<ManagerAuth[]>('/api/v1/portal/cms/managers/get-manager-auths', params);
     };
@@ -476,6 +492,7 @@ export const useApiPortals = () => {
         getBannerImage,
         postCreateBanner,
         postUpdateBanner,
+        postDeleteBanner,
         postGetPopups,
         postCreatePopup,
         postUpdatePopup,
@@ -535,5 +552,7 @@ export const useApiPortals = () => {
         postGetManagerAuths,
         postCreateManagerAuths,
         postDeleteManagerAuths,
+        postGetMenuDetails,
+        postUpdateMenu,
     };
 };

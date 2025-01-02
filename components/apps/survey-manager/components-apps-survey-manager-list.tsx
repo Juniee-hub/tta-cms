@@ -13,72 +13,33 @@ import { Calendar } from 'lucide-react';
 import { useApiPortals } from '@/services/icts';
 import { SurveysItem } from '@/types/icts/types';
 
-interface RoadmapData {
-    no: number;
-    type: string;
-    active: string;
-    title: string;
-    publishDate: any;
+interface OptionDetail {
+    num: number;
+    content: string;
 }
 
-const rowData = [
-    {
-        no: 1,
-        type: '로드맵/전략맵',
-        active: '사용',
-        title: '2024년도 로드맵/전략맵 설문조사',
-        publishDate: '2023-12-01',
-    },
-    {
-        no: 2,
-        type: '로드맵/전략맵',
-        active: '미사용',
-        title: '2023년도 로드맵/전략맵 설문조사',
-        publishDate: '2023-12-01',
-    },
-    {
-        no: 3,
-        type: '로드맵/전략맵',
-        active: '미사용',
-        title: '2022년도 로드맵/전략맵 설문조사',
-        publishDate: '2023-12-01',
-    },
-    {
-        no: 4,
-        type: '로드맵/전략맵',
-        active: '미사용',
-        title: '2021년도 로드맵/전략맵 설문조사',
-        publishDate: '2023-12-01',
-    },
-    {
-        no: 5,
-        type: '표준구조모델',
-        active: '사용',
-        title: '2024년도 표준구조모델 설문조사',
-        publishDate: '2023-12-01',
-    },
-    {
-        no: 6,
-        type: '표준구조모델',
-        active: '사용',
-        title: '2023년도 표준구조모델 설문조사',
-        publishDate: '2022-12-01',
-    },
-    {
-        no: 7,
-        type: '표준구조모델',
-        active: '미사용',
-        title: '2022년도 표준구조모델 설문조사',
-        publishDate: '2021-12-01',
-    },
-    {
-        no: 8,
-        type: '표준구조모델',
-        active: '미사용',
-        title: '2021년도 표준구조모델 설문조사',
-        publishDate: '2020-12-01',
-    },
-];
+interface OptionUpdateDetail {
+    optionId: number | null;
+    num: number;
+    content: string;
+}
+
+interface SurveyDetail {
+    surveyId: number;
+    num: number;
+    type: number;
+    content: string;
+    optionDetails: OptionDetail[] | null;
+}
+
+// Interface cho update survey detail
+interface SurveyUpdateDetail {
+    questionId: number;
+    num: number;
+    type: number;
+    content: string;
+    optionUpdateDetails: OptionUpdateDetail[] | null;
+}
 
 interface SurveyQuestion {
     id: number;
@@ -96,7 +57,6 @@ interface SurveyQuestion {
 
 const SurveyManager = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
@@ -109,10 +69,10 @@ const SurveyManager = () => {
     const [viewer, setViewer] = useState(false);
     const [review, setReview] = useState(false);
     const [finalapply, setFinalapply] = useState(false);
-    const [selectedRow, setSelectedRow] = useState<RoadmapData | null>(null);
-    const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-    const [file, setFile] = useState<any>(null);
-    const [selectedStatus, setSelectedStatus] = useState<string>('사용');
+    // const [selectedRow, setSelectedRow] = useState<SurveysItem | null>(null);
+    // const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+    // const [file, setFile] = useState<any>(null);
+    // const [selectedStatus, setSelectedStatus] = useState<string>('사용');
     const [isEdit, setIsEdit] = useState(false);
     const [isChecked, setIsChecked] = useState(false);
     const [organizationType, setOrganizationType] = useState('');
@@ -129,6 +89,7 @@ const SurveyManager = () => {
         '로드맵/전략맵': false,
         활용맵: false,
     });
+    const [category, setCategory] = useState<number>(1);
     const { Surveys, getSurvey, postDeleteSurvey, postUpdateSurvey, postCreateSurvey, postCreateSurveyDetail, postUpdateSurveyDetail } = useApiPortals();
 
     const [questions, setQuestions] = useState<SurveyQuestion[]>([
@@ -157,9 +118,9 @@ const SurveyManager = () => {
     const fetchSurveyData = async () => {
         try {
             const response = await Surveys({
-                category: 1,
-                activeFlag: 'Y',
-                surveyName: '',
+                category: null,
+                activeFlag: null,
+                surveyName: null,
             });
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
@@ -173,6 +134,10 @@ const SurveyManager = () => {
             const response = await postDeleteSurvey({
                 surveyId: surveyId,
             });
+            if (response) {
+                setShowDialog(false);
+                fetchSurveyData();
+            }
             return response;
         } catch (error) {
             console.error('Error delete survey details:', error);
@@ -182,24 +147,34 @@ const SurveyManager = () => {
     const handleCreateSurvey = async () => {
         try {
             const response = await postCreateSurvey({
-                category: 1,
-                activeFlag: 'Y',
-                surveyName: '2024-12-03 설문지 제목',
+                category: category,
+                activeFlag: formData.activeFlag,
+                surveyName: formData.title,
             });
+
+            if (response) {
+                setShowDialog(false);
+                fetchSurveyData();
+            }
+
             return response;
         } catch (error) {
-            console.error('Error delete survey details:', error);
+            console.error('Error creating survey:', error);
         }
     };
 
     const handleUpdateSurvey = async () => {
         try {
             const response = await postUpdateSurvey({
-                surveyId: 1,
-                category: 1,
-                activeFlag: 'Y',
-                surveyName: '2024-12-03 수정된 설문명',
+                surveyId: formData.surveyId,
+                category: category,
+                activeFlag: formData.activeFlag,
+                surveyName: formData.title,
             });
+            if (response) {
+                setShowDialog(false);
+                fetchSurveyData();
+            }
             return response;
         } catch (error) {
             console.error('Error delete survey details:', error);
@@ -217,62 +192,55 @@ const SurveyManager = () => {
         }
     };
 
-    const handlecreateDetailSurvey = async () => {
+    const handleViewClick = async (row: SurveysItem) => {
+        setFormData({
+            ...formData,
+            title: row.surveyName,
+            surveyId: row.surveyId,
+            activeFlag: row.activeFlag,
+        });
+        setViewer(true);
+    };
+
+    const handleCreateDetailSurvey = async () => {
         try {
             const response = await postCreateSurveyDetail({
-                surveyId: 1,
+                surveyId: formData.surveyId,
                 surveyDetails: [
                     {
-                        surveyId: 1,
+                        surveyId: formData.surveyId,
                         num: 1,
                         type: 1,
-                        content: '첫번째 객관식 내용입니다.',
+                        content: '객관식 질문',
                         optionDetails: [
-                            {
-                                num: 1,
-                                content: '첫번째 객관식 상세 질문 내용입니다.',
-                            },
-                            {
-                                num: 2,
-                                content: '두번째 객관식 상세 질문 내용입니다.',
-                            },
+                            { num: 1, content: '옵션 1' },
+                            { num: 2, content: '옵션 2' },
                         ],
                     },
                     {
-                        surveyId: 1,
+                        surveyId: formData.surveyId,
                         num: 2,
                         type: 2,
-                        content: '두번째 주관식 내용입니다.',
+                        content: '주관식 질문',
                         optionDetails: null,
-                    },
-                    {
-                        surveyId: 1,
-                        num: 3,
-                        type: 1,
-                        content: '세번째 내용입니다.',
-                        optionDetails: [
-                            {
-                                num: 1,
-                                content: '첫번째11 객관식 상세 질문 내용입니다.',
-                            },
-                            {
-                                num: 2,
-                                content: '두번째22 객관식 상세 질문 내용입니다.',
-                            },
-                        ],
                     },
                 ],
             });
+
+            if (response) {
+                setViewer(false);
+            }
+
             return response;
         } catch (error) {
-            console.error('Error delete survey details:', error);
+            console.error('Error creating survey details:', error);
         }
     };
 
     const handleUpdateDetailSurvey = async () => {
         try {
             const response = await postUpdateSurveyDetail({
-                surveyId: 1,
+                surveyId: formData.surveyId,
                 surveyUpdateDetails: [
                     {
                         questionId: 1,
@@ -313,6 +281,7 @@ const SurveyManager = () => {
                     },
                 ],
             });
+            setReview(true);
             return response;
         } catch (error) {
             console.error('Error delete survey details:', error);
@@ -322,6 +291,12 @@ const SurveyManager = () => {
     useEffect(() => {
         fetchSurveyData();
     }, []);
+
+    const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const value = e.target.value;
+        const categoryValue = value === '로드맵/전략맵' ? 1 : 2;
+        setCategory(categoryValue);
+    };
 
     const [formDataQuestion, setFormDataQuestion] = useState({
         question3: '',
@@ -346,7 +321,9 @@ const SurveyManager = () => {
     };
 
     const [formData, setFormData] = useState({
+        surveyId: 0,
         title: '',
+        activeFlag: 'N',
     });
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -360,8 +337,13 @@ const SurveyManager = () => {
     const handleUsagePurposeChange = (value) => {
         setUsagePurpose((prev) => (prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]));
     };
-    const handleCheckboxChange = () => {
-        setIsChecked(!isChecked);
+
+    const handleChangeActiveFlag = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { value } = e.target;
+        setFormData((prev) => ({
+            ...prev,
+            activeFlag: value === '사용' ? 'Y' : 'N',
+        }));
     };
 
     useEffect(() => {
@@ -382,28 +364,24 @@ const SurveyManager = () => {
     //     setRecordsData(filteredData.slice(from, to));
     // }, [page, pageSize, search]);
 
-    const openEditDialog = (row: RoadmapData) => {
-        setSelectedDate(row.publishDate);
-        setSelectedRow(row);
+    const openEditDialog = (row: SurveysItem) => {
+        // setSelectedDate(new Date(row.createdDate));
         setFormData({
             ...formData,
-            title: row.title,
+            title: row.surveyName,
+            surveyId: row.surveyId,
+            activeFlag: row.activeFlag,
         });
+        handleTitleClick(row.surveyId);
         setIsEdit(true);
         setShowDialog(true);
     };
 
     const openAddDialog = () => {
-        setSelectedRow(null);
-        setSelectedDate(undefined);
-        setSelectedStatus('사용');
-        setFile(null);
+        // setSelectedDate(undefined);
+        // setFile(null);
         setIsEdit(false);
         setShowDialog(true);
-    };
-
-    const handleChange = (event) => {
-        setSelectedStatus(event.target.value);
     };
 
     const handleQuestionChange = (id: number, field: keyof SurveyQuestion, value: any) => {
@@ -537,26 +515,43 @@ const SurveyManager = () => {
                         className="table-hover whitespace-nowrap"
                         records={recordsData as any}
                         columns={[
-                            { accessor: 'no', title: '번호', width: 50, textAlign: 'center' },
-                            { accessor: 'type', title: '구분', width: 150, textAlign: 'center' },
-                            { accessor: 'active', title: '활성 여부', width: 150, textAlign: 'center' },
+                            { accessor: 'surveyId', title: '번호', width: 50, textAlign: 'center' },
+                            { accessor: 'category', title: '구분', width: 150, textAlign: 'center' },
+                            { accessor: 'activeFlag', title: '활성 여부', width: 150, textAlign: 'center' },
                             {
-                                accessor: 'title',
+                                accessor: 'surveyName',
                                 title: '설문명',
-                                render: (row: RoadmapData) => (
+                                render: (row: SurveysItem) => (
                                     <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
-                                        {row.title}
+                                        {row.surveyName}
                                     </div>
                                 ),
                                 textAlign: 'center',
                             },
-                            { accessor: 'publishDate', title: '생성일', textAlign: 'center' },
+                            {
+                                accessor: 'createdDate',
+                                title: '생성일',
+                                textAlign: 'center',
+                                render: ({ createdDate }: any) => {
+                                    const date = new Date(createdDate);
+                                    return date
+                                        .toLocaleDateString('ko-KR', {
+                                            year: 'numeric',
+                                            month: '2-digit',
+                                            day: '2-digit',
+                                        })
+                                        .split('.')
+                                        .slice(0, 3)
+                                        .join('-')
+                                        .trim();
+                                },
+                            },
                             {
                                 accessor: 'view',
                                 title: '설문문항 입력/수정',
                                 width: 200,
-                                render: () => (
-                                    <button type="button" className="btn btn-success mx-auto" onClick={() => setViewer(true)}>
+                                render: (row: SurveysItem) => (
+                                    <button type="button" className="btn btn-success mx-auto" onClick={() => handleViewClick(row)}>
                                         보기
                                     </button>
                                 ),
@@ -629,8 +624,7 @@ const SurveyManager = () => {
                                                     <label htmlFor="activate" className="w-24 shrink-0 sm:w-32">
                                                         구분
                                                     </label>
-                                                    <select className="form-select">
-                                                        <option value="">구분</option>
+                                                    <select className="form-select" value={category === 1 ? '로드맵/전략맵' : '표준구조모델'} onChange={handleCategoryChange}>
                                                         <option value="로드맵/전략맵">로드맵/전략맵</option>
                                                         <option value="표준구조모델">표준구조모델</option>
                                                     </select>
@@ -647,24 +641,42 @@ const SurveyManager = () => {
                                                     </label>
                                                     <div className="flex gap-4">
                                                         <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                            <input type="radio" className="form-radio" name="status" value="사용" checked={selectedStatus === '사용'} onChange={handleChange} />
+                                                            <input
+                                                                type="radio"
+                                                                className="form-radio"
+                                                                name="status"
+                                                                value="사용"
+                                                                checked={formData.activeFlag === 'Y'}
+                                                                onChange={handleChangeActiveFlag}
+                                                            />
                                                             <span className="ltr:pl-2 rtl:pr-2">사용</span>
                                                         </label>
                                                         <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                            <input type="radio" className="form-radio" name="status" value="미사용" checked={selectedStatus === '미사용'} onChange={handleChange} />
+                                                            <input
+                                                                type="radio"
+                                                                className="form-radio"
+                                                                name="status"
+                                                                value="미사용"
+                                                                checked={formData.activeFlag === 'N'}
+                                                                onChange={handleChangeActiveFlag}
+                                                            />
                                                             <span className="ltr:pl-2 rtl:pr-2">미사용</span>
                                                         </label>
                                                     </div>
                                                 </div>
                                                 <div className={`mt-8 flex flex-col items-center justify-center sm:flex-row`}>
-                                                    <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setShowDialog(false)}>
+                                                    <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={isEdit ? handleUpdateSurvey : handleCreateSurvey}>
                                                         {isEdit ? '수정' : '등록'}
                                                     </button>
                                                     <button type="button" className="btn btn-outline-dark mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setShowDialog(false)}>
                                                         {isEdit ? '목록' : '취소'}
                                                     </button>
                                                     {isEdit && (
-                                                        <button type="button" className="btn btn-outline-danger mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setShowDialog(false)}>
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-outline-danger mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3"
+                                                            onClick={() => handleDeleteSurvey(formData.surveyId)}
+                                                        >
                                                             삭제
                                                         </button>
                                                     )}
@@ -1039,10 +1051,10 @@ const SurveyManager = () => {
                                                 <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={addQuestion}>
                                                     질문추가
                                                 </button>
-                                                <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setFinalapply(true)}>
+                                                <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={handleCreateDetailSurvey}>
                                                     최종적용
                                                 </button>
-                                                <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setReview(true)}>
+                                                <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={handleUpdateDetailSurvey}>
                                                     미리보기
                                                 </button>
                                             </div>

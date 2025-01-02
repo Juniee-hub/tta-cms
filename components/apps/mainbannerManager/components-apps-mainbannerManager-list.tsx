@@ -1,6 +1,7 @@
 'use client';
 import IconPlus from '@/components/icon/icon-plus';
 import IconX from '@/components/icon/icon-x';
+import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { BannerRequestDTO, BannerRequestUpdateDTO } from '@/types/parameters';
 import { Banner } from '@/types/portals/types';
@@ -17,10 +18,10 @@ const MainBannerListTable = () => {
     const [file, setFile] = useState<any>(null);
     const [banners, setBanners] = useState<Banner[]>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const { postBanners, postCreateBanner, postUpdateBanner, getBannerImage } = useApiPortals();
-    const [bannerEditId, setBannerEditId] = useState<number>(0);
+    const { postBanners, postCreateBanner, postUpdateBanner, getBannerImage, postDeleteBanner } = useApiPortals();
 
     const defaultData = {
+        bannerId: 0,
         siteCodeId: 2,
         type: 'carousel',
         activeFlag: 'N',
@@ -90,7 +91,8 @@ const MainBannerListTable = () => {
         }));
     };
 
-    const [formData, setFormData] = useState<BannerRequestDTO>(defaultData);
+    const { toast } = useToast();
+    const [formData, setFormData] = useState<BannerRequestUpdateDTO>(defaultData);
 
     const handleRegisterClick = () => {
         setFormData(defaultData);
@@ -100,15 +102,25 @@ const MainBannerListTable = () => {
     };
 
     const handleCreate = async () => {
-        const reqDTO: BannerRequestDTO = formData;
+        const reqDTO: BannerRequestDTO = {
+            siteCodeId: 2,
+            type: 'carousel',
+            activeFlag: formData.activeFlag,
+            title: formData.title,
+            url: formData.url,
+            displayOrder: formData.displayOrder,
+            contents: formData.contents,
+        };
 
         try {
-            const response = await postCreateBanner(file, reqDTO);
-            console.log('Banner created without user details:', response);
+            await postCreateBanner(file, reqDTO);
             setModal3(false);
             setFormData(defaultData);
             setFile(null);
             fetchBanners();
+            toast({
+                title: 'Create Success',
+            });
         } catch (error) {
             console.error('Error creating banner:', error);
             setModal3(false);
@@ -116,29 +128,44 @@ const MainBannerListTable = () => {
     };
 
     const handleEditBanner = async () => {
-        const reqDTO: BannerRequestUpdateDTO = { ...formData, bannerId: bannerEditId };
+        const reqDTO: BannerRequestUpdateDTO = formData;
 
         try {
-            const response = await postUpdateBanner(file, reqDTO);
-            console.log('Banner created without user details:', response);
+            await postUpdateBanner(file, reqDTO);
             setModal3(false);
             setFormData(defaultData);
             setFile(null);
             fetchBanners();
+            toast({
+                title: 'Update Success',
+            });
         } catch (error) {
             console.error('Error creating banner:', error);
             setModal3(false);
         }
     };
+
     const handleEditClick = (record: Banner) => {
         const data = {
             ...record,
             contents: ['', '', ''],
         };
-        setBannerEditId(record.bannerId);
         setFormData(data);
         setModal3(true);
         setEditmode(true);
+    };
+
+    const handleDeleteBanner = async () => {
+        try {
+            await postDeleteBanner({ bannerId: formData.bannerId });
+            setModalDel(false);
+            fetchBanners();
+            toast({
+                title: 'Delete Success',
+            });
+        } catch (error) {
+            console.error('Failed to delete banner:', error);
+        }
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -176,6 +203,8 @@ const MainBannerListTable = () => {
             contents: newTextValues,
         }));
     };
+
+    console.log({ formData });
 
     return (
         <div className="panel mt-6">
@@ -266,9 +295,16 @@ const MainBannerListTable = () => {
                                 accessor: 'delete',
                                 title: '삭제',
                                 textAlign: 'center',
-                                render: () => (
+                                render: (record: Banner) => (
                                     <div className="flex h-7 w-12 items-center justify-center text-nowrap rounded-md bg-red-500 shadow-md transition-colors duration-200 hover:bg-red-600">
-                                        <button type="button" className="btn btn-danger" onClick={() => setModalDel(true)}>
+                                        <button
+                                            type="button"
+                                            className="btn btn-danger"
+                                            onClick={() => {
+                                                setModalDel(true);
+                                                setFormData((prev) => ({ ...prev, bannerId: record.bannerId }));
+                                            }}
+                                        >
                                             삭제
                                         </button>
                                     </div>
@@ -414,7 +450,7 @@ const MainBannerListTable = () => {
                                                                 type="text"
                                                                 id="attachment"
                                                                 placeholder="No file selected"
-                                                                defaultValue={file ? file.name : ''}
+                                                                defaultValue={formData.imageUrl}
                                                                 readOnly
                                                                 className={`form-input rounded-l-none ${file && 'rounded-none'}`}
                                                             />
@@ -517,7 +553,7 @@ const MainBannerListTable = () => {
                                                     <button type="button" className="btn btn-outline-danger" onClick={() => setModalDel(false)}>
                                                         Cancel
                                                     </button>
-                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => setModalDel(false)}>
+                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={handleDeleteBanner}>
                                                         OK
                                                     </button>
                                                 </div>

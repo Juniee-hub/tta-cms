@@ -247,7 +247,9 @@ export interface SurveysResponse {
 }
 
 export interface SurveysItem {
+    surveyId: number;
     category: number;
     activeFlag: string;
     surveyName: string;
+    createdDate: string;
 }
