@@ -54,43 +54,30 @@ const ComponentsPublicationList = () => {
         }
     };
 
-    // const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    //     const selectedFile = e.target.files?.[0];
-    //     console.log(selectedFile);
-
-    //     if (selectedFile) {
-    //         // Add the selected file to the files array
-    //         setFiles((prevFiles) => [...prevFiles, selectedFile]);
-    //     }
-    // };
-
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
-        console.log(selectedFile);
 
         if (selectedFile) {
-            setFiles(selectedFile);
-            const base64 = await fileToBase64(selectedFile);
-            setParams((prev) => ({ ...prev, files: [...(prev.files || []), base64] }));
+            setFiles([...files, selectedFile]);
         }
     };
 
     const handleRemoveFile = () => {
         setFiles([]);
-        setParams((prev) => ({ ...prev, file: undefined }));
+        // setParams((prev) => ({ ...prev, file: undefined }));
         if (fileInputRef.current) {
             fileInputRef.current.value = ''; // Clear the file input value
         }
     };
 
-    const fileToBase64 = (file: File): Promise<string> => {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-        });
-    };
+    // const fileToBase64 = (file: File): Promise<string> => {
+    //     return new Promise((resolve, reject) => {
+    //         const reader = new FileReader();
+    //         reader.onload = () => resolve(reader.result as string);
+    //         reader.onerror = reject;
+    //         reader.readAsDataURL(file);
+    //     });
+    // };
 
     const cols = [
         { accessor: 'publicationId', title: '순번' },
@@ -145,7 +132,7 @@ const ComponentsPublicationList = () => {
     const handleUpdatePublication = async () => {
         const requestData: PublicationUpdateRequestDTO = {
             publicationId: params.publicationId,
-            category: params.category,
+            category: 47,
             year: params.year,
             publishedDate: params.publishedDate,
             title: params.title,
@@ -409,7 +396,7 @@ const ComponentsPublicationList = () => {
                                                         type="text"
                                                         id="attachment"
                                                         placeholder="No file selected"
-                                                        value={files.length > 0 ? files.map((file: any) => file.fileName).join(', ') : ''}
+                                                        value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
                                                         readOnly
                                                         className={`form-input rounded-l-none ${files.length > 0 && 'rounded-none'}`}
                                                     />
