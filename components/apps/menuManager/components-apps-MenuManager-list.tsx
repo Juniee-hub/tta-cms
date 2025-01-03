@@ -63,7 +63,7 @@ export default function TreeMenu() {
             console.error('Error:', error);
         }
     };
-    console.log('hehe', parentMenu)
+
     const handleUpdateMenu = async () => {
         if (!selectedMenu) return;
 

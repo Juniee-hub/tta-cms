@@ -4,7 +4,7 @@ import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
-import { CreatePublicationRequest, PublicationsRequest } from '@/types/parameters';
+import { PublicationsRequest } from '@/types/parameters';
 import { Publication, PublicationUpdateRequestDTO } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
@@ -14,7 +14,6 @@ import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import IconPdf from '../icon/icon-pdf';
 import IconX from '../icon/icon-x';
-import { set } from 'lodash';
 
 const ComponentsPublicationList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -125,11 +124,12 @@ const ComponentsPublicationList = () => {
         }
     };
 
-    const handlePublicationDetail = async (publicationId: number) => {
+    const handlePublicationDetail = async (record: Publication) => {
         setAddContactModal(true);
         setEditmode(true);
+        setFiles(record.files);
         try {
-            const response = await postPublicationDetail({ publicationId });
+            const response = await postPublicationDetail({ publicationId: record.publicationId });
             setParams(response);
         } catch (error) {
             console.error('Error fetching publication detail:', error);
@@ -139,6 +139,7 @@ const ComponentsPublicationList = () => {
     const openAddPublication = () => {
         setEditmode(false);
         setAddContactModal(true);
+        setFiles([]);
     };
 
     const handleUpdatePublication = async () => {
@@ -268,7 +269,11 @@ const ComponentsPublicationList = () => {
                             title: '제목',
                             sortable: true,
                             textAlign: 'center',
-                            render: ({ publicationId, title }) => <button className="text-primary underline" onClick={() => handlePublicationDetail(publicationId)}>{`${title}`}</button>,
+                            render: (record: Publication) => (
+                                <button className="text-primary underline" onClick={() => handlePublicationDetail(record)}>
+                                    {record.title}
+                                </button>
+                            ),
                         },
                         {
                             accessor: 'publishedDate',
@@ -404,9 +409,9 @@ const ComponentsPublicationList = () => {
                                                         type="text"
                                                         id="attachment"
                                                         placeholder="No file selected"
-                                                        value={files ? files?.name : ''}
+                                                        value={files.length > 0 ? files.map((file: any) => file.fileName).join(', ') : ''}
                                                         readOnly
-                                                        className={`form-input rounded-l-none ${files && 'rounded-none'}`}
+                                                        className={`form-input rounded-l-none ${files.length > 0 && 'rounded-none'}`}
                                                     />
                                                     {files && (
                                                         <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>

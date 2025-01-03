@@ -18,6 +18,7 @@ const MainBannerListTable = () => {
     const [file, setFile] = useState<any>(null);
     const [banners, setBanners] = useState<Banner[]>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [imagePreview, setImagePreview] = useState<string | null>(null);
     const { postBanners, postCreateBanner, postUpdateBanner, getBannerImage, postDeleteBanner } = useApiPortals();
 
     const defaultData = {
@@ -48,20 +49,11 @@ const MainBannerListTable = () => {
     const useBase64Image = (imageUrl: string): string | null => {
         const [base64Image, setBase64Image] = useState<string | null>(null);
 
-        const convertBlobToBase64 = (blob: Blob): Promise<string> => {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onloadend = () => resolve(reader.result as string);
-                reader.onerror = reject;
-                reader.readAsDataURL(blob);
-            });
-        };
-
         const fetchBase64Image = async (url: string) => {
             try {
                 const response = await getBannerImage(url); // Call API (url) and return Blob (binary)
-                const base64Data = await convertBlobToBase64(response); // Blob to Base64
-                setBase64Image(base64Data);
+                const blobUrlData = URL.createObjectURL(response); // Blob to Base64
+                setBase64Image(blobUrlData);
             } catch (error) {
                 console.error('Error converting image to Base64:', error);
             }
@@ -102,6 +94,8 @@ const MainBannerListTable = () => {
     };
 
     const handleCreate = async () => {
+        setImagePreview(null);
+        setFile(null);
         const reqDTO: BannerRequestDTO = {
             siteCodeId: 2,
             type: 'carousel',
@@ -117,6 +111,7 @@ const MainBannerListTable = () => {
             setModal3(false);
             setFormData(defaultData);
             setFile(null);
+            setImagePreview(null);
             fetchBanners();
             toast({
                 title: 'Create Success',
@@ -145,11 +140,16 @@ const MainBannerListTable = () => {
         }
     };
 
-    const handleEditClick = (record: Banner) => {
+    const handleEditClick = async (record: Banner) => {
         const data = {
             ...record,
             contents: ['', '', ''],
         };
+        const response = await getBannerImage(data.imageUrl);
+        const blobFile = URL.createObjectURL(response);
+
+        setImagePreview(blobFile);
+        setFile(response);
         setFormData(data);
         setModal3(true);
         setEditmode(true);
@@ -177,6 +177,7 @@ const MainBannerListTable = () => {
         const uploadedFile = e.target.files[0];
         if (uploadedFile) {
             setFile(uploadedFile);
+            setImagePreview(URL.createObjectURL(uploadedFile));
         }
     };
 
@@ -193,6 +194,7 @@ const MainBannerListTable = () => {
 
     const handleRemoveFile = () => {
         setFile(null);
+        setImagePreview(null);
     };
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>, index: number) => {
@@ -203,8 +205,6 @@ const MainBannerListTable = () => {
             contents: newTextValues,
         }));
     };
-
-    console.log({ formData });
 
     return (
         <div className="panel mt-6">
@@ -315,7 +315,16 @@ const MainBannerListTable = () => {
                         minHeight={200}
                     />
                     <Transition appear show={modal3} as={Fragment}>
-                        <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
+                        <Dialog
+                            as="div"
+                            open={modal3}
+                            onClose={() => {
+                                setModal3(false);
+                                setFormData(defaultData);
+                                setFile(null);
+                                setImagePreview(null);
+                            }}
+                        >
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -341,7 +350,12 @@ const MainBannerListTable = () => {
                                         <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
                                             <button
                                                 type="button"
-                                                onClick={() => setModal3(false)}
+                                                onClick={() => {
+                                                    setModal3(false);
+                                                    setFormData(defaultData);
+                                                    setFile(null);
+                                                    setImagePreview(null);
+                                                }}
                                                 className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                             >
                                                 <IconX />
@@ -400,7 +414,7 @@ const MainBannerListTable = () => {
                                                         <div className="relative w-36">
                                                             <input
                                                                 id="displayOrder"
-                                                                type="text"
+                                                                type="number"
                                                                 placeholder="0"
                                                                 className="form-input pr-10"
                                                                 defaultValue={editmode ? formData.displayOrder : ''}
@@ -437,6 +451,23 @@ const MainBannerListTable = () => {
                                                         <h1 className="flex w-full items-center justify-center text-center">텍스트 추가 +</h1>
                                                     </div>
 
+                                                    <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
+                                                        <label htmlFor="image" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                            이미지
+                                                        </label>
+                                                        <div className="flex h-72 w-full items-center justify-center border p-4 sm:justify-between sm:pl-4">
+                                                            {imagePreview ? (
+                                                                <div className="relative h-full w-full">
+                                                                    <Image src={imagePreview} alt="Preview" fill className="object-contain" sizes="(max-width: 768px) 100vw, 700px" priority />
+                                                                </div>
+                                                            ) : (
+                                                                <div className="flex h-full w-full items-center justify-center bg-blue-800 p-4 text-center font-bold text-white sm:h-64 sm:w-64">
+                                                                    이미지 리뷰
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="attachment" className="w-24 shrink-0">
                                                             첨부파일
@@ -450,9 +481,9 @@ const MainBannerListTable = () => {
                                                                 type="text"
                                                                 id="attachment"
                                                                 placeholder="No file selected"
-                                                                defaultValue={formData.imageUrl}
                                                                 readOnly
                                                                 className={`form-input rounded-l-none ${file && 'rounded-none'}`}
+                                                                value={file ? '1 file uploaded' : ''}
                                                             />
                                                             {file && (
                                                                 <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>

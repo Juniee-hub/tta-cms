@@ -14,6 +14,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.css';
 import { useSelector } from 'react-redux';
+import { useToast } from '@/hooks/use-toast';
 
 const defaultValues = {
     displayOrder: 1,
@@ -26,28 +27,51 @@ const defaultValues = {
 const PopUpsListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [popups, setPopups] = useState<PopupInfo[]>([]);
-    const { postGetPopups, postCreatePopup, postUpdatePopup } = useApiPortals();
+    const { postGetPopups, postCreatePopup, postUpdatePopup, getBannerImage } = useApiPortals();
 
     // show/hide
+    const { toast } = useToast();
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [initialRecords, setInitialRecords] = useState();
-    const [recordsData, setRecordsData] = useState(initialRecords);
+    // const [recordsData, setRecordsData] = useState(initialRecords);
     const [file, setFile] = useState<any>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [search, setSearch] = useState('');
     const [popupId, setPopupId] = useState<number>(0);
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
+    // const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
+    //     columnAccessor: 'id',
+    //     direction: 'asc',
+    // });
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [modal3, setModal3] = useState(false);
     const [editmode, setEditmode] = useState(false);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [formData, setFormData] = useState(defaultValues);
+
+    const useBase64Image = (imageUrl: string): string | null => {
+        const [base64Image, setBase64Image] = useState<string | null>(null);
+
+        const fetchBase64Image = async (url: string) => {
+            try {
+                const response = await getBannerImage(url); // Call API (url) and return Blob (binary)
+                const blobUrlData = URL.createObjectURL(response); // Blob to Base64
+                setBase64Image(blobUrlData);
+            } catch (error) {
+                console.error('Error converting image to Base64:', error);
+            }
+        };
+
+        useEffect(() => {
+            if (imageUrl) {
+                fetchBase64Image(imageUrl); // imageUrl to Base64
+            }
+        }, [imageUrl]);
+
+        return base64Image;
+    };
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
@@ -73,6 +97,7 @@ const PopUpsListTable = () => {
 
     const handleRemoveFile = () => {
         setFile(null);
+        setImagePreview('');
         if (imagePreview) {
             URL.revokeObjectURL(imagePreview);
             setImagePreview(null);
@@ -121,6 +146,7 @@ const PopUpsListTable = () => {
         setFormData(defaultValues);
         setFile(null);
         setImagePreview('');
+        setImagePreview('');
     };
 
     const handleCreate = async () => {
@@ -132,6 +158,9 @@ const PopUpsListTable = () => {
             setModal3(false);
             setEditmode(false);
             fetchPopupInfos();
+            toast({
+                title: 'Create Success',
+            });
         } catch (error) {
             console.error('Error creating Popup:', error);
             setModal3(false);
@@ -152,6 +181,10 @@ const PopUpsListTable = () => {
             console.log('Popup created without user details:', response);
             setModal3(false);
             setEditmode(false);
+            fetchPopupInfos();
+            toast({
+                title: 'Update Success',
+            });
         } catch (error) {
             console.error('Error creating Popup:', error);
             setModal3(false);
@@ -159,7 +192,12 @@ const PopUpsListTable = () => {
         }
     };
 
-    const handleEditClick = (record) => {
+    const handleEditClick = async (record) => {
+        const response = await getBannerImage(record.imageUrl);
+        const blobFile = URL.createObjectURL(response);
+        setImagePreview(blobFile);
+        setFile(response);
+
         setFormData({ ...record, notAgainFlag: record.activeFlag });
         setPopupId(record.popupId);
         setModal3(true);
@@ -325,17 +363,17 @@ const PopUpsListTable = () => {
                                             <div className="p-5">
                                                 <form>
                                                     <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
-                                                        <label htmlFor="priority" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                        <label htmlFor="displayOrder" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             표출 우선순위
                                                         </label>
                                                         <div className="relative w-full">
                                                             <input
-                                                                id="priority"
+                                                                id="displayOrder"
                                                                 type="text"
                                                                 placeholder="01"
                                                                 className="form-input w-full pr-10"
                                                                 value={formData.displayOrder}
-                                                                onChange={(e) => setFormData((prev) => ({ ...prev, priority: e.target.value }))}
+                                                                onChange={(e) => setFormData((prev) => ({ ...prev, displayOrder: Number(e.target.value) }))}
                                                             />
                                                         </div>
                                                     </div>
@@ -464,7 +502,14 @@ const PopUpsListTable = () => {
                                                                 파일선택
                                                             </button>
                                                             <input ref={fileInputRef} id="fileInput" type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
-                                                            <input type="text" id="attachment" placeholder="No file selected" value={file ? file.name : ''} readOnly className="form-input w-full" />
+                                                            <input
+                                                                type="text"
+                                                                id="attachment"
+                                                                placeholder="No file selected"
+                                                                value={file ? '1 file uploaded' : ''}
+                                                                readOnly
+                                                                className="form-input w-full"
+                                                            />
                                                             {file && (
                                                                 <button type="button" className="btn btn-danger shrink-0" onClick={handleRemoveFile}>
                                                                     파일삭제
