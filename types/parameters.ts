@@ -98,14 +98,14 @@ export interface StdScheduleRequest {
     stdScheduleId: number;
 }
 
-export interface UpdateStdScheduleDTO {
-    stdScheduleId: number;
-    potShowFlag: string; // "Y" or "N"
-}
+// export interface UpdateStdScheduleDTO {
+//     stdScheduleId: number;
+//     potShowFlag: string; // "Y" or "N"
+// }
 
 export interface UpdateStdScheduleRequest {
-    reqDTO: UpdateStdScheduleDTO;
-    // userDetails: UserDetails;
+    stdScheduleId: number;
+    potShowFlag: string; // "Y" or "N"
 }
 
 export interface GetContentCurrentRequest {

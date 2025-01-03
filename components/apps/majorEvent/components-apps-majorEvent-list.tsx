@@ -157,10 +157,8 @@ const MajorEventListTable = () => {
         setModal1(true);
         setModal2(false);
         const requestData: UpdateStdScheduleRequest = {
-            reqDTO: {
-                stdScheduleId: stdScheduleIdItem,
-                potShowFlag: formDataSchedule.potShowFlag,
-            },
+            stdScheduleId: stdScheduleIdItem,
+            potShowFlag: formDataSchedule.potShowFlag,
         };
 
         try {
@@ -181,18 +179,20 @@ const MajorEventListTable = () => {
                     records={stdScheduleSites}
                     columns={[
                         {
-                            accessor: 'siteCodeId',
+                            accessor: 'index',
                             title: '순번',
-                            sortable: true,
+                            sortable: false,
                             textAlign: 'center',
+                            render: (_: StdScheduleSite, index: number) => <span>{index + 1}</span>,
                         },
                         {
                             accessor: 'siteNameEng',
                             title: '사이트명',
                             sortable: true,
+                            textAlign: 'center',
                             render: (record) => (
                                 <div className="flex justify-center">
-                                    <button onClick={() => handleOpenSiteCode(record.siteCodeId)} className="w-full text-left text-blue-500 underline">
+                                    <button onClick={() => handleOpenSiteCode(record.siteCodeId)} className="w-full text-center text-blue-500 underline">
                                         {(record as StdScheduleSite).siteNameEng}
                                     </button>
                                 </div>
@@ -207,10 +207,13 @@ const MajorEventListTable = () => {
                         {
                             accessor: 'details',
                             title: '상세',
+                            textAlign: 'center',
                             render: (record: StdScheduleSite) => (
-                                <button onClick={() => openDetailFlag(parseInt(record.showFlagId))} type="button" className="btn btn-success">
-                                    상세
-                                </button>
+                                <div className="flex justify-center">
+                                    <button onClick={() => openDetailFlag(parseInt(record.showFlagId))} type="button" className="btn btn-success">
+                                        상세
+                                    </button>
+                                </div>
                             ),
                         },
                     ]}
@@ -356,10 +359,11 @@ const MajorEventListTable = () => {
                                                 records={stdSchedules}
                                                 columns={[
                                                     {
-                                                        accessor: 'siteCodeId',
+                                                        accessor: 'index',
                                                         title: '순번',
-                                                        sortable: true,
+                                                        sortable: false,
                                                         textAlign: 'center',
+                                                        render: (_: StdSchedule, index: number) => <span>{index + 1}</span>,
                                                     },
                                                     {
                                                         accessor: 'siteNameEng',
@@ -372,6 +376,19 @@ const MajorEventListTable = () => {
                                                         title: '표출기간',
                                                         sortable: true,
                                                         textAlign: 'center',
+                                                        render: (record: StdSchedule) => {
+                                                            const startDate = new Date(record.startDate).toLocaleDateString('ko-KR', {
+                                                                year: 'numeric',
+                                                                month: '2-digit',
+                                                                day: '2-digit',
+                                                            });
+                                                            const endDate = new Date(record.endDate).toLocaleDateString('ko-KR', {
+                                                                year: 'numeric',
+                                                                month: '2-digit',
+                                                                day: '2-digit',
+                                                            });
+                                                            return <span>{`${startDate} ~ ${endDate}`}</span>;
+                                                        },
                                                     },
                                                     {
                                                         accessor: 'potShowFlag',
@@ -383,10 +400,17 @@ const MajorEventListTable = () => {
                                                     {
                                                         accessor: 'details',
                                                         title: '상세',
+                                                        textAlign: 'center',
                                                         render: (record: StdSchedule) => (
-                                                            <button onClick={() => handleOpenDetailSchedule(record.stdScheduleId)} type="button" className="btn btn-success">
-                                                                상세
-                                                            </button>
+                                                            <div className="flex justify-center">
+                                                                <button
+                                                                    onClick={() => handleOpenDetailSchedule(record.stdScheduleId)}
+                                                                    type="button"
+                                                                    className="btn btn-success"
+                                                                >
+                                                                    상세
+                                                                </button>
+                                                            </div>
                                                         ),
                                                     },
                                                 ]}
@@ -427,11 +451,12 @@ const MajorEventListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
                                         <div className="grid grid-cols-5 gap-px bg-gray-200">
                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사명</div>
-                                            <div className="col-span-4 border-t bg-white p-2 ps-4">
+                                            {/* <div className="col-span-4 border-t bg-white p-2 ps-4"> */}
+                                            <div className="col-span-4 bg-white p-2">
                                                 <input
                                                     type="text"
                                                     name="category"
-                                                    defaultValue={formDataSchedule.siteNameEng}
+                                                    defaultValue={formDataSchedule.title}
                                                     readOnly
                                                     className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
                                                 />
