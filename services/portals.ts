@@ -67,6 +67,7 @@ import {
     GetContentCurrentResponse,
     GetIpResponse,
     GetIpsResponse,
+    GetMenuAuthResponse,
     GetMenuDetailsResponse,
     GetMenusResponse,
     GetUserInfosResponse,
@@ -487,6 +488,10 @@ export const useApiPortals = () => {
         return postData<void>('/api/v1/portal/cms/managers/delete-manager-auths', params);
     };
 
+    const postGetMenuAuths = async (params: {}): Promise<GetMenuAuthResponse> => {
+        return postData<GetMenuAuthResponse>('/api/v1/portal/cms/menus/auth/get-menus', params);
+    };
+
     return {
         postBanners,
         getBannerImage,
@@ -554,5 +559,6 @@ export const useApiPortals = () => {
         postDeleteManagerAuths,
         postGetMenuDetails,
         postUpdateMenu,
+        postGetMenuAuths,
     };
 };

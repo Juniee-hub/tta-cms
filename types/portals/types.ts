@@ -1,4 +1,4 @@
-import { UpdateStdScheduleDTO } from '../parameters';
+// import { UpdateStdScheduleDTO } from '../parameters';
 
 export interface BannerContent {
     contentId: number;
@@ -553,3 +553,18 @@ export type ManagerAuth = {
     authId: number;
     authName: string;
 };
+
+export interface MenuAuth {
+    cmsMenuId: number;
+    cmsMenuNmKr: string;
+    activeFlag: string;
+    displayOrder: number;
+    upMenuId: number | null;
+    subMenus: MenuAuth[];
+  }
+  
+  export interface GetMenuAuthResponse {
+    status: number;
+    result: MenuAuth[];
+  }
+  

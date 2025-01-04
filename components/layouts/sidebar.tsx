@@ -10,6 +10,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import IconCaretsDown from '../icon/icon-carets-down';
 import { usePathname } from 'next/navigation';
 import { menuData } from '../data';
+import { useApiPortals } from '@/services/portals';
 
 type BreadProp = {
     setBreadcrumbs: (newBreadcrumbs: string[]) => void;
@@ -17,6 +18,7 @@ type BreadProp = {
 };
 
 const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
+    const { postGetMenuAuths } = useApiPortals();
     const dispatch = useDispatch();
     const pathName = usePathname();
     const themeConfig = useSelector((state: IRootState) => state.themeConfig);
@@ -30,6 +32,19 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
         setBreadcrumbs([...parentLabels, currentLabel]);
         setActiveMenuName(currentLabel);
     };
+
+    const fetchMenuData = async () => {
+        try {
+            const response = await postGetMenuAuths({});
+            console.log(response)
+        } catch (error) {
+            console.error('Error fetching board data:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchMenuData();
+    }, []);
 
     useEffect(() => {
         setActivePath(window.location.pathname);
