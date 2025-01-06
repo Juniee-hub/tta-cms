@@ -88,6 +88,20 @@ export interface UtilizationmapsResponse {
 }
 
 export interface UtilizationmapsDetailsResponse {
+    content: UtilizationmapsDetails[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    sort: Sort;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
+export interface UtilizationmapsDetails {
     detailId: number;
     version: number;
     title: string;

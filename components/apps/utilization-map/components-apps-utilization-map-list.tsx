@@ -5,7 +5,7 @@ import IconPdf from '@/components/icon/icon-pdf';
 import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
-import { Utilizationmaps } from '@/types/icts/types';
+import { Utilizationmaps, UtilizationmapsDetails } from '@/types/icts/types';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { DataTable } from 'mantine-datatable';
@@ -146,6 +146,7 @@ const UtilizationMap = () => {
     const [detailPageSize, setDetailPageSize] = useState(10);
     const [showDialogDetail, setShowDialogDetail] = useState(false);
     // const [selectedRowDetail, setSelectedRowDetail] = useState<DetailData | null>(null);
+    const [pdfUrl, setPdfUrl] = useState<string | null>(null);
 
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
@@ -161,8 +162,9 @@ const UtilizationMap = () => {
     const [isOpenPDF, setIsOpenPDF] = useState(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     //new state
-    const { postUtilizationmaps, postUpdateUtilizationmaps, postDeleteUtilizationmaps, postCreateUtilizationmaps } = useApiPortals();
+    const { postUtilizationmaps, postUpdateUtilizationmaps, postDeleteUtilizationmaps, postCreateUtilizationmaps, getDetailsUtilizationmaps, deleteDetailsUtilizationmaps } = useApiPortals();
     const [utilizationmaps, setUtilizationmaps] = useState<Utilizationmaps[]>([]);
+    const [utilizationmapsDetails, setUtilizationmapsDetails] = useState<UtilizationmapsDetails[]>([]);
     const [isEdit, setIsEdit] = useState(false);
     const [utilizationmapssEditId, setUtilizationmapsEditId] = useState<number>(0);
     const [utilizationmapsMasterid, setUtilizationmapsMasterid] = useState<number>(0);
@@ -294,6 +296,21 @@ const UtilizationMap = () => {
         }
     };
 
+    const handleDeleteDetailsUtilizationmaps = async (id: number) => {
+        try {
+            await deleteDetailsUtilizationmaps({ detailId: id });
+            const updatedDetails = await getDetailsUtilizationmaps({
+                masterId: utilizationmapsMasterid,
+                searchType: 'title',
+                keyword: '',
+            });
+            setUtilizationmapsDetails(updatedDetails.content);
+            setShowDialogDetail(false);
+        } catch (error) {
+            console.error('Error deleting details:', error);
+        }
+    };
+
     ///////////////////////////////////
     const cols = [
         { accessor: 'no', title: 'No' },
@@ -325,7 +342,8 @@ const UtilizationMap = () => {
     const [detailFormData, setDetailFormData] = useState({
         title: '',
         author: '',
-        department: '', // for 소속
+        department: '',
+        detailId: null, // Thêm detailId
     });
 
     // Add handleInputChange function
@@ -360,7 +378,8 @@ const UtilizationMap = () => {
         setDetailFormData({
             title: row.title,
             author: row.author,
-            department: '', // Initialize with empty or existing value if available
+            department: '',
+            detailId: row.detailId,
         });
         setIsEditDetail(true);
         setShowDialogDetail(true);
@@ -374,9 +393,14 @@ const UtilizationMap = () => {
         setShowDialogDetail(true);
     };
 
-    const handleTitleClick = (row: any) => {
-        // setSelectedRoadmap(row);
-        // setDetailRecords(detailRowData);
+    const handleTitleClick = async (row: Utilizationmaps) => {
+        setUtilizationmapsMasterid(row.masterId);
+        const data = await getDetailsUtilizationmaps({
+            masterId: row.masterId,
+            searchType: 'title',
+            keyword: '',
+        });
+        setUtilizationmapsDetails(data.content);
         setShowDetailView(true);
     };
 
@@ -486,13 +510,33 @@ const UtilizationMap = () => {
                                     ),
                                     textAlign: 'center',
                                 },
-                                { accessor: 'publishDate', title: '발행일', textAlign: 'center' },
-                                { accessor: 'author', title: '저자', textAlign: 'center' },
+                                {
+                                    accessor: 'publishedDate',
+                                    title: '발행일',
+                                    textAlign: 'center',
+                                    render: ({ publishedDate }) =>
+                                        new Date(publishedDate).toLocaleDateString('ko-KR', {
+                                            year: 'numeric',
+                                            month: '2-digit',
+                                            day: '2-digit',
+                                        }),
+                                },
                                 {
                                     accessor: 'edit',
                                     title: '수정',
-                                    render: (record: UtilizationmapsRequestDTO) => (
-                                        <button type="button" className="btn btn-success mx-auto" onClick={() => handleEditClick(record)}>
+                                    render: (record: Utilizationmaps) => (
+                                        <button
+                                            type="button"
+                                            className="btn btn-success mx-auto"
+                                            onClick={() =>
+                                                handleEditClick({
+                                                    ...record,
+                                                    masterCategory: 23,
+                                                    mainCodeId: 0,
+                                                    activeFlag: 'N',
+                                                })
+                                            }
+                                        >
                                             수정
                                         </button>
                                     ),
@@ -638,7 +682,7 @@ const UtilizationMap = () => {
                         <button type="button" className=" btn btn-outline-dark text-nowrap" onClick={() => handleBack()}>
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" className="bi bi-arrow-left-short" viewBox="0 0 16 16">
                                 <path
-                                    fill-rule="evenodd"
+                                    fillRule="evenodd"
                                     d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5"
                                 />
                             </svg>
@@ -709,14 +753,14 @@ const UtilizationMap = () => {
 
                     <DataTable
                         className="table-hover whitespace-nowrap"
-                        records={[]}
+                        records={utilizationmapsDetails}
                         columns={[
                             {
-                                accessor: 'number',
+                                accessor: 'detailId',
                                 title: 'NO',
                                 width: 70,
                                 textAlign: 'center',
-                                render: ({ number }) => <div className="text-center">{number}</div>,
+                                render: ({ detailId }) => <div className="text-center">{detailId}</div>,
                             },
                             {
                                 accessor: 'version',
@@ -736,39 +780,51 @@ const UtilizationMap = () => {
                                 ),
                             },
                             {
-                                accessor: 'date',
+                                accessor: 'publishedDate',
                                 title: '발행일',
                                 width: 100,
                                 textAlign: 'center',
-                                render: ({ date }) => <div className="text-center">{date}</div>,
+                                render: ({ publishedDate }) => (
+                                    <div className="text-center">
+                                        {new Date(publishedDate).toLocaleDateString('ko-KR', {
+                                            year: 'numeric',
+                                            month: '2-digit',
+                                            day: '2-digit',
+                                        })}
+                                    </div>
+                                ),
                             },
                             {
-                                accessor: 'author',
+                                accessor: 'writer',
                                 title: '저자',
                                 width: 100,
                                 textAlign: 'center',
-                                render: ({ author }) => <div className="text-center">{author}</div>,
+                                render: ({ writer }) => <div className="text-center">{writer}</div>,
                             },
                             {
-                                accessor: 'hits',
+                                accessor: 'downloadCount',
                                 title: '다운수',
                                 width: 100,
                                 textAlign: 'center',
-                                render: ({ hits }) => <div className="text-center">{hits.toLocaleString()}</div>,
+                                render: ({ downloadCount }) => <div className="text-center">{downloadCount}</div>,
                             },
                             {
                                 accessor: 'pdf',
                                 title: 'PDF보기',
                                 width: 100,
                                 textAlign: 'center',
-                                render: (hasPdf) => (
+                                render: (row) => (
                                     <div className="flex justify-center">
-                                        {hasPdf && (
-                                            <>
-                                                <button onClick={() => setIsOpenPDF(true)} className="hover:text-blue-500">
-                                                    <IconPdf />
-                                                </button>
-                                            </>
+                                        {row.fileViewerApi && (
+                                            <button
+                                                onClick={() => {
+                                                    setPdfUrl(row.fileViewerApi);
+                                                    setIsOpenPDF(true);
+                                                }}
+                                                className="hover:text-blue-500"
+                                            >
+                                                <IconPdf />
+                                            </button>
                                         )}
                                     </div>
                                 ),
@@ -778,16 +834,17 @@ const UtilizationMap = () => {
                                 title: '파일',
                                 width: 100,
                                 textAlign: 'center',
-                                render: ({ hasReport }) => <div className="flex justify-center">{hasReport && <IconPdf />}</div>,
+                                render: (row) => <div className="flex justify-center">{row.fileDownloadApi && <IconPdf />}</div>,
                             },
                         ]}
-                        totalRecords={[].length}
+                        totalRecords={utilizationmapsDetails.length}
                         recordsPerPage={detailPageSize}
                         page={detailPage}
                         onPageChange={(p) => setDetailPage(p)}
                         minHeight={200}
                         paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
                     />
+
                     <div className="absolute bottom-8 right-5 items-center justify-end">
                         <button type="button" className=" btn btn-primary text-nowrap" onClick={openAddDialogDetail}>
                             <span>등록</span>
@@ -828,7 +885,7 @@ const UtilizationMap = () => {
 
                                             <div className="p-5">
                                                 <div className="h-[80vh] w-full">
-                                                    <iframe src="/file_example_1.pdf" className="h-full w-full" title="PDF Document" />
+                                                    {pdfUrl ? <iframe src={pdfUrl} className="h-full w-full" title="PDF Document" /> : <div className="text-center">No PDF Available</div>}
                                                 </div>
                                             </div>
                                         </Dialog.Panel>
@@ -974,7 +1031,16 @@ const UtilizationMap = () => {
                                                             {isEditDetail ? '목록' : '취소'}
                                                         </button>
                                                         {isEditDetail && (
-                                                            <button type="button" className="btn btn-outline-danger mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setShowDialogDetail(false)}>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-outline-danger mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3"
+                                                                onClick={() => {
+                                                                    if (detailFormData.detailId) {
+                                                                        handleDeleteDetailsUtilizationmaps(detailFormData.detailId);
+                                                                        setShowDialogDetail(false);
+                                                                    }
+                                                                }}
+                                                            >
                                                                 삭제
                                                             </button>
                                                         )}

@@ -24,6 +24,7 @@ import {
     CreateEntryRequest,
     CreateSurveyDetailRequest,
     CreateSurveyRequest,
+    DeleteDetailsUtilizationmapsRequest,
     DeleteEntryRequest,
     DeleteKeywordLinkRequest,
     DeleteRoadmapsDetailsRequest,
@@ -51,6 +52,7 @@ import {
     UpdateSurveyDetailRequest,
     UpdateSurveyRequest,
     UpdateViewModelRequest,
+    UtilizationmapsDetailUpdateDTORequest,
     UtilizationmapsRequest,
     UtilizationmapsRequestCreateDTO,
     UtilizationmapsRequestUpdateDTO,
@@ -163,6 +165,10 @@ export const useApiPortals = () => {
         return postData<UtilizationmapsDetailsResponse>('/api/v1/strategy/cms/utilizationmaps/details/get-details', request);
     };
 
+    const deleteDetailsUtilizationmaps = async (request: DeleteDetailsUtilizationmapsRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/utilizationmaps/details/delete-detail', request);
+    };
+
     const getDataModels = async (): Promise<DataModelsResponse> => {
         return postData<DataModelsResponse>('/api/v1/strategy/cms/models/datas/get-data-models', {});
     };
@@ -259,6 +265,20 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/strategy/cms/surveys/create-survey-detail', request);
     };
 
+    const postUpdateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
+        // Create FormData
+        const formDataDetails = new FormData();
+
+        // Append the file
+        formDataDetails.append('file', file);
+
+        // Append the request DTO as a JSON Blob
+        formDataDetails.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
+
+        // Send the POST request
+        return postData<any>('/api/v1/strategy/cms/utilizationmaps/details/update-detail', formDataDetails, 'multipart/form-data');
+    };
+
     return {
         postRoadmaps,
         getDetailsRoadmaps,
@@ -298,5 +318,6 @@ export const useApiPortals = () => {
         postCreateSurvey,
         postUpdateSurveyDetail,
         postCreateSurveyDetail,
+        deleteDetailsUtilizationmaps,
     };
 };

@@ -614,3 +614,15 @@ export interface UpdateMenuRequest {
     activeFlag: string;
     upMenuId: number;
 }
+
+export interface DeleteDetailsUtilizationmapsRequest {
+    detailId: number;
+}
+
+export interface UtilizationmapsDetailUpdateDTORequest {
+    detailId: number;
+    title: string;
+    subCodeId: number;
+    writer: string; // "Y" or "N"
+    department: string;
+}
