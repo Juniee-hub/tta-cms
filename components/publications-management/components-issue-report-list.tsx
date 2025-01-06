@@ -109,11 +109,11 @@ const ComponentsIssueReportList = () => {
 
     const fetchPublications = async () => {
         const requestData: PublicationsRequest = {
-            searchType: 'title',
-            keyword: '동향정보',
-            mainSection: 0,
-            subSection: 0,
-            category: 0,
+            searchType: '',
+            keyword: '',
+            mainSection: 35,
+            subSection: 42,
+            category: 61,
         };
 
         try {
@@ -230,10 +230,10 @@ const ComponentsIssueReportList = () => {
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'mainSection',
+                            accessor: 'year',
                             title: '구분(연도)',
                             sortable: true,
-                            hidden: hideCols.includes('mainSection'),
+                            hidden: hideCols.includes('year'),
                             textAlign: 'center',
                         },
                         {
@@ -244,10 +244,11 @@ const ComponentsIssueReportList = () => {
                             render: ({ publicationId, title }) => <button onClick={() => handleTitleClick(`${publicationId}`)}>{`${title}`}</button>,
                         },
                         {
-                            accessor: 'dateIssue',
+                            accessor: 'publishedDate',
                             title: '발행일',
                             sortable: true,
-                            hidden: hideCols.includes('dateIssue'),
+                            hidden: hideCols.includes('publishedDate'),
+                            textAlign: 'center',
                         },
                         {
                             accessor: 'writer',
@@ -264,10 +265,10 @@ const ComponentsIssueReportList = () => {
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'files',
+                            accessor: 'publicationId',
                             title: 'PDF 다운로드 수',
                             sortable: true,
-                            hidden: hideCols.includes('files'),
+                            hidden: hideCols.includes('publicationId'),
                             textAlign: 'center',
                         },
                     ]}

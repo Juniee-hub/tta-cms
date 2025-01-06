@@ -118,9 +118,9 @@ const ComponentsConsultingCasesList = () => {
     const fetchPublications = async () => {
         const requestData: PublicationsRequest = {
             searchType: 'title',
-            keyword: '동향정보',
-            mainSection: 0,
-            subSection: 0,
+            keyword: '',
+            mainSection: 35,
+            subSection: 41,
             category: 0,
         };
 
