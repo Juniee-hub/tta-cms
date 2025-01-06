@@ -150,8 +150,13 @@ const ComponentsQAndAList = () => {
                     description: answersResponse[0].answer,
                 });
                 setDate1(new Date(boardDetails.createdDate));
+            } else if (boardDetails) { // 답변이 없는 경우
+                setParams({
+                    ...defaultParams,
+                    ...boardDetails,
+                });
+                setDate1(new Date(boardDetails.createdDate));
             }
-
             setAddContactModal(true);
         } catch (error) {
             console.error('Error fetching data:', error);
@@ -373,7 +378,8 @@ const ComponentsQAndAList = () => {
                                                     value={date1}
                                                     options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
                                                     className="form-input"
-                                                    onChange={(date) => setDate1(date)}
+                                                    // onChange={(date) => setDate1(date)}
+                                                    disabled
                                                 />
                                                 <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
                                             </div>
@@ -381,14 +387,16 @@ const ComponentsQAndAList = () => {
                                                 <label htmlFor="title" className="w-24 shrink-0">
                                                     제목
                                                 </label>
-                                                <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
+                                                {/* <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} /> */}
+                                                <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} readOnly />
                                             </div>
 
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="creator" className="w-24 shrink-0">
                                                     작성자
                                                 </label>
-                                                <input id="creator" type="text" placeholder="김철수" className="form-input" value={params.creator} onChange={(e) => changeValue(e)} />
+                                                {/* <input id="creator" type="text" placeholder="김철수" className="form-input" value={params.creator} onChange={(e) => changeValue(e)} /> */}
+                                                <input id="creator" type="text" placeholder="작성자" className="form-input" value={params.creator} readOnly />
                                             </div>
 
                                             <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
@@ -399,12 +407,11 @@ const ComponentsQAndAList = () => {
                                                     id="content"
                                                     rows={3}
                                                     className="form-textarea min-h-[130px] resize-none"
-                                                    placeholder="요약(키워드)를 입력해주세요"
+                                                    placeholder={params.content}
                                                     value={params.content}
-                                                    onChange={(e) => changeValue(e)}
+                                                    readOnly
                                                 ></textarea>
                                             </div>
-
                                             <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="answer">
                                                     A 내용
@@ -413,9 +420,12 @@ const ComponentsQAndAList = () => {
                                                     id="answer"
                                                     rows={3}
                                                     className="form-textarea min-h-[130px] resize-none"
-                                                    placeholder="요약(키워드)를 입력해주세요"
+                                                    placeholder="답변을 입력해주세요"
                                                     value={params.description}
-                                                    onChange={(e) => changeValue(e)}
+                                                    onChange={(e) => setParams({
+                                                        ...params, 
+                                                        description: e.target.value // 변경된 값을 params.description에 업데이트
+                                                    })}
                                                 ></textarea>
                                             </div>
                                             <div className={`mt-8 flex items-center justify-end`}>
