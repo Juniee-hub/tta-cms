@@ -319,5 +319,6 @@ export const useApiPortals = () => {
         postUpdateSurveyDetail,
         postCreateSurveyDetail,
         deleteDetailsUtilizationmaps,
+        postUpdateDetailUtilizationmaps,
     };
 };

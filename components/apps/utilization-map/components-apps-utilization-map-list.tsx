@@ -6,6 +6,7 @@ import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
 import { Utilizationmaps, UtilizationmapsDetails } from '@/types/icts/types';
+import { UtilizationmapsDetailUpdateDTORequest } from '@/types/parameters';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { DataTable } from 'mantine-datatable';
@@ -13,118 +14,6 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 
-// const detailRowData: DetailData[] = [
-//     {
-//         id: '15',
-//         number: '15',
-//         version: '2024',
-//         title: '[전략보고서] AI반도체',
-//         date: '2023.10',
-//         author: 'TTA',
-//         hits: 424,
-//         hasPdf: true,
-//         hasReport: true,
-//     },
-//     {
-//         id: '14',
-//         number: '14',
-//         version: '2024',
-//         title: '[통권] ICT 표준화 전략 Ver.2024',
-//         date: '2023.10',
-//         author: 'TTA',
-//         hits: 1536,
-//         hasPdf: true,
-//         hasReport: true,
-//     },
-//     {
-//         id: '13',
-//         number: '13',
-//         version: '2024',
-//         title: '[요약보고서] ICT 표준화 전략 Ver.2024 요약보고서',
-//         date: '2023.10',
-//         author: 'TTA',
-//         hits: 1203,
-//         hasPdf: true,
-//         hasReport: true,
-//     },
-//     {
-//         id: '12',
-//         number: '12',
-//         version: '2024',
-//         title: '[전략맵] 방송미디어',
-//         date: '2023.10',
-//         author: 'TTA',
-//         hits: 252,
-//         hasPdf: true,
-//         hasReport: true,
-//     },
-//     {
-//         id: '11',
-//         number: '11',
-//         version: '2024',
-//         title: '[전략맵] 블록체인',
-//         date: '2023.10',
-//         author: 'TTA',
-//         hits: 238,
-//         hasPdf: true,
-//         hasReport: true,
-//     },
-//     {
-//         id: '10',
-//         number: '10',
-//         version: '2024',
-//         title: '[전략맵] 클라우드컴퓨팅',
-//         date: '2023.10',
-//         author: 'TTA',
-//         hits: 248,
-//         hasPdf: true,
-//         hasReport: true,
-//     },
-//     {
-//         id: '9',
-//         number: '9',
-//         version: '2024',
-//         title: '[전략맵] 사물인터넷',
-//         date: '2023.10',
-//         author: 'TTA',
-//         hits: 284,
-//         hasPdf: true,
-//         hasReport: true,
-//     },
-//     {
-//         id: '8',
-//         number: '8',
-//         version: '2024',
-//         title: '[전략맵] 전파자원·환경',
-//         date: '2023.10',
-//         author: 'TTA',
-//         hits: 191,
-//         hasPdf: true,
-//         hasReport: true,
-//     },
-//     {
-//         id: '7',
-//         number: '7',
-//         version: '2024',
-//         title: '[전략맵] 지능형네트워크',
-//         date: '2023.10',
-//         author: 'TTA',
-//         hits: 307,
-//         hasPdf: true,
-//         hasReport: true,
-//     },
-//     {
-//         id: '6',
-//         number: '6',
-//         version: '2024',
-//         title: '[로드맵] 양자정보통신',
-//         date: '2023.10',
-//         author: 'TTA',
-//         hits: 236,
-//         hasPdf: true,
-//         hasReport: true,
-//     },
-// ];
 
 interface UtilizationmapsRequestDTO {
     title: string;
@@ -162,13 +51,14 @@ const UtilizationMap = () => {
     const [isOpenPDF, setIsOpenPDF] = useState(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     //new state
-    const { postUtilizationmaps, postUpdateUtilizationmaps, postDeleteUtilizationmaps, postCreateUtilizationmaps, getDetailsUtilizationmaps, deleteDetailsUtilizationmaps } = useApiPortals();
+    const { postUtilizationmaps, postUpdateUtilizationmaps, postDeleteUtilizationmaps, postCreateUtilizationmaps, getDetailsUtilizationmaps, deleteDetailsUtilizationmaps, postUpdateDetailUtilizationmaps } = useApiPortals();
     const [utilizationmaps, setUtilizationmaps] = useState<Utilizationmaps[]>([]);
     const [utilizationmapsDetails, setUtilizationmapsDetails] = useState<UtilizationmapsDetails[]>([]);
     const [isEdit, setIsEdit] = useState(false);
     const [utilizationmapssEditId, setUtilizationmapsEditId] = useState<number>(0);
     const [utilizationmapsMasterid, setUtilizationmapsMasterid] = useState<number>(0);
     const highestVersion = Math.max(...utilizationmaps.map((r) => r.version));
+    const [selectedCategory, setSelectedCategory] = useState<string>('선택 1');
 
     const defaultData = {
         masterId: utilizationmapsMasterid,
@@ -183,15 +73,18 @@ const UtilizationMap = () => {
     const [formData, setFormData] = useState<UtilizationmapsRequestDTO>(defaultData);
 
     const handleDateChange = (date: Date[]) => {
-        setSelectedDate(date[0]);
-        const selectedDate = new Date(date[0]);
-        selectedDate.setHours(17, 0, 0);
+        if (date[0]) {
+            const localDate = new Date(date[0]);
+            localDate.setHours(0, 0, 0, 0);
 
-        setFormData((prev) => ({
-            ...prev,
-            publishedDate: selectedDate.toISOString().slice(0, 19).replace('Z', ''),
-        }));
+            setSelectedDate(localDate);
+            setDetailFormData((prev) => ({
+                ...prev,
+                publishedDate: localDate.toISOString(),
+            }));
+        }
     };
+
 
     const handleRadioChange = (value: string) => {
         setFormData((prev) => ({
@@ -311,6 +204,44 @@ const UtilizationMap = () => {
         }
     };
 
+    const [detailFormData, setDetailFormData] = useState({
+        detailId: 0,
+        version: '',
+        title: '',
+        publishedDate: '',
+        writer: '',
+        downloadCount: 0,
+        fileDownloadApi: '',
+        fileViewerApi: '',
+        subCodeId: 0,
+        department: ''
+    });
+
+
+    const handleUpdateDetailsUtilizationmaps = async () => {
+
+        try {
+            await postUpdateDetailUtilizationmaps(file, {
+                detailId: detailFormData.detailId,
+                title: detailFormData.title,
+                subCodeId: detailFormData.subCodeId,
+                writer: detailFormData.writer,
+                department: selectedCategory
+            });
+            const updatedDetails = await getDetailsUtilizationmaps({
+                masterId: utilizationmapsMasterid,
+                searchType: 'title',
+                keyword: '',
+            });
+            setUtilizationmapsDetails(updatedDetails.content);
+            setFile(null);
+            setShowDialogDetail(false);
+        } catch (error) {
+            console.error('Error creating banner:', error);
+            setShowDialogDetail(false);
+        }
+    };
+
     ///////////////////////////////////
     const cols = [
         { accessor: 'no', title: 'No' },
@@ -339,13 +270,6 @@ const UtilizationMap = () => {
         }
     };
 
-    const [detailFormData, setDetailFormData] = useState({
-        title: '',
-        author: '',
-        department: '',
-        detailId: null, // Thêm detailId
-    });
-
     // Add handleInputChange function
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { id, value } = e.target;
@@ -373,17 +297,23 @@ const UtilizationMap = () => {
     };
 
     const openEditDialogDetail = (row: any) => {
-        // setSelectedRowDetail(row);
-        setSelectedDate(new Date(row.date));
+        setSelectedDate(new Date(row.publishedDate || new Date()));
         setDetailFormData({
-            title: row.title,
-            author: row.author,
-            department: '',
-            detailId: row.detailId,
+            detailId: row.detailId || 0,
+            version: row.version || '',
+            title: row.title || '',
+            publishedDate: row.publishedDate || '',
+            writer: row.writer || '',
+            downloadCount: row.downloadCount || 0,
+            fileDownloadApi: row.fileDownloadApi || '',
+            fileViewerApi: row.fileViewerApi || '',
+            subCodeId: row.subCodeId || 0,
+            department: row.department || '',
         });
         setIsEditDetail(true);
         setShowDialogDetail(true);
     };
+
 
     const openAddDialogDetail = () => {
         // setSelectedRowDetail(null);
@@ -422,6 +352,8 @@ const UtilizationMap = () => {
     const handleBack = () => {
         setShowDetailView(false);
     };
+
+    console.log(detailFormData)
     return (
         <>
             {!showDetailView ? (
@@ -936,7 +868,7 @@ const UtilizationMap = () => {
                                                         <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
                                                             구분
                                                         </label>
-                                                        <input id="version" type="text" className="form-input" placeholder="표준화 활용맵(고정)" readOnly={isEditDetail} />
+                                                        <input id="version" type="text" className="form-input" value={detailFormData.version} placeholder="표준화 활용맵(고정)" readOnly />
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="date" className="w-24 shrink-0 sm:w-32">
@@ -944,20 +876,24 @@ const UtilizationMap = () => {
                                                         </label>
                                                         <Flatpickr
                                                             value={selectedDate}
-                                                            options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
+                                                            options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
                                                             className="form-input"
-                                                            onChange={(date) => setSelectedDate(date[0])}
-                                                            placeholder="상위뎁스(자동완성)"
+                                                            onChange={handleDateChange}
+                                                            placeholder="날짜를 선택하세요"
+                                                            readOnly
                                                         />
                                                     </div>
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="activate" className="w-24 shrink-0 sm:w-32">
                                                             카테고리
                                                         </label>
-                                                        <select className="form-select">
-                                                            <option value="">전략보고서</option>
+                                                        <select
+                                                            className="form-select"
+                                                            value={selectedCategory}
+                                                            onChange={(e) => setSelectedCategory(e.target.value)}
+                                                        >
                                                             <option value="선택 1">선택 1</option>
-                                                            <option value="선택 2 ">선택 2 </option>
+                                                            <option value="선택 2">선택 2</option>
                                                         </select>
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -978,7 +914,7 @@ const UtilizationMap = () => {
                                                         <label className="w-24 shrink-0 sm:w-32" htmlFor="author">
                                                             저자
                                                         </label>
-                                                        <input id="author" type="text" placeholder="TTA" className="form-input" value={detailFormData.author} onChange={handleDetailInputChange} />
+                                                        <input id="writer" type="text" placeholder="TTA" className="form-input" value={detailFormData.writer} onChange={handleDetailInputChange} />
                                                     </div>
 
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -990,7 +926,7 @@ const UtilizationMap = () => {
                                                             type="text"
                                                             placeholder="표준기획단"
                                                             className="form-input"
-                                                            value={detailFormData.department}
+                                                            value={detailFormData.fileViewerApi}
                                                             onChange={handleDetailInputChange}
                                                         />
                                                     </div>
@@ -1024,7 +960,7 @@ const UtilizationMap = () => {
                                                     </div>
 
                                                     <div className={`mt-8 flex flex-col items-center sm:flex-row ${isEditDetail ? 'justify-center' : 'justify-end'}`}>
-                                                        <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setShowDialogDetail(false)}>
+                                                        <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={handleUpdateDetailsUtilizationmaps}>
                                                             {isEditDetail ? '수정' : '등록'}
                                                         </button>
                                                         <button type="button" className="btn btn-outline-dark mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setShowDialogDetail(false)}>

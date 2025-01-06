@@ -623,6 +623,6 @@ export interface UtilizationmapsDetailUpdateDTORequest {
     detailId: number;
     title: string;
     subCodeId: number;
-    writer: string; // "Y" or "N"
+    writer: string; 
     department: string;
 }
