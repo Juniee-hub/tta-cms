@@ -108,10 +108,10 @@ const ComponentsConvergenceStandardList = () => {
 
     const fetchPublications = async () => {
         const requestData: PublicationsRequest = {
-            searchType: 'title',
-            keyword: '동향정보',
-            mainSection: 0,
-            subSection: 0,
+            searchType: '',
+            keyword: '',
+            mainSection: 35,
+            subSection: 44,
             category: 0,
         };
 
@@ -229,10 +229,10 @@ const ComponentsConvergenceStandardList = () => {
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'mainSection',
+                            accessor: 'year',
                             title: '구분(연도)',
                             sortable: true,
-                            hidden: hideCols.includes('mainSection'),
+                            hidden: hideCols.includes('year'),
                             textAlign: 'center',
                         },
                         {
@@ -243,10 +243,10 @@ const ComponentsConvergenceStandardList = () => {
                             render: ({ publicationId, title }) => <button onClick={() => handleTitleClick(`${publicationId}`)}>{`${title}`}</button>,
                         },
                         {
-                            accessor: 'dateIssue',
+                            accessor: 'publishedDate',
                             title: '발행일',
                             sortable: true,
-                            hidden: hideCols.includes('dateIssue'),
+                            hidden: hideCols.includes('publishedDate'),
                         },
                         {
                             accessor: 'writer',
@@ -263,10 +263,10 @@ const ComponentsConvergenceStandardList = () => {
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'files',
+                            accessor: 'publicationId',
                             title: 'PDF 다운로드 수',
                             sortable: true,
-                            hidden: hideCols.includes('files'),
+                            hidden: hideCols.includes('publicationId'),
                             textAlign: 'center',
                         },
                     ]}
