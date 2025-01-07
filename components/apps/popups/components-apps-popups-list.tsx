@@ -19,8 +19,8 @@ import { useToast } from '@/hooks/use-toast';
 const defaultValues = {
     displayOrder: 1,
     title: '',
-    startDate: '',
-    endDate: '',
+    startDate: new Date(),
+    endDate: new Date(),
     notAgainFlag: 'Y',
 };
 
@@ -194,6 +194,15 @@ const PopUpsListTable = () => {
 
     const handleEditClick = async (record) => {
         const response = await getBannerImage(record.imageUrl);
+        if (!response) {
+            setModal3(true);
+            setEditmode(false);
+            setFormData({ ...record, notAgainFlag: record.activeFlag });
+            setFile(null);
+            setImagePreview('');
+            return;
+        }
+        
         const blobFile = URL.createObjectURL(response);
         setImagePreview(blobFile);
         setFile(response);
