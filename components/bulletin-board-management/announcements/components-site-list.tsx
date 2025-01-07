@@ -15,7 +15,7 @@ import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import { useApiPortals } from '@/services/portals';
 import { GetBoardsItem } from '@/types/portals/types';
-import { CreateBoardRequest, UpdateBoardRequest } from '@/types/parameters';
+import { CreateBoardRequest, UpdateBoardRequest, DeleteBoardRequest } from '@/types/parameters';
 import { useToast } from '@/hooks/use-toast';
 
 type SiteProp = {
@@ -157,12 +157,11 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
         try {
             const response = await postCreateBoard(file, reqDTO);
-            console.log('Popup created without user details:', response);
             setAddContactModal(!addContactModal);
             setIsEdit(false);
             fetchBoardData();
             toast({
-                title: 'Update Success',
+                title: 'Create Success',
             });
         } catch (error) {
             console.error('Error creating Popup:', error);
@@ -182,12 +181,33 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         try {
             console.log(params)
             const response = await postUpdateBoard(file, reqDTO);
-            console.log('Popup created without user details:', response);
             setUpdateModal(!updateModal);
             setIsEdit(false);
             fetchBoardData();
             toast({
                 title: 'Update Success',
+            });
+        } catch (error) {
+            console.error('Error creating Popup:', error);
+            setUpdateModal(!updateModal);
+            setIsEdit(false);
+            }
+    };
+
+    const handleDelete = async () => {
+        setParams(JSON.parse(JSON.stringify(params)));
+        const boardId: DeleteBoardRequest = {
+            boardId: params.boardId,
+        };
+
+        try {
+            console.log(params)
+            const response = await postDeleteBoard(boardId);
+            setUpdateModal(!updateModal);
+            setIsEdit(false);
+            fetchBoardData();
+            toast({
+                title: 'Delete Success',
             });
         } catch (error) {
             console.error('Error creating Popup:', error);
@@ -698,11 +718,9 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                 <button type="button" className="btn btn-outline-dark" onClick={openUpdatePublication}>
                                                     목록
                                                 </button>
-                                                {params.turn && (
-                                                    <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={openUpdatePublication}>
-                                                        삭제
-                                                    </button>
-                                                )}
+                                                <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={handleDelete}>
+                                                    삭제
+                                                </button>
                                                 <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleEdit}>
                                                     {params.turn ? '수정' : '수정'}
                                                 </button>
