@@ -1,11 +1,11 @@
-import ComponentsSubsiteList from '@/components/bulletin-board-management/announcements/components-subsite-list';
+import ComponentsList from '@/components/bulletin-board-management/announcements/components-site-list';
 import Link from 'next/link';
 
 const BusinessParticipantsPage = () => {
     return (
         <div>
             <div className="panel overflow-x-hidden pt-5">
-                <ComponentsSubsiteList title="사업참가자" titleModal="사업참가자 수정" />
+                <ComponentsList siteCodeId="5" title="사업참가자" />
             </div>
         </div>
     );

@@ -1,11 +1,11 @@
-import ComponentsSubsiteList from '@/components/bulletin-board-management/announcements/components-subsite-list';
+import ComponentsList from '@/components/bulletin-board-management/announcements/components-site-list';
 import Link from 'next/link';
 
 const IctAdvisorySystemPage = () => {
     return (
         <div>
             <div className="panel overflow-x-hidden pt-5">
-                <ComponentsSubsiteList title="ICT 자문시스템" titleModal="ICT 자문시스템 수정" />
+                <ComponentsList siteCodeId="4" title="ICT 자문시스템" />
             </div>
         </div>
     );

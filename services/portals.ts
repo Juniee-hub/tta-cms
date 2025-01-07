@@ -115,7 +115,13 @@ export const useApiPortals = () => {
         const formData = new FormData();
 
         // Append the file
-        formData.append('file', file);
+        if (file) {
+            formData.append('file', file);
+        } else {
+            // 파일이 없으면 빈 파일을 FormData에 추가
+            const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
+            formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
+        }
 
         // Append the request DTO as a string
         formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
@@ -133,7 +139,13 @@ export const useApiPortals = () => {
         const formData = new FormData();
 
         // Append the file
-        formData.append('file', file);
+        if (file) {
+            formData.append('file', file);
+        } else {
+            // 파일이 없으면 빈 파일을 FormData에 추가
+            const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
+            formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
+        }
 
         // Append the request DTO as a JSON Blob
         formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
@@ -160,7 +172,13 @@ export const useApiPortals = () => {
         const formData = new FormData();
 
         // Append the file
-        formData.append('file', file);
+        if (file) {
+            formData.append('file', file);
+        } else {
+            // 파일이 없으면 빈 파일을 FormData에 추가
+            const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
+            formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
+        }
 
         // Append the request DTO as a string
         formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
@@ -178,7 +196,13 @@ export const useApiPortals = () => {
         const formData = new FormData();
 
         // Append the file
-        formData.append('file', file);
+        if (file) {
+            formData.append('file', file);
+        } else {
+            // 파일이 없으면 빈 파일을 FormData에 추가
+            const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
+            formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
+        }
 
         // Append the request DTO as a string
         formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
@@ -280,7 +304,13 @@ export const useApiPortals = () => {
         const formData = new FormData();
 
         // Append the file
-        formData.append('files', file);
+        if (file) {
+            formData.append('file', file);
+        } else {
+            // 파일이 없으면 빈 파일을 FormData에 추가
+            const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
+            formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
+        }
 
         // 변환 코드 publishedDate가 "2024-12" 이런식으로 들어가는데, iso 8601 형식으로 들어가야함
         if (reqDTO['publishedDate'] && /^\d{4}-\d{2}$/.test(reqDTO['publishedDate'])) {
@@ -296,7 +326,13 @@ export const useApiPortals = () => {
         const formData = new FormData();
 
         // Append the file
-        formData.append('files', file);
+        if (file) {
+            formData.append('file', file);
+        } else {
+            // 파일이 없으면 빈 파일을 FormData에 추가
+            const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
+            formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
+        }
 
         // 변환 코드 publishedDate가 "2024-12" 이런식으로 들어가는데, iso 8601 형식으로 들어가야함
         if (reqDTO['publishedDate'] && /^\d{4}-\d{2}$/.test(reqDTO['publishedDate'])) {
@@ -350,13 +386,42 @@ export const useApiPortals = () => {
     };
 
     //postCreateBoard
-    const postCreateBoard = async (data: CreateBoardRequest): Promise<any> => {
-        return postData<any>('/api/v1/portal/cms/boards/create-board', data);
+    const postCreateBoard = async (file: File, reqDTO: CreateBoardRequest): Promise<any> => {
+
+        const formData = new FormData();
+        
+        // 파일이 있는 경우, FormData에 파일을 추가
+        if (file) {
+            formData.append('file', file);
+        } else {
+            // 파일이 없으면 빈 파일을 FormData에 추가
+            const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
+            formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
+        }
+    
+        // Append the request DTO as a string
+        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
+
+        return postData<any>('/api/v1/portal/cms/boards/create-board', formData, 'multipart/form-data');
     };
 
-    //postUpdateBoard
-    const postUpdateBoard = async (data: UpdateBoardRequest): Promise<any> => {
-        return postData<any>('/api/v1/portal/cms/boards/update-board', data);
+    const postUpdateBoard = async (file: File, reqDTO: UpdateBoardRequest): Promise<any> => {
+        const formData = new FormData();
+        
+        // 파일이 있는 경우, FormData에 파일을 추가
+        if (file) {
+            formData.append('file', file);
+        } else {
+            // 파일이 없으면 빈 파일을 FormData에 추가
+            const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
+            formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
+        }
+    
+        // Append the request DTO as a string
+        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
+
+        console.log(file)
+        return postData<any>('/api/v1/portal/cms/boards/update-board', formData, 'multipart/form-data');
     };
 
     // postDeleteBoard

@@ -16,7 +16,7 @@ import { NoticeSiteShowRequest } from '@/types/parameters';
 const rowData = [
     {
         turn: '1',
-        title: '표준화포털',
+        title: '표준화포탈',
         activate: 'O',
         detail: '/apps/bulletin-board-management/announcements/portal',
     },
@@ -34,13 +34,13 @@ const rowData = [
     },
     {
         turn: '4',
-        title: 'ICT 표준화 포럼 ',
+        title: 'ICT표준화포럼',
         activate: 'O',
         detail: '/apps/bulletin-board-management/announcements/ict-standardization-forum',
     },
     {
         turn: '5',
-        title: 'ICT 자문시스템',
+        title: 'ICT표준기술자문시스템',
         activate: 'O',
         detail: '/apps/bulletin-board-management/announcements/ict-advisory-system',
     },
@@ -67,6 +67,12 @@ const rowData = [
         title: '용어사전',
         activate: 'O',
         detail: '/apps/bulletin-board-management/announcements/glossary',
+    },
+    {
+        turn: '10',
+        title: '표준화전략',
+        activate: 'O',
+        detail: '/apps/bulletin-board-management/announcements/strategy',
     },
 ];
 

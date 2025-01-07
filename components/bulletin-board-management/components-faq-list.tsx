@@ -113,6 +113,12 @@ const ComponentsFaqList = () => {
                     description: answersResponse[0].answer,
                 });
                 setDate1(new Date(boardDetails.createdDate));
+            } else if (boardDetails) {
+                setParams({
+                    ...defaultParams,
+                    ...boardDetails,
+                });
+                setDate1(new Date(boardDetails.createdDate));
             }
 
             setAddContactModal(true);
@@ -123,7 +129,7 @@ const ComponentsFaqList = () => {
 
     const cols = [
         { accessor: 'turn', title: '순번' },
-        { accessor: 'division', title: '구분' },
+        // { accessor: 'division', title: '구분' },
         { accessor: 'title', title: '제목' },
         { accessor: 'dateIssue', title: '등록일' },
     ];
@@ -275,13 +281,13 @@ const ComponentsFaqList = () => {
                             hidden: hideCols.includes('boardId'),
                             textAlign: 'center',
                         },
-                        {
-                            accessor: 'processStatus',
-                            title: '구분',
-                            sortable: true,
-                            hidden: hideCols.includes('processStatus'),
-                            textAlign: 'center',
-                        },
+                        // {
+                        //     accessor: 'processStatus',
+                        //     title: '구분',
+                        //     sortable: true,
+                        //     hidden: hideCols.includes('processStatus'),
+                        //     textAlign: 'center',
+                        // },
                         {
                             accessor: 'title',
                             title: '제목',
@@ -378,6 +384,18 @@ const ComponentsFaqList = () => {
                                                 </div>
                                             )}
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                <label className="w-24 shrink-0" htmlFor="dateExport">
+                                                    수정일
+                                                </label>
+                                                <Flatpickr
+                                                    value={date}
+                                                    options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                    className="form-input"
+                                                    onChange={(date) => setDate(date)}
+                                                />
+                                                <input type="text" id="dateExport" value={date} readOnly className="hidden" />
+                                            </div>
+                                            {/* <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="division">
                                                     구분
                                                 </label>
@@ -392,7 +410,7 @@ const ComponentsFaqList = () => {
                                                     <option value="paypal">회원가입&로그인, 사이트 이용동의 등 1</option>
                                                     <option value="upi">회원가입&로그인, 사이트 이용동의 등 2</option>
                                                 </select>
-                                            </div>
+                                            </div> */}
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="title" className="w-24 shrink-0">
                                                     제목

@@ -1,11 +1,11 @@
-import ComponentsSubsiteList from '@/components/bulletin-board-management/announcements/components-subsite-list';
+import ComponentsList from '@/components/bulletin-board-management/announcements/components-site-list';
 import Link from 'next/link';
 
 const GlossaryPage = () => {
     return (
         <div>
             <div className="panel overflow-x-hidden pt-5">
-                <ComponentsSubsiteList title="용어사전" titleModal="용어사전 수정" />
+                <ComponentsList siteCodeId="7" title="용어사전" />
             </div>
         </div>
     );

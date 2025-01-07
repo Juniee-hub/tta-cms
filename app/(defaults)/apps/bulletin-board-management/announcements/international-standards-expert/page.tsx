@@ -1,11 +1,11 @@
-import ComponentsSubsiteList from '@/components/bulletin-board-management/announcements/components-subsite-list';
+import ComponentsList from '@/components/bulletin-board-management/announcements/components-site-list';
 import Link from 'next/link';
 
 const InternationalStandardsExpertPage = () => {
     return (
         <div>
             <div className="panel overflow-x-hidden pt-5">
-                <ComponentsSubsiteList title="국제표준전문가" titleModal="국제표준전문가 수정" />
+                <ComponentsList title="국제표준전문가" siteCodeId="8" />
             </div>
         </div>
     );

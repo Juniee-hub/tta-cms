@@ -474,6 +474,7 @@ export interface CreateBoardRequest {
 export interface UpdateBoardRequest {
     boardId: number;
     siteCodeId: number;
+    boardType: number;
     title: string;
     content: string;
     faqClass: number;
