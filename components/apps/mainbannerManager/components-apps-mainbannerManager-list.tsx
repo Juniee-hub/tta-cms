@@ -260,7 +260,7 @@ const MainBannerListTable = () => {
                                 accessor: 'bannerContents',
                                 title: '텍스트',
                                 textAlign: 'center',
-                                width: 800,
+                                width: 650,
                                 render: (row) => {
                                     const sortedContents = row.bannerContents
                                         .sort((a, b) => a.contentOrder - b.contentOrder)
@@ -276,9 +276,9 @@ const MainBannerListTable = () => {
                                 },
                             },
                             {
-                                accessor: 'date',
+                                accessor: 'updatedDate',
                                 title: '등록일',
-                                width: 120,
+                                width: 250,
                                 textAlign: 'center',
                             },
                             {
@@ -303,21 +303,23 @@ const MainBannerListTable = () => {
                             {
                                 accessor: 'edit',
                                 title: '수정',
-                                width: 120,
+                                width: 150,
                                 textAlign: 'center',
                                 render: (record: Banner) => (
-                                    <button onClick={() => handleEditClick(record)} type="button" className="btn btn-success">
-                                        수정
-                                    </button>
+                                    <div className="flex justify-center">
+                                        <button onClick={() => handleEditClick(record)} type="button" className="btn btn-success">
+                                            수정
+                                        </button>
+                                    </div>
                                 ),
                             },
                             {
                                 accessor: 'delete',
                                 title: '삭제',
-                                width: 120,
+                                width: 150,
                                 textAlign: 'center',
                                 render: (record: Banner) => (
-                                    <div className="flex h-7 w-12 items-center justify-center text-nowrap rounded-md bg-red-500 shadow-md transition-colors duration-200 hover:bg-red-600">
+                                    <div className="flex justify-center">
                                         <button
                                             type="button"
                                             className="btn btn-danger"
