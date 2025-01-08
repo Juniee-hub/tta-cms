@@ -174,8 +174,9 @@ export const useApiPortals = () => {
     };
 
     //get-popups
-    const postGetPopups = async (data: PopupSearchRequest): Promise<PopupInfoResponse> => {
-        return postData<PopupInfoResponse>('/api/v1/portal/cms/popups/get-popups', data);
+    const postGetPopups = async (data: PopupSearchRequest, page = 0, size = 20): Promise<PopupInfoResponse> => {
+        const url = `/api/v1/portal/cms/popups/get-popups?page=${page}&size=${size}`;
+        return postData<PopupInfoResponse>(url, data);
     };
 
     //create-popup
