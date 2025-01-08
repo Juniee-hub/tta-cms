@@ -13,6 +13,7 @@ import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
 import { useApiPortals } from '@/services/portals';
 import { GetBoardsItem } from '@/types/portals/types';
+import { CreateBoardRequest, UpdateBoardRequest, DeleteBoardRequest } from '@/types/parameters';
 
 const rowData = [
     { turn: '57', category: '사이트 구분', title: '서브 사이트 선택', dateIssue: '2024.08' },
@@ -27,15 +28,16 @@ const ComponentsDataRoomList = () => {
 
     const defaultParams = {
         boardId: 0,
+        siteCodeId: 2,
         siteNameEng: '',
-        boardType: 0,
+        boardType: 15,
         title: '',
         content: '',
-        faqClass: 0,
-        processStatus: 0,
+        faqClass: "",
+        processStatus: "",
         faqClassName: '',
         processStatusName: '',
-        secretFlag: '',
+        secretFlag: 'Y',
         potShowFlag: '',
         createdDate: '',
         updatedDate: '',
@@ -44,6 +46,7 @@ const ComponentsDataRoomList = () => {
         fileId: 0,
         fileName: '',
     };
+
     // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
@@ -53,8 +56,8 @@ const ComponentsDataRoomList = () => {
     const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
-    const [date1, setDate1] = useState<any>('2024-11-10');
-    const [date, setDate] = useState<any>('2024-03-20');
+    const [date1, setDate1] = useState<any>(new Date);
+    const [date, setDate] = useState<any>(new Date);
     const [modal2, setModal2] = useState(false);
 
     const [file, setFile] = useState<any>(null);
@@ -67,7 +70,7 @@ const ComponentsDataRoomList = () => {
     });
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-    const { postGetBoards, postGetBoard, postDeleteBoard } = useApiPortals();
+    const { postCreateBoard, postGetBoards, postGetBoard, postDeleteBoard, postUpdateBoard } = useApiPortals();
 
     const fetchBoardData = async () => {
         try {
@@ -107,9 +110,46 @@ const ComponentsDataRoomList = () => {
         }
     };
 
-    const openAddPublication = () => {
+    const openAddBoard = () => {
         setParams(JSON.parse(JSON.stringify(defaultParams)));
         setAddContactModal(!addContactModal);
+    };
+
+    const openCreateBoard = async () => {
+        setParams(JSON.parse(JSON.stringify(params)));
+        const reqDTO: CreateBoardRequest = {
+            ...params,
+            siteCodeId: 2,
+        };
+        
+        try {
+            await postCreateBoard(file, reqDTO);
+
+            setAddContactModal(false);
+            fetchBoardData();
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    };
+
+    const openUpdateBorad = async () => {
+        setParams(JSON.parse(JSON.stringify(params)));
+        const reqDTO: UpdateBoardRequest = {
+            ...params,
+            siteCodeId: 2,
+            secretFlag: "", // 임시
+            potShowFlag: "", // 임시
+            deleteFileId: []
+        };
+        
+        try {
+            await postUpdateBoard(file, reqDTO);
+
+            setAddContactModal(false);
+            fetchBoardData();
+        } catch (error) {
+            console.error('Error:', error);
+        }
     };
 
     const changeValue = (e: any) => {
@@ -123,16 +163,19 @@ const ComponentsDataRoomList = () => {
             setParams({
                 ...defaultParams,
                 ...boardDetails,
+                turn: true
             });
             setDate1(new Date(boardDetails.createdDate));
         }
         setAddContactModal(true);
     };
+
     const handleDeleteBoard = async (boardId: number) => {
         try {
             const response = await postDeleteBoard({
                 boardId: boardId,
             });
+            fetchBoardData();
             return response;
         } catch (error) {
             console.error('Error delete board details:', error);
@@ -245,7 +288,7 @@ const ComponentsDataRoomList = () => {
                 </div>
             </div>
             <div className="mb-4 text-right">
-                <button type="button" className="btn btn-primary inline-block" onClick={openAddPublication}>
+                <button type="button" className="btn btn-primary inline-block" onClick={openAddBoard}>
                     등록
                 </button>
             </div>
@@ -255,16 +298,23 @@ const ComponentsDataRoomList = () => {
                     className="table-hover whitespace-nowrap"
                     records={recordsData as any[]}
                     columns={[
+                        // {
+                        //     accessor: 'boardId',
+                        //     title: '순번',
+                        //     sortable: true,
+                        //     hidden: hideCols.includes('turn'),
+                        //     textAlign: 'center',
+                        // },
                         {
-                            accessor: 'boardId',
+                            accessor: 'index',
                             title: '순번',
-                            sortable: true,
-                            hidden: hideCols.includes('turn'),
+                            sortable: false,
                             textAlign: 'center',
+                            render: (_: recordsData, index: number) => <span>{recordsData.length - index}</span>,
                         },
                         {
                             accessor: 'title',
-                            title: '사이트 구분',
+                            title: '제목',
                             sortable: true,
                             hidden: hideCols.includes('category'),
                             textAlign: 'center',
@@ -327,7 +377,7 @@ const ComponentsDataRoomList = () => {
             </div>
 
             <Transition appear show={addContactModal} as={Fragment}>
-                <Dialog as="div" open={addContactModal} onClose={openAddPublication} className="relative z-50">
+                <Dialog as="div" open={addContactModal} onClose={openAddBoard} className="relative z-50">
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0 bg-[black]/60" />
                     </Transition.Child>
@@ -346,7 +396,7 @@ const ComponentsDataRoomList = () => {
                                 <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                     <button
                                         type="button"
-                                        onClick={openAddPublication}
+                                        onClick={openAddBoard}
                                         className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                     >
                                         <IconX />
@@ -388,35 +438,36 @@ const ComponentsDataRoomList = () => {
                                                 </label>
                                                 <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
                                             </div>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="title" className="w-24 shrink-0">
+                                            {/* <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                <label htmlFor="category" className="w-24 shrink-0">
                                                     사이트 구분
                                                 </label>
                                                 <input
-                                                    id="title"
+                                                    id="category"
                                                     type="text"
                                                     placeholder="서브 사이트 선택"
                                                     className="form-input"
-                                                    value={params.turn ? `서브 사이트 선택` : ''}
+                                                    value={params.category}
                                                     onChange={(e) => changeValue(e)}
                                                 />
-                                            </div>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                            </div> */}
+                                            {/* <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="title" className="w-24 shrink-0">
                                                     작성자(옵션)
                                                 </label>
                                                 <input id="title" type="text" placeholder="TTA (단순표출)" className="form-input" onChange={(e) => changeValue(e)} />
-                                            </div>
+                                            </div> */}
+
                                             <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="desc">
                                                     자료 설명
                                                 </label>
                                                 <textarea
-                                                    id="description"
+                                                    id="content"
                                                     rows={3}
                                                     className="form-textarea min-h-[130px] resize-none"
                                                     placeholder="자료 상세설명"
-                                                    value={params.description}
+                                                    value={params.content}
                                                     onChange={(e) => changeValue(e)}
                                                 ></textarea>
                                             </div>
@@ -445,12 +496,26 @@ const ComponentsDataRoomList = () => {
                                                 </div>
                                             </div>
                                             <div className={`mt-8 flex items-center justify-end`}>
-                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddPublication}>
+                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddBoard}>
                                                     목록
                                                 </button>
-                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
-                                                    {params.turn ? '수정' : '등록'}
-                                                </button>
+                                                {params.turn ? (
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-primary ltr:ml-3 rtl:mr-3"
+                                                        onClick={openUpdateBorad}
+                                                    >
+                                                        수정
+                                                    </button>
+                                                    ) : (
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-primary ltr:ml-3 rtl:mr-3"
+                                                        onClick={openCreateBoard}
+                                                    >
+                                                        등록
+                                                    </button>
+                                                )}
                                             </div>
                                         </form>
                                     </div>

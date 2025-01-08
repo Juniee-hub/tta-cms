@@ -303,8 +303,9 @@ export const useApiPortals = () => {
     };
 
     // postGetPublications
-    const postGetPublications = async (data: PublicationsRequest): Promise<PublicationsResponse> => {
-        return postData<PublicationsResponse>('/api/v1/portal/cms/publications/get-publications', data);
+    const postGetPublications = async (data: PublicationsRequest, page = 0, size = 20): Promise<PublicationsResponse> => {
+        const url = `/api/v1/portal/cms/publications/get-publications?page=${page}&size=${size}`;
+        return postData<PublicationsResponse>(url, data);
     };
 
     //postPublicationDetail
@@ -435,8 +436,13 @@ export const useApiPortals = () => {
         const formData = new FormData();
         
         // 파일이 있는 경우, FormData에 파일을 추가
-        if (file) {
-            formData.append('file', file);
+        if (file && file.length > 0) {
+            file.forEach((f) => {
+                // exist file is not File type, so skip exist File
+                if (f instanceof File || !f.fileId) {
+                    formData.append('files', f);
+                }
+            });
         } else {
             // 파일이 없으면 빈 파일을 FormData에 추가
             const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성

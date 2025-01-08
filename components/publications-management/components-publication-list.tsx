@@ -30,10 +30,16 @@ const ComponentsPublicationList = () => {
         summary: '',
     };
 
+    const [page, setPage] = useState(1);
+    const PAGE_SIZES = [10, 20, 30, 50, 100];
+    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+    const [totalRecords, setTotalRecords] = useState(0);
+
     // show/hide
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
     const [editmode, setEditmode] = useState(false);
+
 
     const [files, setFiles] = useState<any>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -92,7 +98,7 @@ const ComponentsPublicationList = () => {
     const { postGetPublications, postCreatePublication, postPublicationDetail, postUpdatePublication } = useApiPortals();
     const [publications, setPublications] = useState<Publication[]>([]);
 
-    const fetchPublications = async () => {
+    const fetchPublications = async (page: number) => {
         const requestData: PublicationsRequest = {
             searchType: '',
             keyword: '',
@@ -102,8 +108,9 @@ const ComponentsPublicationList = () => {
         };
 
         try {
-            const response = await postGetPublications(requestData);
+            const response = await postGetPublications(requestData, page - 1, pageSize);
             setPublications(response.content);
+            setTotalRecords(response.totalElements);
             // console.log('Fetched Publications:', response.content);
             // console.log('Pagination Info:', response.pageable);
         } catch (error) {
@@ -153,7 +160,7 @@ const ComponentsPublicationList = () => {
             setEditmode(false);
             setParams(defaultParams);
             setFiles([]);
-            fetchPublications();
+            fetchPublications(page);
         } catch (error) {
             console.error('Error updating publication:', error);
         }
@@ -165,15 +172,15 @@ const ComponentsPublicationList = () => {
             setAddContactModal(false);
             setParams(defaultParams);
             setFiles([]);
-            fetchPublications();
+            fetchPublications(page);
         } catch (error) {
             console.error('Error creating banner:', error);
         }
     };
 
     useEffect(() => {
-        fetchPublications();
-    }, []);
+        fetchPublications(page);
+    }, [page]);
 
     return (
         <div className="mt-6">
@@ -241,6 +248,10 @@ const ComponentsPublicationList = () => {
             <div className="datatables">
                 <DataTable<Publication>
                     className="table-hover whitespace-nowrap"
+                    withTableBorder={true}
+                    withColumnBorders
+                    striped
+                    highlightOnHover
                     records={publications}
                     columns={[
                         {
@@ -296,9 +307,11 @@ const ComponentsPublicationList = () => {
                         //     textAlign: 'center',
                         // },
                     ]}
-                    highlightOnHover
+                    totalRecords={totalRecords}
+                    recordsPerPage={pageSize}
+                    page={page}
+                    onPageChange={setPage}
                     minHeight={200}
-                    withTableBorder={true}
                 />
             </div>
 
