@@ -40,6 +40,7 @@ const PopUpsListTable = () => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [search, setSearch] = useState('');
     const [popupId, setPopupId] = useState<number>(0);
+    const [totalRecords, setTotalRecords] = useState(0);
     // const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
     //     columnAccessor: 'id',
     //     direction: 'asc',
@@ -51,27 +52,27 @@ const PopUpsListTable = () => {
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [formData, setFormData] = useState(defaultValues);
 
-    const useBase64Image = (imageUrl: string): string | null => {
-        const [base64Image, setBase64Image] = useState<string | null>(null);
+    // const useBase64Image = (imageUrl: string): string | null => {
+    //     const [base64Image, setBase64Image] = useState<string | null>(null);
 
-        const fetchBase64Image = async (url: string) => {
-            try {
-                const response = await getBannerImage(url); // Call API (url) and return Blob (binary)
-                const blobUrlData = URL.createObjectURL(response); // Blob to Base64
-                setBase64Image(blobUrlData);
-            } catch (error) {
-                console.error('Error converting image to Base64:', error);
-            }
-        };
+    //     const fetchBase64Image = async (url: string) => {
+    //         try {
+    //             const response = await getBannerImage(url); // Call API (url) and return Blob (binary)
+    //             const blobUrlData = URL.createObjectURL(response); // Blob to Base64
+    //             setBase64Image(blobUrlData);
+    //         } catch (error) {
+    //             console.error('Error converting image to Base64:', error);
+    //         }
+    //     };
 
-        useEffect(() => {
-            if (imageUrl) {
-                fetchBase64Image(imageUrl); // imageUrl to Base64
-            }
-        }, [imageUrl]);
+    //     useEffect(() => {
+    //         if (imageUrl) {
+    //             fetchBase64Image(imageUrl); // imageUrl to Base64
+    //         }
+    //     }, [imageUrl]);
 
-        return base64Image;
-    };
+    //     return base64Image;
+    // };
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
@@ -113,23 +114,24 @@ const PopUpsListTable = () => {
         { accessor: 'edit', title: '수정' },
     ];
 
-    const fetchPopupInfos = async () => {
+    const fetchPopupInfos = async (page: number) => {
         const requestData = {
             siteCodeId: 2,
             type: 'title',
             keyword: '',
         };
         try {
-            const data = await postGetPopups(requestData);
+            const data = await postGetPopups(requestData, page - 1, pageSize);
             setPopups(data.content);
+            setTotalRecords(data.totalElements);
         } catch (err) {
             console.log({ err });
         }
     };
 
     useEffect(() => {
-        fetchPopupInfos();
-    }, []);
+        fetchPopupInfos(page);
+    }, [page]);
 
     useEffect(() => {
         setPage(1);
@@ -287,6 +289,10 @@ const PopUpsListTable = () => {
                 <div className="datatables">
                     <DataTable<PopupInfo>
                         className="table-hover whitespace-nowrap"
+                        withTableBorder={true}
+                        withColumnBorders
+                        striped
+                        highlightOnHover
                         records={popups}
                         columns={[
                             {
@@ -295,7 +301,6 @@ const PopUpsListTable = () => {
                                 sortable: true,
                                 hidden: hideCols.includes('title'),
                                 textAlign: 'center',
-                                // textAlign: 'center',
                             },
                             {
                                 accessor: 'displayOrder',
@@ -303,7 +308,6 @@ const PopUpsListTable = () => {
                                 sortable: true,
                                 hidden: hideCols.includes('displayOrder'),
                                 textAlign: 'center',
-                                // textAlign: 'center',
                             },
                             {
                                 accessor: 'activeFlag',
@@ -318,7 +322,6 @@ const PopUpsListTable = () => {
                                 sortable: true,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
-                                // textAlign: 'center',
                             },
                             {
                                 accessor: 'endDate',
@@ -326,7 +329,6 @@ const PopUpsListTable = () => {
                                 sortable: true,
                                 hidden: hideCols.includes('endDate'),
                                 textAlign: 'center',
-                                // textAlign: 'center',
                             },
                             {
                                 accessor: 'edit',
@@ -341,9 +343,11 @@ const PopUpsListTable = () => {
                                 ),
                             },
                         ]}
-                        highlightOnHover
-                        minHeight={200}
-                    />
+                        totalRecords={totalRecords}
+                        recordsPerPage={pageSize}
+                        page={page}
+                        onPageChange={setPage}
+                />
                     <Transition appear show={modal3} as={Fragment}>
                         <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
                             <Transition.Child
