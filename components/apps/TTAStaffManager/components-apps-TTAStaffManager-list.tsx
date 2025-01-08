@@ -578,7 +578,7 @@ const TTAStaffManagerListTable = () => {
                                                         />
                                                     </div>
 
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">직위</div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">부서</div>
                                                     <div className="col-span-4 border-r border-t bg-white p-2">
                                                         <input
                                                             type="text"
@@ -602,7 +602,7 @@ const TTAStaffManagerListTable = () => {
                                                 </div>
                                                 <div className="mt-4 flex justify-end gap-2">
                                                     <button type="button" className="btn btn-outline-dark gap-2" onClick={handleUpdateUser}>
-                                                        목록
+                                                        수정
                                                     </button>
                                                 </div>
                                             </div>
