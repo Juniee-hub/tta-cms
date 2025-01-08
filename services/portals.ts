@@ -302,14 +302,16 @@ export const useApiPortals = () => {
     // createPublication
     const postCreatePublication = async (file: File, reqDTO: PublicationRequestDTO): Promise<any> => {
         const formData = new FormData();
-
+        
         // Append the file
-        if (file) {
-            formData.append('file', file);
+        if (file && file.length > 0) {
+            file.forEach((f) => {
+                formData.append('files', f);
+            });
         } else {
-            // 파일이 없으면 빈 파일을 FormData에 추가
-            const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
-            formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
+            // if file is not exist, just append empty file ==> will not register in Database.
+            const emptyFile = new Blob([], { type: 'application/octet-stream' });
+            formData.append('files', emptyFile, 'empty-file');
         }
 
         // 변환 코드 publishedDate가 "2024-12" 이런식으로 들어가는데, iso 8601 형식으로 들어가야함
@@ -326,12 +328,23 @@ export const useApiPortals = () => {
         const formData = new FormData();
 
         // Append the file
-        if (file) {
-            formData.append('file', file);
+        if (file && file.length > 0) {
+            file.forEach((f) => {
+                // exist file is not File type, so skip exist File
+                if (f instanceof File || !f.fileId) {
+                    formData.append('files', f);
+                }
+            });
         } else {
-            // 파일이 없으면 빈 파일을 FormData에 추가
-            const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
-            formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
+            const emptyFile = new Blob([], { type: 'application/octet-stream' });
+            formData.append('files', emptyFile, 'empty-file');
+        }
+
+        // 'files' 키가 있는지 확인
+        if (!formData.has('files')) {
+            // 빈 파일 생성
+            const emptyFile = new Blob([], { type: 'application/octet-stream' });
+            formData.append('files', emptyFile, 'empty-file');
         }
 
         // 변환 코드 publishedDate가 "2024-12" 이런식으로 들어가는데, iso 8601 형식으로 들어가야함
