@@ -117,7 +117,13 @@ const ComponentsPublicationList = () => {
         setFiles(record.files);
         try {
             const response = await postPublicationDetail({ publicationId: record.publicationId });
-            setParams(response);
+            // setParams(response);
+            setParams((prevParams: any) => ({
+                ...prevParams,
+                ...Object.fromEntries(
+                    Object.entries(response).map(([key, value]) => [key, value === null ? undefined : value])
+                )
+            }));
         } catch (error) {
             console.error('Error fetching publication detail:', error);
         }
@@ -335,7 +341,8 @@ const ComponentsPublicationList = () => {
                                                     type="text"
                                                     placeholder="구분을 입력해주세요"
                                                     className="form-input"
-                                                    defaultValue={editmode ? params.department : ''}
+                                                    // defaultValue={editmode ? params.department : ''}
+                                                    value={editmode ? params.department || '' : ''}
                                                     onChange={(e) => setParams((prev) => ({ ...prev, department: e.target.value }))}
                                                 />
                                             </div>
@@ -345,7 +352,10 @@ const ComponentsPublicationList = () => {
                                                 </label>
                                                 <Flatpickr
                                                     id="publishedDate"
-                                                    defaultValue={
+                                                    // defaultValue={
+                                                    //     editmode && params.publishedDate ? params.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
+                                                    // }
+                                                    value={
                                                         editmode && params.publishedDate ? params.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
                                                     }
                                                     options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
@@ -366,7 +376,8 @@ const ComponentsPublicationList = () => {
                                                     type="text"
                                                     placeholder="제목을 입력해주세요"
                                                     className="form-input"
-                                                    defaultValue={editmode ? params.title : ''}
+                                                    // defaultValue={editmode ? params.title : ''}
+                                                    value={editmode ? params.title : ''}
                                                     onChange={(e) => setParams((prev) => ({ ...prev, title: e.target.value }))}
                                                 />
                                             </div>
@@ -379,7 +390,8 @@ const ComponentsPublicationList = () => {
                                                     type="text"
                                                     placeholder="작성자를 입력해 주세요"
                                                     className="form-input"
-                                                    defaultValue={editmode ? params.writer : ''}
+                                                    // defaultValue={editmode ? params.writer : ''}
+                                                    value={editmode ? params.writer : ''}
                                                     onChange={(e) => setParams((prev) => ({ ...prev, writer: e.target.value }))}
                                                 />
                                             </div>
@@ -416,7 +428,8 @@ const ComponentsPublicationList = () => {
                                                     rows={3}
                                                     className="form-textarea min-h-[130px] resize-none"
                                                     placeholder="요약(키워드)를 입력해주세요"
-                                                    defaultValue={editmode ? params.summary : ''}
+                                                    // defaultValue={editmode ? params.summary : ''}
+                                                    value={editmode ? params.summary : ''}
                                                     onChange={(e) => setParams((prev) => ({ ...prev, summary: e.target.value }))}
                                                 ></textarea>
                                             </div>
