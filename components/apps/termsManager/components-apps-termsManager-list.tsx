@@ -116,8 +116,6 @@ const TermsManagerListTable = () => {
     }, []);
 
     const handleRowClick = async (privacyPolicyId: number) => {
-        setModal3(true);
-        setShowEditForm(true);
         const requestData: PrivacyRequest = {
             privacyPolicyId,
         };
@@ -126,6 +124,8 @@ const TermsManagerListTable = () => {
             const response = await postGetPrivacy(requestData);
             console.log('Fetched Privacy Policy:', response);
             setFormData(response);
+            setModal3(true);
+            setShowEditForm(true);
         } catch (error) {
             console.error('Error fetching privacy policy:', error);
         }
@@ -276,10 +276,10 @@ const TermsManagerListTable = () => {
                         records={privacys}
                         columns={[
                             {
-                                accessor: 'privacyPolicyId',
+                                accessor: 'displayOrder',
                                 title: '순번',
                                 sortable: true,
-                                hidden: hideCols.includes('privacyPolicyId'),
+                                hidden: hideCols.includes('displayOrder'),
                                 textAlign: 'center',
                             },
                             {
@@ -323,7 +323,15 @@ const TermsManagerListTable = () => {
                         withTableBorder={true}
                     />
                     <Transition appear show={modal3} as={Fragment}>
-                        <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
+                        <Dialog 
+                            as="div" 
+                            open={modal3} 
+                            onClose={() => {
+                                setModal3(false);
+                                setFormData(defaultValue);
+                                }}
+                        >
+
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -354,10 +362,10 @@ const TermsManagerListTable = () => {
                                                         <input
                                                             type="text"
                                                             name="sitename"
-                                                            defaultValue={formData.privacyPolicyId}
+                                                            defaultValue={formData.displayOrder}
                                                             className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
                                                             placeholder="표출 우선순위"
-                                                            readOnly
+                                                            // readOnly
                                                         />
                                                     </div>
 
@@ -440,7 +448,7 @@ const TermsManagerListTable = () => {
                                                             표출안함
                                                         </label>
                                                     </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">이미지</div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
                                                     <div className="col-span-4 bg-white p-2">
                                                         <DEXT5Editor id="my-editor" initData={formData.content} />
                                                     </div>
