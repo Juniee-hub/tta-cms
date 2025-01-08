@@ -151,7 +151,7 @@ const PopUpsListTable = () => {
         setImagePreview('');
     };
 
-    const handleCreate = async () => {
+    const handleCreate = async (page: number) => {
         const reqDTO: PopupRequestDTO = formData;
 
         try {
@@ -159,7 +159,7 @@ const PopUpsListTable = () => {
             console.log('Popup created without user details:', response);
             setModal3(false);
             setEditmode(false);
-            fetchPopupInfos();
+            fetchPopupInfos(page);
             toast({
                 title: 'Create Success',
             });
@@ -170,7 +170,7 @@ const PopUpsListTable = () => {
         }
     };
 
-    const handleEdit = async () => {
+    const handleEdit = async (page: number) => {
         const reqDTO: PopupRequestEditDTO = {
             ...formData,
             popupId,
@@ -183,7 +183,7 @@ const PopUpsListTable = () => {
             console.log('Popup created without user details:', response);
             setModal3(false);
             setEditmode(false);
-            fetchPopupInfos();
+            fetchPopupInfos(page);
             toast({
                 title: 'Update Success',
             });
@@ -347,6 +347,7 @@ const PopUpsListTable = () => {
                         recordsPerPage={pageSize}
                         page={page}
                         onPageChange={setPage}
+                        minHeight={200}
                 />
                     <Transition appear show={modal3} as={Fragment}>
                         <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
