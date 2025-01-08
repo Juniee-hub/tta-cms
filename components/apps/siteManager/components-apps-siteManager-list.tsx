@@ -219,9 +219,11 @@ const SiteManagerListTable = () => {
                                 title: '수정',
                                 textAlign: 'center',
                                 render: (record: ContentCode) => (
-                                    <button onClick={() => onOpenDetailContent(record.contentType)} type="button" className="btn btn-success">
-                                        수정
-                                    </button>
+                                    <div className="flex justify-center items-center h-full">
+                                        <button onClick={() => onOpenDetailContent(record.contentType)} type="button" className="btn btn-success">
+                                            수정
+                                        </button>
+                                    </div>
                                 ),
                             },
                         ]}
@@ -577,10 +579,12 @@ const SiteManagerListTable = () => {
                                                             textAlign: 'center',
                                                             render: (record: ContentVersion) => (
                                                                 <>
-                                                                    <div className="flex h-8 w-12 items-center justify-center rounded-md bg-green-500 shadow-md transition-colors duration-200 hover:bg-green-600">
-                                                                        <button type="button" className="btn btn-success text-nowrap" onClick={() => onOpenDetailContentVersion(record.contentId)}>
-                                                                            선택
-                                                                        </button>
+                                                                    <div className="flex items-center justify-center h-full">
+                                                                        <div className="flex h-8 w-12 items-center justify-center rounded-md bg-green-500 shadow-md transition-colors duration-200 hover:bg-green-600">
+                                                                            <button type="button" className="btn btn-success text-nowrap" onClick={() => onOpenDetailContentVersion(record.contentId)}>
+                                                                                선택
+                                                                            </button>
+                                                                        </div>
                                                                     </div>
                                                                 </>
                                                             ),
