@@ -145,12 +145,16 @@ export const useApiPortals = () => {
         // Create FormData
         const formData = new FormData();
 
-        if (file && file.length > 0) {
-            file.forEach((f) => {
-                formData.append('file', f);
-            });
+        // file == only one
+        if (file instanceof File) {
+            // File 타입이면 처리
+            formData.append('file', file);
+        } else if (file instanceof Blob) {
+            // Binary(Blob) 타입인 경우 else로 처리
+            const emptyFile = new Blob([], { type: 'application/octet-stream' });
+            formData.append('file', emptyFile, 'empty-file');
         } else {
-            // if file is not exist, just append empty file ==> will not register in Database.
+            // file이 null이거나 예상치 못한 타입인 경우에도 else로 처리
             const emptyFile = new Blob([], { type: 'application/octet-stream' });
             formData.append('file', emptyFile, 'empty-file');
         }
