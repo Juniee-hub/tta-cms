@@ -22,12 +22,12 @@ const rowData = [
 
 const defaultValue = {
     privacyPolicyId: 0,
-    siteCodeId: 0,
+    siteCodeId: 1,
     siteNameEng: '',
     title: '',
     content: '',
     activeFlag: 'Y',
-    displayOrder: 0,
+    displayOrder: '',
     createdDate: '',
     updatedDate: '',
     creator: '',
@@ -361,59 +361,78 @@ const TermsManagerListTable = () => {
                                                     <div className="col-span-4 bg-white p-2">
                                                         <input
                                                             type="text"
-                                                            name="sitename"
-                                                            defaultValue={formData.displayOrder}
+                                                            name="displayOrder"
+                                                            value={formData.displayOrder || ''}
                                                             className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
                                                             placeholder="표출 우선순위"
-                                                            // readOnly
+                                                            onChange={(e) => setFormData((prev) => ({ ...prev, displayOrder: e.target.value }))}
                                                         />
                                                     </div>
 
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록일</div>
-                                                    <div className="col-span-4 bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="displayPeriod"
-                                                            defaultValue={formData.createdDate}
-                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
-                                                            placeholder="2024. 07. 21 (단순표출)"
-                                                            readOnly
-                                                        />
-                                                    </div>
+                                                    {showEditForm ? (
+                                                        <>
+                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록일</div>
+                                                            <div className="col-span-4 bg-white p-2">
+                                                                <input
+                                                                    type="text"
+                                                                    name="displayPeriod"
+                                                                    defaultValue={formData.createdDate}
+                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                                    placeholder="2024. 07. 21 (단순표출)"
+                                                                    readOnly
+                                                                />
+                                                            </div>
+                                                        </>
+                                                    ) : null}
 
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록자</div>
-                                                    <div className="col-span-4 bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="displayPeriod"
-                                                            defaultValue={formData.creator}
-                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
-                                                            placeholder="김표준 (단순표출)"
-                                                            readOnly
-                                                        />
-                                                    </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정일</div>
-                                                    <div className="col-span-4 bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="displayPeriod"
-                                                            defaultValue={formData.updatedDate}
-                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
-                                                            placeholder="2024. 10. 10 (단순표출)"
-                                                            readOnly
-                                                        />
-                                                    </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정자</div>
-                                                    <div className="col-span-4 bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="displayPeriod"
-                                                            defaultValue={formData.updater}
-                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
-                                                            placeholder="김표준 (단순표출)"
-                                                            readOnly
-                                                        />
-                                                    </div>
+                                                    {showEditForm ? (
+                                                        <>
+                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록자</div>
+                                                            <div className="col-span-4 bg-white p-2">
+                                                                <input
+                                                                    type="text"
+                                                                    name="displayPeriod"
+                                                                    defaultValue={formData.creator}
+                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                                    placeholder="김표준 (단순표출)"
+                                                                    readOnly
+                                                                    />
+                                                            </div>
+                                                        </>
+                                                    ) : null}
+
+                                                    {showEditForm ? (
+                                                        <>
+                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정일</div>
+                                                            <div className="col-span-4 bg-white p-2">
+                                                                <input
+                                                                    type="text"
+                                                                    name="displayPeriod"
+                                                                    defaultValue={formData.updatedDate}
+                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                                    placeholder="2024. 10. 10 (단순표출)"
+                                                                    readOnly
+                                                                />
+                                                            </div>
+                                                        </>
+                                                    ) : null}
+
+                                                    {showEditForm ? (
+                                                        <>
+                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정자</div>
+                                                            <div className="col-span-4 bg-white p-2">
+                                                                <input
+                                                                    type="text"
+                                                                    name="displayPeriod"
+                                                                    defaultValue={formData.updater}
+                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                                    placeholder="김표준 (단순표출)"
+                                                                    readOnly
+                                                                />
+                                                            </div>
+                                                        </>
+                                                    ) : null}
+
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">타이틀</div>
                                                     <div className="col-span-4 bg-white p-2">
                                                         <input
