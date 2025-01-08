@@ -68,6 +68,7 @@ const SiteManagerListTable = () => {
     const [contentVersions, setContentVersions] = useState<ContentVersion[]>([]);
     const [contentDetail, setContentDetail] = useState<ContentDetail | null>(null);
     const [formData, setFormData] = useState(defaultValue);
+    const [modalKey, setModalKey] = useState(0);
 
     const { postGetContentCodes, postGetContentCurrent, postUpdateContent, postContentVersions, postContentDetail } = useApiPortals();
 
@@ -144,6 +145,17 @@ const SiteManagerListTable = () => {
         try {
             const response = await postContentDetail({ contentId });
             setContentDetail(response);
+        } catch (error) {
+            console.error('Error GetContentDetail:', error);
+        }
+    };
+
+    const onUpdateDetailContentVersion = async (contentId: number) => {
+        try {
+            const response = await postContentDetail({ contentId });
+            setContentDetail(response);
+            setFormData(response);
+            setModalKey(prevKey => prevKey + 1);
         } catch (error) {
             console.error('Error GetContentDetail:', error);
         }
@@ -254,7 +266,7 @@ const SiteManagerListTable = () => {
                                         leaveFrom="opacity-100 scale-100"
                                         leaveTo="opacity-0 scale-95"
                                     >
-                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                        <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
                                             <>
                                                 <h2 className="mb-4 text-xl font-bold">사이트 수정</h2>
                                                 <div className="mt-6 rounded border border-gray-300 bg-white p-4">
@@ -483,13 +495,16 @@ const SiteManagerListTable = () => {
                                                                         {contentDetail && (
                                                                             <>
                                                                                 <div className="flex items-center justify-center bg-[#fbfbfb] py-12 dark:bg-[#121c2c]">
-                                                                                    <h5 className="text-center text-lg font-bold">{contentDetail.contentTypeName}</h5>
+                                                                                    <h5 className="text-center text-lg font-bold">기존 {contentDetail.contentTypeName} 불러오기</h5>
                                                                                 </div>
                                                                                 <div className="flex flex-col items-center text-center">
                                                                                     <div>
                                                                                         <img src="/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
                                                                                     </div>
-                                                                                    <div className="mt-4 border border-gray-400 px-40 py-8">{contentDetail.content}</div>
+                                                                                    <div
+                                                                                        className="mt-4 border border-gray-400 px-40 py-8"
+                                                                                        dangerouslySetInnerHTML={{ __html: contentDetail.content }}
+                                                                                    />
                                                                                 </div>
                                                                             </>
                                                                         )}
@@ -508,6 +523,12 @@ const SiteManagerListTable = () => {
                                                                                 className="btn btn-dark gap-2"
                                                                                 onClick={() => {
                                                                                     setModal3(false);
+                                                                                    // contentDetail.contentId 유효한지 확인
+                                                                                    if (contentDetail?.contentId) {
+                                                                                        onUpdateDetailContentVersion(contentDetail.contentId);
+                                                                                    } else {
+                                                                                        console.error("Invalid contentId");
+                                                                                    }
                                                                                 }}
                                                                             >
                                                                                 예
@@ -551,7 +572,7 @@ const SiteManagerListTable = () => {
                                                             textAlign: 'center',
                                                         },
                                                         {
-                                                            accessor: 'delete',
+                                                            accessor: 'select',
                                                             title: '선택',
                                                             textAlign: 'center',
                                                             render: (record: ContentVersion) => (
