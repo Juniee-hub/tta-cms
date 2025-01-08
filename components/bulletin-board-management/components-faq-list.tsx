@@ -281,13 +281,13 @@ const ComponentsFaqList = () => {
                             hidden: hideCols.includes('boardId'),
                             textAlign: 'center',
                         },
-                        // {
-                        //     accessor: 'processStatus',
-                        //     title: '구분',
-                        //     sortable: true,
-                        //     hidden: hideCols.includes('processStatus'),
-                        //     textAlign: 'center',
-                        // },
+                        {
+                            accessor: 'faqClass',
+                            title: '구분',
+                            sortable: true,
+                            hidden: hideCols.includes('faqClass'),
+                            textAlign: 'center',
+                        },
                         {
                             accessor: 'title',
                             title: '제목',
@@ -417,12 +417,14 @@ const ComponentsFaqList = () => {
                                                 </label>
                                                 <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
                                             </div>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="title" className="w-24 shrink-0">
-                                                    작성자
-                                                </label>
-                                                <input id="creator" type="text" placeholder="TTA (단순표출)" className="form-input" value={params.creator} onChange={(e) => changeValue(e)} />
-                                            </div>
+                                            {modeEdit && (
+                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                    <label htmlFor="title" className="w-24 shrink-0">
+                                                        작성자
+                                                    </label>
+                                                    <input id="creator" type="text" placeholder="TTA (단순표출)" className="form-input" value={params.creator} onChange={(e) => changeValue(e)} />
+                                                </div>
+                                            )}
 
                                             <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="desc">
