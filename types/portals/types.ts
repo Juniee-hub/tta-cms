@@ -21,6 +21,19 @@ export interface BannerResponse {
     empty: boolean;
 }
 
+export interface postBannerResponse {
+    bannerId: number;
+    siteCodeId: number;
+    type: string;
+    activeFlag: string;
+    title: string;
+    openType: string;
+    url: string;
+    displayOrder: number;
+    bannerContents: BannerContent[];
+    imageUrl: string;
+}
+
 // Define the interface for a single Banner
 export interface Banner {
     siteCodeId: number;

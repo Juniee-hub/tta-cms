@@ -19,7 +19,7 @@ const MainBannerListTable = () => {
     const [banners, setBanners] = useState<Banner[]>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
-    const { postBanners, postCreateBanner, postUpdateBanner, getBannerImage, postDeleteBanner } = useApiPortals();
+    const { postBanners, postBanner, postCreateBanner, postUpdateBanner, getBannerImage, postDeleteBanner } = useApiPortals();
 
     const defaultData = {
         bannerId: 0,
@@ -141,12 +141,19 @@ const MainBannerListTable = () => {
     };
 
     const handleEditClick = async (record: Banner) => {
-        const data = {
-            ...record,
-            contents: ['', '', ''],
-        };
-        const response = await getBannerImage(data.imageUrl);
+        const response = await getBannerImage(record.imageUrl);
         const blobFile = URL.createObjectURL(response);
+        
+        const bannerInfo = await postBanner(record.bannerId);
+        const sortedContents = bannerInfo.bannerContents
+            .sort((a, b) => a.contentOrder - b.contentOrder)
+            .map((content) => content.contentName);
+
+        const data = {
+            ...defaultData,
+            ...bannerInfo,
+            contents: sortedContents,
+        };
 
         setImagePreview(blobFile);
         setFile(response);
@@ -250,10 +257,23 @@ const MainBannerListTable = () => {
                                 ),
                             },
                             {
-                                accessor: 'activeFlag',
+                                accessor: 'bannerContents',
                                 title: '텍스트',
-                                width: 350,
-                                render: (row) => <div className="whitespace-normal break-words">{row.activeFlag}</div>,
+                                textAlign: 'center',
+                                width: 800,
+                                render: (row) => {
+                                    const sortedContents = row.bannerContents
+                                        .sort((a, b) => a.contentOrder - b.contentOrder)
+                                        .map((content) => content.contentName);
+                            
+                                    return (
+                                        <div className="whitespace-normal break-words">
+                                            {sortedContents.map((name, index) => (
+                                                <div key={index}>{name}</div>
+                                            ))}
+                                        </div>
+                                    );
+                                },
                             },
                             {
                                 accessor: 'date',
@@ -263,7 +283,7 @@ const MainBannerListTable = () => {
                             },
                             {
                                 accessor: 'imageUrl',
-                                width: 400,
+                                // width: 400,
                                 title: '이미지',
                                 textAlign: 'center',
                                 render: ({ imageUrl, title }: Banner) => {
@@ -294,6 +314,7 @@ const MainBannerListTable = () => {
                             {
                                 accessor: 'delete',
                                 title: '삭제',
+                                width: 120,
                                 textAlign: 'center',
                                 render: (record: Banner) => (
                                     <div className="flex h-7 w-12 items-center justify-center text-nowrap rounded-md bg-red-500 shadow-md transition-colors duration-200 hover:bg-red-600">

@@ -28,6 +28,10 @@ export interface BannerRequest {
     keyword: string;
 }
 
+export interface postBannerRequest {
+    bannerId: number;
+}
+
 export interface DeleteBannerRequest {
     bannerId: number; // ID of the banner to delete
 }

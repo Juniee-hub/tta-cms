@@ -1,6 +1,7 @@
 import {
     AuditLogRequest,
     BannerRequest,
+    postBannerRequest,
     BannerRequestDTO,
     BannerRequestUpdateDTO,
     ChangeMasterRequest,
@@ -57,6 +58,7 @@ import {
     Answer,
     AuthInfoResponse,
     BannerResponse,
+    postBannerResponse,
     ContentCode,
     ContentDetail,
     ContentVersion,
@@ -102,8 +104,13 @@ export const useApiPortals = () => {
     const postBanners = async (request: BannerRequest): Promise<BannerResponse> => {
         return postData<BannerResponse>('/api/v1/portal/cms/banners/get-banners', request);
     };
+    
+    //get-banner
+    const postBanner = async (request: postBannerRequest): Promise<postBannerResponse> => {
+        return postData<postBannerResponse>('/api/v1/portal/cms/banners/get-banner', request);
+    };
 
-    //get-banners
+    //get-banner image
     const getBannerImage = async (url: string): Promise<Blob> => {
         return getImageFile<Blob>(url);
     };
@@ -138,13 +145,14 @@ export const useApiPortals = () => {
         // Create FormData
         const formData = new FormData();
 
-        // Append the file
-        if (file) {
-            formData.append('file', file);
+        if (file && file.length > 0) {
+            file.forEach((f) => {
+                formData.append('file', f);
+            });
         } else {
-            // 파일이 없으면 빈 파일을 FormData에 추가
-            const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
-            formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
+            // if file is not exist, just append empty file ==> will not register in Database.
+            const emptyFile = new Blob([], { type: 'application/octet-stream' });
+            formData.append('file', emptyFile, 'empty-file');
         }
 
         // Append the request DTO as a JSON Blob
@@ -572,6 +580,7 @@ export const useApiPortals = () => {
 
     return {
         postBanners,
+        postBanner,
         getBannerImage,
         postCreateBanner,
         postUpdateBanner,
