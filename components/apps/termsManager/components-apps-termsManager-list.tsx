@@ -67,11 +67,15 @@ const TermsManagerListTable = () => {
 
     const { postGetPrivacys, postGetPrivacy, postUpdatePrivacy, postCreatePrivacy } = useApiPortals();
 
-    const fetchPrivacys = async () => {
+    const fetchPrivacys = async (searchType=searchtype, keyword = search) => {
+        if (search === null) {
+            setSearchType(null);
+        }
+
         const requestData: PrivacysRequest = {
             siteCodeId: 1,
-            searchType: 'title',
-            keyword: '',
+            searchType: searchType,
+            keyword: keyword,
         };
 
         try {
@@ -89,11 +93,13 @@ const TermsManagerListTable = () => {
     }, []);
 
     const cols = [
-        { accessor: 'turn', title: '순번' },
+        // { accessor: 'turn', title: '순번' },
         { accessor: 'title', title: '제목' },
-        { accessor: 'modificationDate', title: '수정일' },
-        { accessor: 'registrationDate', title: '등록일' },
+        // { accessor: 'modificationDate', title: '수정일' },
+        // { accessor: 'registrationDate', title: '등록일' },
     ];
+
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     useEffect(() => {
         let previousContent = '';
@@ -211,53 +217,39 @@ const TermsManagerListTable = () => {
             <>
                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        {/* Dropdown */}
-                        <div className="dropdown">
-                            <Dropdown
-                                placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                button={
-                                    <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                        <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                    </div>
-                                }
-                            >
-                                <ul className="!min-w-[140px]">
-                                    {cols.map((col, i) => (
-                                        <li
-                                            key={i}
-                                            className="flex flex-col"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                            }}
-                                        >
-                                            <div className="flex items-center px-4 py-1">
-                                                <label className="mb-0 cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={!hideCols.includes(col.accessor)}
-                                                        className="form-checkbox"
-                                                        defaultValue={col.accessor}
-                                                        onChange={(event) => {
-                                                            setHideCols(event.target.value);
-                                                            showHideColumns(col.accessor, event.target.checked);
-                                                        }}
-                                                    />
-                                                    <span>{col.title}</span>
-                                                </label>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </Dropdown>
-                        </div>
+                        <select
+                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                            value={searchtype}
+                            onChange={(e) => setSearchType(e.target.value)}
+                        >
+                            {cols.map((col, i) => (
+                                <option key={i} value={col.accessor}>
+                                    {col.title}
+                                </option>
+                            ))}
+                        </select>
 
                         <div className="w-full">
                             <div className="flex">
-                                <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                                <input 
+                                    type="text" 
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                    placeholder="검색어 입력" 
+                                    value={search} 
+                                    onChange={(e) => setSearch(e.target.value)} 
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            setPage(1);
+                                            fetchPrivacys(searchtype, search);
+                                        }
+                                    }}
+                                />
 
-                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                <button 
+                                    type="button" 
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    onClick={() => { setPage(1); fetchPrivacys(searchtype, search); }}
+                                >
                                     검색
                                 </button>
                             </div>
@@ -275,12 +267,19 @@ const TermsManagerListTable = () => {
                         className="table-hover whitespace-nowrap"
                         records={privacys}
                         columns={[
+                            // {
+                            //     accessor: 'displayOrder',
+                            //     title: '순번',
+                            //     sortable: true,
+                            //     hidden: hideCols.includes('displayOrder'),
+                            //     textAlign: 'center',
+                            // },
                             {
-                                accessor: 'displayOrder',
+                                accessor: 'index',
                                 title: '순번',
-                                sortable: true,
-                                hidden: hideCols.includes('displayOrder'),
+                                sortable: false,
                                 textAlign: 'center',
+                                render: (_: PrivacyPolicy, index: number) => <span>{index + 1}</span>,
                             },
                             {
                                 accessor: 'title',

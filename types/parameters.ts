@@ -59,7 +59,7 @@ export interface BannerRequestUpdateDTO {
 
 export interface PopupSearchRequest {
     siteCodeId: number;
-    type: string; // e.g., "title"
+    searchType: string; // e.g., "title"
     keyword: string; // The search keyword (e.g., "테스")
 }
 
@@ -136,7 +136,7 @@ export interface PublicationsRequest {
     keyword: string; // Search keyword
     mainSection: number; // Main section ID
     subSection: number; // Sub-section ID
-    category: number; // Category ID
+    category: number | ''; // Category ID
 }
 
 export interface PublicationDetailRequest {
@@ -146,7 +146,7 @@ export interface PublicationDetailRequest {
 export interface VideosRequest {
     searchType: string; // e.g., "title"
     keyword: string; // Search keyword
-    videoType: number; // Video type ID
+    videoType: number | ''; // Video type ID
 }
 
 export interface VideoRequest {

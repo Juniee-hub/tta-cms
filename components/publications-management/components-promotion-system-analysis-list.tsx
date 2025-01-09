@@ -23,7 +23,7 @@ const ComponentsPromotionSystemAnalysisList = () => {
     const defaultParams = {
         mainSection: 35,
         subSection: 43,
-        category: 56,
+        category: '',
         year: 2024,
         publishedDate: new Date().toISOString().slice(0, 7),
         title: '',
@@ -107,13 +107,19 @@ const ComponentsPromotionSystemAnalysisList = () => {
             keyword: '',
             mainSection: 35,
             subSection: 43,
-            category: 56,
+            category: '',
         };
 
         try {
             const response = await postGetPublications(requestData, page - 1, pageSize);
-            setPublications(response.content);
-            setTotalRecords(response.totalElements);
+            const sortedResponse = response.content
+            .map((data, index) => ({
+                ...data,
+                order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
+            }));
+            setPublications(sortedResponse);
+            setTotalRecords(response.totalElements)
+;
             // console.log('Fetched Publications:', response.content);
             // console.log('Pagination Info:', response.pageable);
         } catch (error) {
@@ -125,11 +131,13 @@ const ComponentsPromotionSystemAnalysisList = () => {
         setAddContactModal(true);
         setEditmode(true);
         setFiles(record.files);
-        setParams(defaultParams);
         try {
             const response = await postPublicationDetail({ publicationId: record.publicationId });
             // setParams(response);
-            setParams(Object.fromEntries(Object.entries(response || {}).map(([key, value]) => [key, value === null ? undefined : value])));
+            setParams((prevParams: any) => ({
+                ...prevParams,
+                ...Object.fromEntries(Object.entries(response).map(([key, value]) => [key, value === null ? undefined : value])),
+            }));
         } catch (error) {
             console.error('Error fetching publication detail:', error);
         }
@@ -145,7 +153,7 @@ const ComponentsPromotionSystemAnalysisList = () => {
     const handleUpdatePublication = async () => {
         const requestData: PublicationUpdateRequestDTO = {
             publicationId: params.publicationId,
-            category: 56,
+            category: 47,
             year: params.year,
             publishedDate: params.publishedDate,
             title: params.title,
@@ -267,17 +275,17 @@ const ComponentsPromotionSystemAnalysisList = () => {
                     records={publications}
                     columns={[
                         {
-                            accessor: 'publicationId',
+                            accessor: 'order',
                             title: '순번',
                             sortable: true,
-                            hidden: hideCols.includes('publicationId'),
+                            hidden: hideCols.includes('order'),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'mainSection',
+                            accessor: 'year',
                             title: '구분(연도)',
                             sortable: true,
-                            hidden: hideCols.includes('mainSection'),
+                            hidden: hideCols.includes('year'),
                             textAlign: 'center',
                         },
                         {
@@ -296,6 +304,7 @@ const ComponentsPromotionSystemAnalysisList = () => {
                             title: '발행일',
                             sortable: true,
                             hidden: hideCols.includes('publishedDate'),
+                            textAlign: 'center',
                         },
                         {
                             accessor: 'writer',
@@ -311,13 +320,13 @@ const ComponentsPromotionSystemAnalysisList = () => {
                             render: () => <IconPdf className="!mx-auto" />,
                             textAlign: 'center',
                         },
-                        // {
-                        //     accessor: 'files',
-                        //     title: 'PDF 다운로드 수',
-                        //     sortable: true,
-                        //     hidden: hideCols.includes('files'),
-                        //     textAlign: 'center',
-                        // },
+                        {
+                            accessor: 'downloadCount',
+                            title: 'PDF 다운로드 수',
+                            sortable: true,
+                            hidden: hideCols.includes('downloadCount'),
+                            textAlign: 'center',
+                        },
                     ]}
                     totalRecords={totalRecords}
                     recordsPerPage={pageSize}
@@ -361,7 +370,7 @@ const ComponentsPromotionSystemAnalysisList = () => {
                                         <IconX />
                                     </button>
                                     <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        {editmode ? 'ICT 표준화 추진체계 분석서  상세' : 'ICT 표준화 추진체계 분석서 등록'}
+                                        {params.turn ? 'ICT 표준화 추진체계 분석서  상세' : 'ICT 표준화 추진체계 분석서 등록'}
                                     </div>
                                     <div className="p-5">
                                         <form>

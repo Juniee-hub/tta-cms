@@ -10,6 +10,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { GetIpsResponse } from '@/types/portals/types';
 
 type RowData = {
     ipId: number;
@@ -45,11 +46,15 @@ const IPblockManagerListTable = () => {
 
     const { postGetIps, postGetIp, postUpdateIpInfo, postCreateIpInfo } = useApiPortals();
 
-    const fetchIpData = async (permitFlag: string) => {
+    const fetchIpData = async (permitFlag: string, searchType=searchtype, keyword = search) => {
+        if (search === null) {
+            setSearchType(null);
+        }
+
         try {
             const response = await postGetIps({
-                searchType: 'ip_addr',
-                keyword: '',
+                searchType: searchType,
+                keyword: keyword,
                 permitFlag: permitFlag,
             });
             setRecordsData(response.content);
@@ -153,11 +158,12 @@ const IPblockManagerListTable = () => {
     };
 
     const cols = [
-        { accessor: 'turn', title: '순번' },
+        // { accessor: 'turn', title: '순번' },
         { accessor: 'name', title: '관리용 이름' },
-        { accessor: 'ip', title: 'IP주소' },
-        { accessor: 'status', title: '허용/차단 여부' },
+        { accessor: 'ip_addr', title: 'IP주소' },
+        // { accessor: 'status', title: '허용/차단 여부' },
     ];
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     useEffect(() => {
         setPage(1);
@@ -197,53 +203,39 @@ const IPblockManagerListTable = () => {
             <>
                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        {/* Dropdown */}
-                        <div className="dropdown">
-                            <Dropdown
-                                placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                button={
-                                    <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                        <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                    </div>
-                                }
-                            >
-                                <ul className="!min-w-[140px]">
-                                    {cols.map((col, i) => (
-                                        <li
-                                            key={i}
-                                            className="flex flex-col"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                            }}
-                                        >
-                                            <div className="flex items-center px-4 py-1">
-                                                <label className="mb-0 cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={!hideCols.includes(col.accessor)}
-                                                        className="form-checkbox"
-                                                        defaultValue={col.accessor}
-                                                        onChange={(event) => {
-                                                            setHideCols(event.target.value);
-                                                            showHideColumns(col.accessor, event.target.checked);
-                                                        }}
-                                                    />
-                                                    <span>{col.title}</span>
-                                                </label>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </Dropdown>
-                        </div>
+                        <select
+                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                            value={searchtype}
+                            onChange={(e) => setSearchType(e.target.value)}
+                        >
+                            {cols.map((col, i) => (
+                                <option key={i} value={col.accessor}>
+                                    {col.title}
+                                </option>
+                            ))}
+                        </select>
 
                         <div className="w-full">
                             <div className="flex">
-                                <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                                <input 
+                                    type="text" 
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                    placeholder="검색어 입력" 
+                                    value={search} 
+                                    onChange={(e) => setSearch(e.target.value)} 
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            setPage(1);
+                                            fetchIpData(permitFlag, searchtype, search);
+                                        }
+                                    }}
+                                />
 
-                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                <button 
+                                    type="button" 
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    onClick={() => { setPage(1); fetchIpData(permitFlag, searchtype, search); }}
+                                >
                                     검색
                                 </button>
                             </div>
@@ -273,16 +265,23 @@ const IPblockManagerListTable = () => {
                     </button>
                 </div>
                 <div className="datatables">
-                    <DataTable
+                    <DataTable<GetIpsResponse>
                         className="table-hover whitespace-nowrap"
                         records={recordsData as any[]}
                         columns={[
+                            // {
+                            //     accessor: 'ipId',
+                            //     title: '순번',
+                            //     sortable: true,
+                            //     hidden: hideCols.includes('ipId'),
+                            //     textAlign: 'center',
+                            // },
                             {
-                                accessor: 'ipId',
+                                accessor: 'index',
                                 title: '순번',
-                                sortable: true,
-                                hidden: hideCols.includes('ipId'),
+                                sortable: false,
                                 textAlign: 'center',
+                                render: (_: GetIpsResponse, index: number) => <span>{index + 1}</span>,
                             },
                             {
                                 accessor: 'name',

@@ -366,8 +366,9 @@ export const useApiPortals = () => {
     };
 
     // postGetVideos
-    const postGetVideos = async (data: VideosRequest): Promise<VideosResponse> => {
-        return postData<VideosResponse>('/api/v1/portal/cms/videos/get-videos', data);
+    const postGetVideos = async (data: VideosRequest, page = 0, size = 20): Promise<VideosResponse> => {
+        const url = `/api/v1/portal/cms/videos/get-videos?page=${page}&size=${size}`;
+        return postData<VideosResponse>(url, data);
     };
 
     //postGetVideo

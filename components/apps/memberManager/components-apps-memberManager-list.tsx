@@ -41,20 +41,26 @@ const MemberManagerListTable = () => {
     const [formData, setFormData] = useState(defaultValue);
 
     const cols = [
-        { accessor: 'number', title: '순번' },
-        { accessor: 'id', title: 'ID' },
+        // { accessor: 'number', title: '순번' },
         { accessor: 'name', title: '이름' },
-        { accessor: 'department', title: '소속' },
-        { accessor: 'activationStatus', title: '활성화 여부' },
-        { accessor: 'firstLoginDate', title: '포털 최초 접속일' },
-        { accessor: 'lastLoginDate', title: '포털 마지막 접속일' },
+        { accessor: 'login_id', title: 'ID' },
+        { accessor: 'company', title: '소속' },
+        { accessor: 'active_flag', title: '활성화 여부' },
+        // { accessor: 'firstLoginDate', title: '포털 최초 접속일' },
+        // { accessor: 'lastLoginDate', title: '포털 마지막 접속일' },
     ];
 
-    const fetchUserData = async (page: number) => {
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+
+    const fetchUserData = async (page: number, searchType=searchtype, keyword = search) => {
+        if (search === null) {
+            setSearchType(null);
+        }
+
         const requestData = {
-            searchType: 'name',
-            keyword: '',
-            ttaStaffFlag: 'Y',
+            searchType: searchType,
+            keyword: keyword,
+            ttaStaffFlag: 'N',
         };
 
         const response = await postUserInfos(requestData, page - 1, pageSize); // Adjust API to be 0-indexed
@@ -120,65 +126,46 @@ const MemberManagerListTable = () => {
                 <>
                     <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                         <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                            {/* Dropdown */}
-                            <div className="dropdown">
-                                <Dropdown
-                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                    button={
-                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                        </div>
-                                    }
-                                >
-                                    <ul className="!min-w-[140px]">
-                                        {cols.map((col, i) => (
-                                            <li
-                                                key={i}
-                                                className="flex flex-col"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                }}
-                                            >
-                                                <div className="flex items-center px-4 py-1">
-                                                    <label className="mb-0 cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={!hideCols.includes(col.accessor)}
-                                                            className="form-checkbox"
-                                                            defaultValue={col.accessor}
-                                                            onChange={(event) => {
-                                                                setHideCols(event.target.value);
-                                                                showHideColumns(col.accessor, event.target.checked);
-                                                            }}
-                                                        />
-                                                        <span>{col.title}</span>
-                                                    </label>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </Dropdown>
-                            </div>
+                            <select
+                                className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                value={searchtype}
+                                onChange={(e) => setSearchType(e.target.value)}
+                            >
+                                {cols.map((col, i) => (
+                                    <option key={i} value={col.accessor}>
+                                        {col.title}
+                                    </option>
+                                ))}
+                            </select>
 
                             <div className="w-full">
                                 <div className="flex">
-                                    <input
-                                        type="text"
-                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
-                                        placeholder="검색어 입력"
-                                        value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
+                                    <input 
+                                        type="text" 
+                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                        placeholder="검색어 입력" 
+                                        value={search} 
+                                        onChange={(e) => setSearch(e.target.value)} 
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                setCurrentPage(1);
+                                                fetchUserData(currentPage, searchtype, search);
+                                            }
+                                        }}
                                     />
 
-                                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                    <button 
+                                        type="button" 
+                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                        onClick={() => { setCurrentPage(1); fetchUserData(currentPage, searchtype, search); }}
+                                    >
                                         검색
                                     </button>
                                 </div>
                             </div>
                         </div>
                     </div>
+                    
                     <div className="detail-table">
                         <DataTable<UserInfo>
                             className="table-hover whitespace-nowrap"
@@ -189,13 +176,19 @@ const MemberManagerListTable = () => {
                             records={users}
                             columns={[
                                 {
-                                    accessor: 'loginId',
+                                    accessor: 'index',
                                     title: '순번',
+                                    sortable: false,
+                                    textAlign: 'center',
+                                    render: (_: UserInfo, index: number) => <span>{index + 1}</span>,
+                                },
+                                {
+                                    accessor: 'loginId',
+                                    title: 'ID',
                                     sortable: true,
                                     hidden: hideCols.includes('number'),
                                     textAlign: 'center',
                                 },
-
                                 {
                                     accessor: 'name',
                                     title: '이름',
@@ -203,17 +196,17 @@ const MemberManagerListTable = () => {
                                     textAlign: 'center',
                                     render: (record: UserInfo) => (
                                         <div className="flex justify-center">
-                                            <button onClick={() => handleMaskUser(record.loginId)} className="w-full text-left text-blue-500 underline">
+                                            <button onClick={() => handleMaskUser(record.loginId)} className="w-full text-center text-blue-500 underline">
                                                 {record.name}
                                             </button>
                                         </div>
                                     ),
                                 },
                                 {
-                                    accessor: 'department',
+                                    accessor: 'company',
                                     title: '소속',
                                     sortable: true,
-                                    hidden: hideCols.includes('department'),
+                                    hidden: hideCols.includes('company'),
                                     textAlign: 'center',
                                 },
                                 {

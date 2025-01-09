@@ -265,6 +265,7 @@ export interface PublicationsResponse {
     size: number;
     number: number;
     empty: boolean;
+    files: PublicationFile[]; // Array of file IDs
 }
 
 export interface Video {

@@ -8,6 +8,7 @@ import { AuditLog } from '@/types/portals/types';
 import { DataTable } from 'mantine-datatable';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { UserInfoAuditLogRequest } from '@/types/parameters';
 
 const InfoProcessingLogListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -18,33 +19,65 @@ const InfoProcessingLogListTable = () => {
         '정보주체 이름': false,
         취급자정보: false,
     });
+
+    const cols = [
+        { accessor: 'targetUserName', title: '정보주체 이름' },
+        { accessor: 'creatorName', title: '취급자 이름' },
+        { accessor: 'taskType', title: '수행업무' },
+    ];
+
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+
     const handleCheckboxChange = (option) => {
         setCheckboxes((prev) => ({
             ...prev,
             [option]: !prev[option],
         }));
+        const selectedTasks = Object.keys(checkboxes).filter(key => checkboxes[key]);
+        const filteredLogs = selectedTasks.length > 0
+            ? auditLogs.filter(log => selectedTasks.includes(log.taskType))
+            : auditLogs;
+        setShowAuditLogs(filteredLogs);
     };
 
     const { postUserInfoAuditLogs } = useApiPortals();
     const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+    const [auditShowLogs, setShowAuditLogs] = useState<AuditLog[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [currentPage, setCurrentPage] = useState(1);
     const pageSize = 20; // Number of rows per page
 
-    const fetchUserInfoAuditLogs = async () => {
-        const response = await postUserInfoAuditLogs({
+    const fetchUserInfoAuditLogs = async (currentPage: number, searchType = searchtype, keyword = search) => {
+        if (search === null) {
+            setSearchType(null);
+        }
+
+        const request: UserInfoAuditLogRequest = {
             siteCodeId: 2,
             taskType: '',
-            searchType: '',
-            keyword: '',
-        });
+            searchType: searchType,
+            keyword: keyword,
+        }
+
+        const response = await postUserInfoAuditLogs(request, currentPage - 1, pageSize);
         setAuditLogs(response.content);
+        setShowAuditLogs(response.content);
         setTotalRecords(response.totalElements);
     };
 
     useEffect(() => {
-        fetchUserInfoAuditLogs();
-    }, []);
+        fetchUserInfoAuditLogs(currentPage);
+    }, [currentPage]);
+
+
+    useEffect(() => {
+        const selectedTasks = Object.keys(checkboxes).filter(key => checkboxes[key]);
+        const filteredLogs = selectedTasks.length > 0
+            ? auditLogs.filter(log => selectedTasks.includes(log.taskType))
+            : auditLogs;
+        setShowAuditLogs(filteredLogs);
+    }, [checkboxes]);
+    
 
     return (
         <div className="panel mt-6">
@@ -79,48 +112,45 @@ const InfoProcessingLogListTable = () => {
 
                     {/* Dropdown 2 */}
                     <div className="dropdown w-full sm:w-auto">
-                        <Dropdown
-                            placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                            btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                            button={
-                                <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                    <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">검색필터</span>
-                                    <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                </div>
-                            }
+                        <select
+                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                            value={searchtype}
+                            onChange={(e) => setSearchType(e.target.value)}
                         >
-                            <ul className="!min-w-[140px] text-nowrap">
-                                {['정보주체 이름', '취급자정보', '수행업무'].map((option, index) => (
-                                    <li key={index} className="flex flex-col" onClick={(e) => e.stopPropagation()}>
-                                        <div className="flex items-center px-4 py-1">
-                                            <label className="mb-0 cursor-pointer">
-                                                <input type="checkbox" checked={checkboxes[option]} onChange={() => handleCheckboxChange(option)} className="form-checkbox" defaultValue={option} />
-                                                <span>{option}</span>
-                                            </label>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        </Dropdown>
+                            {cols.map((col, i) => (
+                                <option key={i} value={col.accessor}>
+                                    {col.title}
+                                </option>
+                            ))}
+                        </select>
                     </div>
 
-                    {/* Search Bar */}
-                    <div className="w-full">
-                        <div className="flex">
-                            <input
-                                type="text"
-                                className="form-input w-full ltr:rounded-r-none rtl:rounded-l-none"
-                                placeholder="검색어 입력"
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                            />
-                            <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
-                                검색
-                            </button>
-                        </div>
+                    {/* Search Input and Button */}
+                    <div className="w-full flex items-center">
+                        <input 
+                            type="text" 
+                            className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                            placeholder="검색어 입력" 
+                            value={search} 
+                            onChange={(e) => setSearch(e.target.value)} 
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    setCurrentPage(1);
+                                    fetchUserInfoAuditLogs(currentPage, searchtype, search);
+                                }
+                            }}
+                        />
+                        <button 
+                            type="button" 
+                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                            onClick={() => { setCurrentPage(1); fetchUserInfoAuditLogs(currentPage, searchtype, search); }}
+                        >
+                            검색
+                        </button>
                     </div>
                 </div>
             </div>
+
             <div className="datatables">
                 <DataTable
                     className="table-hover whitespace-nowrap"
@@ -128,7 +158,7 @@ const InfoProcessingLogListTable = () => {
                     withColumnBorders
                     striped
                     highlightOnHover
-                    records={auditLogs.map((log, i) => ({ ...log, number: i + 1 }))}
+                    records={auditShowLogs.map((log, i) => ({ ...log, number: i + 1 }))}
                     columns={[
                         {
                             accessor: 'number',
@@ -137,27 +167,27 @@ const InfoProcessingLogListTable = () => {
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'auditLogId',
+                            accessor: 'targetUser',
                             title: '정보주체 ID',
                             sortable: true,
                             textAlign: 'center',
                         },
 
                         {
-                            accessor: 'targetUser',
+                            accessor: 'targetUserName',
                             title: '정보주체 이름',
                             sortable: true,
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'siteCodeId',
-                            title: '처리자 정보 ID',
+                            accessor: 'creator',
+                            title: '취급자정보 ID',
                             sortable: true,
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'siteCodeNameKr',
-                            title: '처리자명 이름',
+                            accessor: 'creatorName',
+                            title: '취급자정보 이름',
                             sortable: true,
                             textAlign: 'center',
                         },

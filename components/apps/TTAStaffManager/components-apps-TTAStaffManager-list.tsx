@@ -42,6 +42,7 @@ const defaultValue = {
     name: '',
     department: undefined,
     position: undefined,
+    company: undefined,
 };
 
 const TTAStaffManagerListTable = () => {
@@ -64,7 +65,7 @@ const TTAStaffManagerListTable = () => {
     };
 
     const { toast } = useToast();
-    const { postUserInfos, postUserInfoDetail, postUserDelete, postUpdateUserInfo } = useApiPortals();
+    const { postUserInfos, postUserInfosAll, postUserInfoDetail, postUserDelete, postUpdateUserInfo } = useApiPortals();
     const [users, setUsers] = useState<UserInfo[]>([]);
     const [usersFlagN, setUsersFlagN] = useState<UserInfo[]>([]);
     const [loginId, setLoginId] = useState('');
@@ -76,28 +77,35 @@ const TTAStaffManagerListTable = () => {
     const [formData, setFormData] = useState<any>(defaultValue);
 
     const cols = [
-        { accessor: 'number', title: '순번' },
-        { accessor: 'id', title: 'ID' },
+        // { accessor: 'number', title: '순번' },
         { accessor: 'name', title: '이름' },
-        { accessor: 'email', title: '이메일' },
-        { accessor: 'organization', title: '소속' },
+        // { accessor: 'login_id', title: 'ID' },
+        // { accessor: 'email', title: '이메일' },
+        // { accessor: 'organization', title: '소속' },
         { accessor: 'department', title: '부서' },
         { accessor: 'position', title: '직위' },
-        { accessor: 'activationStatus', title: '활성화 여부' },
-        { accessor: 'lastLoginDate', title: '마지막 접속일' },
+        { accessor: 'active_flag', title: '활성화 여부' },
+        // { accessor: 'lastLoginDate', title: '마지막 접속일' },
     ];
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const cols2 = [
-        { accessor: 'turn', title: '순번' },
-        { accessor: 'name', title: '직위' },
+        { accessor: 'name', title: '이름' },
         { accessor: 'department', title: '부서' },
-        { accessor: 'point', title: '이름' },
+        { accessor: 'position', title: '직위' },
+        // { accessor: 'turn', title: '순번' },
     ];
+    const [searchtype2, setSearchType2] = useState<any>(cols2[0].accessor);
 
-    const fetchUserData = async (page: number) => {
+    const fetchUserData = async (page: number, searchType=searchtype, keyword = search) => {
+        setSelectedUsers([]); // 초기화
+        if (search === null) {
+            setSearchType(null);
+        }
+
         const requestData = {
-            searchType: 'name',
-            keyword: '',
+            searchType: searchType,
+            keyword: keyword,
             ttaStaffFlag: 'Y',
         };
 
@@ -123,16 +131,20 @@ const TTAStaffManagerListTable = () => {
         fetchUserData(currentPage);
     }, [currentPage]);
 
-    const handleOpenListNone = async () => {
+    const handleOpenListNone = async (searchType=searchtype, keyword = search) => {
+        if (search === null) {
+            setSearchType(null);
+        }
+        
         setModal2(true);
         const requestData = {
-            searchType: 'name',
-            keyword: '',
+            searchType: searchType,
+            keyword: keyword,
             ttaStaffFlag: 'N',
         };
-
+        
         try {
-            const response = await postUserInfos(requestData, 0, 20);
+            const response = await postUserInfosAll(requestData);
             setUsersFlagN(response.content);
         } catch (error) {
             console.error(error);
@@ -156,6 +168,38 @@ const TTAStaffManagerListTable = () => {
         setFormData(defaultValue);
     };
 
+    const handleUpdateUser_To_ttaStaffFlag_Y = async (selectedUsers) => {
+        if (!selectedUsers || selectedUsers.length === 0) 
+            return handleBackToList();
+    
+        try {
+            for (let user of selectedUsers) {
+                const requestData = {
+                    targetLoginId: user.loginId,
+                    ttaStaffFlag: "Y",
+                    department: user.department,
+                    position: user.position,
+                };
+                
+                await postUpdateUserInfo(requestData);
+            }
+    
+            toast({
+                title: 'Users updated successfully',
+            });
+            setModal2(false);
+            setCurrentPage(1);
+            fetchUserData(currentPage);
+            setSelectedUsers([]); // 초기화
+            setFormData(defaultValue);
+    
+        } catch (error) {
+            console.error("Error updating users:", error);
+            handleBackToList();
+        }
+
+    };
+    
     const openUserDetail = async (loginId: string) => {
         setModal3(true);
         try {
@@ -166,76 +210,80 @@ const TTAStaffManagerListTable = () => {
                 name: response.username,
                 department: response.department,
                 position: response.position,
+                company: response.company,
             });
         } catch (error) {
             console.error('Error fetching user detail:', error);
         }
     };
 
+    // 체크박스 클릭 이벤트
+    const [selectedUsers, setSelectedUsers] = useState<{loginId: string, department: string, position: string}[]>([]);
+    const handleCheckboxChange = (user: UserInfo) => {
+        setSelectedUsers((prevSelectedUsers) => 
+            prevSelectedUsers.some(item => item.loginId === user.loginId) 
+                ? prevSelectedUsers.filter((item) => item.loginId !== user.loginId)
+                : [...prevSelectedUsers, {loginId: user.loginId, department: user.department, position: user.position}]
+        );
+    };
+    
+    // 등록 버튼 클릭 이벤트
+    const handleBackToList = () => {
+        setSelectedUsers([]); // 초기화
+        setModal2(false); // 모달 닫기
+    };
+
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
+            <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        {/* Dropdown */}
-                        <div className="dropdown">
-                            <Dropdown
-                                placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                button={
-                                    <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                        <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                    </div>
-                                }
-                            >
-                                <ul className="!min-w-[140px]">
-                                    {cols.map((col, i) => (
-                                        <li
-                                            key={i}
-                                            className="flex flex-col"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                            }}
-                                        >
-                                            <div className="flex items-center px-4 py-1">
-                                                <label className="mb-0 cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={!hideCols.includes(col.accessor)}
-                                                        className="form-checkbox"
-                                                        defaultValue={col.accessor}
-                                                        onChange={(event) => {
-                                                            setHideCols(event.target.value);
-                                                            showHideColumns(col.accessor, event.target.checked);
-                                                        }}
-                                                    />
-                                                    <span>{col.title}</span>
-                                                </label>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </Dropdown>
-                        </div>
+                        <select
+                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                            value={searchtype}
+                            onChange={(e) => setSearchType(e.target.value)}
+                        >
+                            {cols.map((col, i) => (
+                                <option key={i} value={col.accessor}>
+                                    {col.title}
+                                </option>
+                            ))}
+                        </select>
 
                         <div className="w-full">
                             <div className="flex">
-                                <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                                <input 
+                                    type="text" 
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                    placeholder="검색어 입력" 
+                                    value={search} 
+                                    onChange={(e) => setSearch(e.target.value)} 
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            setCurrentPage(1);
+                                            fetchUserData(currentPage, searchtype, search);
+                                        }
+                                    }}
+                                />
 
-                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                <button 
+                                    type="button" 
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    onClick={() => { setCurrentPage(1); fetchUserData(currentPage, searchtype, search); }}
+                                >
                                     검색
                                 </button>
                             </div>
                         </div>
                     </div>
                 </div>
+
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white hover:bg-blue-600" onClick={handleOpenListNone}>
+                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white hover:bg-blue-600" onClick={() => handleOpenListNone(searchtype, search)}>
                         등록
                     </button>
                     <Transition appear show={modal2} as={Fragment}>
-                        <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
+                        <Dialog as="div" open={modal2} onClose={() => { setModal2(false); setSelectedUsers([]); setSearch2(''); }}>
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -268,58 +316,41 @@ const TTAStaffManagerListTable = () => {
                                             <>
                                                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                                                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                                        {/* Dropdown */}
-                                                        <div className="dropdown">
-                                                            <Dropdown
-                                                                placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                                                button={
-                                                                    <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                                                        <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                                                    </div>
-                                                                }
-                                                            >
-                                                                <ul className="!min-w-[140px]">
-                                                                    {cols2.map((col, i) => (
-                                                                        <li
-                                                                            key={i}
-                                                                            className="flex flex-col"
-                                                                            onClick={(e) => {
-                                                                                e.stopPropagation();
-                                                                            }}
-                                                                        >
-                                                                            <div className="flex items-center px-4 py-1">
-                                                                                <label className="mb-0 cursor-pointer">
-                                                                                    <input
-                                                                                        type="checkbox"
-                                                                                        checked={!hideCols.includes(col.accessor)}
-                                                                                        className="form-checkbox"
-                                                                                        defaultValue={col.accessor}
-                                                                                        onChange={(event) => {
-                                                                                            setHideCols(event.target.value);
-                                                                                            showHideColumns(col.accessor, event.target.checked);
-                                                                                        }}
-                                                                                    />
-                                                                                    <span>{col.title}</span>
-                                                                                </label>
-                                                                            </div>
-                                                                        </li>
-                                                                    ))}
-                                                                </ul>
-                                                            </Dropdown>
-                                                        </div>
+                                                        <select
+                                                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                                            value={searchtype2}
+                                                            onChange={(e) => setSearchType2(e.target.value)}
+                                                        >
+                                                            {cols2.map((col, i) => (
+                                                                <option key={i} value={col.accessor}>
+                                                                    {col.title}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+
+                                                        
                                                         <div className="w-full">
                                                             <div className="flex">
-                                                                <input
-                                                                    type="text"
-                                                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none"
-                                                                    placeholder="검색어 입력"
-                                                                    value={search2}
-                                                                    onChange={(e) => setSearch2(e.target.value)}
+                                                                <input 
+                                                                    type="text" 
+                                                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                                                    placeholder="검색어 입력" 
+                                                                    value={search2} 
+                                                                    onChange={(e) => setSearch2(e.target.value)} 
+                                                                    onKeyDown={(e) => {
+                                                                        if (e.key === 'Enter') {
+                                                                            // setCurrentPage(1);
+                                                                            handleOpenListNone(searchtype2, search2);
+                                                                        }
+                                                                    }}
                                                                 />
 
-                                                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                                                <button 
+                                                                    type="button" 
+                                                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                                                    // onClick={() => { setCurrentPage(1); handleOpenListNone(searchtype, search); }}
+                                                                    onClick={() => { handleOpenListNone(searchtype2, search2); }}
+                                                                >
                                                                     검색
                                                                 </button>
                                                             </div>
@@ -332,12 +363,35 @@ const TTAStaffManagerListTable = () => {
                                                         records={usersFlagN.map((user, i) => ({ ...user, number: i + 1 }))}
                                                         columns={[
                                                             {
+                                                                accessor: 'checkbox',
+                                                                title: '선택',
+                                                                sortable: true,
+                                                                hidden: hideCols.includes('checkbox'),
+                                                                textAlign: 'center',
+                                                                render: (record: UserInfo) => (
+                                                                    <div className="flex justify-center">
+                                                                        <input
+                                                                            type="checkbox"
+                                                                            checked={selectedUsers.some(item => item.loginId === record.loginId)}
+                                                                            onChange={() => handleCheckboxChange(record)}
+                                                                        />
+                                                                    </div>
+                                                                ),
+                                                            },
+                                                            {
                                                                 accessor: 'number',
                                                                 title: '순번',
                                                                 sortable: true,
                                                                 hidden: hideCols.includes('turn'),
                                                                 textAlign: 'center',
                                                             },
+                                                            {
+                                                                accessor: 'loginId',
+                                                                title: 'ID',
+                                                                sortable: true,
+                                                                hidden: hideCols.includes('id'),
+                                                                textAlign: 'center',
+                                                            },                                      
                                                             {
                                                                 accessor: 'name',
                                                                 title: '이름',
@@ -368,10 +422,10 @@ const TTAStaffManagerListTable = () => {
                                             </>
 
                                             <div className="my-4 flex items-center justify-center gap-2">
-                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModal2(false)}>
+                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleUpdateUser_To_ttaStaffFlag_Y(selectedUsers)}>
                                                     등록
                                                 </button>
-                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal2(false)}>
+                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={() => { setModal2(false); handleBackToList();}}>
                                                     목록
                                                 </button>
                                             </div>
@@ -405,7 +459,6 @@ const TTAStaffManagerListTable = () => {
                                 hidden: hideCols.includes('id'),
                                 textAlign: 'center',
                             },
-
                             {
                                 accessor: 'name',
                                 title: '이름',
@@ -413,7 +466,7 @@ const TTAStaffManagerListTable = () => {
                                 textAlign: 'center',
                                 render: (record: UserInfo) => (
                                     <div className="flex justify-center">
-                                        <button onClick={() => openUserDetail(record.loginId)} className="w-full text-left text-blue-500 underline">
+                                        <button onClick={() => openUserDetail(record.loginId)} className="w-full text-center text-blue-500 underline">
                                             {record.name}
                                         </button>
                                     </div>
@@ -423,7 +476,7 @@ const TTAStaffManagerListTable = () => {
                                 accessor: 'company',
                                 title: '소속',
                                 sortable: true,
-                                hidden: hideCols.includes('organization'),
+                                hidden: hideCols.includes('company'),
                                 textAlign: 'center',
                             },
                             {
@@ -531,7 +584,7 @@ const TTAStaffManagerListTable = () => {
                         </Dialog>
                     </Transition>
                     <Transition appear show={modal3} as={Fragment}>
-                        <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
+                        <Dialog as="div" open={modal3} onClose={() => { setModal3(false); setFormData(defaultValue); }}>
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -567,6 +620,7 @@ const TTAStaffManagerListTable = () => {
                                                             className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
                                                         />
                                                     </div>
+
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">성명</div>
                                                     <div className="col-span-4 border-r border-t bg-white p-2">
                                                         <input
@@ -575,6 +629,17 @@ const TTAStaffManagerListTable = () => {
                                                             value={formData.name}
                                                             readOnly
                                                             className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
+                                                        />
+                                                    </div>
+
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">소속</div>
+                                                    <div className="col-span-4 border-r border-t bg-white p-2">
+                                                        <input
+                                                            type="text"
+                                                            name="company"
+                                                            value={formData.company}
+                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
+                                                            readOnly
                                                         />
                                                     </div>
 
@@ -601,9 +666,13 @@ const TTAStaffManagerListTable = () => {
                                                     </div>
                                                 </div>
                                                 <div className="mt-4 flex justify-end gap-2">
-                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={handleUpdateUser}>
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleUpdateUser}>
                                                         수정
                                                     </button>
+                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => { setModal3(false); handleBackToList(); setFormData(defaultValue); }}>
+                                                        목록
+                                                    </button>
+
                                                 </div>
                                             </div>
                                         </Dialog.Panel>
