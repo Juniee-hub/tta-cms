@@ -125,13 +125,11 @@ const ComponentsPublicationList = () => {
         setAddContactModal(true);
         setEditmode(true);
         setFiles(record.files);
+        setParams(defaultParams);
         try {
             const response = await postPublicationDetail({ publicationId: record.publicationId });
             // setParams(response);
-            setParams((prevParams: any) => ({
-                ...prevParams,
-                ...Object.fromEntries(Object.entries(response).map(([key, value]) => [key, value === null ? undefined : value])),
-            }));
+            setParams(Object.fromEntries(Object.entries(response || {}).map(([key, value]) => [key, value === null ? undefined : value])));
         } catch (error) {
             console.error('Error fetching publication detail:', error);
         }
