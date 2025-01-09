@@ -143,11 +143,9 @@ const MainBannerListTable = () => {
     const handleEditClick = async (record: Banner) => {
         const response = await getBannerImage(record.imageUrl);
         const blobFile = URL.createObjectURL(response);
-        
-        const bannerInfo = await postBanner(record.bannerId);
-        const sortedContents = bannerInfo.bannerContents
-            .sort((a, b) => a.contentOrder - b.contentOrder)
-            .map((content) => content.contentName);
+
+        const bannerInfo = await postBanner({ bannerId: record.bannerId });
+        const sortedContents = bannerInfo.bannerContents.sort((a, b) => a.contentOrder - b.contentOrder).map((content) => content.contentName);
 
         const data = {
             ...defaultData,
@@ -262,10 +260,8 @@ const MainBannerListTable = () => {
                                 textAlign: 'center',
                                 width: 650,
                                 render: (row) => {
-                                    const sortedContents = row.bannerContents
-                                        .sort((a, b) => a.contentOrder - b.contentOrder)
-                                        .map((content) => content.contentName);
-                            
+                                    const sortedContents = row.bannerContents.sort((a, b) => a.contentOrder - b.contentOrder).map((content) => content.contentName);
+
                                     return (
                                         <div className="whitespace-normal break-words">
                                             {sortedContents.map((name, index) => (
