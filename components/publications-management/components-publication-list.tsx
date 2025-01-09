@@ -469,7 +469,7 @@ const ComponentsPublicationList = () => {
                                                                 <IconPdf className="!h-5 !w-5" />
                                                                 <span>{file.fileName || file.name}</span>
                                                                 {file.fileId && (
-                                                                    <button onClick={() => handleSetFileDeleteIds(file.fileId)}>
+                                                                    <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)}>
                                                                         <IconX />
                                                                     </button>
                                                                 )}
