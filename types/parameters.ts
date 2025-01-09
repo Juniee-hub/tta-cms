@@ -603,11 +603,21 @@ export interface CreateFaqRequest {
     title: string; // Title of the FAQ
     question: string; // FAQ question
     answer: string; // FAQ answer
+    faqClass: number; // FAQ answer
 }
 
 export interface UpdateAnswerRequest {
     answerId: number; // ID of the answer to update
     answer: string; // Updated answer text
+}
+
+export interface UpdateFaqRequest {
+    boardId: number; // ID of the answer to update
+    title: string; // Updated title
+    question: string; // Updated question text
+    answerId: number; // Updated answerId text
+    answer: string; // Updated answer text
+    faqClass: number; // Updated answer text
 }
 
 export interface GetMenuRequest {

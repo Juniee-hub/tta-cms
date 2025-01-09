@@ -40,6 +40,7 @@ import {
     StdScheduleSiteRequest,
     StdSchedulesRequest,
     UpdateAnswerRequest,
+    UpdateFaqRequest,
     UpdateBoardRequest,
     UpdateContentRequest,
     UpdateIpInfoRequest,
@@ -471,6 +472,11 @@ export const useApiPortals = () => {
         return postData<void>('/api/v1/portal/cms/boards/update-answer', params);
     };
 
+    //postUpdateAnswer
+    const postUpdateFaq = async (params: UpdateFaqRequest): Promise<void> => {
+        return postData<void>('/api/v1/portal/cms/boards/update-faq', params);
+    };
+
     // postGetAnswers
     const postGetAnswers = async (data: GetAnswersRequest): Promise<Answer[]> => {
         return postData<Answer[]>('/api/v1/portal/cms/boards/get-answers', data);
@@ -639,6 +645,7 @@ export const useApiPortals = () => {
         postCreateFaq,
         postCreateAnswers,
         postUpdateAnswer,
+        postUpdateFaq,
         postGetIps,
         postCreateIpInfo,
         postUpdateIpInfo,

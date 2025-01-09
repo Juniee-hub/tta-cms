@@ -19,10 +19,11 @@ const ComponentsFaqList = () => {
 
     const defaultParams = {
         turn: '',
-        division: '',
+        // division: '',
         title: '',
         user: '',
         author: '',
+        faqClass: '',
     };
 
     // show/hide
@@ -110,7 +111,8 @@ const ComponentsFaqList = () => {
                 setParams({
                     ...defaultParams,
                     ...boardDetails,
-                    description: answersResponse[0].answer,
+                    answer: answersResponse[0].answer,
+                    answerId: answersResponse[0].answerId,
                 });
                 setDate1(new Date(boardDetails.createdDate));
             } else if (boardDetails) {
@@ -135,7 +137,7 @@ const ComponentsFaqList = () => {
     ];
 
     const { toast } = useToast();
-    const { postGetAnswers, postGetBoards, postGetBoard, postDeleteBoard, postCreateFaq, postUpdateAnswer } = useApiPortals();
+    const { postGetAnswers, postGetBoards, postGetBoard, postDeleteBoard, postCreateFaq, postUpdateFaq } = useApiPortals();
     const [modeEdit, setModeEdit] = useState<boolean>(false);
     // const [answers, setAnswers] = useState<Answer[]>([]);
     // const [answersDetail, setAnswersDetail] = useState<Answer>();
@@ -144,11 +146,15 @@ const ComponentsFaqList = () => {
         setAddContactModal(!addContactModal);
     };
 
-    const openUpdateNewAws = () => {
+    const openUpdateNewAws = async () => {
         try {
-            postUpdateAnswer({
+            postUpdateFaq({
+                boardId: params.boardId,
+                title: params.title,
+                question: params.content,
                 answerId: params.answerId,
-                answer: params.description,
+                answer: params.answer,
+                faqClass: params.faqClass,
             });
             setAddContactModal(false);
             fetchBoardData(currentPage);
@@ -165,7 +171,8 @@ const ComponentsFaqList = () => {
             await postCreateFaq({
                 title: params.title,
                 question: params.content,
-                answer: params.description,
+                answer: params.answer,
+                faqClass: params.faqClass
             });
 
             setAddContactModal(false);
@@ -395,22 +402,23 @@ const ComponentsFaqList = () => {
                                                 />
                                                 <input type="text" id="dateExport" value={date} readOnly className="hidden" />
                                             </div>
-                                            {/* <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="division">
                                                     구분
                                                 </label>
                                                 <select
-                                                    id="division"
-                                                    name="division"
+                                                    id="faqClass"
+                                                    name="faqClass"
                                                     className="form-select"
-                                                    defaultValue={params.division}
-                                                    onChange={(e) => setParams({ ...params, division: e.target.value })}
+                                                    value={params.faqClass || ''}
+                                                    onChange={(e) => changeValue(e)}
                                                 >
-                                                    <option value="bank">회원가입&로그인, 사이트 이용동의 등</option>
-                                                    <option value="paypal">회원가입&로그인, 사이트 이용동의 등 1</option>
-                                                    <option value="upi">회원가입&로그인, 사이트 이용동의 등 2</option>
+                                                    <option value="">선택해주세요</option>
+                                                    <option value="1">사이트이용</option>
+                                                    <option value="2">사이트구분</option>
+                                                    <option value="3">표준화포탈</option>
                                                 </select>
-                                            </div> */}
+                                            </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="title" className="w-24 shrink-0">
                                                     제목
@@ -444,11 +452,11 @@ const ComponentsFaqList = () => {
                                                     A 내용
                                                 </label>
                                                 <textarea
-                                                    id="description"
+                                                    id="answer"
                                                     rows={3}
                                                     className="form-textarea min-h-[130px] resize-none"
                                                     placeholder="요약(키워드)를 입력해주세요"
-                                                    value={params.description}
+                                                    value={params.answer}
                                                     onChange={(e) => changeValue(e)}
                                                 ></textarea>
                                             </div>
