@@ -14,6 +14,8 @@ import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import IconPdf from '../icon/icon-pdf';
 import IconX from '../icon/icon-x';
+import { useToast } from '@/hooks/use-toast';
+import IconLoader from '../icon/icon-process';
 
 const ComponentsPublicationList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -40,11 +42,14 @@ const ComponentsPublicationList = () => {
     const [addContactModal, setAddContactModal] = useState<any>(false);
     const [editmode, setEditmode] = useState(false);
 
-
+    const { toast } = useToast();
     const [files, setFiles] = useState<any>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [search, setSearch] = useState('');
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
+    const [activeDeleteFile, setActiveDeleteFile] = useState(false);
+    const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
+    const [loading, setLoading] = useState(false);
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
@@ -65,25 +70,23 @@ const ComponentsPublicationList = () => {
 
         if (selectedFile) {
             setFiles([...files, selectedFile]);
+            setActiveDeleteFile(true);
         }
     };
 
     const handleRemoveFile = () => {
-        setFiles([]);
-        // setParams((prev) => ({ ...prev, file: undefined }));
-        if (fileInputRef.current) {
-            fileInputRef.current.value = ''; // Clear the file input value
-        }
+        setFiles((prevFiles) => {
+            const updatedFiles = [...prevFiles];
+            updatedFiles.pop(); // Remove the last file
+            return updatedFiles;
+        });
+        setActiveDeleteFile(false);
     };
 
-    // const fileToBase64 = (file: File): Promise<string> => {
-    //     return new Promise((resolve, reject) => {
-    //         const reader = new FileReader();
-    //         reader.onload = () => resolve(reader.result as string);
-    //         reader.onerror = reject;
-    //         reader.readAsDataURL(file);
-    //     });
-    // };
+    const handleSetFileDeleteIds = (fileId: number) => {
+        setDeleteFileIds([...deleteFileIds, fileId]);
+        setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
+    };
 
     const cols = [
         { accessor: 'publicationId', title: '순번' },
@@ -127,9 +130,7 @@ const ComponentsPublicationList = () => {
             // setParams(response);
             setParams((prevParams: any) => ({
                 ...prevParams,
-                ...Object.fromEntries(
-                    Object.entries(response).map(([key, value]) => [key, value === null ? undefined : value])
-                )
+                ...Object.fromEntries(Object.entries(response).map(([key, value]) => [key, value === null ? undefined : value])),
             }));
         } catch (error) {
             console.error('Error fetching publication detail:', error);
@@ -140,6 +141,7 @@ const ComponentsPublicationList = () => {
         setEditmode(false);
         setAddContactModal(true);
         setFiles([]);
+        setParams(defaultParams);
     };
 
     const handleUpdatePublication = async () => {
@@ -152,15 +154,22 @@ const ComponentsPublicationList = () => {
             writer: params.writer,
             department: params.department,
             summary: params.summary,
-            deleteFileIds: [1, 2],
+            deleteFileIds: deleteFileIds,
         };
+        setLoading(true);
+
         try {
             await postUpdatePublication(files, requestData);
             setAddContactModal(false);
             setEditmode(false);
             setParams(defaultParams);
             setFiles([]);
+            setDeleteFileIds([]);
             fetchPublications(page);
+            setLoading(false);
+            toast({
+                title: 'Update Success',
+            });
         } catch (error) {
             console.error('Error updating publication:', error);
         }
@@ -168,11 +177,16 @@ const ComponentsPublicationList = () => {
 
     const handleCreatePublication = async () => {
         try {
+            setLoading(true);
             await postCreatePublication(files, params);
             setAddContactModal(false);
             setParams(defaultParams);
             setFiles([]);
             fetchPublications(page);
+            setLoading(false);
+            toast({
+                title: 'Create Success',
+            });
         } catch (error) {
             console.error('Error creating banner:', error);
         }
@@ -316,10 +330,15 @@ const ComponentsPublicationList = () => {
             </div>
 
             <Transition appear show={addContactModal} as={Fragment}>
-                <Dialog as="div" open={addContactModal} onClose={() => {
-                    setAddContactModal(false);
-                    setParams(defaultParams);
-                    }} className="relative z-50">
+                <Dialog
+                    as="div"
+                    open={addContactModal}
+                    onClose={() => {
+                        setAddContactModal(false);
+                        setParams(defaultParams);
+                    }}
+                    className="relative z-50"
+                >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0 bg-[black]/60" />
                     </Transition.Child>
@@ -433,11 +452,29 @@ const ComponentsPublicationList = () => {
                                                         readOnly
                                                         className={`form-input rounded-l-none ${files.length > 0 && 'rounded-none'}`}
                                                     />
-                                                    {files && (
+
+                                                    {activeDeleteFile && (
                                                         <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
                                                             파일삭제
                                                         </button>
                                                     )}
+                                                </div>
+                                            </div>
+                                            <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
+                                                <div className="w-24 shrink-0"></div>
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    {files.length > 0 &&
+                                                        files.map((file: any, index: number) => (
+                                                            <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
+                                                                <IconPdf className="!h-5 !w-5" />
+                                                                <span>{file.fileName || file.name}</span>
+                                                                {file.fileId && (
+                                                                    <button onClick={() => handleSetFileDeleteIds(file.fileId)}>
+                                                                        <IconX />
+                                                                    </button>
+                                                                )}
+                                                            </div>
+                                                        ))}
                                                 </div>
                                             </div>
                                             <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
@@ -460,12 +497,26 @@ const ComponentsPublicationList = () => {
                                                     목록
                                                 </button>
                                                 {editmode ? (
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleUpdatePublication}>
-                                                        수정
+                                                    <button
+                                                        type="button"
+                                                        className={`${
+                                                            loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''
+                                                        } btn btn-primary inline-flex items-center gap-1 ltr:ml-3 rtl:mr-3`}
+                                                        onClick={handleUpdatePublication}
+                                                    >
+                                                        {loading && <IconLoader />}
+                                                        {loading ? '수정중...' : '수정'}
                                                     </button>
                                                 ) : (
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleCreatePublication}>
-                                                        등록
+                                                    <button
+                                                        type="button"
+                                                        className={`${
+                                                            loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''
+                                                        } btn btn-primary inline-flex items-center gap-1 ltr:ml-3 rtl:mr-3`}
+                                                        onClick={handleCreatePublication}
+                                                    >
+                                                        {loading && <IconLoader />}
+                                                        {loading ? '등록중...' : '등록'}
                                                     </button>
                                                 )}
                                             </div>

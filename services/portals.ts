@@ -105,7 +105,7 @@ export const useApiPortals = () => {
     const postBanners = async (request: BannerRequest): Promise<BannerResponse> => {
         return postData<BannerResponse>('/api/v1/portal/cms/banners/get-banners', request);
     };
-    
+
     //get-banner
     const postBanner = async (request: postBannerRequest): Promise<postBannerResponse> => {
         return postData<postBannerResponse>('/api/v1/portal/cms/banners/get-banner', request);
@@ -314,50 +314,32 @@ export const useApiPortals = () => {
         return postData<Publication>('/api/v1/portal/cms/publications/get-publication', data);
     };
 
-    // createPublication
-    const postCreatePublication = async (file: File, reqDTO: PublicationRequestDTO): Promise<any> => {
-        const formData = new FormData();
-        
-        // Append the file
-        if (file && file.length > 0) {
-            file.forEach((f) => {
-                formData.append('files', f);
-            });
-        } else {
-            // if file is not exist, just append empty file ==> will not register in Database.
-            const emptyFile = new Blob([], { type: 'application/octet-stream' });
-            formData.append('files', emptyFile, 'empty-file');
-        }
-
-        // 변환 코드 publishedDate가 "2024-12" 이런식으로 들어가는데, iso 8601 형식으로 들어가야함
-        if (reqDTO['publishedDate'] && /^\d{4}-\d{2}$/.test(reqDTO['publishedDate'])) {
-            reqDTO['publishedDate'] = `${reqDTO['publishedDate']}-01T00:00:00.000Z`;
-        }
-
-        // Append the request DTO as a string
-        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
-        return postData<any>('/api/v1/portal/cms/publications/create-publication', formData, 'multipart/form-data');
-    };
-
-    const postUpdatePublication = async (file: File, reqDTO: PublicationUpdateRequestDTO): Promise<any> => {
+    const createFormData = (file: File | File[], reqDTO: any): FormData => {
         const formData = new FormData();
 
-        // Append the file
-        if (file && file.length > 0) {
-            file.forEach((f) => {
-                // exist file is not File type, so skip exist File
-                if (f instanceof File || !f.fileId) {
-                    formData.append('files', f);
-                }
-            });
+        // Append the file(s)
+        if (Array.isArray(file)) {
+            if (file.length > 0) {
+                file.forEach((f) => {
+                    if (f instanceof File || !(f as any).fileId) {
+                        formData.append('files', f);
+                    }
+                });
+            } else {
+                const emptyFile = new Blob([], { type: 'application/octet-stream' });
+                formData.append('files', emptyFile, 'empty-file');
+            }
         } else {
-            const emptyFile = new Blob([], { type: 'application/octet-stream' });
-            formData.append('files', emptyFile, 'empty-file');
+            if (file instanceof File) {
+                formData.append('files', file);
+            } else {
+                const emptyFile = new Blob([], { type: 'application/octet-stream' });
+                formData.append('files', emptyFile, 'empty-file');
+            }
         }
 
         // 'files' 키가 있는지 확인
         if (!formData.has('files')) {
-            // 빈 파일 생성
             const emptyFile = new Blob([], { type: 'application/octet-stream' });
             formData.append('files', emptyFile, 'empty-file');
         }
@@ -369,6 +351,17 @@ export const useApiPortals = () => {
 
         // Append the request DTO as a string
         formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
+
+        return formData;
+    };
+
+    const postCreatePublication = async (file: File, reqDTO: PublicationRequestDTO): Promise<any> => {
+        const formData = createFormData(file, reqDTO);
+        return postData<any>('/api/v1/portal/cms/publications/create-publication', formData, 'multipart/form-data');
+    };
+
+    const postUpdatePublication = async (file: File, reqDTO: PublicationUpdateRequestDTO): Promise<any> => {
+        const formData = createFormData(file, reqDTO);
         return postData<any>('/api/v1/portal/cms/publications/update-publication', formData, 'multipart/form-data');
     };
 
@@ -415,9 +408,8 @@ export const useApiPortals = () => {
 
     //postCreateBoard
     const postCreateBoard = async (file: File, reqDTO: CreateBoardRequest): Promise<any> => {
-
         const formData = new FormData();
-        
+
         // 파일이 있는 경우, FormData에 파일을 추가
         if (file) {
             formData.append('file', file);
@@ -426,7 +418,7 @@ export const useApiPortals = () => {
             const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
             formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
         }
-    
+
         // Append the request DTO as a string
         formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
 
@@ -435,7 +427,7 @@ export const useApiPortals = () => {
 
     const postUpdateBoard = async (file: File, reqDTO: UpdateBoardRequest): Promise<any> => {
         const formData = new FormData();
-        
+
         // 파일이 있는 경우, FormData에 파일을 추가
         if (file && file.length > 0) {
             file.forEach((f) => {
@@ -449,11 +441,11 @@ export const useApiPortals = () => {
             const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
             formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
         }
-    
+
         // Append the request DTO as a string
         formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
 
-        console.log(file)
+        console.log(file);
         return postData<any>('/api/v1/portal/cms/boards/update-board', formData, 'multipart/form-data');
     };
 
