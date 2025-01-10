@@ -267,19 +267,12 @@ const TermsManagerListTable = () => {
                         className="table-hover whitespace-nowrap"
                         records={privacys}
                         columns={[
-                            // {
-                            //     accessor: 'displayOrder',
-                            //     title: '순번',
-                            //     sortable: true,
-                            //     hidden: hideCols.includes('displayOrder'),
-                            //     textAlign: 'center',
-                            // },
                             {
                                 accessor: 'index',
                                 title: '순번',
                                 sortable: false,
                                 textAlign: 'center',
-                                render: (_: PrivacyPolicy, index: number) => <span>{index + 1}</span>,
+                                render: (_: PrivacyPolicy, index: number) => <span>{privacys.length - index}</span>,
                             },
                             {
                                 accessor: 'title',
@@ -368,6 +361,18 @@ const TermsManagerListTable = () => {
                                                         />
                                                     </div>
 
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">타이틀</div>
+                                                    <div className="col-span-4 bg-white p-2">
+                                                        <input
+                                                            type="text"
+                                                            name="category"
+                                                            defaultValue={showEditForm ? formData.title : ''}
+                                                            className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
+                                                            placeholder="개인정보 수집 및 이용 동의"
+                                                            onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
+                                                        />
+                                                    </div>
+                                                    
                                                     {showEditForm ? (
                                                         <>
                                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록일</div>
@@ -432,17 +437,6 @@ const TermsManagerListTable = () => {
                                                         </>
                                                     ) : null}
 
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">타이틀</div>
-                                                    <div className="col-span-4 bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="category"
-                                                            defaultValue={showEditForm ? formData.title : ''}
-                                                            className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
-                                                            placeholder="개인정보 수집 및 이용 동의"
-                                                            onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-                                                        />
-                                                    </div>
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출여부</div>
                                                     <div className="col-span-4 flex items-center border-b border-r bg-white p-2">
                                                         <label className="ml-2 mr-4">

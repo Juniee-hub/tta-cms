@@ -46,19 +46,28 @@ const ComponentsFaqList = () => {
     //     direction: 'asc',
     // });
 
-    const fetchBoardData = async (page: number) => {
+    const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
+        if (search === null) {
+            setSearchType(null);
+        }
+
         try {
             const response = await postGetBoards(
                 {
                     siteCodeId: 2,
                     boardType: 13,
-                    searchType: '',
-                    keyword: '',
+                    searchType: searchType,
+                    keyword: keyword,
                 },
                 page - 1,
                 pageSize
             );
-            setRecordsData(response.content);
+            const sortedResponse = response.content
+                .map((data, index) => ({
+                    ...data,
+                    order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
+                }));
+            setRecordsData(sortedResponse);
             setTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error fetching board data:', error);
@@ -130,11 +139,12 @@ const ComponentsFaqList = () => {
     };
 
     const cols = [
-        { accessor: 'turn', title: '순번' },
-        // { accessor: 'division', title: '구분' },
         { accessor: 'title', title: '제목' },
-        { accessor: 'dateIssue', title: '등록일' },
+        { accessor: 'content', title: '내용' },
+        // { accessor: 'division', title: '구분' },
+        { accessor: 'creator', title: '작성자' },
     ];
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const { toast } = useToast();
     const { postGetAnswers, postGetBoards, postGetBoard, postDeleteBoard, postCreateFaq, postUpdateFaq } = useApiPortals();
@@ -210,62 +220,49 @@ const ComponentsFaqList = () => {
     }, [currentPage]);
 
     return (
-        <div className="mt-6">
-            <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                    {/* Dropdown */}
-                    <div className="dropdown">
-                        <Dropdown
-                            placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                            btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                            button={
-                                <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                    <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                    <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                </div>
-                            }
+        <div className="panel mt-6">
+            <>
+                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
+                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
+                        <select
+                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                            value={searchtype}
+                            onChange={(e) => setSearchType(e.target.value)}
                         >
-                            <ul className="!min-w-[140px]">
-                                {cols.map((col, i) => (
-                                    <li
-                                        key={i}
-                                        className="flex flex-col"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                        }}
-                                    >
-                                        <div className="flex items-center px-4 py-1">
-                                            <label className="mb-0 cursor-pointer">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={!hideCols.includes(col.accessor)}
-                                                    className="form-checkbox"
-                                                    defaultValue={col.accessor}
-                                                    onChange={(event) => {
-                                                        setHideCols(event.target.value);
-                                                        showHideColumns(col.accessor, event.target.checked);
-                                                    }}
-                                                />
-                                                <span>{col.title}</span>
-                                            </label>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        </Dropdown>
-                    </div>
+                            {cols.map((col, i) => (
+                                <option key={i} value={col.accessor}>
+                                    {col.title}
+                                </option>
+                            ))}
+                        </select>
+
 
                     <div className="w-full">
-                        <div className="flex">
-                            <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
-
-                            <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
-                                검색
-                            </button>
+                            <div className="flex">
+                                <input 
+                                    type="text" 
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                    placeholder="검색어 입력" 
+                                    value={search} 
+                                    onChange={(e) => setSearch(e.target.value)} 
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            setCurrentPage(1);
+                                            fetchBoardData(currentPage, searchtype, search);
+                                        }
+                                    }}
+                                />
+                                <button 
+                                    type="button" 
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    onClick={() => { setCurrentPage(1); fetchBoardData(currentPage, searchtype, search); }}
+                                >
+                                    검색
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
             <div className="mb-4 text-right">
                 <button type="button" className="btn btn-primary inline-block" onClick={openOpenNewAws}>
                     등록
@@ -282,10 +279,10 @@ const ComponentsFaqList = () => {
                     records={recordsData as any[]}
                     columns={[
                         {
-                            accessor: 'boardId',
+                            accessor: 'order',
                             title: '순번',
                             sortable: true,
-                            hidden: hideCols.includes('boardId'),
+                            hidden: hideCols.includes('order'),
                             textAlign: 'center',
                         },
                         {
@@ -525,6 +522,7 @@ const ComponentsFaqList = () => {
                     </div>
                 </Dialog>
             </Transition> */}
+            </>
         </div>
     );
 };

@@ -269,19 +269,12 @@ const IPblockManagerListTable = () => {
                         className="table-hover whitespace-nowrap"
                         records={recordsData as any[]}
                         columns={[
-                            // {
-                            //     accessor: 'ipId',
-                            //     title: '순번',
-                            //     sortable: true,
-                            //     hidden: hideCols.includes('ipId'),
-                            //     textAlign: 'center',
-                            // },
                             {
                                 accessor: 'index',
                                 title: '순번',
                                 sortable: false,
                                 textAlign: 'center',
-                                render: (_: GetIpsResponse, index: number) => <span>{index + 1}</span>,
+                                render: (_: GetIpsResponse, index: number) => <span>{recordsData.length - index}</span>,
                             },
                             {
                                 accessor: 'name',

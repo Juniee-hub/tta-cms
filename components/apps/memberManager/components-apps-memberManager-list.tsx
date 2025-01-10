@@ -21,6 +21,7 @@ const MemberManagerListTable = () => {
     const [showDetailTable, setShowDetailTable] = useState(false);
     const [search, setSearch] = useState('');
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
+    const [editmode, setEditmode] = useState(false);
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
@@ -85,6 +86,7 @@ const MemberManagerListTable = () => {
 
     const handleMaskUser = async (loginId: string) => {
         setShowDetailTable(true);
+        setEditmode(false);
         try {
             const response = await postMaskedUserInfo({ loginId });
             setUserDetail(response);
@@ -111,6 +113,7 @@ const MemberManagerListTable = () => {
             });
             setModal2(false);
             setFormData(defaultValue);
+            setEditmode(true);
         } catch (error) {
             console.error('Error registering audit log:', error);
         }
@@ -118,6 +121,8 @@ const MemberManagerListTable = () => {
 
     const handleClose = () => {
         setShowDetailTable(false);
+        setUserDetail(null);
+        setEditmode(false);
     };
 
     return (
@@ -180,7 +185,7 @@ const MemberManagerListTable = () => {
                                     title: '순번',
                                     sortable: false,
                                     textAlign: 'center',
-                                    render: (_: UserInfo, index: number) => <span>{index + 1}</span>,
+                                    render: (_: UserInfo, index: number) => <span>{users.length - index}</span>,
                                 },
                                 {
                                     accessor: 'loginId',
@@ -252,13 +257,34 @@ const MemberManagerListTable = () => {
                                 <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" defaultValue={userDetail?.username} readOnly />
 
                                 <label className="flex items-center">이메일</label>
-                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly defaultValue={userDetail?.email} />
+                                <input
+                                    type="text"
+                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${
+                                        editmode ? 'bg-white' : 'bg-gray-300'
+                                    }`}
+                                    readOnly
+                                    defaultValue={userDetail?.email}
+                                />
 
                                 <label className="flex items-center">업종</label>
-                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly defaultValue={userDetail?.industry} />
+                                <input
+                                    type="text"
+                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${
+                                        editmode ? 'bg-white' : 'bg-gray-300'
+                                    }`}
+                                    readOnly
+                                    defaultValue={userDetail?.industry}
+                                />
 
                                 <label className="flex items-center">업무분야</label>
-                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly defaultValue={userDetail?.bizCategory} />
+                                <input
+                                    type="text"
+                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${
+                                        editmode ? 'bg-white' : 'bg-gray-300'
+                                    }`}
+                                    readOnly
+                                    defaultValue={userDetail?.bizCategory}
+                                />
                             </div>
                         </div>
 
@@ -269,7 +295,9 @@ const MemberManagerListTable = () => {
                                 <label className="flex items-center">연락처</label>
                                 <input
                                     type="text"
-                                    className="col-span-7 rounded-md border border-gray-300 p-2"
+                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${
+                                        editmode ? 'bg-white' : 'bg-gray-300'
+                                    }`}
                                     readOnly
                                     value={userDetail?.telephoneHead ? `${userDetail?.telephoneHead} - ${userDetail?.telephoneMid} - ${userDetail?.telephoneTail}` : ''}
                                 />
@@ -278,19 +306,30 @@ const MemberManagerListTable = () => {
                                 <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" defaultValue={userDetail?.company} readOnly />
 
                                 <label className="flex items-center">부서</label>
-                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly defaultValue={userDetail?.department} />
+                                <input 
+                                    type="text" 
+                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${
+                                        editmode ? 'bg-white' : 'bg-gray-300'
+                                    }`} 
+                                    readOnly 
+                                    defaultValue={userDetail?.department} />
 
                                 <label className="flex items-center">직위</label>
-                                <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" readOnly defaultValue={userDetail?.position} />
+                                <input                                     type="text" 
+                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${
+                                        editmode ? 'bg-white' : 'bg-gray-300'
+                                    }`} 
+                                    readOnly
+                                    defaultValue={userDetail?.position} />
                             </div>
                         </div>
 
                         <div className="flex justify-end">
                             <div>
                                 <div className="flex items-end justify-center gap-4">
-                                    <button type="button" onClick={() => handleOpenUserDetail(userDetail?.loginId)} className="btn btn-grey">
+                                    {/* <button type="button" onClick={() => handleOpenUserDetail(userDetail?.loginId)} className="btn btn-grey">
                                         가득한
-                                    </button>
+                                    </button> */}
                                     <button type="button" onClick={handleOpenAuditLog} className="btn btn-dark">
                                         마스킹 해제
                                     </button>
@@ -343,7 +382,7 @@ const MemberManagerListTable = () => {
                                                         </div>
 
                                                         <div className="my-10 flex items-center justify-center pr-2">
-                                                            <button type="button" className="btn btn-dark" onClick={handleRegisterAuditLog} disabled={formData.purpose === ''}>
+                                                            <button type="button" className="btn btn-dark" onClick={() => { handleRegisterAuditLog(); handleOpenUserDetail(userDetail?.loginId); }} disabled={formData.purpose === ''}>
                                                                 완료
                                                             </button>
                                                         </div>

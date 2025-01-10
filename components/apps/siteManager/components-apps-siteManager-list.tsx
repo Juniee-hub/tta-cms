@@ -228,12 +228,6 @@ const SiteManagerListTable = () => {
                             },
                         ]}
                         highlightOnHover
-                        totalRecords={contentCodes.length}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        onRecordsPerPageChange={setPageSize}
-                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
                         minHeight={200}
                         withTableBorder={true}
                     />
@@ -547,12 +541,16 @@ const SiteManagerListTable = () => {
                                             <div className="datatables mt-6">
                                                 <DataTable<ContentVersion>
                                                     className="table-hover whitespace-nowrap"
-                                                    records={contentVersions?.map((record) => ({ ...record, key: `table-version-${record.contentType}` }))}
+                                                    records={contentVersions?.map((record, index) => ({
+                                                        ...record,
+                                                        key: `table-version-${record.contentType}`,
+                                                        reverseIndex: contentVersions.length - index, // 역순 계산
+                                                    }))}
                                                     columns={[
                                                         {
-                                                            accessor: 'contentId',
+                                                            accessor: 'reverseIndex',
                                                             title: '순번',
-                                                            sortable: true,
+                                                            sortable: false,
                                                             textAlign: 'center',
                                                         },
                                                         {
@@ -591,12 +589,6 @@ const SiteManagerListTable = () => {
                                                         },
                                                     ]}
                                                     highlightOnHover
-                                                    totalRecords={contentVersions?.length}
-                                                    recordsPerPage={pageSize}
-                                                    page={page}
-                                                    onPageChange={(p) => setPage(p)}
-                                                    onRecordsPerPageChange={setPageSize}
-                                                    recordsPerPageOptions={[10, 20, 30, 50, 100]}
                                                     minHeight={200}
                                                     withTableBorder={true}
                                                 />

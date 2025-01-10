@@ -60,8 +60,14 @@ const InfoProcessingLogListTable = () => {
         }
 
         const response = await postUserInfoAuditLogs(request, currentPage - 1, pageSize);
+        const sortedResponse = response.content
+            .map((data, index) => ({
+                ...data,
+                order: response.totalElements - ((currentPage - 1) * pageSize) - index // 역순으로 매기기
+            }));
+
         setAuditLogs(response.content);
-        setShowAuditLogs(response.content);
+        setShowAuditLogs(sortedResponse);
         setTotalRecords(response.totalElements);
     };
 
@@ -158,10 +164,10 @@ const InfoProcessingLogListTable = () => {
                     withColumnBorders
                     striped
                     highlightOnHover
-                    records={auditShowLogs.map((log, i) => ({ ...log, number: i + 1 }))}
+                    records={auditShowLogs}
                     columns={[
                         {
-                            accessor: 'number',
+                            accessor: 'order',
                             title: '순번',
                             sortable: true,
                             textAlign: 'center',

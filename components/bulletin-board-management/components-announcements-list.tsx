@@ -141,7 +141,7 @@ const ComponentsAnnouncementsList = () => {
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: y) => d !== col));
+            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
         } else {
             setHideCols([...hideCols, col]);
         }
