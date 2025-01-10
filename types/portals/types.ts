@@ -412,6 +412,7 @@ export interface GetBoardResponse {
     updatedDate: string;
     creator: string;
     updaterName: string;
+    files:[]
     fileId: number;
     fileName: string;
 }

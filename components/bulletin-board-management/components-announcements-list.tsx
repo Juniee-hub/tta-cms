@@ -110,10 +110,13 @@ const ComponentsAnnouncementsList = () => {
         });
         console.log('response api get update data levels', response);
     };
-
+    
     const handleGetBoard = async () => {
         const response = await postGetBoard({
             boardId: 2,
+            siteCodeId: 2,
+            boardType: 12,
+            faqClass: null,
         });
         console.log('response api get update data levels', response);
     };

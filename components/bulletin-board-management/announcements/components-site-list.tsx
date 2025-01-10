@@ -36,7 +36,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         faqClass: '',
         processStatus: '',
         secretFlag: 'Y',
-        potShowFlag: ''
+        potShowFlag: '',
+        files: [],
     };
 
     // show/hide
@@ -51,20 +52,23 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     const [updateModal, setUpdateModal] = useState<any>(false);
     const [date1, setDate1] = useState<any>(new Date());
     const [dateModify, setdateModify] = useState<any>(new Date());
-    const [file, setFile] = useState<any>(null);
+    const [files, setFiles] = useState<any>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [isEdit, setIsEdit] = useState<any>(false);
     const [search, setSearch] = useState('');
+    const [activeDeleteFile, setActiveDeleteFile] = useState(false);
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
         direction: 'asc',
     });
 
+    const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
+
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const { postGetBoards, postGetBoard, postDeleteBoard, postCreateBoard, postUpdateBoard } = useApiPortals();
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
-        if (search === null) {
+        if (keyword=== null) {
             setSearchType(null);
         }
     
@@ -74,7 +78,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             searchType: searchType,
             keyword: keyword,
         };
-
+        
         try {
             const response = await postGetBoards(requestData, page - 1, pageSize);
             setRecordsData(response.content);
@@ -83,11 +87,14 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             console.error('Error fetching board data:', error);
         }
     };
-
+    
     const handleGetBoard = async (boardId: number) => {
         try {
             const response = await postGetBoard({
                 boardId: boardId,
+                siteCodeId: siteCodeId,
+                boardType: 12,
+                faqClass: null,
             });
             return response;
         } catch (error) {
@@ -108,13 +115,16 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         console.log(defaultParams)
         setAddContactModal(!addContactModal);
         setIsEdit(false);
+        setDeleteFileIds([]);
+        setFiles([]);
     };
 
     const openUpdatePublication = () => {
         setParams(JSON.parse(JSON.stringify(params)));
-        console.log(params)
         setUpdateModal(!updateModal);
         setIsEdit(false);
+        setDeleteFileIds([]);
+        setFiles([]);
     };
 
     const changeValue = (e: any) => {
@@ -123,35 +133,54 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     };
 
     const handleTitleClick = async (boardId: number) => {
+
+        const requestData = {
+            boardId: boardId,
+            siteCodeId: siteCodeId,
+            boardType: 12,
+            faqClass: null,
+        };
+
         try {
-            const [boardDetails] = await Promise.all([ handleGetBoard(boardId), postGetBoard({ boardId }) ]);
+            const [boardDetails] = await Promise.all([ handleGetBoard(boardId), postGetBoard( requestData ) ]);
 
             if (boardDetails) {
                 setParams({
                     ...defaultParams,
                     ...boardDetails,
+                    files: boardDetails.files || []
                 });
                 setDate1(new Date(boardDetails.createdDate));
             }
             setUpdateModal(true);
+            setFiles( boardDetails && boardDetails.files || []);
         } catch (error) {
             console.error('Error fetching data:', error);
         }
     };
 
-    const handleFileChange = (e) => {
-        const uploadedFile = e.target.files[0];
-        if (uploadedFile) {
-            setFile(uploadedFile);
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const selectedFile = e.target.files?.[0];
+
+        if (selectedFile) {
+            setFiles([...files, selectedFile]);
+            setActiveDeleteFile(true);
         }
     };
 
     const handleRemoveFile = () => {
-        setFile(null);
+        setFiles((prevFiles) => {
+            const updatedFiles = [...prevFiles];
+            updatedFiles.pop(); // Remove the last file
+            return updatedFiles;
+        });
+        setActiveDeleteFile(false);
     };
 
     const handleUploadClick = () => {
-        fileInputRef.current?.click();
+        if (fileInputRef.current) {
+            fileInputRef.current.click();
+        }
     };
 
     const handleAdd = async () => {
@@ -162,10 +191,12 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         };
 
         try {
-            const response = await postCreateBoard(file, reqDTO);
+            const response = await postCreateBoard(files, reqDTO);
             setAddContactModal(!addContactModal);
             setIsEdit(false);
             fetchBoardData(page);
+            setFiles([]);
+            setParams(defaultParams);
             toast({
                 title: 'Create Success',
             });
@@ -181,15 +212,19 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         const reqDTO: UpdateBoardRequest = {
             ...params,
             siteCodeId: siteCodeId,
-            deleteFileId: [],
+            faqClass: null,
+            deleteFileId: deleteFileIds
         };
 
         try {
             console.log(params)
-            const response = await postUpdateBoard(file, reqDTO);
+            const response = await postUpdateBoard(files, reqDTO);
             setUpdateModal(!updateModal);
+            setParams(defaultParams);
             setIsEdit(false);
             fetchBoardData(page);
+            setDeleteFileIds([]);
+            setFiles([]);
             toast({
                 title: 'Update Success',
             });
@@ -222,6 +257,11 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             }
     };
 
+    const handleSetFileDeleteIds = (fileId: number) => {
+        setDeleteFileIds([...deleteFileIds, fileId]);
+        setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
+    };
+
     const cols = [
         // { accessor: 'turn', title: '순번' },
         { accessor: 'title', title: '제목' },
@@ -244,6 +284,10 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     useEffect(() => {
         fetchBoardData(page);
     }, [page]);
+
+    useEffect(() => {
+        console.log("@@@@@@@@", files)
+    }, [files]);
 
     useEffect(() => {
         setPage(1);
@@ -503,15 +547,33 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                             type="text"
                                                             id="attachment"
                                                             placeholder="No file selected"
-                                                            value={file ? file.name : ''}
+                                                            value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
                                                             readOnly
-                                                            className={`form-input rounded-l-none ${file && 'rounded-none'}`}
+                                                            className={`form-input rounded-l-none ${files.length > 0 && 'rounded-none'}`}
                                                         />
-                                                        {file && (
+
+                                                        {activeDeleteFile && (
                                                             <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
                                                                 파일삭제
                                                             </button>
                                                         )}
+                                                    </div>
+                                                </div>
+                                                <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
+                                                    <div className="w-24 shrink-0"></div>
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        {files.length > 0 &&
+                                                            files.map((file: any, index: number) => (
+                                                                <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
+                                                                    <IconPdf className="!h-5 !w-5" />
+                                                                    <span>{file.fileName || file.name}</span>
+                                                                    {file.fileId && (
+                                                                        <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)}>
+                                                                            <IconX />
+                                                                        </button>
+                                                                    )}
+                                                                </div>
+                                                            ))}
                                                     </div>
                                                 </div>
 
@@ -539,7 +601,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
                 
                 <Transition appear show={updateModal} as={Fragment}>
-                    <Dialog as="div" open={updateModal} onClose={openUpdatePublication} className="relative z-50">
+                    <Dialog as="div" open={updateModal} onClose={() => { openUpdatePublication();  }} className="relative z-50">
                         <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                             <div className="fixed inset-0 bg-[black]/60" />
                         </Transition.Child>
@@ -572,20 +634,21 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                     <label htmlFor="title" className="w-24 shrink-0">
                                                         제목
                                                     </label>
-                                                    <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} readOnly />
+                                                    <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
                                                 </div>
                                                 
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="createdDate" className="w-24 shrink-0">
                                                         등록일
                                                     </label>
-                                                    <input 
-                                                        type="text" 
-                                                        id="createdDate" 
-                                                        value={formatDate(params.createdDate)} 
-                                                        className="form-input" 
-                                                        readOnly
+                                                    <Flatpickr
+                                                        value={date1}
+                                                        options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                        className="form-input"
+                                                        onChange={(date) => setDate1(date)}
+                                                        disabled={isEdit}
                                                     />
+                                                    <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
                                                 </div>
 
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -593,38 +656,43 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                         첨부파일
                                                     </label>
                                                     <div className="flex grow">
+                                                        <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
+                                                            파일선택
+                                                        </button>
+                                                        <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
                                                         <input
                                                             type="text"
                                                             id="attachment"
-                                                            placeholder="No file"
-                                                            value={file ? file.name : ''}
+                                                            placeholder="No file selected"
+                                                            value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
                                                             readOnly
-                                                            className={`form-input rounded-l-none ${file && 'rounded-none'}`}
+                                                            className={`form-input rounded-l-none ${files.length > 0 && 'rounded-none'}`}
                                                         />
+
+                                                        {activeDeleteFile && (
+                                                            <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
+                                                                파일삭제
+                                                            </button>
+                                                        )}
                                                     </div>
                                                 </div>
-
-                                                {/* {params.turn && (
-                                                    <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                        <label className="w-24 shrink-0" htmlFor="dateExport">
-                                                            수정일
-                                                        </label>
-                                                        <Flatpickr
-                                                            value={dateModify}
-                                                            options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
-                                                            className="form-input"
-                                                            onChange={(date) => setdateModify(date)}
-                                                            disabled={isEdit}
-                                                        />
-                                                        <input type="text" id="dateExport" value={dateModify} readOnly className="hidden" />
+                                                <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
+                                                    <div className="w-24 shrink-0"></div>
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        {files.length > 0 &&
+                                                            files.map((file: any, index: number) => (
+                                                                <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
+                                                                    <IconPdf className="!h-5 !w-5" />
+                                                                    <span>{file.fileName || file.name}</span>
+                                                                    {file.fileId && (
+                                                                        <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)}>
+                                                                            <IconX />
+                                                                        </button>
+                                                                    )}
+                                                                </div>
+                                                            ))}
                                                     </div>
-                                                )} */}
-                                                {/* <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="author" className="w-24 shrink-0">
-                                                        작성자
-                                                    </label>
-                                                    <input id="author" type="text" placeholder="작성자를 입력해 주세요" className="form-input" value={params.creator} readOnly />
-                                                </div> */}
+                                                </div>
                                                 <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0" htmlFor="desc">
                                                         내용
@@ -635,8 +703,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                         className="form-textarea min-h-[130px] resize-none"
                                                         placeholder="내용을 입력해주세요."
                                                         value={params.content}
-                                                        // onChange={(e) => changeValue(e)}
-                                                        readOnly
+                                                        onChange={(e) => changeValue(e)}
+                                                        // readOnly
                                                     ></textarea>
                                                 </div>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
@@ -668,30 +736,6 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                         </label>
                                                     </div>
                                                 </div>
-                                                {/* <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="attachment" className="w-24 shrink-0">
-                                                        첨부파일
-                                                    </label>
-                                                    <div className="flex grow">
-                                                        <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
-                                                            파일선택
-                                                        </button>
-                                                        <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
-                                                        <input
-                                                            type="text"
-                                                            id="attachment"
-                                                            placeholder="No file selected"
-                                                            value={file ? file.name : ''}
-                                                            readOnly
-                                                            className={`form-input rounded-l-none ${file && 'rounded-none'}`}
-                                                        />
-                                                        {file && (
-                                                            <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
-                                                                파일삭제
-                                                            </button>
-                                                        )}
-                                                    </div>
-                                                </div> */}
 
                                                 <div className={`mt-8 flex items-center justify-end`}>
                                                     <button type="button" className="btn btn-outline-dark" onClick={openUpdatePublication}>

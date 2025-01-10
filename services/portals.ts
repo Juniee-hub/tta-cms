@@ -434,7 +434,7 @@ export const useApiPortals = () => {
             file.forEach((f) => {
                 // exist file is not File type, so skip exist File
                 if (f instanceof File || !f.fileId) {
-                    formData.append('files', f);
+                    formData.append('file', f);
                 }
             });
         } else {
@@ -484,6 +484,11 @@ export const useApiPortals = () => {
     const postUserInfos = async (data: GetUserInfosRequest, page = 0, size = 20): Promise<GetUserInfosResponse> => {
         const url = `/api/v1/portal/cms/users/get-user-infos?page=${page}&size=${size}`;
         return postData<GetUserInfosResponse>(url, data);
+    };
+    
+    //postUserInfos
+    const postUserInfosAll = async (data: GetUserInfosRequest): Promise<GetUserInfosResponse> => {
+        return postData<GetUserInfosResponse>('/api/v1/portal/cms/users/get-user-infos', data);
     };
 
     //postUserInfoDetail
@@ -539,9 +544,9 @@ export const useApiPortals = () => {
         return postData<void>('/api/v1/portal/cms/auths/change-master', params);
     };
 
-    const postGetAuths = async (page = 0, size = 20): Promise<AuthInfoResponse> => {
+    const postGetAuths = async (params, page = 0, size = 20): Promise<AuthInfoResponse> => {
         const url = `/api/v1/portal/cms/auths/get-auths?page=${page}&size=${size}`;
-        return postData<AuthInfoResponse>(url, {});
+        return postData<AuthInfoResponse>(url, params);
     };
 
     const postCreateAuth = async (params: CreateAuthRequest): Promise<void> => {
@@ -618,6 +623,7 @@ export const useApiPortals = () => {
         postUpdatePrivacy,
         postUserInfos,
         postUserInfoDetail,
+        postUserInfosAll,
         postMaskedUserInfo,
         postUserInfoAuditLog,
         postUserDelete,

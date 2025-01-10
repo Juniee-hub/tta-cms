@@ -455,6 +455,9 @@ export interface UpdateDataLevelsRequest {
 
 export interface GetBoardRequest {
     boardId: number;
+    siteCodeId: number;
+    boardType: number;
+    faqClass: number | null;
 }
 
 export interface GetBoardsRequest {

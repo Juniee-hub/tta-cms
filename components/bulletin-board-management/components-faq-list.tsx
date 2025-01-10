@@ -47,7 +47,7 @@ const ComponentsFaqList = () => {
     // });
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
-        if (search === null) {
+        if (keyword=== null) {
             setSearchType(null);
         }
 
@@ -63,21 +63,24 @@ const ComponentsFaqList = () => {
                 pageSize
             );
             const sortedResponse = response.content
-                .map((data, index) => ({
-                    ...data,
-                    order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
-                }));
+            .map((data, index) => ({
+                ...data,
+                order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
+            }));
             setRecordsData(sortedResponse);
             setTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error fetching board data:', error);
         }
     };
-
+    
     const handleGetBoard = async (boardId: number) => {
         try {
             const response = await postGetBoard({
                 boardId: boardId,
+                siteCodeId: 2,
+                boardType: 13,
+                faqClass: null,
             });
             return response;
         } catch (error) {

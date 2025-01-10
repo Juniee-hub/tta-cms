@@ -73,7 +73,7 @@ const ComponentsDataRoomList = () => {
     const { postCreateBoard, postGetBoards, postGetBoard, postDeleteBoard, postUpdateBoard } = useApiPortals();
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
-        if (search === null) {
+        if (keyword=== null) {
             setSearchType(null);
         }
         
@@ -103,6 +103,9 @@ const ComponentsDataRoomList = () => {
         try {
             const response = await postGetBoard({
                 boardId: boardId,
+                siteCodeId: 2,
+                boardType: 15,
+                faqClass: null,
             });
             return response;
         } catch (error) {
