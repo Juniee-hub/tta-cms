@@ -68,7 +68,7 @@ const TermsManagerListTable = () => {
     const { postGetPrivacys, postGetPrivacy, postUpdatePrivacy, postCreatePrivacy } = useApiPortals();
 
     const fetchPrivacys = async (searchType=searchtype, keyword = search) => {
-        if (search === null) {
+        if (keyword=== null) {
             setSearchType(null);
         }
 

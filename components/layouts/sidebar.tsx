@@ -16,6 +16,14 @@ type BreadProp = {
     setBreadcrumbs: (newBreadcrumbs: string[]) => void;
     setActiveMenuName: (currentLabel: string) => void;
 };
+interface Menu {
+    cmsMenuId: number;
+    cmsMenuNmKr: string;
+    activeFlag: string;
+    displayOrder: number;
+    upMenuId: number | null;
+    subMenus: Menu[];
+}
 
 const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     const { postGetMenuAuths } = useApiPortals();
@@ -32,13 +40,39 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
         setBreadcrumbs([...parentLabels, currentLabel]);
         setActiveMenuName(currentLabel);
     };
+    const [filteredMenuData, setFilteredMenuData] = useState<any[]>([]);
 
     const fetchMenuData = async () => {
         try {
             const response = await postGetMenuAuths({});
-            console.log(response)
+            const activeMenus = response?.filter((menu: Menu) => menu.activeFlag === 'Y') || [];
+
+            const filterByResponse = (menuArray: any[], activeMenuList: Menu[]) => {
+                return menuArray.reduce((acc: any[], current: any) => {
+                    const foundMenu = activeMenuList.find((menu: Menu) => menu.cmsMenuNmKr === current.label);
+
+                    if (foundMenu) {
+                        const newMenu = { ...current };
+
+                        if (current.submenu) {
+                            newMenu.submenu = filterByResponse(current.submenu, foundMenu.subMenus);
+                        }
+                        if (current.subSubmenu) {
+                            newMenu.subSubmenu = filterByResponse(current.subSubmenu, foundMenu.subMenus);
+                        }
+                        if (current.sub2Submenu) {
+                            newMenu.sub2Submenu = filterByResponse(current.sub2Submenu, foundMenu.subMenus);
+                        }
+                        acc.push(newMenu);
+                    }
+                    return acc;
+                }, []);
+            };
+
+            const filteredData = filterByResponse(menuData, activeMenus);
+            setFilteredMenuData(filteredData);
         } catch (error) {
-            console.error('Error fetching board data:', error);
+            console.error('Error fetching menu data:', error);
         }
     };
 
@@ -49,7 +83,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     useEffect(() => {
         setActivePath(window.location.pathname);
 
-        menuData.forEach((item) => {
+        filteredMenuData.forEach((item) => {
             if (item.href === pathName) {
                 setSubmenuOpen((prev) => ({
                     ...prev,
@@ -203,7 +237,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
 
                 <PerfectScrollbar className="h-[calc(100vh-80px)]">
                     <ul className="space-y-1 p-4">
-                        {menuData.map((item, index) => (
+                        {filteredMenuData.map((item, index) => (
                             <li key={index} className="menu nav-item">
                                 {item.href ? (
                                     <Link

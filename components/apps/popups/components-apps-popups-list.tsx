@@ -22,6 +22,7 @@ const defaultValues = {
     startDate: new Date(),
     endDate: new Date(),
     notAgainFlag: 'Y',
+    imageUrl: ''
 };
 
 const PopUpsListTable = () => {
@@ -51,6 +52,7 @@ const PopUpsListTable = () => {
     const [editmode, setEditmode] = useState(false);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [formData, setFormData] = useState(defaultValues);
+    const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
 
     // const useBase64Image = (imageUrl: string): string | null => {
     //     const [base64Image, setBase64Image] = useState<string | null>(null);
@@ -98,6 +100,13 @@ const PopUpsListTable = () => {
 
     const handleRemoveFile = () => {
         setFile(null);
+        
+        // imageUrl에서 fileId 추출
+        const parts = formData.imageUrl.split("/");
+        const lastPart = parts[parts.length - 1];
+        const extractedNumber = lastPart ? parseInt(lastPart.match(/\d+/)[0], 10) : 1;
+        
+        setDeleteFileIds([...deleteFileIds, extractedNumber]);
         setImagePreview('');
         if (imagePreview) {
             URL.revokeObjectURL(imagePreview);
@@ -117,7 +126,7 @@ const PopUpsListTable = () => {
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const fetchPopupInfos = async (page: number, searchType = searchtype, keyword = search) => {
-        if (search === null) {
+        if (keyword=== null) {
             setSearchType(null);
         }
     
@@ -181,7 +190,7 @@ const PopUpsListTable = () => {
             ...formData,
             popupId,
             activeFlag: 'Y',
-            deleteFileIds: [],
+            deleteFileIds: deleteFileIds,
         };
 
         try {
@@ -190,6 +199,8 @@ const PopUpsListTable = () => {
             setModal3(false);
             setEditmode(false);
             fetchPopupInfos(page);
+            setFile([]);
+            setDeleteFileIds([]);
             toast({
                 title: 'Update Success',
             });
@@ -419,88 +430,6 @@ const PopUpsListTable = () => {
                                                         </div>
                                                     </div>
 
-                                                    {/* <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
-                                                        <label htmlFor="registrationDate" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
-                                                            등록일
-                                                        </label>
-                                                        <div className="relative w-full">
-                                                            <input
-                                                                id="registrationDate"
-                                                                type="text"
-                                                                placeholder="2024. 10. 10 (단순표출)"
-                                                                className="form-input w-full pr-10"
-                                                                value={formData.startDate}
-                                                                onChange={(e) => setFormData((prev) => ({ ...prev, registrationDate: e.target.value }))}
-                                                            />
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
-                                                        <label htmlFor="registeredBy" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
-                                                            등록자
-                                                        </label>
-                                                        <div className="relative w-full">
-                                                            <input
-                                                                id="registeredBy"
-                                                                type="text"
-                                                                placeholder="김표준 (단순표출)"
-                                                                className="form-input w-full pr-10"
-                                                                value={formData.endDate}
-                                                                onChange={(e) => setFormData((prev) => ({ ...prev, registeredBy: e.target.value }))}
-                                                            />
-                                                        </div>
-                                                    </div> */}
-
-                                                    {/* <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
-                                                        <label htmlFor="lastModifiedDate" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
-                                                            마지막 수정일
-                                                        </label>
-                                                        <div className="relative w-full">
-                                                            <input
-                                                                id="lastModifiedDate"
-                                                                type="text"
-                                                                placeholder="2024. 10. 20 (단순표출)"
-                                                                className="form-input w-full pr-10"
-                                                                value={formData.updatedDate}
-                                                                onChange={(e) => setFormData((prev) => ({ ...prev, updatedDate: e.target.value }))}
-                                                            />
-                                                            {formData.updatedDate && (
-                                                                <button
-                                                                    type="button"
-                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
-                                                                    onClick={() => setFormData((prev) => ({ ...prev, updatedDate: '' }))}
-                                                                >
-                                                                    <IconX className="h-4 w-4" />
-                                                                </button>
-                                                            )}
-                                                        </div>
-                                                    </div> */}
-
-                                                    {/* <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
-                                                        <label htmlFor="lastModifiedBy" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
-                                                            마지막 수정자
-                                                        </label>
-                                                        <div className="relative w-full">
-                                                            <input
-                                                                id="lastModifiedBy"
-                                                                type="text"
-                                                                placeholder="김표준 (단순표출)"
-                                                                className="form-input w-full pr-10"
-                                                                value={formData.createdDate}
-                                                                onChange={(e) => setFormData((prev) => ({ ...prev, createdDate: e.target.value }))}
-                                                            />
-                                                            {formData.createdDate && (
-                                                                <button
-                                                                    type="button"
-                                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
-                                                                    onClick={() => setFormData((prev) => ({ ...prev, createdDate: '' }))}
-                                                                >
-                                                                    <IconX className="h-4 w-4" />
-                                                                </button>
-                                                            )}
-                                                        </div>
-                                                    </div> */}
-
                                                     <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
                                                         <label htmlFor="image" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                             이미지
@@ -536,7 +465,7 @@ const PopUpsListTable = () => {
                                                                 className="form-input w-full"
                                                             />
                                                             {file && (
-                                                                <button type="button" className="btn btn-danger shrink-0" onClick={handleRemoveFile}>
+                                                                <button type="button" className="btn btn-danger shrink-0" onClick={() => handleRemoveFile(file.fildId)}>
                                                                     파일삭제
                                                                 </button>
                                                             )}

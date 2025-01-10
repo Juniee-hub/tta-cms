@@ -48,7 +48,7 @@ const InfoProcessingLogListTable = () => {
     const pageSize = 20; // Number of rows per page
 
     const fetchUserInfoAuditLogs = async (currentPage: number, searchType = searchtype, keyword = search) => {
-        if (search === null) {
+        if (keyword=== null) {
             setSearchType(null);
         }
 

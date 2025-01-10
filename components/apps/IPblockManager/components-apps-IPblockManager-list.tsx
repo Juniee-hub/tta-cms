@@ -47,7 +47,7 @@ const IPblockManagerListTable = () => {
     const { postGetIps, postGetIp, postUpdateIpInfo, postCreateIpInfo } = useApiPortals();
 
     const fetchIpData = async (permitFlag: string, searchType=searchtype, keyword = search) => {
-        if (search === null) {
+        if (keyword=== null) {
             setSearchType(null);
         }
 

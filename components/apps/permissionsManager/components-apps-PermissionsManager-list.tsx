@@ -122,8 +122,14 @@ const PermissionsManagerListTable = () => {
     };
 
     const fetchAuths = async (page: number) => {
+        
+        const requestData = {
+            searchType : "",
+            keyword : ""
+        }
+
         try {
-            const response = await postGetAuths(page - 1, pageSize);
+            const response = await postGetAuths(requestData, page - 1, pageSize);
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
@@ -239,7 +245,7 @@ const PermissionsManagerListTable = () => {
                                 textAlign: 'center',
                                 render: (record: AuthInfo) => (
                                     <div className="flex justify-center">
-                                        <button onClick={() => openUserDetail(record.authId)} className="w-full text-left text-blue-500 underline">
+                                        <button onClick={() => openUserDetail(record.authId)} className="w-full text-center text-blue-500 underline">
                                             {record.authName}
                                         </button>
                                     </div>
@@ -263,7 +269,7 @@ const PermissionsManagerListTable = () => {
                                 sortable: true,
                                 textAlign: 'center',
                                 render: (record: AuthInfo) => (
-                                    <div className="flex h-8 w-12 items-center justify-center rounded-md shadow-md transition-colors duration-200">
+                                    <div className="flex item-center justify-center">
                                         <button
                                             type="button"
                                             className="btn btn-danger text-nowrap"
