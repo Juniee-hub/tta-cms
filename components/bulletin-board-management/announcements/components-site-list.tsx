@@ -81,7 +81,13 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         
         try {
             const response = await postGetBoards(requestData, page - 1, pageSize);
-            setRecordsData(response.content);
+            const sortedResponse = response.content
+                .map((data, index) => ({
+                    ...data,
+                    order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
+                }));
+    
+            setRecordsData(sortedResponse);
             setTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error fetching board data:', error);
@@ -161,13 +167,18 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
-
+    
         if (selectedFile) {
-            setFiles([...files, selectedFile]);
+            setFiles(prevFiles => [...prevFiles, selectedFile]);
             setActiveDeleteFile(true);
+    
+            // 파일 입력 요소를 리셋하여 같은 파일을 다시 선택할 수 있도록 함
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
         }
     };
-
+    
     const handleRemoveFile = () => {
         setFiles((prevFiles) => {
             const updatedFiles = [...prevFiles];
@@ -257,9 +268,13 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             }
     };
 
-    const handleSetFileDeleteIds = (fileId: number) => {
-        setDeleteFileIds([...deleteFileIds, fileId]);
-        setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
+    const handleSetFileDeleteIds = (file: any) => {
+        if (file && file.fileId) {
+            setDeleteFileIds([...deleteFileIds, file.fileId]);
+            setFiles((prevFiles) => prevFiles.filter((file_: any) => file_.fileId !== file.fileId));
+        } else if (file && !file.fileId) {
+            setFiles((prevFiles) => prevFiles.filter((file_: any) => file_.name !== file.name));
+        }
     };
 
     const cols = [
@@ -285,9 +300,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         fetchBoardData(page);
     }, [page]);
 
-    useEffect(() => {
-        console.log("@@@@@@@@", files)
-    }, [files]);
+    // useEffect(() => {
+    // }, [files]);
 
     useEffect(() => {
         setPage(1);
@@ -353,11 +367,10 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                         records={recordsData}
                         columns={[
                             {
-                                accessor: 'index',
+                                accessor: 'order',
                                 title: '순번',
                                 sortable: false,
                                 textAlign: 'center',
-                                render: (_: GetBoardsItem, index: number) => <span>{recordsData.length - index}</span>,
                             },
                             {
                                 accessor: 'title',
@@ -534,6 +547,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                         onChange={(e) => changeValue(e)}
                                                     ></textarea>
                                                 </div>
+
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="attachment" className="w-24 shrink-0">
                                                         첨부파일
@@ -552,11 +566,11 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                             className={`form-input rounded-l-none ${files.length > 0 && 'rounded-none'}`}
                                                         />
 
-                                                        {activeDeleteFile && (
+                                                        {/* {activeDeleteFile && (
                                                             <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
                                                                 파일삭제
                                                             </button>
-                                                        )}
+                                                        )} */}
                                                     </div>
                                                 </div>
                                                 <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
@@ -567,11 +581,14 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                                 <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
                                                                     <IconPdf className="!h-5 !w-5" />
                                                                     <span>{file.fileName || file.name}</span>
-                                                                    {file.fileId && (
+                                                                    {/* {file.fileId && (
                                                                         <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)}>
                                                                             <IconX />
                                                                         </button>
-                                                                    )}
+                                                                    )} */}
+                                                                    <button type="button" onClick={() => handleSetFileDeleteIds(file)}>
+                                                                        <IconX />
+                                                                    </button>
                                                                 </div>
                                                             ))}
                                                     </div>
@@ -669,11 +686,11 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                             className={`form-input rounded-l-none ${files.length > 0 && 'rounded-none'}`}
                                                         />
 
-                                                        {activeDeleteFile && (
+                                                        {/* {activeDeleteFile && (
                                                             <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
                                                                 파일삭제
                                                             </button>
-                                                        )}
+                                                        )} */}
                                                     </div>
                                                 </div>
                                                 <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
@@ -684,15 +701,19 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                                 <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
                                                                     <IconPdf className="!h-5 !w-5" />
                                                                     <span>{file.fileName || file.name}</span>
-                                                                    {file.fileId && (
+                                                                    {/* {file.fileId && (
                                                                         <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)}>
                                                                             <IconX />
                                                                         </button>
-                                                                    )}
+                                                                    )} */}
+                                                                    <button type="button" onClick={() => handleSetFileDeleteIds(file)}>
+                                                                        <IconX />
+                                                                    </button>
                                                                 </div>
                                                             ))}
                                                     </div>
                                                 </div>
+                                                
                                                 <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0" htmlFor="desc">
                                                         내용

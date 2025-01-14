@@ -54,6 +54,7 @@ const ComponentsQAndAList = () => {
     const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
+    const [updateModal, setUpdateModal] = useState<any>(false);
     const [date1, setDate1] = useState<any>('2024-11');
     const [modal2, setModal2] = useState(false);
     const [search, setSearch] = useState('');
@@ -136,13 +137,13 @@ const ComponentsQAndAList = () => {
     const openCreateNewAws = async () => {
         try {
             const response = await postCreateAnswers({
-                boardId: 1,
+                boardId: params.boardId,
                 answer: params.description,
             });
 
             if (response) {
                 openAddPublication();
-                fetchBoardData();
+                fetchBoardData(page);
             }
         } catch (error) {
             console.error('Error:', error);
@@ -231,7 +232,7 @@ const ComponentsQAndAList = () => {
                         </select>
 
 
-                    <div className="w-full">
+                        <div className="w-full">
                             <div className="flex">
                                 <input 
                                     type="text" 
@@ -437,7 +438,7 @@ const ComponentsQAndAList = () => {
                                                     <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddPublication}>
                                                         목록
                                                     </button>
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openCreateNewAws}>
                                                         등록
                                                     </button>
                                                 </div>

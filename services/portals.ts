@@ -410,10 +410,15 @@ export const useApiPortals = () => {
     //postCreateBoard
     const postCreateBoard = async (file: File, reqDTO: CreateBoardRequest): Promise<any> => {
         const formData = new FormData();
-
+        
         // 파일이 있는 경우, FormData에 파일을 추가
-        if (file) {
-            formData.append('file', file);
+        if (file && file.length > 0) {
+            file.forEach((f) => {
+                // exist file is not File type, so skip exist File
+                if (f instanceof File || !f.fileId) {
+                    formData.append('file', f);
+                }
+            });
         } else {
             // 파일이 없으면 빈 파일을 FormData에 추가
             const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
@@ -468,6 +473,11 @@ export const useApiPortals = () => {
     //postUpdateAnswer
     const postUpdateFaq = async (params: UpdateFaqRequest): Promise<void> => {
         return postData<void>('/api/v1/portal/cms/boards/update-faq', params);
+    };
+
+    //postUpdateAnswer
+    const postGetFaqClass = async (): Promise<void> => {
+        return postData<void>('/api/v1/portal/cms/boards/get-faq-class', {});
     };
 
     // postGetAnswers
@@ -645,6 +655,7 @@ export const useApiPortals = () => {
         postCreateAnswers,
         postUpdateAnswer,
         postUpdateFaq,
+        postGetFaqClass,
         postGetIps,
         postCreateIpInfo,
         postUpdateIpInfo,

@@ -41,6 +41,7 @@ const ComponentsFaqList = () => {
     const [date, setDate] = useState<any>('2024-11-13');
     // const [modal2, setModal2] = useState(false);
     const [search, setSearch] = useState('');
+    const [errorModal, setErrorModal] = useState(false);
     // const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
     //     columnAccessor: 'id',
     //     direction: 'asc',
@@ -63,10 +64,10 @@ const ComponentsFaqList = () => {
                 pageSize
             );
             const sortedResponse = response.content
-            .map((data, index) => ({
-                ...data,
-                order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
-            }));
+                .map((data, index) => ({
+                    ...data,
+                    order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
+                }));
             setRecordsData(sortedResponse);
             setTotalRecords(response.totalElements);
         } catch (error) {
@@ -103,7 +104,7 @@ const ComponentsFaqList = () => {
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: y) => d !== col));
+            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
         } else {
             setHideCols([...hideCols, col]);
         }
@@ -127,6 +128,7 @@ const ComponentsFaqList = () => {
                     answerId: answersResponse[0].answerId,
                 });
                 setDate1(new Date(boardDetails.createdDate));
+                setDate(new Date(boardDetails.updatedDate));
             } else if (boardDetails) {
                 setParams({
                     ...defaultParams,
@@ -150,8 +152,10 @@ const ComponentsFaqList = () => {
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const { toast } = useToast();
-    const { postGetAnswers, postGetBoards, postGetBoard, postDeleteBoard, postCreateFaq, postUpdateFaq } = useApiPortals();
+    const { postGetAnswers, postGetBoards, postGetBoard, postDeleteBoard, postCreateFaq, postUpdateFaq, postGetFaqClass } = useApiPortals();
     const [modeEdit, setModeEdit] = useState<boolean>(false);
+    const [faqClasses, setFaqClasses] = useState<any>([]); // FAQ Class 목록 상태
+
     // const [answers, setAnswers] = useState<Answer[]>([]);
     // const [answersDetail, setAnswersDetail] = useState<Answer>();
 
@@ -160,14 +164,21 @@ const ComponentsFaqList = () => {
     };
 
     const openUpdateNewAws = async () => {
+
+        const selectedFaqClass = faqClasses.find(faqClass => faqClass.faqClassNm === params.faqClass);
+        const updatedParams = {
+            ...params,
+            faqClass: selectedFaqClass ? selectedFaqClass.faqClassId : params.faqClass,
+        };
+
         try {
             postUpdateFaq({
-                boardId: params.boardId,
-                title: params.title,
-                question: params.content,
-                answerId: params.answerId,
-                answer: params.answer,
-                faqClass: params.faqClass,
+                boardId: updatedParams.boardId,
+                title: updatedParams.title,
+                question: updatedParams.content,
+                answerId: updatedParams.answerId,
+                answer: updatedParams.answer,
+                faqClass: updatedParams.faqClass,
             });
             setAddContactModal(false);
             fetchBoardData(currentPage);
@@ -217,6 +228,19 @@ const ComponentsFaqList = () => {
     //         console.error('Error fetching answers:', error);
     //     }
     // };
+    const fetchFaqClasses = async () => {
+        try {
+            const response = await postGetFaqClass();
+            setFaqClasses(response);
+
+        } catch (error) {
+            console.error('FAQ Class 데이터를 가져오는 중 오류가 발생했습니다:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchFaqClasses(); // 컴포넌트가 마운트될 때 데이터 가져오기
+    }, []);
 
     useEffect(() => {
         fetchBoardData(currentPage);
@@ -376,7 +400,8 @@ const ComponentsFaqList = () => {
                                                 />
                                                 <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
                                             </div>
-                                            {params.turn && (
+
+                                            {modeEdit && (
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0" htmlFor="dateExport">
                                                         수정일
@@ -390,7 +415,8 @@ const ComponentsFaqList = () => {
                                                     <input type="text" id="dateExport" value={date} readOnly className="hidden" />
                                                 </div>
                                             )}
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+
+                                            {/* <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="dateExport">
                                                     수정일
                                                 </label>
@@ -401,9 +427,10 @@ const ComponentsFaqList = () => {
                                                     onChange={(date) => setDate(date)}
                                                 />
                                                 <input type="text" id="dateExport" value={date} readOnly className="hidden" />
-                                            </div>
+                                            </div> */}
+
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label className="w-24 shrink-0" htmlFor="division">
+                                                <label className="w-24 shrink-0" htmlFor="faqClass">
                                                     구분
                                                 </label>
                                                 <select
@@ -412,13 +439,16 @@ const ComponentsFaqList = () => {
                                                     className="form-select"
                                                     value={params.faqClass || ''}
                                                     onChange={(e) => changeValue(e)}
-                                                >
+                                                    >
                                                     <option value="">선택해주세요</option>
-                                                    <option value="1">사이트이용</option>
-                                                    <option value="2">사이트구분</option>
-                                                    <option value="3">표준화포탈</option>
-                                                </select>
+                                                        {faqClasses.map((faqClass) => (
+                                                            <option key={faqClass.faqClassId} value={faqClass.faqClassNm}>
+                                                                {faqClass.faqClassNm}
+                                                    </option>
+                                                    ))}
+                                                </select>                                                
                                             </div>
+
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="title" className="w-24 shrink-0">
                                                     제목
@@ -465,11 +495,32 @@ const ComponentsFaqList = () => {
                                                     목록
                                                 </button>
                                                 {modeEdit ? (
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openUpdateNewAws}>
+                                                    <button 
+                                                        type="button" 
+                                                        className="btn btn-primary ltr:ml-3 rtl:mr-3" 
+                                                        onClick={() => {
+                                                            if (params.faqClass === "") {
+                                                                setErrorModal(true);
+                                                                return;
+                                                            }
+                                                            openUpdateNewAws()
+                                                        }}
+                                                    >
                                                         수정
                                                     </button>
                                                 ) : (
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openCreateNewAws}>
+                                                    // <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openCreateNewAws}>
+                                                    <button 
+                                                        type="button" 
+                                                        className="btn btn-primary ltr:ml-3 rtl:mr-3" 
+                                                        onClick={() => {
+                                                            if (params.faqClass === "") {
+                                                                setErrorModal(true);
+                                                                return;
+                                                            }
+                                                            openCreateNewAws()
+                                                        }}
+                                                    >
                                                         등록
                                                     </button>
                                                 )}
@@ -482,49 +533,54 @@ const ComponentsFaqList = () => {
                     </div>
                 </Dialog>
             </Transition>
-            {/* 
-            <Transition appear show={modal2} as={Fragment}>
-                <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
-                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
-                        <div className="fixed inset-0" />
+
+            <Transition appear show={errorModal} as={Fragment}>
+                <Dialog as="div" open={errorModal} onClose={() => setErrorModal(false)} className="relative z-[1050]">
+                    <Transition.Child
+                        as={Fragment}
+                        enter="ease-out duration-300"
+                        enterFrom="opacity-0"
+                        enterTo="opacity-100"
+                        leave="ease-in duration-200"
+                        leaveFrom="opacity-100"
+                        leaveTo="opacity-0"
+                    >
+                        <div className="fixed inset-0 bg-black bg-opacity-25" />
                     </Transition.Child>
-                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                        <div className="flex min-h-screen items-center justify-center px-4">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 scale-95"
-                                enterTo="opacity-100 scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 scale-100"
-                                leaveTo="opacity-0 scale-95"
-                            >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+
+                    <div className="fixed inset-0 z-50 flex items-center justify-center">
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0 scale-95"
+                            enterTo="opacity-100 scale-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100 scale-100"
+                            leaveTo="opacity-0 scale-95"
+                        >
+                            <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-lg bg-white p-6 text-center align-middle shadow-xl transition-all">
+                                <Dialog.Title as="h3" className="text-lg font-medium leading-6 text-gray-900">
+                                    구분 값 선택 필요
+                                </Dialog.Title>
+                                <div className="mt-4">
+                                    <p className="text-sm text-gray-500">
+                                        구분 값을 선택해주세요.
+                                    </p>
+                                </div>
+                                <div className="mt-6 flex justify-center">
                                     <button
                                         type="button"
-                                        onClick={() => setModal2(false)}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        className="btn btn-primary"
+                                        onClick={() => setErrorModal(false)}
                                     >
-                                        <IconX />
+                                        확인
                                     </button>
-                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">Confirm Delete</div>
-                                    <div className="p-5">
-                                        <p>Do you want delete item?</p>
-                                        <div className="mt-8 flex items-center justify-end">
-                                            <button type="button" className="btn btn-outline-danger" onClick={() => setModal2(false)}>
-                                                Cancel
-                                            </button>
-                                            <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => setModal2(false)}>
-                                                OK
-                                            </button>
-                                        </div>
-                                    </div>
-                                </Dialog.Panel>
-                            </Transition.Child>
-                        </div>
+                                </div>
+                            </Dialog.Panel>
+                        </Transition.Child>
                     </div>
                 </Dialog>
-            </Transition> */}
+            </Transition>
             </>
         </div>
     );

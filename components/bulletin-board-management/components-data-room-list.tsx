@@ -2,6 +2,7 @@
 
 import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
+import IconPdf from '@/components/icon/icon-pdf';
 import { IRootState } from '@/store';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
@@ -45,6 +46,7 @@ const ComponentsDataRoomList = () => {
         updaterName: '',
         fileId: 0,
         fileName: '',
+        files: [],
     };
 
     // show/hide
@@ -60,7 +62,7 @@ const ComponentsDataRoomList = () => {
     const [date, setDate] = useState<any>(new Date);
     const [modal2, setModal2] = useState(false);
 
-    const [file, setFile] = useState<any>(null);
+    const [files, setFiles] = useState<any>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const [search, setSearch] = useState('');
@@ -69,8 +71,17 @@ const ComponentsDataRoomList = () => {
         direction: 'asc',
     });
 
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
+    const [hideCols, setHideCols] = useState<any>([]);
     const { postCreateBoard, postGetBoards, postGetBoard, postDeleteBoard, postUpdateBoard } = useApiPortals();
+    const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
+
+    const cols = [
+        { accessor: 'title', title: '제목' },
+        { accessor: 'content', title: '내용' },
+        // { accessor: 'division', title: '구분' },
+        { accessor: 'creator', title: '작성자' },
+    ];
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
         if (keyword=== null) {
@@ -87,10 +98,10 @@ const ComponentsDataRoomList = () => {
         try {
             const response = await postGetBoards(requestData, page -1, pageSize);
             const sortedResponse = response.content
-            .map((data, index) => ({
-                ...data,
-                order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
-            }));
+                .map((data, index) => ({
+                    ...data,
+                    order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
+                }));
 
             setRecordsData(sortedResponse);
             setTotalRecords(response.totalElements);
@@ -128,6 +139,8 @@ const ComponentsDataRoomList = () => {
     const openAddBoard = () => {
         setParams(JSON.parse(JSON.stringify(defaultParams)));
         setAddContactModal(!addContactModal);
+        setDeleteFileIds([]);
+        setFiles([]);
     };
 
     const openCreateBoard = async () => {
@@ -138,10 +151,13 @@ const ComponentsDataRoomList = () => {
         };
         
         try {
-            await postCreateBoard(file, reqDTO);
+            await postCreateBoard(files, reqDTO);
 
             setAddContactModal(false);
             fetchBoardData(page);
+            setDeleteFileIds([]);
+            setFiles([]);
+    
         } catch (error) {
             console.error('Error:', error);
         }
@@ -154,11 +170,11 @@ const ComponentsDataRoomList = () => {
             siteCodeId: 2,
             secretFlag: "", // 임시
             potShowFlag: "", // 임시
-            deleteFileId: []
+            deleteFileId: deleteFileIds
         };
         
         try {
-            await postUpdateBoard(file, reqDTO);
+            await postUpdateBoard(files, reqDTO);
 
             setAddContactModal(false);
             fetchBoardData(page);
@@ -181,6 +197,7 @@ const ComponentsDataRoomList = () => {
                 turn: true
             });
             setDate1(new Date(boardDetails.createdDate));
+            setDate(new Date(boardDetails.updatedDate));
         }
         setAddContactModal(true);
     };
@@ -197,32 +214,53 @@ const ComponentsDataRoomList = () => {
         }
     };
 
-    const handleFileChange = (e) => {
-        const uploadedFile = e.target.files[0];
-        if (uploadedFile) {
-            setFile(uploadedFile);
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const selectedFile = e.target.files?.[0];
+    
+        if (selectedFile) {
+            setFiles(prevFiles => [...prevFiles, selectedFile]);
+    
+            // 파일 입력 요소를 리셋하여 같은 파일을 다시 선택할 수 있도록 함
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
         }
     };
 
     const handleRemoveFile = () => {
-        setFile(null);
+        setFiles((prevFiles) => {
+            const updatedFiles = [...prevFiles];
+            updatedFiles.pop(); // Remove the last file
+            return updatedFiles;
+        });
     };
 
     const handleUploadClick = () => {
-        fileInputRef.current?.click();
+        if (fileInputRef.current) {
+            fileInputRef.current.click();
+        }
     };
 
-    const cols = [
-        { accessor: 'title', title: '제목' },
-        { accessor: 'content', title: '내용' },
-        // { accessor: 'division', title: '구분' },
-        { accessor: 'creator', title: '작성자' },
-    ];
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
-    
+    const handleSetFileDeleteIds = (file: any) => {
+        if (file && file.fileId) {
+            setDeleteFileIds([...deleteFileIds, file.fileId]);
+            setFiles((prevFiles) => prevFiles.filter((file_: any) => file_.fileId !== file.fileId));
+        } else if (file && !file.fileId) {
+            setFiles((prevFiles) => prevFiles.filter((file_: any) => file_.name !== file.name));
+        }
+    };
+
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
+
+    // useEffect(() => {
+    //     console.log("@@@@@@", files)
+    // }, [files]);
+
+    useEffect(() => {
+        fetchBoardData(page);
+    }, [page]);
 
     // useEffect(() => {
     //     const from = (page - 1) * pageSize;
@@ -297,9 +335,13 @@ const ComponentsDataRoomList = () => {
                 </div>
 
                 <div className="datatables">
-                    <DataTable
+                    <DataTable<GetBoardsItem>
                         className="table-hover whitespace-nowrap"
-                        records={recordsData as any[]}
+                        withTableBorder={true}
+                        withColumnBorders
+                        striped
+                        highlightOnHover
+                        records={recordsData}
                         columns={[
                             {
                                 accessor: 'order',
@@ -335,7 +377,7 @@ const ComponentsDataRoomList = () => {
                                 },
                             },
                             {
-                                accessor: 'action1',
+                                accessor: 'editAction',
                                 title: '수정',
                                 sortable: true,
                                 render: ({ boardId }: any) => (
@@ -346,7 +388,7 @@ const ComponentsDataRoomList = () => {
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'action1',
+                                accessor: 'DeleteAction',
                                 title: '삭제',
                                 sortable: true,
                                 render: ({ boardId }: any) => (
@@ -357,17 +399,11 @@ const ComponentsDataRoomList = () => {
                                 textAlign: 'center',
                             },
                         ]}
-                        highlightOnHover
                         totalRecords={totalRecords}
                         recordsPerPage={pageSize}
                         page={page}
-                        onPageChange={(p) => setPage(p)}
-                        onRecordsPerPageChange={setPageSize}
-                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                        sortStatus={sortStatus}
-                        onSortStatusChange={setSortStatus}
+                        onPageChange={setPage}
                         minHeight={200}
-                        withTableBorder={true}
                     />
                 </div>
 
@@ -407,9 +443,10 @@ const ComponentsDataRoomList = () => {
                                                     </label>
                                                     <Flatpickr
                                                         value={date1}
-                                                        options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                        options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left', clickOpens: false }}
                                                         className="form-input"
                                                         onChange={(date) => setDate1(date)}
+                                                        readOnly
                                                     />
                                                     <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
                                                 </div>
@@ -420,9 +457,10 @@ const ComponentsDataRoomList = () => {
                                                         </label>
                                                         <Flatpickr
                                                             value={date}
-                                                            options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                            options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left', clickOpens: false }}
                                                             className="form-input"
                                                             onChange={(date) => setDate(date)}
+                                                            readOnly
                                                         />
                                                         <input type="text" id="dateExport" value={date} className="hidden" />
                                                     </div>
@@ -466,6 +504,7 @@ const ComponentsDataRoomList = () => {
                                                         onChange={(e) => changeValue(e)}
                                                     ></textarea>
                                                 </div>
+
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="attachment" className="w-24 shrink-0">
                                                         첨부파일
@@ -479,17 +518,33 @@ const ComponentsDataRoomList = () => {
                                                             type="text"
                                                             id="attachment"
                                                             placeholder="No file selected"
-                                                            value={file ? file.name : ''}
+                                                            value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
                                                             readOnly
-                                                            className={`form-input rounded-l-none ${file && 'rounded-none'}`}
+                                                            className={`form-input rounded-l-none ${files.length > 0 && 'rounded-none'}`}
                                                         />
-                                                        {file && (
-                                                            <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
-                                                                파일삭제
-                                                            </button>
-                                                        )}
                                                     </div>
                                                 </div>
+                                                <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
+                                                    <div className="w-24 shrink-0"></div>
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        {files.length > 0 &&
+                                                            files.map((file: any, index: number) => (
+                                                                <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
+                                                                    <IconPdf className="!h-5 !w-5" />
+                                                                    <span>{file.fileName || file.name}</span>
+                                                                    {/* {file.fileId && (
+                                                                        <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)}>
+                                                                            <IconX />
+                                                                        </button>
+                                                                    )} */}
+                                                                    <button type="button" onClick={() => handleSetFileDeleteIds(file)}>
+                                                                        <IconX />
+                                                                    </button>
+                                                                </div>
+                                                            ))}
+                                                    </div>
+                                                </div>
+
                                                 <div className={`mt-8 flex items-center justify-end`}>
                                                     <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddBoard}>
                                                         목록
