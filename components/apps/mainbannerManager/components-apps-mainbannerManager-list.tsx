@@ -21,27 +21,31 @@ const MainBannerListTable = () => {
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const { postBanners, postBanner, postCreateBanner, postUpdateBanner, getBannerImage, postDeleteBanner } = useApiPortals();
     const [errorModal, setErrorModal] = useState(false);
+    const [errorModal1, setErrorModal1] = useState(false);
+    const [deleteIds, setDeleteIds] = useState<any>([]);
 
     const defaultData = {
         bannerId: 0,
         siteCodeId: 2,
-        type: 'carousel',
+        type: '',
         activeFlag: 'N',
         title: '',
         url: '',
         displayOrder: 1,
         contents: ['', '', ''],
+        deleteContentIds: [],
     };
 
     const fetchBanners = async () => {
         try {
             const data = await postBanners({
                 siteCodeId: 2,
-                type: 'carousel',
-                searchType: 'title',
+                type: '',
+                searchType: '',
                 keyword: '',
             }); // Fetch banners with type "carousel"
             setBanners(data.content); // Update state with fetched banners
+            setDeleteIds([]);
         } catch (err: any) {
             console.log({ err });
         }
@@ -78,6 +82,10 @@ const MainBannerListTable = () => {
     };
 
     const removeTextField = (index: number) => {
+
+        const updatedContents = formData.contents.filter((_, i) => i === index);
+        setDeleteIds(prevIds => [...prevIds, updatedContents[0].contentId]); // 기존 값에 추가
+        
         setFormData((prev) => ({
             ...prev,
             contents: prev.contents.filter((_, i) => i !== index),
@@ -99,7 +107,7 @@ const MainBannerListTable = () => {
         setFile(null);
         const reqDTO: BannerRequestDTO = {
             siteCodeId: 2,
-            type: 'carousel',
+            type: formData.type,
             activeFlag: formData.activeFlag,
             title: formData.title,
             url: formData.url,
@@ -123,9 +131,46 @@ const MainBannerListTable = () => {
         }
     };
 
-    const handleEditBanner = async () => {
-        const reqDTO: BannerRequestUpdateDTO = formData;
+    const processContents = () => {
+        const updatedContents = formData.contents.map((content, index) => {
+            if (typeof content === 'string') {
+                const cont = {
+                    contentId: null,
+                    contentName: content,
+                    contentOrder: index
+                }
+                return cont;  // 문자열인 경우 빈 객체로 변환
+            } else if (typeof content === 'object' && content !== null) {
+                const cont = {
+                    contentId: content.contentId || null,
+                    contentName: content.contentName || "",
+                    contentOrder: index
+                }
+                return cont;  // 객체인 경우 그대로 유지
+            }
+        });
 
+        return updatedContents;
+    };
+
+    const handleEditBanner = async () => {
+
+        const updatedContents = processContents();  // 수정된 contents를 반환
+
+        setFormData(prev => ({
+            ...prev,
+            contents: updatedContents,
+            deleteContentIds: deleteIds
+        }));
+        
+        const reqDTO: BannerRequestUpdateDTO = {
+            ...formData,
+            contents: updatedContents,  // 상태가 업데이트된 contents 사용
+            deleteContentIds: deleteIds,
+        };
+    
+        console.log("@@@@", updatedContents)
+        console.log("@@@@", reqDTO)
         try {
             await postUpdateBanner(file, reqDTO);
             setModal3(false);
@@ -146,7 +191,8 @@ const MainBannerListTable = () => {
         const blobFile = URL.createObjectURL(response);
 
         const bannerInfo = await postBanner({ bannerId: record.bannerId });
-        const sortedContents = bannerInfo.bannerContents.sort((a, b) => a.contentOrder - b.contentOrder).map((content) => content.contentName);
+        // const sortedContents = bannerInfo.bannerContents.sort((a, b) => a.contentOrder - b.contentOrder).map((content) => content.contentName);
+        const sortedContents = bannerInfo.bannerContents.sort((a, b) => a.contentOrder - b.contentOrder);
 
         const data = {
             ...defaultData,
@@ -166,6 +212,7 @@ const MainBannerListTable = () => {
             await postDeleteBanner({ bannerId: formData.bannerId });
             setModalDel(false);
             fetchBanners();
+            setImagePreview(null);
             toast({
                 title: 'Delete Success',
             });
@@ -174,7 +221,7 @@ const MainBannerListTable = () => {
         }
     };
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleInputChange = (e: any) => {
         const { id, value } = e.target;
         setFormData((prev) => ({ ...prev, [id]: value }));
     };
@@ -343,6 +390,7 @@ const MainBannerListTable = () => {
                                 setFormData(defaultData);
                                 setFile(null);
                                 setImagePreview(null);
+                                setDeleteIds([]);
                             }}
                         >
                             <Transition.Child
@@ -387,11 +435,17 @@ const MainBannerListTable = () => {
                                                         <label htmlFor="bannerGroup" className="w-24 shrink-0">
                                                             배너그룹
                                                         </label>
-                                                        <select id="ctnSelect1" className="form-select text-white-dark" required>
-                                                            <option>배너그룹 선택</option>
-                                                            <option>하나</option>
-                                                            <option>둘</option>
-                                                            <option>삼</option>
+                                                        <select 
+                                                            id="type" 
+                                                            name="type"
+                                                            className="form-select text-white-dark" 
+                                                            defaultValue={editmode ? formData.type : ''}
+                                                            onChange={(e) => handleInputChange(e)}
+                                                            required
+                                                            >
+                                                            <option key="" value="">배너그룹 선택</option>
+                                                            <option key="carousel" value="carousel">carousel</option>
+                                                            <option key="banner" value="banner">banner</option>
                                                         </select>
                                                     </div>
 
@@ -450,7 +504,7 @@ const MainBannerListTable = () => {
                                                                 텍스트{index + 1}
                                                             </label>
                                                             <div className="mb-4 flex flex-1 gap-5 sm:flex md:gap-2">
-                                                                <input type="text" placeholder="추가 텍스트 입력" className="form-input pr-10" value={value} onChange={(e) => handleChange(e, index)} />
+                                                                <input type="text" placeholder="추가 텍스트 입력" className="form-input pr-10" value={value.contentName} onChange={(e) => handleChange(e, index)} />
                                                                 {index >= 3 ? (
                                                                     <button
                                                                         type="button"
@@ -552,6 +606,10 @@ const MainBannerListTable = () => {
                                                                 type="button" 
                                                                 className="btn btn-primary ltr:ml-3 rtl:mr-3" 
                                                                 onClick={() => {
+                                                                    if (formData.type === "") {
+                                                                        setErrorModal1(true);
+                                                                        return;
+                                                                    }
                                                                     if (!file) {
                                                                         setErrorModal(true);
                                                                         return;
@@ -566,6 +624,10 @@ const MainBannerListTable = () => {
                                                                 type="button" 
                                                                 className="btn btn-primary ltr:ml-3 rtl:mr-3" 
                                                                 onClick={() => {
+                                                                    if (formData.type === "") {
+                                                                        setErrorModal1(true);
+                                                                        return;
+                                                                    }
                                                                     if (!file) {
                                                                         setErrorModal(true);
                                                                         return;
@@ -585,6 +647,7 @@ const MainBannerListTable = () => {
                             </div>
                         </Dialog>
                     </Transition>
+                    
                     <Transition appear show={modaldel} as={Fragment}>
                         <Dialog as="div" open={modaldel} onClose={() => setModalDel(false)}>
                             <Transition.Child
@@ -617,15 +680,15 @@ const MainBannerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                            <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">Confirm Delete</div>
+                                            <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">삭제 요청 확인</div>
                                             <div className="p-5">
-                                                <p>Do you want delete item?</p>
+                                                <p>삭제를 진행하시겠습니까?</p>
                                                 <div className="mt-8 flex items-center justify-end">
                                                     <button type="button" className="btn btn-outline-danger" onClick={() => setModalDel(false)}>
-                                                        Cancel
+                                                        취소
                                                     </button>
                                                     <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={handleDeleteBanner}>
-                                                        OK
+                                                        확인
                                                     </button>
                                                 </div>
                                             </div>
@@ -683,6 +746,55 @@ const MainBannerListTable = () => {
                             </div>
                         </Dialog>
                     </Transition>
+
+                    <Transition appear show={errorModal1} as={Fragment}>
+                        <Dialog as="div" open={errorModal1} onClose={() => setErrorModal1(false)} className="relative z-[1050]">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0"
+                                enterTo="opacity-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100"
+                                leaveTo="opacity-0"
+                            >
+                                <div className="fixed inset-0 bg-black bg-opacity-25" />
+                            </Transition.Child>
+
+                            <div className="fixed inset-0 z-50 flex items-center justify-center">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-lg bg-white p-6 text-center align-middle shadow-xl transition-all">
+                                        <Dialog.Title as="h3" className="text-lg font-medium leading-6 text-gray-900">
+                                            배너그룹 값 선택 필요
+                                        </Dialog.Title>
+                                        <div className="mt-4">
+                                            <p className="text-sm text-gray-500">
+                                                배너그룹 값을 선택해주세요.
+                                            </p>
+                                        </div>
+                                        <div className="mt-6 flex justify-center">
+                                            <button
+                                                type="button"
+                                                className="btn btn-primary"
+                                                onClick={() => setErrorModal1(false)}
+                                            >
+                                                확인
+                                            </button>
+                                        </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
+                        </Dialog>
+                    </Transition>
+
                 </div>
             </>
         </div>
