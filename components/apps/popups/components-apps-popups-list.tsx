@@ -99,19 +99,20 @@ const PopUpsListTable = () => {
     };
 
     const handleRemoveFile = () => {
-        setFile(null);
-        
+        console.log(formData)
         // imageUrl에서 fileId 추출
         const parts = formData.imageUrl.split("/");
         const lastPart = parts[parts.length - 1];
         const extractedNumber = lastPart ? parseInt(lastPart.match(/\d+/)[0], 10) : 1;
+        console.log(extractedNumber)
         
         setDeleteFileIds([...deleteFileIds, extractedNumber]);
-        setImagePreview('');
         if (imagePreview) {
             URL.revokeObjectURL(imagePreview);
             setImagePreview(null);
         }
+
+        setFile(null);
     };
 
     const cols = [
@@ -465,7 +466,7 @@ const PopUpsListTable = () => {
                                                                 className="form-input w-full"
                                                             />
                                                             {file && (
-                                                                <button type="button" className="btn btn-danger shrink-0" onClick={() => handleRemoveFile(file.fildId)}>
+                                                                <button type="button" className="btn btn-danger shrink-0" onClick={handleRemoveFile}>
                                                                     파일삭제
                                                                 </button>
                                                             )}
