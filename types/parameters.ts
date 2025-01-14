@@ -58,13 +58,6 @@ export interface BannerRequestUpdateDTO {
     deleteContentIds: string[];
 }
 
-// export interface BannerContentType {
-//     contentId: number | null;
-//     // bannerId: number;
-//     contentName: string | '';
-//     contentOrder: number;
-// }
-
 export interface PopupSearchRequest {
     siteCodeId: number;
     searchType: string; // e.g., "title"
