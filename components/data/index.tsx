@@ -10,7 +10,7 @@ export const menuData = [
             {
                 label: '시스템 관리',
                 subSubmenu: [
-                    { label: '배너 관리', href: '/apps/mainbannerManager' },
+                    { label: '메인배너 관리', href: '/apps/mainbannerManager' },
                     { label: '팝업 관리', href: '/apps/popups' },
                     { label: '주요 행사 관리', href: '/apps/majorEvent' },
                     { label: '사이트 관리', href: '/apps/siteManager' },
