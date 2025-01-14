@@ -89,22 +89,27 @@ const ComponentsIssueReportList = () => {
     };
 
     const cols = [
-        { accessor: 'publicationId', title: '순번' },
-        { accessor: 'mainSection', title: '구분' },
+        // { accessor: 'publicationId', title: '순번' },
+        // { accessor: 'mainSection', title: '구분' },
         { accessor: 'title', title: '제목' },
-        { accessor: 'publishedDate', title: '발행일' },
         { accessor: 'writer', title: '저자' },
-        { accessor: 'files', title: '첨부파일' },
-        { accessor: 'downloadNumber', title: 'PDF 다운로드 수' },
+        // { accessor: 'publishedDate', title: '발행일' },
+        // { accessor: 'files', title: '첨부파일' },
+        // { accessor: 'downloadNumber', title: 'PDF 다운로드 수' },
     ];
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const { postGetPublications, postCreatePublication, postPublicationDetail, postUpdatePublication } = useApiPortals();
     const [publications, setPublications] = useState<Publication[]>([]);
 
-    const fetchPublications = async (page: number) => {
+    const fetchPublications = async (page: number, searchType = searchtype, keyword = search) => {
+        if (keyword=== null) {
+            setSearchType(null);
+        }
+
         const requestData: PublicationsRequest = {
-            searchType: '',
-            keyword: '',
+            searchType: searchType,
+            keyword: keyword,
             mainSection: 35,
             subSection: 45,
             category: '',
@@ -203,338 +208,327 @@ const ComponentsIssueReportList = () => {
     }, [page]);
 
     return (
-        <div className="mt-6">
-            <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                    {/* Dropdown */}
-                    <div className="dropdown">
-                        <Dropdown
-                            placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                            btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                            button={
-                                <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                    <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                    <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                </div>
-                            }
+        <div className="panel mt-6">
+            <>
+                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
+                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
+                        <select
+                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                            value={searchtype}
+                            onChange={(e) => setSearchType(e.target.value)}
                         >
-                            <ul className="!min-w-[140px]">
-                                {cols.map((col, i) => (
-                                    <li
-                                        key={i}
-                                        className="flex flex-col"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                        }}
-                                    >
-                                        <div className="flex items-center px-4 py-1">
-                                            <label className="mb-0 cursor-pointer">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={!hideCols.includes(col.accessor)}
-                                                    className="form-checkbox"
-                                                    defaultValue={col.accessor}
-                                                    onChange={(event) => {
-                                                        setHideCols(event.target.value);
-                                                        showHideColumns(col.accessor, event.target.checked);
-                                                    }}
-                                                />
-                                                <span>{col.title}</span>
-                                            </label>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        </Dropdown>
-                    </div>
+                            {cols.map((col, i) => (
+                                <option key={i} value={col.accessor}>
+                                    {col.title}
+                                </option>
+                            ))}
+                        </select>
 
-                    <div className="w-full">
-                        <div className="flex">
-                            <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-                            <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
-                                검색
-                            </button>
+                        <div className="w-full">
+                            <div className="flex">
+                                <input 
+                                    type="text" 
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                    placeholder="검색어 입력" 
+                                    value={search} 
+                                    onChange={(e) => setSearch(e.target.value)} 
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            setPage(1);
+                                            fetchPublications(page, searchtype, search);
+                                        }
+                                    }}
+                                />
+                                <button 
+                                    type="button" 
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    onClick={() => { setPage(1); fetchPublications(page, searchtype, search); }}
+                                >
+                                    검색
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div className="mb-4 text-right">
-                <button type="button" className="btn btn-primary inline-block" onClick={openAddPublication}>
-                    등록
-                </button>
-            </div>
 
-            <div className="datatables">
-                <DataTable<Publication>
-                    className="table-hover whitespace-nowrap"
-                    withTableBorder={true}
-                    withColumnBorders
-                    striped
-                    highlightOnHover
-                    records={publications}
-                    columns={[
-                        {
-                            accessor: 'order',
-                            title: '순번',
-                            sortable: true,
-                            hidden: hideCols.includes('publicationId'),
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'year',
-                            title: '구분(연도)',
-                            sortable: true,
-                            hidden: hideCols.includes('year'),
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'title',
-                            title: '제목',
-                            sortable: true,
-                            textAlign: 'center',
-                            render: (record: Publication) => (
-                                <button className="text-primary underline" onClick={() => handlePublicationDetail(record)}>
-                                    {record.title}
-                                </button>
-                            ),
-                        },
-                        {
-                            accessor: 'publishedDate',
-                            title: '발행일',
-                            sortable: true,
-                            hidden: hideCols.includes('publishedDate'),
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'writer',
-                            title: '저자',
-                            sortable: true,
-                            hidden: hideCols.includes('writer'),
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'summary',
-                            title: '첨부파일',
-                            sortable: true,
-                            render: () => <IconPdf className="!mx-auto" />,
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'downloadCount',
-                            title: 'PDF 다운로드 수',
-                            sortable: true,
-                            hidden: hideCols.includes('downloadCount'),
-                            textAlign: 'center',
-                        },
-                    ]}
-                    totalRecords={totalRecords}
-                    recordsPerPage={pageSize}
-                    page={page}
-                    onPageChange={setPage}
-                    minHeight={200}
-                />
-            </div>
+                <div className="mb-4 text-right">
+                    <button type="button" className="btn btn-primary inline-block" onClick={openAddPublication}>
+                        등록
+                    </button>
+                </div>
 
-            <Transition appear show={addContactModal} as={Fragment}>
-                <Dialog
-                    as="div"
-                    open={addContactModal}
-                    onClose={() => {
-                        setAddContactModal(false);
-                        setParams(defaultParams);
-                    }}
-                    className="relative z-50"
-                >
-                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
-                        <div className="fixed inset-0 bg-[black]/60" />
-                    </Transition.Child>
-
-                    <div className="fixed inset-0 overflow-y-auto">
-                        <div className="flex min-h-full items-center justify-center px-4 py-8">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 scale-95"
-                                enterTo="opacity-100 scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 scale-100"
-                                leaveTo="opacity-0 scale-95"
-                            >
-                                <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <button
-                                        type="button"
-                                        onClick={() => setAddContactModal(false)}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                    >
-                                        <IconX />
+                <div className="datatables">
+                    <DataTable<Publication>
+                        className="table-hover whitespace-nowrap"
+                        withTableBorder={true}
+                        withColumnBorders
+                        striped
+                        highlightOnHover
+                        records={publications}
+                        columns={[
+                            {
+                                accessor: 'order',
+                                title: '순번',
+                                sortable: true,
+                                hidden: hideCols.includes('publicationId'),
+                                textAlign: 'center',
+                            },
+                            {
+                                accessor: 'year',
+                                title: '구분(연도)',
+                                sortable: true,
+                                hidden: hideCols.includes('year'),
+                                textAlign: 'center',
+                            },
+                            {
+                                accessor: 'title',
+                                title: '제목',
+                                sortable: true,
+                                textAlign: 'center',
+                                render: (record: Publication) => (
+                                    <button className="text-primary underline" onClick={() => handlePublicationDetail(record)}>
+                                        {record.title}
                                     </button>
-                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        {params.turn ? '이슈리포트 상세' : '이슈리포트 등록'}
-                                    </div>
-                                    <div className="p-5">
-                                        <form>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="department" className="w-24 shrink-0">
-                                                    구분
-                                                </label>
-                                                <input
-                                                    id="department"
-                                                    type="text"
-                                                    placeholder="구분을 입력해주세요"
-                                                    className="form-input"
-                                                    // defaultValue={editmode ? params.department : ''}
-                                                    value={params.department || ''}
-                                                    onChange={(e) => setParams((prev) => ({ ...prev, department: e.target.value }))}
-                                                />
-                                            </div>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label className="w-24 shrink-0" htmlFor="dateExport">
-                                                    발행일
-                                                </label>
-                                                <Flatpickr
-                                                    id="publishedDate"
-                                                    // defaultValue={
-                                                    //     editmode && params.publishedDate ? params.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
-                                                    // }
-                                                    // value={
-                                                    //     editmode && params.publishedDate ? params.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
-                                                    // }
-                                                    value={
-                                                        params.publishedDate ? params.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
-                                                    }
-                                                    options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
-                                                    className="form-input"
-                                                    onChange={(dates) => {
-                                                        const formattedDate = dates.length > 0 ? dates[0].toISOString().slice(0, 7) : ''; // Format as "YYYY-MM"
-                                                        // handleSelectDate('publishedDate', formattedDate);
-                                                        setParams((prev) => ({ ...prev, publishedDate: formattedDate }));
-                                                    }}
-                                                />
-                                            </div>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="title" className="w-24 shrink-0">
-                                                    제목
-                                                </label>
-                                                <input
-                                                    id="title"
-                                                    type="text"
-                                                    placeholder="제목을 입력해주세요"
-                                                    className="form-input"
-                                                    // defaultValue={editmode ? params.title : ''}
-                                                    // value={editmode ? params.title : ''}
-                                                    value={params.title || ''}
-                                                    onChange={(e) => setParams((prev) => ({ ...prev, title: e.target.value }))}
-                                                />
-                                            </div>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="writer" className="w-24 shrink-0">
-                                                    저자
-                                                </label>
-                                                <input
-                                                    id="writer"
-                                                    type="text"
-                                                    placeholder="작성자를 입력해 주세요"
-                                                    className="form-input"
-                                                    // defaultValue={editmode ? params.writer : ''}
-                                                    // value={editmode ? params.writer : ''}
-                                                    value={params.writer || ''}
-                                                    onChange={(e) => setParams((prev) => ({ ...prev, writer: e.target.value }))}
-                                                />
-                                            </div>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="attachment" className="w-24 shrink-0">
-                                                    첨부파일
-                                                </label>
-                                                <div className="flex grow">
-                                                    <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
-                                                        파일선택
-                                                    </button>
-                                                    <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
-                                                    <input
-                                                        type="text"
-                                                        id="attachment"
-                                                        placeholder="No file selected"
-                                                        value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
-                                                        readOnly
-                                                        className={`form-input rounded-l-none ${files.length > 0 && 'rounded-none'}`}
-                                                    />
+                                ),
+                            },
+                            {
+                                accessor: 'publishedDate',
+                                title: '발행일',
+                                sortable: true,
+                                hidden: hideCols.includes('publishedDate'),
+                                textAlign: 'center',
+                            },
+                            {
+                                accessor: 'writer',
+                                title: '저자',
+                                sortable: true,
+                                hidden: hideCols.includes('writer'),
+                                textAlign: 'center',
+                            },
+                            {
+                                accessor: 'summary',
+                                title: '첨부파일',
+                                sortable: true,
+                                render: () => <IconPdf className="!mx-auto" />,
+                                textAlign: 'center',
+                            },
+                            {
+                                accessor: 'downloadCount',
+                                title: 'PDF 다운로드 수',
+                                sortable: true,
+                                hidden: hideCols.includes('downloadCount'),
+                                textAlign: 'center',
+                            },
+                        ]}
+                        totalRecords={totalRecords}
+                        recordsPerPage={pageSize}
+                        page={page}
+                        onPageChange={setPage}
+                        minHeight={200}
+                    />
+                </div>
 
-                                                    {activeDeleteFile && (
-                                                        <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
-                                                            파일삭제
+                <Transition appear show={addContactModal} as={Fragment}>
+                    <Dialog
+                        as="div"
+                        open={addContactModal}
+                        onClose={() => {
+                            setAddContactModal(false);
+                            setParams(defaultParams);
+                        }}
+                        className="relative z-50"
+                    >
+                        <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
+                            <div className="fixed inset-0 bg-[black]/60" />
+                        </Transition.Child>
+
+                        <div className="fixed inset-0 overflow-y-auto">
+                            <div className="flex min-h-full items-center justify-center px-4 py-8">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                        <button
+                                            type="button"
+                                            onClick={() => setAddContactModal(false)}
+                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
+                                            {params.turn ? '이슈리포트 상세' : '이슈리포트 등록'}
+                                        </div>
+                                        <div className="p-5">
+                                            <form>
+                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                    <label htmlFor="department" className="w-24 shrink-0">
+                                                        구분
+                                                    </label>
+                                                    <input
+                                                        id="department"
+                                                        type="text"
+                                                        placeholder="구분을 입력해주세요"
+                                                        className="form-input"
+                                                        // defaultValue={editmode ? params.department : ''}
+                                                        value={params.department || ''}
+                                                        onChange={(e) => setParams((prev) => ({ ...prev, department: e.target.value }))}
+                                                    />
+                                                </div>
+                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                    <label className="w-24 shrink-0" htmlFor="dateExport">
+                                                        발행일
+                                                    </label>
+                                                    <Flatpickr
+                                                        id="publishedDate"
+                                                        // defaultValue={
+                                                        //     editmode && params.publishedDate ? params.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
+                                                        // }
+                                                        // value={
+                                                        //     editmode && params.publishedDate ? params.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
+                                                        // }
+                                                        value={
+                                                            params.publishedDate ? params.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
+                                                        }
+                                                        options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
+                                                        className="form-input"
+                                                        onChange={(dates) => {
+                                                            const formattedDate = dates.length > 0 ? dates[0].toISOString().slice(0, 7) : ''; // Format as "YYYY-MM"
+                                                            // handleSelectDate('publishedDate', formattedDate);
+                                                            setParams((prev) => ({ ...prev, publishedDate: formattedDate }));
+                                                        }}
+                                                    />
+                                                </div>
+                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                    <label htmlFor="title" className="w-24 shrink-0">
+                                                        제목
+                                                    </label>
+                                                    <input
+                                                        id="title"
+                                                        type="text"
+                                                        placeholder="제목을 입력해주세요"
+                                                        className="form-input"
+                                                        // defaultValue={editmode ? params.title : ''}
+                                                        // value={editmode ? params.title : ''}
+                                                        value={params.title || ''}
+                                                        onChange={(e) => setParams((prev) => ({ ...prev, title: e.target.value }))}
+                                                    />
+                                                </div>
+                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                    <label htmlFor="writer" className="w-24 shrink-0">
+                                                        저자
+                                                    </label>
+                                                    <input
+                                                        id="writer"
+                                                        type="text"
+                                                        placeholder="작성자를 입력해 주세요"
+                                                        className="form-input"
+                                                        // defaultValue={editmode ? params.writer : ''}
+                                                        // value={editmode ? params.writer : ''}
+                                                        value={params.writer || ''}
+                                                        onChange={(e) => setParams((prev) => ({ ...prev, writer: e.target.value }))}
+                                                    />
+                                                </div>
+                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                    <label htmlFor="attachment" className="w-24 shrink-0">
+                                                        첨부파일
+                                                    </label>
+                                                    <div className="flex grow">
+                                                        <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
+                                                            파일선택
+                                                        </button>
+                                                        <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
+                                                        <input
+                                                            type="text"
+                                                            id="attachment"
+                                                            placeholder="No file selected"
+                                                            value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
+                                                            readOnly
+                                                            className={`form-input rounded-l-none ${files.length > 0 && 'rounded-none'}`}
+                                                        />
+
+                                                        {activeDeleteFile && (
+                                                            <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
+                                                                파일삭제
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
+                                                    <div className="w-24 shrink-0"></div>
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        {files.length > 0 &&
+                                                            files.map((file: any, index: number) => (
+                                                                <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
+                                                                    <IconPdf className="!h-5 !w-5" />
+                                                                    <span>{file.fileName || file.name}</span>
+                                                                    {file.fileId && (
+                                                                        <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)}>
+                                                                            <IconX />
+                                                                        </button>
+                                                                    )}
+                                                                </div>
+                                                            ))}
+                                                    </div>
+                                                </div>
+                                                <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
+                                                    <label className="w-24 shrink-0" htmlFor="desc">
+                                                        요약 (키워드)
+                                                    </label>
+                                                    <textarea
+                                                        id="summary"
+                                                        rows={3}
+                                                        className="form-textarea min-h-[130px] resize-none"
+                                                        placeholder="요약(키워드)를 입력해주세요"
+                                                        // defaultValue={editmode ? params.summary : ''}
+                                                        // value={editmode ? params.summary : ''}
+                                                        value={params.summary || ''}
+                                                        onChange={(e) => setParams((prev) => ({ ...prev, summary: e.target.value }))}
+                                                    ></textarea>
+                                                </div>
+                                                <div className={`mt-8 flex items-center ${editmode ? 'justify-between' : 'justify-end'}`}>
+                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setAddContactModal(false)}>
+                                                        목록
+                                                    </button>
+                                                    {editmode ? (
+                                                        <button
+                                                            type="button"
+                                                            className={`${
+                                                                loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''
+                                                            } btn btn-primary inline-flex items-center gap-1 ltr:ml-3 rtl:mr-3`}
+                                                            onClick={handleUpdatePublication}
+                                                        >
+                                                            {loading && <IconLoader />}
+                                                            {loading ? '수정중...' : '수정'}
+                                                        </button>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            className={`${
+                                                                loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''
+                                                            } btn btn-primary inline-flex items-center gap-1 ltr:ml-3 rtl:mr-3`}
+                                                            onClick={handleCreatePublication}
+                                                        >
+                                                            {loading && <IconLoader />}
+                                                            {loading ? '등록중...' : '등록'}
                                                         </button>
                                                     )}
                                                 </div>
-                                            </div>
-                                            <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
-                                                <div className="w-24 shrink-0"></div>
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    {files.length > 0 &&
-                                                        files.map((file: any, index: number) => (
-                                                            <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
-                                                                <IconPdf className="!h-5 !w-5" />
-                                                                <span>{file.fileName || file.name}</span>
-                                                                {file.fileId && (
-                                                                    <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)}>
-                                                                        <IconX />
-                                                                    </button>
-                                                                )}
-                                                            </div>
-                                                        ))}
-                                                </div>
-                                            </div>
-                                            <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
-                                                <label className="w-24 shrink-0" htmlFor="desc">
-                                                    요약 (키워드)
-                                                </label>
-                                                <textarea
-                                                    id="summary"
-                                                    rows={3}
-                                                    className="form-textarea min-h-[130px] resize-none"
-                                                    placeholder="요약(키워드)를 입력해주세요"
-                                                    // defaultValue={editmode ? params.summary : ''}
-                                                    // value={editmode ? params.summary : ''}
-                                                    value={params.summary || ''}
-                                                    onChange={(e) => setParams((prev) => ({ ...prev, summary: e.target.value }))}
-                                                ></textarea>
-                                            </div>
-                                            <div className={`mt-8 flex items-center ${editmode ? 'justify-between' : 'justify-end'}`}>
-                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setAddContactModal(false)}>
-                                                    목록
-                                                </button>
-                                                {editmode ? (
-                                                    <button
-                                                        type="button"
-                                                        className={`${
-                                                            loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''
-                                                        } btn btn-primary inline-flex items-center gap-1 ltr:ml-3 rtl:mr-3`}
-                                                        onClick={handleUpdatePublication}
-                                                    >
-                                                        {loading && <IconLoader />}
-                                                        {loading ? '수정중...' : '수정'}
-                                                    </button>
-                                                ) : (
-                                                    <button
-                                                        type="button"
-                                                        className={`${
-                                                            loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''
-                                                        } btn btn-primary inline-flex items-center gap-1 ltr:ml-3 rtl:mr-3`}
-                                                        onClick={handleCreatePublication}
-                                                    >
-                                                        {loading && <IconLoader />}
-                                                        {loading ? '등록중...' : '등록'}
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </form>
-                                    </div>
-                                </Dialog.Panel>
-                            </Transition.Child>
+                                            </form>
+                                        </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
                         </div>
-                    </div>
-                </Dialog>
-            </Transition>
+                    </Dialog>
+                </Transition>
+            </>
         </div>
     );
 };
