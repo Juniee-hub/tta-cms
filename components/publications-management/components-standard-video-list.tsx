@@ -32,7 +32,7 @@ const ComponentsStandardVideoList = () => {
         videoId: '',
         title: '',
         videoType: '',
-        publishedDate: '',
+        publishedDate: new Date().toISOString(),
         activeFlag: '',
         url: '',
         createdDate: '',
@@ -150,7 +150,7 @@ const ComponentsStandardVideoList = () => {
     const openCreateVideo = async () => {
         const requestData: CreateVideoRequest = {
             videoType: 67,
-            publishedDate: params.createdDate,
+            publishedDate: params.publishedDate,
             title: params.title,
             activeFlag: params.activeFlag,
             url: params.url,
@@ -158,6 +158,10 @@ const ComponentsStandardVideoList = () => {
 
         try {
             const response = await postCreateVideo(requestData);
+            setModeEdit(false);
+            setAddContactModal(false);
+            setParams(defaultParams);
+            fetchVideos(page);
             if (response.success) {
                 console.log('Video created successfully:', response);
             } else {
@@ -333,14 +337,14 @@ const ComponentsStandardVideoList = () => {
                                         <form>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="classification" className="w-24 shrink-0">
-                                                    구분
+                                                    분류
                                                 </label>
                                                 <input
                                                     id="videoType"
                                                     type="text"
-                                                    placeholder="구분값을 입력해주세요"
+                                                    placeholder="분류값을 입력해주세요"
                                                     className="form-input"
-                                                    value={modeEdit ? params.videoType : ''}
+                                                    defaultValue={modeEdit ? params.videoType : ''}
                                                     onChange={(e) => changeValue(e)}
                                                 />
                                             </div>
@@ -349,15 +353,26 @@ const ComponentsStandardVideoList = () => {
                                                     발행일
                                                 </label>
                                                 <Flatpickr
-                                                    value={modeEdit ? params.publishedDate : ''}
+                                                    id="publishedDate"
+                                                    value={ 
+                                                        params.publishedDate ? params.publishedDate : new Date().toISOString()
+                                                    }
                                                     options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
                                                     className="form-input"
-                                                    onChange={(date) => setParams((prevParams) => ({
-                                                        ...prevParams,
-                                                        publishedDate: date ? date[0].toISOString() : ''
-                                                    }))}
+                                                    onChange={(date) => {
+                                                        console.log('Selected date:', date); 
+                                                        const formattedDate = date.length > 0 ? date[0].toISOString() : new Date().toISOString();
+                                                        console.log('Selected date:', formattedDate); 
+                                                        setParams((prevParams) => ({ ...prevParams, publishedDate: formattedDate }))
+                                                    }}
                                                 />
-                                                <input type="text" id="dateExport" value={modeEdit ? params.publishedDate : ''} className="hidden" />
+                                                {/* <input 
+                                                    id="publishedDate" 
+                                                    type="text" 
+                                                    defaultValue={modeEdit ? params.publishedDate : ''} 
+                                                    className="hidden" 
+                                                    readOnly 
+                                                /> */}
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="title" className="w-24 shrink-0">
@@ -368,7 +383,7 @@ const ComponentsStandardVideoList = () => {
                                                     type="text"
                                                     placeholder="제목을 입력해 주세요"
                                                     className="form-input"
-                                                    value={modeEdit ? params.title : ''}
+                                                    defaultValue={modeEdit ? params.title : ''}
                                                     onChange={(e) => changeValue(e)}
                                                 />
                                             </div>
@@ -404,7 +419,7 @@ const ComponentsStandardVideoList = () => {
                                                     youtube URL
                                                 </label>
                                                 <input
-                                                    id="video"
+                                                    id="url"
                                                     type="text"
                                                     placeholder="이름을 입력하세요"
                                                     className="form-input"
