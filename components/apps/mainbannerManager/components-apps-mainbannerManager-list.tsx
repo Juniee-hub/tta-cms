@@ -15,6 +15,8 @@ const MainBannerListTable = () => {
     const [modal3, setModal3] = useState(false);
     const [editmode, setEditmode] = useState(false);
     const [modaldel, setModalDel] = useState(false);
+    const [modalregister, setModalRegister] = useState(false);
+    const [modaledit, setModalEdit] = useState(false);
     const [file, setFile] = useState<any>(null);
     const [banners, setBanners] = useState<Banner[]>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -118,6 +120,7 @@ const MainBannerListTable = () => {
         try {
             await postCreateBanner(file, reqDTO);
             setModal3(false);
+            setModalRegister(false);
             setFormData(defaultData);
             setFile(null);
             setImagePreview(null);
@@ -172,6 +175,7 @@ const MainBannerListTable = () => {
         try {
             await postUpdateBanner(file, reqDTO);
             setModal3(false);
+            setModalEdit(false);
             setFormData(defaultData);
             setFile(null);
             fetchBanners();
@@ -613,7 +617,7 @@ const MainBannerListTable = () => {
                                                                         setErrorModal(true);
                                                                         return;
                                                                     }
-                                                                    handleEditBanner()
+                                                                    setModalEdit(true)
                                                                 }}
                                                             >
                                                                 수정
@@ -631,7 +635,8 @@ const MainBannerListTable = () => {
                                                                         setErrorModal(true);
                                                                         return;
                                                                     }
-                                                                    handleCreate()
+                                                                    // handleCreate()
+                                                                    setModalRegister(true)
                                                                 }}
                                                             >
                                                                 등록
@@ -683,11 +688,113 @@ const MainBannerListTable = () => {
                                             <div className="p-5">
                                                 <p>삭제를 진행하시겠습니까?</p>
                                                 <div className="mt-8 flex items-center justify-end">
+                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={handleDeleteBanner}>
+                                                        확인
+                                                    </button>
                                                     <button type="button" className="btn btn-outline-danger" onClick={() => setModalDel(false)}>
                                                         취소
                                                     </button>
-                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={handleDeleteBanner}>
+                                                </div>
+                                            </div>
+                                        </Dialog.Panel>
+                                    </Transition.Child>
+                                </div>
+                            </div>
+                        </Dialog>
+                    </Transition>
+                    
+                    <Transition appear show={modaledit} as={Fragment}>
+                        <Dialog as="div" open={modaledit} onClose={() => setModalEdit(false)}>
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0"
+                                enterTo="opacity-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100"
+                                leaveTo="opacity-0"
+                            >
+                                <div className="fixed inset-0" />
+                            </Transition.Child>
+                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                <div className="flex min-h-screen items-center justify-center px-4">
+                                    <Transition.Child
+                                        as={Fragment}
+                                        enter="ease-out duration-300"
+                                        enterFrom="opacity-0 scale-95"
+                                        enterTo="opacity-100 scale-100"
+                                        leave="ease-in duration-200"
+                                        leaveFrom="opacity-100 scale-100"
+                                        leaveTo="opacity-0 scale-95"
+                                    >
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                            <button
+                                                type="button"
+                                                onClick={() => setModalEdit(false)}
+                                                className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                            <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">수정 요청 확인</div>
+                                            <div className="p-5">
+                                                <p>수정을 진행하시겠습니까?</p>
+                                                <div className="mt-8 flex items-center justify-end">
+                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={handleEditBanner}>
                                                         확인
+                                                    </button>
+                                                    <button type="button" className="btn btn-outline-danger" onClick={() => setModalEdit(false)}>
+                                                        취소
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </Dialog.Panel>
+                                    </Transition.Child>
+                                </div>
+                            </div>
+                        </Dialog>
+                    </Transition>
+                    
+                    <Transition appear show={modalregister} as={Fragment}>
+                        <Dialog as="div" open={modalregister} onClose={() => setModalRegister(false)}>
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0"
+                                enterTo="opacity-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100"
+                                leaveTo="opacity-0"
+                            >
+                                <div className="fixed inset-0" />
+                            </Transition.Child>
+                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                <div className="flex min-h-screen items-center justify-center px-4">
+                                    <Transition.Child
+                                        as={Fragment}
+                                        enter="ease-out duration-300"
+                                        enterFrom="opacity-0 scale-95"
+                                        enterTo="opacity-100 scale-100"
+                                        leave="ease-in duration-200"
+                                        leaveFrom="opacity-100 scale-100"
+                                        leaveTo="opacity-0 scale-95"
+                                    >
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                            <button
+                                                type="button"
+                                                onClick={() => setModalEdit(false)}
+                                                className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                            <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">등록 요청 확인</div>
+                                            <div className="p-5">
+                                                <p>등록을 진행하시겠습니까?</p>
+                                                <div className="mt-8 flex items-center justify-end">
+                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={handleCreate}>
+                                                        확인
+                                                    </button>
+                                                    <button type="button" className="btn btn-outline-danger" onClick={() => setModalRegister(false)}>
+                                                        취소
                                                     </button>
                                                 </div>
                                             </div>

@@ -50,6 +50,7 @@ const PopUpsListTable = () => {
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [modal3, setModal3] = useState(false);
     const [editmode, setEditmode] = useState(false);
+    const [Checkmode, setModalCheck] = useState(false);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [formData, setFormData] = useState(defaultValues);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
@@ -175,6 +176,7 @@ const PopUpsListTable = () => {
             console.log('Popup created without user details:', response);
             setModal3(false);
             setEditmode(false);
+            setModalCheck(false);
             fetchPopupInfos(page);
             toast({
                 title: 'Create Success',
@@ -189,7 +191,7 @@ const PopUpsListTable = () => {
     const handleEdit = async (page: number) => {
         const reqDTO: PopupRequestEditDTO = {
             ...formData,
-            popupId,
+            popupId: formData.popupId,
             activeFlag: 'Y',
             deleteFileIds: deleteFileIds,
         };
@@ -199,6 +201,7 @@ const PopUpsListTable = () => {
             console.log('Popup created without user details:', response);
             setModal3(false);
             setEditmode(false);
+            setModalCheck(false);
             fetchPopupInfos(page);
             setFile([]);
             setDeleteFileIds([]);
@@ -216,7 +219,7 @@ const PopUpsListTable = () => {
         const response = await getBannerImage(record.imageUrl);
         if (!response) {
             setModal3(true);
-            setEditmode(false);
+            setEditmode(true);
             setFormData({ ...record, notAgainFlag: record.activeFlag });
             setFile(null);
             setImagePreview('');
@@ -535,11 +538,11 @@ const PopUpsListTable = () => {
                                                             목록
                                                         </button>
                                                         {editmode ? (
-                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleEdit}>
+                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={ () => setModalCheck(true)}>
                                                                 수정
                                                             </button>
                                                         ) : (
-                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleCreate}>
+                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={ () => setModalCheck(true)}>
                                                                 등록
                                                             </button>
                                                         )}
@@ -552,6 +555,58 @@ const PopUpsListTable = () => {
                             </div>
                         </Dialog>
                     </Transition>
+
+                    <Transition appear show={Checkmode} as={Fragment}>
+                        <Dialog as="div" open={Checkmode} onClose={() => setModalCheck(false)}>
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0"
+                                enterTo="opacity-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100"
+                                leaveTo="opacity-0"
+                            >
+                                <div className="fixed inset-0" />
+                            </Transition.Child>
+                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                <div className="flex min-h-screen items-center justify-center px-4">
+                                    <Transition.Child
+                                        as={Fragment}
+                                        enter="ease-out duration-300"
+                                        enterFrom="opacity-0 scale-95"
+                                        enterTo="opacity-100 scale-100"
+                                        leave="ease-in duration-200"
+                                        leaveFrom="opacity-100 scale-100"
+                                        leaveTo="opacity-0 scale-95"
+                                    >
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                            <button
+                                                type="button"
+                                                onClick={() => setModalCheck(false)}
+                                                className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                            <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">{editmode ? '수정 요청 확인' : '등록 요청 확인'}</div>
+                                            <div className="p-5">
+                                                <p>{editmode ? '수정을 진행하시겠습니까?' : '등록을 진행하시겠습니까?'}</p>
+                                                <div className="mt-8 flex items-center justify-end">
+                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => editmode ? handleEdit(page) : handleCreate(page)}>
+                                                        확인
+                                                    </button>
+                                                    <button type="button" className="btn btn-outline-danger" onClick={() => setModalCheck(false)}>
+                                                        취소
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </Dialog.Panel>
+                                    </Transition.Child>
+                                </div>
+                            </div>
+                        </Dialog>
+                    </Transition>
+
                 </div>
             </>
         </div>

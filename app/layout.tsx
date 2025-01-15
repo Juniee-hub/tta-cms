@@ -9,8 +9,8 @@ import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
     title: {
-        template: '%s | VRISTO - Multipurpose Tailwind Dashboard Template',
-        default: 'VRISTO - Multipurpose Tailwind Dashboard Template',
+        template: '%s | TTA PORTAL & STRATEGY',
+        default: 'TTA PORTAL & STRATEGY',
     },
 };
 const nunito = Nunito({
