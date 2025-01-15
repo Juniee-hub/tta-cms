@@ -314,7 +314,7 @@ export const useApiPortals = () => {
         return postData<Publication>('/api/v1/portal/cms/publications/get-publication', data);
     };
 
-    const createFormData = (file: File | File[], reqDTO: any): FormData => {
+    const createFormData = (file: File | File[], reqDTO: any, paramName:string = "files"): FormData => {
         const formData = new FormData();
 
         // Append the file(s)
@@ -322,26 +322,26 @@ export const useApiPortals = () => {
             if (file.length > 0) {
                 file.forEach((f) => {
                     if (f instanceof File || !(f as any).fileId) {
-                        formData.append('files', f);
+                        formData.append(paramName, f);
                     }
                 });
             } else {
                 const emptyFile = new Blob([], { type: 'application/octet-stream' });
-                formData.append('files', emptyFile, 'empty-file');
+                formData.append(paramName, emptyFile, 'empty-file');
             }
         } else {
             if (file instanceof File) {
-                formData.append('files', file);
+                formData.append(paramName, file);
             } else {
                 const emptyFile = new Blob([], { type: 'application/octet-stream' });
-                formData.append('files', emptyFile, 'empty-file');
+                formData.append(paramName, emptyFile, 'empty-file');
             }
         }
 
         // 'files' 키가 있는지 확인
-        if (!formData.has('files')) {
+        if (!formData.has(paramName)) {
             const emptyFile = new Blob([], { type: 'application/octet-stream' });
-            formData.append('files', emptyFile, 'empty-file');
+            formData.append(paramName, emptyFile, 'empty-file');
         }
 
         // 변환 코드 publishedDate가 "2024-12" 이런식으로 들어가는데, iso 8601 형식으로 들어가야함
@@ -409,49 +409,16 @@ export const useApiPortals = () => {
 
     //postCreateBoard
     const postCreateBoard = async (file: File, reqDTO: CreateBoardRequest): Promise<any> => {
-        const formData = new FormData();
-        
-        // 파일이 있는 경우, FormData에 파일을 추가
-        if (file && file.length > 0) {
-            file.forEach((f) => {
-                // exist file is not File type, so skip exist File
-                if (f instanceof File || !f.fileId) {
-                    formData.append('file', f);
-                }
-            });
-        } else {
-            // 파일이 없으면 빈 파일을 FormData에 추가
-            const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
-            formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
-        }
 
-        // Append the request DTO as a string
-        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
+        const formData = createFormData(file, reqDTO, "file");
 
         return postData<any>('/api/v1/portal/cms/boards/create-board', formData, 'multipart/form-data');
     };
 
     const postUpdateBoard = async (file: File, reqDTO: UpdateBoardRequest): Promise<any> => {
-        const formData = new FormData();
+        
+        const formData = createFormData(file, reqDTO, "file");
 
-        // 파일이 있는 경우, FormData에 파일을 추가
-        if (file && file.length > 0) {
-            file.forEach((f) => {
-                // exist file is not File type, so skip exist File
-                if (f instanceof File || !f.fileId) {
-                    formData.append('file', f);
-                }
-            });
-        } else {
-            // 파일이 없으면 빈 파일을 FormData에 추가
-            const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
-            formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
-        }
-
-        // Append the request DTO as a string
-        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
-
-        console.log(file);
         return postData<any>('/api/v1/portal/cms/boards/update-board', formData, 'multipart/form-data');
     };
 

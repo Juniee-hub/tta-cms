@@ -66,6 +66,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const { postGetBoards, postGetBoard, postDeleteBoard, postCreateBoard, postUpdateBoard } = useApiPortals();
+    const [modaldel, setModalDel] = useState(false);
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
         if (keyword=== null) {
@@ -248,6 +249,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
     const handleDelete = async () => {
         setParams(JSON.parse(JSON.stringify(params)));
+        setModalDel(false);
         const boardId: DeleteBoardRequest = {
             boardId: params.boardId,
         };
@@ -763,7 +765,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                     <button type="button" className="btn btn-outline-dark" onClick={openUpdatePublication}>
                                                         목록
                                                     </button>
-                                                    <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={handleDelete}>
+                                                    <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => { setModalDel(true); }}>
                                                         삭제
                                                     </button>
                                                     <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleEdit}>
@@ -778,6 +780,59 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                         </div>
                     </Dialog>
                 </Transition>
+
+                <Transition appear show={modaldel} as={Fragment}>
+                    <Dialog as="div" open={modaldel} onClose={() => setModalDel(false)}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                        <button
+                                            type="button"
+                                            onClick={() => setModalDel(false)}
+                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">삭제 요청 확인</div>
+                                        <div className="p-5">
+                                            <p>삭제를 진행하시겠습니까?</p>
+                                            <div className="mt-8 flex items-center justify-end">
+                                                <button type="button" className="btn btn-outline-danger" onClick={() => setModalDel(false)}>
+                                                    취소
+                                                </button>
+                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={handleDelete}>
+
+                                                    확인
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
+                        </div>
+                    </Dialog>
+                </Transition>
+
             </>
         </div>
     );
