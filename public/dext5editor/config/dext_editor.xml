@@ -156,6 +156,7 @@
     <size>36pt</size>
   </font_size>
   <font_family use_local_font="0" use_recently_font="1">
+    <font>Pretendard GOV</font>
     <font>굴림</font>
     <font>굴림체</font>
     <font>궁서</font>
@@ -188,7 +189,7 @@
     <width>900px</width>
     <height>550px</height>
     <skinname></skinname>
-    <font_family>굴림</font_family>
+    <font_family>Pretendard GOV</font_family>
     <font_size>12pt</font_size>
     <line_height mode="2">1.2</line_height>
     <show_font_real desc="0: 기본값 사용, 1: 실제 폰트명, 크기 사용">1</show_font_real>
