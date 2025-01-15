@@ -33,7 +33,7 @@ axiosInstance.interceptors.request.use(
 
 // Response Interceptor
 axiosInstance.interceptors.response.use(
-    (response) => {
+    async (response) => {
         // Extract Authorization header
         const authHeader = response.headers['authorization'];
         if (authHeader && authHeader.startsWith('Bearer ')) {
@@ -50,12 +50,16 @@ axiosInstance.interceptors.response.use(
         }
 
         if (response.status === 201) {
-            console.log('Status 201 received, re-requesting API');
+            const bearer_token = response.headers['authorization']?.split('Bearer ')[1];
+            if (bearer_token) {
+                setCookie(null, 'token', bearer_token, {
+                    maxAge: 60 * 60 * 24,
+                    path: '/',
+                });
+            }
 
-            // Reload the page to trigger a fresh data fetch
-            window.location.reload();
-
-            return response;
+            const config = response.config;
+            return axiosInstance(config);
         }
 
         return response;
