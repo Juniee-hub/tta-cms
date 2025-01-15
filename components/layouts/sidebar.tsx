@@ -11,6 +11,7 @@ import IconCaretsDown from '../icon/icon-carets-down';
 import { usePathname } from 'next/navigation';
 import { menuData } from '../data';
 import { useApiPortals } from '@/services/portals';
+import { setUpdateStatus } from '@/store/menuSlice';
 
 type BreadProp = {
     setBreadcrumbs: (newBreadcrumbs: string[]) => void;
@@ -26,6 +27,7 @@ interface Menu {
 }
 
 const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
+    const updateStatus = useSelector((state: IRootState) => state.menu.updateStatus);
     const { postGetMenuAuths } = useApiPortals();
     const dispatch = useDispatch();
     const pathName = usePathname();
@@ -79,6 +81,13 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     useEffect(() => {
         fetchMenuData();
     }, []);
+
+    useEffect(() => {
+        if (updateStatus === 'Update Success') {
+            fetchMenuData();
+            dispatch(setUpdateStatus(''));
+        }
+    }, [updateStatus, dispatch]);
 
     useEffect(() => {
         setActivePath(window.location.pathname);

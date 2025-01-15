@@ -1,7 +1,9 @@
 'use client';
 
 import { useApiPortals } from '@/services/portals';
+import { setUpdateStatus } from '@/store/menuSlice';
 import { useEffect, useState, useCallback } from 'react';
+import { useDispatch } from 'react-redux';
 
 interface Menu {
     cmsMenuId: number;
@@ -21,6 +23,7 @@ interface UpdateMenuPayload {
 type ActiveFlagType = 'Y' | 'N';
 
 export default function TreeMenu() {
+    const dispatch = useDispatch();
     const { postGetMenus, postGetMenuDetails, postUpdateMenu } = useApiPortals();
     const [menuData, setMenuData] = useState<Menu[]>([]);
     const [openSections, setOpenSections] = useState<Record<number, boolean>>({});
@@ -80,6 +83,7 @@ export default function TreeMenu() {
 
             const response = await postUpdateMenu(payload);
             console.log('Update response:', response);
+            dispatch(setUpdateStatus(response));
             fetchMenuData();
         } catch (error) {
             console.error('Error:', error);
