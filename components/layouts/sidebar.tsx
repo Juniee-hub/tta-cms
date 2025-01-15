@@ -83,6 +83,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     }, []);
 
     useEffect(() => {
+        //reload when menu manager update
         if (updateStatus === 'Update Success') {
             fetchMenuData();
             dispatch(setUpdateStatus(''));
