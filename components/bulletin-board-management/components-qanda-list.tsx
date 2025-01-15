@@ -63,11 +63,18 @@ const ComponentsQAndAList = () => {
         direction: 'asc',
     });
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-    const { postGetBoards, postGetBoard, postDeleteBoard, postGetAnswers, postCreateAnswers } = useApiPortals();
+    const { postGetBoards, postGetBoard, postDeleteBoard, postGetAnswers, postCreateAnswers, postUpdateAnswer } = useApiPortals();
     const [modaldel, setModalDel] = useState(false);
     const [delBoardId, setDelBoardId] = useState<number>(0);
+    const [checkmodal, setModalCheck] = useState(false);
+    const [deletemode, setDeleteMode] = useState(false);
+    const [createmode, setCreateMode] = useState(false);
+    const [updatemode, setUpdateMode] = useState(false);
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
+        setDeleteMode(false);
+        setCreateMode(false);
+
         if (keyword=== null) {
             setSearchType(null);
         }
@@ -108,6 +115,7 @@ const ComponentsQAndAList = () => {
     };
 
     const handleDeleteBoard = async (boardId: number) => {
+        setModalCheck(false);
         setModalDel(false);
         setDelBoardId(0);
         try {
@@ -140,6 +148,7 @@ const ComponentsQAndAList = () => {
     };
 
     const openCreateNewAws = async () => {
+        setModalCheck(false);
         try {
             const response = await postCreateAnswers({
                 boardId: params.boardId,
@@ -150,6 +159,21 @@ const ComponentsQAndAList = () => {
                 openAddPublication();
                 fetchBoardData(page);
             }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    };
+
+    const openUpdateNewAws = async () => {
+        setModalCheck(false);
+        try {
+            await postUpdateAnswer({
+                answerId: params.answerId,
+                answer: params.description,
+            });
+            openAddPublication()
+            fetchBoardData(page);
+
         } catch (error) {
             console.error('Error:', error);
         }
@@ -168,15 +192,20 @@ const ComponentsQAndAList = () => {
                 setParams({
                     ...defaultParams,
                     ...boardDetails,
+                    answerId: answersResponse[0].answerId,
                     description: answersResponse[0].answer,
                 });
                 setDate1(new Date(boardDetails.createdDate));
+                setUpdateMode(true);
             } else if (boardDetails) { // 답변이 없는 경우
                 setParams({
                     ...defaultParams,
                     ...boardDetails,
                 });
                 setDate1(new Date(boardDetails.createdDate));
+                setCreateMode(true);
+            } else if (answersResponse.length===0) {
+                setCreateMode(true);
             }
             setAddContactModal(true);
         } catch (error) {
@@ -199,25 +228,6 @@ const ComponentsQAndAList = () => {
         setPage(1);
     }, [pageSize]);
 
-    // useEffect(() => {
-    //     const from = (page - 1) * pageSize;
-    //     const to = from + pageSize;
-    //     setRecordsData([...initialRecords.slice(from, to)]);
-    // }, [page, pageSize, initialRecords]);
-
-    // useEffect(() => {
-    //     setInitialRecords(() => {
-    //         return rowData.filter((item) => {
-    //             return item.status.toString().includes(search.toLowerCase()) || item.title.toLowerCase().includes(search.toLowerCase()) || item.dateIssue.toLowerCase().includes(search.toLowerCase());
-    //         });
-    //     });
-    // }, [search]);
-
-    // useEffect(() => {
-    //     const data = sortBy(initialRecords, sortStatus.columnAccessor);
-    //     setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-    //     setPage(1);
-    // }, [sortStatus]);
 
     return (
         <div className="panel mt-6">
@@ -332,7 +342,7 @@ const ComponentsQAndAList = () => {
                                 title: '삭제',
                                 sortable: true,
                                 render: ({ boardId }: any) => (
-                                    <button onClick={() => { setModalDel(true); setDelBoardId(boardId); } } className="btn btn-danger mx-auto">
+                                    <button onClick={() => { setDeleteMode(true); setModalCheck(true); setDelBoardId(boardId); } } className="btn btn-danger mx-auto">
                                         삭제
                                     </button>
                                 ),
@@ -443,8 +453,8 @@ const ComponentsQAndAList = () => {
                                                     <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddPublication}>
                                                         목록
                                                     </button>
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openCreateNewAws}>
-                                                        등록
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={ () => { setModalCheck(true) }}>
+                                                        {createmode ? '등록' : '수정'}
                                                     </button>
                                                 </div>
                                             </form>
@@ -455,7 +465,7 @@ const ComponentsQAndAList = () => {
                         </div>
                     </Dialog>
                 </Transition>
-
+{/* 
                 <Transition appear show={modaldel} as={Fragment}>
                     <Dialog as="div" open={modaldel} onClose={() => setModalDel(false)}>
                         <Transition.Child
@@ -506,11 +516,19 @@ const ComponentsQAndAList = () => {
                             </div>
                         </div>
                     </Dialog>
-                </Transition>
+                </Transition> */}
 
-                {/* <Transition appear show={modal2} as={Fragment}>
-                    <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
-                        <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
+                <Transition appear show={checkmodal} as={Fragment}>
+                    <Dialog as="div" open={checkmodal} onClose={() => { setModalCheck(false); }}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
                             <div className="fixed inset-0" />
                         </Transition.Child>
                         <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
@@ -527,20 +545,30 @@ const ComponentsQAndAList = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                         <button
                                             type="button"
-                                            onClick={() => setModal2(false)}
+                                            onClick={() => setModalCheck(false)}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
                                         </button>
-                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">Confirm Delete</div>
+                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 text-center mt-2">
+                                            {deletemode ? '삭제 요청 확인' : createmode ? '등록 요청 확인' : '수정 요청 확인'}
+                                        </div>
                                         <div className="p-5">
-                                            <p>Do you want delete item?</p>
+                                            <p className="text-center">{deletemode ? '삭제를 진행하시겠습니까?' : createmode ? '등록을 진행하시겠습니까?' : '수정을 진행하시겠습니까?'}</p>
                                             <div className="mt-8 flex items-center justify-end">
-                                                <button type="button" className="btn btn-outline-danger" onClick={() => setModal2(false)}>
-                                                    Cancel
+                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
+                                                    if (deletemode) {
+                                                        handleDeleteBoard(delBoardId);
+                                                    } else if (createmode) {
+                                                        openCreateNewAws();
+                                                    } else {
+                                                        openUpdateNewAws();
+                                                    }
+                                                }}>
+                                                    확인
                                                 </button>
-                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => setModal2(false)}>
-                                                    OK
+                                                <button type="button" className="btn btn-outline-danger ltr:ml-2 rtl:mr-2" onClick={() => setModalCheck(false)}>
+                                                    취소
                                                 </button>
                                             </div>
                                         </div>
@@ -549,7 +577,8 @@ const ComponentsQAndAList = () => {
                             </div>
                         </div>
                     </Dialog>
-                </Transition> */}
+                </Transition>
+
             </>
         </div>
     );

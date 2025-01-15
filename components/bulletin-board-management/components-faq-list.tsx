@@ -46,10 +46,15 @@ const ComponentsFaqList = () => {
     //     columnAccessor: 'id',
     //     direction: 'asc',
     // });
-    const [modaldel, setModalDel] = useState(false);
     const [delBoardId, setDelBoardId] = useState<number>(0);
+    const [checkmodal, setModalCheck] = useState(false);
+    const [deletemode, setDeleteMode] = useState(false);
+    const [createmode, setCreateMode] = useState(false);
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
+        setDeleteMode(false);
+        setCreateMode(false);
+
         if (keyword=== null) {
             setSearchType(null);
         }
@@ -91,7 +96,7 @@ const ComponentsFaqList = () => {
         }
     };
     const handleDeleteBoard = async (boardId: number) => {
-        setModalDel(false);
+        setModalCheck(false);
         setDelBoardId(0);
         try {
             await postDeleteBoard({
@@ -163,11 +168,14 @@ const ComponentsFaqList = () => {
     // const [answers, setAnswers] = useState<Answer[]>([]);
     // const [answersDetail, setAnswersDetail] = useState<Answer>();
 
-    const openAddPublication = () => {
+    const openAddBoard = () => {
+        setModalCheck(false);
         setAddContactModal(!addContactModal);
+        setParams(JSON.parse(JSON.stringify(defaultParams)));
     };
 
     const openUpdateNewAws = async () => {
+        setModalCheck(false);
 
         const selectedFaqClass = faqClasses.find(faqClass => faqClass.faqClassNm === params.faqClass);
         const updatedParams = {
@@ -185,26 +193,35 @@ const ComponentsFaqList = () => {
                 faqClass: updatedParams.faqClass,
             });
             setAddContactModal(false);
-            fetchBoardData(currentPage);
             toast({
                 title: 'Update Success',
             });
+            fetchBoardData(currentPage);
         } catch (error) {
             console.error('Error:', error);
         }
     };
 
     const openCreateNewAws = async () => {
+        setModalCheck(false);
+
+        const selectedFaqClass = faqClasses.find(faqClass => faqClass.faqClassNm === params.faqClass);
+        const updatedParams = {
+            ...params,
+            faqClass: selectedFaqClass ? selectedFaqClass.faqClassId : params.faqClass,
+        };
+
         try {
             await postCreateFaq({
-                title: params.title,
-                question: params.content,
-                answer: params.answer,
-                faqClass: params.faqClass
+                title: updatedParams.title,
+                question: updatedParams.content,
+                answer: updatedParams.answer,
+                faqClass: updatedParams.faqClass
             });
 
             setAddContactModal(false);
             fetchBoardData(currentPage);
+            setParams(JSON.parse(JSON.stringify(defaultParams)));
             toast({
                 title: 'Create Success',
             });
@@ -295,7 +312,7 @@ const ComponentsFaqList = () => {
                     </div>
                 </div>
             <div className="mb-4 text-right">
-                <button type="button" className="btn btn-primary inline-block" onClick={openOpenNewAws}>
+                <button type="button" className="btn btn-primary inline-block" onClick={() => { setCreateMode(true); openAddBoard() }}>
                     등록
                 </button>
             </div>
@@ -346,7 +363,7 @@ const ComponentsFaqList = () => {
                             title: '삭제',
                             sortable: true,
                             render: ({ boardId }: any) => (
-                                <button onClick={() => { setModalDel(true); setDelBoardId(boardId); } } className="btn btn-danger mx-auto">
+                                <button onClick={() => { setDeleteMode(true); setModalCheck(true); setDelBoardId(boardId); } } className="btn btn-danger mx-auto">
                                     삭제
                                 </button>
                             ),
@@ -361,7 +378,7 @@ const ComponentsFaqList = () => {
             </div>
 
             <Transition appear show={addContactModal} as={Fragment}>
-                <Dialog as="div" open={addContactModal} onClose={openAddPublication} className="relative z-50">
+                <Dialog as="div" open={addContactModal} onClose={openAddBoard} className="relative z-50">
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0 bg-[black]/60" />
                     </Transition.Child>
@@ -380,7 +397,7 @@ const ComponentsFaqList = () => {
                                 <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                     <button
                                         type="button"
-                                        onClick={openAddPublication}
+                                        onClick={openAddBoard}
                                         className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                     >
                                         <IconX />
@@ -494,8 +511,8 @@ const ComponentsFaqList = () => {
                                                     onChange={(e) => changeValue(e)}
                                                 ></textarea>
                                             </div>
-                                            <div className={`mt-8 flex items-center justify-end`}>
-                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddPublication}>
+                                            {/* <div className={`mt-8 flex items-center justify-end`}>
+                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddBoard}>
                                                     목록
                                                 </button>
                                                 {modeEdit ? (
@@ -528,7 +545,27 @@ const ComponentsFaqList = () => {
                                                         등록
                                                     </button>
                                                 )}
+                                            </div> */}
+
+                                            <div className={`mt-8 flex items-center justify-end`}>
+                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddBoard}>
+                                                    목록
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-primary ltr:ml-3 rtl:mr-3"
+                                                    onClick={() => {
+                                                        if (params.faqClass === "") {
+                                                            setErrorModal(true);
+                                                            return;
+                                                        }
+                                                        setModalCheck(true);
+                                                    }}
+                                                >
+                                                    {modeEdit ? '수정' : '등록'}
+                                                </button>
                                             </div>
+
                                         </form>
                                     </div>
                                 </Dialog.Panel>
@@ -586,8 +623,8 @@ const ComponentsFaqList = () => {
                 </Dialog>
             </Transition>
 
-            <Transition appear show={modaldel} as={Fragment}>
-                    <Dialog as="div" open={modaldel} onClose={() => setModalDel(false)}>
+                <Transition appear show={checkmodal} as={Fragment}>
+                    <Dialog as="div" open={checkmodal} onClose={() => { setModalCheck(false); }}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -613,21 +650,30 @@ const ComponentsFaqList = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                         <button
                                             type="button"
-                                            onClick={() => setModalDel(false)}
+                                            onClick={() => setModalCheck(false)}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
                                         </button>
-                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">삭제 요청 확인</div>
+                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 text-center mt-2">
+                                            {deletemode ? '삭제 요청 확인' : createmode ? '등록 요청 확인' : '수정 요청 확인'}
+                                        </div>
                                         <div className="p-5">
-                                            <p>삭제를 진행하시겠습니까?</p>
+                                            <p className="text-center">{deletemode ? '삭제를 진행하시겠습니까?' : createmode ? '등록을 진행하시겠습니까?' : '수정을 진행하시겠습니까?'}</p>
                                             <div className="mt-8 flex items-center justify-end">
-                                                <button type="button" className="btn btn-outline-danger" onClick={() => setModalDel(false)}>
-                                                    취소
-                                                </button>
-                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => handleDeleteBoard(delBoardId)}>
-
+                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
+                                                    if (deletemode) {
+                                                        handleDeleteBoard(delBoardId);
+                                                    } else if (createmode) {
+                                                        openCreateNewAws();
+                                                    } else {
+                                                        openUpdateNewAws();
+                                                    }
+                                                }}>
                                                     확인
+                                                </button>
+                                                <button type="button" className="btn btn-outline-danger ltr:ml-2 rtl:mr-2" onClick={() => setModalCheck(false)}>
+                                                    취소
                                                 </button>
                                             </div>
                                         </div>

@@ -175,6 +175,11 @@ export interface NoticeSiteShowRequest {
     showFlagId: number;
 }
 
+export interface NoticeSiteShowUpdateRequest {
+    showFlagId: number;
+    showFlag: string;
+}
+
 export interface DeleteBoardRequest {
     boardId: number; // ID of the board to delete
 }

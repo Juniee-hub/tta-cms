@@ -74,8 +74,10 @@ const ComponentsDataRoomList = () => {
     const [hideCols, setHideCols] = useState<any>([]);
     const { postCreateBoard, postGetBoards, postGetBoard, postDeleteBoard, postUpdateBoard } = useApiPortals();
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
-    const [modaldel, setModalDel] = useState(false);
     const [delBoardId, setDelBoardId] = useState<number>(0);
+    const [checkmodal, setModalCheck] = useState(false);
+    const [deletemode, setDeleteMode] = useState(false);
+    const [createmode, setCreateMode] = useState(false);
 
     const cols = [
         { accessor: 'title', title: '제목' },
@@ -86,6 +88,8 @@ const ComponentsDataRoomList = () => {
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
+        setDeleteMode(false);
+        setCreateMode(false);
         if (keyword=== null) {
             setSearchType(null);
         }
@@ -146,6 +150,7 @@ const ComponentsDataRoomList = () => {
     };
 
     const openCreateBoard = async () => {
+        setModalCheck(false);
         setParams(JSON.parse(JSON.stringify(params)));
         const reqDTO: CreateBoardRequest = {
             ...params,
@@ -166,6 +171,7 @@ const ComponentsDataRoomList = () => {
     };
 
     const openUpdateBorad = async () => {
+        setModalCheck(false);
         setParams(JSON.parse(JSON.stringify(params)));
         const reqDTO: UpdateBoardRequest = {
             ...params,
@@ -205,7 +211,7 @@ const ComponentsDataRoomList = () => {
     };
 
     const handleDeleteBoard = async (boardId: number) => {
-        setModalDel(false);
+        setModalCheck(false);
         setDelBoardId(0);
         try {
             const response = await postDeleteBoard({
@@ -333,7 +339,7 @@ const ComponentsDataRoomList = () => {
                     </div>
                 </div>
                 <div className="mb-4 text-right">
-                    <button type="button" className="btn btn-primary inline-block" onClick={openAddBoard}>
+                    <button type="button" className="btn btn-primary inline-block" onClick={() => { setCreateMode(true); openAddBoard() }}>
                         등록
                     </button>
                 </div>
@@ -396,7 +402,7 @@ const ComponentsDataRoomList = () => {
                                 title: '삭제',
                                 sortable: true,
                                 render: ({ boardId }: any) => (
-                                    <button onClick={() => { setModalDel(true); setDelBoardId(boardId); } } className="btn btn-danger mx-auto">
+                                    <button onClick={() => { setDeleteMode(true); setModalCheck(true); setDelBoardId(boardId); } } className="btn btn-danger mx-auto">
                                         삭제
                                     </button>
                                 ),
@@ -553,23 +559,13 @@ const ComponentsDataRoomList = () => {
                                                     <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddBoard}>
                                                         목록
                                                     </button>
-                                                    {params.turn ? (
-                                                        <button
-                                                            type="button"
-                                                            className="btn btn-primary ltr:ml-3 rtl:mr-3"
-                                                            onClick={openUpdateBorad}
-                                                        >
-                                                            수정
-                                                        </button>
-                                                        ) : (
-                                                        <button
-                                                            type="button"
-                                                            className="btn btn-primary ltr:ml-3 rtl:mr-3"
-                                                            onClick={openCreateBoard}
-                                                        >
-                                                            등록
-                                                        </button>
-                                                    )}
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-primary ltr:ml-3 rtl:mr-3"
+                                                        onClick={() => setModalCheck(true)}
+                                                    >
+                                                        {params.turn ? '수정' : '등록'}
+                                                    </button>
                                                 </div>
                                             </form>
                                         </div>
@@ -623,8 +619,8 @@ const ComponentsDataRoomList = () => {
                     </Dialog>
                 </Transition>
 
-                <Transition appear show={modaldel} as={Fragment}>
-                    <Dialog as="div" open={modaldel} onClose={() => setModalDel(false)}>
+                <Transition appear show={checkmodal} as={Fragment}>
+                    <Dialog as="div" open={checkmodal} onClose={() => { setModalCheck(false); }}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -650,21 +646,30 @@ const ComponentsDataRoomList = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                         <button
                                             type="button"
-                                            onClick={() => setModalDel(false)}
+                                            onClick={() => setModalCheck(false)}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
                                         </button>
-                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">삭제 요청 확인</div>
+                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 text-center mt-2">
+                                            {deletemode ? '삭제 요청 확인' : createmode ? '등록 요청 확인' : '수정 요청 확인'}
+                                        </div>
                                         <div className="p-5">
-                                            <p>삭제를 진행하시겠습니까?</p>
+                                            <p className="text-center">{deletemode ? '삭제를 진행하시겠습니까?' : createmode ? '등록을 진행하시겠습니까?' : '수정을 진행하시겠습니까?'}</p>
                                             <div className="mt-8 flex items-center justify-end">
-                                                <button type="button" className="btn btn-outline-danger" onClick={() => setModalDel(false)}>
-                                                    취소
-                                                </button>
-                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => handleDeleteBoard(delBoardId)}>
-
+                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
+                                                    if (deletemode) {
+                                                        handleDeleteBoard(delBoardId);
+                                                    } else if (createmode) {
+                                                        openCreateBoard();
+                                                    } else {
+                                                        openUpdateBorad();
+                                                    }
+                                                }}>
                                                     확인
+                                                </button>
+                                                <button type="button" className="btn btn-outline-danger ltr:ml-2 rtl:mr-2" onClick={() => setModalCheck(false)}>
+                                                    취소
                                                 </button>
                                             </div>
                                         </div>

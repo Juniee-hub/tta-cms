@@ -11,7 +11,7 @@ import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
 import { useApiPortals } from '@/services/portals';
 import { NoticeSiteShow, NoticeSiteShowResponse } from '@/types/portals/types';
-import { NoticeSiteShowRequest } from '@/types/parameters';
+import { NoticeSiteShowRequest, NoticeSiteShowUpdateRequest } from '@/types/parameters';
 
 const rowData = [
     {
@@ -100,6 +100,7 @@ const ComponentsAnnouncementsList = () => {
         direction: 'asc',
     });
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
+    const [checkmodal, setModalCheck] = useState(false);
 
     const fetchBoardData = async () => {
         const response = await postGetBoards({
@@ -161,7 +162,7 @@ const ComponentsAnnouncementsList = () => {
         { accessor: 'activate', title: '표출여부' },
     ];
 
-    const { postGetNoticeSiteShows, postGetNoticeSiteShow, postDeleteBoard, postGetBoard, postCreateBoard, postUpdateBoard, postGetBoards } = useApiPortals();
+    const { postGetNoticeSiteShows, postGetNoticeSiteShow, postUpdateNoticeSiteShow, postDeleteBoard, postGetBoard, postCreateBoard, postUpdateBoard, postGetBoards } = useApiPortals();
     const [noticeSiteShows, setNoticeSiteShows] = useState<NoticeSiteShow[]>([]);
     const [noticeSiteDetail, setNoticeSiteDetail] = useState<NoticeSiteShowResponse>();
 
@@ -178,15 +179,27 @@ const ComponentsAnnouncementsList = () => {
             console.error('Error fetching notice site show:', error);
         }
     };
-
+    
     const openAddPublication = () => {
         setAddContactModal(!addContactModal);
     };
-
-    const onUpdateNoticeSite = (showFlagId: number) => {
-        //TODO update api
-        console.log({ showFlagId });
+    
+    const onUpdateNoticeSite = async () => {
+        setModalCheck(false);
+        if (noticeSiteDetail) {
+            const requestData: NoticeSiteShowUpdateRequest = {
+                showFlagId: noticeSiteDetail.showFlagId,
+                showFlag: noticeSiteDetail.showFlag,
+            };
+            try {
+                const response = await postUpdateNoticeSiteShow(requestData);
+                console.log('Fetched Notice Site Shows:', response);
+            } catch (error) {
+                console.error('Error fetching notice site shows:', error);
+            }
+        }
         setAddContactModal(false);
+        fetchNoticeSiteShows();
     };
 
     const fetchNoticeSiteShows = async () => {
@@ -336,9 +349,14 @@ const ComponentsAnnouncementsList = () => {
                                                                 type="radio"
                                                                 className="form-radio"
                                                                 name="type"
-                                                                value="O"
-                                                                checked={noticeSiteDetail.showFlag === 'N'}
-                                                                onChange={(e) => setParams({ ...params, activate: e.target.value })}
+                                                                value="Y"
+                                                                checked={noticeSiteDetail.showFlag === 'Y'} 
+                                                                onChange={(e) => {
+                                                                    setNoticeSiteDetail({
+                                                                        ...noticeSiteDetail,
+                                                                        showFlag: e.target.value
+                                                                    });
+                                                                }}
                                                             />
                                                             <span className="ltr:pl-2 rtl:pr-2">표출함</span>
                                                         </label>
@@ -347,9 +365,14 @@ const ComponentsAnnouncementsList = () => {
                                                                 type="radio"
                                                                 className="form-radio"
                                                                 name="type"
-                                                                value="X"
-                                                                checked={noticeSiteDetail.showFlag === 'Y'}
-                                                                onChange={(e) => setParams({ ...params, activate: e.target.value })}
+                                                                value="N"
+                                                                checked={noticeSiteDetail.showFlag === 'N'}
+                                                                onChange={(e) => {
+                                                                    setNoticeSiteDetail({
+                                                                        ...noticeSiteDetail,
+                                                                        showFlag: e.target.value
+                                                                    });
+                                                                }}
                                                             />
                                                             <span className="ltr:pl-2 rtl:pr-2">표출안함</span>
                                                         </label>
@@ -360,7 +383,7 @@ const ComponentsAnnouncementsList = () => {
                                                         목록
                                                     </button>
 
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => onUpdateNoticeSite(noticeSiteDetail.showFlagId)}>
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
                                                         수정
                                                     </button>
                                                 </div>
@@ -373,6 +396,64 @@ const ComponentsAnnouncementsList = () => {
                     </div>
                 </Dialog>
             </Transition>
+
+            <Transition appear show={checkmodal} as={Fragment}>
+                    <Dialog as="div" open={checkmodal} onClose={() => { setModalCheck(false); }}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                        <button
+                                            type="button"
+                                            onClick={() => setModalCheck(false)}
+                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 text-center mt-2">
+                                            수정 요청 확인
+                                        </div>
+                                        <div className="p-5">
+                                            <p className="text-center">
+                                                표출여부 수정을 진행하시겠습니까?
+                                            </p>
+                                            <div className="mt-8 flex items-center justify-end">
+                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
+                                                    onUpdateNoticeSite();
+                                                }}>
+                                                    확인
+                                                </button>
+                                                <button type="button" className="btn btn-outline-danger ltr:ml-2 rtl:mr-2" onClick={() => setModalCheck(false)}>
+                                                    취소
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
+                        </div>
+                    </Dialog>
+                </Transition>
+
         </div>
     );
 };

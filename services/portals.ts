@@ -30,6 +30,7 @@ import {
     GetUserInfosRequest,
     ManagerAuthsRequest,
     NoticeSiteShowRequest,
+    NoticeSiteShowUpdateRequest,
     PopupRequestDTO,
     PopupSearchRequest,
     PrivacyRequest,
@@ -376,6 +377,11 @@ export const useApiPortals = () => {
         return postData<VideoResponse>('/api/v1/portal/cms/videos/get-video', data);
     };
 
+    //postDeleteVideo
+    const postDeleteVideo = async (data: VideoRequest): Promise<any> => {
+        return postData<VideoResponse>('/api/v1/portal/cms/videos/delete-video', data);
+    };
+
     //postCreateVideo
     const postCreateVideo = async (data: CreateVideoRequest): Promise<any> => {
         return postData<any>('/api/v1/portal/cms/videos/create-video', data);
@@ -394,6 +400,11 @@ export const useApiPortals = () => {
     // postGetNoticeSiteShow
     const postGetNoticeSiteShow = async (data: NoticeSiteShowRequest): Promise<NoticeSiteShowResponse> => {
         return postData<NoticeSiteShowResponse>('/api/v1/portal/cms/boards/get-notice-site-show', data);
+    };
+
+    // postUpdateNoticeSiteShow
+    const postUpdateNoticeSiteShow = async (data: NoticeSiteShowUpdateRequest): Promise<any> => {
+        return postData<NoticeSiteShowResponse>('/api/v1/portal/cms/boards/update-notice-site-show', data);
     };
 
     //postGetBoard
@@ -608,10 +619,12 @@ export const useApiPortals = () => {
         postGetPublications,
         postGetVideos,
         postGetVideo,
+        postDeleteVideo,
         postCreateVideo,
         postUpdateVideo,
         postGetNoticeSiteShows,
         postGetNoticeSiteShow,
+        postUpdateNoticeSiteShow,
         postDeleteBoard,
         postGetAnswers,
         postGetBoard,

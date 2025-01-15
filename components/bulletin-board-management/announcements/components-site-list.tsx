@@ -67,8 +67,14 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const { postGetBoards, postGetBoard, postDeleteBoard, postCreateBoard, postUpdateBoard } = useApiPortals();
     const [modaldel, setModalDel] = useState(false);
+    const [checkmodal, setModalCheck] = useState(false);
+    const [deletemode, setDeleteMode] = useState(false);
+    const [createmode, setCreateMode] = useState(false);
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
+        setDeleteMode(false);
+        setCreateMode(false);
+
         if (keyword=== null) {
             setSearchType(null);
         }
@@ -196,15 +202,18 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     };
 
     const handleAdd = async () => {
+        setModalCheck(false);
+        setAddContactModal(!addContactModal);
+        setDeleteMode(false);
+        setCreateMode(false);
         setParams(JSON.parse(JSON.stringify(params)));
         const reqDTO: CreateBoardRequest = {
             ...params,
             siteCodeId: siteCodeId,
         };
-
+        
         try {
             const response = await postCreateBoard(files, reqDTO);
-            setAddContactModal(!addContactModal);
             setIsEdit(false);
             fetchBoardData(page);
             setFiles([]);
@@ -220,6 +229,9 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     };
 
     const handleEdit = async () => {
+        setModalCheck(false);
+        setDeleteMode(false);
+        setCreateMode(false);
         setParams(JSON.parse(JSON.stringify(params)));
         const reqDTO: UpdateBoardRequest = {
             ...params,
@@ -248,8 +260,10 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     };
 
     const handleDelete = async () => {
+        setModalCheck(false);
+        setDeleteMode(false);
+        setCreateMode(false);
         setParams(JSON.parse(JSON.stringify(params)));
-        setModalDel(false);
         const boardId: DeleteBoardRequest = {
             boardId: params.boardId,
         };
@@ -601,12 +615,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                     <button type="button" className="btn btn-outline-dark" onClick={openAddPublication}>
                                                         목록
                                                     </button>
-                                                    {params.turn && (
-                                                        <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={openAddPublication}>
-                                                            삭제
-                                                        </button>
-                                                    )}
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleAdd}>
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => { setCreateMode(true); setModalCheck(true); }}>
                                                         {params.turn ? '등록' : '등록'}
                                                     </button>
                                                 </div>
@@ -765,10 +774,10 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                     <button type="button" className="btn btn-outline-dark" onClick={openUpdatePublication}>
                                                         목록
                                                     </button>
-                                                    <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => { setModalDel(true); }}>
+                                                    <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => { setDeleteMode(true); setModalCheck(true); }}>
                                                         삭제
                                                     </button>
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleEdit}>
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
                                                         {params.turn ? '수정' : '수정'}
                                                     </button>
                                                 </div>
@@ -781,7 +790,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                     </Dialog>
                 </Transition>
 
-                <Transition appear show={modaldel} as={Fragment}>
+                {/* <Transition appear show={modaldel} as={Fragment}>
                     <Dialog as="div" open={modaldel} onClose={() => setModalDel(false)}>
                         <Transition.Child
                             as={Fragment}
@@ -823,6 +832,67 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                                 <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={handleDelete}>
 
                                                     확인
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
+                        </div>
+                    </Dialog>
+                </Transition> */}
+
+                <Transition appear show={checkmodal} as={Fragment}>
+                    <Dialog as="div" open={checkmodal} onClose={() => { setModalCheck(false); }}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                        <button
+                                            type="button"
+                                            onClick={() => setModalCheck(false)}
+                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 text-center mt-2">
+                                            {deletemode ? '삭제 요청 확인' : createmode ? '등록 요청 확인' : '수정 요청 확인'}
+                                        </div>
+                                        <div className="p-5">
+                                            <p className="text-center">{deletemode ? '삭제를 진행하시겠습니까?' : createmode ? '등록을 진행하시겠습니까?' : '수정을 진행하시겠습니까?'}</p>
+                                            <div className="mt-8 flex items-center justify-end">
+                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
+                                                    if (deletemode) {
+                                                        handleDelete();
+                                                    } else if (createmode) {
+                                                        handleAdd();
+                                                    } else {
+                                                        handleEdit();
+                                                    }
+                                                }}>
+                                                    확인
+                                                </button>
+                                                <button type="button" className="btn btn-outline-danger ltr:ml-2 rtl:mr-2" onClick={() => { setModalCheck(false); }}>
+                                                    취소
                                                 </button>
                                             </div>
                                         </div>
