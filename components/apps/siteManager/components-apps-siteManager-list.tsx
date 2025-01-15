@@ -289,7 +289,7 @@ const SiteManagerListTable = () => {
 
                                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
                                                             <div className="col-span-5 w-full rounded border border-gray-300 p-2">
-                                                                <DEXT5Editor id="my-editor" initData={formData.content} />
+                                                            <DEXT5Editor id="my-editor" initData={formData.content} config={{ FontFamilyList: 'Pretendard GOV,굴림,굴림체,궁서', DefaultFontFamily: 'Pretendard GOV' }} />
                                                             </div>
                                                         </div>
                                                     )}
