@@ -344,7 +344,7 @@ const SiteManagerListTable = () => {
                                                                             >
                                                                                 <div className="w-full">
                                                                                     <div className="flex h-8 w-full items-center bg-gray-200 px-4 text-sm">
-                                                                                        <span>www.tta.co.kr/미리보기</span>
+                                                                                        <span>https://www.tta.co.kr/미리보기</span>
                                                                                         <div className="ml-auto cursor-pointer text-orange-500">
                                                                                             <button onClick={() => setModal2(false)} className="mt-2">
                                                                                                 <IconX />
@@ -421,7 +421,11 @@ const SiteManagerListTable = () => {
 
                                                                                                     <div className="ml-4 h-[40rem] flex-1 border border-gray-300 p-4">
                                                                                                         <h2 className="mb-2 font-semibold text-gray-700">{contentDetail?.contentTypeName}</h2>
-                                                                                                        <p className="text-sm leading-relaxed text-gray-600">{contentDetail?.content}</p>
+                                                                                                        <div
+                                                                                                            className="text-sm leading-relaxed text-gray-600"
+                                                                                                            // dangerouslySetInnerHTML={{ __html: contentDetail?.content || "" }}
+                                                                                                            dangerouslySetInnerHTML={{ __html: formData?.content || "" }}
+                                                                                                        />
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </TabPanel>
