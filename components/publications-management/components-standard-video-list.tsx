@@ -54,6 +54,8 @@ const ComponentsStandardVideoList = () => {
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [totalRecords, setTotalRecords] = useState(0);
+    const [Checkmode, setModalCheck] = useState(false);
+    const [deletemode, setDelete] = useState(false);
 
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
@@ -89,7 +91,7 @@ const ComponentsStandardVideoList = () => {
         { accessor: 'video', title: '동영상 보기' },
     ];
 
-    const { postGetVideos, postGetVideo, postCreateVideo, postUpdateVideo } = useApiPortals();
+    const { postGetVideos, postGetVideo, postCreateVideo, postUpdateVideo, postDeleteVideo } = useApiPortals();
     const [videos, setVideos] = useState<Video[]>([]);
     // const [videoDetail, setParams] = useState<VideoResponse>(defaultVideos);
 
@@ -121,6 +123,7 @@ const ComponentsStandardVideoList = () => {
     };
 
     const openUpdateVideo = async (videoId: number) => {
+        setModalCheck(false);
         const requestData: UpdateVideoRequest = {
             videoId,
             // videoType: params.videoType,
@@ -130,7 +133,7 @@ const ComponentsStandardVideoList = () => {
             activeFlag: params.activeFlag,
             url: params.url,
         };
-
+        
         try {
             const response = await postUpdateVideo(requestData);
             setModeEdit(false);
@@ -148,6 +151,7 @@ const ComponentsStandardVideoList = () => {
     };
 
     const openCreateVideo = async () => {
+        setModeEdit(false);
         const requestData: CreateVideoRequest = {
             videoType: 67,
             publishedDate: params.publishedDate,
@@ -158,7 +162,7 @@ const ComponentsStandardVideoList = () => {
 
         try {
             const response = await postCreateVideo(requestData);
-            setModeEdit(false);
+            setModalCheck(false);
             setAddContactModal(false);
             setParams(defaultParams);
             fetchVideos(page);
@@ -172,6 +176,28 @@ const ComponentsStandardVideoList = () => {
         }
     };
 
+    const openDeleteVideo = async () => {
+        setModalCheck(false);
+        const requestData: VideoRequest = {
+            videoId: params.videoId
+        };
+
+        try {
+            const response = await postDeleteVideo(requestData);
+            setModeEdit(false);
+            setAddContactModal(false);
+            setParams(defaultParams);
+            fetchVideos(page);
+            if (response.success) {
+                console.log('Video deleted successfully:', response);
+            } else {
+                console.error('Video deleted failed:', response.message);
+            }
+        } catch (error) {
+            console.error('Error deleting video:', error);
+        }
+    };
+
     const fetchVideos = async (page: number) => {
         const requestData: VideosRequest = {
             searchType: 'title',
@@ -181,6 +207,10 @@ const ComponentsStandardVideoList = () => {
 
         try {
             const response = await postGetVideos(requestData, page - 1, pageSize);
+            if (!response.content.length && page > 1) {
+                setPage(page - 1);
+                const response = await postGetVideos(requestData, page - 1, pageSize);
+            }
             const sortedVideos = response.content
                 .map((video, index) => ({
                     ...video,
@@ -432,16 +462,16 @@ const ComponentsStandardVideoList = () => {
                                                     목록
                                                 </button>
                                                 {modeEdit && (
-                                                    <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => setAddContactModal(false)}>
+                                                    <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => { setDelete(true); setModalCheck(true); } }>
                                                         삭제
                                                     </button>
                                                 )}
                                                 {modeEdit ? (
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => openUpdateVideo(params?.videoId || 0)}>
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true) }>
                                                         수정
                                                     </button>
                                                 ) : (
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openCreateVideo}>
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true) }>
                                                         등록
                                                     </button>
                                                 )}
@@ -454,6 +484,72 @@ const ComponentsStandardVideoList = () => {
                     </div>
                 </Dialog>
             </Transition>
+
+            <Transition appear show={Checkmode} as={Fragment}>
+                <Dialog as="div" open={Checkmode} onClose={() => { setDelete(false); }}>
+                    <Transition.Child
+                        as={Fragment}
+                        enter="ease-out duration-300"
+                        enterFrom="opacity-0"
+                        enterTo="opacity-100"
+                        leave="ease-in duration-200"
+                        leaveFrom="opacity-100"
+                        leaveTo="opacity-0"
+                    >
+                        <div className="fixed inset-0" />
+                    </Transition.Child>
+                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                        <div className="flex min-h-screen items-center justify-center px-4">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
+                            >
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                    <button
+                                        type="button"
+                                        onClick={() => setModalCheck(false)}
+                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                    >
+                                        <IconX />
+                                    </button>
+                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
+                                        {deletemode ? '삭제 요청 확인' : modeEdit ? '수정 요청 확인' : '등록 요청 확인'}
+                                    </div>
+                                    <div className="p-5">
+                                        <p>{deletemode ? '삭제를 진행하시겠습니까?' : modeEdit ? '수정을 진행하시겠습니까?' : '등록을 진행하시겠습니까?'}</p>
+                                        <div className="mt-8 flex items-center justify-end">
+                                            <button 
+                                                type="button" 
+                                                className="btn btn-primary ltr:ml-4 rtl:mr-4" 
+                                                onClick={() => {
+                                                    if (deletemode) {
+                                                        openDeleteVideo();
+                                                    } else if (modeEdit) {
+                                                        openUpdateVideo(params?.videoId || 0);
+                                                    } else {
+                                                        openCreateVideo();
+                                                    }
+                                                }}
+                                            >
+                                                확인
+                                            </button>
+                                            <button type="button" className="btn btn-outline-danger" onClick={() => setModalCheck(false)}>
+                                                취소
+                                            </button>
+                                        </div>
+                                    </div>
+                                </Dialog.Panel>
+                            </Transition.Child>
+                        </div>
+                    </div>
+                </Dialog>
+            </Transition>
+
         </div>
     );
 };
