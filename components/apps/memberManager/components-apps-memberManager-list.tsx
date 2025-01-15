@@ -227,6 +227,7 @@ const MemberManagerListTable = () => {
                                     sortable: true,
                                     textAlign: 'center',
                                     hidden: hideCols.includes('firstLoginDate'),
+                                    render: (row) => row.createdDate?.split('T')[0].split(' ')[0]
                                 },
                                 {
                                     accessor: 'lastLoginDate',
@@ -234,6 +235,7 @@ const MemberManagerListTable = () => {
                                     sortable: true,
                                     hidden: hideCols.includes('lastLoginDate'),
                                     textAlign: 'center',
+                                    render: (row) => row.lastLoginDate?.split('T')[0].split(' ')[0]
                                 },
                             ]}
                             totalRecords={totalRecords}

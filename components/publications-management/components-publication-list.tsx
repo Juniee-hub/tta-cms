@@ -24,7 +24,7 @@ const ComponentsPublicationList = () => {
         mainSection: 34,
         subSection: 39,
         category: 47,
-        year: 2024,
+        year: new Date().toISOString().slice(0, 4),
         publishedDate: new Date().toISOString().slice(0, 7),
         title: '',
         writer: '',
@@ -298,6 +298,7 @@ const ComponentsPublicationList = () => {
                                 sortable: true,
                                 hidden: hideCols.includes('publishedDate'),
                                 textAlign: 'center',
+                                render: (row) => row.publishedDate?.split('T')[0].split(' ')[0],
                             },
                             {
                                 accessor: 'writer',

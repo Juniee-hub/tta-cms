@@ -562,6 +562,7 @@ const SiteManagerListTable = () => {
                                                             title: '일자',
                                                             sortable: true,
                                                             textAlign: 'center',
+                                                            render: (row) => row.createdDate?.split('T')[0], // 날짜만 추출
                                                         },
                                                         {
                                                             accessor: 'contentTypeName',

@@ -169,8 +169,6 @@ const MainBannerListTable = () => {
             deleteContentIds: deleteIds,
         };
     
-        console.log("@@@@", updatedContents)
-        console.log("@@@@", reqDTO)
         try {
             await postUpdateBanner(file, reqDTO);
             setModal3(false);
@@ -324,6 +322,7 @@ const MainBannerListTable = () => {
                                 title: '등록일',
                                 width: 250,
                                 textAlign: 'center',
+                                render: (row) => row.updatedDate?.split('T')[0].split(' ')[0], // 날짜만 추출
                             },
                             {
                                 accessor: 'imageUrl',

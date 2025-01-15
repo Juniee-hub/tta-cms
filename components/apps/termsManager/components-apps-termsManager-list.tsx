@@ -282,18 +282,20 @@ const TermsManagerListTable = () => {
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'updatedDate',
-                                title: '수정일',
-                                sortable: true,
-                                hidden: hideCols.includes('updatedDate'),
-                                textAlign: 'center',
-                            },
-                            {
                                 accessor: 'createdDate',
                                 title: '등록일',
                                 sortable: true,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
+                                render: (row) => row.createdDate?.split('T')[0].split(' ')[0], // 날짜만 추출
+                            },
+                            {
+                                accessor: 'updatedDate',
+                                title: '수정일',
+                                sortable: true,
+                                hidden: hideCols.includes('updatedDate'),
+                                textAlign: 'center',
+                                render: (row) => row.updatedDate?.split('T')[0].split(' ')[0], // 날짜만 추출
                             },
                             {
                                 accessor: 'edit',

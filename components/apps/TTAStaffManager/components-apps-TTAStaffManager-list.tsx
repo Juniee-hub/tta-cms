@@ -506,6 +506,7 @@ const TTAStaffManagerListTable = () => {
                                 sortable: true,
                                 hidden: hideCols.includes('lastLoginDate'),
                                 textAlign: 'center',
+                                render: (row) => row.lastLoginDate?.split('T')[0].split(' ')[0],
                             },
                             {
                                 accessor: 'delete',

@@ -369,8 +369,8 @@ const EmployeeAccessListTable = () => {
                                                             records={auths}
                                                             columns={[
                                                                 { accessor: 'authName', title: '권한 명', textAlign: 'center' },
-                                                                { accessor: 'createdDate', title: '등록일', textAlign: 'center' },
-                                                                { accessor: 'updatedDate', title: '수정일', textAlign: 'center' },
+                                                                { accessor: 'createdDate', title: '등록일', textAlign: 'center', render: (row) => row.createdDate?.split('T')[0].split(' ')[0] },
+                                                                { accessor: 'updatedDate', title: '수정일', textAlign: 'center', render: (row) => row.updatedDate?.split('T')[0].split(' ')[0] },
                                                                 {
                                                                     accessor: 'permissions',
                                                                     textAlign: 'center',

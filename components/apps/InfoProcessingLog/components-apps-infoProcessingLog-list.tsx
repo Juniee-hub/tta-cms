@@ -220,6 +220,7 @@ const InfoProcessingLogListTable = () => {
                             title: '접속일자',
                             sortable: true,
                             textAlign: 'center',
+                            render: (row) => row.createdDate?.split('T')[0].split(' ')[0]
                         },
                     ]}
                     totalRecords={totalRecords}

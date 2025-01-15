@@ -298,6 +298,7 @@ const ComponentsConvergenceStandardList = () => {
                                 sortable: true,
                                 hidden: hideCols.includes('publishedDate'),
                                 textAlign: 'center',
+                                render: (row) => row.publishedDate?.split('T')[0].split(' ')[0],
                             },
                             {
                                 accessor: 'writer',

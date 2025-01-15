@@ -206,14 +206,14 @@ export interface CreatePrivacyRequest {
     title: string; // Title of the privacy policy
     content: string; // Content of the privacy policy (rich text)
     activeFlag: string; // Whether the privacy policy is active
-    displayOrder: number; // Display order of the privacy policy
+    displayOrder: number | string; // Display order of the privacy policy
 }
 export interface UpdatePrivacyRequest {
     privacyPolicyId: number; // ID of the privacy policy being updated
     title: string; // Updated title of the privacy policy
     content: string; // Updated content of the privacy policy (rich text)
     activeFlag: string; // Whether the privacy policy is active
-    displayOrder: number; // Display order of the privacy policy
+    displayOrder: number | string; // Display order of the privacy policy
 }
 
 export interface GetUserInfosRequest {

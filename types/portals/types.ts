@@ -30,6 +30,8 @@ export interface postBannerResponse {
     openType: string;
     url: string;
     displayOrder: number;
+    createdDate: string;
+    updatedDate: string;
     bannerContents: BannerContent[];
     imageUrl: string;
 }
@@ -44,6 +46,8 @@ export interface Banner {
     url: string;
     openType: string;
     activeFlag: string;
+    createdDate: string;
+    updatedDate: string;
     bannerContents: BannerContent[];
     imageUrl: string;
 }

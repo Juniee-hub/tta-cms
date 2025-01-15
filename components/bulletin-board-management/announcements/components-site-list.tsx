@@ -385,6 +385,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                 sortable: true,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
+                                render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
                             },
                             {
                                 accessor: 'fileId',

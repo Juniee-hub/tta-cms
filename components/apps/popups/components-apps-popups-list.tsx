@@ -345,6 +345,7 @@ const PopUpsListTable = () => {
                                 sortable: true,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
+                                render: (row) => row.createdDate?.split('T')[0], // 날짜만 추출
                             },
                             {
                                 accessor: 'endDate',
@@ -352,6 +353,7 @@ const PopUpsListTable = () => {
                                 sortable: true,
                                 hidden: hideCols.includes('endDate'),
                                 textAlign: 'center',
+                                render: (row) => row.endDate?.split('T')[0], // 날짜만 추출
                             },
                             {
                                 accessor: 'edit',

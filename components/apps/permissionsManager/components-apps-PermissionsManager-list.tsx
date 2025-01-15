@@ -256,12 +256,14 @@ const PermissionsManagerListTable = () => {
                                 title: '등록일',
                                 sortable: true,
                                 textAlign: 'center',
+                                render: (row) => row.createdDate?.split('T')[0].split(' ')[0]
                             },
                             {
                                 accessor: 'updatedDate',
                                 title: '수정일',
-                                textAlign: 'center',
                                 sortable: true,
+                                textAlign: 'center',
+                                render: (row) => row.updatedDate?.split('T')[0].split(' ')[0]
                             },
                             {
                                 accessor: 'delete',
