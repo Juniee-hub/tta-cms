@@ -260,7 +260,7 @@ const MajorEventListTable = () => {
                                                             name="sitename"
                                                             value={formData.siteNameEng}
                                                             readOnly
-                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
+                                                            className="h-8 w-full border-none bg-gray-100 p-1 ps-2 focus:outline-none"
                                                         />
                                                     </div>
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출여부</div>
@@ -472,7 +472,7 @@ const MajorEventListTable = () => {
                                                     name="category"
                                                     defaultValue={formDataSchedule.title}
                                                     readOnly
-                                                    className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
+                                                    className="h-8 w-full border-none bg-gray-100 p-1 ps-2 focus:outline-none"
                                                 />
                                             </div>
                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">구분</div>
@@ -482,7 +482,7 @@ const MajorEventListTable = () => {
                                                     name="category"
                                                     defaultValue={formDataSchedule.relatedOrg}
                                                     readOnly
-                                                    className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
+                                                    className="h-8 w-full border-none bg-gray-100 p-1 ps-2 focus:outline-none"
                                                 />
                                             </div>
                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출여부</div>
@@ -516,7 +516,7 @@ const MajorEventListTable = () => {
                                                     <Flatpickr
                                                         value={formDataSchedule.startDate}
                                                         options={{ clickOpens: false }}
-                                                        className="form-input w-full pr-10"
+                                                        className="form-input w-full pr-10 bg-gray-100"
                                                         placeholder="2024.10.10"
                                                         readOnly
                                                     />
@@ -526,7 +526,7 @@ const MajorEventListTable = () => {
                                                     <Flatpickr
                                                         value={formDataSchedule.endDate}
                                                         options={{ clickOpens: false }}
-                                                        className="form-input w-full pr-10"
+                                                        className="form-input w-full pr-10 bg-gray-100"
                                                         placeholder="2024.10.25"
                                                         readOnly
                                                     />
@@ -555,7 +555,7 @@ const MajorEventListTable = () => {
                                             <div className="col-span-4 bg-white p-2 ps-4">
                                                 <textarea
                                                     rows={3}
-                                                    className="form-textarea min-h-[130px] resize-none"
+                                                    className="form-textarea min-h-[130px] resize-none bg-gray-100"
                                                     placeholder="자료 상세설명"
                                                     value={formDataSchedule.summary}
                                                     // onChange={(e) => setFormDataSchedule((prev) => ({ ...prev, summary: e.target.value }))}
