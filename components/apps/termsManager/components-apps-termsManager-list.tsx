@@ -313,7 +313,7 @@ const TermsManagerListTable = () => {
                             },
                         ]}
                         highlightOnHover
-                        minHeight={200}
+                        minHeight={250}
                         withTableBorder={true}
                     />
                     <Transition appear show={modal3} as={Fragment}>

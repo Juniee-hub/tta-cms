@@ -415,7 +415,7 @@ const TTAStaffManagerListTable = () => {
                                                             },
                                                         ]}
                                                         highlightOnHover
-                                                        minHeight={200}
+                                                        minHeight={250}
                                                         withTableBorder={true}
                                                     />
                                                 </div>

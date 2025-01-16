@@ -317,7 +317,7 @@ const CodeManagerListTable = () => {
                         recordsPerPageOptions={[10, 20, 30, 50, 100]}
                         sortStatus={sortStatus}
                         onSortStatusChange={setSortStatus}
-                        minHeight={200}
+                        minHeight={250}
                         withTableBorder={true}
                     />
                     <Transition appear show={modal3} as={Fragment}>
@@ -570,7 +570,7 @@ const CodeManagerListTable = () => {
                                                         recordsPerPageOptions={[10, 20, 30, 50, 100]}
                                                         sortStatus={sortStatus}
                                                         onSortStatusChange={setSortStatus}
-                                                        minHeight={200}
+                                                        minHeight={250}
                                                         withTableBorder={true}
                                                     />
                                                 </div>

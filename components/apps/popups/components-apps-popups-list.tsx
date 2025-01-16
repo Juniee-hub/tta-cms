@@ -375,7 +375,7 @@ const PopUpsListTable = () => {
                         recordsPerPage={pageSize}
                         page={page}
                         onPageChange={setPage}
-                        minHeight={200}
+                        minHeight={250}
                 />
                     <Transition appear show={modal3} as={Fragment}>
                         <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>

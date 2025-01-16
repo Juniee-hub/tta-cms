@@ -253,7 +253,7 @@ const CodeManagerICT = () => {
                         recordsPerPage={pageSize}
                         page={page}
                         onPageChange={(p) => setPage(p)}
-                        minHeight={200}
+                        minHeight={250}
                         paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
                     />
                     <div className="absolute bottom-8 right-5 items-center justify-end">

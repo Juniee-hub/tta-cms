@@ -430,7 +430,7 @@ const PermissionsManagerListTable = () => {
                         onPageChange={setCurrentPage}
                         sortStatus={sortStatus}
                         onSortStatusChange={setSortStatus}
-                        minHeight={200}
+                        minHeight={250}
                         withTableBorder={true}
                     />
 
