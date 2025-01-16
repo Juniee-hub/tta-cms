@@ -198,10 +198,15 @@ const RoadmapStrategyMapList = () => {
         }));
     };
 
-    const handleEditClick = (record: RoadmapRequestDTO) => {
-        const data = {
-            ...record,
+    const handleEditClick = (record: Roadmaps) => {
+        const data: RoadmapRequestDTO = {
+            version: record.version,
+            masterCategory: record.masterCategory,
+            masterId: record.masterId,
+            publishedDate: record.publishedDate,
+            mainCodeId: 0, // Set appropriate value
             activeFlag: 'N',
+            fileDeleteFlag: 'N',
         };
         setRoadmapsEditId(record.masterCategory);
         setSelectedDate(new Date(record.publishedDate));
