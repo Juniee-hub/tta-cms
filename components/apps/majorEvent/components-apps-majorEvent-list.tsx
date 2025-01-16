@@ -134,6 +134,11 @@ const MajorEventListTable = () => {
         }
     };
 
+    const filterSchedules = (schedules, keyword) => {
+        if (!keyword) return schedules;
+        return schedules.filter((schedule) => schedule.title.toLowerCase().includes(keyword.toLowerCase()));
+    };
+
     const handleOpenDetailSchedule = async (stdScheduleId: number) => {
         setModal1(true);
         setModal2(false);
@@ -348,9 +353,11 @@ const MajorEventListTable = () => {
                                                         className="form-input ltr:rounded-r-none rtl:rounded-l-none"
                                                         placeholder="검색어 입력"
                                                         value={search}
-                                                        onChange={(e) => setSearch(e.target.value)}
+                                                        onChange={(e) => {
+                                                            setSearch(e.target.value);
+                                                            handleOpenSiteCode(siteCodeIdItem, e.target.value);
+                                                        }}
                                                     />
-
                                                     <button
                                                         type="button"
                                                         className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
