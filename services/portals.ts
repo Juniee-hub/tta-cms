@@ -87,6 +87,7 @@ import {
     PublicationRequestDTO,
     PublicationsResponse,
     PublicationUpdateRequestDTO,
+    PublicationDeleteRequestDTO,
     StdScheduleResponse,
     StdScheduleSite,
     StdScheduleSiteResponse,
@@ -366,6 +367,10 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/portal/cms/publications/update-publication', formData, 'multipart/form-data');
     };
 
+    const postDeletePublication = async (data: PublicationDeleteRequestDTO): Promise<any> => {
+        return postData<any>('/api/v1/portal/cms/publications/delete-publication', data);
+    };
+
     // postGetVideos
     const postGetVideos = async (data: VideosRequest, page = 0, size = 20): Promise<VideosResponse> => {
         const url = `/api/v1/portal/cms/videos/get-videos?page=${page}&size=${size}`;
@@ -593,6 +598,7 @@ export const useApiPortals = () => {
         postUpdatePopup,
         postCreatePublication,
         postUpdatePublication,
+        postDeletePublication,
         postPublicationDetail,
         postGetStdScheduleSites,
         postGetStdScheduleSite,

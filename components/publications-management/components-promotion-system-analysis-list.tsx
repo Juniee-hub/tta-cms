@@ -5,7 +5,7 @@ import IconCaretDown from '@/components/icon/icon-caret-down';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { PublicationsRequest } from '@/types/parameters';
-import { Publication, PublicationUpdateRequestDTO } from '@/types/portals/types';
+import { Publication, PublicationUpdateRequestDTO, PublicationDeleteRequestDTO } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { DataTable } from 'mantine-datatable';
@@ -24,7 +24,7 @@ const ComponentsPromotionSystemAnalysisList = () => {
         mainSection: 35,
         subSection: 43,
         category: '',
-        year: 2024,
+        year: new Date().toISOString().slice(0, 4),
         publishedDate: new Date().toISOString().slice(0, 7),
         title: '',
         writer: '',
@@ -99,10 +99,17 @@ const ComponentsPromotionSystemAnalysisList = () => {
     ];
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
-    const { postGetPublications, postCreatePublication, postPublicationDetail, postUpdatePublication } = useApiPortals();
+    const { postGetPublications, postCreatePublication, postPublicationDetail, postUpdatePublication, postDeletePublication } = useApiPortals();
     const [publications, setPublications] = useState<Publication[]>([]);
+    const [checkmodal, setModalCheck] = useState(false);
+    const [deletemode, setDeleteMode] = useState(false);
+    const [createmode, setCreateMode] = useState(false);
 
     const fetchPublications = async (page: number, searchType = searchtype, keyword = search) => {
+        setDeleteMode(false);
+        setCreateMode(false);
+        setEditmode(false);
+
         if (keyword=== null) {
             setSearchType(null);
         }
@@ -118,10 +125,10 @@ const ComponentsPromotionSystemAnalysisList = () => {
         try {
             const response = await postGetPublications(requestData, page - 1, pageSize);
             const sortedResponse = response.content
-            .map((data, index) => ({
-                ...data,
-                order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
-            }));
+                .map((data, index) => ({
+                    ...data,
+                    order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
+                }));
             setPublications(sortedResponse);
             setTotalRecords(response.totalElements)
 ;
@@ -150,12 +157,19 @@ const ComponentsPromotionSystemAnalysisList = () => {
 
     const openAddPublication = () => {
         setEditmode(false);
+        setCreateMode(true);
         setAddContactModal(true);
         setFiles([]);
         setParams(defaultParams);
     };
 
     const handleUpdatePublication = async () => {
+        setModalCheck(false);
+        setAddContactModal(false);
+        setDeleteMode(false);
+        setCreateMode(false);
+        setEditmode(false);
+
         const requestData: PublicationUpdateRequestDTO = {
             publicationId: params.publicationId,
             category: 47,
@@ -167,11 +181,38 @@ const ComponentsPromotionSystemAnalysisList = () => {
             summary: params.summary,
             deleteFileIds: deleteFileIds,
         };
-        setLoading(true);
+        // setLoading(true);
 
         try {
             await postUpdatePublication(files, requestData);
-            setAddContactModal(false);
+            setEditmode(false);
+            setParams(defaultParams);
+            setFiles([]);
+            setDeleteFileIds([]);
+            fetchPublications(page);
+            setLoading(false);
+            toast({
+                title: 'Update Success',
+            });
+        } catch (error) {
+            console.error('Error updating publication:', error);
+        }
+    };
+
+    const handleDeletePublication = async () => {
+        setModalCheck(false);
+        setAddContactModal(false);
+        setDeleteMode(false);
+        setCreateMode(false);
+        setEditmode(false);
+
+        const requestData: PublicationDeleteRequestDTO = {
+            publicationId: params.publicationId,
+        };
+        // setLoading(true);
+
+        try {
+            await postDeletePublication(requestData);
             setEditmode(false);
             setParams(defaultParams);
             setFiles([]);
@@ -187,10 +228,15 @@ const ComponentsPromotionSystemAnalysisList = () => {
     };
 
     const handleCreatePublication = async () => {
+        setModalCheck(false);
+        setAddContactModal(false);
+        setDeleteMode(false);
+        setCreateMode(false);
+        setEditmode(false);
+
         try {
-            setLoading(true);
+            // setLoading(true);
             await postCreatePublication(files, params);
-            setAddContactModal(false);
             setParams(defaultParams);
             setFiles([]);
             fetchPublications(page);
@@ -251,6 +297,7 @@ const ComponentsPromotionSystemAnalysisList = () => {
                         </div>
                     </div>
                 </div>
+
                 <div className="mb-4 text-right">
                     <button type="button" className="btn btn-primary inline-block" onClick={openAddPublication}>
                         등록
@@ -286,7 +333,7 @@ const ComponentsPromotionSystemAnalysisList = () => {
                                 sortable: true,
                                 textAlign: 'center',
                                 render: (record: Publication) => (
-                                    <button className="text-primary underline" onClick={() => handlePublicationDetail(record)}>
+                                    <button className="text-primary underline" onClick={() => { handlePublicationDetail(record)}}>
                                         {record.title}
                                     </button>
                                 ),
@@ -334,6 +381,8 @@ const ComponentsPromotionSystemAnalysisList = () => {
                         as="div"
                         open={addContactModal}
                         onClose={() => {
+                            setCreateMode(false);
+                            setEditmode(false);
                             setAddContactModal(false);
                             setParams(defaultParams);
                         }}
@@ -497,23 +546,28 @@ const ComponentsPromotionSystemAnalysisList = () => {
                                                         목록
                                                     </button>
                                                     {editmode ? (
-                                                        <button
-                                                            type="button"
-                                                            className={`${
-                                                                loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''
-                                                            } btn btn-primary inline-flex items-center gap-1 ltr:ml-3 rtl:mr-3`}
-                                                            onClick={handleUpdatePublication}
-                                                        >
-                                                            {loading && <IconLoader />}
-                                                            {loading ? '수정중...' : '수정'}
-                                                        </button>
+                                                        <div className={`mt-8 flex items-center justify-end`}>
+                                                            <button type="button" className="btn btn-outline-dark" onClick={() => setAddContactModal(false)}>
+                                                                목록
+                                                            </button>
+                                                            <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => {setDeleteMode(true); setModalCheck(true);}}>
+                                                                삭제
+                                                            </button>
+                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
+                                                                수정
+                                                            </button>
+                                                        </div>
+    
                                                     ) : (
                                                         <button
                                                             type="button"
                                                             className={`${
                                                                 loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''
                                                             } btn btn-primary inline-flex items-center gap-1 ltr:ml-3 rtl:mr-3`}
-                                                            onClick={handleCreatePublication}
+                                                            onClick={() => {
+                                                                setModalCheck(true);
+                                                                setEditmode(false);
+                                                            }}
                                                         >
                                                             {loading && <IconLoader />}
                                                             {loading ? '등록중...' : '등록'}
@@ -528,6 +582,73 @@ const ComponentsPromotionSystemAnalysisList = () => {
                         </div>
                     </Dialog>
                 </Transition>
+
+                <Transition appear show={checkmodal} as={Fragment}>
+                    <Dialog as="div" open={checkmodal} onClose={() => { setModalCheck(false); }}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                        <button
+                                            type="button"
+                                            onClick={() => setModalCheck(false)}
+                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 text-center mt-2">
+                                            {deletemode && '삭제 요청 확인'}
+                                            {createmode && '등록 요청 확인'} 
+                                            {!deletemode && editmode && '수정 요청 확인'}
+                                        </div>
+                                        <div className="p-5">
+                                            {deletemode && <p className="text-center">삭제를 진행하시겠습니까?</p>}
+                                            {createmode && <p className="text-center">등록을 진행하시겠습니까?</p>}
+                                            {!deletemode && editmode && <p className="text-center">수정을 진행하시겠습니까?</p>}
+                                            <div className="mt-8 flex items-center justify-end">
+                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
+                                                    setModalCheck(false);
+                                                    if (deletemode) {
+                                                        handleDeletePublication();
+                                                    } else if (createmode) {
+                                                        handleCreatePublication();
+                                                    } else if (editmode) {
+                                                        handleUpdatePublication();
+                                                    }
+                                                }}>
+                                                    확인
+                                                </button>
+                                                <button type="button" className="btn btn-outline-danger ltr:ml-2 rtl:mr-2" onClick={() => { setModalCheck(false); }}>
+                                                    취소
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
+                        </div>
+                    </Dialog>
+                </Transition>
+
             </>
         </div>
     );

@@ -356,6 +356,10 @@ export interface PublicationUpdateRequestDTO {
     deleteFileIds: number[];
 }
 
+export interface PublicationDeleteRequestDTO {
+    publicationId: number;
+}
+
 export interface UserInfo {
     loginId: string; // User's login ID
     name: string; // User's name
