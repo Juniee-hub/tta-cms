@@ -35,8 +35,8 @@ const MajorEventListTable = () => {
     // const [initialRecords2, setInitialRecords2] = useState(sortBy(rowData2, 'id'));
     // const [recordsData2, setRecordsData2] = useState(initialRecords2);
     const [page, setPage] = useState(1);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+    // const PAGE_SIZES = [10, 20, 30, 50, 100];
+    const [pageSize, setPageSize] = useState(10);
     const [selectedTitle, setSelectedTitle] = useState<string>('');
     // const [selectedRow, setSelectedRow] = useState<RowData2 | null>(null);
     const [modal1, setModal1] = useState(false);
@@ -132,6 +132,11 @@ const MajorEventListTable = () => {
         } catch (error) {
             console.error('Error fetching standard schedules:', error);
         }
+    };
+
+    const filterSchedules = (schedules, keyword) => {
+        if (!keyword) return schedules;
+        return schedules.filter((schedule) => schedule.title.toLowerCase().includes(keyword.toLowerCase()));
     };
 
     const handleOpenDetailSchedule = async (stdScheduleId: number) => {
@@ -332,7 +337,13 @@ const MajorEventListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
                                         <div className="datatables">
                                             <button onClick={() => setModal2(false)} type="button" className="btn btn-primary">
-                                                <IconArrowBackward /> 이전으로
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" className="bi bi-arrow-left-short" viewBox="0 0 16 16">
+                                                    <path
+                                                        fillRule="evenodd"
+                                                        d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5"
+                                                    />
+                                                </svg>
+                                                <span>이전으로</span>
                                             </button>
                                             <h2 className="mb-8 text-2xl font-bold">{selectedTitle}</h2>
                                             <div className="mb-4 w-full">
@@ -342,9 +353,11 @@ const MajorEventListTable = () => {
                                                         className="form-input ltr:rounded-r-none rtl:rounded-l-none"
                                                         placeholder="검색어 입력"
                                                         value={search}
-                                                        onChange={(e) => setSearch(e.target.value)}
+                                                        onChange={(e) => {
+                                                            setSearch(e.target.value);
+                                                            handleOpenSiteCode(siteCodeIdItem, e.target.value);
+                                                        }}
                                                     />
-
                                                     <button
                                                         type="button"
                                                         className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
@@ -356,14 +369,14 @@ const MajorEventListTable = () => {
                                             </div>
                                             <DataTable<StdSchedule>
                                                 className="table-hover whitespace-nowrap"
-                                                records={stdSchedules}
+                                                records={stdSchedules.slice((page - 1) * pageSize, page * pageSize)}
                                                 columns={[
                                                     {
                                                         accessor: 'index',
                                                         title: '순번',
                                                         sortable: false,
                                                         textAlign: 'center',
-                                                        render: (_: StdSchedule, index: number) => <span>{index + 1}</span>,
+                                                        render: (_: StdSchedule, index: number) => <span>{(page - 1) * pageSize + index + 1}</span>,
                                                     },
                                                     {
                                                         accessor: 'siteNameEng',
@@ -403,11 +416,7 @@ const MajorEventListTable = () => {
                                                         textAlign: 'center',
                                                         render: (record: StdSchedule) => (
                                                             <div className="flex justify-center">
-                                                                <button
-                                                                    onClick={() => handleOpenDetailSchedule(record.stdScheduleId)}
-                                                                    type="button"
-                                                                    className="btn btn-success"
-                                                                >
+                                                                <button onClick={() => handleOpenDetailSchedule(record.stdScheduleId)} type="button" className="btn btn-success">
                                                                     상세
                                                                 </button>
                                                             </div>
@@ -416,6 +425,11 @@ const MajorEventListTable = () => {
                                                 ]}
                                                 highlightOnHover
                                                 minHeight={200}
+                                                totalRecords={stdSchedules.length}
+                                                recordsPerPage={pageSize}
+                                                page={page}
+                                                onPageChange={(p) => setPage(p)}
+                                                paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
                                             />
                                         </div>
                                     </Dialog.Panel>
