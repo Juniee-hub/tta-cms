@@ -51,7 +51,7 @@ const PermissionsManagerListTable = () => {
     const [recordsData, setRecordsData] = useState<AuthInfo[]>([]);
     const [menus, setMenus] = useState<MenuItem[]>([]);
     const [modal3, setModal3] = useState(false);
-    const [modaldel, setModalDel] = useState(false);
+    const [checkmodal, setModalCheck] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalRecords, setTotalRecords] = useState(0);
     const pageSize = 20;
@@ -60,6 +60,7 @@ const PermissionsManagerListTable = () => {
     const [formData, setFormData] = useState<GetAuthResponse>(defaultValue);
     const [modeEdit, setModeEdit] = useState(false);
     const [authIdDel, setAuthIdDel] = useState<number>();
+    const [deletedMenuIds, setDeletedMenuIds] = useState<number[]>([]);
 
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus<AuthInfo>>({
         columnAccessor: 'id',
@@ -68,6 +69,33 @@ const PermissionsManagerListTable = () => {
 
     const [openSections, setOpenSections] = useState<{ [key: string]: boolean }>({});
     const [openSelectedSections, setOpenSelectedSections] = useState<{ [key: string]: boolean }>({});
+    const [deletemode, setDeleteMode] = useState(false);
+    const [createmode, setCreateMode] = useState(false);
+    const [editmode, setEditMode] = useState(false);
+
+    useEffect(() => {
+        // 모든 섹션을 기본적으로 열린 상태로 설정
+        const initialOpenSections: { [key: string]: boolean } = {};
+        menus.forEach(menu => {
+            initialOpenSections[`system-${menu.cmsMenuId}`] = true;
+        });
+        setOpenSections(initialOpenSections);
+        setOpenSelectedSections(initialOpenSections);
+    }, [menus]);
+
+    // 선택된 권한이 변경될 때마다 해당 섹션들을 자동으로 열어두기
+    useEffect(() => {
+        const selectedSections: { [key: string]: boolean } = {};
+        menus.forEach(menu => {
+            if (menu.subMenus && menu.subMenus.some(subMenu => 
+                formData.cmsAuthMenuIds.includes(subMenu.cmsMenuId) ||
+                subMenu.subMenus?.some(deepSubMenu => formData.cmsAuthMenuIds.includes(deepSubMenu.cmsMenuId))
+            )) {
+                selectedSections[`system-${menu.cmsMenuId}`] = true;
+            }
+        });
+        setOpenSelectedSections(selectedSections);
+    }, [formData.cmsAuthMenuIds, menus]);
 
     const toggleDropdown = (section: string) => {
         setOpenSections((prev) => ({
@@ -83,6 +111,76 @@ const PermissionsManagerListTable = () => {
         }));
     };
 
+    const handleMenuClick = (menu: MenuItem) => {
+        console.log('메뉴 클릭:', menu.cmsMenuId);
+        
+        // 선택된 메뉴의 모든 상위 메뉴 ID를 찾는 함수
+        const findParentMenuIds = (menus: MenuItem[], targetId: number, path: number[] = []): number[] | null => {
+            for (const menu of menus) {
+                if (menu.cmsMenuId === targetId) {
+                    return path;
+                }
+                if (menu.subMenus) {
+                    const result = findParentMenuIds(menu.subMenus, targetId, [...path, menu.cmsMenuId]);
+                    if (result) {
+                        return result;
+                    }
+                }
+            }
+            return null;
+        };
+
+        // 현재 메뉴의 모든 하위 메뉴 ID를 찾는 함수
+        const findAllChildMenuIds = (menu: MenuItem): number[] => {
+            let ids: number[] = [menu.cmsMenuId];
+            if (menu.subMenus) {
+                menu.subMenus.forEach(subMenu => {
+                    ids = [...ids, ...findAllChildMenuIds(subMenu)];
+                });
+            }
+            return ids;
+        };
+        setFormData(prev => {
+            const parentIds = findParentMenuIds(menus, menu.cmsMenuId) || [];
+            const childIds = findAllChildMenuIds(menu);
+            const allIds = Array.from(new Set([...parentIds, ...childIds]));
+            
+            const newIds = Array.from(new Set([...prev.cmsAuthMenuIds, ...allIds]));
+            console.log('선택된 메뉴 IDs:', newIds);
+            return {
+                ...prev,
+                cmsAuthMenuIds: newIds
+            };
+        });
+    };
+
+    const handleSelectedMenuClick = (menu: MenuItem) => {
+        console.log('선택된 메뉴 클릭 해제:', menu.cmsMenuId);
+        
+        // 현재 메뉴의 모든 하위 메뉴 ID를 찾는 함수
+        const findAllChildMenuIds = (menu: MenuItem): number[] => {
+            let ids: number[] = [menu.cmsMenuId];
+            if (menu.subMenus) {
+                menu.subMenus.forEach(subMenu => {
+                    ids = [...ids, ...findAllChildMenuIds(subMenu)];
+                });
+            }
+            return ids;
+        };
+
+        setFormData(prev => {
+            const idsToRemove = findAllChildMenuIds(menu);
+            const newIds = prev.cmsAuthMenuIds.filter(id => !idsToRemove.includes(id));
+            console.log('남은 메뉴 IDs:', newIds);
+            console.log('제거 메뉴 IDs:', idsToRemove);
+            setDeletedMenuIds(prev => Array.from(new Set([...prev, ...idsToRemove])));
+            return {
+                ...prev,
+                cmsAuthMenuIds: newIds
+            };
+        });
+    };
+
     const renderSubMenu = (subMenus: MenuItem[], section: string) => {
         return (
             <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
@@ -91,9 +189,21 @@ const PermissionsManagerListTable = () => {
                         key={`menu-${subMenu.cmsMenuId}`}
                         className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400"
                     >
-                        {subMenu.cmsMenuNmKr}
+                        <div 
+                            className={`cursor-pointer hover:text-blue-500 ${formData.cmsAuthMenuIds.includes(subMenu.cmsMenuId) ? 'text-gray-400' : ''}`}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                if (!formData.cmsAuthMenuIds.includes(subMenu.cmsMenuId)) {
+                                    handleMenuClick(subMenu);
+                                }
+                            }}
+                        >
+                            <span>{subMenu.cmsMenuNmKr}</span>
+                        </div>
                         {subMenu.subMenus && subMenu.subMenus.length > 0 && (
-                            <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">{renderSubMenu(subMenu.subMenus, `${section}-${subMenu.cmsMenuId}`)}</ul>
+                            <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
+                                {renderSubMenu(subMenu.subMenus, `${section}-${subMenu.cmsMenuId}`)}
+                            </ul>
                         )}
                     </li>
                 ))}
@@ -105,15 +215,25 @@ const PermissionsManagerListTable = () => {
         return (
             <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
                 {subMenus
-                    .filter((subMenu) => formData.cmsAuthMenuIds.includes(subMenu.cmsMenuId)) // Filter based on cmsAuthMenuIds
+                    .filter((subMenu) => formData.cmsAuthMenuIds.includes(subMenu.cmsMenuId))
                     .map((subMenu) => (
                         <li
                             key={`menu-selected-${subMenu.cmsMenuId}`}
                             className="relative mb-1 pl-0 before:absolute before:-left-4 before:top-1/2 before:h-0.5 before:w-4 before:border-t before:border-dotted before:border-gray-400"
                         >
-                            {subMenu.cmsMenuNmKr}
+                            <div 
+                                className="cursor-pointer hover:text-red-500"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleSelectedMenuClick(subMenu);
+                                }}
+                            >
+                                <span>{subMenu.cmsMenuNmKr}</span>
+                            </div>
                             {subMenu.subMenus && subMenu.subMenus.length > 0 && (
-                                <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">{renderSubMenuSelected(subMenu.subMenus, `${section}-${subMenu.cmsMenuId}`)}</ul>
+                                <ul className="ml-2 mt-1 border-l border-dotted border-gray-400 pl-4">
+                                    {renderSubMenuSelected(subMenu.subMenus, `${section}-${subMenu.cmsMenuId}`)}
+                                </ul>
                             )}
                         </li>
                     ))}
@@ -122,6 +242,9 @@ const PermissionsManagerListTable = () => {
     };
 
     const fetchAuths = async (page: number) => {
+        setCreateMode(false);
+        setEditMode(false);
+        setDeleteMode(false);
         
         const requestData = {
             searchType : "",
@@ -158,9 +281,11 @@ const PermissionsManagerListTable = () => {
     };
 
     const handleCreateAuth = async () => {
+        setCreateMode(false);
+        setModalCheck(false);
         const reqData = {
             authName: formData.authName,
-            cmsMenuIds: [1, 2, 3, 4, 5, 6],
+            cmsMenuIds: formData.cmsAuthMenuIds,
         };
         try {
             await postCreateAuth(reqData);
@@ -176,16 +301,19 @@ const PermissionsManagerListTable = () => {
     };
 
     const handleUpdateAuth = async () => {
+        setEditMode(false);
+        setModalCheck(false);
         const reqData = {
             authId: formData.authId,
             authName: formData.authName,
-            addedCmsMenuIds: [7, 8, 9, 10],
-            deletedCmsMenuIds: [1, 2, 3, 4, 5, 6],
+            addedCmsMenuIds: formData.cmsAuthMenuIds,
+            deletedCmsMenuIds: deletedMenuIds,
         };
         try {
             await postUpdateAuth(reqData);
             setModal3(false);
             setFormData(defaultValue);
+            setDeletedMenuIds([]);
             fetchAuths(currentPage);
             toast({
                 title: 'Update Success',
@@ -196,10 +324,12 @@ const PermissionsManagerListTable = () => {
     };
 
     const handleDeleteAuth = async () => {
+        setDeleteMode(false);
+        setModalCheck(false);
         try {
             if (!authIdDel) return;
             await postDeleteAuth({ authId: authIdDel });
-            setModalDel(false);
+            setModalCheck(false);
             fetchAuths(currentPage);
             toast({
                 title: 'Delete Success',
@@ -218,12 +348,13 @@ const PermissionsManagerListTable = () => {
     }, []);
 
     return (
-        <div className="panel mt-6">
+        <div className="panel mt-6" onClick={(e) => e.stopPropagation()}>
             <>
                 <div className="mb-4 flex items-center justify-end gap-2">
                     <button
                         className="btn btn-primary gap-2"
                         onClick={() => {
+                            setCreateMode(true);
                             setModal3(true);
                             setFormData(defaultValue);
                             setModeEdit(false);
@@ -245,7 +376,11 @@ const PermissionsManagerListTable = () => {
                                 textAlign: 'center',
                                 render: (record: AuthInfo) => (
                                     <div className="flex justify-center">
-                                        <button onClick={() => openUserDetail(record.authId)} className="w-full text-center text-blue-500 underline">
+                                        <button onClick={(e) => {
+                                            e.stopPropagation();
+                                            setEditMode(true);
+                                            openUserDetail(record.authId);
+                                        }} className="w-full text-center text-blue-500 underline">
                                             {record.authName}
                                         </button>
                                     </div>
@@ -275,9 +410,11 @@ const PermissionsManagerListTable = () => {
                                         <button
                                             type="button"
                                             className="btn btn-danger text-nowrap"
-                                            onClick={() => {
-                                                setModalDel(true);
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setDeleteMode(true);
                                                 setAuthIdDel(record.authId);
+                                                setModalCheck(true);
                                             }}
                                         >
                                             삭제
@@ -296,8 +433,14 @@ const PermissionsManagerListTable = () => {
                         minHeight={200}
                         withTableBorder={true}
                     />
-                    <Transition appear show={modaldel} as={Fragment}>
-                        <Dialog as="div" open={modaldel} onClose={() => setModalDel(false)}>
+
+                    <Transition appear show={checkmodal} as={Fragment}>
+                        <Dialog as="div" open={checkmodal} onClose={() => {
+                                                                            setModalCheck(false);
+                                                                            setCreateMode(false);
+                                                                            setEditMode(false);
+                                                                            setDeleteMode(false);
+                        }}>
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -323,20 +466,32 @@ const PermissionsManagerListTable = () => {
                                         <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                             <button
                                                 type="button"
-                                                onClick={() => setModalDel(false)}
+                                                onClick={() => setModalCheck(false)}
                                                 className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                             >
                                                 <IconX />
                                             </button>
-                                            <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">Confirm Delete</div>
+                                            <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] text-center">
+                                                {deletemode ? '삭제 요청 확인' : createmode ? '등록 요청 확인' : '수정 요청 확인'}
+                                            </div>
                                             <div className="p-5">
-                                                <p>Do you want delete item?</p>
-                                                <div className="mt-8 flex items-center justify-end">
-                                                    <button type="button" className="btn btn-outline-danger" onClick={() => setModalDel(false)}>
-                                                        Cancel
+                                                <p className="text-center">
+                                                    {deletemode ? '삭제를 진행하시겠습니까?' : createmode ? '등록을 진행하시겠습니까?' : '수정을 진행하시겠습니까?'}
+                                                </p>
+                                                <div className="mt-8 flex items-center justify-center">
+                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
+                                                        if (deletemode) {
+                                                            handleDeleteAuth();
+                                                        } else if (createmode) {
+                                                            handleCreateAuth();
+                                                        } else {
+                                                            handleUpdateAuth();
+                                                        }
+                                                    }}>
+                                                        확인
                                                     </button>
-                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={handleDeleteAuth}>
-                                                        OK
+                                                    <button type="button" className="btn btn-outline-danger ltr:ml-2 rtl:mr-2" onClick={() => setModalCheck(false)}>
+                                                        취소
                                                     </button>
                                                 </div>
                                             </div>
@@ -346,6 +501,7 @@ const PermissionsManagerListTable = () => {
                             </div>
                         </Dialog>
                     </Transition>
+                    
                     <Transition appear show={modal3} as={Fragment}>
                         <Dialog
                             as="div"
@@ -353,6 +509,9 @@ const PermissionsManagerListTable = () => {
                             onClose={() => {
                                 setModal3(false);
                                 setModeEdit(false);
+                                setFormData(defaultValue);
+                                setOpenSections({});
+                                setOpenSelectedSections({});
                             }}
                         >
                             <Transition.Child
@@ -402,11 +561,22 @@ const PermissionsManagerListTable = () => {
                                                                         <span className="mb-2 inline-block">-{menu.cmsMenuNmKr}</span>
                                                                         {menu.subMenus && menu.subMenus.length > 0 && (
                                                                             <ul>
-                                                                                <li className="mb-2 cursor-pointer pl-2" onClick={() => toggleDropdown(`system-${menu.cmsMenuId}`)}>
-                                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
+                                                                                <li className="mb-2 pl-2">
+                                                                                    <span 
+                                                                                        className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold cursor-pointer"
+                                                                                        onClick={(e) => {
+                                                                                            e.stopPropagation();
+                                                                                            toggleDropdown(`system-${menu.cmsMenuId}`);
+                                                                                        }}
+                                                                                    >
                                                                                         {openSections[`system-${menu.cmsMenuId}`] ? '-' : '+'}
                                                                                     </span>
-                                                                                    {menu.cmsMenuNmKr}
+                                                                                    <span className={`cursor-pointer ${formData.cmsAuthMenuIds.includes(menu.cmsMenuId) ? 'text-gray-400' : ''}`} onClick={(e) => {
+                                                                                        e.stopPropagation();
+                                                                                        handleMenuClick(menu);
+                                                                                    }}>
+                                                                                        {menu.cmsMenuNmKr}
+                                                                                    </span>
                                                                                     {openSections[`system-${menu.cmsMenuId}`] && renderSubMenu(menu.subMenus, `system-${menu.cmsMenuId}`)}
                                                                                 </li>
                                                                             </ul>
@@ -427,15 +597,38 @@ const PermissionsManagerListTable = () => {
                                                                 {menus.map((menu) => (
                                                                     <li key={menu.cmsMenuId} className="mb-1">
                                                                         <span className="mb-2 inline-block">-{menu.cmsMenuNmKr}</span>
-                                                                        {menu.subMenus && menu.subMenus.length > 0 && (
+                                                                        {(formData.cmsAuthMenuIds.includes(menu.cmsMenuId) || 
+                                                                         (menu.subMenus && menu.subMenus.some(subMenu => 
+                                                                            formData.cmsAuthMenuIds.includes(subMenu.cmsMenuId) ||
+                                                                            subMenu.subMenus?.some(deepSubMenu => 
+                                                                                formData.cmsAuthMenuIds.includes(deepSubMenu.cmsMenuId)
+                                                                            )
+                                                                         ))) && (
                                                                             <ul>
-                                                                                <li className="mb-2 cursor-pointer pl-2" onClick={() => toggleDropdownSelected(`system-${menu.cmsMenuId}`)}>
-                                                                                    <span className="mr-2 inline-block h-4 w-4 rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold">
+                                                                                <li className="mb-2 pl-2">
+                                                                                    <span 
+                                                                                        className="mr-2 inline-block h-4 w-4 cursor-pointer rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold"
+                                                                                        onClick={(e) => {
+                                                                                            e.stopPropagation();
+                                                                                            toggleDropdownSelected(`system-${menu.cmsMenuId}`);
+                                                                                        }}
+                                                                                    >
                                                                                         {openSelectedSections[`system-${menu.cmsMenuId}`] ? '-' : '+'}
                                                                                     </span>
-                                                                                    {menu.cmsMenuNmKr}
-                                                                                    {openSelectedSections[`system-${menu.cmsMenuId}`] &&
-                                                                                        renderSubMenuSelected(menu.subMenus, `system-${menu.cmsMenuId}`)}
+                                                                                    {formData.cmsAuthMenuIds.includes(menu.cmsMenuId) ? (
+                                                                                        <span 
+                                                                                            className="cursor-pointer hover:text-red-500"
+                                                                                            onClick={(e) => {
+                                                                                                e.stopPropagation();
+                                                                                                handleSelectedMenuClick(menu);
+                                                                                            }}
+                                                                                        >
+                                                                                            {menu.cmsMenuNmKr}
+                                                                                        </span>
+                                                                                    ) : (
+                                                                                        <span>{menu.cmsMenuNmKr}</span>
+                                                                                    )}
+                                                                                    {openSelectedSections[`system-${menu.cmsMenuId}`] && menu.subMenus && renderSubMenuSelected(menu.subMenus, `system-${menu.cmsMenuId}`)}
                                                                                 </li>
                                                                             </ul>
                                                                         )}
@@ -450,11 +643,11 @@ const PermissionsManagerListTable = () => {
                                                         목록
                                                     </button>
                                                     {modeEdit ? (
-                                                        <button type="button" className="btn btn-primary gap-2" onClick={handleUpdateAuth}>
+                                                        <button type="button" className="btn btn-primary gap-2" onClick={() => setModalCheck(true)}>
                                                             수정
                                                         </button>
                                                     ) : (
-                                                        <button type="button" disabled={!formData.authName} className="btn btn-primary gap-2" onClick={handleCreateAuth}>
+                                                        <button type="button" disabled={!formData.authName} className="btn btn-primary gap-2" onClick={() => setModalCheck(true)}>
                                                             생성
                                                         </button>
                                                     )}
