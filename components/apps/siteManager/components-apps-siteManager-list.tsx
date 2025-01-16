@@ -289,7 +289,11 @@ const SiteManagerListTable = () => {
 
                                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
                                                             <div className="col-span-5 w-full rounded border border-gray-300 p-2">
-                                                                <DEXT5Editor id="my-editor" initData={formData.content} />
+                                                            <DEXT5Editor
+                                                                id="my-editor"
+                                                                initData={formData.content}
+                                                                userCssUrl="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css"
+                                                                />
                                                             </div>
                                                         </div>
                                                     )}
