@@ -24,14 +24,12 @@ const ComponentsFaqList = () => {
         user: '',
         author: '',
         faqClass: '',
+        startDate: '',
+        endDate: '',
     };
 
     // show/hide
-    // const [page, setPage] = useState(1);
-    // const PAGE_SIZES = [10, 20, 30, 50, 100];
-    // const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    // const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [currentPage, setCurrentPage] = useState(1);
+    const [page, setPage] = useState(1);
     const pageSize = 20; // Number of rows per page
     const [totalRecords, setTotalRecords] = useState(0);
     const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
@@ -50,13 +48,20 @@ const ComponentsFaqList = () => {
     const [checkmodal, setModalCheck] = useState(false);
     const [deletemode, setDeleteMode] = useState(false);
     const [createmode, setCreateMode] = useState(false);
+    const [startDate, setStartDate] = useState<Date | null>(null);
+    const [endDate, setEndDate] = useState<Date | null>(null);
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
         setDeleteMode(false);
         setCreateMode(false);
 
-        if (keyword=== null) {
+        if (keyword === null) {
             setSearchType(null);
+            searchType = null;
+        }
+        if (searchType === "CREATED_DATE" && (!startDate || !endDate)) {
+            setSearchType(null);
+            searchType = null;
         }
 
         try {
@@ -66,6 +71,8 @@ const ComponentsFaqList = () => {
                     boardType: 13,
                     searchType: searchType,
                     keyword: keyword,
+                    startDate: startDate ? new Date(startDate.getTime() + (9 * 60 * 60 * 1000)).toISOString().split('T')[0] + 'T00:00:00' : null,
+                    endDate: endDate ? new Date(endDate.getTime() + (9 * 60 * 60 * 1000)).toISOString().split('T')[0] + 'T23:59:59' : null        
                 },
                 page - 1,
                 pageSize
@@ -102,7 +109,7 @@ const ComponentsFaqList = () => {
             await postDeleteBoard({
                 boardId: boardId,
             });
-            fetchBoardData(currentPage);
+            fetchBoardData(page);
             toast({ title: 'Delete Success' });
         } catch (error) {
             console.error('Error delete board details:', error);
@@ -155,8 +162,8 @@ const ComponentsFaqList = () => {
     const cols = [
         { accessor: 'title', title: '제목' },
         { accessor: 'content', title: '내용' },
-        // { accessor: 'division', title: '구분' },
         { accessor: 'creator', title: '작성자' },
+        { accessor: 'CREATED_DATE', title: '등록일' },
     ];
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
@@ -196,7 +203,7 @@ const ComponentsFaqList = () => {
             toast({
                 title: 'Update Success',
             });
-            fetchBoardData(currentPage);
+            fetchBoardData(page);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -220,7 +227,7 @@ const ComponentsFaqList = () => {
             });
 
             setAddContactModal(false);
-            fetchBoardData(currentPage);
+            fetchBoardData(page);
             setParams(JSON.parse(JSON.stringify(defaultParams)));
             toast({
                 title: 'Create Success',
@@ -264,8 +271,8 @@ const ComponentsFaqList = () => {
     }, []);
 
     useEffect(() => {
-        fetchBoardData(currentPage);
-    }, [currentPage]);
+        fetchBoardData(page);
+    }, [page]);
 
     return (
         <div className="panel mt-6">
@@ -275,7 +282,13 @@ const ComponentsFaqList = () => {
                         <select
                             className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
                             value={searchtype}
-                            onChange={(e) => setSearchType(e.target.value)}
+                            onChange={(e) => {
+                                setSearchType(e.target.value);
+                                if(e.target.value !== 'CREATED_DATE') {
+                                    setStartDate(null);
+                                    setEndDate(null);
+                                }
+                            }}
                         >
                             {cols.map((col, i) => (
                                 <option key={i} value={col.accessor}>
@@ -284,31 +297,71 @@ const ComponentsFaqList = () => {
                             ))}
                         </select>
 
-
-                    <div className="w-full">
-                            <div className="flex">
-                                <input 
-                                    type="text" 
-                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                    placeholder="검색어 입력" 
-                                    value={search} 
-                                    onChange={(e) => setSearch(e.target.value)} 
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                            setCurrentPage(1);
-                                            fetchBoardData(currentPage, searchtype, search);
+                        {searchtype === 'CREATED_DATE' ? (
+                            <div className="flex w-full items-center gap-2">
+                                <Flatpickr
+                                    options={{
+                                        dateFormat: 'Y-m-d',
+                                        position: isRtl ? 'auto right' : 'auto left',
+                                        altInput: false
+                                    }}
+                                    className="form-input w-full"
+                                    placeholder="검색 시작일"
+                                    onChange={(dates) => {
+                                        if (dates[0]) {
+                                            setStartDate(dates[0]);
+                                        }
+                                    }}
+                                />
+                                <span>~</span>
+                                <Flatpickr
+                                    options={{
+                                        dateFormat: 'Y-m-d',
+                                        position: isRtl ? 'auto right' : 'auto left',
+                                        altInput: false
+                                    }}
+                                    className="form-input w-full"
+                                    placeholder="검색 종료일"
+                                    onChange={(dates) => {
+                                        if (dates[0]) {
+                                            setEndDate(dates[0]);
                                         }
                                     }}
                                 />
                                 <button 
                                     type="button" 
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
-                                    onClick={() => { setCurrentPage(1); fetchBoardData(currentPage, searchtype, search); }}
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white"
+                                    onClick={() => { setPage(1); fetchBoardData(page, searchtype, search); }}
                                 >
                                     검색
                                 </button>
                             </div>
-                        </div>
+                        ) : (
+                            <div className="w-full">
+                                <div className="flex">
+                                    <input 
+                                        type="text" 
+                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                        placeholder="검색어 입력" 
+                                        value={search} 
+                                        onChange={(e) => setSearch(e.target.value)} 
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                setPage(1);
+                                                fetchBoardData(page, searchtype, search);
+                                            }
+                                        }}
+                                    />
+                                    <button 
+                                        type="button" 
+                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                        onClick={() => { setPage(1); fetchBoardData(page, searchtype, search); }}
+                                    >
+                                        검색
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
             <div className="mb-4 text-right">
@@ -372,8 +425,9 @@ const ComponentsFaqList = () => {
                     ]}
                     totalRecords={totalRecords}
                     recordsPerPage={pageSize}
-                    page={currentPage}
-                    onPageChange={setCurrentPage}
+                    page={page}
+                    onPageChange={setPage}
+                    minHeight={250}
                 />
             </div>
 

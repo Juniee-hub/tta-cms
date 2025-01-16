@@ -38,6 +38,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         secretFlag: 'Y',
         potShowFlag: '',
         files: [],
+        startDate: '',
+        endDate: '',
     };
 
     // show/hide
@@ -70,13 +72,20 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     const [checkmodal, setModalCheck] = useState(false);
     const [deletemode, setDeleteMode] = useState(false);
     const [createmode, setCreateMode] = useState(false);
+    const [startDate, setStartDate] = useState<Date | null>(null);
+    const [endDate, setEndDate] = useState<Date | null>(null);
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
         setDeleteMode(false);
         setCreateMode(false);
 
-        if (keyword=== null) {
+        if (keyword === null) {
             setSearchType(null);
+            searchType = null;
+        }
+        if (searchType === "CREATED_DATE" && (!startDate || !endDate)) {
+            setSearchType(null);
+            searchType = null;
         }
     
         const requestData = {
@@ -84,6 +93,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             boardType: 12,
             searchType: searchType,
             keyword: keyword,
+            startDate: startDate ? new Date(startDate.getTime() + (9 * 60 * 60 * 1000)).toISOString().split('T')[0] + 'T00:00:00' : null,
+            endDate: endDate ? new Date(endDate.getTime() + (9 * 60 * 60 * 1000)).toISOString().split('T')[0] + 'T23:59:59' : null
         };
         
         try {
@@ -300,6 +311,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         // { accessor: 'attachment', title: '첨부파일' },
         // { accessor: 'downloadNumber', title: '파일 다운로드 수' },
         // { accessor: 'activate', title: '표출여부' },
+        { accessor: 'CREATED_DATE', title: '등록일' },
     ];
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
@@ -331,7 +343,13 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                         <select
                             className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
                             value={searchtype}
-                            onChange={(e) => setSearchType(e.target.value)}
+                            onChange={(e) => {
+                                setSearchType(e.target.value);
+                                if(e.target.value !== 'CREATED_DATE') {
+                                    setStartDate(null);
+                                    setEndDate(null);
+                                }
+                            }}
                         >
                             {cols.map((col, i) => (
                                 <option key={i} value={col.accessor}>
@@ -340,31 +358,71 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                             ))}
                         </select>
 
-                        <div className="w-full">
-                            <div className="flex">
-                                <input 
-                                    type="text" 
-                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                    placeholder="검색어 입력" 
-                                    value={search} 
-                                    onChange={(e) => setSearch(e.target.value)} 
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                            setPage(1);
-                                            fetchBoardData(page, searchtype, search);
+                        {searchtype === 'CREATED_DATE' ? (
+                            <div className="flex w-full items-center gap-2">
+                                <Flatpickr
+                                    options={{
+                                        dateFormat: 'Y-m-d',
+                                        position: isRtl ? 'auto right' : 'auto left',
+                                        altInput: false
+                                    }}
+                                    className="form-input w-full"
+                                    placeholder="검색 시작일"
+                                    onChange={(dates) => {
+                                        if (dates[0]) {
+                                            setStartDate(dates[0]);
                                         }
                                     }}
                                 />
-
+                                <span>~</span>
+                                <Flatpickr
+                                    options={{
+                                        dateFormat: 'Y-m-d',
+                                        position: isRtl ? 'auto right' : 'auto left',
+                                        altInput: false
+                                    }}
+                                    className="form-input w-full"
+                                    placeholder="검색 종료일"
+                                    onChange={(dates) => {
+                                        if (dates[0]) {
+                                            setEndDate(dates[0]);
+                                        }
+                                    }}
+                                />
                                 <button 
                                     type="button" 
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white"
                                     onClick={() => { setPage(1); fetchBoardData(page, searchtype, search); }}
                                 >
                                     검색
                                 </button>
                             </div>
-                        </div>
+                        ) : (
+                            <div className="w-full">
+                                <div className="flex">
+                                    <input 
+                                        type="text" 
+                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                        placeholder="검색어 입력" 
+                                        value={search} 
+                                        onChange={(e) => setSearch(e.target.value)} 
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                setPage(1);
+                                                fetchBoardData(page, searchtype, search);
+                                            }
+                                        }}
+                                    />
+                                    <button 
+                                        type="button" 
+                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                        onClick={() => { setPage(1); fetchBoardData(page, searchtype, search); }}
+                                    >
+                                        검색
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
                 <div className="mb-4 text-right">
@@ -448,7 +506,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                         recordsPerPage={pageSize}
                         page={page}
                         onPageChange={setPage}
-                        minHeight={200}
+                        minHeight={250}
                     />
                 </div>
 

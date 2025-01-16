@@ -47,6 +47,8 @@ const ComponentsDataRoomList = () => {
         fileId: 0,
         fileName: '',
         files: [],
+        startDate: '',
+        endDate: '',
     };
 
     // show/hide
@@ -61,6 +63,8 @@ const ComponentsDataRoomList = () => {
     const [date1, setDate1] = useState<any>(new Date);
     const [date, setDate] = useState<any>(new Date);
     const [modal2, setModal2] = useState(false);
+    const [startDate, setStartDate] = useState<Date | null>(null);
+    const [endDate, setEndDate] = useState<Date | null>(null);
 
     const [files, setFiles] = useState<any>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -82,23 +86,31 @@ const ComponentsDataRoomList = () => {
     const cols = [
         { accessor: 'title', title: '제목' },
         { accessor: 'content', title: '내용' },
-        // { accessor: 'division', title: '구분' },
         { accessor: 'creator', title: '작성자' },
+        { accessor: 'CREATED_DATE', title: '등록일' },
     ];
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
         setDeleteMode(false);
         setCreateMode(false);
-        if (keyword=== null) {
+
+        if (keyword === null) {
             setSearchType(null);
+            searchType = null;
         }
-        
+        if (searchType === "CREATED_DATE" && (!startDate || !endDate)) {
+            setSearchType(null);
+            searchType = null;
+        }
+
         const requestData = {
             siteCodeId: 2,
             boardType: 15,
             searchType: searchType,
             keyword: keyword,
+            startDate: startDate ? new Date(startDate.getTime() + (9 * 60 * 60 * 1000)).toISOString().split('T')[0] + 'T00:00:00' : null,
+            endDate: endDate ? new Date(endDate.getTime() + (9 * 60 * 60 * 1000)).toISOString().split('T')[0] + 'T23:59:59' : null
         };
 
         try {
@@ -302,7 +314,13 @@ const ComponentsDataRoomList = () => {
                         <select
                             className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
                             value={searchtype}
-                            onChange={(e) => setSearchType(e.target.value)}
+                            onChange={(e) => {
+                                setSearchType(e.target.value);
+                                if(e.target.value !== 'CREATED_DATE') {
+                                    setStartDate(null);
+                                    setEndDate(null);
+                                }
+                            }}
                         >
                             {cols.map((col, i) => (
                                 <option key={i} value={col.accessor}>
@@ -311,31 +329,71 @@ const ComponentsDataRoomList = () => {
                             ))}
                         </select>
 
-
-                    <div className="w-full">
-                            <div className="flex">
-                                <input 
-                                    type="text" 
-                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                    placeholder="검색어 입력" 
-                                    value={search} 
-                                    onChange={(e) => setSearch(e.target.value)} 
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                            setPage(1);
-                                            fetchBoardData(page, searchtype, search);
+                        {searchtype === 'CREATED_DATE' ? (
+                            <div className="flex w-full items-center gap-2">
+                                <Flatpickr
+                                    options={{
+                                        dateFormat: 'Y-m-d',
+                                        position: isRtl ? 'auto right' : 'auto left',
+                                        altInput: false
+                                    }}
+                                    className="form-input w-full"
+                                    placeholder="검색 시작일"
+                                    onChange={(dates) => {
+                                        if (dates[0]) {
+                                            setStartDate(dates[0]);
+                                        }
+                                    }}
+                                />
+                                <span>~</span>
+                                <Flatpickr
+                                    options={{
+                                        dateFormat: 'Y-m-d',
+                                        position: isRtl ? 'auto right' : 'auto left',
+                                        altInput: false
+                                    }}
+                                    className="form-input w-full"
+                                    placeholder="검색 종료일"
+                                    onChange={(dates) => {
+                                        if (dates[0]) {
+                                            setEndDate(dates[0]);
                                         }
                                     }}
                                 />
                                 <button 
                                     type="button" 
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white"
                                     onClick={() => { setPage(1); fetchBoardData(page, searchtype, search); }}
                                 >
                                     검색
                                 </button>
                             </div>
-                        </div>
+                        ) : (
+                            <div className="w-full">
+                                <div className="flex">
+                                    <input 
+                                        type="text" 
+                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                        placeholder="검색어 입력" 
+                                        value={search} 
+                                        onChange={(e) => setSearch(e.target.value)} 
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                setPage(1);
+                                                fetchBoardData(page, searchtype, search);
+                                            }
+                                        }}
+                                    />
+                                    <button 
+                                        type="button" 
+                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                        onClick={() => { setPage(1); fetchBoardData(page, searchtype, search); }}
+                                    >
+                                        검색
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
                 <div className="mb-4 text-right">
@@ -413,7 +471,7 @@ const ComponentsDataRoomList = () => {
                         recordsPerPage={pageSize}
                         page={page}
                         onPageChange={setPage}
-                        minHeight={200}
+                        minHeight={250}
                     />
                 </div>
 
@@ -460,7 +518,7 @@ const ComponentsDataRoomList = () => {
                                                     />
                                                     <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
                                                 </div>
-                                                {params.turn && (
+                                                {/* {params.turn && (
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label className="w-24 shrink-0" htmlFor="dateExport">
                                                             수정일
@@ -474,7 +532,7 @@ const ComponentsDataRoomList = () => {
                                                         />
                                                         <input type="text" id="dateExport" value={date} className="hidden" />
                                                     </div>
-                                                )}
+                                                )} */}
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="title" className="w-24 shrink-0">
                                                         제목
@@ -575,7 +633,7 @@ const ComponentsDataRoomList = () => {
                         </div>
                     </Dialog>
                 </Transition>
-
+{/* 
                 <Transition appear show={modal2} as={Fragment}>
                     <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
                         <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
@@ -617,7 +675,7 @@ const ComponentsDataRoomList = () => {
                             </div>
                         </div>
                     </Dialog>
-                </Transition>
+                </Transition> */}
 
                 <Transition appear show={checkmodal} as={Fragment}>
                     <Dialog as="div" open={checkmodal} onClose={() => { setModalCheck(false); }}>
