@@ -184,7 +184,7 @@ const ComponentsFaqList = () => {
         };
 
         try {
-            postUpdateFaq({
+            await postUpdateFaq({
                 boardId: updatedParams.boardId,
                 title: updatedParams.title,
                 question: updatedParams.content,
