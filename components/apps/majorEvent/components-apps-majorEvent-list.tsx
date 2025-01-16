@@ -223,7 +223,7 @@ const MajorEventListTable = () => {
                         },
                     ]}
                     highlightOnHover
-                    minHeight={200}
+                    minHeight={250}
                 />
                 <Transition appear show={modal3} as={Fragment}>
                     <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
@@ -424,7 +424,7 @@ const MajorEventListTable = () => {
                                                     },
                                                 ]}
                                                 highlightOnHover
-                                                minHeight={200}
+                                                minHeight={250}
                                                 totalRecords={stdSchedules.length}
                                                 recordsPerPage={pageSize}
                                                 page={page}

@@ -372,7 +372,7 @@ const ComponentsIssueReportList = () => {
                         recordsPerPage={pageSize}
                         page={page}
                         onPageChange={setPage}
-                        minHeight={200}
+                        minHeight={250}
                     />
                 </div>
 

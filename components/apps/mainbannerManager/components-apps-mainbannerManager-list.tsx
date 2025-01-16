@@ -382,7 +382,7 @@ const MainBannerListTable = () => {
                             },
                         ]}
                         highlightOnHover
-                        minHeight={200}
+                        minHeight={250}
                     />
                     <Transition appear show={modal3} as={Fragment}>
                         <Dialog

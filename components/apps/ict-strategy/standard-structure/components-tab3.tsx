@@ -382,7 +382,7 @@ const ComponentsTab3 = () => {
                             recordsPerPage={pageSize}
                             page={page}
                             onPageChange={(p) => setPage(p)}
-                            minHeight={200}
+                            minHeight={250}
                             paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
                         />
                     )}
@@ -486,7 +486,7 @@ const ComponentsTab3 = () => {
                                                     { accessor: 'standardName', title: '표준명', textAlign: 'center' },
                                                     { accessor: 'mainContents', title: '주요내용', textAlign: 'center' },
                                                 ]}
-                                                minHeight={200}
+                                                minHeight={250}
                                             />
                                         </div>
 

@@ -368,7 +368,7 @@ const ComponentsTab4: React.FC = () => {
                             ),
                         },
                     ]}
-                    minHeight={200}
+                    minHeight={250}
                 />
 
                 <Transition appear show={showDialog} as={Fragment}>

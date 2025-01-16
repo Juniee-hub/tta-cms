@@ -209,7 +209,7 @@ const TopManagerListTable = () => {
                     recordsPerPageOptions={[10, 20, 30, 50, 100]}
                     sortStatus={sortStatus}
                     onSortStatusChange={setSortStatus}
-                    minHeight={200}
+                    minHeight={250}
                     withTableBorder={true}
                 />
             </div>
@@ -328,7 +328,7 @@ const TopManagerListTable = () => {
                                                 highlightOnHover
                                                 sortStatus={sortUserStatus}
                                                 onSortStatusChange={setSortUserStatus}
-                                                minHeight={200}
+                                                minHeight={250}
                                                 withTableBorder={true}
                                                 totalRecords={totalUserRecords}
                                                 recordsPerPage={pageSizeUser}

@@ -257,7 +257,7 @@ const EmployeeAccessListTable = () => {
                         recordsPerPage={pageSize}
                         page={currentPage}
                         onPageChange={setCurrentPage}
-                        minHeight={200}
+                        minHeight={250}
                         paginationText={({ from, to, totalRecords }) => `Showing  ${from} to ${to} of ${totalRecords} entries`}
                     />
                     <Transition appear show={modal3} as={Fragment}>
@@ -405,7 +405,7 @@ const EmployeeAccessListTable = () => {
                                                                     ),
                                                                 },
                                                             ]}
-                                                            minHeight={200}
+                                                            minHeight={250}
                                                         />
                                                     </div>
                                                 </div>

@@ -471,6 +471,8 @@ export interface GetBoardsRequest {
     boardType: number;
     searchType: string;
     keyword: string;
+    startDate: string | null;
+    endDate: string | null;
 }
 
 export interface CreateBoardRequest {

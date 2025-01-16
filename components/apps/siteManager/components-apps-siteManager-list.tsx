@@ -228,7 +228,7 @@ const SiteManagerListTable = () => {
                             },
                         ]}
                         highlightOnHover
-                        minHeight={200}
+                        minHeight={250}
                         withTableBorder={true}
                     />
                     <Transition appear show={modal1} as={Fragment}>
@@ -594,7 +594,7 @@ const SiteManagerListTable = () => {
                                                         },
                                                     ]}
                                                     highlightOnHover
-                                                    minHeight={200}
+                                                    minHeight={250}
                                                     withTableBorder={true}
                                                 />
                                             </div>
