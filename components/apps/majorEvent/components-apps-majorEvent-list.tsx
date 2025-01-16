@@ -501,6 +501,27 @@ const MajorEventListTable = () => {
                                                 <div className="relative w-full sm:w-1/2">
                                                     <Flatpickr
                                                         value={formDataSchedule.startDate}
+                                                        options={{ clickOpens: false }}
+                                                        className="form-input w-full pr-10"
+                                                        placeholder="2024.10.10"
+                                                        readOnly
+                                                    />
+                                                </div>
+                                                <span className="mx-2 text-gray-500">~</span>
+                                                <div className="relative w-full sm:w-1/2">
+                                                    <Flatpickr
+                                                        value={formDataSchedule.endDate}
+                                                        options={{ clickOpens: false }}
+                                                        className="form-input w-full pr-10"
+                                                        placeholder="2024.10.25"
+                                                        readOnly
+                                                    />
+                                                </div>
+                                            </div>
+                                            {/* <div className="col-span-4 flex items-center bg-white p-2 ">
+                                                <div className="relative w-full sm:w-1/2">
+                                                    <Flatpickr
+                                                        value={formDataSchedule.startDate}
                                                         onChange={(date) => handleDateChange(date[0], 'startDate')}
                                                         className="form-input w-full pr-10"
                                                         placeholder="2024.10.10"
@@ -515,7 +536,7 @@ const MajorEventListTable = () => {
                                                         placeholder="2024.10.25"
                                                     />
                                                 </div>
-                                            </div>
+                                            </div> */}
                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사내용</div>
                                             <div className="col-span-4 bg-white p-2 ps-4">
                                                 <textarea
@@ -523,7 +544,8 @@ const MajorEventListTable = () => {
                                                     className="form-textarea min-h-[130px] resize-none"
                                                     placeholder="자료 상세설명"
                                                     value={formDataSchedule.summary}
-                                                    onChange={(e) => setFormDataSchedule((prev) => ({ ...prev, summary: e.target.value }))}
+                                                    // onChange={(e) => setFormDataSchedule((prev) => ({ ...prev, summary: e.target.value }))}
+                                                    readOnly
                                                 ></textarea>
                                             </div>
                                         </div>
