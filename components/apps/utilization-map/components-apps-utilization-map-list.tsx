@@ -13,7 +13,8 @@ import { DataTable } from 'mantine-datatable';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
-
+import { UtilizationmapResponse } from '@/types/icts/types';
+import { useRouter } from 'next/navigation';
 
 interface UtilizationmapsRequestDTO {
     title: string;
@@ -26,6 +27,7 @@ interface UtilizationmapsRequestDTO {
 }
 
 const UtilizationMap = () => {
+    const router = useRouter();
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     const [showDetailView, setShowDetailView] = useState(false);
@@ -40,22 +42,23 @@ const UtilizationMap = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+    const [totalRecords, setTotalRecords] = useState(0);
     const [hideCols, setHideCols] = useState<any>(['thumbnail', 'date', 'status']);
     const [search, setSearch] = useState('');
     const [showDialog, setShowDialog] = useState(false);
     // const [selectedRow, setSelectedRow] = useState<RoadmapData | null>(null);
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
     const [file, setFile] = useState<any>(null);
-    const [selectedStatus, setSelectedStatus] = useState<string>('미받행');
+    const [selectedStatus, setSelectedStatus] = useState<string>('미발행');
     const [isEditDetail, setIsEditDetail] = useState(false);
     const [isOpenPDF, setIsOpenPDF] = useState(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     //new state
-    const { postUtilizationmaps, postUpdateUtilizationmaps, postDeleteUtilizationmaps, postCreateUtilizationmaps, getDetailsUtilizationmaps, deleteDetailsUtilizationmaps, postUpdateDetailUtilizationmaps } = useApiPortals();
+    const { postUtilizationmaps, postUtilizationmap, postUpdateUtilizationmaps, postDeleteUtilizationmaps, postCreateUtilizationmaps, getDetailsUtilizationmaps, deleteDetailsUtilizationmaps, postUpdateDetailUtilizationmaps } = useApiPortals();
     const [utilizationmaps, setUtilizationmaps] = useState<Utilizationmaps[]>([]);
     const [utilizationmapsDetails, setUtilizationmapsDetails] = useState<UtilizationmapsDetails[]>([]);
     const [isEdit, setIsEdit] = useState(false);
-    const [utilizationmapssEditId, setUtilizationmapsEditId] = useState<number>(0);
+    const [utilizationmapssEditId, setUtilizationmapsEditId] = useState<number>(24);
     const [utilizationmapsMasterid, setUtilizationmapsMasterid] = useState<number>(0);
     const highestVersion = Math.max(...utilizationmaps.map((r) => r.version));
     const [selectedCategory, setSelectedCategory] = useState<string>('선택 1');
@@ -70,7 +73,29 @@ const UtilizationMap = () => {
         version: highestVersion + 1,
     };
 
+    const defaultIndiData = {
+        masterId: 0,
+        version: 0,
+        publishedDate: '',
+        title: '',
+        mainCodeId: 0,
+        mainCodeNameKr: '',
+        activeFlag: ''
+    };
+
     const [formData, setFormData] = useState<UtilizationmapsRequestDTO>(defaultData);
+    const [indiData, setIndiData] = useState<UtilizationmapResponse>(defaultIndiData);
+
+    const cols = [
+        { accessor: 'title', title: '제목' },
+        { accessor: 'version', title: '버전' },
+    ];
+    
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+    const [checkmodal, setModalCheck] = useState(false);
+    const [deletemode, setDeleteMode] = useState(false);
+    const [createmode, setCreateMode] = useState(false);
+
 
     const handleDateChange = (date: Date[]) => {
         if (date[0]) {
@@ -93,33 +118,61 @@ const UtilizationMap = () => {
         }));
     };
 
-    const fetchUtilizationmaps = async () => {
+    const fetchUtilizationmaps = async (page: number, searchType = searchtype, keyword = search) => {
+        setDeleteMode(false);
+        setCreateMode(false);
+
+        if (keyword=== null) {
+            setSearchType(null);
+        }
+
+        const requestData = {
+            masterCategory: 24,
+            searchType: searchType,
+            keyword: keyword,
+        };
+
         try {
-            const data = await postUtilizationmaps({
-                masterCategory: 23, // Default category
-                searchType: 'title',
-                keyword: '',
-            });
-            setUtilizationmaps(data.content);
+            const response = await postUtilizationmaps(requestData, page - 1, pageSize);
+            const sortedResponse = response.content
+                .map((data, index) => ({
+                    ...data,
+                    order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
+                }));
+
+            setUtilizationmaps(sortedResponse);
+            setTotalRecords(response.totalElements)
+
         } catch (error) {
             console.error('Error fetching roadmaps:', error);
         }
     };
-    useEffect(() => {
-        fetchUtilizationmaps();
-    }, []);
 
-    const handleEditClick = (record: UtilizationmapsRequestDTO) => {
-        const data = {
-            ...record,
-            activeFlag: 'N',
-        };
-        setUtilizationmapsEditId(record.masterCategory);
-        setUtilizationmapsMasterid(record.masterId);
-        setSelectedDate(new Date(record.publishedDate));
-        setFormData(data);
-        setIsEdit(true);
-        setShowDialog(true);
+    useEffect(() => {
+        fetchUtilizationmaps(page);
+    }, [page]);
+
+    const fetchUtilizationmap = async (masterId: number) => {
+        try {
+            const data = await postUtilizationmap({
+                masterId: masterId,
+            });
+            setIndiData(data);
+        } catch (error) {
+            console.error('Error fetching roadmaps:', error);
+        }
+    };
+    
+    const handleEditClick = async (masterId: number) => {
+        try {
+            await fetchUtilizationmap(masterId);
+            setUtilizationmapsMasterid(masterId);
+            setSelectedDate(new Date(indiData.publishedDate));
+            setIsEdit(true);
+            setShowDialog(true);
+        } catch (error) {
+            console.error('Error handling edit click:', error);
+        }
     };
 
     const handleEditUtilizationmaps = async () => {
@@ -136,7 +189,7 @@ const UtilizationMap = () => {
             setFormData(defaultData);
             setFile(null);
             setShowDialog(false);
-            fetchUtilizationmaps();
+            fetchUtilizationmaps(page);
         } catch (error) {
             console.error('Error creating banner:', error);
             setShowDialog(false);
@@ -148,7 +201,7 @@ const UtilizationMap = () => {
         setIsEdit(false);
         setFormData({
             masterId: 0,
-            masterCategory: 23,
+            masterCategory: 24,
             publishedDate: '',
             mainCodeId: 0,
             activeFlag: 'N',
@@ -161,7 +214,7 @@ const UtilizationMap = () => {
     const handleCreate = async () => {
         try {
             const response = await postCreateUtilizationmaps({
-                masterCategory: 23,
+                masterCategory: 24,
                 mainCodeId: defaultData.mainCodeId,
                 title: formData.title,
                 publishedDate: formData.publishedDate,
@@ -171,7 +224,7 @@ const UtilizationMap = () => {
             setShowDialog(false);
             setFormData(defaultData);
             setFile(null);
-            fetchUtilizationmaps();
+            fetchUtilizationmaps(page);
         } catch (error) {
             console.error('Error creating banner:', error);
             setShowDialog(false);
@@ -181,7 +234,7 @@ const UtilizationMap = () => {
     const handleDeleteUtilizationmaps = async (id: number) => {
         try {
             const response = await postDeleteUtilizationmaps({ masterId: id });
-            await fetchUtilizationmaps();
+            await fetchUtilizationmaps(page);
             setShowDialog(false);
             return response;
         } catch (error) {
@@ -242,15 +295,7 @@ const UtilizationMap = () => {
         }
     };
 
-    ///////////////////////////////////
-    const cols = [
-        { accessor: 'no', title: 'No' },
-        { accessor: 'version', title: '버전' },
-        { accessor: 'title', title: '제목' },
-        { accessor: 'publishDate', title: '발행일' },
-        { accessor: 'author', title: '저자' },
-        { accessor: 'edit', title: '수정' },
-    ];
+
 
     useEffect(() => {
         if (isEdit && !selectedDate) {
@@ -290,7 +335,7 @@ const UtilizationMap = () => {
     const openAddDialog = () => {
         // setSelectedRow(null);
         setSelectedDate(undefined);
-        setSelectedStatus('받행');
+        setSelectedStatus('발행');
         setFile(null);
         setIsEdit(false);
         setShowDialog(true);
@@ -325,13 +370,14 @@ const UtilizationMap = () => {
 
     const handleTitleClick = async (row: Utilizationmaps) => {
         setUtilizationmapsMasterid(row.masterId);
-        const data = await getDetailsUtilizationmaps({
-            masterId: row.masterId,
-            searchType: 'title',
-            keyword: '',
-        });
-        setUtilizationmapsDetails(data.content);
-        setShowDetailView(true);
+        // const data = await getDetailsUtilizationmaps({
+        //     masterId: row.masterId,
+        //     searchType: 'title',
+        //     keyword: '',
+        // });
+        // setUtilizationmapsDetails(data.content);
+        router.push(`/apps/utilization-map/${row.masterId}`); // 새로운 페이지로 이동
+        // setShowDetailView(true);
     };
 
     const handleFileChange = (e) => {
@@ -354,75 +400,52 @@ const UtilizationMap = () => {
     };
 
     console.log(detailFormData)
+    
     return (
         <>
             {!showDetailView ? (
                 <div className="panel mt-6">
-                    <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                        <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                            {/* Dropdown */}
-                            <div className="dropdown">
-                                <Dropdown
-                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                    button={
-                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                        </div>
-                                    }
+                    <div className="flex justify-between items-center mb-5">
+                        <div className="flex items-center gap-2">
+                            <select
+                                className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                value={searchtype}
+                                onChange={(e) => setSearchType(e.target.value)}
+                            >
+                                {cols.map((col, i) => (
+                                    <option key={i} value={col.accessor}>
+                                        {col.title}
+                                    </option>
+                                ))}
+                            </select>
+
+                            <div className="flex w-full">
+                                <input 
+                                    type="text" 
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none w-full" 
+                                    placeholder="검색어 입력" 
+                                    value={search} 
+                                    onChange={(e) => setSearch(e.target.value)} 
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            setPage(1);
+                                            fetchUtilizationmaps(page, searchtype, search);
+                                        }
+                                    }}
+                                />
+                                <button 
+                                    type="button" 
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    onClick={() => { setPage(1); fetchUtilizationmaps(page, searchtype, search); }}
                                 >
-                                    <ul className="!min-w-[140px]">
-                                        {cols.map((col, i) => (
-                                            <li
-                                                key={i}
-                                                className="flex flex-col"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                }}
-                                            >
-                                                <div className="flex items-center px-4 py-1">
-                                                    <label className="mb-0 cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={!hideCols.includes(col.accessor)}
-                                                            className="form-checkbox"
-                                                            defaultValue={col.accessor}
-                                                            onChange={(event) => {
-                                                                setHideCols(event.target.value);
-                                                                showHideColumns(col.accessor, event.target.checked);
-                                                            }}
-                                                        />
-                                                        <span>{col.title}</span>
-                                                    </label>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </Dropdown>
-                            </div>
-
-                            <div className="w-full">
-                                <div className="flex">
-                                    <input
-                                        type="text"
-                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
-                                        placeholder="검색어 입력"
-                                        value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
-                                    />
-
-                                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none" onClick={handleRegisterClick}>
-                                        검색
-                                    </button>
-                                </div>
+                                    검색
+                                </button>
                             </div>
                         </div>
-                        <div className="flex items-center ">
-                            <button type="button" className=" btn btn-primary text-nowrap" onClick={() => openAddDialog()}>
-                                <span>등록</span>
-                            </button>
-                        </div>
+
+                        <button type="button" className="btn btn-primary" onClick={openAddDialog}>
+                            등록
+                        </button>
                     </div>
 
                     <div className="datatables">
@@ -430,8 +453,8 @@ const UtilizationMap = () => {
                             className="table-hover whitespace-nowrap"
                             records={utilizationmaps}
                             columns={[
-                                { accessor: 'masterId', title: 'No.', width: 50, textAlign: 'center' },
-                                { accessor: 'version', title: '버전', width: 100, textAlign: 'center' },
+                                { accessor: 'order', title: 'No.', textAlign: 'center', width: '5%' },
+                                { accessor: 'version', title: '버전', textAlign: 'center', width: '10%' },
                                 {
                                     accessor: 'title',
                                     title: '제목',
@@ -441,11 +464,13 @@ const UtilizationMap = () => {
                                         </div>
                                     ),
                                     textAlign: 'center',
+                                    width: '50%'
                                 },
                                 {
-                                    accessor: 'publishedDate',
+                                    accessor: 'publishedDate', 
                                     title: '발행일',
                                     textAlign: 'center',
+                                    width: '20%',
                                     render: ({ publishedDate }) =>
                                         new Date(publishedDate).toLocaleDateString('ko-KR', {
                                             year: 'numeric',
@@ -461,21 +486,17 @@ const UtilizationMap = () => {
                                             type="button"
                                             className="btn btn-success mx-auto"
                                             onClick={() =>
-                                                handleEditClick({
-                                                    ...record,
-                                                    masterCategory: 23,
-                                                    mainCodeId: 0,
-                                                    activeFlag: 'N',
-                                                })
+                                                handleEditClick(record.masterId)
                                             }
                                         >
                                             수정
                                         </button>
                                     ),
                                     textAlign: 'center',
+                                    width: '15%'
                                 },
                             ]}
-                            totalRecords={utilizationmaps.length}
+                            totalRecords={totalRecords}
                             recordsPerPage={pageSize}
                             page={page}
                             onPageChange={(p) => setPage(p)}
@@ -525,14 +546,14 @@ const UtilizationMap = () => {
                                                         <label className="w-24 shrink-0" htmlFor="version">
                                                             Ver.
                                                         </label>
-                                                        <input id="version" type="text" className="form-input" value={isEdit ? formData.version : defaultData.version} disabled />
+                                                        <input id="version" type="text" className="form-input" value={isEdit ? indiData.version : defaultData.version} disabled />
                                                     </div>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="date" className="w-24 shrink-0">
                                                             발행일
                                                         </label>
                                                         <Flatpickr
-                                                            value={isEdit ? formData.publishedDate : ''}
+                                                            value={isEdit ? indiData.publishedDate : ''}
                                                             options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
                                                             className="form-input"
                                                             onChange={handleDateChange}
@@ -543,18 +564,38 @@ const UtilizationMap = () => {
                                                         <label className="w-24 shrink-0" htmlFor="title">
                                                             제목
                                                         </label>
-                                                        <input id="title" type="text" placeholder="제목없음" className="form-input" value={formData.title} onChange={(e) => handleInputChange(e)} />
+                                                        <input id="title" type="text" placeholder="제목을 입력해주세요." className="form-input" value={isEdit ? indiData.title : ''} onChange={(e) => handleInputChange(e)} />
                                                     </div>
+                                                    
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="activate" className="w-24 shrink-0">
                                                             정책
                                                         </label>
-                                                        <select className="form-select">
-                                                            <option value="">제품명</option>
-                                                            <option value="선택 1">선택 1</option>
-                                                            <option value="선택 2 ">선택 2 </option>
+                                                        <select 
+                                                            className="form-select"
+                                                            value={isEdit ? indiData.mainCodeId : ''}
+                                                            onChange={(e) => setFormData(prev => ({
+                                                                ...prev,
+                                                                mainCodeId: Number(e.target.value)
+                                                            }))}
+                                                        >
+                                                            <option value=''>정책을 선택해주세요.</option>
+                                                            <option value='308'>2024</option>
+                                                            <option value='240'>2023</option>
+                                                            <option value='241'>2022</option>
+                                                            <option value='242'>2021</option>
+                                                            <option value='243'>2020</option>
+                                                            <option value='244'>2019</option>
+                                                            <option value='245'>2018</option>
+                                                            <option value='246'>2017</option>
+                                                            <option value='247'>2016</option>
+                                                            <option value='248'>2015</option>
+                                                            <option value='249'>2014</option>
+                                                            <option value='250'>2013</option>
+                                                            <option value='251'>2012</option>
                                                         </select>
                                                     </div>
+
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="activate" className="w-24 shrink-0">
                                                             발행여부
@@ -565,23 +606,23 @@ const UtilizationMap = () => {
                                                                     type="radio"
                                                                     className="form-radio"
                                                                     name="status"
-                                                                    defaultValue={isEdit ? formData.activeFlag : 'N'}
-                                                                    value="받행"
-                                                                    checked={formData.activeFlag === 'Y'}
+                                                                    defaultValue={isEdit ? indiData.activeFlag : 'N'}
+                                                                    value="발행"
+                                                                    checked={indiData.activeFlag === 'Y'}
                                                                     onChange={() => handleRadioChange('Y')}
                                                                 />
-                                                                <span className="ltr:pl-2 rtl:pr-2">받행</span>
+                                                                <span className="ltr:pl-2 rtl:pr-2">발행</span>
                                                             </label>
                                                             <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
                                                                 <input
                                                                     type="radio"
                                                                     className="form-radio"
                                                                     name="status"
-                                                                    value="미받행"
-                                                                    checked={formData.activeFlag === 'N'}
+                                                                    value="미발행"
+                                                                    checked={indiData.activeFlag === 'N'}
                                                                     onChange={() => handleRadioChange('N')}
                                                                 />
-                                                                <span className="ltr:pl-2 rtl:pr-2">미받행</span>
+                                                                <span className="ltr:pl-2 rtl:pr-2">미발행</span>
                                                             </label>
                                                         </div>
                                                     </div>
@@ -594,7 +635,7 @@ const UtilizationMap = () => {
                                                             {isEdit ? '목록' : '취소'}
                                                         </button>
                                                         {isEdit && (
-                                                            <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => handleDeleteUtilizationmaps(formData.masterId)}>
+                                                            <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => handleDeleteUtilizationmaps(indiData.masterId)}>
                                                                 삭제
                                                             </button>
                                                         )}
@@ -608,7 +649,11 @@ const UtilizationMap = () => {
                         </Dialog>
                     </Transition>
                 </div>
+
+
             ) : (
+
+                
                 <div className="panel mt-6">
                     <div className="mb-5 flex items-center">
                         <button type="button" className=" btn btn-outline-dark text-nowrap" onClick={() => handleBack()}>
