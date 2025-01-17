@@ -46,8 +46,8 @@ const IPblockManagerListTable = () => {
 
     const { postGetIps, postGetIp, postUpdateIpInfo, postCreateIpInfo } = useApiPortals();
 
-    const fetchIpData = async (permitFlag: string, searchType=searchtype, keyword = search) => {
-        if (keyword=== null) {
+    const fetchIpData = async (permitFlag: string, searchType = searchtype, keyword = search) => {
+        if (keyword === null) {
             setSearchType(null);
         }
 
@@ -204,7 +204,7 @@ const IPblockManagerListTable = () => {
                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                         <select
-                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                             value={searchtype}
                             onChange={(e) => setSearchType(e.target.value)}
                         >
@@ -217,12 +217,12 @@ const IPblockManagerListTable = () => {
 
                         <div className="w-full">
                             <div className="flex">
-                                <input 
-                                    type="text" 
-                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                    placeholder="검색어 입력" 
-                                    value={search} 
-                                    onChange={(e) => setSearch(e.target.value)} 
+                                <input
+                                    type="text"
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                    placeholder="검색어 입력"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') {
                                             setPage(1);
@@ -231,10 +231,13 @@ const IPblockManagerListTable = () => {
                                     }}
                                 />
 
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
-                                    onClick={() => { setPage(1); fetchIpData(permitFlag, searchtype, search); }}
+                                    onClick={() => {
+                                        setPage(1);
+                                        fetchIpData(permitFlag, searchtype, search);
+                                    }}
                                 >
                                     검색
                                 </button>

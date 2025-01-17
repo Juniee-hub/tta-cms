@@ -36,18 +36,24 @@ const defaultValue = {
 
 const TermsManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-
+    const cols = [
+        // { accessor: 'turn', title: '순번' },
+        { accessor: 'title', title: '제목' },
+        // { accessor: 'modificationDate', title: '수정일' },
+        // { accessor: 'registrationDate', title: '등록일' },
+    ];
     // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+    const [totalRecords, setTotalRecords] = useState(0);
     const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [showEditForm, setShowEditForm] = useState(false);
     const [selectedRow, setSelectedRow] = useState<PrivacyResponse>();
     const [modal3, setModal3] = useState(false);
     const [privacys, setPrivacys] = useState<PrivacyPolicy[]>([]);
-
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
@@ -67,8 +73,8 @@ const TermsManagerListTable = () => {
 
     const { postGetPrivacys, postGetPrivacy, postUpdatePrivacy, postCreatePrivacy } = useApiPortals();
 
-    const fetchPrivacys = async (searchType=searchtype, keyword = search) => {
-        if (keyword=== null) {
+    const fetchPrivacys = async (searchType = searchtype, keyword = search, currentPage = page) => {
+        if (keyword === null) {
             setSearchType(null);
         }
 
@@ -79,27 +85,19 @@ const TermsManagerListTable = () => {
         };
 
         try {
-            const response = await postGetPrivacys(requestData);
+            const response = await postGetPrivacys(requestData, currentPage - 1, pageSize);
+
             setPrivacys(response.content);
-            console.log('Fetched Privacy Policies:', response.content);
-            console.log('Pagination Info:', response.pageable);
+            setTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error fetching privacy policies:', error);
         }
     };
 
     useEffect(() => {
-        fetchPrivacys();
-    }, []);
-
-    const cols = [
-        // { accessor: 'turn', title: '순번' },
-        { accessor: 'title', title: '제목' },
-        // { accessor: 'modificationDate', title: '수정일' },
-        // { accessor: 'registrationDate', title: '등록일' },
-    ];
-
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+        setPage(1);
+        fetchPrivacys(searchtype, search, 1);
+    }, [search, searchtype]);
 
     useEffect(() => {
         let previousContent = '';
@@ -218,7 +216,8 @@ const TermsManagerListTable = () => {
                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                         <select
-                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 
+            dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                             value={searchtype}
                             onChange={(e) => setSearchType(e.target.value)}
                         >
@@ -229,33 +228,34 @@ const TermsManagerListTable = () => {
                             ))}
                         </select>
 
-                        <div className="w-full">
-                            <div className="flex">
-                                <input 
-                                    type="text" 
-                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                    placeholder="검색어 입력" 
-                                    value={search} 
-                                    onChange={(e) => setSearch(e.target.value)} 
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                            setPage(1);
-                                            fetchPrivacys(searchtype, search);
-                                        }
-                                    }}
-                                />
-
-                                <button 
-                                    type="button" 
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
-                                    onClick={() => { setPage(1); fetchPrivacys(searchtype, search); }}
-                                >
-                                    검색
-                                </button>
-                            </div>
+                        <div className="flex w-full">
+                            <input
+                                type="text"
+                                className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                placeholder="검색어 입력"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        setPage(1);
+                                        fetchPrivacys(searchtype, search);
+                                    }
+                                }}
+                            />
+                            <button
+                                type="button"
+                                className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                onClick={() => {
+                                    setPage(1);
+                                    fetchPrivacys(searchtype, search);
+                                }}
+                            >
+                                검색
+                            </button>
                         </div>
                     </div>
                 </div>
+
                 <div className="mb-4 flex items-center justify-end gap-2">
                     <button className="btn btn-primary gap-2" onClick={openCreateModal}>
                         <IconPlus />
@@ -272,7 +272,7 @@ const TermsManagerListTable = () => {
                                 title: '순번',
                                 sortable: false,
                                 textAlign: 'center',
-                                render: (_: PrivacyPolicy, index: number) => <span>{privacys.length - index}</span>,
+                                render: (_: PrivacyPolicy, index: number) => <span>{(page - 1) * pageSize + index + 1}</span>,
                             },
                             {
                                 accessor: 'title',
@@ -287,7 +287,7 @@ const TermsManagerListTable = () => {
                                 sortable: true,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
-                                render: (row) => row.createdDate?.split('T')[0].split(' ')[0], // 날짜만 추출
+                                render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
                             },
                             {
                                 accessor: 'updatedDate',
@@ -295,7 +295,7 @@ const TermsManagerListTable = () => {
                                 sortable: true,
                                 hidden: hideCols.includes('updatedDate'),
                                 textAlign: 'center',
-                                render: (row) => row.updatedDate?.split('T')[0].split(' ')[0], // 날짜만 추출
+                                render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
                             },
                             {
                                 accessor: 'edit',
@@ -314,18 +314,21 @@ const TermsManagerListTable = () => {
                         ]}
                         highlightOnHover
                         minHeight={250}
-                        withTableBorder={true}
+                        totalRecords={totalRecords}
+                        recordsPerPage={pageSize}
+                        page={page}
+                        onPageChange={setPage}
                     />
+
                     <Transition appear show={modal3} as={Fragment}>
-                        <Dialog 
-                            as="div" 
-                            open={modal3} 
+                        <Dialog
+                            as="div"
+                            open={modal3}
                             onClose={() => {
                                 setModal3(false);
                                 setFormData(defaultValue);
-                                }}
+                            }}
                         >
-
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -374,7 +377,7 @@ const TermsManagerListTable = () => {
                                                             onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                                                         />
                                                     </div>
-                                                    
+
                                                     {showEditForm ? (
                                                         <>
                                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록일</div>
@@ -402,7 +405,7 @@ const TermsManagerListTable = () => {
                                                                     className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
                                                                     placeholder="김표준 (단순표출)"
                                                                     readOnly
-                                                                    />
+                                                                />
                                                             </div>
                                                         </>
                                                     ) : null}

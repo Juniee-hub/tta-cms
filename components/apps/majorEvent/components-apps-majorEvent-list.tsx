@@ -29,16 +29,11 @@ const defaultValueSchedule = {
 };
 
 const MajorEventListTable = () => {
-    // const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-    // const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    // const [recordsData, setRecordsData] = useState(initialRecords);
-    // const [initialRecords2, setInitialRecords2] = useState(sortBy(rowData2, 'id'));
-    // const [recordsData2, setRecordsData2] = useState(initialRecords2);
     const [page, setPage] = useState(1);
-    // const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(10);
+    const PAGE_SIZES = [10, 20, 30, 50, 100];
+    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+    const [totalRecords, setTotalRecords] = useState(0);
     const [selectedTitle, setSelectedTitle] = useState<string>('');
-    // const [selectedRow, setSelectedRow] = useState<RowData2 | null>(null);
     const [modal1, setModal1] = useState(false);
     const [modal2, setModal2] = useState(false);
     const [modal3, setModal3] = useState(false);
@@ -114,9 +109,10 @@ const MajorEventListTable = () => {
         }
     };
 
-    const handleOpenSiteCode = async (siteCodeId: number, searchSite = '') => {
+    const handleOpenSiteCode = async (siteCodeId: number, searchSite = '', currentPage = page) => {
         setSiteCodeIdItem(siteCodeId);
         setModal2(true);
+
         const requestData: StdSchedulesRequest = {
             siteCodeId,
             searchType: 'title',
@@ -124,15 +120,24 @@ const MajorEventListTable = () => {
         };
 
         try {
-            const response = await postGetStdSchedules(requestData);
+            const response = await postGetStdSchedules(requestData, currentPage - 1, pageSize);
+
             setStdSchedules(response.content);
-            // setModal2(false);
-            console.log('Fetched Standard Schedules:', response.content);
-            console.log('Pagination Info:', response.pageable);
+            setTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error fetching standard schedules:', error);
         }
     };
+
+    useEffect(() => {
+        if (siteCodeIdItem > 0) {
+            handleOpenSiteCode(siteCodeIdItem, search, page);
+        }
+    }, [page]);
+
+    useEffect(() => {
+        setPage(1);
+    }, [pageSize]);
 
     const filterSchedules = (schedules, keyword) => {
         if (!keyword) return schedules;
@@ -369,7 +374,7 @@ const MajorEventListTable = () => {
                                             </div>
                                             <DataTable<StdSchedule>
                                                 className="table-hover whitespace-nowrap"
-                                                records={stdSchedules.slice((page - 1) * pageSize, page * pageSize)}
+                                                records={stdSchedules}
                                                 columns={[
                                                     {
                                                         accessor: 'index',
@@ -425,10 +430,10 @@ const MajorEventListTable = () => {
                                                 ]}
                                                 highlightOnHover
                                                 minHeight={250}
-                                                totalRecords={stdSchedules.length}
+                                                totalRecords={totalRecords}
                                                 recordsPerPage={pageSize}
                                                 page={page}
-                                                onPageChange={(p) => setPage(p)}
+                                                onPageChange={setPage}
                                                 paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
                                             />
                                         </div>
@@ -516,7 +521,7 @@ const MajorEventListTable = () => {
                                                     <Flatpickr
                                                         value={formDataSchedule.startDate}
                                                         options={{ clickOpens: false }}
-                                                        className="form-input w-full pr-10 bg-gray-100"
+                                                        className="form-input w-full bg-gray-100 pr-10"
                                                         placeholder="2024.10.10"
                                                         readOnly
                                                     />
@@ -526,7 +531,7 @@ const MajorEventListTable = () => {
                                                     <Flatpickr
                                                         value={formDataSchedule.endDate}
                                                         options={{ clickOpens: false }}
-                                                        className="form-input w-full pr-10 bg-gray-100"
+                                                        className="form-input w-full bg-gray-100 pr-10"
                                                         placeholder="2024.10.25"
                                                         readOnly
                                                     />

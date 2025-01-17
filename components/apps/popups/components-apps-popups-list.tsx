@@ -17,12 +17,13 @@ import { useSelector } from 'react-redux';
 import { useToast } from '@/hooks/use-toast';
 
 const defaultValues = {
+    popupId: 0,
     displayOrder: 1,
     title: '',
-    startDate: new Date(),
-    endDate: new Date(),
+    startDate: new Date().toISOString(),
+    endDate: new Date().toISOString(),
     notAgainFlag: 'Y',
-    imageUrl: ''
+    imageUrl: '',
 };
 
 const PopUpsListTable = () => {
@@ -100,13 +101,14 @@ const PopUpsListTable = () => {
     };
 
     const handleRemoveFile = () => {
-        console.log(formData)
+        console.log(formData);
         // imageUrl에서 fileId 추출
-        const parts = formData.imageUrl.split("/");
+        const parts = formData.imageUrl.split('/');
         const lastPart = parts[parts.length - 1];
-        const extractedNumber = lastPart ? parseInt(lastPart.match(/\d+/)[0], 10) : 1;
-        console.log(extractedNumber)
-        
+        const match = lastPart ? lastPart.match(/\d+/) : null;
+        const extractedNumber = match ? parseInt(match[0], 10) : 1;
+        console.log(extractedNumber);
+
         setDeleteFileIds([...deleteFileIds, extractedNumber]);
         if (imagePreview) {
             URL.revokeObjectURL(imagePreview);
@@ -128,10 +130,10 @@ const PopUpsListTable = () => {
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const fetchPopupInfos = async (page: number, searchType = searchtype, keyword = search) => {
-        if (keyword=== null) {
+        if (keyword === null) {
             setSearchType(null);
         }
-    
+
         const requestData = {
             siteCodeId: 2,
             searchType: searchType,
@@ -225,7 +227,7 @@ const PopUpsListTable = () => {
             setImagePreview('');
             return;
         }
-        
+
         const blobFile = URL.createObjectURL(response);
         setImagePreview(blobFile);
         setFile(response);
@@ -249,7 +251,7 @@ const PopUpsListTable = () => {
                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                         <select
-                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                             value={searchtype}
                             onChange={(e) => setSearchType(e.target.value)}
                         >
@@ -262,12 +264,12 @@ const PopUpsListTable = () => {
 
                         <div className="w-full">
                             <div className="flex">
-                                <input 
-                                    type="text" 
-                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                    placeholder="검색어 입력" 
-                                    value={search} 
-                                    onChange={(e) => setSearch(e.target.value)} 
+                                <input
+                                    type="text"
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                    placeholder="검색어 입력"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') {
                                             setPage(1);
@@ -276,10 +278,13 @@ const PopUpsListTable = () => {
                                     }}
                                 />
 
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
-                                    onClick={() => { setPage(1); fetchPopupInfos(page, searchtype, search); }}
+                                    onClick={() => {
+                                        setPage(1);
+                                        fetchPopupInfos(page, searchtype, search);
+                                    }}
                                 >
                                     검색
                                 </button>
@@ -376,7 +381,7 @@ const PopUpsListTable = () => {
                         page={page}
                         onPageChange={setPage}
                         minHeight={250}
-                />
+                    />
                     <Transition appear show={modal3} as={Fragment}>
                         <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
                             <Transition.Child
@@ -538,11 +543,11 @@ const PopUpsListTable = () => {
                                                             목록
                                                         </button>
                                                         {editmode ? (
-                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={ () => setModalCheck(true)}>
+                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
                                                                 수정
                                                             </button>
                                                         ) : (
-                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={ () => setModalCheck(true)}>
+                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
                                                                 등록
                                                             </button>
                                                         )}
@@ -588,11 +593,13 @@ const PopUpsListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                            <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">{editmode ? '수정 요청 확인' : '등록 요청 확인'}</div>
+                                            <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
+                                                {editmode ? '수정 요청 확인' : '등록 요청 확인'}
+                                            </div>
                                             <div className="p-5">
                                                 <p>{editmode ? '수정을 진행하시겠습니까?' : '등록을 진행하시겠습니까?'}</p>
                                                 <div className="mt-8 flex items-center justify-end">
-                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => editmode ? handleEdit(page) : handleCreate(page)}>
+                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => (editmode ? handleEdit(page) : handleCreate(page))}>
                                                         확인
                                                     </button>
                                                     <button type="button" className="btn btn-outline-danger" onClick={() => setModalCheck(false)}>
@@ -606,7 +613,6 @@ const PopUpsListTable = () => {
                             </div>
                         </Dialog>
                     </Transition>
-
                 </div>
             </>
         </div>

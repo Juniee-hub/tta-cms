@@ -155,7 +155,7 @@ const SiteManagerListTable = () => {
             const response = await postContentDetail({ contentId });
             setContentDetail(response);
             setFormData(response);
-            setModalKey(prevKey => prevKey + 1);
+            setModalKey((prevKey) => prevKey + 1);
         } catch (error) {
             console.error('Error GetContentDetail:', error);
         }
@@ -219,7 +219,7 @@ const SiteManagerListTable = () => {
                                 title: '수정',
                                 textAlign: 'center',
                                 render: (record: ContentCode) => (
-                                    <div className="flex justify-center items-center h-full">
+                                    <div className="flex h-full items-center justify-center">
                                         <button onClick={() => onOpenDetailContent(record.contentType)} type="button" className="btn btn-success">
                                             수정
                                         </button>
@@ -289,10 +289,10 @@ const SiteManagerListTable = () => {
 
                                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
                                                             <div className="col-span-5 w-full rounded border border-gray-300 p-2">
-                                                            <DEXT5Editor
-                                                                id="my-editor"
-                                                                initData={formData.content}
-                                                                userCssUrl="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css"
+                                                                <DEXT5Editor
+                                                                    id="my-editor"
+                                                                    initData={formData.content}
+                                                                    userCssUrl="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css"
                                                                 />
                                                             </div>
                                                         </div>
@@ -428,7 +428,7 @@ const SiteManagerListTable = () => {
                                                                                                         <div
                                                                                                             className="text-sm leading-relaxed text-gray-600"
                                                                                                             // dangerouslySetInnerHTML={{ __html: contentDetail?.content || "" }}
-                                                                                                            dangerouslySetInnerHTML={{ __html: formData?.content || "" }}
+                                                                                                            dangerouslySetInnerHTML={{ __html: formData?.content || '' }}
                                                                                                         />
                                                                                                     </div>
                                                                                                 </div>
@@ -531,7 +531,7 @@ const SiteManagerListTable = () => {
                                                                                     if (contentDetail?.contentId) {
                                                                                         onUpdateDetailContentVersion(contentDetail.contentId);
                                                                                     } else {
-                                                                                        console.error("Invalid contentId");
+                                                                                        console.error('Invalid contentId');
                                                                                     }
                                                                                 }}
                                                                             >
@@ -586,7 +586,7 @@ const SiteManagerListTable = () => {
                                                             textAlign: 'center',
                                                             render: (record: ContentVersion) => (
                                                                 <>
-                                                                    <div className="flex items-center justify-center h-full">
+                                                                    <div className="flex h-full items-center justify-center">
                                                                         <div className="flex h-8 w-12 items-center justify-center rounded-md bg-green-500 shadow-md transition-colors duration-200 hover:bg-green-600">
                                                                             <button type="button" className="btn btn-success text-nowrap" onClick={() => onOpenDetailContentVersion(record.contentId)}>
                                                                                 선택

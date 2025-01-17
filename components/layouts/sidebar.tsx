@@ -91,64 +91,53 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     }, [updateStatus, dispatch]);
 
     useEffect(() => {
-        setActivePath(window.location.pathname);
+        if (!filteredMenuData.length) return;
 
-        filteredMenuData.forEach((item) => {
-            if (item.href === pathName) {
-                setSubmenuOpen((prev) => ({
-                    ...prev,
-                    [item.label]: true,
-                }));
-            }
-
-            if (item.subSubmenu) {
-                item.subSubmenu.forEach((subitem) => {
-                    if (subitem.href === pathName) {
-                        setSubmenuOpen((prev) => ({
-                            ...prev,
-                            [item.label]: true,
-                        }));
-                    }
-                });
-            }
-
-            item.submenu?.forEach((subitem) => {
-                if (subitem.subSubmenu) {
-                    subitem.subSubmenu.forEach((subsubitem) => {
-                        if (subsubitem.href === pathName) {
-                            setSubmenuOpen((prev) => ({
-                                ...prev,
-                                [item.label]: true,
-                            }));
-                            setSubSubmenuOpen((prev) => ({
-                                ...prev,
-                                [subitem.label]: true,
-                            }));
-                        }
-
-                        if (subsubitem.sub2Submenu) {
-                            subsubitem.sub2Submenu.forEach((sub2item) => {
-                                if (sub2item.href === pathName) {
-                                    setSubmenuOpen((prev) => ({
-                                        ...prev,
-                                        [item.label]: true,
-                                    }));
-                                    setSubSubmenuOpen((prev) => ({
-                                        ...prev,
-                                        [subitem.label]: true,
-                                    }));
-                                    setSub2SubmenuOpen((prev) => ({
-                                        ...prev,
-                                        [subsubitem.label]: true,
-                                    }));
-                                }
-                            });
-                        }
-                    });
+        const findActiveMenu = (menus: any[], parentLabels: string[] = []) => {
+            for (const item of menus) {
+                if (item.href === pathName) {
+                    setSubmenuOpen((prev) => ({ ...prev, [item.label]: true }));
+                    updateBreadcrumbs(item.label, parentLabels);
+                    return true;
                 }
-            });
-        });
-    }, [pathName]);
+
+                if (item.submenu) {
+                    const found = findActiveMenu(item.submenu, [...parentLabels, item.label]);
+                    if (found) {
+                        setSubmenuOpen((prev) => ({ ...prev, [item.label]: true }));
+                        return true;
+                    }
+                }
+
+                if (item.subSubmenu) {
+                    const found = findActiveMenu(item.subSubmenu, [...parentLabels, item.label]);
+                    if (found) {
+                        setSubSubmenuOpen((prev) => ({ ...prev, [item.label]: true }));
+                        return true;
+                    }
+                }
+
+                if (item.sub2Submenu) {
+                    const found = findActiveMenu(item.sub2Submenu, [...parentLabels, item.label]);
+                    if (found) {
+                        setSub2SubmenuOpen((prev) => ({ ...prev, [item.label]: true }));
+                        return true;
+                    }
+                }
+
+                if (item.sub3Submenu) {
+                    const found = findActiveMenu(item.sub3Submenu, [...parentLabels, item.label]);
+                    if (found) {
+                        setSub3SubmenuOpen((prev) => ({ ...prev, [item.label]: true }));
+                        return true;
+                    }
+                }
+            }
+            return false;
+        };
+
+        findActiveMenu(filteredMenuData);
+    }, [pathName, filteredMenuData]);
 
     const isMenuActive = (item: any): boolean => {
         if (item.href === pathName) return true;

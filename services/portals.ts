@@ -246,8 +246,8 @@ export const useApiPortals = () => {
     };
 
     //GetStdSchedules
-    const postGetStdSchedules = async (data: StdSchedulesRequest): Promise<StdSchedulesResponse> => {
-        return postData<StdSchedulesResponse>('/api/v1/portal/cms/schedules/get-std-schedules', data);
+    const postGetStdSchedules = async (data: StdSchedulesRequest, page = 0, size = 20): Promise<StdSchedulesResponse> => {
+        return postData<StdSchedulesResponse>(`/api/v1/portal/cms/schedules/get-std-schedules?page=${page}&size=${size}`, data);
     };
 
     //GetStdSchedule
@@ -286,8 +286,8 @@ export const useApiPortals = () => {
     };
 
     // postGetPrivacys
-    const postGetPrivacys = async (data: PrivacysRequest): Promise<PrivacysResponse> => {
-        return postData<PrivacysResponse>('/api/v1/portal/cms/privacys/get-privacys', data);
+    const postGetPrivacys = async (data: PrivacysRequest, page = 0, size = 20): Promise<PrivacysResponse> => {
+        return postData<PrivacysResponse>(`/api/v1/portal/cms/privacys/get-privacys?page=${page}&size=${size}`, data);
     };
 
     //postGetPrivacy
@@ -316,7 +316,7 @@ export const useApiPortals = () => {
         return postData<Publication>('/api/v1/portal/cms/publications/get-publication', data);
     };
 
-    const createFormData = (file: File | File[], reqDTO: any, paramName:string = "files"): FormData => {
+    const createFormData = (file: File | File[], reqDTO: any, paramName: string = 'files'): FormData => {
         const formData = new FormData();
 
         // Append the file(s)
@@ -425,15 +425,13 @@ export const useApiPortals = () => {
 
     //postCreateBoard
     const postCreateBoard = async (file: File, reqDTO: CreateBoardRequest): Promise<any> => {
-
-        const formData = createFormData(file, reqDTO, "file");
+        const formData = createFormData(file, reqDTO, 'file');
 
         return postData<any>('/api/v1/portal/cms/boards/create-board', formData, 'multipart/form-data');
     };
 
     const postUpdateBoard = async (file: File, reqDTO: UpdateBoardRequest): Promise<any> => {
-        
-        const formData = createFormData(file, reqDTO, "file");
+        const formData = createFormData(file, reqDTO, 'file');
 
         return postData<any>('/api/v1/portal/cms/boards/update-board', formData, 'multipart/form-data');
     };
@@ -478,7 +476,7 @@ export const useApiPortals = () => {
         const url = `/api/v1/portal/cms/users/get-user-infos?page=${page}&size=${size}`;
         return postData<GetUserInfosResponse>(url, data);
     };
-    
+
     //postUserInfos
     const postUserInfosAll = async (data: GetUserInfosRequest): Promise<GetUserInfosResponse> => {
         return postData<GetUserInfosResponse>('/api/v1/portal/cms/users/get-user-infos', data);
@@ -508,8 +506,8 @@ export const useApiPortals = () => {
     };
 
     // postDeleteBoard
-    const postGetIps = async (data: GetIpsRequest): Promise<GetIpsResponse> => {
-        return postData<GetIpsResponse>('/api/v1/portal/cms/ips/get-ips', data);
+    const postGetIps = async (data: GetIpsRequest, page = 0, size = 20): Promise<GetIpsResponse> => {
+        return postData<GetIpsResponse>(`/api/v1/portal/cms/ips/get-ips?page=${page}&size=${size}`, data);
     };
 
     const postGetIp = async (data: GetIpRequest): Promise<GetIpResponse> => {
