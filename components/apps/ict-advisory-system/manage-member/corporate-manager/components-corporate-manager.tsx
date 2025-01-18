@@ -12,6 +12,9 @@ import Link from 'next/link';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { GetCompsResponse } from '@/types/advisorySystem/types';
+
 interface RowData {
     no: string;
     name: string;
@@ -37,110 +40,6 @@ const rowData = [
         status: '활동중',
         date: '2024.10.11',
         activate: 'false',
-    },
-    {
-        no: '번호',
-        name: '김표준',
-        title: '자문관리',
-        status: '활동중지',
-        date: '2024.10.11',
-        activate: 'true',
-    },
-    {
-        no: '번호',
-        name: '김표준',
-        title: '자문관리',
-        status: '활동중',
-        date: '2024.10.11',
-        activate: 'true',
-    },
-    {
-        no: '번호',
-        name: '김표준',
-        title: '자문관리',
-        status: '담당자 변경 신청',
-        date: '2024.10.11',
-        activate: 'fasle',
-    },
-    {
-        no: '번호',
-        name: '김표준',
-        title: '자문관리',
-        status: '활동중',
-        date: '2024.10.11',
-        activate: 'true',
-    },
-    {
-        no: '번호',
-        name: '김표준',
-        title: '자문관리',
-        status: '담당자 변경 신청',
-        date: '2024.10.11',
-        activate: 'true',
-    },
-    {
-        no: '번호',
-        name: '김표준',
-        title: '자문관리',
-        status: '활동중지',
-        date: '2024.10.11',
-        activate: 'true',
-    },
-    {
-        no: '번호',
-        name: '김표준',
-        title: '자문관리',
-        status: '활동중지',
-        date: '2024.10.11',
-        activate: 'true',
-    },
-    {
-        no: '번호',
-        name: '김표준',
-        title: '자문관리',
-        status: '활동중',
-        date: '2024.10.11',
-        activate: 'true',
-    },
-    {
-        no: '번호',
-        name: '김표준',
-        title: '자문관리',
-        status: '활동중',
-        date: '2024.10.11',
-        activate: 'true',
-    },
-    {
-        no: '번호',
-        name: '김표준',
-        title: '자문관리',
-        status: '활동중',
-        date: '2024.10.11',
-        activate: 'true',
-    },
-    {
-        no: '번호',
-        name: '김표준',
-        title: '자문관리',
-        status: '활동중',
-        date: '2024.10.11',
-        activate: 'true',
-    },
-    {
-        no: '번호',
-        name: '김표준',
-        title: '자문관리',
-        status: '활동중',
-        date: '2024.10.11',
-        activate: 'true',
-    },
-    {
-        no: '번호',
-        name: '김표준',
-        title: '자문관리',
-        status: '활동중',
-        date: '2024.10.11',
-        activate: 'true',
     },
 ];
 
@@ -246,7 +145,7 @@ const ComponentsCorporateManager = () => {
                                     btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
                                     button={
                                         <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
+                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">카테고리</span>
                                             <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
                                         </div>
                                     }

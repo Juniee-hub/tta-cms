@@ -10,6 +10,10 @@ import { useSelector } from 'react-redux';
 import { Dialog, Transition } from '@headlessui/react';
 import Image from 'next/image';
 
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { GetCompsResponse, Pageable, Comps, GetCompLogResponse, CompLog } from '@/types/advisorySystem/types';
+import { GetCompsRequestDTO, GetCompLogRequestDTO } from '@/types/advisorySystem/parameters';
+
 interface TableRecord {
     id: number;
     number: string;
@@ -40,137 +44,6 @@ const rowData2 = [
         consultingDate: '자문일',
         classification: '구분',
     },
-    {
-        turn: '순번',
-        consultingTopic: '자문주제',
-        expert: '전문가',
-        progress: '진행상태',
-        consultingDate: '자문일',
-        classification: '구분',
-    },
-    {
-        turn: '순번',
-        consultingTopic: '자문주제',
-        expert: '전문가',
-        progress: '진행상태',
-        consultingDate: '자문일',
-        classification: '구분',
-    },
-    {
-        turn: '순번',
-        consultingTopic: '자문주제',
-        expert: '전문가',
-        progress: '진행상태',
-        consultingDate: '자문일',
-        classification: '구분',
-    },
-    {
-        turn: '순번',
-        consultingTopic: '자문주제',
-        expert: '전문가',
-        progress: '진행상태',
-        consultingDate: '자문일',
-        classification: '구분',
-    },
-];
-
-const rowData = [
-    {
-        id: 1,
-        number: '번호',
-        companyName: '기업명',
-        businessNumber: '사업자등록번호',
-        memberInfo: '회원사여부',
-        consultAmount: '자문받은횟수',
-        registrationDate: '등록일',
-        historyManagement: '이력관리',
-        approvalStatus: '미승인',
-        selected: true,
-    },
-    {
-        id: 2,
-        number: '번호',
-        companyName: '기업명',
-        businessNumber: '사업자등록번호',
-        memberInfo: '회원사여부',
-        consultAmount: '자문받은횟수',
-        registrationDate: '등록일',
-        historyManagement: '이력관리',
-        approvalStatus: '미승인',
-        selected: false,
-    },
-    {
-        id: 3,
-        number: '번호',
-        companyName: '기업명',
-        businessNumber: '사업자등록번호',
-        memberInfo: '회원사여부',
-        consultAmount: '자문받은횟수',
-        registrationDate: '등록일',
-        historyManagement: '이력관리',
-        approvalStatus: '미승인',
-        selected: true,
-    },
-    {
-        id: 4,
-        number: '번호',
-        companyName: '기업명',
-        businessNumber: '사업자등록번호',
-        memberInfo: '회원사여부',
-        consultAmount: '자문받은횟수',
-        registrationDate: '등록일',
-        historyManagement: '이력관리',
-        approvalStatus: '미승인',
-        selected: true,
-    },
-    {
-        id: 5,
-        number: '번호',
-        companyName: '기업명',
-        businessNumber: '사업자등록번호',
-        memberInfo: '회원사여부',
-        consultAmount: '자문받은횟수',
-        registrationDate: '등록일',
-        historyManagement: '이력관리',
-        approvalStatus: '승인',
-        selected: true,
-    },
-    {
-        id: 6,
-        number: '번호',
-        companyName: '기업명',
-        businessNumber: '사업자등록번호',
-        memberInfo: '회원사여부',
-        consultAmount: '자문받은횟수',
-        registrationDate: '등록일',
-        historyManagement: '이력관리',
-        approvalStatus: '승인',
-        selected: true,
-    },
-    {
-        id: 7,
-        number: '번호',
-        companyName: '기업명',
-        businessNumber: '사업자등록번호',
-        memberInfo: '회원사여부',
-        consultAmount: '자문받은횟수',
-        registrationDate: '등록일',
-        historyManagement: '이력관리',
-        approvalStatus: '승인',
-        selected: true,
-    },
-    {
-        id: 8,
-        number: '번호',
-        companyName: '기업명',
-        businessNumber: '사업자등록번호',
-        memberInfo: '회원사여부',
-        consultAmount: '자문받은횟수',
-        registrationDate: '등록일',
-        historyManagement: '이력관리',
-        approvalStatus: '승인',
-        selected: true,
-    },
 ];
 
 const ManagerListTable = () => {
@@ -180,59 +53,118 @@ const ManagerListTable = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
-    const [initialRecords2, setInitialRecords2] = useState(sortBy(rowData2, 'id'));
-    const [recordsData2, setRecordsData2] = useState(initialRecords2);
-    const [search, setSearch] = useState('');
+    const [comps, setComps] = useState<Comps[]>([]);
+    const [totalRecords, setTotalRecords] = useState(0);
+    
+    const [logPage, setLogPage] = useState(1);
+    const LOG_PAGE_SIZES = [10, 20, 30, 50, 100];
+    const [logPageSize, setLogPageSize] = useState(LOG_PAGE_SIZES[0]);
+    const [compLog, setCompLog] = useState<CompLog[]>([]);
+    const [totalRecordsLog, setTotalRecordsLog] = useState(0);
+
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
         direction: 'asc',
     });
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
+    // const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [selectedCompany, setSelectedCompany] = useState<TableRecord | null>(null);
     const [showDetails, setShowDetails] = useState(false);
     const [modal, setModal] = useState(false);
     const [modal2, setModal2] = useState(false);
-
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
-
+    
+    const { postGetComps, postGetCompLog } = useApiAdvisorySystem();
+    
     const cols = [
-        { accessor: 'turn', title: '순번' },
-        { accessor: 'title', title: '제목' },
-        { accessor: 'modificationDate', title: '수정일' },
-        { accessor: 'registrationDate', title: '등록일' },
+        { accessor: 'compName', title: '기업명' },
+        { accessor: 'compNum', title: '사업자등록번호' },
     ];
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+    const [search, setSearch] = useState('');
+
+    const fetchCompsData = async (searchType = searchtype, keyword = search, notApproveFlag:any = null) => {
+        let reqDTO: GetCompsRequestDTO = {
+            compName: null,
+            compNum: null,
+            name: null,
+            username: null,
+            notApproveFlag: notApproveFlag,
+        };
+        reqDTO[searchType] = keyword;
+
+        if (keyword === null) {
+            setSearchType(null);
+        }
+
+        try {
+            const response = await postGetComps(reqDTO, page-1, pageSize);
+            setComps(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchCompLog = async (compId:number) => {
+        const reqDTO: GetCompLogRequestDTO = {
+            compId: compId
+        };
+
+        try {
+            const response = await postGetCompLog(reqDTO, logPage-1, logPageSize);
+            setCompLog(response.content);
+            setTotalRecordsLog(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
 
     const handleRowClick = (rowData) => {
         setSelectedCompany(rowData);
         setShowDetails(true);
     };
+    
+    const handleRowClickLog = (rowData) => {
+        setSelectedCompany(rowData);
+        fetchCompLog(rowData.compId);
+        setModal(true);
+    };
+
+    const handleInitCompLog = () => {
+        setModal(false);
+        setSelectedCompany(null);
+        setLogPage(1);
+        setLogPageSize(LOG_PAGE_SIZES[0]);
+    };
+
+    useEffect(() => {
+        fetchCompsData();
+    }, [page]);
 
     useEffect(() => {
         setPage(1);
-    }, [pageSize]);
-
+        setLogPage(1);
+    }, [pageSize, logPageSize]);
+    
     useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-        setRecordsData2([...initialRecords2.slice(from, to)]);
-    }, [page, pageSize, initialRecords, initialRecords2]);
+        if (selectedCompany) {
+            fetchCompLog(selectedCompany.compId);
+        }
+    }, [logPage, logPageSize]);
 
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        const data2 = sortBy(initialRecords2, sortStatus.columnAccessor);
-        setInitialRecords2(sortStatus.direction === 'desc' ? data2.reverse() : data2);
-        setPage(1);
-    }, [sortStatus]);
+    // useEffect(() => {
+    //     const from = (page - 1) * pageSize;
+    //     const to = from + pageSize;
+    //     setRecordsData([...initialRecords.slice(from, to)]);
+    //     setRecordsData2([...initialRecords2.slice(from, to)]);
+    // }, [page, pageSize, initialRecords, initialRecords2]);
+
+    // useEffect(() => {
+    //     const data = sortBy(initialRecords, sortStatus.columnAccessor);
+    //     setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
+    //     const data2 = sortBy(initialRecords2, sortStatus.columnAccessor);
+    //     setInitialRecords2(sortStatus.direction === 'desc' ? data2.reverse() : data2);
+    //     setPage(1);
+    // }, [sortStatus]);
 
     return (
         <>
@@ -241,53 +173,30 @@ const ManagerListTable = () => {
                     <>
                         <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                             <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                {/* Dropdown */}
-                                <div className="dropdown">
-                                    <Dropdown
-                                        placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                        btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                        button={
-                                            <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                                <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                                <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                            </div>
-                                        }
-                                    >
-                                        <ul className="!min-w-[140px]">
-                                            {cols.map((col, i) => (
-                                                <li
-                                                    key={i}
-                                                    className="flex flex-col"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                    }}
-                                                >
-                                                    <div className="flex items-center px-4 py-1">
-                                                        <label className="mb-0 cursor-pointer">
-                                                            <input
-                                                                type="checkbox"
-                                                                checked={!hideCols.includes(col.accessor)}
-                                                                className="form-checkbox"
-                                                                defaultValue={col.accessor}
-                                                                onChange={(event) => {
-                                                                    setHideCols(event.target.value);
-                                                                    showHideColumns(col.accessor, event.target.checked);
-                                                                }}
-                                                            />
-                                                            <span>{col.title}</span>
-                                                        </label>
-                                                    </div>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </Dropdown>
-                                </div>
+                                <select
+                                    className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                    value={searchtype}
+                                    onChange={(e) => setSearchType(e.target.value)}
+                                >
+                                    {cols.map((col, i) => (
+                                        <option key={i} value={col.accessor}>
+                                            {col.title}
+                                        </option>
+                                    ))}
+                                </select>
 
                                 <div className="w-full">
                                     <div className="flex">
                                         <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-                                        <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                        <button 
+                                            type="button" 
+                                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                            onClick={() => {
+                                                setSearch(search);
+                                                fetchCompsData();
+                                            }}
+                                        >
                                             검색
                                         </button>
                                     </div>
@@ -295,7 +204,7 @@ const ManagerListTable = () => {
                             </div>
                         </div>
                         <div className="mb-4 flex items-center justify-end gap-2">
-                            <button type="button" className="btn btn-primary text-nowrap  text-white">
+                            <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={() => fetchCompsData(searchtype, search, "Y")}>
                                 미승인 기업만 보기
                             </button>
                             <button type="button" className="btn btn-success text-nowrap text-white">
@@ -305,71 +214,82 @@ const ManagerListTable = () => {
                         <div className="datatables">
                             <DataTable
                                 className="table-hover whitespace-nowrap"
-                                records={recordsData}
+                                records={comps}
                                 columns={[
                                     {
-                                        accessor: 'number',
+                                        accessor: 'compId',
                                         title: '번호',
                                         sortable: true,
+                                        textAlign: 'center',
                                     },
                                     {
-                                        accessor: 'companyName',
+                                        accessor: 'compName',
                                         title: '기업명',
                                         sortable: true,
+                                        textAlign: 'center',
                                         render: (row) => (
                                             <div className="cursor-pointer text-blue-600 hover:text-blue-800"
                                                 onClick={() => handleRowClick(row)}>
-                                                {row.companyName as ReactNode}
+                                                {row.compName as ReactNode}
                                             </div>
                                         )
                                     },
                                     {
-                                        accessor: 'businessNumber',
+                                        accessor: 'compNum',
                                         title: '사업자등록번호',
                                         sortable: true,
+                                        textAlign: 'center',
                                     },
                                     {
-                                        accessor: 'memberInfo',
+                                        accessor: 'status',
                                         title: '회원사여부',
                                         sortable: true,
+                                        textAlign: 'center',
                                     },
                                     {
-                                        accessor: 'consultAmount',
+                                        accessor: 'cnsutCnt',
                                         title: '자문받은횟수',
                                         sortable: true,
+                                        textAlign: 'center',
                                     },
                                     {
-                                        accessor: 'registrationDate',
+                                        accessor: 'createDate',
                                         title: '등록일',
                                         sortable: true,
+                                        textAlign: 'center',
                                     },
                                     {
                                         accessor: 'historyManagement',
                                         title: '이력관리',
                                         sortable: true,
+                                        textAlign: 'center',
                                         render: (row) => (
-                                            <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => setModal(true)}>
-                                                {row.historyManagement as ReactNode}
+                                            <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => {
+                                                handleRowClickLog(row);
+                                            }}>
+                                                {"이력관리" as ReactNode}
                                             </div>
                                         ),
                                     },
                                     {
-                                        accessor: 'approvalStatus',
+                                        accessor: 'statusNm',
                                         title: '승인여부',
                                         sortable: true,
+                                        textAlign: 'center',
                                     },
                                     {
                                         accessor: 'select',
                                         title: '선택',
+                                        textAlign: 'center',
                                         render: () => (
-                                            <div className="flex items-center">
+                                            <div className="flex items-center justify-center">
                                                 <input type="checkbox" className="h-4 w-4 cursor-pointer" />
                                             </div>
                                         ),
                                     },
                                 ]}
                                 highlightOnHover
-                                totalRecords={initialRecords.length}
+                                totalRecords={totalRecords}
                                 recordsPerPage={pageSize}
                                 page={page}
                                 onPageChange={(p) => setPage(p)}
@@ -457,111 +377,70 @@ const ManagerListTable = () => {
                                         >
                                             <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                                 <div className="flex items-center justify-center py-5 dark:bg-[#121c2c]">
-                                                    <h1 className="text-center text-xl font-bold">관리자문 내역 이관</h1>
+                                                    <h1 className="text-center text-xl font-bold">이력관리</h1>
                                                 </div>
-                                                <div className="mb-8 flex items-center gap-2">
+                                                {/* <div className="mb-8 flex items-center gap-2">
                                                     <h1 className="text-base">현재 관리자</h1>
                                                     <div className="rounded border bg-gray-200 px-32 py-0.5 text-center text-base font-bold">김표준</div>
-                                                </div>
-                                                <h1 className="mb-4 text-center text-xl font-bold">이관할 관리자 선택</h1>
+                                                </div> */}
+                                                {/* <h1 className="mb-4 text-center text-xl font-bold">이관할 관리자 선택</h1> */}
                                                 <>
                                                     <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                                                         <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                                            {/* Dropdown */}
-                                                            <div className="dropdown">
-                                                                <Dropdown
-                                                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                                                    button={
-                                                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                                                        </div>
-                                                                    }
-                                                                >
-                                                                    <ul className="!min-w-[140px]">
-                                                                        {cols.map((col, i) => (
-                                                                            <li
-                                                                                key={i}
-                                                                                className="flex flex-col"
-                                                                                onClick={(e) => {
-                                                                                    e.stopPropagation();
-                                                                                }}
-                                                                            >
-                                                                                <div className="flex items-center px-4 py-1">
-                                                                                    <label className="mb-0 cursor-pointer">
-                                                                                        <input
-                                                                                            type="checkbox"
-                                                                                            checked={!hideCols.includes(col.accessor)}
-                                                                                            className="form-checkbox"
-                                                                                            defaultValue={col.accessor}
-                                                                                            onChange={(event) => {
-                                                                                                setHideCols(event.target.value);
-                                                                                                showHideColumns(col.accessor, event.target.checked);
-                                                                                            }}
-                                                                                        />
-                                                                                        <span>{col.title}</span>
-                                                                                    </label>
-                                                                                </div>
-                                                                            </li>
-                                                                        ))}
-                                                                    </ul>
-                                                                </Dropdown>
-                                                            </div>
-                                                            <div className="w-full">
-                                                                <div className="flex">
-                                                                    <input
-                                                                        type="text"
-                                                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
-                                                                        placeholder="검색어 입력"
-                                                                        value={search}
-                                                                        onChange={(e) => setSearch(e.target.value)}
-                                                                    />
-
-                                                                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
-                                                                        검색
-                                                                    </button>
-                                                                </div>
-                                                            </div>
+                                                            
                                                         </div>
                                                     </div>
                                                     <div className="datatables">
                                                         <DataTable
                                                             className="table-hover whitespace-nowrap"
-                                                            records={recordsData2}
+                                                            records={compLog}
                                                             columns={[
                                                                 {
-                                                                    accessor: 'turn',
+                                                                    accessor: 'index',
                                                                     title: '순번',
                                                                     sortable: true,
+                                                                    textAlign: 'center',
+                                                                    render: (_, index) => index + 1 + logPageSize * (logPage - 1),
                                                                 },
                                                                 {
-                                                                    accessor: 'consultingTopic',
+                                                                    accessor: 'title',
                                                                     title: '자문주제',
                                                                     sortable: true,
+                                                                    textAlign: 'center',
                                                                 },
                                                                 {
-                                                                    accessor: 'expert',
+                                                                    accessor: 'name',
                                                                     title: '전문가',
                                                                     sortable: true,
+                                                                    textAlign: 'center',
                                                                 },
                                                                 {
-                                                                    accessor: 'progress',
+                                                                    accessor: 'progressStatusNm',
                                                                     title: '진행상태',
                                                                     sortable: true,
+                                                                    textAlign: 'center',
                                                                 },
                                                                 {
-                                                                    accessor: 'consultingDate',
+                                                                    accessor: 'cnsutDate',
                                                                     title: '자문일',
                                                                     sortable: true,
+                                                                    textAlign: 'center',
                                                                 },
                                                                 {
-                                                                    accessor: 'classification',
+                                                                    accessor: 'cateList',
                                                                     title: '구분',
                                                                     sortable: true,
+                                                                    textAlign: 'center',
+                                                                    render: (row) => row.cateList.map(cate => cate.cateNm).join(', '),
                                                                 },
                                                             ]}
-                                                            highlightOnHover
+
+                                                            totalRecords={totalRecordsLog}
+                                                            recordsPerPage={logPageSize}
+                                                            page={logPage}
+                                                            onPageChange={(p) => setLogPage(p)}
+                                                            onRecordsPerPageChange={setLogPageSize}
+                                                            recordsPerPageOptions={[10, 20, 30, 50, 100]}
                                                             sortStatus={sortStatus}
                                                             onSortStatusChange={setSortStatus}
                                                             minHeight={200}
@@ -569,18 +448,15 @@ const ManagerListTable = () => {
                                                         />
                                                     </div>
                                                 </>
-                                                <div className="my-4 flex items-center justify-center gap-2">
-                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal(false)}>
-                                                        목록
-                                                    </button>
+                                                <div className="my-4 flex items-center justify-end gap-2">
                                                     <button
                                                         type="button"
                                                         className="btn btn-primary ltr:ml-3 rtl:mr-3"
                                                         onClick={() => {
-                                                            setModal(false);
+                                                            handleInitCompLog();
                                                         }}
                                                     >
-                                                        저장
+                                                        닫기
                                                     </button>
                                                 </div>
                                             </Dialog.Panel>

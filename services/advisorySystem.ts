@@ -1,0 +1,74 @@
+import {
+    GetCompsResponse,
+    GetCompLogResponse,
+} from '@/types/advisorySystem/types';
+import {
+    GetCompsRequestDTO,
+    GetCompLogRequestDTO,
+} from '@/types/advisorySystem/parameters';
+import { useApi } from './apiServiceAdvisorySystem';
+
+export const useApiAdvisorySystem = () => {
+    const { postData, getImageFile } = useApi();
+
+    const postGetComps = async (request: GetCompsRequestDTO, page = 0, size = 20): Promise<GetCompsResponse> => {
+        const url = `/api/v1/cnsut/cms/companies/get-comps?page=${page}&size=${size}`;
+        return postData<GetCompsResponse>(url, request);
+    };
+
+    const postGetCompLog = async (request: GetCompLogRequestDTO, page = 0, size = 10): Promise<GetCompLogResponse> => {
+        const url = `/api/v1/cnsut/cms/companies/get-comp-log?page=${page}&size=${size}`;
+        return postData<GetCompLogResponse>(url, request);
+    };
+
+    // const postUpdateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
+    //     const formData = createFormData(file, reqDTO, "file");
+    //     return postData<any>('/api/v1/strategy/cms/utilizationmaps/details/update-detail', formData, 'multipart/form-data');
+    // };
+
+    const createFormData = (file: File | File[], reqDTO: any, paramName:string = "files"): FormData => {
+        const formData = new FormData();
+
+        // Append the file(s)
+        if (Array.isArray(file)) {
+            if (file.length > 0) {
+                file.forEach((f) => {
+                    if (f instanceof File || !(f as any).fileId) {
+                        formData.append(paramName, f);
+                    }
+                });
+            } else {
+                const emptyFile = new Blob([], { type: 'application/octet-stream' });
+                formData.append(paramName, emptyFile, 'empty-file');
+            }
+        } else {
+            if (file instanceof File) {
+                formData.append(paramName, file);
+            } else {
+                const emptyFile = new Blob([], { type: 'application/octet-stream' });
+                formData.append(paramName, emptyFile, 'empty-file');
+            }
+        }
+
+        // 'files' 키가 있는지 확인
+        if (!formData.has(paramName)) {
+            const emptyFile = new Blob([], { type: 'application/octet-stream' });
+            formData.append(paramName, emptyFile, 'empty-file');
+        }
+
+        // 변환 코드 publishedDate가 "2024-12" 이런식으로 들어가는데, iso 8601 형식으로 들어가야함
+        if (reqDTO['publishedDate'] && /^\d{4}-\d{2}$/.test(reqDTO['publishedDate'])) {
+            reqDTO['publishedDate'] = `${reqDTO['publishedDate']}-01T00:00:00.000Z`;
+        }
+
+        // Append the request DTO as a string
+        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
+
+        return formData;
+    };
+
+    return {
+        postGetComps,
+        postGetCompLog,
+    };
+};

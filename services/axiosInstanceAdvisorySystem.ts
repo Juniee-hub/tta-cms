@@ -2,7 +2,7 @@ import axios from 'axios';
 import { parseCookies, setCookie } from 'nookies';
 
 // Create an Axios instance with default settings
-const axiosInstanceA = axios.create({
+const axiosInstance = axios.create({
     baseURL: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL || 'http://localhost:3000', // API base URL from environment variables
     timeout: 180000, // Timeout set to 3 minutes (180,000 ms)
     headers: {
