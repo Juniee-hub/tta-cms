@@ -91,21 +91,21 @@ export const menuData = [
                 label: '활용맵',
                 href: '/apps/utilization-map',
             },
-            // {
-            //     label: '표준구조모델',
-            //     href: '/apps/ict-strategy/standard-structure',
-            // },
             {
                 label: '표준구조모델',
-                sub2Submenu: [
-                    { label: '데이터 대시보드', href: '/apps/ict-strategy/standard-structure' },
-                    { label: '데이터관리', href: '/apps/ict-strategy/standard-structure' },
-                    { label: '융합서비스 키워드 관리', href: '/apps/ict-strategy/standard-structure' },
-                    { label: '데이터 이용현황', href: '/apps/ict-strategy/standard-structure' },
-                    { label: '접속자 통계', href: '/apps/ict-strategy/standard-structure' },
-                    { label: '시스템 관리', href: '/apps/ict-strategy/standard-structure' },
-                ],
+                href: '/apps/ict-strategy/standard-structure',
             },
+            // {
+            //     label: '표준구조모델',
+            //     sub2Submenu: [
+            //         { label: '데이터 대시보드', href: '/apps/ict-strategy/standard-structure' },
+            //         { label: '데이터관리', href: '/apps/ict-strategy/standard-structure' },
+            //         { label: '융합서비스 키워드 관리', href: '/apps/ict-strategy/standard-structure' },
+            //         { label: '데이터 이용현황', href: '/apps/ict-strategy/standard-structure' },
+            //         { label: '접속자 통계', href: '/apps/ict-strategy/standard-structure' },
+            //         { label: '시스템 관리', href: '/apps/ict-strategy/standard-structure' },
+            //     ],
+            // },
             {
                 label: '설문조사 관리',
                 href: '/apps/survey-manager',

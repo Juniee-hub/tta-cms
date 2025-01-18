@@ -271,6 +271,11 @@ export interface RoadmapsDetailsRequest {
     searchType: string;
     keyword: string;
 }
+
+export interface RoadmapsDetailRequest {
+    detailId: number;
+}
+
 export interface RoadmapDetailsUpdateDTORequest {
     detailId: number;
     title: string;
@@ -314,6 +319,10 @@ export interface UtilizationmapsRequest {
     masterCategory: number;
     searchType: string;
     keyword: string;
+}
+
+export interface UtilizationmapRequest {
+    masterId: number;
 }
 
 export interface UtilizationmapsRequestUpdateDTO {
@@ -523,9 +532,9 @@ export interface UpdateIpInfoRequest {
 }
 
 export interface SurveysRequest {
-    category: null;
-    activeFlag: null;
-    surveyName: null;
+    category: string | number | null;
+    activeFlag: string | null;
+    surveyName: string | null;
 }
 export interface CreateSurveyRequest {
     category: number;
@@ -643,6 +652,14 @@ export interface UpdateMenuRequest {
 
 export interface DeleteDetailsUtilizationmapsRequest {
     detailId: number;
+}
+
+export interface UtilizationmapsDetailCreateDTORequest {
+    masterId: number;
+    title: string;
+    subCodeId: number;
+    writer: string; 
+    department: string;
 }
 
 export interface UtilizationmapsDetailUpdateDTORequest {

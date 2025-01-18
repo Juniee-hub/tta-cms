@@ -12,13 +12,16 @@ import {
     KeywordLinksResponse,
     LevelResponse,
     RoadmapsDetailsResponse,
+    RoadmapsDetailResponse,
     RoadmapsResponse,
     SurveysResponse,
     UpdateDataLevelsResponse,
     UpdateDatasResponse,
     UpdateKeywordLinkResponse,
     UtilizationmapsDetailsResponse,
+    UtilizationmapDetailResponse,
     UtilizationmapsResponse,
+    UtilizationmapResponse,
 } from '@/types/icts/types';
 import {
     CreateEntryRequest,
@@ -42,7 +45,9 @@ import {
     RoadmapRequestCreateDTO,
     RoadmapRequestUpdateDTO,
     RoadmapsDetailsRequest,
+    RoadmapsDetailRequest,
     RoadmapsRequest,
+    RequestRoadmap,
     SurveysRequest,
     UpdateDataLevelsRequest,
     UpdateDatasRequest,
@@ -53,7 +58,9 @@ import {
     UpdateSurveyRequest,
     UpdateViewModelRequest,
     UtilizationmapsDetailUpdateDTORequest,
+    UtilizationmapsDetailCreateDTORequest,
     UtilizationmapsRequest,
+    UtilizationmapRequest,
     UtilizationmapsRequestCreateDTO,
     UtilizationmapsRequestUpdateDTO,
 } from '@/types/parameters';
@@ -63,47 +70,30 @@ export const useApiPortals = () => {
     const { postData, getImageFile } = useApi();
 
     //get-roadmaps
-    const postRoadmaps = async (request: RoadmapsRequest): Promise<RoadmapsResponse> => {
-        return postData<RoadmapsResponse>('/api/v1/strategy/cms/roadmaps/get-roadmaps', request);
+    const postRoadmaps = async (request: RoadmapsRequest, page = 0, size = 20): Promise<RoadmapsResponse> => {
+        const url = `/api/v1/strategy/cms/roadmaps/get-roadmaps?page=${page}&size=${size}`;
+        return postData<RoadmapsResponse>(url, request);
     };
+
+    const postRoadmap = async (reqDTO: RequestRoadmap): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/roadmaps/get-roadmap', reqDTO);
+    };
+    
     //get-roadmaps
     const getRoadmapImage = async (url: string): Promise<Blob> => {
         return getImageFile<Blob>(url);
     };
 
     const postCreateRoadmaps = async (file: File, reqDTO: RoadmapRequestCreateDTO): Promise<any> => {
-        // Create FormData
-        const formData = new FormData();
-
-        // Append the file
-        formData.append('file', file);
-
-        // Append the request DTO as a JSON Blob
-        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
-
-        // // Append the request userDetails as a string
-        // formData.append('userDetails', JSON.stringify(userDetails));
-
-        // Send the POST request
+        const formData = createFormData(file, reqDTO, "file");
         return postData<any>('/api/v1/strategy/cms/roadmaps/create-roadmap', formData, 'multipart/form-data');
     };
 
     const postUpdateRoadmaps = async (file: File, reqDTO: RoadmapRequestUpdateDTO): Promise<any> => {
-        // Create FormData
-        const formData = new FormData();
-
-        // Append the file
-        formData.append('file', file);
-
-        // Append the request DTO as a JSON Blob
-        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
-
-        // // Append the request userDetails as a string
-        // formData.append('userDetails', JSON.stringify(userDetails));
-
-        // Send the POST request
+        const formData = createFormData(file, reqDTO, "file");
         return postData<any>('/api/v1/strategy/cms/roadmaps/update-roadmap', formData, 'multipart/form-data');
     };
+
     const postDeleteRoadmapsDetails = async (data: DeleteRoadmapsDetailsRequest): Promise<DeleteResponse> => {
         return postData<DeleteResponse>('/api/v1/strategy/cms/roadmaps/details/delete-detail', data);
     };
@@ -112,13 +102,24 @@ export const useApiPortals = () => {
         return postData<DeleteResponse>('/api/v1/strategy/cms/roadmaps/delete-roadmaps', data);
     };
 
-    const getDetailsRoadmaps = async (request: RoadmapsDetailsRequest): Promise<RoadmapsDetailsResponse> => {
-        return postData<RoadmapsDetailsResponse>('/api/v1/strategy/cms/roadmaps/details/get-details', request);
+    const getDetailsRoadmaps = async (request: RoadmapsDetailsRequest, page = 0, size = 20): Promise<RoadmapsDetailsResponse> => {
+        const url = `/api/v1/strategy/cms/roadmaps/details/get-details?page=${page}&size=${size}`;
+        return postData<RoadmapsDetailsResponse>(url, request);
+    };
+
+    const getDetailRoadmap = async (request: RoadmapsDetailRequest): Promise<RoadmapsDetailResponse> => {
+        return postData<RoadmapsDetailResponse>('/api/v1/strategy/cms/roadmaps/details/get-detail', request);
     };
 
     //get-utilizationmaps
-    const postUtilizationmaps = async (request: UtilizationmapsRequest): Promise<UtilizationmapsResponse> => {
-        return postData<UtilizationmapsResponse>('/api/v1/strategy/cms/utilizationmaps/get-utilizationmaps', request);
+    const postUtilizationmaps = async (request: UtilizationmapsRequest, page = 0, size = 20): Promise<UtilizationmapsResponse> => {
+        const url = `/api/v1/strategy/cms/utilizationmaps/get-utilizationmaps?page=${page}&size=${size}`;
+        return postData<UtilizationmapsResponse>(url, request);
+    };
+
+    //get-utilizationmap
+    const postUtilizationmap = async (request: UtilizationmapRequest): Promise<UtilizationmapResponse> => {
+        return postData<UtilizationmapResponse>('/api/v1/strategy/cms/utilizationmaps/get-utilizationmap', request);
     };
 
     const postCreateUtilizationmaps = async (request: UtilizationmapsRequestCreateDTO): Promise<any> => {
@@ -134,35 +135,22 @@ export const useApiPortals = () => {
     };
 
     const postCreateRoadmapsDetails = async (file: File, reqDTO: RoadmapDetailsCreateDTORequest): Promise<any> => {
-        // Create FormData
-        const formDataDetails = new FormData();
-
-        // Append the file
-        formDataDetails.append('file', file);
-
-        // Append the request DTO as a JSON Blob
-        formDataDetails.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
-
-        // Send the POST request
-        return postData<any>('/api/v1/strategy/cms/roadmaps/details/create-detail', formDataDetails, 'multipart/form-data');
+        const formData = createFormData(file, reqDTO, "file");
+        return postData<any>('/api/v1/strategy/cms/roadmaps/details/create-detail', formData, 'multipart/form-data');
     };
 
     const postUpdateRoadmapsDetails = async (file: File, reqDTO: RoadmapDetailsUpdateDTORequest): Promise<any> => {
-        // Create FormData
-        const formDataDetails = new FormData();
-
-        // Append the file
-        formDataDetails.append('file', file);
-
-        // Append the request DTO as a JSON Blob
-        formDataDetails.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
-
-        // Send the POST request
-        return postData<any>('/api/v1/strategy/cms/roadmaps/details/update-detail', formDataDetails, 'multipart/form-data');
+        const formData = createFormData(file, reqDTO, "file");
+        return postData<any>('/api/v1/strategy/cms/roadmaps/details/update-detail', formData, 'multipart/form-data');
     };
 
-    const getDetailsUtilizationmaps = async (request: RoadmapsDetailsRequest): Promise<UtilizationmapsDetailsResponse> => {
-        return postData<UtilizationmapsDetailsResponse>('/api/v1/strategy/cms/utilizationmaps/details/get-details', request);
+    const getDetailsUtilizationmaps = async (request: RoadmapsDetailsRequest, page = 0, size = 20): Promise<UtilizationmapsDetailsResponse> => {
+        const url = `/api/v1/strategy/cms/utilizationmaps/details/get-details?page=${page}&size=${size}`;
+        return postData<UtilizationmapsDetailsResponse>(url, request);
+    };
+
+    const getDetailUtilizationmaps = async (request: RoadmapsDetailRequest): Promise<UtilizationmapDetailResponse> => {
+        return postData<UtilizationmapDetailResponse>('/api/v1/strategy/cms/utilizationmaps/details/get-detail', request);
     };
 
     const deleteDetailsUtilizationmaps = async (request: DeleteDetailsUtilizationmapsRequest): Promise<any> => {
@@ -237,8 +225,9 @@ export const useApiPortals = () => {
         return postData<UpdateDataLevelsResponse>('api/v1/strategy/cms/models/datas/get-update-data-levels', request);
     };
 
-    const Surveys = async (request: SurveysRequest): Promise<SurveysResponse> => {
-        return postData<SurveysResponse>('/api/v1/strategy/cms/surveys', request);
+    const Surveys = async (request: SurveysRequest, page = 0, size = 20): Promise<SurveysResponse> => {
+        const url = `/api/v1/strategy/cms/surveys?page=${page}&size=${size}`;
+        return postData<SurveysResponse>(url, request);
     };
 
     const getSurvey = async (request: GetSurveyRequest): Promise<GetSurveyRequest> => {
@@ -265,28 +254,68 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/strategy/cms/surveys/create-survey-detail', request);
     };
 
+    const postCreateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailCreateDTORequest): Promise<any> => {
+        const formData = createFormData(file, reqDTO, "file");
+        return postData<any>('/api/v1/strategy/cms/utilizationmaps/details/create-detail', formData, 'multipart/form-data');
+    };
+
     const postUpdateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
-        // Create FormData
-        const formDataDetails = new FormData();
+        const formData = createFormData(file, reqDTO, "file");
+        return postData<any>('/api/v1/strategy/cms/utilizationmaps/details/update-detail', formData, 'multipart/form-data');
+    };
 
-        // Append the file
-        formDataDetails.append('file', file);
+    const createFormData = (file: File | File[], reqDTO: any, paramName:string = "files"): FormData => {
+        const formData = new FormData();
 
-        // Append the request DTO as a JSON Blob
-        formDataDetails.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
+        // Append the file(s)
+        if (Array.isArray(file)) {
+            if (file.length > 0) {
+                file.forEach((f) => {
+                    if (f instanceof File || !(f as any).fileId) {
+                        formData.append(paramName, f);
+                    }
+                });
+            } else {
+                const emptyFile = new Blob([], { type: 'application/octet-stream' });
+                formData.append(paramName, emptyFile, 'empty-file');
+            }
+        } else {
+            if (file instanceof File) {
+                formData.append(paramName, file);
+            } else {
+                const emptyFile = new Blob([], { type: 'application/octet-stream' });
+                formData.append(paramName, emptyFile, 'empty-file');
+            }
+        }
 
-        // Send the POST request
-        return postData<any>('/api/v1/strategy/cms/utilizationmaps/details/update-detail', formDataDetails, 'multipart/form-data');
+        // 'files' 키가 있는지 확인
+        if (!formData.has(paramName)) {
+            const emptyFile = new Blob([], { type: 'application/octet-stream' });
+            formData.append(paramName, emptyFile, 'empty-file');
+        }
+
+        // 변환 코드 publishedDate가 "2024-12" 이런식으로 들어가는데, iso 8601 형식으로 들어가야함
+        if (reqDTO['publishedDate'] && /^\d{4}-\d{2}$/.test(reqDTO['publishedDate'])) {
+            reqDTO['publishedDate'] = `${reqDTO['publishedDate']}-01T00:00:00.000Z`;
+        }
+
+        // Append the request DTO as a string
+        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
+
+        return formData;
     };
 
     return {
         postRoadmaps,
+        postRoadmap,
         getDetailsRoadmaps,
+        getDetailRoadmap,
         getRoadmapImage,
         postUpdateRoadmaps,
         postCreateRoadmaps,
         postDeleteRoadmaps,
         postUtilizationmaps,
+        postUtilizationmap,
         postUpdateUtilizationmaps,
         postDeleteUtilizationmaps,
         postCreateUtilizationmaps,
@@ -294,6 +323,7 @@ export const useApiPortals = () => {
         postUpdateRoadmapsDetails,
         postDeleteRoadmapsDetails,
         getDetailsUtilizationmaps,
+        getDetailUtilizationmaps,
         getDataModels,
         updateModel,
         updateViewModel,
@@ -319,6 +349,7 @@ export const useApiPortals = () => {
         postUpdateSurveyDetail,
         postCreateSurveyDetail,
         deleteDetailsUtilizationmaps,
+        postCreateDetailUtilizationmaps,
         postUpdateDetailUtilizationmaps,
     };
 };

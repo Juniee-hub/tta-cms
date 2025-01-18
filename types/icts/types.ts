@@ -7,6 +7,17 @@ export interface Roadmaps {
     publishedDate: string;
     fileApi: string;
 }
+
+export interface Roadmap {
+    masterId: number;
+    version: number;
+    publishedDate: string;
+    imageName: string | null;
+    mainCodeId: number;
+    mainCodeNameKr: string;
+    activeFlag: string;
+}
+
 export interface RoadmapsResponse {
     content: Roadmaps[];
     pageable: Pageable;
@@ -61,6 +72,18 @@ export interface RoadmapsDetailsResponse {
     empty: boolean;
 }
 
+export interface RoadmapsDetailResponse {
+    detailId: number;
+    version: number;
+    publishedDate: string;
+    title: string;
+    subCodeId: number;
+    subCodeNameKr: string;
+    writer: string;
+    department: string;
+    fileName: string;
+}
+
 export interface DeleteResponse {
     success: boolean; // Example field indicating success
     message?: string; // Example optional message field
@@ -87,6 +110,16 @@ export interface UtilizationmapsResponse {
     empty: boolean;
 }
 
+export interface UtilizationmapResponse {
+    masterId: number;
+    version: number;
+    publishedDate: string;
+    title: string;
+    mainCodeId: number;
+    mainCodeNameKr: string;
+    activeFlag: string;
+}
+
 export interface UtilizationmapsDetailsResponse {
     content: UtilizationmapsDetails[];
     pageable: Pageable;
@@ -110,6 +143,18 @@ export interface UtilizationmapsDetails {
     downloadCount: number;
     fileDownloadApi: string;
     fileViewerApi: string;
+}
+
+export interface UtilizationmapDetailResponse {
+    detailId: number;
+    version: number;
+    publishedDate: string;
+    title: string;
+    subCodeId: number;
+    subCodeNameKr: string;
+    writer: string;
+    department: string;
+    fileName: string | null;
 }
 
 export interface DataModelsResponse {
