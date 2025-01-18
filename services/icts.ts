@@ -225,8 +225,9 @@ export const useApiPortals = () => {
         return postData<UpdateDataLevelsResponse>('api/v1/strategy/cms/models/datas/get-update-data-levels', request);
     };
 
-    const Surveys = async (request: SurveysRequest): Promise<SurveysResponse> => {
-        return postData<SurveysResponse>('/api/v1/strategy/cms/surveys', request);
+    const Surveys = async (request: SurveysRequest, page = 0, size = 20): Promise<SurveysResponse> => {
+        const url = `/api/v1/strategy/cms/surveys?page=${page}&size=${size}`;
+        return postData<SurveysResponse>(url, request);
     };
 
     const getSurvey = async (request: GetSurveyRequest): Promise<GetSurveyRequest> => {

@@ -532,9 +532,9 @@ export interface UpdateIpInfoRequest {
 }
 
 export interface SurveysRequest {
-    category: null;
-    activeFlag: null;
-    surveyName: null;
+    category: string | number | null;
+    activeFlag: string | null;
+    surveyName: string | null;
 }
 export interface CreateSurveyRequest {
     category: number;
