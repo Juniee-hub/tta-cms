@@ -1,4 +1,4 @@
-import ComponentsCorporateManager from '@/components/apps/ict-advisory-system/advisory-system/corporate-manager/components-corporate-manager';
+import ComponentsCorporateManager from '@/components/apps/ict-advisory-system/manage-member/corporate-manager/components-corporate-manager';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
