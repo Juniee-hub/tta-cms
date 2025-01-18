@@ -116,7 +116,73 @@ export const menuData = [
             },
         ],
     },
-    { label: 'ICT 자문시스템', href: 'http://118.69.183.202:47103/' },
+    {
+        // label: 'ICT 자문시스템', href: 'http://118.69.183.202:47103/'
+        label: 'ICT 자문시스템',
+        submenu: [
+            {
+                label: '회원관리',
+                subSubmenu: [
+                    { label: '기업', href: '/apps/ict-advisory-system/manager' },
+                    { label: '기업담당자', href: '/apps/ict-advisory-system/advisory-system/corporate-manager' },
+                    { label: '전문가', href: '/apps/ict-advisory-system/expert' },
+                    { label: '관리자', href: '/apps/ict-advisory-system/enterprise' },
+                    { label: '개인정보열람이력관리', href: '/apps/ict-advisory-system/personal-info-access-history' },
+                ],
+            },
+            {
+                label: '자문관리',
+                subSubmenu: [
+                    { label: '자문일정', href: '/apps/ict-advisory-system/consult-schedule' },
+                    { label: '신청자문관리', href: '/apps/ict-advisory-system/app-consult-manager' },
+                    { label: '자문결과관리', href: '/apps/ict-advisory-system/consult-results-manager' },
+                    { label: '중단자문관리', href: '/apps/ict-advisory-system/company' },
+                    { label: '기술분류관리', href: '/apps/ict-advisory-system/technology-classify-manager' },
+                    { label: '설문관리', href: '/apps/ict-advisory-system/survey-manager' },
+                    { label: '데이터관리', href: '/apps/ict-advisory-system/data-manager' },
+                ],
+            },
+            {
+                label: '정보관리',
+                subSubmenu: [
+                    { label: '자문사례관리', href: '/apps/ict-advisory-system/advisory-case-manager' },
+                    { label: '공지사항', href: '/apps/ict-advisory-system/announcement' },
+                    { label: '자료실', href: '/apps/ict-advisory-system/data-room' },
+                    { label: '팝업창관리', href: '/apps/ict-advisory-system/popup-windown-manager' },
+                    { label: '서브배너관리', href: '/apps/ict-advisory-system/subbanner-manager' },
+                    { label: '통계관리', href: '/apps/ict-advisory-system/statistical-manager' },
+                ],
+            },
+            {
+                label: '상담/메일관리',
+                subSubmenu: [
+                    { label: 'FAQ', href: '/apps/ict-advisory-system/FAQ' },
+                    { label: 'Q&A 관리', href: '/apps/ict-advisory-system/QnA-manager' },
+                    { label: '메일발송', href: '/apps/ict-advisory-system/sending-mail' },
+                    { label: '수신거부관리', href: '/apps/ict-advisory-system/rejection-manager' },
+                    { label: '자동발송메일내역', href: '/apps/ict-advisory-system/auto-send-email-history' },
+                ],
+            },
+            {
+                label: '콘텐츠 관리',
+                subSubmenu: [
+                    { label: '메뉴리스트 관리', href: '/apps/ict-advisory-system/manage-menu-list' },
+                    { label: '약관관리', href: '/apps/ict-advisory-system/terms-conditions-manager' },
+                    { label: '메인관리', href: '/apps/ict-advisory-system/main-manager' },
+                ],
+            },
+            {
+                label: '시스템관리',
+                subSubmenu: [
+                    { label: '공통코드관리', href: '/apps/ict-advisory-system/system-admin' },
+                    { label: '공통상세코드', href: '/apps/ict-advisory-system/common-detail-code' },
+                ],
+            },
+            {
+                label: '로그아웃',
+            },
+        ],
+    },
     { label: '표준화위원회', href: '/error' },
     { label: '사업참가자', href: '/error' },
     { label: 'ICT 표준화 포럼', href: '/error' },
