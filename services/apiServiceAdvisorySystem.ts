@@ -18,7 +18,7 @@ export const useApi = () => {
     }
 
     try {
-      const response = await axiosInstance.get(url.replace("http://211.253.241.175:8090", "http://14.34.53.218:47108"), {
+      const response = await axiosInstance.get(url.replace("http://211.253.241.175:8090", process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL || ""), {
         params,
         responseType: 'blob', // receive blob data
       });

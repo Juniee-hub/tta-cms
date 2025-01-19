@@ -6,6 +6,11 @@ export interface GetCompsRequestDTO {
     notApproveFlag: null;
 }
 
-export interface GetCompLogRequestDTO {
+export interface GetCompIdRequestDTO {
     compId: number;
+}
+
+export interface UpdateCompStatusRequestDTO {
+    compId: number;
+    status: number;
 }

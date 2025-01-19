@@ -10,9 +10,9 @@ import { useSelector } from 'react-redux';
 import { Dialog, Transition } from '@headlessui/react';
 import Image from 'next/image';
 
-import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { GetCompsResponse, Pageable, Comps, GetCompLogResponse, CompLog } from '@/types/advisorySystem/types';
-import { GetCompsRequestDTO, GetCompLogRequestDTO } from '@/types/advisorySystem/parameters';
+import { useApiAdvisorySystem, getImageFile } from '@/services/advisorySystem';
+import { GetCompsResponse, Pageable, Comps, GetCompLogResponse, CompLog, GetCompAppResponse } from '@/types/advisorySystem/types';
+import { GetCompsRequestDTO, GetCompIdRequestDTO, UpdateCompStatusRequestDTO } from '@/types/advisorySystem/parameters';
 
 interface TableRecord {
     id: number;
@@ -27,30 +27,12 @@ interface TableRecord {
     selected: boolean;
 }
 
-const rowData2 = [
-    {
-        turn: '순번',
-        consultingTopic: '자문주제',
-        expert: '전문가',
-        progress: '진행상태',
-        consultingDate: '자문일',
-        classification: '구분',
-    },
-    {
-        turn: '순번',
-        consultingTopic: '자문주제',
-        expert: '전문가',
-        progress: '진행상태',
-        consultingDate: '자문일',
-        classification: '구분',
-    },
-];
-
 const ManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     // show/hide
     const [page, setPage] = useState(1);
+    const [notApproveFlag, setNotApproveFlag] = useState<string | null>(null);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [comps, setComps] = useState<Comps[]>([]);
@@ -61,6 +43,8 @@ const ManagerListTable = () => {
     const [logPageSize, setLogPageSize] = useState(LOG_PAGE_SIZES[0]);
     const [compLog, setCompLog] = useState<CompLog[]>([]);
     const [totalRecordsLog, setTotalRecordsLog] = useState(0);
+    
+    const [compApp, setCompApp] = useState<GetCompAppResponse[]>([]);
 
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
@@ -72,7 +56,7 @@ const ManagerListTable = () => {
     const [modal, setModal] = useState(false);
     const [modal2, setModal2] = useState(false);
     
-    const { postGetComps, postGetCompLog } = useApiAdvisorySystem();
+    const { getImageFile, postGetComps, postGetCompLog, postGetCompApp, postUpdateCompStatus } = useApiAdvisorySystem();
     
     const cols = [
         { accessor: 'compName', title: '기업명' },
@@ -81,7 +65,7 @@ const ManagerListTable = () => {
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
     const [search, setSearch] = useState('');
 
-    const fetchCompsData = async (searchType = searchtype, keyword = search, notApproveFlag:any = null) => {
+    const fetchCompsData = async (searchType = searchtype, keyword = search) => {
         let reqDTO: GetCompsRequestDTO = {
             compName: null,
             compNum: null,
@@ -105,14 +89,58 @@ const ManagerListTable = () => {
     }
 
     const fetchCompLog = async (compId:number) => {
-        const reqDTO: GetCompLogRequestDTO = {
+        const reqDTO: GetCompIdRequestDTO = {
             compId: compId
         };
 
         try {
             const response = await postGetCompLog(reqDTO, logPage-1, logPageSize);
-            setCompLog(response.content);
+            // cateList가 1개 이상일 경우 cateNm만 포함하여 새로운 response.content 생성
+            const newContent = response.content.flatMap(item => 
+                item.cateList.length > 0 ? 
+                item.cateList.map(cate => ({ ...item, cateNm: cate.cateNm })) : 
+                [item]
+            );
+            
+            setCompLog(newContent);
             setTotalRecordsLog(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    
+    const fetchCompApp = async (compId:number) => {
+        const reqDTO: GetCompIdRequestDTO = {
+            compId: compId
+        };
+        
+        try {
+            const response: GetCompAppResponse = await postGetCompApp(reqDTO);
+            
+            setCompApp(response[0]);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const updateCompAppStatus = async (compId:number, status:number) => {
+        const reqDTO: UpdateCompStatusRequestDTO = {
+            compId: compId,
+            status: status
+        };
+        
+        try {
+            // 알수없는 이유로 안됨
+            const response = await postUpdateCompStatus(reqDTO);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchImageFile = async (url:string) => {
+        try {
+            const response = await getImageFile(url);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -120,6 +148,7 @@ const ManagerListTable = () => {
 
     const handleRowClick = (rowData) => {
         setSelectedCompany(rowData);
+        fetchCompApp(rowData.compId);
         setShowDetails(true);
     };
     
@@ -136,14 +165,19 @@ const ManagerListTable = () => {
         setLogPageSize(LOG_PAGE_SIZES[0]);
     };
 
+    const handleUpdateCompAppStatus = () => {
+        updateCompAppStatus(selectedCompany?.compId, 296);
+        fetchCompsData();
+    };
+
     useEffect(() => {
         fetchCompsData();
-    }, [page]);
+    }, [page, notApproveFlag]);
 
     useEffect(() => {
         setPage(1);
         setLogPage(1);
-    }, [pageSize, logPageSize]);
+    }, [pageSize, logPageSize, notApproveFlag]);
     
     useEffect(() => {
         if (selectedCompany) {
@@ -193,6 +227,7 @@ const ManagerListTable = () => {
                                             type="button" 
                                             className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
                                             onClick={() => {
+                                                setPage(1);
                                                 setSearch(search);
                                                 fetchCompsData();
                                             }}
@@ -204,8 +239,15 @@ const ManagerListTable = () => {
                             </div>
                         </div>
                         <div className="mb-4 flex items-center justify-end gap-2">
-                            <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={() => fetchCompsData(searchtype, search, "Y")}>
-                                미승인 기업만 보기
+                            <button 
+                                type="button" 
+                                className={`btn text-nowrap text-white ${notApproveFlag ? 'btn-primary' : 'bg-gray-400'}`} 
+                                onClick={() => {
+                                    setNotApproveFlag(notApproveFlag === null ? "Y" : null);
+                                    setPage(1);
+                                }}
+                            >
+                                {notApproveFlag === null ? '미승인 기업만 보기' : '미승인 기업만 보기 해제'}
                             </button>
                             <button type="button" className="btn btn-success text-nowrap text-white">
                                 다운로드
@@ -375,7 +417,7 @@ const ManagerListTable = () => {
                                             leaveFrom="opacity-100 scale-100"
                                             leaveTo="opacity-0 scale-95"
                                         >
-                                            <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
+                                            <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                                 <div className="flex items-center justify-center py-5 dark:bg-[#121c2c]">
                                                     <h1 className="text-center text-xl font-bold">이력관리</h1>
                                                 </div>
@@ -427,11 +469,10 @@ const ManagerListTable = () => {
                                                                     textAlign: 'center',
                                                                 },
                                                                 {
-                                                                    accessor: 'cateList',
+                                                                    accessor: 'cateNm',
                                                                     title: '구분',
                                                                     sortable: true,
                                                                     textAlign: 'center',
-                                                                    render: (row) => row.cateList.map(cate => cate.cateNm).join(', '),
                                                                 },
                                                             ]}
 
@@ -479,7 +520,7 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={selectedCompany?.companyName || '(주)한국전자'}
+                                            value={compApp?.compName || ''}
                                             readOnly
                                         />
                                     </div>
@@ -488,7 +529,7 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={selectedCompany?.businessNumber || '000-00-00000'}
+                                            value={compApp?.compNum || ''}
                                             readOnly
                                         />
                                     </div>
@@ -497,7 +538,7 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={'홍길동'}
+                                            value={compApp?.ceoName || ''}
                                             readOnly
                                         />
                                     </div>
@@ -506,7 +547,7 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={'1999'}
+                                            value={compApp?.estbYear || ''}
                                             readOnly
                                         />
                                     </div>
@@ -515,7 +556,7 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={'100'}
+                                            value={compApp?.employeeStatusNm || ''}
                                             readOnly
                                         />
                                     </div>
@@ -524,7 +565,7 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={'PLC(Programmable Logic Controller), 센서, 모터 드라이브'}
+                                            value={compApp?.service || ''}
                                             readOnly
                                         />
                                     </div>
@@ -533,7 +574,7 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={'www.HankookES.com'}
+                                            value={compApp?.url || ''}
                                             readOnly
                                         />
                                     </div>
@@ -542,7 +583,7 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={'48281'}
+                                            value={compApp?.zipCode || ''}
                                             readOnly
                                         />
                                     </div>
@@ -551,12 +592,31 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={'서울특별시 강남구 공항대로 12번길 3층'}
+                                            value={compApp?.addr || ''}
                                             readOnly
                                         />
                                     </div>
                                     <div className="flex items-center">
                                         <label className="w-32">사업자등록증</label>
+                                        <input
+                                            type="text"
+                                            className="form-input flex-1"
+                                            value={compApp?.fileName || ''}
+                                            readOnly
+                                        />
+                                        {compApp?.fileName ? (
+                                            <a
+                                                href="#"
+                                                className="btn btn-primary ml-2"
+                                                onClick={() => fetchImageFile(`${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}${compApp.filePath}${compApp.fileName}`)}
+                                            >
+                                                다운로드
+                                            </a>
+                                        ) : (
+                                            <button className="btn btn-primary ml-2" disabled>
+                                                다운로드
+                                            </button>
+                                        )}
                                         <div className="flex-1 flex justify-center p-2">
                                             <Image
                                                 src="/assets/images/image-2.png"
@@ -570,10 +630,15 @@ const ManagerListTable = () => {
                                 </div>
                             </div>
                             <div className="mb-4 flex items-center justify-end gap-2 mt-4">
-                                <button type="button" className="btn btn-primary text-nowrap text-white">
+                                {/* <button type="button" className="btn btn-primary text-nowrap text-white">
                                     수정
-                                </button>
-                                <button type="button" className="btn btn-success text-nowrap text-white" onClick={() => setShowDetails(false)}>
+                                </button> */}
+                                <button type="button" className="btn btn-success text-nowrap text-white"
+                                    onClick={() => {
+                                        setShowDetails(false);
+                                        setSelectedCompany(null);
+                                    }}
+                                >
                                     목록
                                 </button>
                             </div>
@@ -588,7 +653,8 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={'testid1234'}
+                                            value='확인필요'
+                                            // value={compApp?.name || ''}
                                             readOnly
                                         />
                                     </div>
@@ -597,7 +663,7 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={'김표준'}
+                                            value={compApp?.name || ''}
                                             readOnly
                                         />
                                     </div>
@@ -606,7 +672,7 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={'표준화전략팀'}
+                                            value={compApp?.department || ''}
                                             readOnly
                                         />
                                     </div>
@@ -615,7 +681,7 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={'팀장'}
+                                            value={compApp?.position || ''}
                                             readOnly
                                         />
                                     </div>
@@ -624,7 +690,7 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={'02-123-4567'}
+                                            value={`${compApp?.phoneHead || ''}-${compApp?.phoneMid || ''}-${compApp?.phoneTail || ''}`}
                                             readOnly
                                         />
                                     </div>
@@ -633,7 +699,7 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={'010-0987-6543'}
+                                            value={`${compApp?.mobileHead || ''}-${compApp?.mobileMid || ''}-${compApp?.mobileTail || ''}`}
                                             readOnly
                                         />
                                     </div>
@@ -642,14 +708,16 @@ const ManagerListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input flex-1"
-                                            value={'testid1234@gmail.com'}
+                                            value={compApp?.email || ''}
                                             readOnly
                                         />
                                     </div>
                                 </div>
                             </div>
                             <div className="mb-4 flex items-center justify-end gap-2 mt-4">
-                                <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => setShowDetails(false)}>
+                                <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => {
+                                    handleUpdateCompAppStatus(selectedCompany?.compId, 296);
+                                }}>
                                     승인
                                 </button>
                                 <button type="button" className="btn btn-success text-nowrap text-white" onClick={() => setModal2(true)}>

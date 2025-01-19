@@ -1,10 +1,11 @@
 import {
     GetCompsResponse,
     GetCompLogResponse,
+    GetCompAppResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
-    GetCompLogRequestDTO,
+    GetCompIdRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -16,9 +17,19 @@ export const useApiAdvisorySystem = () => {
         return postData<GetCompsResponse>(url, request);
     };
 
-    const postGetCompLog = async (request: GetCompLogRequestDTO, page = 0, size = 10): Promise<GetCompLogResponse> => {
+    const postGetCompLog = async (request: GetCompIdRequestDTO, page = 0, size = 10): Promise<GetCompLogResponse> => {
         const url = `/api/v1/cnsut/cms/companies/get-comp-log?page=${page}&size=${size}`;
         return postData<GetCompLogResponse>(url, request);
+    };
+
+    const postGetCompApp = async (request: GetCompIdRequestDTO): Promise<GetCompAppResponse> => {
+        const url = `/api/v1/cnsut/cms/companies/get-comp-app`;
+        return postData<GetCompAppResponse>(url, request);
+    };
+
+    const postUpdateCompStatus = async (request: GetCompIdRequestDTO) => {
+        const url = `/api/v1/cnsut/cms/companies/update-comp-status`;
+        return postData<any>(url, request);
     };
 
     // const postUpdateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
@@ -68,7 +79,10 @@ export const useApiAdvisorySystem = () => {
     };
 
     return {
+        getImageFile,
         postGetComps,
         postGetCompLog,
+        postGetCompApp,
+        postUpdateCompStatus
     };
 };

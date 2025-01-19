@@ -1,3 +1,5 @@
+import { number } from "yup";
+
 export interface Pageable {
     sort: Sort;
     pageNumber: number;
@@ -65,4 +67,33 @@ export interface GetCompLogResponse {
     size: number;
     number: number;
     empty: boolean;
+}
+
+export interface GetCompAppResponse {
+    compId: number;
+    compName: string;
+    ceoName: string;
+    compNum: string;
+    estbYear: number;
+    employeeStatus: number;
+    employeeStatusNm: string;
+    service: string;
+    url: string;
+    zipCode: string;
+    addr: string;
+    addrDetail: string;
+    name: string;
+    department: string;
+    position: string;
+    phoneHead: string;
+    phoneMid: string;
+    phoneTail: string;
+    mobileHead: string;
+    mobileMid: string;
+    mobileTail: string;
+    email: string;
+    salesAmount: number;
+    salesAmountNm: string;
+    fileName: string;
+    filePath: string;
 }
