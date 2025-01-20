@@ -96,18 +96,18 @@ const MajorEventListTable = () => {
                 showFlagId: formData.showFlagId,
                 showFlag: formData.showFlag,
             };
-
-            try {
-                const response = await postUpdateStdScheduleSite(requestData);
-                console.log('Schedule site updated successfully:', response);
-            } catch (error) {
-                console.error('Error updating schedule site:', error);
-            }
+    
+            const response = await postUpdateStdScheduleSite(requestData);
+            console.log('Schedule site updated successfully:', response);
+    
+            fetchStdScheduleSites();
+    
             setModal3(false);
-        } catch (err) {
-            console.log({ err });
+        } catch (error) {
+            console.error('Error updating schedule site:', error);
         }
     };
+    
 
     const handleOpenSiteCode = async (siteCodeId: number, searchSite = '', currentPage = page) => {
         setSiteCodeIdItem(siteCodeId);
@@ -170,16 +170,19 @@ const MajorEventListTable = () => {
             stdScheduleId: stdScheduleIdItem,
             potShowFlag: formDataSchedule.potShowFlag,
         };
-
+    
         try {
             const response = await postUpdateStdSchedule(requestData);
-            setModal1(false);
-            // setModal2(true);
             console.log('Standard Schedule updated successfully:', response);
+            
+            handleOpenSiteCode(siteCodeIdItem, search, page);
+    
+            setModal1(false);
         } catch (error) {
             console.error('Error updating standard schedule:', error);
         }
     };
+    
 
     return (
         <div className="panel mt-6">

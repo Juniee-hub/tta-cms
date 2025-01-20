@@ -110,7 +110,7 @@ const ComponentsConvergenceStandardList = () => {
         setCreateMode(false);
         setEditmode(false);
 
-        if (keyword=== null) {
+        if (keyword === null) {
             setSearchType(null);
         }
 
@@ -131,7 +131,7 @@ const ComponentsConvergenceStandardList = () => {
                 }));
             setPublications(sortedResponse);
             setTotalRecords(response.totalElements)
-;
+                ;
             // console.log('Fetched Publications:', response.content);
             // console.log('Pagination Info:', response.pageable);
         } catch (error) {
@@ -273,12 +273,12 @@ const ComponentsConvergenceStandardList = () => {
 
                         <div className="w-full">
                             <div className="flex">
-                                <input 
-                                    type="text" 
-                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                    placeholder="검색어 입력" 
-                                    value={search} 
-                                    onChange={(e) => setSearch(e.target.value)} 
+                                <input
+                                    type="text"
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                    placeholder="검색어 입력"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') {
                                             setPage(1);
@@ -286,8 +286,8 @@ const ComponentsConvergenceStandardList = () => {
                                         }
                                     }}
                                 />
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
                                     onClick={() => { setPage(1); fetchPublications(page, searchtype, search); }}
                                 >
@@ -320,20 +320,20 @@ const ComponentsConvergenceStandardList = () => {
                                 hidden: hideCols.includes('order'),
                                 textAlign: 'center',
                             },
-                            {
-                                accessor: 'year',
-                                title: '구분(연도)',
-                                sortable: true,
-                                hidden: hideCols.includes('year'),
-                                textAlign: 'center',
-                            },
+                            // {
+                            //     accessor: 'year',
+                            //     title: '구분(연도)',
+                            //     sortable: true,
+                            //     hidden: hideCols.includes('year'),
+                            //     textAlign: 'center',
+                            // },
                             {
                                 accessor: 'title',
                                 title: '제목',
                                 sortable: true,
                                 textAlign: 'center',
                                 render: (record: Publication) => (
-                                    <button className="text-primary underline" onClick={() => { handlePublicationDetail(record)}}>
+                                    <button className="text-primary underline" onClick={() => { handlePublicationDetail(record) }}>
                                         {record.title}
                                     </button>
                                 ),
@@ -550,20 +550,19 @@ const ComponentsConvergenceStandardList = () => {
                                                             <button type="button" className="btn btn-outline-dark" onClick={() => setAddContactModal(false)}>
                                                                 목록
                                                             </button>
-                                                            <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => {setDeleteMode(true); setModalCheck(true);}}>
+                                                            <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => { setDeleteMode(true); setModalCheck(true); }}>
                                                                 삭제
                                                             </button>
                                                             <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
                                                                 수정
                                                             </button>
                                                         </div>
-    
+
                                                     ) : (
                                                         <button
                                                             type="button"
-                                                            className={`${
-                                                                loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''
-                                                            } btn btn-primary inline-flex items-center gap-1 ltr:ml-3 rtl:mr-3`}
+                                                            className={`${loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''
+                                                                } btn btn-primary inline-flex items-center gap-1 ltr:ml-3 rtl:mr-3`}
                                                             onClick={() => {
                                                                 setModalCheck(true);
                                                                 setEditmode(false);
@@ -617,7 +616,7 @@ const ComponentsConvergenceStandardList = () => {
                                         </button>
                                         <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 text-center mt-2">
                                             {deletemode && '삭제 요청 확인'}
-                                            {createmode && '등록 요청 확인'} 
+                                            {createmode && '등록 요청 확인'}
                                             {!deletemode && editmode && '수정 요청 확인'}
                                         </div>
                                         <div className="p-5">
