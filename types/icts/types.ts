@@ -160,8 +160,9 @@ export interface UtilizationmapDetailResponse {
 export interface DataModelsResponse {
     modelId: number;
     techDivId: number;
-    techDivName: string | null;
+    techDivName: string | '';
     fileName: string;
+    csvUpdatedDate: string;
     iconName: string;
     iconPath: string;
     filePath: string;
@@ -192,6 +193,12 @@ export interface UpdateDatasResponse {
     fusionService: number;
     displayOrder: number;
     levelList: number[];
+}
+
+export interface GetViewModelsResponse {
+    codeId: number;
+    name: string;
+    flag: string;
 }
 
 export interface DeleteEntryResponse {

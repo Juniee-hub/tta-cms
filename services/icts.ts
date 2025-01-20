@@ -17,6 +17,7 @@ import {
     SurveysResponse,
     UpdateDataLevelsResponse,
     UpdateDatasResponse,
+    GetViewModelsResponse,
     UpdateKeywordLinkResponse,
     UtilizationmapsDetailsResponse,
     UtilizationmapDetailResponse,
@@ -51,8 +52,12 @@ import {
     SurveysRequest,
     UpdateDataLevelsRequest,
     UpdateDatasRequest,
+    UpdateCSVFileRequest,
+    GetViewModelsRequest,
     UpdateEntryRequest,
     UpdateKeywordLinkRequest,
+    GetModelRequest,
+    UpdateIconImgRequest,
     UpdateModelRequest,
     UpdateSurveyDetailRequest,
     UpdateSurveyRequest,
@@ -67,7 +72,7 @@ import {
 import { useApi } from './apiService';
 
 export const useApiPortals = () => {
-    const { postData, getImageFile } = useApi();
+    const { postData, getData, getImageFile } = useApi();
 
     //get-roadmaps
     const postRoadmaps = async (request: RoadmapsRequest, page = 0, size = 20): Promise<RoadmapsResponse> => {
@@ -157,24 +162,43 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/strategy/cms/utilizationmaps/details/delete-detail', request);
     };
 
-    const getDataModels = async (): Promise<DataModelsResponse> => {
-        return postData<DataModelsResponse>('/api/v1/strategy/cms/models/datas/get-data-models', {});
+    const getModels = async (request: GetModelRequest): Promise<DataModelsResponse> => {
+        return postData<DataModelsResponse>('/api/v1/strategy/cms/models/get-models', request);
+    };
+
+    const updateIconImg = async (file: File, reqDTO: UpdateIconImgRequest): Promise<any> => {
+        const formData = createFormData(file, reqDTO, "file")
+        return postData<any>('/api/v1/strategy/cms/models/update-icon-img', formData, 'multipart/form-data');
     };
 
     const updateModel = async (request: UpdateModelRequest): Promise<any> => {
         return postData<any>('/api/v1/strategy/cms/models/datas/update-model', request);
     };
-
+    
     const updateViewModel = async (request: UpdateViewModelRequest): Promise<any> => {
-        return postData<any>('/api/v1/strategy/cms/models/datas/update-view-model', request);
+        return postData<any>('/api/v1/strategy/cms/models/update-view-model', request);
     };
-
+    
     const getLevel = async (request: LevelRequest): Promise<LevelResponse> => {
         return postData<LevelResponse>('/api/v1/strategy/cms/models/datas/get-level', request);
     };
-
+    
     const updateDatas = async (request: UpdateDatasRequest): Promise<UpdateDatasResponse> => {
         return postData<UpdateDatasResponse>('/api/v1/strategy/cms/models/datas/get-update-datas', request);
+    };
+    
+    const updateCSVFile = async (file:File, reqDTO: UpdateCSVFileRequest): Promise<any> => {
+        const formData = createFormData(file, reqDTO, "file")
+        return postData<any>('/api/v1/strategy/cms/models/update-csv-file', formData, 'multipart/form-data');
+    };
+
+    const DownloadCSVFile = async (modelId: number): Promise<any> => {
+        const url = `/api/v1/strategy/cms/models/file/download/${modelId}`;
+        return getData<any>(url);
+    };
+
+    const getViewModels = async (request: GetViewModelsRequest): Promise<GetViewModelsResponse> => {
+        return postData<GetViewModelsResponse>('/api/v1/strategy/cms/models/get-view-models', request  );
     };
 
     const updateEntry = async (request: UpdateEntryRequest): Promise<any> => {
@@ -324,11 +348,15 @@ export const useApiPortals = () => {
         postDeleteRoadmapsDetails,
         getDetailsUtilizationmaps,
         getDetailUtilizationmaps,
-        getDataModels,
+        getModels,
+        updateIconImg,
+        DownloadCSVFile,
+        getViewModels,
         updateModel,
         updateViewModel,
         getLevel,
         updateDatas,
+        updateCSVFile,
         updateEntry,
         deleteEntry,
         createEntry,

@@ -351,12 +351,17 @@ export interface UtilizationmapsDetailsRequest {
     keyword: string;
 }
 
-export interface UpdateModelRequest {
+export interface GetModelRequest {
+    upCodeId: number;
+}
+
+export interface UpdateIconImgRequest {
     modelId: number;
-    color: string;
-    activeFla: string;
-    deleteFlag: string;
-    displayOrder: string;
+}
+
+export interface UpdateModelRequest {
+    codeId: number;
+    flag: string;
 }
 
 export interface UpdateViewModelRequest {
@@ -372,6 +377,14 @@ export interface LevelRequest {
 
 export interface UpdateDatasRequest {
     stdNum: string;
+}
+
+export interface UpdateCSVFileRequest {
+    modelId: number;
+}
+
+export interface GetViewModelsRequest {
+    upCodeId: number;
 }
 
 export interface UpdateEntryRequest {

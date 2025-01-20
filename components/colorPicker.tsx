@@ -183,20 +183,44 @@ const ColorPickerDialog: React.FC<ColorPickerDialogProps> = ({ isOpen, onClose, 
         }
     }, [isDragging, isHueDragging]);
 
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleEscapeKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                onClose();
+            }
+        };
+        window.addEventListener('keydown', handleEscapeKey);
+        return () => window.removeEventListener('keydown', handleEscapeKey);
+    }, [isOpen, onClose]);
+
+    const handleOverlayClick = () => {
+        onClose();
+    };
+
     return isOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-            <div className="rounded-lg bg-white p-4 shadow-lg">
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+            onClick={handleOverlayClick} // 모달 외부 클릭 시 닫기
+        >
+            <div
+                className="rounded-lg bg-white p-4 shadow-lg"
+                onClick={(e) => e.stopPropagation()} // 내부 클릭 시 닫히지 않도록 방지
+            >
                 <div className="relative">
                     <div
                         ref={pickerRef}
                         className="mb-4 h-48 w-48 cursor-crosshair rounded shadow-inner"
                         style={{
                             background: `
-                linear-gradient(to bottom, transparent 0%, black 100%),
-                linear-gradient(to right, white 0%, ${selectedColor} 100%)
-              `,
+                                linear-gradient(to bottom, transparent 0%, black 100%),
+                                linear-gradient(to right, white 0%, ${selectedColor} 100%)
+                            `,
                         }}
-                        onMouseDown={(e) => handleMouseDown(e, 'picker')}
+                        onMouseDown={(e) => {
+                            e.stopPropagation(); // 클릭 이벤트 전파 중단
+                            handleMouseDown(e, 'picker');
+                        }}
                     >
                         {/* Color picker pointer */}
                         <div
@@ -206,10 +230,11 @@ const ColorPickerDialog: React.FC<ColorPickerDialogProps> = ({ isOpen, onClose, 
                                 top: pointerPosition.y,
                                 backgroundColor: selectedColor,
                             }}
+                            onMouseDown={(e) => e.stopPropagation()} // 추가적으로 전파 방지
                         />
                     </div>
                 </div>
-
+    
                 <div className="relative">
                     <div
                         ref={sliderRef}
@@ -217,7 +242,10 @@ const ColorPickerDialog: React.FC<ColorPickerDialogProps> = ({ isOpen, onClose, 
                         style={{
                             background: 'linear-gradient(to right, #FF0000, #FFFF00, #00FF00, #00FFFF, #0000FF, #FF00FF, #FF0000)',
                         }}
-                        onMouseDown={(e) => handleMouseDown(e, 'hue')}
+                        onMouseDown={(e) => {
+                            e.stopPropagation(); // 클릭 이벤트 전파 중단
+                            handleMouseDown(e, 'hue');
+                        }}
                     >
                         {/* Hue slider pointer */}
                         <div
@@ -226,20 +254,39 @@ const ColorPickerDialog: React.FC<ColorPickerDialogProps> = ({ isOpen, onClose, 
                                 left: huePosition,
                                 backgroundColor: 'white',
                             }}
+                            onMouseDown={(e) => e.stopPropagation()} // 추가적으로 전파 방지
                         />
                     </div>
                 </div>
-
+    
                 <div className="mb-4 flex items-center gap-2">
-                    <input type="range" min="0" max="100" value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} className="w-full" />
+                    <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={opacity}
+                        onChange={(e) => setOpacity(Number(e.target.value))}
+                        className="w-full"
+                        onClick={(e) => e.stopPropagation()} // 전파 중단
+                    />
                     <span>{opacity}%</span>
                 </div>
-
+    
                 <div className="mb-4 flex items-center gap-2">
-                    <div className="h-8 w-8 rounded border" style={{ backgroundColor: selectedColor }} />
-                    <input type="text" value={selectedColor.toUpperCase()} onChange={(e) => setSelectedColor(e.target.value)} className="rounded border px-2 py-1 uppercase" />
+                    <div
+                        className="h-8 w-8 rounded border"
+                        style={{ backgroundColor: selectedColor }}
+                        onClick={(e) => e.stopPropagation()} // 전파 방지
+                    />
+                    <input
+                        type="text"
+                        value={selectedColor.toUpperCase()}
+                        onChange={(e) => setSelectedColor(e.target.value)}
+                        className="rounded border px-2 py-1 uppercase"
+                        onClick={(e) => e.stopPropagation()} // 전파 중단
+                    />
                 </div>
-
+    
                 <div className="flex justify-end gap-2">
                     <button className="rounded bg-gray-200 px-4 py-2 hover:bg-gray-300" onClick={onClose}>
                         취소
@@ -277,7 +324,12 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value, onChange, showButton =
                 </div>
             )}
 
-            <ColorPickerDialog isOpen={showColorPicker} onClose={() => setShowColorPicker(false)} onColorSelect={onChange} currentColor={value} />
+            <ColorPickerDialog 
+                isOpen={showColorPicker}
+                onClose={() => setShowColorPicker(false)}
+                onColorSelect={onChange}
+                currentColor={value} 
+            />
         </>
     );
 };

@@ -1,16 +1,23 @@
 import { useApiPortals } from '@/services/icts';
 import { DataModelsResponse } from '@/types/icts/types';
+import { upperCase } from 'lodash';
 import { useEffect, useState } from 'react';
 
 export type ManageData = {
-    field: string;
-    dataName: string;
-    registerDate: string;
-    icon: string;
+    modelId: number;
+    techDivId: number;
+    techDivName: string;
+    fileName: string;
+    filePath: string;
+    csvUpdatedDate: string;
+    iconName: string;
+    iconPath: string;
+    displayOrder: number;
     color: string;
-    display: boolean;
+    activeFlag: string;
     actions: boolean;
 };
+
 export interface TableDataType {
     id: number;
     no: string;
@@ -29,52 +36,65 @@ export interface TableDataType {
     focusItem: string;
 }
 
-export const makeData = async (rowCount: number = 10): Promise<ManageData[]> => {
-    const { getDataModels } = useApiPortals();
+// export const makeData = async (rowCount: number = 10): Promise<ManageData[]> => {
+//     const { getModels } = useApiPortals();
 
-    try {
-        const response = await getDataModels();
+//     try {
+//         const response = await getModels(
+//             {upCodeId: 112}
+//         );
 
-        const data: ManageData[] = Array.from({ length: rowCount }, () => ({
-            field: response.techDivName || '',
-            dataName: response.fileName || '',
-            registerDate: response.updatedDate || '',
-            icon: response.iconName || '',
-            color: response.color || '',
-            display: response.activeFlag === 'Y',
-            actions: true,
-        }));
+//         const data: ManageData[] = Array.from({ length: rowCount }, () => ({
 
-        return data;
-    } catch (error) {
-        console.error('Error fetching data models:', error);
-        return [];
-    }
-};
+//             modelId: response.modelId,
+//             techDivId: response.techDivId,
+//             techDivName: response.techDivName || '',
+//             fileName: response.fileName,
+//             filePath: response.filePath,
+//             csvUpdatedDate: response.csvUpdatedDate,
+//             iconName: response.iconName,
+//             iconPath: response.iconPath,
+//             displayOrder: response.displayOrder,
+//             color: response.color,
+//             activeFlag: response.activeFlag,
 
-export const useInitialData = (rowCount: number = 10) => {
+//         }));
+
+//         return data;
+//     } catch (error) {
+//         console.error('Error fetching data models:', error);
+//         return [];
+//     }
+// };
+
+export const useDateTable = (rowCount: number = 10) => {
     const [data, setData] = useState<ManageData[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<Error | null>(null);
-    const { getDataModels } = useApiPortals();
+    const { getModels } = useApiPortals();
 
     useEffect(() => {
         const loadData = async () => {
             try {
                 // Explicitly type the response as an array
-                const response = (await getDataModels()) as unknown as DataModelsResponse[];
+                const response = (await getModels({upCodeId: 112})) as unknown as DataModelsResponse[];
 
                 // Map API response to ManageData format
                 const formattedData: ManageData[] = response
-                    .filter((item) => item.activeFlag === 'Y' && item.techDivName)
+                    // .filter((item) => item.activeFlag === 'Y' && item.techDivName)
                     .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0))
                     .map((item) => ({
-                        field: item.techDivName || '',
-                        dataName: item.fileName || '',
-                        registerDate: new Date(item.updatedDate).toLocaleDateString(),
-                        icon: item.iconName || '',
-                        color: item.color?.startsWith('#') ? item.color : `#${item.color}` || '',
-                        display: item.activeFlag === 'Y',
+                        modelId: item.modelId,
+                        techDivId: item.techDivId,
+                        techDivName: item.techDivName || '',
+                        fileName: item.fileName,
+                        filePath: item.filePath || '',
+                        csvUpdatedDate: item.csvUpdatedDate.split("T")[0],
+                        iconName: item.iconName,
+                        iconPath: item.iconPath || '',
+                        displayOrder: item.displayOrder,
+                        color: item.color,
+                        activeFlag: item.activeFlag,
                         actions: true,
                     }));
 
@@ -93,7 +113,7 @@ export const useInitialData = (rowCount: number = 10) => {
     return { data, loading, error };
 };
 
-export { useInitialData as data };
+export { useDateTable as data };
 
 // Example data export
 // export const data = makeData(10); // Default to 10 rows
@@ -304,3 +324,12 @@ export const tableData = [
         focusItem: '항목명 1',
     },
 ];
+
+
+            // field: response.techDivName || '',
+            // dataName: response.fileName || '',
+            // registerDate: response.updatedDate || '',
+            // icon: response.iconName || '',
+            // color: response.color || '',
+            // display: response.activeFlag === 'Y',
+            // actions: true,

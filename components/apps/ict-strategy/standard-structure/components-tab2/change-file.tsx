@@ -1,15 +1,24 @@
 import React, { useRef, useState } from 'react';
+import { useApiPortals } from '@/services/icts';
+import { DataModelsResponse } from '@/types/icts/types';
+import { ManageData } from '../makeDataTab2';
+import { generateUUID } from '../components-tab2';
 
 type ChangeFileProp = {
     onBack: () => void;
-};
+    modelId: number | undefined;
+    setData: React.Dispatch<React.SetStateAction<any[]>>;
+}
 
-const ChangeFile = ({ onBack }: ChangeFileProp) => {
+const ChangeFile = ({ onBack, modelId, setData }: ChangeFileProp) => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [file, setFile] = useState<File | null>(null);
+    const { updateCSVFile, getModels } = useApiPortals();
+
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const uploadedFile = e.target.files?.[0];
+        
         if (uploadedFile) {
             setFile(uploadedFile);
         }
@@ -18,6 +27,43 @@ const ChangeFile = ({ onBack }: ChangeFileProp) => {
     const handleUploadClick = () => {
         fileInputRef.current?.click();
     };
+
+    const handleBackCurrent = async () => {
+        if (file && modelId) {
+            const reqDTO = {
+                modelId: modelId,
+            };
+            await updateCSVFile(file, reqDTO);
+            const modelsResponse = (await getModels({upCodeId: 112})) as unknown as DataModelsResponse[];
+            // 새로운 데이터로 포맷팅
+            const formattedData: ManageData[] = modelsResponse
+                .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0))
+                .map((item) => ({
+                    modelId: item.modelId,
+                    techDivId: item.techDivId,
+                    techDivName: item.techDivName || '',
+                    fileName: item.fileName,
+                    filePath: item.filePath || '',
+                    csvUpdatedDate: item.csvUpdatedDate.split("T")[0],
+                    iconName: item.iconName,
+                    iconPath: item.iconPath || '',
+                    displayOrder: item.displayOrder,
+                    color: item.color,
+                    activeFlag: item.activeFlag,
+                    actions: true,
+            }));
+
+            // 데이터 상태 업데이트
+            setData(formattedData.map(item => ({
+                ...item,
+                id: generateUUID()
+            })));
+
+        };
+
+        setFile(null);
+        onBack();
+    };  
 
     return (
         <div className="pt-5">
@@ -30,17 +76,17 @@ const ChangeFile = ({ onBack }: ChangeFileProp) => {
                     <input
                         type="text"
                         id="attachment"
-                        placeholder="파일명을 입력해주세요"
+                        placeholder="파일을 선택해주세요."
                         value={file ? file.name : ''}
                         readOnly
                         className="form-input grow px-4 py-2 text-sm border rounded"
                     />
                 </div>
                 <input
+                    type="file"
                     ref={fileInputRef}
                     id="fileInput"
-                    type="file"
-                    accept=".pdf, .docx"
+                    accept=".csv"
                     onChange={handleFileChange}
                     className="hidden"
                 />
@@ -53,7 +99,7 @@ const ChangeFile = ({ onBack }: ChangeFileProp) => {
                 </button>
             </form>
             <div className="mt-5 flex justify-center">
-                <button className="btn btn-primary px-6 py-2 text-sm font-semibold" onClick={onBack}>
+                <button className="btn btn-primary px-6 py-2 text-sm font-semibold" onClick={handleBackCurrent}>
                     확인
                 </button>
             </div>

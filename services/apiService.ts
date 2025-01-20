@@ -8,6 +8,12 @@ export interface ApiResponse<T> {
   message?: string; // Optional message
 }
 
+export interface ApiGetResponse<T> {
+  status: number; // e.g., 200 for success
+  data: string; // Actual payload data
+  message?: string; // Optional message
+}
+
 export const useApi = () => {
   const { toast } = useToast();
   // Get Image File
@@ -36,9 +42,9 @@ export const useApi = () => {
     params?: Record<string, any>
   ): Promise<T> => {
     try {
-      const response = await axiosInstance.get<ApiResponse<T>>(url, { params });
-      if (response.data.status === 200) {
-        return response.data.result;
+      const response = await axiosInstance.get<ApiGetResponse<T>>(url, { params });
+      if (response.status === 200) {
+        return response.data;
       } else {
         throw new Error(response.data.message || "Failed to fetch data");
       }
