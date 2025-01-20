@@ -12,7 +12,7 @@ import Image from 'next/image';
 
 import { useApiAdvisorySystem, getImageFile } from '@/services/advisorySystem';
 import { GetCompsResponse, Pageable, Comps, GetCompLogResponse, CompLog, GetCompAppResponse } from '@/types/advisorySystem/types';
-import { GetCompsRequestDTO, GetCompIdRequestDTO, UpdateCompStatusRequestDTO } from '@/types/advisorySystem/parameters';
+import { GetCompsRequestDTO, DownloadExcelRequestDTO, GetCompIdRequestDTO, UpdateCompStatusRequestDTO } from '@/types/advisorySystem/parameters';
 
 interface TableRecord {
     id: number;
@@ -36,6 +36,7 @@ const ManagerListTable = () => {
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [comps, setComps] = useState<Comps[]>([]);
+    const [checkedComps, setCheckedComps] = useState([]);
     const [totalRecords, setTotalRecords] = useState(0);
     
     const [logPage, setLogPage] = useState(1);
@@ -56,7 +57,7 @@ const ManagerListTable = () => {
     const [modal, setModal] = useState(false);
     const [modal2, setModal2] = useState(false);
     
-    const { getImageFile, postGetComps, postGetCompLog, postGetCompApp, postUpdateCompStatus } = useApiAdvisorySystem();
+    const { getImageFile, postGetComps, postDownloadExcel, postGetCompLog, postGetCompApp, postUpdateCompStatus } = useApiAdvisorySystem();
     
     const cols = [
         { accessor: 'compName', title: '기업명' },
@@ -64,6 +65,8 @@ const ManagerListTable = () => {
     ];
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
     const [search, setSearch] = useState('');
+
+    const [rejectReason, setRejectReason] = useState('');
 
     const fetchCompsData = async (searchType = searchtype, keyword = search) => {
         let reqDTO: GetCompsRequestDTO = {
@@ -73,10 +76,11 @@ const ManagerListTable = () => {
             username: null,
             notApproveFlag: notApproveFlag,
         };
-        reqDTO[searchType] = keyword;
-
+        
         if (keyword === null) {
             setSearchType(null);
+        } else {
+            reqDTO[searchType] = keyword;
         }
 
         try {
@@ -124,14 +128,14 @@ const ManagerListTable = () => {
         }
     }
 
-    const updateCompAppStatus = async (compId:number, status:number) => {
+    const updateCompAppStatus = async (compId:number, status:number, rejectReason?:string) => {
         const reqDTO: UpdateCompStatusRequestDTO = {
             compId: compId,
-            status: status
+            status: status,
+            rejectReason: rejectReason || null
         };
         
         try {
-            // 알수없는 이유로 안됨
             const response = await postUpdateCompStatus(reqDTO);
         } catch (error) {
             console.error('Error:', error);
@@ -165,9 +169,12 @@ const ManagerListTable = () => {
         setLogPageSize(LOG_PAGE_SIZES[0]);
     };
 
-    const handleUpdateCompAppStatus = () => {
-        updateCompAppStatus(selectedCompany?.compId, 296);
+    const handleUpdateCompAppStatus = async (status:number, rejectReason:any=null) => {
+        await updateCompAppStatus(selectedCompany?.compId, status, rejectReason);
+        setRejectReason("");
         fetchCompsData();
+        setShowDetails(false);
+        setSelectedCompany(null);
     };
 
     useEffect(() => {
@@ -249,7 +256,8 @@ const ManagerListTable = () => {
                             >
                                 {notApproveFlag === null ? '미승인 기업만 보기' : '미승인 기업만 보기 해제'}
                             </button>
-                            <button type="button" className="btn btn-success text-nowrap text-white">
+                            <button type="button" className="btn btn-success text-nowrap text-white"
+                            >
                                 다운로드
                             </button>
                         </div>
@@ -279,12 +287,6 @@ const ManagerListTable = () => {
                                     {
                                         accessor: 'compNum',
                                         title: '사업자등록번호',
-                                        sortable: true,
-                                        textAlign: 'center',
-                                    },
-                                    {
-                                        accessor: 'status',
-                                        title: '회원사여부',
                                         sortable: true,
                                         textAlign: 'center',
                                     },
@@ -651,10 +653,9 @@ const ManagerListTable = () => {
                                     <div className="flex items-center">
                                         <label className="w-32">ID</label>
                                         <input
-                                            type="text"
+                                            type="memberId"
                                             className="form-input flex-1"
-                                            value='확인필요'
-                                            // value={compApp?.name || ''}
+                                            value={compApp?.memberId || ''}
                                             readOnly
                                         />
                                     </div>
@@ -716,11 +717,13 @@ const ManagerListTable = () => {
                             </div>
                             <div className="mb-4 flex items-center justify-end gap-2 mt-4">
                                 <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => {
-                                    handleUpdateCompAppStatus(selectedCompany?.compId, 296);
+                                    handleUpdateCompAppStatus(296, null);
                                 }}>
                                     승인
                                 </button>
-                                <button type="button" className="btn btn-success text-nowrap text-white" onClick={() => setModal2(true)}>
+                                <button type="button" className="btn btn-success text-nowrap text-white" onClick={() =>
+                                    setModal2(true)
+                                }>
                                     반려
                                 </button>
                             </div>
@@ -753,17 +756,17 @@ const ManagerListTable = () => {
                                         <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-4 md:px-10 lg:px-36 text-black dark:text-white-dark">
                                             <div className="p-4 sm:p-6">
                                                 <h1 className="text-base sm:text-lg text-center mb-4 sm:mb-6">반려사유 입력</h1>
-
-                                                <div className="border rounded flex flex-col gap-3 sm:gap-4 py-6 sm:py-12 md:py-32 px-3 sm:px-4 text-sm sm:text-base">
-                                                    <p>귀하께서 신청하신 기업 회원가입 건과 관련하여 제출하신 사업자등록증을 검토한 결과, 해당 사업자등록증의 유효기간이 만료되었거나 등록증 자체의 유효성을 확인할 수 없는 문제가 발견되었습니다. 유효하지 않은 사업자등록증으로는 회원가입 승인이 어려운 점 양해 부탁드립니다.</p>
-
-                                                    <p>회원가입 승인을 위해 유효한 사업자등록증을 다시 제출해 주시길 요청드립니다. 새롭게 제출된 서류가 확인되는 즉시 신속히 처리하도록 하겠습니다. 추가 문의 사항이 있으시면 언제든 고객센터로 연락 주십시오.</p>
-
-                                                    <p>감사합니다.</p>
-                                                </div>
-
+                                                <textarea
+                                                    className="border rounded flex flex-col gap-3 sm:gap-4 py-6 sm:py-12 md:py-32 px-3 sm:px-4 text-sm sm:text-base form-input"
+                                                    placeholder="반려사유를 입력하세요."
+                                                    value={rejectReason}
+                                                    onChange={(e) => setRejectReason(e.target.value)}
+                                                />
                                                 <div className="flex justify-center mt-4 sm:mt-6">
-                                                    <button type="button" className="btn btn-success text-white px-6 py-2" onClick={() => setModal2(false)}>
+                                                    <button type="button" className="btn btn-success text-white px-6 py-2" onClick={() => {
+                                                        handleUpdateCompAppStatus(295, rejectReason);
+                                                        setModal2(false);
+                                                    }}>
                                                         저장
                                                     </button>
                                                 </div>

@@ -88,6 +88,7 @@ export interface GetCompAppResponse {
     phoneHead: string;
     phoneMid: string;
     phoneTail: string;
+    memberId: string;
     mobileHead: string;
     mobileMid: string;
     mobileTail: string;

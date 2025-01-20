@@ -6,6 +6,10 @@ export interface GetCompsRequestDTO {
     notApproveFlag: null;
 }
 
+export interface DownloadExcelRequestDTO extends GetCompsRequestDTO {
+    compList: [];
+}
+
 export interface GetCompIdRequestDTO {
     compId: number;
 }
@@ -13,4 +17,5 @@ export interface GetCompIdRequestDTO {
 export interface UpdateCompStatusRequestDTO {
     compId: number;
     status: number;
+    rejectReason: string;
 }

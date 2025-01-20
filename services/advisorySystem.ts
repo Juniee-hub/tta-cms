@@ -6,15 +6,21 @@ import {
 import {
     GetCompsRequestDTO,
     GetCompIdRequestDTO,
+    DownloadExcelRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
 export const useApiAdvisorySystem = () => {
-    const { postData, getImageFile } = useApi();
+    const { postData, getData, getImageFile, getFileData } = useApi();
 
     const postGetComps = async (request: GetCompsRequestDTO, page = 0, size = 20): Promise<GetCompsResponse> => {
         const url = `/api/v1/cnsut/cms/companies/get-comps?page=${page}&size=${size}`;
         return postData<GetCompsResponse>(url, request);
+    };
+
+    const postDownloadExcel = async (request: DownloadExcelRequestDTO): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/companies/download-excel`;
+        return getFileData<Blob>(url, request);
     };
 
     const postGetCompLog = async (request: GetCompIdRequestDTO, page = 0, size = 10): Promise<GetCompLogResponse> => {
@@ -28,9 +34,10 @@ export const useApiAdvisorySystem = () => {
     };
 
     const postUpdateCompStatus = async (request: GetCompIdRequestDTO) => {
-        const url = `/api/v1/cnsut/cms/companies/update-comp-status`;
+        const url = `/api/v1/cnsut/cms/companies/update-reject-reason`;
         return postData<any>(url, request);
     };
+
 
     // const postUpdateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
     //     const formData = createFormData(file, reqDTO, "file");
@@ -81,6 +88,7 @@ export const useApiAdvisorySystem = () => {
     return {
         getImageFile,
         postGetComps,
+        postDownloadExcel,
         postGetCompLog,
         postGetCompApp,
         postUpdateCompStatus
