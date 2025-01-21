@@ -113,9 +113,9 @@ const ComponentsConvergenceStandardList = () => {
         if (keyword === null) {
             setSearchType(null);
         }
-
+        const validSearchType = cols.some((col) => col.accessor === searchType) ? searchType : 'title';
         const requestData: PublicationsRequest = {
-            searchType: searchType,
+            searchType: validSearchType,
             keyword: keyword,
             mainSection: 35,
             subSection: 44,
@@ -124,20 +124,23 @@ const ComponentsConvergenceStandardList = () => {
 
         try {
             const response = await postGetPublications(requestData, page - 1, pageSize);
-            const sortedResponse = response.content
-                .map((data, index) => ({
-                    ...data,
-                    order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
-                }));
+            const sortedResponse = response.content.map((data, index) => ({
+                ...data,
+                order: response.totalElements - (page - 1) * pageSize - index, // 역순으로 매기기
+            }));
             setPublications(sortedResponse);
-            setTotalRecords(response.totalElements)
-                ;
+            setTotalRecords(response.totalElements);
             // console.log('Fetched Publications:', response.content);
             // console.log('Pagination Info:', response.pageable);
         } catch (error) {
             console.error('Error fetching publications:', error);
         }
     };
+
+    useEffect(() => {
+        setPage(1);
+        fetchPublications(1, searchtype, search);
+    }, [searchtype, search]);
 
     const handlePublicationDetail = async (record: Publication) => {
         setAddContactModal(true);
@@ -259,7 +262,7 @@ const ComponentsConvergenceStandardList = () => {
                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                         <select
-                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                             value={searchtype}
                             onChange={(e) => setSearchType(e.target.value)}
                         >
@@ -269,7 +272,6 @@ const ComponentsConvergenceStandardList = () => {
                                 </option>
                             ))}
                         </select>
-
 
                         <div className="w-full">
                             <div className="flex">
@@ -289,7 +291,10 @@ const ComponentsConvergenceStandardList = () => {
                                 <button
                                     type="button"
                                     className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
-                                    onClick={() => { setPage(1); fetchPublications(page, searchtype, search); }}
+                                    onClick={() => {
+                                        setPage(1);
+                                        fetchPublications(page, searchtype, search);
+                                    }}
                                 >
                                     검색
                                 </button>
@@ -333,7 +338,12 @@ const ComponentsConvergenceStandardList = () => {
                                 sortable: true,
                                 textAlign: 'center',
                                 render: (record: Publication) => (
-                                    <button className="text-primary underline" onClick={() => { handlePublicationDetail(record) }}>
+                                    <button
+                                        className="text-primary underline"
+                                        onClick={() => {
+                                            handlePublicationDetail(record);
+                                        }}
+                                    >
                                         {record.title}
                                     </button>
                                 ),
@@ -388,7 +398,15 @@ const ComponentsConvergenceStandardList = () => {
                         }}
                         className="relative z-50"
                     >
-                        <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
                             <div className="fixed inset-0 bg-[black]/60" />
                         </Transition.Child>
 
@@ -550,19 +568,26 @@ const ComponentsConvergenceStandardList = () => {
                                                             <button type="button" className="btn btn-outline-dark" onClick={() => setAddContactModal(false)}>
                                                                 목록
                                                             </button>
-                                                            <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => { setDeleteMode(true); setModalCheck(true); }}>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-outline-danger ltr:ml-3 rtl:mr-3"
+                                                                onClick={() => {
+                                                                    setDeleteMode(true);
+                                                                    setModalCheck(true);
+                                                                }}
+                                                            >
                                                                 삭제
                                                             </button>
                                                             <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
                                                                 수정
                                                             </button>
                                                         </div>
-
                                                     ) : (
                                                         <button
                                                             type="button"
-                                                            className={`${loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''
-                                                                } btn btn-primary inline-flex items-center gap-1 ltr:ml-3 rtl:mr-3`}
+                                                            className={`${
+                                                                loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''
+                                                            } btn btn-primary inline-flex items-center gap-1 ltr:ml-3 rtl:mr-3`}
                                                             onClick={() => {
                                                                 setModalCheck(true);
                                                                 setEditmode(false);
@@ -583,7 +608,13 @@ const ComponentsConvergenceStandardList = () => {
                 </Transition>
 
                 <Transition appear show={checkmodal} as={Fragment}>
-                    <Dialog as="div" open={checkmodal} onClose={() => { setModalCheck(false); }}>
+                    <Dialog
+                        as="div"
+                        open={checkmodal}
+                        onClose={() => {
+                            setModalCheck(false);
+                        }}
+                    >
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -614,7 +645,7 @@ const ComponentsConvergenceStandardList = () => {
                                         >
                                             <IconX />
                                         </button>
-                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 text-center mt-2">
+                                        <div className="mt-2 bg-[#fbfbfb] py-4 text-center text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
                                             {deletemode && '삭제 요청 확인'}
                                             {createmode && '등록 요청 확인'}
                                             {!deletemode && editmode && '수정 요청 확인'}
@@ -624,19 +655,29 @@ const ComponentsConvergenceStandardList = () => {
                                             {createmode && <p className="text-center">등록을 진행하시겠습니까?</p>}
                                             {!deletemode && editmode && <p className="text-center">수정을 진행하시겠습니까?</p>}
                                             <div className="mt-8 flex items-center justify-end">
-                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
-                                                    setModalCheck(false);
-                                                    if (deletemode) {
-                                                        handleDeletePublication();
-                                                    } else if (createmode) {
-                                                        handleCreatePublication();
-                                                    } else if (editmode) {
-                                                        handleUpdatePublication();
-                                                    }
-                                                }}>
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-primary ltr:ml-4 rtl:mr-4"
+                                                    onClick={() => {
+                                                        setModalCheck(false);
+                                                        if (deletemode) {
+                                                            handleDeletePublication();
+                                                        } else if (createmode) {
+                                                            handleCreatePublication();
+                                                        } else if (editmode) {
+                                                            handleUpdatePublication();
+                                                        }
+                                                    }}
+                                                >
                                                     확인
                                                 </button>
-                                                <button type="button" className="btn btn-outline-danger ltr:ml-2 rtl:mr-2" onClick={() => { setModalCheck(false); }}>
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-outline-danger ltr:ml-2 rtl:mr-2"
+                                                    onClick={() => {
+                                                        setModalCheck(false);
+                                                    }}
+                                                >
                                                     취소
                                                 </button>
                                             </div>
@@ -647,7 +688,6 @@ const ComponentsConvergenceStandardList = () => {
                         </div>
                     </Dialog>
                 </Transition>
-
             </>
         </div>
     );

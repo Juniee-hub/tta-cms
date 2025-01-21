@@ -97,7 +97,7 @@ const TTAStaffManagerListTable = () => {
     ];
     const [searchtype2, setSearchType2] = useState<any>(cols2[0].accessor);
 
-    const fetchUserData = async (page: number, searchType=searchtype, keyword = search) => {
+    const fetchUserData = async (page: number, searchType = searchtype, keyword = search) => {
         setSelectedUsers([]); // 초기화
         if (search === null) {
             setSearchType(null);
@@ -128,21 +128,30 @@ const TTAStaffManagerListTable = () => {
     };
 
     useEffect(() => {
-        fetchUserData(currentPage);
+        setCurrentPage(1); // Reset về trang đầu khi search thay đổi
+        fetchUserData(1, searchtype, search);
+    }, [searchtype, search]);
+
+    useEffect(() => {
+        fetchUserData(currentPage, searchtype, search);
     }, [currentPage]);
 
-    const handleOpenListNone = async (searchType=searchtype, keyword = search) => {
+    // useEffect(() => {
+    //     fetchUserData(currentPage);
+    // }, [currentPage]);
+
+    const handleOpenListNone = async (searchType = searchtype, keyword = search) => {
         if (search === null) {
             setSearchType(null);
         }
-        
+
         setModal2(true);
         const requestData = {
             searchType: searchType,
             keyword: keyword,
             ttaStaffFlag: 'N',
         };
-        
+
         try {
             const response = await postUserInfosAll(requestData);
             setUsersFlagN(response.content);
@@ -169,21 +178,20 @@ const TTAStaffManagerListTable = () => {
     };
 
     const handleUpdateUser_To_ttaStaffFlag_Y = async (selectedUsers) => {
-        if (!selectedUsers || selectedUsers.length === 0) 
-            return handleBackToList();
-    
+        if (!selectedUsers || selectedUsers.length === 0) return handleBackToList();
+
         try {
             for (let user of selectedUsers) {
                 const requestData = {
                     targetLoginId: user.loginId,
-                    ttaStaffFlag: "Y",
+                    ttaStaffFlag: 'Y',
                     department: user.department,
                     position: user.position,
                 };
-                
+
                 await postUpdateUserInfo(requestData);
             }
-    
+
             toast({
                 title: 'Users updated successfully',
             });
@@ -192,14 +200,12 @@ const TTAStaffManagerListTable = () => {
             fetchUserData(currentPage);
             setSelectedUsers([]); // 초기화
             setFormData(defaultValue);
-    
         } catch (error) {
-            console.error("Error updating users:", error);
+            console.error('Error updating users:', error);
             handleBackToList();
         }
-
     };
-    
+
     const openUserDetail = async (loginId: string) => {
         setModal3(true);
         try {
@@ -218,15 +224,15 @@ const TTAStaffManagerListTable = () => {
     };
 
     // 체크박스 클릭 이벤트
-    const [selectedUsers, setSelectedUsers] = useState<{loginId: string, department: string, position: string}[]>([]);
+    const [selectedUsers, setSelectedUsers] = useState<{ loginId: string; department: string; position: string }[]>([]);
     const handleCheckboxChange = (user: UserInfo) => {
-        setSelectedUsers((prevSelectedUsers) => 
-            prevSelectedUsers.some(item => item.loginId === user.loginId) 
+        setSelectedUsers((prevSelectedUsers) =>
+            prevSelectedUsers.some((item) => item.loginId === user.loginId)
                 ? prevSelectedUsers.filter((item) => item.loginId !== user.loginId)
-                : [...prevSelectedUsers, {loginId: user.loginId, department: user.department, position: user.position}]
+                : [...prevSelectedUsers, { loginId: user.loginId, department: user.department, position: user.position }]
         );
     };
-    
+
     // 등록 버튼 클릭 이벤트
     const handleBackToList = () => {
         setSelectedUsers([]); // 초기화
@@ -236,10 +242,10 @@ const TTAStaffManagerListTable = () => {
     return (
         <div className="panel mt-6">
             <>
-            <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
+                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                         <select
-                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                             value={searchtype}
                             onChange={(e) => setSearchType(e.target.value)}
                         >
@@ -252,12 +258,12 @@ const TTAStaffManagerListTable = () => {
 
                         <div className="w-full">
                             <div className="flex">
-                                <input 
-                                    type="text" 
-                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                    placeholder="검색어 입력" 
-                                    value={search} 
-                                    onChange={(e) => setSearch(e.target.value)} 
+                                <input
+                                    type="text"
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                    placeholder="검색어 입력"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') {
                                             setCurrentPage(1);
@@ -266,10 +272,13 @@ const TTAStaffManagerListTable = () => {
                                     }}
                                 />
 
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
-                                    onClick={() => { setCurrentPage(1); fetchUserData(currentPage, searchtype, search); }}
+                                    onClick={() => {
+                                        setCurrentPage(1);
+                                        fetchUserData(currentPage, searchtype, search);
+                                    }}
                                 >
                                     검색
                                 </button>
@@ -283,7 +292,15 @@ const TTAStaffManagerListTable = () => {
                         등록
                     </button>
                     <Transition appear show={modal2} as={Fragment}>
-                        <Dialog as="div" open={modal2} onClose={() => { setModal2(false); setSelectedUsers([]); setSearch2(''); }}>
+                        <Dialog
+                            as="div"
+                            open={modal2}
+                            onClose={() => {
+                                setModal2(false);
+                                setSelectedUsers([]);
+                                setSearch2('');
+                            }}
+                        >
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -317,7 +334,7 @@ const TTAStaffManagerListTable = () => {
                                                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                                                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                                                         <select
-                                                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                                                             value={searchtype2}
                                                             onChange={(e) => setSearchType2(e.target.value)}
                                                         >
@@ -328,15 +345,14 @@ const TTAStaffManagerListTable = () => {
                                                             ))}
                                                         </select>
 
-                                                        
                                                         <div className="w-full">
                                                             <div className="flex">
-                                                                <input 
-                                                                    type="text" 
-                                                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                                                    placeholder="검색어 입력" 
-                                                                    value={search2} 
-                                                                    onChange={(e) => setSearch2(e.target.value)} 
+                                                                <input
+                                                                    type="text"
+                                                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                                                    placeholder="검색어 입력"
+                                                                    value={search2}
+                                                                    onChange={(e) => setSearch2(e.target.value)}
                                                                     onKeyDown={(e) => {
                                                                         if (e.key === 'Enter') {
                                                                             // setCurrentPage(1);
@@ -345,11 +361,13 @@ const TTAStaffManagerListTable = () => {
                                                                     }}
                                                                 />
 
-                                                                <button 
-                                                                    type="button" 
+                                                                <button
+                                                                    type="button"
                                                                     className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
                                                                     // onClick={() => { setCurrentPage(1); handleOpenListNone(searchtype, search); }}
-                                                                    onClick={() => { handleOpenListNone(searchtype2, search2); }}
+                                                                    onClick={() => {
+                                                                        handleOpenListNone(searchtype2, search2);
+                                                                    }}
                                                                 >
                                                                     검색
                                                                 </button>
@@ -372,7 +390,7 @@ const TTAStaffManagerListTable = () => {
                                                                     <div className="flex justify-center">
                                                                         <input
                                                                             type="checkbox"
-                                                                            checked={selectedUsers.some(item => item.loginId === record.loginId)}
+                                                                            checked={selectedUsers.some((item) => item.loginId === record.loginId)}
                                                                             onChange={() => handleCheckboxChange(record)}
                                                                         />
                                                                     </div>
@@ -391,7 +409,7 @@ const TTAStaffManagerListTable = () => {
                                                                 sortable: true,
                                                                 hidden: hideCols.includes('id'),
                                                                 textAlign: 'center',
-                                                            },                                      
+                                                            },
                                                             {
                                                                 accessor: 'name',
                                                                 title: '이름',
@@ -425,7 +443,14 @@ const TTAStaffManagerListTable = () => {
                                                 <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleUpdateUser_To_ttaStaffFlag_Y(selectedUsers)}>
                                                     등록
                                                 </button>
-                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={() => { setModal2(false); handleBackToList();}}>
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-outline-dark gap-2"
+                                                    onClick={() => {
+                                                        setModal2(false);
+                                                        handleBackToList();
+                                                    }}
+                                                >
                                                     목록
                                                 </button>
                                             </div>
@@ -585,7 +610,14 @@ const TTAStaffManagerListTable = () => {
                         </Dialog>
                     </Transition>
                     <Transition appear show={modal3} as={Fragment}>
-                        <Dialog as="div" open={modal3} onClose={() => { setModal3(false); setFormData(defaultValue); }}>
+                        <Dialog
+                            as="div"
+                            open={modal3}
+                            onClose={() => {
+                                setModal3(false);
+                                setFormData(defaultValue);
+                            }}
+                        >
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -670,10 +702,17 @@ const TTAStaffManagerListTable = () => {
                                                     <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleUpdateUser}>
                                                         수정
                                                     </button>
-                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => { setModal3(false); handleBackToList(); setFormData(defaultValue); }}>
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-outline-dark gap-2"
+                                                        onClick={() => {
+                                                            setModal3(false);
+                                                            handleBackToList();
+                                                            setFormData(defaultValue);
+                                                        }}
+                                                    >
                                                         목록
                                                     </button>
-
                                                 </div>
                                             </div>
                                         </Dialog.Panel>

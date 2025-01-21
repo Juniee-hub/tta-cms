@@ -671,7 +671,7 @@ export interface UtilizationmapsDetailCreateDTORequest {
     masterId: number;
     title: string;
     subCodeId: number;
-    writer: string; 
+    writer: string;
     department: string;
 }
 
@@ -679,6 +679,6 @@ export interface UtilizationmapsDetailUpdateDTORequest {
     detailId: number;
     title: string;
     subCodeId: number;
-    writer: string; 
+    writer: string;
     department: string;
 }

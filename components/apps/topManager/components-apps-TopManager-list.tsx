@@ -69,7 +69,7 @@ const TopManagerListTable = () => {
     };
 
     const fetchUserData = async (page: number, searchType = searchtype, keyword = search) => {
-        if (keyword=== null) {
+        if (keyword === null) {
             setSearchType(null);
         }
 
@@ -80,11 +80,10 @@ const TopManagerListTable = () => {
         };
 
         const response = await postUserInfos(requestData, page - 1, pageSizeUser); // Adjust API to be 0-indexed
-        const sortedResponse = response.content
-            .map((data, index) => ({
-                ...data,
-                order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
-            }));
+        const sortedResponse = response.content.map((data, index) => ({
+            ...data,
+            order: response.totalElements - (page - 1) * pageSize - index, // 역순으로 매기기
+        }));
 
         setUsers(sortedResponse);
         setTotalUserRecords(response.totalElements);
@@ -105,13 +104,13 @@ const TopManagerListTable = () => {
     };
 
     // 체크박스 클릭 이벤트
-    const [selectedUsers, setSelectedUsers] = useState<{loginId: string, department: string, position: string}[]>([]);
+    const [selectedUsers, setSelectedUsers] = useState<{ loginId: string; department: string; position: string }[]>([]);
     const [BeforeMaster, BeforeMasterName] = useState<string>('');
     const [AfterMaster, AfterMasterName] = useState<string>('');
     const handleCheckboxChange = (user: UserInfo) => {
         setSelectedUsers((prevSelectedUsers) => {
             const isAlreadySelected = prevSelectedUsers.some((item) => item.loginId === user.loginId);
-    
+
             if (isAlreadySelected) {
                 // 선택된 항목이면 제거
                 return prevSelectedUsers.filter((item) => item.loginId !== user.loginId);
@@ -120,7 +119,7 @@ const TopManagerListTable = () => {
                 return [{ loginId: user.loginId, department: user.department, position: user.position }];
             }
         });
-    
+
         if (selectedUsers.some((item) => item.loginId === user.loginId)) {
             // 선택 해제 시 AfterMasterName 초기화
             AfterMasterName('');
@@ -129,13 +128,18 @@ const TopManagerListTable = () => {
             AfterMasterName(user.name);
         }
     };
-    
+
     useEffect(() => {
         fetchMasterInfos();
     }, []);
 
     useEffect(() => {
-        fetchUserData(page);
+        setPage(1);
+        fetchUserData(1, searchtype, search);
+    }, [searchtype, search]);
+
+    useEffect(() => {
+        fetchUserData(page, searchtype, search);
     }, [page]);
 
     useEffect(() => {
@@ -145,14 +149,12 @@ const TopManagerListTable = () => {
     useEffect(() => {
         if (modal2) {
             fetchUserData(page, searchtype, search); // 모달2가 열릴 때 데이터를 가져옴
-        }
-        else if (!modal2) {
+        } else if (!modal2) {
             setSearch('');
             setSelectedUsers([]);
         }
     }, [modal2]); // 모달2 상태가 변경될 때 fetchUserData 호출
-    
-    
+
     return (
         <div className="panel mt-6">
             <div className="datatables">
@@ -237,7 +239,7 @@ const TopManagerListTable = () => {
                                         <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                                             <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                                                 <select
-                                                    className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                                    className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                                                     value={searchtype}
                                                     onChange={(e) => setSearchType(e.target.value)}
                                                 >
@@ -250,12 +252,12 @@ const TopManagerListTable = () => {
 
                                                 <div className="w-full">
                                                     <div className="flex">
-                                                        <input 
-                                                            type="text" 
-                                                            className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                                            placeholder="검색어 입력" 
-                                                            value={search} 
-                                                            onChange={(e) => setSearch(e.target.value)} 
+                                                        <input
+                                                            type="text"
+                                                            className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                                            placeholder="검색어 입력"
+                                                            value={search}
+                                                            onChange={(e) => setSearch(e.target.value)}
                                                             onKeyDown={(e) => {
                                                                 if (e.key === 'Enter') {
                                                                     setPage(1);
@@ -264,10 +266,13 @@ const TopManagerListTable = () => {
                                                             }}
                                                         />
 
-                                                        <button 
-                                                            type="button" 
+                                                        <button
+                                                            type="button"
                                                             className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
-                                                            onClick={() => { setPage(1); fetchUserData(page, searchtype, search); }}
+                                                            onClick={() => {
+                                                                setPage(1);
+                                                                fetchUserData(page, searchtype, search);
+                                                            }}
                                                         >
                                                             검색
                                                         </button>
@@ -290,7 +295,7 @@ const TopManagerListTable = () => {
                                                             <div className="flex justify-center">
                                                                 <input
                                                                     type="checkbox"
-                                                                    checked={selectedUsers.some(item => item.loginId === record.loginId)}
+                                                                    checked={selectedUsers.some((item) => item.loginId === record.loginId)}
                                                                     onChange={() => handleCheckboxChange(record)}
                                                                 />
                                                             </div>
@@ -363,7 +368,15 @@ const TopManagerListTable = () => {
                 </Dialog>
             </Transition>
             <Transition appear show={modal3} as={Fragment}>
-                <Dialog as="div" open={modal3} onClose={() => { setModal3(false); AfterMasterName(''); BeforeMasterName(''); }}>
+                <Dialog
+                    as="div"
+                    open={modal3}
+                    onClose={() => {
+                        setModal3(false);
+                        AfterMasterName('');
+                        BeforeMasterName('');
+                    }}
+                >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
@@ -388,26 +401,15 @@ const TopManagerListTable = () => {
                                                 <img src="/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
                                             </div>
                                             <div className="mt-4 border border-gray-400 px-40 py-8">
-                                                {AfterMaster ? 
-                                                    `최고 관리자를 "${BeforeMaster}"에서 "${AfterMaster}"로 변경하시겠습니까?` :
-                                                    '최고 관리자를 선택해주세요.'}
+                                                {AfterMaster ? `최고 관리자를 "${BeforeMaster}"에서 "${AfterMaster}"로 변경하시겠습니까?` : '최고 관리자를 선택해주세요.'}
                                             </div>
                                         </div>
                                     </>
                                     <div className="my-8 flex items-center justify-center gap-2">
-                                        <button
-                                            type="button"
-                                            className="btn btn-dark ltr:ml-3 rtl:mr-3"
-                                            onClick={handleUpdateMaster}
-                                            disabled={!AfterMaster}
-                                        >
+                                        <button type="button" className="btn btn-dark ltr:ml-3 rtl:mr-3" onClick={handleUpdateMaster} disabled={!AfterMaster}>
                                             예
                                         </button>
-                                        <button
-                                            type="button"
-                                            className="btn btn-outline-dark gap-2"
-                                            onClick={() => setModal3(false)}
-                                        >
+                                        <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
                                             아니오
                                         </button>
                                     </div>
@@ -419,15 +421,7 @@ const TopManagerListTable = () => {
             </Transition>
             <Transition appear show={errorModal} as={Fragment}>
                 <Dialog as="div" open={errorModal} onClose={() => setErrorModal(false)} className="relative z-[1050]">
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0 bg-black bg-opacity-25" />
                     </Transition.Child>
 
@@ -446,16 +440,10 @@ const TopManagerListTable = () => {
                                     관리자 선택 필요
                                 </Dialog.Title>
                                 <div className="mt-4">
-                                    <p className="text-sm text-gray-500">
-                                        관리자를 선택해주세요.
-                                    </p>
+                                    <p className="text-sm text-gray-500">관리자를 선택해주세요.</p>
                                 </div>
                                 <div className="mt-6 flex justify-center">
-                                    <button
-                                        type="button"
-                                        className="btn btn-primary"
-                                        onClick={() => setErrorModal(false)}
-                                    >
+                                    <button type="button" className="btn btn-primary" onClick={() => setErrorModal(false)}>
                                         확인
                                     </button>
                                 </div>

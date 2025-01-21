@@ -33,10 +33,8 @@ const InfoProcessingLogListTable = () => {
             ...prev,
             [option]: !prev[option],
         }));
-        const selectedTasks = Object.keys(checkboxes).filter(key => checkboxes[key]);
-        const filteredLogs = selectedTasks.length > 0
-            ? auditLogs.filter(log => selectedTasks.includes(log.taskType))
-            : auditLogs;
+        const selectedTasks = Object.keys(checkboxes).filter((key) => checkboxes[key]);
+        const filteredLogs = selectedTasks.length > 0 ? auditLogs.filter((log) => selectedTasks.includes(log.taskType)) : auditLogs;
         setShowAuditLogs(filteredLogs);
     };
 
@@ -48,7 +46,7 @@ const InfoProcessingLogListTable = () => {
     const pageSize = 20; // Number of rows per page
 
     const fetchUserInfoAuditLogs = async (currentPage: number, searchType = searchtype, keyword = search) => {
-        if (keyword=== null) {
+        if (keyword === null) {
             setSearchType(null);
         }
 
@@ -57,14 +55,13 @@ const InfoProcessingLogListTable = () => {
             taskType: '',
             searchType: searchType,
             keyword: keyword,
-        }
+        };
 
         const response = await postUserInfoAuditLogs(request, currentPage - 1, pageSize);
-        const sortedResponse = response.content
-            .map((data, index) => ({
-                ...data,
-                order: response.totalElements - ((currentPage - 1) * pageSize) - index // 역순으로 매기기
-            }));
+        const sortedResponse = response.content.map((data, index) => ({
+            ...data,
+            order: response.totalElements - (currentPage - 1) * pageSize - index, // 역순으로 매기기
+        }));
 
         setAuditLogs(response.content);
         setShowAuditLogs(sortedResponse);
@@ -72,18 +69,19 @@ const InfoProcessingLogListTable = () => {
     };
 
     useEffect(() => {
-        fetchUserInfoAuditLogs(currentPage);
-    }, [currentPage]);
-
+        setCurrentPage(1);
+        fetchUserInfoAuditLogs(1, searchtype, search);
+    }, [searchtype, search]);
 
     useEffect(() => {
-        const selectedTasks = Object.keys(checkboxes).filter(key => checkboxes[key]);
-        const filteredLogs = selectedTasks.length > 0
-            ? auditLogs.filter(log => selectedTasks.includes(log.taskType))
-            : auditLogs;
+        fetchUserInfoAuditLogs(currentPage, searchtype, search);
+    }, [currentPage]);
+
+    useEffect(() => {
+        const selectedTasks = Object.keys(checkboxes).filter((key) => checkboxes[key]);
+        const filteredLogs = selectedTasks.length > 0 ? auditLogs.filter((log) => selectedTasks.includes(log.taskType)) : auditLogs;
         setShowAuditLogs(filteredLogs);
     }, [checkboxes]);
-    
 
     return (
         <div className="panel mt-6">
@@ -119,7 +117,7 @@ const InfoProcessingLogListTable = () => {
                     {/* Dropdown 2 */}
                     <div className="dropdown w-full sm:w-auto">
                         <select
-                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                             value={searchtype}
                             onChange={(e) => setSearchType(e.target.value)}
                         >
@@ -132,13 +130,13 @@ const InfoProcessingLogListTable = () => {
                     </div>
 
                     {/* Search Input and Button */}
-                    <div className="w-full flex items-center">
-                        <input 
-                            type="text" 
-                            className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                            placeholder="검색어 입력" 
-                            value={search} 
-                            onChange={(e) => setSearch(e.target.value)} 
+                    <div className="flex w-full items-center">
+                        <input
+                            type="text"
+                            className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                            placeholder="검색어 입력"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter') {
                                     setCurrentPage(1);
@@ -146,10 +144,13 @@ const InfoProcessingLogListTable = () => {
                                 }
                             }}
                         />
-                        <button 
-                            type="button" 
+                        <button
+                            type="button"
                             className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
-                            onClick={() => { setCurrentPage(1); fetchUserInfoAuditLogs(currentPage, searchtype, search); }}
+                            onClick={() => {
+                                setCurrentPage(1);
+                                fetchUserInfoAuditLogs(currentPage, searchtype, search);
+                            }}
                         >
                             검색
                         </button>
@@ -220,7 +221,7 @@ const InfoProcessingLogListTable = () => {
                             title: '접속일자',
                             sortable: true,
                             textAlign: 'center',
-                            render: (row) => row.createdDate?.split('T')[0].split(' ')[0]
+                            render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
                         },
                     ]}
                     totalRecords={totalRecords}

@@ -1,5 +1,4 @@
 import ComponentsChartsList from '@/components/publications-management/components-charts-list';
-import Link from 'next/link';
 
 const TTAJournalPage = () => {
     return (

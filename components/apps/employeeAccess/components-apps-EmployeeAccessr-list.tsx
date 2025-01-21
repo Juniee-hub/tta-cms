@@ -18,41 +18,37 @@ const EmployeeAccessListTable = () => {
     const [userDetail, setUserDetail] = useState<UserInfoDetail | null>(null);
     const [auths, setAuths] = useState<AuthInfo[]>([]);
     const [modal3, setModal3] = useState(false);
-    const [checkboxState, setCheckboxState] = useState<{ [key: string]: { checked: boolean, name?: string } }>({});
+    const [checkboxState, setCheckboxState] = useState<{ [key: string]: { checked: boolean; name?: string } }>({});
     const [manageAuths, setManageAuths] = useState<ManagerAuth[]>([]);
     const [manageAuths2, setManageAuths2] = useState<ManagerAuth[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [currentPage, setCurrentPage] = useState(1);
-    const pageSize = 20; // Number of rows per page
+    const pageSize = 10; // Number of rows per page
     const [search, setSearch] = useState('');
-
+    const [page, setPage] = useState(1);
     const [DeleteAuths, setDeleteAuths] = useState<number[]>([]);
     const [CreateAuths, setCreateAuths] = useState<number[]>([]);
     const { postUserInfos, postUserInfoDetail, postGetManagerAuths, postGetAuths, postDeleteManagerAuths, postCreateManagerAuths } = useApiPortals();
-    
+
     const [tooltipAuthNames, setTooltipAuthNames] = useState<{ [key: string]: ManagerAuth[] }>({});
-    
+
     const TooltipContent = ({ managerAuths }: { managerAuths: ManagerAuth[] }) => (
         <div className="flex flex-col gap-1 bg-white p-2 text-sm text-black">
-            {managerAuths.length > 0 ? (
-                managerAuths.map((auth, index) => <p key={index}>{auth.authName}</p>)
-            ) : (
-                <p className="text-gray-500">권한이 없습니다.</p>
-            )}
+            {managerAuths.length > 0 ? managerAuths.map((auth, index) => <p key={index}>{auth.authName}</p>) : <p className="text-gray-500">권한이 없습니다.</p>}
             {/* <p className="mt-2 text-xs text-red-600">• 권한명 호버시 내부 권한 확인 가능</p>
             <p className="text-xs text-red-600">• 클릭시 해당권한 관리로 이동</p> */}
         </div>
     );
-            
+
     const FetchTooltipContent = async (loginId: string) => {
         try {
             const response = await postGetManagerAuths({ targetLoginId: loginId });
-            setTooltipAuthNames(prev => ({ ...prev, [loginId]: response }));
+            setTooltipAuthNames((prev) => ({ ...prev, [loginId]: response }));
         } catch (err) {
             console.error(err);
         }
     };
-            
+
     const fetchUserData = async (page: number) => {
         const requestData = {
             searchType: 'name',
@@ -60,33 +56,36 @@ const EmployeeAccessListTable = () => {
             ttaStaffFlag: 'Y',
         };
 
-        const response = await postUserInfos(requestData, page - 1, pageSize); // Adjust API to be 0-indexed
-        const sortedResponse = response.content
-            .map((data, index) => ({
+        try {
+            const response = await postUserInfos(requestData, page - 1, pageSize); // Giữ nguyên 0-indexed
+            console.log('API Response:', response); // Kiểm tra API trả về gì
+
+            const sortedResponse = response.content.map((data, index) => ({
                 ...data,
-                // order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
-                order: (page - 1) * pageSize + index + 1 // 순서대로 매기기
+                order: (page - 1) * pageSize + index + 1, // Đánh số thứ tự đúng
             }));
 
-        setRecordsData(sortedResponse);
-        setTotalRecords(response.totalElements);
+            setRecordsData(sortedResponse);
+            setTotalRecords(response.totalElements); // Đảm bảo totalRecords được cập nhật đúng
+            console.log('Total Records:', response.totalElements); // Debug số bản ghi tổng
+        } catch (error) {
+            console.error('Error fetching user data:', error);
+        }
     };
 
-    const cols = [
-        { accessor: 'auth_name', title: '권한명' },
-    ]
-    
+    const cols = [{ accessor: 'auth_name', title: '권한명' }];
+
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const fetchAuths = async (page: number, searchType = searchtype, keyword = search) => {
-        if (keyword=== null) {
+        if (keyword === null) {
             setSearchType(null);
         }
 
         const requestData = {
-            searchType : searchType,
-            keyword : keyword
-        }
+            searchType: searchType,
+            keyword: keyword,
+        };
 
         try {
             const response = await postGetAuths(requestData, page - 1, pageSize);
@@ -98,8 +97,13 @@ const EmployeeAccessListTable = () => {
     };
 
     useEffect(() => {
+        setPage(1);
+        fetchUserData(page);
+        fetchAuths(1, searchtype, search);
+    }, [searchtype, search]);
+
+    useEffect(() => {
         fetchUserData(currentPage);
-        fetchAuths(currentPage);
     }, [currentPage]);
 
     const handleOpenDetail = async (loginId: string) => {
@@ -133,45 +137,43 @@ const EmployeeAccessListTable = () => {
             console.error(err);
         }
     };
-    
 
     const handleRemoveControl = (authId: number) => {
-        setDeleteAuths(prev => [...prev, authId]);
-        setManageAuths2(prev => prev.filter(auth => auth.authId !== authId)); // UI에서도 해당 데이터 삭제
-        setManageAuths(prev => prev.filter(auth => auth.authId !== authId)); // UI에서도 해당 데이터 삭제
+        setDeleteAuths((prev) => [...prev, authId]);
+        setManageAuths2((prev) => prev.filter((auth) => auth.authId !== authId)); // UI에서도 해당 데이터 삭제
+        setManageAuths((prev) => prev.filter((auth) => auth.authId !== authId)); // UI에서도 해당 데이터 삭제
     };
-    
+
     const handleCreateControl = (authId: number) => {
-        setCreateAuths(prev => [...prev, authId]);
+        setCreateAuths((prev) => [...prev, authId]);
     };
 
     const handleEditPermission = async () => {
-    
         // Exclude items from CreateAuths in DeleteAuths
-        const filteredDeleteAuths = DeleteAuths.filter(authId => !CreateAuths.includes(authId));
-    
+        const filteredDeleteAuths = DeleteAuths.filter((authId) => !CreateAuths.includes(authId));
+
         if (filteredDeleteAuths.length > 0 && userDetail?.loginId) {
             await postDeleteManagerAuths({ targetLoginId: userDetail.loginId, authIds: filteredDeleteAuths });
         }
-    
+
         if (CreateAuths.length > 0 && userDetail?.loginId) {
             await postCreateManagerAuths({ targetLoginId: userDetail.loginId, authIds: CreateAuths });
         }
-    
+
         setModal3(false);
         handleBackToList();
     };
-    
+
     const handleBackToList = () => {
-        setDeleteAuths([]); 
-        setCreateAuths([]); 
-        setManageAuths([]); 
+        setDeleteAuths([]);
+        setCreateAuths([]);
+        setManageAuths([]);
         setCheckboxState({});
-    }
-    
+    };
+
     useEffect(() => {
         const initialCheckboxState = {};
-        manageAuths.forEach(auth => {
+        manageAuths.forEach((auth) => {
             initialCheckboxState[auth.authId] = { checked: true, name: auth.authName };
         });
         setCheckboxState(initialCheckboxState);
@@ -185,11 +187,11 @@ const EmployeeAccessListTable = () => {
     //     }));
     //     setManageAuths2(updatedManageAuths2);
     // }, [checkboxState]);
-        
+
     useEffect(() => {
-        setManageAuths2(prev => prev.filter(auth => !DeleteAuths.includes(auth.authId)));
+        setManageAuths2((prev) => prev.filter((auth) => !DeleteAuths.includes(auth.authId)));
     }, [DeleteAuths]);
-    
+
     useEffect(() => {
         if (checkboxState && Object.keys(checkboxState).length > 0) {
             const updatedManageAuths2 = Object.entries(checkboxState)
@@ -197,12 +199,12 @@ const EmployeeAccessListTable = () => {
                 .map(([authId, { name }]) => ({
                     authId: parseInt(authId),
                     authName: name,
-                    checked: true // 체크된 상태 유지
+                    checked: true, // 체크된 상태 유지
                 }));
             setManageAuths2(updatedManageAuths2);
         }
     }, [checkboxState]);
-                    
+
     return (
         <div className="panel mt-6">
             <>
@@ -216,9 +218,9 @@ const EmployeeAccessListTable = () => {
                         className="table-hover whitespace-nowrap"
                         records={recordsData}
                         columns={[
-                            { 
-                                accessor: 'order', 
-                                title: '순번', 
+                            {
+                                accessor: 'order',
+                                title: '순번',
                                 sortable: true,
                                 textAlign: 'center',
                             },
@@ -242,16 +244,13 @@ const EmployeeAccessListTable = () => {
                                             interactive
                                             onShow={() => FetchTooltipContent(record.loginId)}
                                         >
-                                            <button
-                                                onClick={() => handleOpenDetail(record.loginId)}
-                                                className="w-full text-center text-blue-500 underline"
-                                            >
+                                            <button onClick={() => handleOpenDetail(record.loginId)} className="w-full text-center text-blue-500 underline">
                                                 {record.position}
                                             </button>
                                         </Tippy>
                                     </div>
                                 ),
-                            }
+                            },
                         ]}
                         totalRecords={totalRecords}
                         recordsPerPage={pageSize}
@@ -261,7 +260,14 @@ const EmployeeAccessListTable = () => {
                         paginationText={({ from, to, totalRecords }) => `Showing  ${from} to ${to} of ${totalRecords} entries`}
                     />
                     <Transition appear show={modal3} as={Fragment}>
-                        <Dialog as="div" open={modal3} onClose={() => { setModal3(false); handleBackToList(); }}>
+                        <Dialog
+                            as="div"
+                            open={modal3}
+                            onClose={() => {
+                                setModal3(false);
+                                handleBackToList();
+                            }}
+                        >
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -320,7 +326,7 @@ const EmployeeAccessListTable = () => {
                                                         </div>
                                                     </div>
                                                     <div className="mt-4">
-                                                    <h2 className="mb-2 font-semibold">선택된 권한</h2>
+                                                        <h2 className="mb-2 font-semibold">선택된 권한</h2>
                                                         <div className="mb-8 h-20 rounded border border-gray-300 p-2">
                                                             {manageAuths2.length === 0 ? (
                                                                 <p>선택된 권한이 없습니다.</p>
@@ -339,12 +345,12 @@ const EmployeeAccessListTable = () => {
                                                     <h5 className="text-md mb-5 font-semibold dark:text-white-light">권한 추가</h5>
                                                     <div className="w-full">
                                                         <div className="flex">
-                                                            <input 
-                                                                type="text" 
-                                                                className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                                                placeholder="검색어 입력" 
-                                                                value={search} 
-                                                                onChange={(e) => setSearch(e.target.value)} 
+                                                            <input
+                                                                type="text"
+                                                                className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                                                placeholder="검색어 입력"
+                                                                value={search}
+                                                                onChange={(e) => setSearch(e.target.value)}
                                                                 onKeyDown={(e) => {
                                                                     if (e.key === 'Enter') {
                                                                         fetchAuths(currentPage, searchtype, search);
@@ -352,10 +358,12 @@ const EmployeeAccessListTable = () => {
                                                                 }}
                                                             />
 
-                                                            <button 
-                                                                type="button" 
+                                                            <button
+                                                                type="button"
                                                                 className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
-                                                                onClick={() => { fetchAuths(currentPage, searchtype, search); }}
+                                                                onClick={() => {
+                                                                    fetchAuths(currentPage, searchtype, search);
+                                                                }}
                                                             >
                                                                 검색
                                                             </button>
@@ -381,25 +389,24 @@ const EmployeeAccessListTable = () => {
                                                                             checked={checkboxState[record.authId]?.checked || false} // 기존 관리된 체크 상태를 확인
                                                                             onChange={(e) => {
                                                                                 const isChecked = e.target.checked;
-                                                            
+
                                                                                 setCheckboxState((prev) => ({
                                                                                     ...prev,
-                                                                                    [record.authId]: { checked: isChecked, name: record.authName }
+                                                                                    [record.authId]: { checked: isChecked, name: record.authName },
                                                                                 }));
-                                                            
+
                                                                                 setCreateAuths((prev) => {
                                                                                     if (isChecked) {
                                                                                         return [...prev, record.authId];
                                                                                     } else {
-                                                                                        return prev.filter(id => id !== record.authId);
+                                                                                        return prev.filter((id) => id !== record.authId);
                                                                                     }
                                                                                 });
 
                                                                                 // 체크가 해제된 항목을 삭제 권한에 추가
                                                                                 if (!isChecked) {
-                                                                                    setDeleteAuths(prev => [...prev, record.authId]);
-                                                                                };
-
+                                                                                    setDeleteAuths((prev) => [...prev, record.authId]);
+                                                                                }
                                                                             }}
                                                                         />
                                                                     ),
@@ -410,10 +417,17 @@ const EmployeeAccessListTable = () => {
                                                     </div>
                                                 </div>
                                                 <div className={`mt-4 flex items-center justify-end`}>
-                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => { setModal3(false); handleBackToList(); }}>
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-outline-dark gap-2"
+                                                        onClick={() => {
+                                                            setModal3(false);
+                                                            handleBackToList();
+                                                        }}
+                                                    >
                                                         목록
                                                     </button>
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleEditPermission() }>
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleEditPermission()}>
                                                         수정
                                                     </button>
                                                 </div>

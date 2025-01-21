@@ -53,7 +53,7 @@ const MemberManagerListTable = () => {
 
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
-    const fetchUserData = async (page: number, searchType=searchtype, keyword = search) => {
+    const fetchUserData = async (page: number, searchType = searchtype, keyword = search) => {
         if (search === null) {
             setSearchType(null);
         }
@@ -69,9 +69,13 @@ const MemberManagerListTable = () => {
         setTotalRecords(response.totalElements);
     };
 
-    // Fetch data on mount and when `currentPage` changes
     useEffect(() => {
-        fetchUserData(currentPage);
+        setCurrentPage(1);
+        fetchUserData(1, searchtype, search);
+    }, [searchtype, search]);
+
+    useEffect(() => {
+        fetchUserData(currentPage, searchtype, search);
     }, [currentPage]);
 
     const handleOpenUserDetail = async (loginId: string | undefined) => {
@@ -132,7 +136,7 @@ const MemberManagerListTable = () => {
                     <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                         <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                             <select
-                                className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                                 value={searchtype}
                                 onChange={(e) => setSearchType(e.target.value)}
                             >
@@ -145,12 +149,12 @@ const MemberManagerListTable = () => {
 
                             <div className="w-full">
                                 <div className="flex">
-                                    <input 
-                                        type="text" 
-                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                        placeholder="검색어 입력" 
-                                        value={search} 
-                                        onChange={(e) => setSearch(e.target.value)} 
+                                    <input
+                                        type="text"
+                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                        placeholder="검색어 입력"
+                                        value={search}
+                                        onChange={(e) => setSearch(e.target.value)}
                                         onKeyDown={(e) => {
                                             if (e.key === 'Enter') {
                                                 setCurrentPage(1);
@@ -159,10 +163,13 @@ const MemberManagerListTable = () => {
                                         }}
                                     />
 
-                                    <button 
-                                        type="button" 
+                                    <button
+                                        type="button"
                                         className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
-                                        onClick={() => { setCurrentPage(1); fetchUserData(currentPage, searchtype, search); }}
+                                        onClick={() => {
+                                            setCurrentPage(1);
+                                            fetchUserData(currentPage, searchtype, search);
+                                        }}
                                     >
                                         검색
                                     </button>
@@ -170,7 +177,7 @@ const MemberManagerListTable = () => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <div className="detail-table">
                         <DataTable<UserInfo>
                             className="table-hover whitespace-nowrap"
@@ -227,7 +234,7 @@ const MemberManagerListTable = () => {
                                     sortable: true,
                                     textAlign: 'center',
                                     hidden: hideCols.includes('firstLoginDate'),
-                                    render: (row) => row.createdDate?.split('T')[0].split(' ')[0]
+                                    render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
                                 },
                                 {
                                     accessor: 'lastLoginDate',
@@ -235,7 +242,7 @@ const MemberManagerListTable = () => {
                                     sortable: true,
                                     hidden: hideCols.includes('lastLoginDate'),
                                     textAlign: 'center',
-                                    render: (row) => row.lastLoginDate?.split('T')[0].split(' ')[0]
+                                    render: (row) => row.lastLoginDate?.split('T')[0].split(' ')[0],
                                 },
                             ]}
                             totalRecords={totalRecords}
@@ -259,21 +266,12 @@ const MemberManagerListTable = () => {
                                 <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" defaultValue={userDetail?.username} readOnly />
 
                                 <label className="flex items-center">이메일</label>
-                                <input
-                                    type="text"
-                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${
-                                        editmode ? 'bg-white' : 'bg-gray-300'
-                                    }`}
-                                    readOnly
-                                    defaultValue={userDetail?.email}
-                                />
+                                <input type="text" className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'bg-gray-300'}`} readOnly defaultValue={userDetail?.email} />
 
                                 <label className="flex items-center">업종</label>
                                 <input
                                     type="text"
-                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${
-                                        editmode ? 'bg-white' : 'bg-gray-300'
-                                    }`}
+                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'bg-gray-300'}`}
                                     readOnly
                                     defaultValue={userDetail?.industry}
                                 />
@@ -281,9 +279,7 @@ const MemberManagerListTable = () => {
                                 <label className="flex items-center">업무분야</label>
                                 <input
                                     type="text"
-                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${
-                                        editmode ? 'bg-white' : 'bg-gray-300'
-                                    }`}
+                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'bg-gray-300'}`}
                                     readOnly
                                     defaultValue={userDetail?.bizCategory}
                                 />
@@ -297,9 +293,7 @@ const MemberManagerListTable = () => {
                                 <label className="flex items-center">연락처</label>
                                 <input
                                     type="text"
-                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${
-                                        editmode ? 'bg-white' : 'bg-gray-300'
-                                    }`}
+                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'bg-gray-300'}`}
                                     readOnly
                                     value={userDetail?.telephoneHead ? `${userDetail?.telephoneHead} - ${userDetail?.telephoneMid} - ${userDetail?.telephoneTail}` : ''}
                                 />
@@ -308,21 +302,20 @@ const MemberManagerListTable = () => {
                                 <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" defaultValue={userDetail?.company} readOnly />
 
                                 <label className="flex items-center">부서</label>
-                                <input 
-                                    type="text" 
-                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${
-                                        editmode ? 'bg-white' : 'bg-gray-300'
-                                    }`} 
-                                    readOnly 
-                                    defaultValue={userDetail?.department} />
+                                <input
+                                    type="text"
+                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'bg-gray-300'}`}
+                                    readOnly
+                                    defaultValue={userDetail?.department}
+                                />
 
                                 <label className="flex items-center">직위</label>
-                                <input                                     type="text" 
-                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${
-                                        editmode ? 'bg-white' : 'bg-gray-300'
-                                    }`} 
+                                <input
+                                    type="text"
+                                    className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'bg-gray-300'}`}
                                     readOnly
-                                    defaultValue={userDetail?.position} />
+                                    defaultValue={userDetail?.position}
+                                />
                             </div>
                         </div>
 
@@ -384,7 +377,15 @@ const MemberManagerListTable = () => {
                                                         </div>
 
                                                         <div className="my-10 flex items-center justify-center pr-2">
-                                                            <button type="button" className="btn btn-dark" onClick={() => { handleRegisterAuditLog(); handleOpenUserDetail(userDetail?.loginId); }} disabled={formData.purpose === ''}>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-dark"
+                                                                onClick={() => {
+                                                                    handleRegisterAuditLog();
+                                                                    handleOpenUserDetail(userDetail?.loginId);
+                                                                }}
+                                                                disabled={formData.purpose === ''}
+                                                            >
                                                                 완료
                                                             </button>
                                                         </div>

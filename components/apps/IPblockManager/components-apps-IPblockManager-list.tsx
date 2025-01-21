@@ -167,7 +167,12 @@ const IPblockManagerListTable = () => {
 
     useEffect(() => {
         setPage(1);
-    }, [pageSize]);
+        fetchIpData(permitFlag, searchtype, search);
+    }, [searchtype, search]);
+
+    useEffect(() => {
+        fetchIpData(permitFlag, searchtype, search);
+    }, [page]);
 
     // useEffect(() => {
     //     const from = (page - 1) * pageSize;
@@ -321,17 +326,12 @@ const IPblockManagerListTable = () => {
                                 ),
                             },
                         ]}
-                        highlightOnHover
                         totalRecords={totalRecords}
                         recordsPerPage={pageSize}
                         page={page}
                         onPageChange={(p) => setPage(p)}
                         onRecordsPerPageChange={setPageSize}
                         recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                        sortStatus={sortStatus}
-                        onSortStatusChange={setSortStatus}
-                        minHeight={250}
-                        withTableBorder={true}
                     />
                     <Transition appear show={modal3} as={Fragment}>
                         <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
