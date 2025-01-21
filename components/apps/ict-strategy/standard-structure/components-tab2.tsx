@@ -4,7 +4,7 @@ import IconCaretDown from '@/components/icon/icon-caret-down';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
 import { DataModelsResponse, GetViewModelsResponse, IctPlanDetailResponse, IctPlanMastersResponse, KeywordLinkItem } from '@/types/icts/types';
-import { DeleteKeywordLinkRequest } from '@/types/parameters';
+import { DeleteKeywordLinkRequest, UpdateActiveFlagRequest, UpdateColorRequest, CreateModelRequest } from '@/types/parameters';
 import { Button } from '@headlessui/react';
 import { Box } from '@mantine/core';
 import { MantineReactTable, MRT_ColumnDef, MRT_Row } from 'mantine-react-table';
@@ -35,8 +35,9 @@ export const generateUUID = () => {
 
 
 const ComponentsTab2 = () => {
-    const { getKeywordLinks, deleteKeywordLink, getIctPlanMasters, getIctPlanDetails, getLevel, getViewModels,
-        updateKeywordLink, getKeywordLink, updateModel, updateViewModel, updateIconImg, getModels, DownloadCSVFile } = useApiPortals();
+    const { getKeywordLinks, deleteKeywordLink, getIctPlanMasters, getIctPlanDetails, getViewModels,
+        updateKeywordLink, getKeywordLink, updateViewModel, updateIconImg, updateColor, updateActiveFlag,
+        getModels, DownloadCSVFile, updateDisplayOrder, createModel } = useApiPortals();
     const [keywordData, setKeywordData] = useState<KeywordLinkItem[]>([]);
     const [ictPlanMastersData, setIctPlanMastersdData] = useState<IctPlanMastersResponse>();
     const [ictPlanDetailsData, setIctPlanDetailsdData] = useState<IctPlanDetailResponse>();
@@ -68,6 +69,8 @@ const ComponentsTab2 = () => {
     const [selectedType, setSelectedType] = useState('');
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [file, setFile] = useState<File | null>(null);
+    const [iconfile, setIconFile] = useState<File | null>(null);
+    const [csvfile, setCsvFile] = useState<File | null>(null);
     const [newRowIds, setNewRowIds] = useState<string[]>([]);
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [selectedRows, setSelectedRows] = useState<Set<number>>(new Set());
@@ -124,20 +127,24 @@ const ComponentsTab2 = () => {
         }
     };
 
-    const handleUpdateModel = async () => {
-        const response = await updateModel({
-            modelId: 1,
-            color: "#444",
-            activeFla: "Y",
-            deleteFlag: "N",
-            displayOrder: "1"
-        });
-        console.log('response api update model', response)
-    };
+    // const handleUpdateModel = async () => {
+    //     const response = await updateModel({
+    //         modelId: 1,
+    //         color: "#444",
+    //         activeFla: "Y",
+    //         deleteFlag: "N",
+    //         displayOrder: "1"
+    //     });
+    //     console.log('response api update model', response)
+    // };
     
     const handleUpdateViewModel = async () => {
         try {
-            const response = await updateViewModel(viewModels);
+            const request = viewModels.map(model => ({
+                codeId: model.codeId,
+                flag: model.flag
+            }));
+            const response = await updateViewModel(request);
             console.log('response api update view model', response)
             fetchViewModels()
         } catch (error) {
@@ -204,13 +211,22 @@ const ComponentsTab2 = () => {
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const uploadedFile = e.target.files?.[0];
+        
         if (uploadedFile) {
             setFile(uploadedFile);
         }
+
+        // 파일 입력 요소를 리셋하여 같은 파일을 다시 선택할 수 있도록 함
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+        
     };
 
     const handleUploadClick = () => {
-        fileInputRef.current?.click();
+        if (fileInputRef.current) {
+            fileInputRef.current.click();
+        }
     };
 
     const labelStyle = 'w-32 text-right font-medium whitespace-nowrap';
@@ -224,10 +240,26 @@ const ComponentsTab2 = () => {
         setShowDialog(true);
     };
 
-    const handleCheckboxChange = (index: number, checked: boolean) => {
+    const handleCheckboxChange = async (index: number, checked: boolean) => {
         const newData = [...data];
-        newData[index].display = checked;
+        newData[index].activeFlag = checked ? 'Y' : 'N';
         setData(newData);
+
+        if (newData[index].modelId === 0) {
+            return;
+        }
+
+        const request: UpdateActiveFlagRequest = {
+            modelId: newData[index].modelId,
+            activeFlag: checked ? 'Y' : 'N',
+        };
+        
+        try {
+            await updateActiveFlag(request);
+        } catch (error) {
+            console.error('Failed to update active flag:', error);
+        }
+
     };
 
     const handleAddRow = () => {
@@ -237,20 +269,65 @@ const ComponentsTab2 = () => {
         const day = String(today.getDate()).padStart(2, '0');
         const currentDate = `${year}-${month}-${day}`;
 
-        const newRowId = crypto.randomUUID(); // Generate unique ID
+        const newRowId = generateUUID(); // Generate unique ID
         const newRow = {
+            // id: newRowId,
+            // field: '',
+            // dataName: '',
+            // registerDate: currentDate,
+            // icon: '',
+            // color: '',
+            // display: true,
+            // actions: false,
             id: newRowId,
-            field: '',
-            dataName: '',
-            registerDate: currentDate,
-            icon: '',
+            modelId: 0,
+            techDivId: 0,
+            techDivName: '',
+            fileName: '',
+            filePath: '',
+            csvUpdatedDate: currentDate,
+            iconName: '',
+            iconPath: '',
+            displayOrder: 0,
             color: '',
-            display: true,
-            actions: false,
+            activeFlag: 'N',
+            actions: false
         };
 
         setData((prevData) => [...prevData, newRow]);
         setNewRowIds((prev) => [...prev, newRowId]);
+    };
+
+    const handleCreateModel = async (row: ManageDataWithId) => {
+        try {
+            const reqDTO: CreateModelRequest = {
+                techDivId: Number(row.techDivId) || 116,
+                color: row.color || '#000000',
+                activeFlag: 'Y'
+            };
+
+            await createModel(reqDTO, csvfile, iconfile);
+            fetchGetModels();
+
+            
+            // 성공적으로 생성되면 새로운 행 ID 목록에서 제거
+            setNewRowIds(prev => prev.filter(id => id !== row.id));
+            setIconFile(null);
+            setCsvFile(null);
+            
+            // 필요한 경우 데이터 새로고침
+            // TODO: 새로운 데이터로 테이블 업데이트
+            
+        } catch (error) {
+            console.error('Failed to create model:', error);
+        }
+    };
+
+    const handleCancelNewRow = (rowId: string) => {
+        // 데이터에서 해당 행 제거
+        setData(prevData => prevData.filter(row => row.id !== rowId));
+        // 새로운 행 ID 목록에서 제거
+        setNewRowIds(prev => prev.filter(id => id !== rowId));
     };
 
     const handleDeleteRow = (rowId: string) => {
@@ -264,8 +341,27 @@ const ComponentsTab2 = () => {
         }
     };
 
-    const handleCellChange = (rowIndex: number, columnId: keyof ManageData, value: string) => {
+    const handleCellChange = async (rowIndex: number, columnId: keyof ManageData, value: string) => {
         setData((prevData) => prevData.map((row, idx) => (idx === rowIndex ? { ...row, [columnId]: value } : row)));
+
+        const modelId = data[rowIndex].modelId;
+        const color = value;
+
+        const request: UpdateColorRequest = {
+            modelId: modelId,
+            color: color,
+        };
+
+        if (columnId === 'color' && modelId !== 0) {
+            try {
+                await updateColor(request);
+                
+            } catch (error) {
+                console.error('Failed to update color:', error);
+            }
+        }
+
+
     };
 
     const handleBackCurrent = () => {
@@ -377,6 +473,38 @@ const ComponentsTab2 = () => {
         console.log('response api keyword link', response)
     };
 
+
+    const fetchGetModels = async () => {
+        
+        // 전체 데이터를 다시 불러오기 위해 useDateTable hook의 loadData 함수를 호출
+        const modelsResponse = (await getModels({upCodeId: 112})) as unknown as DataModelsResponse[];
+
+        // 새로운 데이터로 포맷팅
+        const formattedData: ManageData[] = modelsResponse
+            .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0))
+            .map((item) => ({
+                modelId: item.modelId,
+                techDivId: item.techDivId,
+                techDivName: item.techDivName || '',
+                fileName: item.fileName,
+                filePath: item.filePath || '',
+                csvUpdatedDate: item.csvUpdatedDate.split("T")[0],
+                iconName: item.iconName,
+                iconPath: item.iconPath || '',
+                displayOrder: item.displayOrder,
+                color: item.color,
+                activeFlag: item.activeFlag,
+                actions: true,
+        }));
+
+        // 데이터 상태 업데이트
+        setData(formattedData.map(item => ({
+            ...item,
+            id: generateUUID()
+        })));
+    }
+
+
     const columns = useMemo<MRT_ColumnDef<ManageData>[]>(
         () => [
             {
@@ -392,20 +520,43 @@ const ComponentsTab2 = () => {
                 accessorKey: 'techDivName',
                 header: '분야',
                 textAlign: 'center',
-                Cell: ({ cell }) => (
-                    <div className="whitespace-nowrap text-center">
-                        {cell.getValue() as string || '-'}
-                    </div>
-                ),
+                Cell: ({ cell, row }) => {
+                    const handleChange = (newValue: string) => {
+                        handleCellChange(row.index, 'techDivName', newValue);
+                    };
+            
+                    return (
+                        <div className="w-32 flex items-center justify-center">
+                            <input
+                                type="text"
+                                value={cell.getValue() as string || '-'}
+                                onChange={(e) => handleChange(e.target.value)}
+                                className="rounded border px-2 py-1 text-center w-full"
+                            />
+                        </div>
+                    );
+                },
             },
             {
                 accessorKey: 'fileName',
                 header: '데이터',
                 Cell: ({ cell, row }) => {
+                    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+                    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+                        const file = e.target.files?.[0] || null;
+                        setCsvFile(file);
+
+                        if (file) {
+                            setSelectedFile(file);
+                            handleFileChange(e);
+                        }
+                    };
+
                     return (
                         <div className="whitespace-nowrap">
                             {cell.getValue() ? (
-                                <div className="flex w-full items-center justify-between">
+                                <div className="flex items-center justify-between">
                                     <p className="">{row.original.fileName}</p>
                                     <Box className="flex gap-1">
                                         <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={() => { setModelId(row.original.modelId); setChangeFile(true) }}>
@@ -421,18 +572,18 @@ const ComponentsTab2 = () => {
                                 </div>
                             ) : (
                                 <div className="flex items-center gap-2">
-                                    <form className="flex items-center gap-4">
-                                        <div className="flex grow items-center">
+                                    <form className="flex items-center gap-4 w-full">
+                                        <div className="flex-grow">
                                             <input
                                                 type="text"
                                                 id="attachment"
-                                                placeholder="파일명을 입력해주세요"
-                                                value={file ? file.name : ''}
+                                                placeholder="파일을 첨부해주세요"
+                                                value={selectedFile?.name || ''}
                                                 readOnly
-                                                className="block w-28 rounded border px-2 py-1"
+                                                className="block w-full rounded border px-2 py-1 text-center"
                                             />
                                         </div>
-                                        <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
+                                        <input ref={fileInputRef} id="fileInput" type="file" accept=".csv" onChange={handleFileSelect} className="hidden" />
                                         <Button className="btn btn-primary h-auto text-nowrap px-3 py-1 text-[8px]" onClick={handleUploadClick}>
                                             파일첨부
                                         </Button>
@@ -458,10 +609,15 @@ const ComponentsTab2 = () => {
                 header: '기술아이콘',
                 Cell: ({ cell, row }) => {
                     const fileInputRef = React.useRef<HTMLInputElement>(null);
+                    const [fileName, setFileName] = React.useState(row.original.iconName || '');
             
                     const handleUpdateIconImg = async (file: File) => {
                         if (!file) return;
-            
+                        
+                        if (row.original.modelId === 0) {
+                            return;
+                        }
+                
                         const reqDTO = {
                             modelId: row.original.modelId,
                         };
@@ -470,32 +626,7 @@ const ComponentsTab2 = () => {
                             const response = await updateIconImg(file, reqDTO);
                             console.log('API 호출 결과:', response);
                             
-                            // 전체 데이터를 다시 불러오기 위해 useDateTable hook의 loadData 함수를 호출
-                            const modelsResponse = (await getModels({upCodeId: 112})) as unknown as DataModelsResponse[];
-                            
-                            // 새로운 데이터로 포맷팅
-                            const formattedData: ManageData[] = modelsResponse
-                                .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0))
-                                .map((item) => ({
-                                    modelId: item.modelId,
-                                    techDivId: item.techDivId,
-                                    techDivName: item.techDivName || '',
-                                    fileName: item.fileName,
-                                    filePath: item.filePath || '',
-                                    csvUpdatedDate: item.csvUpdatedDate.split("T")[0],
-                                    iconName: item.iconName,
-                                    iconPath: item.iconPath || '',
-                                    displayOrder: item.displayOrder,
-                                    color: item.color,
-                                    activeFlag: item.activeFlag,
-                                    actions: true,
-                            }));
-
-                            // 데이터 상태 업데이트
-                            setData(formattedData.map(item => ({
-                                ...item,
-                                id: generateUUID()
-                            })));
+                            fetchGetModels();
 
                         } catch (error) {
                             console.error('API 호출 오류:', error);
@@ -504,9 +635,13 @@ const ComponentsTab2 = () => {
                     
                     // 파일 선택 이벤트 처리
                     const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-                        const file = e.target.files?.[0];
+                        const file = e.target.files?.[0] || null;
+
+                        setIconFile(file);
+
                         if (file) {
-                            await handleUpdateIconImg(file); // 파일 선택 시 바로 API 호출
+                            setFileName(file.name);
+                            await handleUpdateIconImg(file);
                         }
                     };
             
@@ -516,30 +651,28 @@ const ComponentsTab2 = () => {
                     };
             
                     return (
-                        <>
-                            {cell.getValue() ? (
-                                <div className="flex w-full items-center justify-between gap-3">
-                                    <p className="whitespace-nowrap">{row.original.iconName}</p>
-                                    <input
-                                        type="file"
-                                        ref={fileInputRef}
-                                        onChange={handleFileSelect}
-                                        accept="image/*"
-                                        className="hidden"
-                                    />
-                                    <Button
-                                        className="btn btn-success h-auto min-w-8 whitespace-nowrap px-3 py-1 text-[8px]"
-                                        onClick={handleChangeClick}
-                                    >
-                                        변경
-                                    </Button>
-                                </div>
+                        <div className="flex w-full items-center justify-between gap-3">
+                            {fileName ? (
+                                <p className="whitespace-nowrap">{fileName}</p>
                             ) : (
-                                <div className="flex items-center gap-2">
-                                    <p>파일이 없습니다.</p>
-                                </div>
+                                <p className="whitespace-nowrap text-gray-500">파일을 첨부해주세요</p>
                             )}
-                        </>
+                        
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                onChange={handleFileSelect}
+                                accept="image/*"
+                                className="hidden"
+                            />
+
+                            <Button
+                                className="btn btn-success h-auto min-w-8 whitespace-nowrap px-3 py-1 text-[8px]"
+                                onClick={handleChangeClick}
+                            >
+                                {fileName ? '변경' : '첨부'}
+                            </Button>
+                        </div>
                     );
                 },
                 size: 200,
@@ -550,16 +683,20 @@ const ComponentsTab2 = () => {
                 header: '색상',
                 Cell: ({ cell, row }) => {
                     const colorValue = cell.getValue() as string;
+                    const defaultColor = colorValue.startsWith('#') ? colorValue : `#${colorValue}`;
+                    const finalColor = defaultColor === '#' ? '#000000' : defaultColor;
+
                     return (
                         <ColorPicker
-                            value={colorValue.startsWith('#') ? colorValue : `#${colorValue}`}
+                            value={finalColor}
                             onChange={(newColor) => handleCellChange(row.index, 'color', newColor)}
-                            showButton={true} // 색상 변경 버튼 활성화
+                            showButton={true}
                         />
                     );
                 },
                 size: 60,
             },
+
             {
                 accessorKey: 'activeFlag',
                 header: '표시',
@@ -579,32 +716,48 @@ const ComponentsTab2 = () => {
                 id: 'actions',
                 header: '관리',
                 Cell: ({ row }) => {
-                    const { actions } = row.original.actions;
                     const isNewRow = newRowIds.includes((row.original as ManageDataWithId).id);
-
+            
                     return (
-                        <>
-                            {actions ? (
-                                <Box className="flex gap-1">
-                                    <Button className="btn btn-success h-auto text-nowrap px-3 py-1 text-[8px]" onClick={() => setOpenCalssify(true)}>
+                        <Box className="flex gap-1" style={{ justifyContent: 'center' }}>
+                            {!row.original.actions ? (
+                                <>
+                                    <Button 
+                                        className="btn btn-success h-auto text-nowrap px-5 py-1 text-[8px]" 
+                                        onClick={() => handleCreateModel(row.original as ManageDataWithId)}
+                                    >
+                                        확인
+                                    </Button>
+                                    <Button 
+                                        className="btn btn-secondary h-auto text-nowrap px-5 py-1 text-[8px]"
+                                        onClick={() => handleCancelNewRow((row.original as ManageDataWithId).id)}
+                                    >
+                                        취소
+                                    </Button>
+                                </>
+                            ) : (
+                                <>
+                                    <Button 
+                                        className="btn btn-success h-auto text-nowrap px-3 py-1 text-[8px]" 
+                                        onClick={() => setOpenCalssify(true)}
+                                    >
                                         분류설정
                                     </Button>
-                                    <Button onClick={loadKeywordLinks} className="btn btn-secondary h-auto text-nowrap px-3 py-1 text-[8px]">
+                                    <Button 
+                                        onClick={loadKeywordLinks} 
+                                        className="btn btn-secondary h-auto text-nowrap px-3 py-1 text-[8px]"
+                                    >
                                         로드맵 전략맵 키워드 연결
                                     </Button>
-                                    <Button className="btn btn-danger h-auto text-nowrap px-3 py-1 text-[8px]">분야삭제</Button>
-                                </Box>
-                            ) : (
-                                <Box className="flex justify-center gap-1">
-                                    <Button className="btn btn-primary h-auto px-3 py-1 text-[8px]">확인</Button>
-                                    {isNewRow && (
-                                        <Button className="btn btn-dark h-auto px-3 py-1 text-[8px]" onClick={() => handleDeleteRow((row.original as ManageDataWithId).id)}>
-                                            취소
-                                        </Button>
-                                    )}
-                                </Box>
+                                    <Button 
+                                        className="btn btn-danger h-auto text-nowrap px-3 py-1 text-[8px]"
+                                        onClick={() => handleDeleteRow((row.original as ManageDataWithId).id)}
+                                    >
+                                        분야삭제
+                                    </Button>
+                                </>
                             )}
-                        </>
+                        </Box>
                     );
                 },
                 enableSorting: false,
@@ -634,10 +787,20 @@ const ComponentsTab2 = () => {
     //     console.log('response', response)
     // }
 
+    // 드래그 앤 드롭 후 순서 업데이트 처리
+    const handleOrderUpdate = async (reorderedData: ManageDataWithId[]) => {
+        try {
+            const updateRequests = reorderedData.map((item, index) => ({
+                modelId: item.modelId,
+                displayOrder: index + 1
+            }));
 
-
-
-
+            await updateDisplayOrder(updateRequests);
+            setData(reorderedData);
+        } catch (error) {
+            console.error('Failed to update display order:', error);
+        }
+    };
 
     return (
         <>
@@ -664,8 +827,13 @@ const ComponentsTab2 = () => {
                                 onDragEnd: () => {
                                     const { draggingRow, hoveredRow } = table.getState();
                                     if (hoveredRow && draggingRow) {
-                                        data.splice((hoveredRow as MRT_Row<ManageData>).index, 0, data.splice(draggingRow.index, 1)[0]);
-                                        setData([...data]);
+                                        const newData = [...data];
+                                        newData.splice(
+                                            (hoveredRow as MRT_Row<ManageData>).index,
+                                            0,
+                                            newData.splice(draggingRow.index, 1)[0]
+                                        );
+                                        handleOrderUpdate(newData);
                                     }
                                 },
                             })}
@@ -700,9 +868,9 @@ const ComponentsTab2 = () => {
                                 {viewModels.map((model) => (
                                     <div className="flex flex-col items-center justify-center gap-2 border-r border-t p-4">
                                         {model.name}
-                                        <div className="mb-4">
+                                        {/* <div className="mb-4">
                                             <Image src="/assets/images/block1.png" alt="Block Model" width={24} height={24} />
-                                        </div>
+                                        </div> */}
                                     </div>
                                 ))}
                             </div>

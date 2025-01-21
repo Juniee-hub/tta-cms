@@ -10,7 +10,9 @@ import {
     IctPlanMastersResponse,
     KeywordLinkResponse,
     KeywordLinksResponse,
-    LevelResponse,
+    ModelDropDownResponse,
+    LevelEntrysResponse,
+    LevelDropDownResponse,
     RoadmapsDetailsResponse,
     RoadmapsDetailResponse,
     RoadmapsResponse,
@@ -30,6 +32,7 @@ import {
     CreateSurveyRequest,
     DeleteDetailsUtilizationmapsRequest,
     DeleteEntryRequest,
+    CreateModelRequest,
     DeleteKeywordLinkRequest,
     DeleteRoadmapsDetailsRequest,
     DeleteRoadmapsRequest,
@@ -40,7 +43,9 @@ import {
     IctPlanDetailRequest,
     KeywordLinkRequest,
     KeywordLinksRequest,
-    LevelRequest,
+    getModelDropDownRequest,
+    getLevelDropDownRequest,
+    getLevelEntrysRequest,
     RoadmapDetailsCreateDTORequest,
     RoadmapDetailsUpdateDTORequest,
     RoadmapRequestCreateDTO,
@@ -54,10 +59,14 @@ import {
     UpdateDatasRequest,
     UpdateCSVFileRequest,
     GetViewModelsRequest,
+    GetEntryRequest,
     UpdateEntryRequest,
     UpdateKeywordLinkRequest,
     GetModelRequest,
     UpdateIconImgRequest,
+    UpdateColorRequest,
+    UpdateActiveFlagRequest,
+    UpdateDisplayOrderRequest,
     UpdateModelRequest,
     UpdateSurveyDetailRequest,
     UpdateSurveyRequest,
@@ -171,16 +180,36 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/strategy/cms/models/update-icon-img', formData, 'multipart/form-data');
     };
 
-    const updateModel = async (request: UpdateModelRequest): Promise<any> => {
-        return postData<any>('/api/v1/strategy/cms/models/datas/update-model', request);
+    const updateColor = async (request: UpdateColorRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/models/update-model-color', request);
     };
+
+    const updateActiveFlag = async (request: UpdateActiveFlagRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/models/update-model-active-flag', request);
+    };
+
+    const updateDisplayOrder = async (request: UpdateDisplayOrderRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/models/update-display-order', request);
+    };
+
+    // const updateModel = async (request: UpdateModelRequest): Promise<any> => {
+    //     return postData<any>('/api/v1/strategy/cms/models/datas/update-model', request);
+    // };
     
     const updateViewModel = async (request: UpdateViewModelRequest): Promise<any> => {
         return postData<any>('/api/v1/strategy/cms/models/update-view-model', request);
     };
     
-    const getLevel = async (request: LevelRequest): Promise<LevelResponse> => {
-        return postData<LevelResponse>('/api/v1/strategy/cms/models/datas/get-level', request);
+    const getModelDropDown = async (request: getModelDropDownRequest): Promise<ModelDropDownResponse> => {
+        return postData<ModelDropDownResponse>('/api/v1/strategy/cms/models/get-models-drop-down', request);
+    };
+    
+    const getLevelDropDown = async (request: getLevelDropDownRequest): Promise<LevelDropDownResponse> => {
+        return postData<LevelDropDownResponse>('/api/v1/strategy/cms/models/get-levels-drop-down', request);
+    };
+    
+    const getLevelEntrys = async (request: getLevelEntrysRequest): Promise<LevelEntrysResponse> => {
+        return postData<LevelEntrysResponse>('/api/v1/strategy/cms/models/get-level-entrys', request);
     };
     
     const updateDatas = async (request: UpdateDatasRequest): Promise<UpdateDatasResponse> => {
@@ -201,16 +230,25 @@ export const useApiPortals = () => {
         return postData<GetViewModelsResponse>('/api/v1/strategy/cms/models/get-view-models', request  );
     };
 
+    const getEntry = async (request: GetEntryRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/models/get-entrys', request);
+    };
+
     const updateEntry = async (request: UpdateEntryRequest): Promise<any> => {
-        return postData<any>('/api/v1/strategy/cms/models/datas/update-entry', request);
+        return postData<any>('/api/v1/strategy/cms/models/update-entry', request);
     };
 
     const createEntry = async (request: CreateEntryRequest): Promise<CreateEntryResponse> => {
-        return postData<CreateEntryResponse>('/api/v1/strategy/cms/models/datas/create-entry', request);
+        return postData<CreateEntryResponse>('/api/v1/strategy/cms/models/create-entry', request);
     };
-
+    
     const deleteEntry = async (request: DeleteEntryRequest): Promise<DeleteEntryResponse> => {
-        return postData<DeleteEntryResponse>('/api/v1/strategy/cms/models/datas/delete-entry', request);
+        return postData<DeleteEntryResponse>('/api/v1/strategy/cms/models/delete-entry', request);
+    };
+    
+    const createModel = async (reqDTO: CreateModelRequest, csvFile: File | null, iconFile: File | null): Promise<any> => {
+        const formData = createModelFormData(csvFile, iconFile, reqDTO);
+        return postData<any>('/api/v1/strategy/cms/models/create-model', formData, 'multipart/form-data');
     };
 
     const getKeywordLinks = async (request: KeywordLinksRequest): Promise<KeywordLinksResponse> => {
@@ -329,6 +367,39 @@ export const useApiPortals = () => {
         return formData;
     };
 
+    const createModelFormData = (csvFile: File | null, iconFile: File | null, reqDTO: any): FormData => {
+        const formData = new FormData();
+
+        if (csvFile instanceof File) {
+            formData.append("csvFile", csvFile);
+        } else {
+            const emptyFile = new Blob([], { type: 'application/octet-stream' });
+            formData.append("csvFile", emptyFile, 'empty-file');
+        }
+
+        if (iconFile instanceof File) {
+            formData.append("iconFile", iconFile);
+        } else {
+            const emptyFile = new Blob([], { type: 'application/octet-stream' });
+            formData.append("iconFile", emptyFile, 'empty-file');
+        }
+
+        // 'files' 키가 있는지 확인
+        if (!formData.has("csvFile")) {
+            const emptyFile = new Blob([], { type: 'application/octet-stream' });
+            formData.append("csvFile", emptyFile, 'empty-file');
+        }
+        if (!formData.has("iconFile")) {
+            const emptyFile = new Blob([], { type: 'application/octet-stream' });
+            formData.append("iconFile", emptyFile, 'empty-file');
+        }
+
+        // Append the request DTO as a string
+        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
+
+        return formData;
+    };
+
     return {
         postRoadmaps,
         postRoadmap,
@@ -350,15 +421,22 @@ export const useApiPortals = () => {
         getDetailUtilizationmaps,
         getModels,
         updateIconImg,
+        updateColor,
+        updateActiveFlag,
+        updateDisplayOrder,
         DownloadCSVFile,
         getViewModels,
-        updateModel,
+        // updateModel,
         updateViewModel,
-        getLevel,
+        getModelDropDown,
+        getLevelDropDown,
+        getLevelEntrys,
         updateDatas,
         updateCSVFile,
+        getEntry,
         updateEntry,
         deleteEntry,
+        createModel,
         createEntry,
         getKeywordLinks,
         getIctPlanMasters,

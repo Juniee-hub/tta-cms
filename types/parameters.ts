@@ -359,20 +359,43 @@ export interface UpdateIconImgRequest {
     modelId: number;
 }
 
+export interface UpdateColorRequest {
+    modelId: number;
+    color: string;
+}
+
+export interface UpdateActiveFlagRequest {
+    modelId: number;
+    activeFlag: string;
+}
+
+export type UpdateDisplayOrderRequest = {
+    modelId: number;
+    displayOrder: number;
+}[];
+
 export interface UpdateModelRequest {
     codeId: number;
     flag: string;
 }
 
-export interface UpdateViewModelRequest {
-    activeFlag1: string;
-    activeFlag2: string;
-    activeFlag3: string;
+export type UpdateViewModelRequest = {
+    codeId: number;
+    flag: string;
+}[]
+
+export interface getModelDropDownRequest {
+    upCodeId: number;
 }
 
-export interface LevelRequest {
-    levelId: number;
+export interface getLevelDropDownRequest {
     modelId: number;
+    lv: number;
+    upLevelId: null;
+}
+
+export interface getLevelEntrysRequest {
+    levelId: number;
 }
 
 export interface UpdateDatasRequest {
@@ -387,19 +410,23 @@ export interface GetViewModelsRequest {
     upCodeId: number;
 }
 
+export interface GetEntryRequest {
+    keyword: string;
+}
+
 export interface UpdateEntryRequest {
     entryId: number;
-    stdOrg: string;
-    stdOrg1: string;
-    stdOrg2: string;
-    stdOrg3: string;
+    // stdOrg: string;
+    stdOrg1: string | '';
+    stdOrg2: string | '';
+    stdOrg3: string | '';
     stdNum: string;
     stdName: string;
     stdDesc: string;
-    url: string;
+    url: string | null;
     acceptedYear: string;
-    fusionService: number;
-    displayOrder: number;
+    fusionService: number | '';
+    // displayOrder: number;
 }
 
 export interface DeleteEntryRequest {
@@ -425,6 +452,12 @@ export interface CreateEntryRequest {
     acceptedYear: string;
     fusionService: number;
     displayOrder: number;
+}
+
+export interface CreateModelRequest {
+    techDivId: number;
+    color: string;
+    activeFlag: string;
 }
 
 export interface KeywordLinksRequest {

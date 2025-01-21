@@ -172,10 +172,33 @@ export interface DataModelsResponse {
     activeFlag: string;
 }
 
-export interface LevelResponse {
-    code: '3';
-    message: string;
-}
+export type ModelDropDownResponse = {
+    modelId: number;
+    techDivName: string;
+}[]
+
+export type LevelDropDownResponse = {
+    levelId: number;
+    lv: number;
+    name: string;
+}[]
+
+export type LevelEntrysResponse {
+    entryId: number;
+    levelId: number;
+    categoryName: string;
+    stdOrg: string;
+    stdOrg1: string;
+    stdOrg2: string;
+    stdOrg3: string;
+    stdNum: string;
+    stdName: string;
+    stdDesc: string;
+    url: string;
+    acceptedYear: string;
+    fusionService: number;
+    displayOrder: number;
+}[]
 
 export interface UpdateDatasResponse {
     entryId: number;
@@ -199,7 +222,7 @@ export interface GetViewModelsResponse {
     codeId: number;
     name: string;
     flag: string;
-}
+}[]
 
 export interface DeleteEntryResponse {
     success: boolean;
