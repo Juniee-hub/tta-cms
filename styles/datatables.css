@@ -1,9 +1,13 @@
 table > thead > tr > th,
 table > tbody > tr > td {
-    @apply !px-4 !py-3 text-sm;
+    @apply !px-4 !py-3 text-body-sm;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 1000px;
 }
 table > thead > tr > th.mantine-187dsit {
-    background-color: rgb(224 230 237 / 0.3);
+    background-color: #DDE7EE;
 }
 .datatables table tbody tr {
     @apply bg-white dark:!border-[#191e3a] dark:bg-black;
