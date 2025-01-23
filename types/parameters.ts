@@ -501,25 +501,20 @@ export interface CreateRoadmapLinkRequest {
 
 export interface UpdateKeywordLinkRequest {
     keywordLinkId: number;
-    techField: number;
-    subCodeId: number;
+    techFieldId: number;
     version: number;
+    ictDetailId: number;
     targetTechName: string;
     startPage: number;
     endPage: number;
-    ictDetailId: number;
-    levelId: number;
-    levelId1: number;
-    levelId2: number;
-    levelId3: number;
-    levelId4: number;
-    levelId5: number;
-    itemList: {
+    
+    focusedStdItems:  {
+        focusedStdItemId: number;
         itemName: string;
         startPage: number;
         endPage: number;
-        focusedStdItemId: number;
     }[];
+    deleteFocusedStdItems: number[];
 }
 
 export interface FusionServiceEntryRequest {

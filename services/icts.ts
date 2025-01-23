@@ -281,7 +281,7 @@ export const useApiPortals = () => {
     };
 
     const updateKeywordLink = async (request: UpdateKeywordLinkRequest): Promise<UpdateKeywordLinkResponse> => {
-        return postData<UpdateKeywordLinkResponse>('/api/v1/strategy/cms/models/datas/update-keyword-link', request);
+        return postData<UpdateKeywordLinkResponse>('/api/v1/strategy/cms/models/datas/keywords/update-roadmap-link', request);
     };
 
     const getFusionService = async (): Promise<FusionServiceResponse> => {
