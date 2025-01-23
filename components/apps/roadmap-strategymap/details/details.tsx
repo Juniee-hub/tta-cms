@@ -56,6 +56,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     const [checkmodalDetail, setModalDetailCheck] = useState(false);
     const [deletemodeDetail, setDeleteModeDetail] = useState(false);
     const [createmodeDetail, setCreateModeDetail] = useState(false);
+    const [selectedPdfUrl, setSelectedPdfUrl] = useState('');
 
     // Refs
     const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -81,6 +82,8 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         postCreateRoadmapsDetails,
         postUpdateRoadmapsDetails,
         postDeleteRoadmapsDetails,
+        RoadmpaPDFViewer,
+        RoadmpaPDFDownload,
     } = useApiPortals();
 
     // Table Columns
@@ -168,11 +171,52 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         window.location.href = '/apps/roadmap-strategymap';
     };
 
-    const handleDownloadClick = async (fileDownloadApi: string) => {
+    const handleDownloadClick = async (detailId: number) => {
         try {
-            window.open(fileDownloadApi, '_blank');
+            const response = await RoadmpaPDFDownload(detailId);
+            
+            let filename = 'download.pdf';
+            
+            try {
+                const detailInfo = await getDetailRoadmap({ detailId: detailId });
+                if (detailInfo.fileName) {
+                    filename = detailInfo.fileName;
+                }
+            } catch (error) {
+                console.error('파일명 가져오기 오류:', error);
+            }
+
+
+            const blob = new Blob([response.data], { 
+                type: 'application/pdf'
+            });
+            
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            
+            document.body.appendChild(link);
+            link.click();
+            
+            setTimeout(() => {
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }, 100);
         } catch (error) {
-            console.error('Error downloading file:', error);
+            console.error('PDF 다운로드 오류:', error);
+        }
+    };
+
+    const handlePDFView = async (detailId: number) => {
+        try {
+            const response = await RoadmpaPDFViewer(detailId);
+            const blob = new Blob([response.data], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            setSelectedPdfUrl(url);
+            setIsOpenPDF(true);
+        } catch (error) {
+            console.error('PDF 보기 오류:', error);
         }
     };
 
@@ -390,25 +434,23 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                             render: ({ downloadCount }) => (downloadCount || 0).toLocaleString(),
                         },
                         {
-                            accessor: 'fileViewerApi',
+                            accessor: 'detailId',
                             title: 'PDF보기',
-                            render: ({ fileViewerApi }) => (
+                            render: ({ detailId }) => (
                                 <div className="flex justify-center">
-                                    {fileViewerApi && (
-                                        <button onClick={() => setIsOpenPDF(true)}>
-                                            <IconPdf />
-                                        </button>
-                                    )}
+                                    <button onClick={() => handlePDFView(detailId)}>
+                                        <IconPdf />
+                                    </button>
                                 </div>
                             ),
                             textAlign: 'center',
                         },
                         {
-                            accessor: 'fileDownloadApi',
+                            accessor: 'detailId',
                             title: '파일',
-                            render: ({ fileDownloadApi }) => (
-                                <div className="flex cursor-pointer justify-center" onClick={() => handleDownloadClick(fileDownloadApi)}>
-                                    {fileDownloadApi && <IconPdf />}
+                            render: ({ detailId }) => (
+                                <div className="flex cursor-pointer justify-center" onClick={() => handleDownloadClick(detailId)}>
+                                    <IconPdf />
                                 </div>
                             ),
                             textAlign: 'center',
@@ -468,7 +510,13 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
 
                                         <div className="p-5">
                                             <div className="h-[80vh] w-full">
-                                                <iframe src="/file_example_1.pdf" className="h-full w-full" title="PDF Document" />
+                                                <iframe 
+                                                    src={selectedPdfUrl}
+                                                    width="100% "
+                                                    height="100%"
+                                                    style={{ border: "none" }}
+                                                    title="PDF Viewer"
+                                            />
                                             </div>
                                         </div>
                                     </Dialog.Panel>
@@ -479,7 +527,11 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                 </Transition>
 
                 <Transition appear show={showDialogDetail} as={Fragment}>
-                    <Dialog as="div" open={showDialogDetail} onClose={() => setShowDialogDetail(false)} className="relative z-50">
+                    <Dialog as="div" open={showDialogDetail} onClose={() => {
+                        setShowDialogDetail(false);
+                        setFormDataDetails(defaultFormDataDetails);
+                        setFile(null);
+                    }} className="relative z-50">
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -506,7 +558,11 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                     <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                         <button
                                             type="button"
-                                            onClick={() => setShowDialogDetail(false)}
+                                            onClick={() => {
+                                                setShowDialogDetail(false);
+                                                setFormDataDetails(defaultFormDataDetails);
+                                                setFile(null);
+                                            }}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
@@ -647,6 +703,8 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                             } else {
                                                                 handleCreateDetail();
                                                             }
+                                                            setFormDataDetails(defaultFormDataDetails);
+                                                            setFile(null);
                                                         }}
                                                     >
                                                         {isEditDetail ? '수정' : '등록'}

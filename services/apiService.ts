@@ -24,7 +24,7 @@ export const useApi = () => {
     }
 
     try {
-      const response = await axiosInstance.get(url.replace("http://211.253.241.175:8090", "http://14.34.53.218:47108"), {
+      const response = await axiosInstance.get(url, {
         params,
         responseType: 'blob', // receive blob data
       });
@@ -33,6 +33,36 @@ export const useApi = () => {
     } catch (error) {
       handleApiError(error);
       throw error;
+    }
+  };
+
+  const getPdfFile = async <T>(url: string, params?: Record<string, any>): Promise<{ data: Blob; headers: any; filename: string }> => {
+    if (!url) {
+        throw new Error('URL is required');
+    }
+
+    try {
+        const response = await axiosInstance.get(url, {
+            params,
+            responseType: 'arraybuffer',
+            headers: {
+                'Accept': 'application/octet-stream'
+            }
+        });
+
+
+        const blob = new Blob([response.data], { 
+            type: 'application/pdf'
+        });
+
+        return {
+            data: blob,
+            headers: response.headers,
+            filename: ''
+        };
+    } catch (error) {
+        handleApiError(error);
+        throw error;
     }
   };
 
@@ -140,6 +170,7 @@ export const useApi = () => {
   };
   return {
     getImageFile,
+    getPdfFile,
     getData,
     postData,
     putData,

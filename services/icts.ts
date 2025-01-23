@@ -45,6 +45,7 @@ import {
     IctPlanVersionRequest,
     IctPlanDetailRequest,
     CreateRoadmapLinkRequest,
+    CreateStrategyLinkRequest,
     KeywordLinkRequest,
     KeywordLinksRequest,
     getModelDropDownRequest,
@@ -65,7 +66,8 @@ import {
     GetViewModelsRequest,
     GetEntryRequest,
     UpdateEntryRequest,
-    UpdateKeywordLinkRequest,
+    UpdateKeywordRoadmapLinkRequest,
+    UpdateKeywordStrategyLinkRequest,
     GetModelRequest,
     UpdateIconImgRequest,
     UpdateColorRequest,
@@ -85,7 +87,7 @@ import {
 import { useApi } from './apiService';
 
 export const useApiPortals = () => {
-    const { postData, getData, getImageFile } = useApi();
+    const { postData, getData, getImageFile, getPdfFile } = useApi();
 
     //get-roadmaps
     const postRoadmaps = async (request: RoadmapsRequest, page = 0, size = 20): Promise<RoadmapsResponse> => {
@@ -128,6 +130,27 @@ export const useApiPortals = () => {
     const getDetailRoadmap = async (request: RoadmapsDetailRequest): Promise<RoadmapsDetailResponse> => {
         return postData<RoadmapsDetailResponse>('/api/v1/strategy/cms/roadmaps/details/get-detail', request);
     };
+
+    const RoadmpaPDFViewer = async (detailId: number): Promise<{ data: Blob; headers: Headers }> => {
+        const url = `/api/v1/strategy/cms/roadmaps/file/viewer/${detailId}`;
+        return getPdfFile<Blob>(url);
+    };
+
+    const RoadmpaPDFDownload = async (detailId: number): Promise< { data: Blob; headers: Headers } > => {
+        const url = `/api/v1/strategy/cms/roadmaps/file/download/${detailId}`;
+        return getPdfFile<Blob>(url);
+    };
+
+    const UtilizationPDFViewer = async (detailId: number): Promise< { data: Blob; headers: Headers } > => {
+        const url = `/api/v1/strategy/cms/utilizationmaps/file/viewer/${detailId}`;
+        return getPdfFile<Blob>(url);
+    };
+
+    const UtilizationPDFDownload = async (detailId: number): Promise< { data: Blob; headers: Headers } > => {
+        const url = `/api/v1/strategy/cms/utilizationmaps/file/download/${detailId}`;
+        return getPdfFile<Blob>(url);
+    };
+
 
     //get-utilizationmaps
     const postUtilizationmaps = async (request: UtilizationmapsRequest, page = 0, size = 20): Promise<UtilizationmapsResponse> => {
@@ -280,16 +303,24 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/strategy/cms/models/datas/keywords/create-roadmap-link', request);
     };
 
-    const updateKeywordLink = async (request: UpdateKeywordLinkRequest): Promise<UpdateKeywordLinkResponse> => {
+    const createStrategyLink = async (request: CreateStrategyLinkRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/models/datas/keywords/create-strategy-link', request);
+    };
+
+    const updateRoadmapKeywordLink = async (request: UpdateKeywordRoadmapLinkRequest): Promise<UpdateKeywordLinkResponse> => {
         return postData<UpdateKeywordLinkResponse>('/api/v1/strategy/cms/models/datas/keywords/update-roadmap-link', request);
     };
 
+    const updateStrategyKeywordLink = async (request: UpdateKeywordStrategyLinkRequest): Promise<UpdateKeywordLinkResponse> => {
+        return postData<UpdateKeywordLinkResponse>('/api/v1/strategy/cms/models/datas/keywords/update-strategy-link', request);
+    };
+
     const getFusionService = async (): Promise<FusionServiceResponse> => {
-        return postData<FusionServiceResponse>('/api/v1/strategy/cms/models/datas/get-fusion-service', {});
+        return postData<FusionServiceResponse>('/api/v1/strategy/cms/fusions/get-fusions', {});
     };
 
     const getFusionServiceEntry = async (request: FusionServiceEntryRequest): Promise<FusionServiceEntryResponse> => {
-        return postData<FusionServiceEntryResponse>('/api/v1/strategy/cms/models/datas/get-fusion-service-entry', request);
+        return postData<FusionServiceEntryResponse>('/api/v1/strategy/cms/fusions/get-fusion-entrys', request);
     };
 
     const getUpdateDataLevels = async (request: UpdateDataLevelsRequest): Promise<UpdateDataLevelsResponse> => {
@@ -414,6 +445,10 @@ export const useApiPortals = () => {
         postRoadmap,
         getDetailsRoadmaps,
         getDetailRoadmap,
+        RoadmpaPDFViewer,
+        RoadmpaPDFDownload,
+        UtilizationPDFViewer,
+        UtilizationPDFDownload,
         getRoadmapImage,
         postUpdateRoadmaps,
         postCreateRoadmaps,
@@ -451,7 +486,9 @@ export const useApiPortals = () => {
         getIctPlanVersions,
         getIctPlanDetails,
         createRoadmapLink,
-        updateKeywordLink,
+        createStrategyLink,
+        updateRoadmapKeywordLink,
+        updateStrategyKeywordLink,
         getFusionService,
         getFusionServiceEntry,
         deleteKeywordLink,

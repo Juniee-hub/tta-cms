@@ -492,21 +492,51 @@ export interface CreateRoadmapLinkRequest {
     levelId5: number | null;
     levelId6: number | null;
     levelId7: number | null;
-    version: number | null;
-    ictDetailId: number | null;
+    version: number;
+    ictDetailId: number | string | null;
     targetTechName: string | '';
     startPage: number | null;
     endPage: number | null;
 }
 
-export interface UpdateKeywordLinkRequest {
+export interface CreateStrategyLinkRequest {
+    techFieldId: number;
+    levelId: number | null;
+    levelId1: number | null;
+    levelId2: number | null;
+    levelId3: number | null;
+    levelId4: number | null;
+    levelId5: number | null;
+    levelId6: number | null;
+    levelId7: number | null;
+    version: number | null;
+    ictDetailId: number | string | null;
+    targetTechName: string | '';
+    focusedStdItems: {
+        itemName: string;
+        startPage: number;
+        endPage: number;
+    }[];
+}
+
+export interface UpdateKeywordRoadmapLinkRequest {
     keywordLinkId: number;
     techFieldId: number;
     version: number;
-    ictDetailId: number;
-    targetTechName: string;
-    startPage: number;
-    endPage: number;
+    ictDetailId: number | null;
+    targetTechName: string | null;
+    startPage: number | null;
+    endPage: number | null;
+}
+
+export interface UpdateKeywordStrategyLinkRequest {
+    keywordLinkId: number;
+    techFieldId: number;
+    version: number;
+    ictDetailId: number | null;
+    targetTechName: string | null;
+    startPage: number | null;
+    endPage: number | null;
     
     focusedStdItems:  {
         focusedStdItemId: number;
@@ -518,10 +548,9 @@ export interface UpdateKeywordLinkRequest {
 }
 
 export interface FusionServiceEntryRequest {
-    techField: number;
-    subCodeId: number;
-    description: string;
-    keyWord: string;
+    fusionService: number;
+    searchType: string | '';
+    keyword: string | '';
 }
 
 export interface DeleteKeywordLinkRequest {
