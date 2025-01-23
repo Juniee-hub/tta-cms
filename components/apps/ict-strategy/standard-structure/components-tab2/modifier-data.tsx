@@ -189,7 +189,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                 표준번호로 검색
                             </button>
                             {/* <button type="button" className="btn btn-dark" onClick={() => { setActiveClassification(true); handleGetLevel() }}> */}
-                            <button type="button" className="btn btn-dark" onClick={() => { setActiveClassification(true) }}>
+                            <button type="button" className="btn btn-dark" onClick={() => { setSearch(''); setRecordsData([]); setActiveClassification(true) }}>
                                 분류체계 선택
                             </button>
                         </div>
@@ -206,8 +206,18 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                     textAlign: 'center',
                                     cellsClassName: 'bg-gray-100',
                                     render: (row: EntryData) => (
-                                        <div className="bg-gray-100">
-                                            {row.entryId || '-'}
+                                        <div className="bg-gray-100" style={{ lineHeight: '1.5', minWidth: '200px' }}>
+                                            {row.levelInfos && row.levelInfos.length > 0 && (
+                                                <div className="mt-2">
+                                                    {row.levelInfos
+                                                        .filter(item => item.flag === 'N')
+                                                        .map((item, index) => (
+                                                            <div key={index} className="mb-1">
+                                                                {index === row.levelInfos.filter(item => item.flag === 'N').length - 1 ? item.name : `${item.name} >`}
+                                                            </div>
+                                                        ))}
+                                                </div>
+                                            )}
                                         </div>
                                     ),
                                 },
@@ -217,7 +227,19 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                     textAlign: 'center',
                                     cellsClassName: 'bg-gray-100',
                                     render: (row: EntryData) => (
-                                        <div className="bg-gray-100">{row.levelId || '-'}</div>
+                                        <div className="bg-gray-100" style={{ lineHeight: '1.5', minWidth: '150px' }}>
+                                            {row.levelInfos && row.levelInfos.length > 0 && (
+                                                <div className="mt-2">
+                                                    {row.levelInfos
+                                                        .filter(item => item.flag === 'Y')
+                                                        .map((item, index) => (
+                                                            <div key={index} className="mb-1">
+                                                                {index === row.levelInfos.filter(item => item.flag === 'Y').length - 1 ? item.name : `${item.name} >`}
+                                                            </div>
+                                                        ))}
+                                                </div>
+                                            )}
+                                        </div>
                                     ),
                                 },
                                 {
@@ -366,26 +388,26 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                         </div>
                                     )
                                 },
-                                { 
-                                    accessor: 'unique',
-                                    title: '과제고유번호',
-                                    textAlign: 'center',
-                                    render: (row: EntryData) => (
-                                        <div
-                                            style={{ lineHeight: '1.5' }}
-                                            contentEditable
-                                            suppressContentEditableWarning={true}
-                                            onBlur={(e) => {
-                                                const updatedRecords = recordsData.map((record) =>
-                                                    record.entryId === row.entryId ? { ...record, unique: e.target.innerText } : record
-                                                );
-                                                setRecordsData(updatedRecords);
-                                            }}
-                                        >
-                                            {row.unique || ''}
-                                        </div>
-                                    )
-                                },
+                                // { 
+                                //     accessor: 'unique',
+                                //     title: '과제고유번호',
+                                //     textAlign: 'center',
+                                //     render: (row: EntryData) => (
+                                //         <div
+                                //             style={{ lineHeight: '1.5' }}
+                                //             contentEditable
+                                //             suppressContentEditableWarning={true}
+                                //             onBlur={(e) => {
+                                //                 const updatedRecords = recordsData.map((record) =>
+                                //                     record.entryId === row.entryId ? { ...record, unique: e.target.innerText } : record
+                                //                 );
+                                //                 setRecordsData(updatedRecords);
+                                //             }}
+                                //         >
+                                //             {row.unique || ''}
+                                //         </div>
+                                //     )
+                                // },
                                 {
                                     accessor: 'actions',
                                     title: '관리',
