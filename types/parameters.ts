@@ -461,18 +461,42 @@ export interface CreateModelRequest {
 }
 
 export interface KeywordLinksRequest {
-    techField: number;
-    subCodeId: number;
-    description: string;
-    keyWord: string;
+    techFieldId: number;
+    subCodeId: number | null;
+    searchType: string | '';
+    keyword: string | '';
 }
 
 export interface KeywordLinkRequest {
     keywordLinkId: number;
 }
 
+export interface IctPlanVersionRequest {
+    subCodeNm: string;
+    techFieldNm: string;
+}
+
 export interface IctPlanDetailRequest {
-    masterId: number;
+    ictPlanMasterId: number;
+    subCodeNm: string;
+    techFieldNm: string;
+}
+
+export interface CreateRoadmapLinkRequest {
+    techFieldId: number;
+    levelId: number | null;
+    levelId1: number | null;
+    levelId2: number | null;
+    levelId3: number | null;
+    levelId4: number | null;
+    levelId5: number | null;
+    levelId6: number | null;
+    levelId7: number | null;
+    version: number | null;
+    ictDetailId: number | null;
+    targetTechName: string | '';
+    startPage: number | null;
+    endPage: number | null;
 }
 
 export interface UpdateKeywordLinkRequest {
@@ -506,7 +530,7 @@ export interface FusionServiceEntryRequest {
 }
 
 export interface DeleteKeywordLinkRequest {
-    keywordIds: number[];
+    keywordLinkIds: number[];
 }
 
 export interface UpdateDataLevelsRequest {

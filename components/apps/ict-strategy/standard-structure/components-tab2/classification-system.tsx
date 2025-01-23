@@ -375,7 +375,9 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             textAlign: 'center',
                             cellsClassName: 'bg-gray-100',
                             render: (row: LevelEntry) => (
-                                <div className="bg-gray-100">{row.levelId || '-'}</div>
+                                <div className="bg-gray-100" style={{ lineHeight: '1.5', minWidth: '150px' }}>
+                                    {row.categoryName || '-'}
+                                </div>
                             ),
                         },
                         {
@@ -525,26 +527,26 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                 </div>
                             )
                         },
-                        { 
-                            accessor: 'unique',
-                            title: '과제고유번호',
-                            textAlign: 'center',
-                            render: (row: LevelEntry) => (
-                                <div
-                                    style={{ lineHeight: '1.5' }}
-                                    contentEditable
-                                    suppressContentEditableWarning={true}
-                                    onBlur={(e) => {
-                                        const updatedRecords = recordsData.map((record) =>
-                                            record.entryId === row.entryId ? { ...record, unique: e.target.innerText } : record
-                                        );
-                                        setRecordsData(updatedRecords);
-                                    }}
-                                >
-                                    {row.unique || ''}
-                                </div>
-                            )
-                        },
+                        // { 
+                        //     accessor: 'unique',
+                        //     title: '과제고유번호',
+                        //     textAlign: 'center',
+                        //     render: (row: LevelEntry) => (
+                        //         <div
+                        //             style={{ lineHeight: '1.5' }}
+                        //             contentEditable
+                        //             suppressContentEditableWarning={true}
+                        //             onBlur={(e) => {
+                        //                 const updatedRecords = recordsData.map((record) =>
+                        //                     record.entryId === row.entryId ? { ...record, unique: e.target.innerText } : record
+                        //                 );
+                        //                 setRecordsData(updatedRecords);
+                        //             }}
+                        //         >
+                        //             {row.unique || ''}
+                        //         </div>
+                        //     )
+                        // },
                         {
                             accessor: 'order',
                             title: '순서',
