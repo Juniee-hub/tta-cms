@@ -47,7 +47,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
     const fetchMenuData = async () => {
         try {
             const response = await postGetMenuAuths({});
-            const activeMenus = response?.filter((menu: Menu) => menu.activeFlag === 'Y') || [];
+            const activeMenus = (Array.isArray(response) ? response : [])?.filter((menu: Menu) => menu.activeFlag === 'Y') || [];
 
             const filterByResponse = (menuArray: any[], activeMenuList: Menu[]) => {
                 return menuArray.reduce((acc: any[], current: any) => {
