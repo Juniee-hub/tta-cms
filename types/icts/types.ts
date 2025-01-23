@@ -353,7 +353,7 @@ export interface FusionServiceResponse {
     count: string;
 }
 
-export interface FusionServiceEntryResponse {
+export type FusionServiceEntryResponse = {
     entryId: number;
     techDivId: number;
     techDivIdName: string;
@@ -366,8 +366,8 @@ export interface FusionServiceEntryResponse {
     stdDesc: string;
     fusionService: number;
     fusionServiceName: string;
-}
-
+}[]
+    
 export interface DeleteKeywordLinkResponse {
     success: boolean;
     message?: string;

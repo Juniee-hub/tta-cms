@@ -8,6 +8,7 @@ import { Dropdown_Field, Dropdown_Type } from '../standard-structure/components-
 import { CreateRoadmapLinkRequest, IctPlanVersionRequest } from '@/types/parameters';
 import { KeywordLinkItem } from '@/types/icts/types';
 import { set } from 'lodash';
+
 interface RoadmapDialogProps {
     showDialog: boolean;
     setShowDialog: (show: boolean) => void;
@@ -23,12 +24,18 @@ interface RoadmapDialogProps {
     }>;
     setStandardItems: (items: any[]) => void;
     addStandardItem: () => void;
-    removeStandardItem: (id: number) => void;
+    // removeStandardItem: (id: number) => void;
     techdivId: number;
     onSuccess?: () => void;
 }
 
-const defaultFormData: CreateRoadmapLinkRequest = {
+interface FormData extends CreateRoadmapLinkRequest, KeywordLinkItem {
+    isCustomInput: boolean;
+    customInputValue: string;
+}
+
+const defaultFormData: FormData = {
+    // CreateRoadmapLinkRequest 필드
     techFieldId: 0,
     levelId: null,
     levelId1: null,
@@ -38,11 +45,31 @@ const defaultFormData: CreateRoadmapLinkRequest = {
     levelId5: null,
     levelId6: null,
     levelId7: null,
-    version: null,
+    version: 0,
     ictDetailId: null,
     targetTechName: '',
     startPage: null,
     endPage: null,
+
+    // KeywordLinkItem 필드
+    keywordLinkId: 0,
+    subCodeId: 0,
+    subCodeNm: '',
+    techFieldNm: '',
+    levelIdNm: null,
+    levelId1Nm: null,
+    levelId2Nm: null,
+    levelId3Nm: null,
+    levelId4Nm: null,
+    levelId5Nm: null,
+    levelId6Nm: null,
+    levelId7Nm: null,
+    ictDetailTitle: '',
+    targetTechStartPage: null,
+    targetTechEndPage: null,
+    focusedStdItems: [],
+    isCustomInput: false,
+    customInputValue: '',
 };
 
 const defaultLevelData = {
@@ -65,22 +92,24 @@ const RoadmapDialog = ({
     standardItems,
     setStandardItems,
     addStandardItem,
-    removeStandardItem,
+    // removeStandardItem,
     techdivId,
     onSuccess,
 }: RoadmapDialogProps) => {
     
     const [typetype, setTypeType] = useState<any>('');
-    const [typeNm, setTypeNmType] = useState<any>('');
-    const [formData, setFormData] = useState<CreateRoadmapLinkRequest>(defaultFormData);
+    const [typeNm, setTypeNmType] = useState<string>('');
+    const [formData, setFormData] = useState<FormData>(defaultFormData);
     const [levels, setLevels] = useState<any>(defaultLevelData);
     const [levelid, setLevelId] = useState<number>(0);
     const [levelid_sub, setLevelIdSub] = useState<number>(0);
     const [ictPlanMasters, setIctPlanMasters] = useState<any>([]);
     const [ictPlanDetails, setIctPlanDetails] = useState<any>([]);
     const [keywordData, setKeywordData] = useState<any>(selectedRow);
+    const [deleteFocusedStdItems, setDeleteFocusedStdItems] = useState<number[]>([]);
     
-    const { getIctPlanVersions, getIctPlanDetails, getLevelDropDown, createRoadmapLink } = useApiPortals();
+    const { getIctPlanVersions, getIctPlanDetails, getLevelDropDown, 
+        createRoadmapLink, updateRoadmapKeywordLink, createStrategyLink, updateStrategyKeywordLink } = useApiPortals();
     
     const setLevelData = (levelId: number, data: any[] | null) => {
         if (data) {
@@ -140,7 +169,7 @@ const RoadmapDialog = ({
                 subCodeNm: typeNm || '',
                 techFieldNm: fieldNm || ''
             });
-            setIctPlanDetails(response); // Lấy array từ response.content
+            setIctPlanDetails(response);
         } catch (error) {
             console.error('Failed to load keyword links:', error);
         }
@@ -157,6 +186,37 @@ const RoadmapDialog = ({
             console.error('Failed to load keyword links:', error);
         }
     };
+
+    const CreateStrategyLink = async () => {
+        const request = {
+            keywordLinkId: formData.keywordLinkId,
+            techFieldId: fieldtype,
+            version: formData.version,
+            ictDetailId: typeof formData.ictDetailId === 'string' ? Number(formData.ictDetailId) : 1,
+            targetTechName: formData.targetTechName,
+            startPage: formData.startPage,
+            endPage: formData.endPage,
+            levelId: levelid_sub,
+            levelId1: formData.levelId1,
+            levelId2: formData.levelId2,
+            levelId3: formData.levelId3,
+            levelId4: formData.levelId4,
+            levelId5: formData.levelId5,
+            levelId6: formData.levelId6,
+            levelId7: formData.levelId7,
+            focusedStdItems: standardItems.map(item => ({
+                itemName: item.title,
+                startPage: Number(item.pageStart),
+                endPage: Number(item.pageEnd)
+            })),
+        }
+        
+        try {
+            const response = await createStrategyLink(request);
+        } catch (error) {
+            console.error('Failed to create strategy link:', error);
+        }
+    };
     
     const handleReplaceLevelId = (levelIdSub: number | null | undefined) => {
         if (levelIdSub && levelIdSub !== 0) {
@@ -164,7 +224,7 @@ const RoadmapDialog = ({
         }
     };
 
-    const handleCreateAndClose = async () => {
+    const handleCreateRoamdmapAndClose = async () => {
         try {
             await CreateRoadmapLink();
             setShowDialog(false);
@@ -174,7 +234,79 @@ const RoadmapDialog = ({
         } catch (error) {
             console.error('Failed to create roadmap link:', error);
         }
+        handleClose()
     };
+
+    const handleUpdateRoadmapAndClose = async () => {
+        const request = {
+            keywordLinkId: formData.keywordLinkId,
+            techFieldId: fieldtype,
+            version: formData.version,
+            ictDetailId: formData.ictDetailId,
+            targetTechName: formData.targetTechName,
+            startPage: formData.startPage,
+            endPage: formData.endPage,
+        }
+
+        try {
+            await updateRoadmapKeywordLink(request);
+            setShowDialog(false);
+            if (onSuccess) {
+                onSuccess();
+            }
+            
+        } catch (error) {
+            console.error('Failed to create roadmap link:', error);
+        }
+        handleClose()
+    };
+
+    const handleCreateStrategyAndClose = async () => {
+        try {
+            await CreateStrategyLink();
+            setShowDialog(false);
+            if (onSuccess) {
+                onSuccess();
+            }
+            
+        } catch (error) {
+            console.error('Failed to create strategy link:', error);
+        }
+        handleClose()
+    };
+
+    const handleUpdateStrategyAndClose = async () => {
+        const request = {
+            keywordLinkId: formData.keywordLinkId,
+            techFieldId: fieldtype,
+            version: formData.version,
+            ictDetailId: typeof formData.ictDetailId === 'string' ? Number(formData.ictDetailId) : formData.ictDetailId,
+            targetTechName: formData.targetTechName,
+            startPage: formData.startPage,
+            endPage: formData.endPage,
+            focusedStdItems: standardItems.map(item => ({
+                itemName: item.title,
+                startPage: Number(item.pageStart),
+                endPage: Number(item.pageEnd),
+                focusedStdItemId: typeof item.id === 'number' ? item.id : undefined
+            })),
+            deleteFocusedStdItems: deleteFocusedStdItems
+        };
+
+        try {
+            await updateStrategyKeywordLink(request);
+            setShowDialog(false);
+            if (onSuccess) {
+                onSuccess();
+            }
+        } catch (error) {
+            console.error('Failed to create roadmap link:', error);
+        }
+
+        handleClose()
+        
+    };
+
     const handleClose = () => {
         setShowDialog(false);
         setStandardItems([]);
@@ -193,70 +325,33 @@ const RoadmapDialog = ({
     
     useEffect(() => {
         if (showDialog && selectedRow && isEdit) {
-            console.log("기본시작111111111!!!!!!!!!!!!");
-            // 종류 설정
-            const selectedType = Dropdown_Type.find(type => type.accessor === selectedRow.subCodeNm);
-            setFieldtype(Number(selectedType?.value) || 0);
-            setFieldNm(selectedType?.accessor || '');
-
-            setTypeType(Number(selectedType?.value) || 0);
-            setTypeNmType(selectedType?.accessor || '');
-            console.log("typeNm12311114", selectedType?.accessor)
-
-
-            // formData 초기화
+            // 기존 데이터 설정
             setFormData({
-                techFieldId: selectedRow.techFieldId || 0,
-                levelId: selectedRow.levelId || null,
-                levelId1: selectedRow.levelId1 || null,
-                levelId2: selectedRow.levelId2 || null,
-                levelId3: selectedRow.levelId3 || null,
-                levelId4: selectedRow.levelId4 || null,
-                levelId5: selectedRow.levelId5 || null,
-                levelId6: selectedRow.levelId6 || null,
-                levelId7: selectedRow.levelId7 || null,
-                version: selectedRow.version || null,
-                ictDetailId: selectedRow.ictDetailId || null,
-                targetTechName: selectedRow.targetTechName || '',
-                startPage: selectedRow.targetTechStartPage || null,
-                endPage: selectedRow.targetTechEndPage || null,
+                ...selectedRow,
+                startPage: selectedRow.targetTechStartPage,
+                endPage: selectedRow.targetTechEndPage,
+                isCustomInput: false,
+                customInputValue: '',
             });
             
-            
-            // levelId1부터 순차적으로 체크하고 설정
-            const initializeLevels = async () => {
-                setFieldtype(Number(Dropdown_Field.find(col => col.value === techdivId)?.value));
-                setFieldNm(Dropdown_Field.find(col => col.value === techdivId)?.accessor || '');
-
-                const newLevels = { ...defaultLevelData };
-                
-                // 초기 레벨 데이터 설정
-                if (selectedRow.techFieldId) {
-                    newLevels[1] = [null, []];
-                    setLevelId(1);
-                }
-
-                setLevels(newLevels);
-            };
-
-            initializeLevels();
-
-            // focusedStdItems 설정
+            // focusedStdItems가 있는 경우 standardItems 설정
             if (selectedRow.focusedStdItems && selectedRow.focusedStdItems.length > 0) {
-                const formattedItems = selectedRow.focusedStdItems.map((item, index) => ({
-                    id: index + 1,
+                const items = selectedRow.focusedStdItems.map((item, index) => ({
+                    id: item.focusedStdItemId || Date.now() + index,
                     title: item.itemName,
-                    pageStart: item.startPage?.toString() || '',
-                    pageEnd: item.endPage?.toString() || ''
+                    pageStart: item.startPage.toString(),
+                    pageEnd: item.endPage.toString()
                 }));
-                setStandardItems(formattedItems);
+                setStandardItems(items);
             }
+            setTypeType(Number(selectedRow.subCodeId) || 0);
+            setTypeNmType(selectedRow.subCodeNm || '');
+    
         } else {
-            console.log("!23123qweaseadasdasdasd")
+            setFormData(defaultFormData);
             setStandardItems([]);
             setTypeType('');
             setTypeNmType('');
-            setFormData(defaultFormData);
             setLevels(defaultLevelData);
             setLevelId(0);
             setLevelIdSub(0);
@@ -273,7 +368,10 @@ const RoadmapDialog = ({
     }, [showDialog, selectedRow, isEdit]);
     
     useEffect(() => {
-        if (showDialog) {
+        if (showDialog && !isEdit) {
+            setFormData(defaultFormData);
+            setIctPlanMasters([])
+            setIctPlanDetails([])
             setLevels(defaultLevelData);
             loadGetLevelDropDown(1);
             setFormData(prev => ({
@@ -306,47 +404,111 @@ const RoadmapDialog = ({
 
     // 레벨 1 처리 후 레벨 2 처리
     useEffect(() => {
-        if (selectedRow?.levelId1 && levels[1][1]?.length > 0) {
+        if (isEdit && selectedRow?.levelId1 && levels[1][1]?.length > 0) {
             setLevels(prev => ({
                 ...prev,
-                [2]: [selectedRow.levelId1, []]
+                [2]: [selectedRow.levelId1, []],
+                [3]: [null, []],
+                [4]: [null, []],
+                [5]: [null, []]
             }));
             setLevelId(2);
+        } else if (levels[1][0]) {
+            // 레벨 1이 변경되면 하위 레벨 초기화
+            setLevels(prev => ({
+                ...prev,
+                [2]: [null, []],
+                [3]: [null, []],
+                [4]: [null, []],
+                [5]: [null, []]
+            }));
         }
-    }, [levels[1][1]]);
+    }, [levels[1][1], levels[1][0]]);
 
     // 레벨 2 처리 후 레벨 3 처리
     useEffect(() => {
-        if (selectedRow?.levelId2 && levels[2][1]?.length > 0) {
+        if (isEdit && selectedRow?.levelId2 && levels[2][1]?.length > 0) {
             setLevels(prev => ({
                 ...prev,
-                [3]: [selectedRow.levelId2, []]
+                [3]: [selectedRow.levelId2, []],
+                [4]: [null, []],
+                [5]: [null, []]
             }));
             setLevelId(3);
+        } else if (levels[2][0]) {
+            // 레벨 2가 변경되면 하위 레벨 초기화
+            setLevels(prev => ({
+                ...prev,
+                [3]: [null, []],
+                [4]: [null, []],
+                [5]: [null, []]
+            }));
         }
-    }, [levels[2][1]]);
+    }, [levels[2][1], levels[2][0]]);
 
     // 레벨 3 처리 후 레벨 4 처리
     useEffect(() => {
-        if (selectedRow?.levelId3 && levels[3][1]?.length > 0) {
+        if (isEdit && selectedRow?.levelId3 && levels[3][1]?.length > 0) {
             setLevels(prev => ({
                 ...prev,
-                [4]: [selectedRow.levelId3, []]
+                [4]: [selectedRow.levelId3, []],
+                [5]: [null, []]
             }));
             setLevelId(4);
+        } else if (levels[3][0]) {
+            // 레벨 3이 변경되면 하위 레벨 초기화
+            setLevels(prev => ({
+                ...prev,
+                [4]: [null, []],
+                [5]: [null, []]
+            }));
         }
-    }, [levels[3][1]]);
+    }, [levels[3][1], levels[3][0]]);
 
     // 레벨 4 처리 후 레벨 5 처리
     useEffect(() => {
-        if (selectedRow?.levelId4 && levels[4][1]?.length > 0) {
+        if (isEdit && selectedRow?.levelId4 && levels[4][1]?.length > 0) {
             setLevels(prev => ({
                 ...prev,
                 [5]: [selectedRow.levelId4, []]
             }));
             setLevelId(5);
+        } else if (levels[4][0]) {
+            // 레벨 4가 변경되면 하위 레벨 초기화
+            setLevels(prev => ({
+                ...prev,
+                [5]: [null, []]
+            }));
         }
-    }, [levels[4][1]]);
+    }, [levels[4][1], levels[4][0]]);
+
+    // typeNm이 변경될 때 초기 상태를 설정하는 useEffect 추가
+    useEffect(() => {
+        if (typeNm === '전략맵' && standardItems.length === 0) {
+            setStandardItems([
+                {
+                    title: '',
+                    pageStart: '',
+                    pageEnd: ''
+                }
+            ]);
+        }
+    }, [typeNm]);
+
+    const removeStandardItem = (id: number) => {
+        // 삭제하려는 항목이 기존 데이터의 focusedStdItems에 있는지 확인
+        const itemToRemove = selectedRow?.focusedStdItems?.find(
+            item => item.focusedStdItemId === id
+        );
+
+        if (itemToRemove) {
+            // 기존 항목이면 deleteFocusedStdItems에 추가
+            setDeleteFocusedStdItems(prev => [...prev, itemToRemove.focusedStdItemId]);
+        }
+
+        // 항목 삭제
+        setStandardItems(standardItems.filter(item => item.id !== id));
+    };
 
     return (
         <Transition appear show={showDialog} as={Fragment}>
@@ -383,32 +545,37 @@ const RoadmapDialog = ({
                                             <label htmlFor="type" className="w-24 shrink-0">
                                                 종류
                                             </label>
-                                            <select 
-                                                id="type" 
-                                                className="form-select" 
-                                                value={typetype} 
-                                                onChange={(e) => {
-                                                    const selectedOption = Dropdown_Type.find(option => option.value === Number(e.target.value));
-                                                    console.log("selectedOption", selectedOption)
-                                                    setTypeType(selectedOption ? selectedOption.value : '');
-                                                    setTypeNmType(selectedOption ? selectedOption.accessor : '');
-                                                    console.log("typeNm1111", selectedOption?.accessor)
-                                                    handleReplaceLevelId(Number(selectedOption?.value));
-                                                    setLevelId(1);
-                                                    // handleReplaceLevelId(Number(selectedOption?.value));
-                                                    setFormData(prev => ({
-                                                        ...prev,
-                                                        // techFieldId: selectedOption ? Number(selectedOption.value) : 0
-                                                    }));
-                                                }}
-                                                defaultValue=""
-                                            >
-                                                {Dropdown_Type.map((field, index) => (
-                                                    <option key={index} value={field.value} hidden={field.value === ''}>
-                                                        {field.accessor}
-                                                    </option>
-                                                ))}
-                                            </select>
+                                            {!isEdit ? (
+                                                <select 
+                                                    id="type" 
+                                                    className="form-select" 
+                                                    value={typetype} 
+                                                    onChange={(e) => {
+                                                        const selectedOption = Dropdown_Type.find(option => option.value === Number(e.target.value));
+                                                        setTypeType(selectedOption ? selectedOption.value : '');
+                                                        console.log('selectedOption', selectedOption)
+                                                        setTypeNmType(selectedOption ? selectedOption.accessor : '');
+                                                        handleReplaceLevelId(Number(selectedOption?.value));
+                                                        setLevelId(1);
+                                                        // handleReplaceLevelId(Number(selectedOption?.value));
+                                                        setFormData(prev => ({
+                                                            ...prev,
+                                                            // techFieldId: selectedOption ? Number(selectedOption.value) : 0
+                                                        }));
+                                                    }}
+                                                    defaultValue=""
+                                                >
+                                                    {Dropdown_Type.map((field, index) => (
+                                                        <option key={index} value={field.value} hidden={field.value === ''}>
+                                                            {field.accessor}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            ) : (
+                                                <div className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md">
+                                                    {formData.subCodeNm}
+                                                </div>
+                                            )}
                                         </div>
                                         <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                             <label htmlFor="type" className="w-24 shrink-0">
@@ -425,32 +592,38 @@ const RoadmapDialog = ({
                                             <label htmlFor="activate" className="w-24 shrink-0">
                                                 Lv.1
                                             </label>
-                                            {levels[1][1] && levels[1][1].length > 0 ? (
-                                                <select
-                                                    id="level1"
-                                                    className="form-select"
-                                                    value={levels[2][0] || ''}
-                                                    onChange={(e) => {
-                                                        const selectedValue = e.target.value;
-                                                        setLevels((prevLevels) => ({
-                                                            ...prevLevels,
-                                                            [2]: [selectedValue, [[]]]
-                                                        }));
-                                                        handleReplaceLevelId(Number(selectedValue || 0));
-                                                        setLevelId(2);
-                                                        setFormData(prev => ({
-                                                            ...prev,
-                                                            levelId1: selectedValue ? Number(selectedValue) : null
-                                                        }));
-                                                    }}
-                                                >
-                                                    <option value="" hidden={true}>선택</option>
-                                                    {levels[1][1].map((item: any, index: number) => (
-                                                        <option key={index} value={item.levelId}>
-                                                            {item.name}
-                                                        </option>
-                                                    ))}
-                                                </select>
+                                            {(levels[1][1] && levels[1][1].length > 0) || isEdit ? (
+                                                !isEdit ? (
+                                                    <select
+                                                        id="level1"
+                                                        className="form-select"
+                                                        value={levels[2][0] || ''}
+                                                        onChange={(e) => {
+                                                            const selectedValue = e.target.value;
+                                                            setLevels((prevLevels) => ({
+                                                                ...prevLevels,
+                                                                [2]: [selectedValue, [[]]]
+                                                            }));
+                                                            handleReplaceLevelId(Number(selectedValue || 0));
+                                                            setLevelId(2);
+                                                            setFormData(prev => ({
+                                                                ...prev,
+                                                                levelId1: selectedValue ? Number(selectedValue) : null
+                                                            }));
+                                                        }}
+                                                    >
+                                                        <option value="" hidden={true}>선택</option>
+                                                        {levels[1][1].map((item: any, index: number) => (
+                                                            <option key={index} value={item.levelId}>
+                                                                {item.name}
+                                                            </option>
+                                                        ))}
+                                                    </select>   
+                                                ) : (
+                                                    <div className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md">
+                                                        {formData.levelId1Nm}
+                                                    </div>
+                                                )
                                             ) : (
                                                 <div className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md">
                                                 </div>
@@ -461,32 +634,38 @@ const RoadmapDialog = ({
                                             <label htmlFor="activate" className="w-24 shrink-0">
                                                 Lv.2
                                             </label>
-                                            {levels[2][1] && levels[2][1].length > 0 ? (
-                                                <select
-                                                    id="level2"
-                                                    className="form-select"
-                                                    value={levels[3][0] || ''}
-                                                    onChange={(e) => {
-                                                        const selectedValue = e.target.value;
-                                                        setLevels((prevLevels) => ({
-                                                            ...prevLevels,
-                                                            [3]: [selectedValue, [[]]]
-                                                        }));
-                                                        handleReplaceLevelId(Number(selectedValue || 0));
-                                                        setLevelId(3);
-                                                        setFormData(prev => ({
-                                                            ...prev,
-                                                            levelId2: selectedValue ? Number(selectedValue) : null
-                                                        }));
-                                                    }}
-                                                >
-                                                    <option value="" hidden={true}>선택</option>
-                                                    {levels[2][1].map((item: any, index: number) => (
-                                                        <option key={index} value={item.levelId}>
-                                                            {item.name}
-                                                        </option>
-                                                    ))}
-                                                </select>
+                                            {(levels[2][1] && levels[2][1].length > 0) || isEdit ? (
+                                                !isEdit ? (
+                                                    <select
+                                                        id="level2"
+                                                        className="form-select"
+                                                        value={levels[3][0] || ''}
+                                                        onChange={(e) => {
+                                                            const selectedValue = e.target.value;
+                                                            setLevels((prevLevels) => ({
+                                                                ...prevLevels,
+                                                                [3]: [selectedValue, [[]]]
+                                                            }));
+                                                            handleReplaceLevelId(Number(selectedValue || 0));
+                                                            setLevelId(3);
+                                                            setFormData(prev => ({
+                                                                ...prev,
+                                                                levelId2: selectedValue ? Number(selectedValue) : null
+                                                            }));
+                                                        }}
+                                                    >
+                                                        <option value="" hidden={true}>선택</option>
+                                                        {levels[2][1].map((item: any, index: number) => (
+                                                            <option key={index} value={item.levelId}>
+                                                                {item.name}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                ) : (
+                                                    <div className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md">
+                                                        {formData.levelId2Nm}
+                                                    </div>
+                                                )
                                             ) : (
                                                 <div className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md">
                                                 </div>
@@ -497,35 +676,40 @@ const RoadmapDialog = ({
                                             <label htmlFor="activate" className="w-24 shrink-0">
                                                 Lv.3
                                             </label>
-                                            {levels[3][1] && levels[3][1].length > 0 ? (
-                                                <select
-                                                    id="level3"
-                                                    className="form-select"
-                                                    value={levels[4][0] || ''}
-                                                    onChange={(e) => {
-                                                        const selectedValue = e.target.value;
-                                        
-                                                        if (selectedValue) {
-                                                            setLevels((prevLevels) => ({
-                                                                ...prevLevels,
-                                                                [4]: [selectedValue, [[]]]
-                                                            }));
-                                                            handleReplaceLevelId(Number(selectedValue || 0));
-                                                            setLevelId(4);
-                                                            setFormData(prev => ({
-                                                                ...prev,
-                                                                levelId3: selectedValue ? Number(selectedValue) : null
-                                                            }));
-                                                        }
-                                                    }}
-                                                >
-                                                    <option value="" hidden={true}>선택</option>
-                                                    {levels[3][1].map((item: any, index: number) => (
-                                                        <option key={index} value={item.levelId}>
-                                                            {item.name}
-                                                        </option>
-                                                    ))}
-                                                </select>
+                                            {(levels[3][1] && levels[3][1].length > 0) || isEdit ? (
+                                                !isEdit ? (
+                                                    <select
+                                                        id="level3"
+                                                        className="form-select"
+                                                        value={levels[4][0] || ''}
+                                                        onChange={(e) => {
+                                                            const selectedValue = e.target.value;
+                                                            if (selectedValue) {
+                                                                setLevels((prevLevels) => ({
+                                                                    ...prevLevels,
+                                                                    [4]: [selectedValue, [[]]]
+                                                                }));
+                                                                handleReplaceLevelId(Number(selectedValue || 0));
+                                                                setLevelId(4);
+                                                                setFormData(prev => ({
+                                                                    ...prev,
+                                                                    levelId3: selectedValue ? Number(selectedValue) : null
+                                                                }));
+                                                            }
+                                                        }}
+                                                    >
+                                                        <option value="" hidden={true}>선택</option>
+                                                        {levels[3][1].map((item: any, index: number) => (
+                                                            <option key={index} value={item.levelId}>
+                                                                {item.name}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                ) : (
+                                                    <div className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md">
+                                                        {formData.levelId3Nm}
+                                                    </div>
+                                                )
                                             ) : (
                                                 <div className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md">
                                                 </div>
@@ -536,34 +720,40 @@ const RoadmapDialog = ({
                                             <label htmlFor="activate" className="w-24 shrink-0">
                                                 Lv.4
                                             </label>
-                                            {levels[4][1] && levels[4][1].length > 0 ? (
-                                                <select
-                                                    id="level4"
-                                                    className="form-select"
-                                                    value={levels[5][0] || ''}
-                                                    onChange={(e) => {
-                                                        const selectedValue = e.target.value;
-                                                        if (selectedValue) {
-                                                            setLevels((prevLevels) => ({
-                                                                ...prevLevels,
-                                                                [5]: [selectedValue, [[]]]
-                                                            }));
-                                                            handleReplaceLevelId(Number(selectedValue || 0));
-                                                            setLevelId(5);
-                                                            setFormData(prev => ({
-                                                                ...prev,
-                                                                levelId4: selectedValue ? Number(selectedValue) : null
-                                                            }));
-                                                        }
-                                                    }}
-                                                >
-                                                    <option value="" hidden={true}>선택</option>
-                                                    {levels[4][1].map((item: any, index: number) => (
-                                                        <option key={index} value={item.levelId}>
-                                                            {item.name}
-                                                        </option>
-                                                    ))}
-                                                </select>
+                                            {(levels[4][1] && levels[4][1].length > 0) || isEdit ? (
+                                                !isEdit ? (
+                                                    <select
+                                                        id="level4"
+                                                        className="form-select"
+                                                        value={levels[5][0] || ''}
+                                                        onChange={(e) => {
+                                                            const selectedValue = e.target.value;
+                                                            if (selectedValue) {
+                                                                setLevels((prevLevels) => ({
+                                                                    ...prevLevels,
+                                                                    [5]: [selectedValue, [[]]]
+                                                                }));
+                                                                handleReplaceLevelId(Number(selectedValue || 0));
+                                                                setLevelId(5);
+                                                                setFormData(prev => ({
+                                                                    ...prev,
+                                                                    levelId4: selectedValue ? Number(selectedValue) : null
+                                                                }));
+                                                            }
+                                                        }}
+                                                    >
+                                                        <option value="" hidden={true}>선택</option>
+                                                        {levels[4][1].map((item: any, index: number) => (
+                                                            <option key={index} value={item.levelId}>
+                                                                {item.name}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                ) : (
+                                                    <div className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md">
+                                                        {formData.levelId4Nm}
+                                                    </div>
+                                                )
                                             ) : (
                                                 <div className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md">
                                                 </div>
@@ -574,32 +764,38 @@ const RoadmapDialog = ({
                                             <label htmlFor="activate" className="w-24 shrink-0">
                                                 Lv.5
                                             </label>
-                                            {levels[5][1] && levels[5][1].length > 0 ? (
-                                                <select
-                                                    id="level5"
-                                                    className="form-select"
-                                                    value={levels[6][0] || ''}
-                                                    onChange={(e) => {
-                                                        const selectedValue = e.target.value;
-                                                        setLevels((prevLevels) => ({
-                                                            ...prevLevels,
-                                                            [6]: [selectedValue, [[]]]
-                                                        }));
-                                                        handleReplaceLevelId(Number(selectedValue || 0));
-                                                        setLevelId(6);
-                                                        setFormData(prev => ({
-                                                            ...prev,
-                                                            levelId5: selectedValue ? Number(selectedValue) : null
-                                                        }));
-                                                    }}
-                                                >
-                                                    <option value="" hidden={true}>선택</option>
-                                                    {levels[5][1].map((item: any, index: number) => (
-                                                        <option key={index} value={item.levelId}>
-                                                            {item.name}
-                                                        </option>
-                                                    ))}
-                                                </select>
+                                            {(levels[5][1] && levels[5][1].length > 0) || isEdit ? (
+                                                !isEdit ? (
+                                                    <select
+                                                        id="level5"
+                                                        className="form-select"
+                                                        value={levels[6][0] || ''}
+                                                        onChange={(e) => {
+                                                            const selectedValue = e.target.value;
+                                                            setLevels((prevLevels) => ({
+                                                                ...prevLevels,
+                                                                [6]: [selectedValue, [[]]]
+                                                            }));
+                                                            handleReplaceLevelId(Number(selectedValue || 0));
+                                                            setLevelId(6);
+                                                            setFormData(prev => ({
+                                                                ...prev,
+                                                                levelId5: selectedValue ? Number(selectedValue) : null
+                                                            }));
+                                                        }}
+                                                    >
+                                                        <option value="" hidden={true}>선택</option>
+                                                        {levels[5][1].map((item: any, index: number) => (
+                                                            <option key={index} value={item.levelId}>
+                                                                {item.name}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                ) : (
+                                                    <div className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md">
+                                                        {formData.levelId5Nm}
+                                                    </div>
+                                                )
                                             ) : (
                                                 <div className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md">
                                                 </div>
@@ -610,93 +806,194 @@ const RoadmapDialog = ({
                                             <label htmlFor="activate" className="w-24 shrink-0">
                                                 버전
                                             </label>
-                                            <select
-                                                id="version"
-                                                className="form-select"
-                                                value={formData.version || ''}
-                                                onChange={(e) => {
-                                                    const selectedValue = e.target.value;
-                                                    setFormData(prev => ({
-                                                        ...prev,
-                                                        version: Number(selectedValue)
-                                                    }));
-                                                }}
-                                            >
-                                                <option value="" hidden={true}>선택</option>
-                                                {ictPlanMasters.map((item: any, index: number) => (
-                                                    <option key={index} value={item.ictPlanMasterId}>
-                                                        {item.version}
-                                                    </option>
-                                                ))}
-                                            </select>
+                                            {ictPlanMasters && ictPlanMasters.length > 0 ? (
+                                                !isEdit ? (
+                                                    <select
+                                                        id="version"
+                                                        className="form-select"
+                                                        value={formData.version || ''}
+                                                        onChange={(e) => {
+                                                            const selectedValue = e.target.value;
+                                                            setFormData(prev => ({
+                                                                ...prev,
+                                                                version: Number(selectedValue)
+                                                            }));
+                                                        }}
+                                                    >
+                                                        <option value="" hidden={true}>선택</option>
+                                                        {ictPlanMasters.map((item: any, index: number) => (
+                                                            <option key={index} value={item.ictPlanMasterId}>
+                                                                {item.version}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                ) : (
+                                                    <div className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md">
+                                                        {formData.version}
+                                                    </div>
+                                                )
+                                            ) : (
+                                                <div className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md">
+                                                </div>
+                                            )}
                                         </div>
 
                                         <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                             <label htmlFor="activate" className="w-24 shrink-0">
-                                                문서검색
+                                                문서 선택
                                             </label>
-                                            <select
-                                                id="ictDetailId"
-                                                className="form-select"
-                                                value={formData.ictDetailId || ''}
-                                                onChange={(e) => {
-                                                    const selectedValue = e.target.value;
-                                                    setFormData(prev => ({
-                                                        ...prev,
-                                                        ictDetailId: Number(selectedValue)
-                                                    }));
-                                                }}
-                                            >
-                                                <option value="" hidden={true}>선택</option>
-                                                {ictPlanDetails.map((item: any, index: number) => (
-                                                    <option key={index} value={item.detailId}>
-                                                        {item.subCodeNm}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </div>
-
-                                        <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                            <label htmlFor="activate" className="w-24 shrink-0">
-                                                전략 검색기준 페이지
-                                            </label>
-                                            <input 
-                                                type="text" 
-                                                className="form-input" 
-                                                placeholder="시작 페이지" 
-                                                value={formData.startPage || ''} 
-                                                onChange={(e) => {
-                                                    setFormData(prev => ({
-                                                        ...prev,
-                                                        startPage: e.target.value ? Number(e.target.value) : null
-                                                    }));
-                                                }}
-                                            />
-                                            <div className="text-lg font-bold">~</div>
-                                            <input 
-                                                type="text" 
-                                                className="form-input" 
-                                                placeholder="종료 페이지" 
-                                                value={formData.endPage || ''} 
-                                                onChange={(e) => {
-                                                    console.log("11111", e.target.value)
-                                                    setFormData(prev => ({
-                                                        ...prev,
-                                                        endPage: e.target.value ? Number(e.target.value) : null
-                                                    }));
-                                                    console.log("22222", formData.endPage)
-                                                }}
-                                            />
+                                                {formData.version && ictPlanDetails && ictPlanDetails.length > 0 ? (
+                                                    !isEdit ? (
+                                                        <select
+                                                            id="ictDetailId"
+                                                            className="form-select"
+                                                            value={formData.ictDetailId || ''}
+                                                            onChange={(e) => {
+                                                                const selectedValue = e.target.value;
+                                                                setFormData(prev => ({
+                                                                    ...prev,
+                                                                    ictDetailId: Number(selectedValue)
+                                                                }));
+                                                            }}
+                                                        >
+                                                            <option value="" hidden={true}>선택</option>
+                                                            {ictPlanDetails.map((item: any, index: number) => (
+                                                                <option key={index} value={item.detailId}>
+                                                                    {item.subCodeNm}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    ) : (
+                                                        <div className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md">
+                                                            {formData.ictDetailTitle}
+                                                        </div>
+                                                    )
+                                                ) : (
+                                                    <div className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md">
+                                                    </div>
+                                                )}
                                         </div>
                                         
-                                        {console.log("typeNm", typeNm)}
+                                        {typeNm === '로드맵' && (
+                                            <>
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                    <label htmlFor="activate" className="w-24 shrink-0">
+                                                        전략 검색기준 페이지
+                                                </label>
+                                                <input 
+                                                    type="text" 
+                                                    className="form-input" 
+                                                    placeholder="시작 페이지" 
+                                                    value={formData.startPage || ''} 
+                                                    onChange={(e) => {
+                                                        setFormData(prev => ({
+                                                            ...prev,
+                                                            startPage: e.target.value ? Number(e.target.value) : null
+                                                        }));
+                                                    }}
+                                                />
+                                                <div className="text-lg font-bold">~</div>
+                                                <input 
+                                                    type="text" 
+                                                    className="form-input" 
+                                                    placeholder="종료 페이지" 
+                                                    value={formData.endPage || ''} 
+                                                    onChange={(e) => {
+                                                        setFormData(prev => ({
+                                                            ...prev,
+                                                            endPage: e.target.value ? Number(e.target.value) : null
+                                                        }));
+                                                    }}
+                                                />
+                                                </div>
+                                            </>
+                                        )}
+
+                                        {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-10 ">
+                                            <label htmlFor="activate" className="w-24 shrink-0">
+                                                표준화 대상 기술명
+                                            </label>
+                                            <input 
+                                                type="text" 
+                                                className="form-input" 
+                                                placeholder="텍스트 입력폼" 
+                                                value={formData.targetTechName || ''} 
+                                                onChange={(e) => {
+                                                    setFormData(prev => ({
+                                                        ...prev,
+                                                        targetTechName: e.target.value
+                                                    }));
+                                                }}
+                                            />
+                                        </div> */}
+                                        <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                            <label htmlFor="activate" className="w-24 shrink-0">
+                                                표준화 대상 기술명
+                                            </label>
+                                            {!isEdit && typeNm === '전략맵' ? (
+                                                <div className="flex-1 flex gap-2">
+                                                    {formData.isCustomInput && (
+                                                        <input
+                                                            type="text"
+                                                            className="form-input flex-1"
+                                                            placeholder="기술명을 입력하세요"
+                                                            value={formData.targetTechName || ''}
+                                                            onChange={(e) => {
+                                                                setFormData(prev => ({
+                                                                    ...prev,
+                                                                    targetTechName: e.target.value
+                                                                }));
+                                                            }}
+                                                        />
+                                                    )}
+                                                    <select
+                                                        className="form-select flex-1"
+                                                        value={formData.isCustomInput ? 'custom' : (formData.targetTechName || '')}
+                                                        onChange={(e) => {
+                                                            const selectedValue = e.target.value;
+                                                            if (selectedValue === 'custom') {
+                                                                setFormData(prev => ({
+                                                                    ...prev,
+                                                                    isCustomInput: true,
+                                                                    targetTechName: ''
+                                                                }));
+                                                            } else {
+                                                                setFormData(prev => ({
+                                                                    ...prev,
+                                                                    isCustomInput: false,
+                                                                    targetTechName: selectedValue
+                                                                }));
+                                                            }
+                                                        }}
+                                                    >
+                                                        <option value="" hidden={true}>선택</option>
+                                                        <option value="custom">직접입력</option>
+                                                    </select>
+                                                </div>
+                                            ) : (
+                                                <input 
+                                                    type="text" 
+                                                    className="form-input" 
+                                                    placeholder="텍스트 입력폼" 
+                                                    value={formData.targetTechName || ''} 
+                                                    onChange={(e) => {
+                                                        setFormData(prev => ({
+                                                            ...prev,
+                                                            targetTechName: e.target.value
+                                                        }));
+                                                    }}
+                                                />
+                                            )}
+                                        </div>
+
                                         {typeNm === '전략맵' && (
                                             <>
                                                 {standardItems.map((item) => (
                                                     <div key={item.id} className="mb-4">
-                                                        <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                        {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-10"> */}
+                                                        <div className="mb-1 items-center gap-1 sm:flex md:gap-10">
                                                             <label htmlFor="activate" className="w-24 shrink-0">
-                                                                중점 표준화항목명
+                                                                중점 표준화 항목명
                                                             </label>
                                                             <div className="flex-1">
                                                                 <div className="flex gap-2">
@@ -708,7 +1005,7 @@ const RoadmapDialog = ({
                                                                             const newItems = standardItems.map((i) => (i.id === item.id ? { ...i, title: e.target.value } : i));
                                                                             setStandardItems(newItems);
                                                                         }}
-                                                                        placeholder="예시 중점 항목 1"
+                                                                        placeholder="중점 항목을 입력하세요"
                                                                     />
                                                                     <button type="button" className="btn bg-blue-600 px-3 text-white" onClick={addStandardItem}>
                                                                         +
@@ -721,9 +1018,10 @@ const RoadmapDialog = ({
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div className="mb-4 mt-2 items-center gap-5 sm:flex md:gap-10">
+                                                        <div className="mt-1 items-center gap-5 sm:flex md:gap-10">
+                                                        {/* <div className="items-center gap-5 sm:flex md:gap-10"> */}
                                                             <label htmlFor="activate" className="w-24 shrink-0">
-                                                                전략 검색기준페이지
+                                                                전략 검색 기준 페이지
                                                             </label>
                                                             <div className="flex items-center gap-2">
                                                                 <input
@@ -751,27 +1049,28 @@ const RoadmapDialog = ({
                                                 ))}
                                             </>
                                         )}
-                                        <div className="mb-4 items-center gap-5 sm:flex md:gap-10 ">
-                                            <label htmlFor="activate" className="w-24 shrink-0">
-                                                표준화 대상 기술명
-                                            </label>
-                                            <input 
-                                                type="text" 
-                                                className="form-input" 
-                                                placeholder="텍스트 입력폼" 
-                                                value={formData.targetTechName || ''} 
-                                                onChange={(e) => {
-                                                    setFormData(prev => ({
-                                                        ...prev,
-                                                        targetTechName: e.target.value
-                                                    }));
-                                                }}
-                                            />
-                                        </div>
                                         <div className={`mt-8 flex items-center   ${isEdit ? 'justify-center' : 'justify-end'}`}>
-                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleCreateAndClose}>
-                                                {isEdit ? '수정' : '등록'}
-                                            </button>
+                                            {isEdit ? (
+                                                typeNm === "로드맵" ? (
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleUpdateRoadmapAndClose}>
+                                                        수정
+                                                    </button>
+                                                ) : (
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleUpdateStrategyAndClose}>
+                                                        수정
+                                                    </button>
+                                                )
+                                            ) : (
+                                                typeNm === "로드맵" ? (
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleCreateRoamdmapAndClose}>
+                                                        등록
+                                                    </button>
+                                                ) : (
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleCreateStrategyAndClose}>
+                                                        등록
+                                                    </button>
+                                                )
+                                            )}
                                             <button type="button" className="btn btn-outline-dark ltr:ml-3 rtl:mr-3" onClick={() => setShowDialog(false)}>
                                                 {isEdit ? '목록' : '삭제'}
                                             </button>

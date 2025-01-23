@@ -45,14 +45,15 @@ export const Dropdown_Field = [
 
 export const Dropdown_Type = [
     { accessor: '종류', value: '' },
+    { accessor: '전체', value: 'all' },
     { accessor: '로드맵', value: 162 },
     { accessor: '전략맵', value: 163 },
 ]
 
 const Dropdown_Searchtype = [
     { accessor: '구분', value: '' },
-    { accessor: '표준화 대상 기술명', value: 'targetTechName' },
-    { accessor: '중점 표준화 항목명', value: 'itemName' },
+    { accessor: '표준화 대상 기술명', value: 'target_tech_name' },
+    { accessor: '중점 표준화 항목명', value: 'focused_std_item_name' },
 ]
 
 
@@ -73,7 +74,7 @@ const ComponentsTab2 = () => {
     const indexOfLastItem = currentPage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
     const totalItems = keywordsData?.length || 0;
-    const totalPages = Math.ceil(tableData.length / itemsPerPage);
+    const [totalPages, setTotalPages] = useState(0);
     const currentItems = keywordsData?.slice(indexOfFirstItem, indexOfLastItem) || [];
     const [totalRecords, setTotalRecords] = useState(0);
 
@@ -115,6 +116,10 @@ const ComponentsTab2 = () => {
     const loadKeywordLinks = async (page=currentPage, pageSize=itemsPerPage, 
         Fieldtype=fieldtype, Typetype=typetype, Searchtype=searchtype, Search=search) => {
         
+        if (Typetype === 'all') {
+            Typetype = ''
+        }
+
         if (techdivId && !Fieldtype) {
             Fieldtype = techdivId
         } else if (techdivId && Fieldtype) {
@@ -140,7 +145,9 @@ const ComponentsTab2 = () => {
 
             setKeywordsData(sortedResponse); // Lấy array từ response.content
             setTotalRecords(response.totalElements);
-
+            // 전체 페이지 수 계산 추가
+            const totalPages = Math.ceil(response.totalElements / pageSize);
+            setTotalPages(totalPages); // totalPages state 추가 필요
         } catch (error) {
             console.error('Failed to load keyword links:', error);
         }
@@ -428,14 +435,12 @@ const ComponentsTab2 = () => {
 
     const handlePageChange = (pageNumber: number): void => {
         setCurrentPage(pageNumber);
+        loadKeywordLinks(pageNumber, itemsPerPage, fieldtype, typetype, searchtype, search);
     };
 
-    const getPageNumbers = (): number[] => {
-        const pages: number[] = [];
-        for (let i = 1; i <= totalPages; i++) {
-            pages.push(i);
-        }
-        return pages;
+    const handleSearch = () => {
+        setCurrentPage(1); // 검색 시 첫 페이지로 이동
+        loadKeywordLinks(1, itemsPerPage, fieldtype, typetype, searchtype, search);
     };
 
     const openAddDialog = () => {
@@ -449,8 +454,8 @@ const ComponentsTab2 = () => {
 
     const addStandardItem = () => {
         const newItem = {
-            id: Date.now(),
-            title: `예시 중점 항목 ${standardItems.length + 1}`,
+            id: null,
+            placeholder: `중점 항목을 입력하세요`,
             pageStart: '',
             pageEnd: '',
         };
@@ -1043,11 +1048,17 @@ const ComponentsTab2 = () => {
                                     setSearchType(e.target.value);
                                 }}
                             >
-                                {Dropdown_Searchtype.map((col, i) => (
-                                    <option key={i} value={col.value} hidden={col.value === ''}>
-                                        {col.accessor}
-                                    </option>
-                                ))}
+                                {typetype === '162' ? (
+                                    <option value="targetTechName">표준화 대상 기술명</option>
+                                ) : typetype === '163' ? (
+                                    <option value="itemName">중점 표준화 항목명</option>
+                                ) : (
+                                    Dropdown_Searchtype.map((col, i) => (
+                                        <option key={i} value={col.value} hidden={col.value === ''} disabled style={{color: '#999'}}>
+                                            {col.accessor}
+                                        </option>
+                                    ))
+                                )}
                             </select>
 
                             <div className="w-full">
@@ -1093,7 +1104,7 @@ const ComponentsTab2 = () => {
                                     <th className="text-center">Lv.6</th>
                                     <th className="text-center">종류</th>
                                     <th className="text-center">버전</th>
-                                    <th className="text-center">
+                                    <th className="text-center min-w-[100px]">
                                         {'전략 검색'}<br />
                                         {'기준 페이지'}
                                     </th>
@@ -1133,7 +1144,7 @@ const ComponentsTab2 = () => {
                                         <td className="group relative text-center">
                                             <div
                                                 className="max-w-[200px] truncate whitespace-nowrap"
-                                                title={data.focusedStdItems?.map(item => item.itemName).join(', ')} // 툴팁으로 전체 내용 표시
+                                                title={data.focusedStdItems?.map(item => item.itemName).join(', ')} // 툴크으로 전체 내용 표시
                                             >
                                                 {data.focusedStdItems?.length > 0
                                                     ? data.focusedStdItems.map(item => item.itemName).join(', ')
@@ -1217,7 +1228,7 @@ const ComponentsTab2 = () => {
                 standardItems={standardItems}
                 setStandardItems={setStandardItems}
                 addStandardItem={addStandardItem}
-                removeStandardItem={removeStandardItem}
+                // removeStandardItem={removeStandardItem}
                 techdivId={techdivId}
                 onSuccess={() => loadKeywordLinks(currentPage)}
             />
