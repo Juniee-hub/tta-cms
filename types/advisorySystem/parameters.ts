@@ -33,3 +33,15 @@ export interface UpdateCompManagerStatusRequestDTO extends GetCompManagerRequest
     status: number;
     notes: string | null;
 }
+
+export interface GetExpertsRequestDTO {
+    name: string | null;
+    userId: string | null;
+    cnsutAreas: string | null;
+    currentWorkplace: string | null;
+    notApproveFlag: string | null;
+}
+
+export interface GetExpertIdRequestDTO {
+    expertId: number;
+}

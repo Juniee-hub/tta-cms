@@ -146,3 +146,129 @@ export interface GetChangeManagerResponse extends GetCompManagerResponse {
     changeStatus: number;
     changeStatusNm: string;
 }
+
+
+
+export interface GetExpertsResponse {
+    content: Experts[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    sort: Sort;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
+export interface Experts {
+    name: string;
+    username: string;
+    position: string;
+    currentWorkplace: string;
+    mainCateNm: string;
+    mainCateCd: string;
+    mobileHead: string;
+    mobileMid: string;
+    mobileTail: string;
+    emailHead: string;
+    emailTail: string;
+    approvalDate: string | null;
+    publicFlag: string;
+    typeNm: string | null;
+    typeCd: number | null;
+    cateNm: string | null;
+    cateCd: number | null;
+}
+
+export interface ExpertLogCateList{
+    cnsutCateId: number;
+    cateId: number;
+    cateNm: string;
+}
+
+export interface ExpertLog {
+    cnsutTitle: string;
+    compName: string;
+    statusNm: number;
+    statusCd: string;
+    cnsutDate: string;
+    cateList: CateList[];
+}
+
+export interface GetExpertLogResponse {
+    content: ExpertLog[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    sort: Sort;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
+export interface ExpertAppEduReqDTOList {
+    typeNm: string;
+    typeCd: number;
+    schoolName: string;
+    enrollmentDate: string;
+    graduationDate: string;
+}
+
+export interface ExpertAppCareerReqDTOList {
+    compName: string;
+    hireDate: string;
+    resignationDate: string;
+}
+
+export interface ExpertAppTechMainCateReqDTOList {
+    codeId: number;
+    expertMainCateId: number;
+    mainCateId: number;
+    mainCateNm: string;
+    expertAppTechSubCateReqDTOList: ExpertAppTechSubCateReqDTOList[];
+}
+
+export interface ExpertAppTechSubCateReqDTOList {
+    subCateId: number;
+    expertMainCateId: number;
+    subCateNm: string;
+    etcNm: string;
+}
+
+export interface GetExpertAppResponse {
+    expertId: string;
+    phoneHead: string;
+    phoneMid: string;
+    phoneTail: string;
+    mobileHead: string;
+    mobileMid: string;
+    mobileTail: string;
+    currentWorkplace: string;
+    position: string;
+    majorField: string;
+    cnsutAreas: string;
+    createdDate: string;
+    approvalDate: string | null;
+    statusNm: string;
+    statusCd: number;
+    publicFlagNm: string;
+    publicFlagCd: number;
+    typeNm: string | null;
+    typeCd: number | null;
+    cateNm: string | null;
+    cateCd: number | null;
+    additionalInfo: string | null;
+    recognizedExpert: null;
+    others: null;
+    expertAppEduReqDTOList: ExpertAppEduReqDTOList[];
+    expertAppCareerReqDTOList: ExpertAppCareerReqDTOList[];
+    expertAppTechMainCateReqDTOList: ExpertAppTechMainCateReqDTOList[];
+    expertAppTechSubCateReqDTOList: ExpertAppTechSubCateReqDTOList[];
+}
+

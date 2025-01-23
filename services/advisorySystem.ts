@@ -4,7 +4,10 @@ import {
     GetCompAppResponse,
     GetCompManagersResponse,
     GetCompManagerResponse,
-    GetChangeManagerResponse
+    GetChangeManagerResponse,
+    GetExpertsResponse,
+    GetExpertLogResponse,
+    GetExpertAppResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -12,7 +15,9 @@ import {
     DownloadExcelRequestDTO,
     GetCompManagersRequestDTO,
     GetCompManagerRequestDTO,
-    UpdateCompManagerStatusRequestDTO
+    UpdateCompManagerStatusRequestDTO,
+    GetExpertsRequestDTO,
+    GetExpertIdRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -67,6 +72,21 @@ export const useApiAdvisorySystem = () => {
     const postUpdateChangeManagerStatus = async (request: UpdateCompManagerStatusRequestDTO) => {
         const url = `/api/v1/cnsut/cms/companies/update-changeManager-status`;
         return postData<any>(url, request);
+    };
+
+    const postGetExperts = async (request: GetExpertsRequestDTO, page = 0, size = 20): Promise<GetExpertsResponse> => {
+        const url = `/api/v1/cnsut/cms/experts/get-experts?page=${page}&size=${size}`;
+        return postData<GetExpertsResponse>(url, request);
+    };
+
+    const postGetExpertLog = async (request: GetExpertIdRequestDTO, page = 0, size = 10): Promise<GetExpertLogResponse> => {
+        const url = `/api/v1/cnsut/cms/experts/get-expert-log?page=${page}&size=${size}`;
+        return postData<GetExpertLogResponse>(url, request);
+    };
+
+    const postGetExpertApp = async (request: GetExpertIdRequestDTO): Promise<GetExpertAppResponse> => {
+        const url = `/api/v1/cnsut/cms/experts/get-expert-app`;
+        return postData<GetExpertAppResponse>(url, request);
     };
 
     // const postUpdateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
@@ -126,6 +146,9 @@ export const useApiAdvisorySystem = () => {
         postGetCompManager,
         postUpdateCompManagerStatus,
         postGetChangeManager,
-        postUpdateChangeManagerStatus
+        postUpdateChangeManagerStatus,
+        postGetExperts,
+        postGetExpertLog,
+        postGetExpertApp
     };
 };

@@ -11,22 +11,11 @@ import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { useSelector } from 'react-redux';
 
-interface TableRecord {
-    number: string;
-    name: string;
-    id: string;
-    affiliation: string;
-    position: string;
-    department: string;
-    category: string;
-    email: string;
-    approver: string;
-    type: string;
-    expertType: string;
-    field: string;
-    historyMgmt: string;
-    selection: string;
-}
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { Experts, GetExpertsResponse, GetExpertLogResponse, ExpertLog, GetExpertAppResponse } from '@/types/advisorySystem/types';
+import { GetExpertsRequestDTO, GetExpertIdRequestDTO } from '@/types/advisorySystem/parameters';
+
+
 const rowData2 = [
     {
         turn: '순번',
@@ -36,202 +25,41 @@ const rowData2 = [
         consultingDate: '자문일',
         classification: '구분',
     },
-    {
-        turn: '순번',
-        consultingTopic: '자문주제',
-        expert: '전문가',
-        progress: '진행상태',
-        consultingDate: '자문일',
-        classification: '구분',
-    },
-    {
-        turn: '순번',
-        consultingTopic: '자문주제',
-        expert: '전문가',
-        progress: '진행상태',
-        consultingDate: '자문일',
-        classification: '구분',
-    },
-    {
-        turn: '순번',
-        consultingTopic: '자문주제',
-        expert: '전문가',
-        progress: '진행상태',
-        consultingDate: '자문일',
-        classification: '구분',
-    },
-    {
-        turn: '순번',
-        consultingTopic: '자문주제',
-        expert: '전문가',
-        progress: '진행상태',
-        consultingDate: '자문일',
-        classification: '구분',
-    },
-    {
-        turn: '순번',
-        consultingTopic: '자문주제',
-        expert: '전문가',
-        progress: '진행상태',
-        consultingDate: '자문일',
-        classification: '구분',
-    },
-];
-
-const rowData = [
-    {
-        number: "번호",
-        name: "성명",
-        id: "아이디",
-        affiliation: "소속",
-        position: "직위",
-        department: "대분류",
-        category: "휴대폰",
-        email: "이메일",
-        approver: "승인일자",
-        type: "공개",
-        expertType: "내부 전문가",
-        field: "산업계",
-        historyMgmt: "이력관리",
-        selection: "선택"
-    },
-    {
-        number: "번호",
-        name: "성명",
-        id: "아이디",
-        affiliation: "소속",
-        position: "직위",
-        department: "대분류",
-        category: "휴대폰",
-        email: "이메일",
-        approver: "승인일자",
-        type: "공개",
-        expertType: "내부 전문가",
-        field: "산업계",
-        historyMgmt: "이력관리",
-        selection: "선택"
-    },
-    {
-        number: "번호",
-        name: "성명",
-        id: "아이디",
-        affiliation: "소속",
-        position: "직위",
-        department: "대분류",
-        category: "휴대폰",
-        email: "이메일",
-        approver: "승인일자",
-        type: "공개",
-        expertType: "내부 전문가",
-        field: "산업계",
-        historyMgmt: "이력관리",
-        selection: "선택"
-    },
-    {
-        number: "번호",
-        name: "성명",
-        id: "아이디",
-        affiliation: "소속",
-        position: "직위",
-        department: "대분류",
-        category: "휴대폰",
-        email: "이메일",
-        approver: "승인일자",
-        type: "공개",
-        expertType: "내부 전문가",
-        field: "산업계",
-        historyMgmt: "이력관리",
-        selection: "선택"
-    },
-    {
-        number: "번호",
-        name: "성명",
-        id: "아이디",
-        affiliation: "소속",
-        position: "직위",
-        department: "대분류",
-        category: "휴대폰",
-        email: "이메일",
-        approver: "승인일자",
-        type: "공개",
-        expertType: "내부 전문가",
-        field: "산업계",
-        historyMgmt: "이력관리",
-        selection: "선택"
-    },
-    {
-        number: "번호",
-        name: "성명",
-        id: "아이디",
-        affiliation: "소속",
-        position: "직위",
-        department: "대분류",
-        category: "휴대폰",
-        email: "이메일",
-        approver: "승인일자",
-        type: "공개",
-        expertType: "내부 전문가",
-        field: "산업계",
-        historyMgmt: "이력관리",
-        selection: "선택"
-    },
-    {
-        number: "번호",
-        name: "성명",
-        id: "아이디",
-        affiliation: "소속",
-        position: "직위",
-        department: "대분류",
-        category: "휴대폰",
-        email: "이메일",
-        approver: "승인일자",
-        type: "공개",
-        expertType: "내부 전문가",
-        field: "산업계",
-        historyMgmt: "이력관리",
-        selection: "선택"
-    },
-    {
-        number: "번호",
-        name: "성명",
-        id: "아이디",
-        affiliation: "소속",
-        position: "직위",
-        department: "대분류",
-        category: "휴대폰",
-        email: "이메일",
-        approver: "승인일자",
-        type: "공개",
-        expertType: "내부 전문가",
-        field: "산업계",
-        historyMgmt: "이력관리",
-        selection: "선택"
-    },
 ];
 
 const ExpertListTable = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-
     // show/hide
     const [page, setPage] = useState(1);
+    const [notApproveFlag, setNotApproveFlag] = useState<string | null>(null);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
-    const [initialRecords2, setInitialRecords2] = useState(sortBy(rowData2, 'id'));
-    const [recordsData2, setRecordsData2] = useState(initialRecords2);
-    const [search, setSearch] = useState('');
+    const [experts, setExperts] = useState<Experts[]>([]);
+    const [checkedExperts, setCheckedExperts] = useState([]);
+    const [totalRecords, setTotalRecords] = useState(0);
+
+    const [logPage, setLogPage] = useState(1);
+    const LOG_PAGE_SIZES = [10, 20, 30, 50, 100];
+    const [logPageSize, setLogPageSize] = useState(LOG_PAGE_SIZES[0]);
+    const [expertLog, setExpertLog] = useState<any[]>([]);
+    const [totalRecordsLog, setTotalRecordsLog] = useState(0);
+
+    const [expertApp, setExpertApp] = useState<GetExpertAppResponse[]>([]);
+
+
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
         direction: 'asc',
     });
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-    const [selectedCompany, setSelectedCompany] = useState<TableRecord | null>(null);
+    const [selectedExpert, setSelectedExpert] = useState<Experts | null>(null);
     const [showDetails, setShowDetails] = useState(false);
     const [modal, setModal] = useState(false);
     const [modal2, setModal2] = useState(false);
     const [content, setContent] = useState('');
     const quillFormats = ['header', 'font', 'size', 'bold', 'italic', 'underline', 'strike', 'blockquote', 'align', 'list', 'bullet', 'color', 'background', 'link', 'image'];
+
+    const { postGetExperts, postGetExpertLog, postGetExpertApp } = useApiAdvisorySystem();
+
 
     const handleChange = (value) => {
         setContent(value);
@@ -259,35 +87,104 @@ const ExpertListTable = () => {
     };
 
     const cols = [
-        { accessor: 'turn', title: '순번' },
-        { accessor: 'title', title: '제목' },
-        { accessor: 'modificationDate', title: '수정일' },
-        { accessor: 'registrationDate', title: '등록일' },
+        { accessor: 'name', title: '성명' },
+        { accessor: 'userId', title: '아이디' },
+        { accessor: 'currentWorkplace', title: '전문가소속' },
     ];
 
-    const handleRowClick = (rowData) => {
-        setSelectedCompany(rowData);
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+    const [search, setSearch] = useState('');
+
+    const [rejectReason, setRejectReason] = useState('');
+
+    const fetchExpertsData = async (searchType = searchtype, keyword = search) => {
+        let reqDTO: GetExpertsRequestDTO = {
+            name: null,
+            userId: null,
+            cnsutAreas: null,
+            currentWorkplace: null,
+            notApproveFlag: notApproveFlag,
+        };
+        
+        if (keyword === null) {
+            setSearchType(null);
+        } else {
+            reqDTO[searchType] = keyword;
+        }
+
+        try {
+            const response = await postGetExperts(reqDTO, page-1, pageSize);
+            setExperts(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchExpertLogData = async (username: string) => {
+        let reqDTO: GetExpertIdRequestDTO = {
+            expertId: username,
+        };
+        
+        try {
+            const response = await postGetExpertLog(reqDTO, page-1, pageSize);
+            const newContent = response.content.flatMap(item => 
+                item.cateList.length > 0 ? 
+                item.cateList.map(cate => ({ ...item, cateNm: cate.cateNm })) : 
+                [item]
+            );
+            setExpertLog(newContent);
+            setTotalRecordsLog(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+//여기 수정
+    // const fetchExpertAppData = async (username: string) => {
+    //     let reqDTO: GetExpertIdRequestDTO = {
+    //         expertId: username,
+    //     };
+        
+    //     try {
+    //         const response = await postGetExpertLog(reqDTO, page-1, pageSize);
+    //         const newContent = response.content.flatMap(item => 
+    //             item.cateList.length > 0 ? 
+    //             item.cateList.map(cate => ({ ...item, cateNm: cate.cateNm })) : 
+    //             [item]
+    //         );
+    //         setExpertLog(newContent);
+    //         setTotalRecordsLog(response.totalElements);
+    //     } catch (error) {
+    //         console.error('Error:', error);
+    //     }
+    // }
+
+    const handleRowClick = (row) => {
+        setSelectedExpert(row);
+        // fetchExpert(row.expertId);
         setShowDetails(true);
     };
 
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
+    const handleRowClickLog = (row) => {
+        setSelectedExpert(row);
+        fetchExpertLogData(row.username);
+        setModal(true);
+    };
 
     useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-        setRecordsData2([...initialRecords2.slice(from, to)]);
-    }, [page, pageSize, initialRecords, initialRecords2]);
+        fetchExpertsData();
+    }, [page, notApproveFlag]);
 
     useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        const data2 = sortBy(initialRecords2, sortStatus.columnAccessor);
-        setInitialRecords2(sortStatus.direction === 'desc' ? data2.reverse() : data2);
         setPage(1);
-    }, [sortStatus]);
+        setLogPage(1);
+    }, [pageSize, logPageSize, notApproveFlag]);
+
+    useEffect(() => {
+        if (selectedExpert) {
+            fetchExpertLogData(selectedExpert.username);
+        }
+    }, [logPage, logPageSize]);
 
     return (
         <>
@@ -296,81 +193,66 @@ const ExpertListTable = () => {
                     <>
                         <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                             <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                {/* Dropdown */}
-                                <div className="dropdown">
-                                    <Dropdown
-                                        placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                        btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                        button={
-                                            <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                                <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                                <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                            </div>
-                                        }
-                                    >
-                                        <ul className="!min-w-[140px]">
-                                            {cols.map((col, i) => (
-                                                <li
-                                                    key={i}
-                                                    className="flex flex-col"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                    }}
-                                                >
-                                                    <div className="flex items-center px-4 py-1">
-                                                        <label className="mb-0 cursor-pointer">
-                                                            <input
-                                                                type="checkbox"
-                                                                checked={!hideCols.includes(col.accessor)}
-                                                                className="form-checkbox"
-                                                                defaultValue={col.accessor}
-                                                                onChange={(event) => {
-                                                                    setHideCols(event.target.value);
-                                                                    showHideColumns(col.accessor, event.target.checked);
-                                                                }}
-                                                            />
-                                                            <span>{col.title}</span>
-                                                        </label>
-                                                    </div>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </Dropdown>
-                                </div>
+                                <select
+                                    className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                    value={searchtype}
+                                    onChange={(e) => setSearchType(e.target.value)}
+                                >
+                                    {cols.map((col, i) => (
+                                        <option key={i} value={col.accessor}>
+                                            {col.title}
+                                        </option>
+                                    ))}
+                                </select>
 
                                 <div className="w-full">
                                     <div className="flex">
                                         <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-                                        <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                        <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                            onClick={() => {
+                                                setPage(1);
+                                                setSearch(search);
+                                                fetchExpertsData();
+                                            }}>
                                             검색
                                         </button>
                                     </div>
                                 </div>
                             </div>
                         </div>
+
                         <div className="mb-4 flex items-center justify-end gap-2">
-                            <button type="button" className="btn btn-primary text-nowrap  text-white">
-                                미승인 전문가만 보기
+                            <button 
+                                type="button" 
+                                className={`btn text-nowrap text-white ${notApproveFlag ? 'btn-primary' : 'bg-gray-400'}`} 
+                                onClick={() => {
+                                    setNotApproveFlag(notApproveFlag === null ? "Y" : null);
+                                    setPage(1);
+                                }}
+                            >
+                                {notApproveFlag === null ? '미승인 전문가만 보기' : '미승인 전문가만 보기 해제'}
                             </button>
-                            <button type="button" className="btn btn-success text-nowrap text-white">
+                            <button type="button" className="btn btn-success text-nowrap text-white"
+                            >
                                 다운로드
                             </button>
                         </div>
                         <div className="datatables">
                             <DataTable
                                 className="table-hover whitespace-nowrap"
-                                records={recordsData}
+                                records={experts}
                                 columns={[
                                     {
                                         accessor: 'number',
                                         title: '번호',
-                                        sortable: true,
+                                        sortable: false,
+                                        render: (row, index) => (page - 1) * pageSize + index + 1,
                                     },
                                     {
                                         accessor: 'name',
                                         title: '성명',
-                                        sortable: true,
+                                        sortable: false,
                                         render: (row) => (
                                             <div className="cursor-pointer text-blue-600 hover:text-blue-800"
                                                 onClick={() => handleRowClick(row)}>
@@ -379,75 +261,91 @@ const ExpertListTable = () => {
                                         )
                                     },
                                     {
-                                        accessor: 'id',
+                                        accessor: 'username',
                                         title: '아이디',
-                                        sortable: true,
+                                        sortable: false,
                                     },
                                     {
-                                        accessor: 'affiliation',
+                                        accessor: 'currentWorkplace',
                                         title: '소속',
-                                        sortable: true,
+                                        sortable: false,
                                     },
                                     {
                                         accessor: 'position',
                                         title: '직위',
-                                        sortable: true,
+                                        sortable: false,
                                     },
 
                                     {
-                                        accessor: 'department',
+                                        accessor: 'cateNm',
                                         title: '대분류',
-                                        sortable: true,
+                                        sortable: false,
                                     },
                                     {
                                         accessor: 'category',
                                         title: '휴대폰',
-                                        sortable: true,
-                                    },
-                                    {
-                                        accessor: 'email',
-                                        title: '이메일',
-                                        sortable: true,
-                                    },
-                                    {
-                                        accessor: 'approver',
-                                        title: '승인일자',
-                                        sortable: true,
-                                    },
-                                    {
-                                        accessor: 'type',
-                                        title: '외부공개여부',
-                                        sortable: true,
-                                    },
-                                    {
-                                        accessor: 'expertType',
-                                        title: '전문가',
-                                        sortable: true,
-                                    },
-                                    {
-                                        accessor: 'field',
-                                        title: '구분',
-                                        sortable: true,
-                                    },
-                                    {
-                                        accessor: 'historyMgmt',
-                                        title: '이력관리',
-                                        sortable: true,
+                                        sortable: false,
                                         render: (row) => (
-                                            <div className="cursor-pointer text-blue-600 hover:text-blue-800"
-                                                onClick={() => setModal(true)}>
-                                                {row.name as ReactNode}
+                                            <div>
+                                                {`${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`}
                                             </div>
                                         )
                                     },
                                     {
+                                        accessor: 'email',
+                                        title: '이메일',
+                                        sortable: false,
+                                        render: (row) => (
+                                            <div>
+                                                {`${row.emailHead}@${row.emailTail}`}
+                                            </div>
+                                        )
+                                    },
+                                    {
+                                        accessor: 'approvalDate',
+                                        title: '승인일자',
+                                        sortable: false,
+                                    },
+                                    {
+                                        accessor: 'publicFlag',
+                                        title: '외부공개여부',
+                                        sortable: false,
+                                    },
+                                    {
+                                        accessor: 'expertType',
+                                        title: '전문가',
+                                        sortable: false,
+                                    },
+                                    {
+                                        accessor: 'typeNm',
+                                        title: '구분',
+                                        sortable: false,
+                                    },
+                                    {
+                                        accessor: 'historyManagement',
+                                        title: '이력관리',
+                                        sortable: false,
+                                        render: (row) => (
+                                            <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => {
+                                                handleRowClickLog(row);
+                                            }}>
+                                                {"이력관리" as ReactNode}
+                                            </div>
+                                        ),
+                                    },
+                                    {
                                         accessor: 'selection',
                                         title: '선택',
-                                        sortable: true,
+                                        sortable: false,
+                                        render: () => (
+                                            <div className="flex items-center justify-center">
+                                                <input type="checkbox" className="h-4 w-4 cursor-pointer" />
+                                            </div>
+                                        ),
                                     },
                                 ]}
                                 highlightOnHover
-                                totalRecords={initialRecords.length}
+                                totalRecords={totalRecords}
                                 recordsPerPage={pageSize}
                                 page={page}
                                 onPageChange={(p) => setPage(p)}
@@ -492,37 +390,33 @@ const ExpertListTable = () => {
                                                     <div className="datatables">
                                                         <DataTable
                                                             className="table-hover whitespace-nowrap"
-                                                            records={recordsData2}
+                                                            records={expertLog}
                                                             columns={[
                                                                 {
-                                                                    accessor: 'turn',
+                                                                    accessor: 'index',
                                                                     title: '순번',
-                                                                    sortable: true,
+                                                                    sortable: false,
+                                                                    render: (_, index) => index + 1 + logPageSize * (logPage - 1),
                                                                 },
                                                                 {
-                                                                    accessor: 'consultingTopic',
+                                                                    accessor: 'cnsutTitle',
                                                                     title: '자문주제',
-                                                                    sortable: true,
+                                                                    sortable: false,
                                                                 },
                                                                 {
-                                                                    accessor: 'expert',
-                                                                    title: '전문가',
-                                                                    sortable: true,
-                                                                },
-                                                                {
-                                                                    accessor: 'progress',
+                                                                    accessor: 'statusNm',
                                                                     title: '진행상태',
-                                                                    sortable: true,
+                                                                    sortable: false,
                                                                 },
                                                                 {
-                                                                    accessor: 'consultingDate',
+                                                                    accessor: 'cnsutDate',
                                                                     title: '자문일',
-                                                                    sortable: true,
+                                                                    sortable: false,
                                                                 },
                                                                 {
-                                                                    accessor: 'classification',
+                                                                    accessor: 'cateNm',
                                                                     title: '구분',
-                                                                    sortable: true,
+                                                                    sortable: false,
                                                                 },
                                                             ]}
                                                             highlightOnHover
