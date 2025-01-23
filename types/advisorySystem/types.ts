@@ -98,3 +98,51 @@ export interface GetCompAppResponse {
     fileName: string;
     filePath: string;
 }
+
+export interface CompManagers {
+    memberId: string;
+    name: string;
+    department: string;
+    status: number;
+    statusNm: string;
+    updatedDate: string;
+}
+
+export interface GetCompManagersResponse {
+    content: CompManagers[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    sort: Sort;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
+export interface GetCompManagerResponse {
+    compName: string;
+    ceoName: string;
+    compNum: string;
+    estbYear: number;
+    name: string;
+    department: string;
+    position: string;
+    phoneHead: string;
+    phoneMid: string;
+    phoneTail: string;
+    mobileHead: string;
+    mobileMid: string;
+    mobileTail: string;
+    emailHead: string;
+    emailTail: string;
+    status: number;
+    statusNm: string;
+}
+
+export interface GetChangeManagerResponse extends GetCompManagerResponse {
+    changeStatus: number;
+    changeStatusNm: string;
+}

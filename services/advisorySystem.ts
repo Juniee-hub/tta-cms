@@ -1,27 +1,33 @@
 import {
     GetCompsResponse,
     GetCompLogResponse,
-    GetCompAppResponse
+    GetCompAppResponse,
+    GetCompManagersResponse,
+    GetCompManagerResponse,
+    GetChangeManagerResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
     GetCompIdRequestDTO,
-    DownloadExcelRequestDTO
+    DownloadExcelRequestDTO,
+    GetCompManagersRequestDTO,
+    GetCompManagerRequestDTO,
+    UpdateCompManagerStatusRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
 export const useApiAdvisorySystem = () => {
-    const { postData, getData, getImageFile, getFileData } = useApi();
+    const { postData, getData, getImageFile } = useApi();
 
     const postGetComps = async (request: GetCompsRequestDTO, page = 0, size = 20): Promise<GetCompsResponse> => {
         const url = `/api/v1/cnsut/cms/companies/get-comps?page=${page}&size=${size}`;
         return postData<GetCompsResponse>(url, request);
     };
 
-    const postDownloadExcel = async (request: DownloadExcelRequestDTO): Promise<Blob> => {
-        const url = `/api/v1/cnsut/cms/companies/download-excel`;
-        return getFileData<Blob>(url, request);
-    };
+    // const postDownloadExcel = async (request: DownloadExcelRequestDTO): Promise<Blob> => {
+    //     const url = `/api/v1/cnsut/cms/companies/download-excel`;
+    //     return getFileData<Blob>(url, request);
+    // };
 
     const postGetCompLog = async (request: GetCompIdRequestDTO, page = 0, size = 10): Promise<GetCompLogResponse> => {
         const url = `/api/v1/cnsut/cms/companies/get-comp-log?page=${page}&size=${size}`;
@@ -32,12 +38,36 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/companies/get-comp-app`;
         return postData<GetCompAppResponse>(url, request);
     };
-
+    
     const postUpdateCompStatus = async (request: GetCompIdRequestDTO) => {
-        const url = `/api/v1/cnsut/cms/companies/update-reject-reason`;
+        const url = `/api/v1/cnsut/cms/companies/update-comp-status`;
         return postData<any>(url, request);
     };
 
+    const postGetCompManagers = async (request: GetCompManagersRequestDTO, page = 0, size = 20): Promise<GetCompManagersResponse> => {
+        const url = `/api/v1/cnsut/cms/companies/get-managers?page=${page}&size=${size}`;
+        return postData<GetCompManagersResponse>(url, request);
+    };
+
+    const postGetCompManager = async (request: GetCompManagerRequestDTO): Promise<GetCompManagerResponse> => {
+        const url = `/api/v1/cnsut/cms/companies/get-manager`;
+        return postData<GetCompManagerResponse>(url, request);
+    };
+
+    const postUpdateCompManagerStatus = async (request: UpdateCompManagerStatusRequestDTO) => {
+        const url = `/api/v1/cnsut/cms/companies/update-manager-status`;
+        return postData<any>(url, request);
+    };
+    
+    const postGetChangeManager = async (request: GetCompManagerRequestDTO): Promise<GetChangeManagerResponse> => {
+        const url = `/api/v1/cnsut/cms/companies/get-chageManager`;
+        return postData<GetChangeManagerResponse>(url, request);
+    };
+    
+    const postUpdateChangeManagerStatus = async (request: UpdateCompManagerStatusRequestDTO) => {
+        const url = `/api/v1/cnsut/cms/companies/update-changeManager-status`;
+        return postData<any>(url, request);
+    };
 
     // const postUpdateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
     //     const formData = createFormData(file, reqDTO, "file");
@@ -88,9 +118,14 @@ export const useApiAdvisorySystem = () => {
     return {
         getImageFile,
         postGetComps,
-        postDownloadExcel,
+        // postDownloadExcel,
         postGetCompLog,
         postGetCompApp,
-        postUpdateCompStatus
+        postUpdateCompStatus,
+        postGetCompManagers,
+        postGetCompManager,
+        postUpdateCompManagerStatus,
+        postGetChangeManager,
+        postUpdateChangeManagerStatus
     };
 };

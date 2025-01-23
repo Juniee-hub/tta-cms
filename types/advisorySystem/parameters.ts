@@ -19,3 +19,17 @@ export interface UpdateCompStatusRequestDTO {
     status: number;
     rejectReason: string;
 }
+
+export interface GetCompManagersRequestDTO {
+    name: string | null;
+    department: string | null;
+}
+
+export interface GetCompManagerRequestDTO {
+    memberId: string | null;
+}
+
+export interface UpdateCompManagerStatusRequestDTO extends GetCompManagerRequestDTO {
+    status: number;
+    notes: string | null;
+}

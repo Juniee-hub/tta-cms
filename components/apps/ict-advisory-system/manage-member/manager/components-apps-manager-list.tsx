@@ -57,7 +57,7 @@ const ManagerListTable = () => {
     const [modal, setModal] = useState(false);
     const [modal2, setModal2] = useState(false);
     
-    const { getImageFile, postGetComps, postDownloadExcel, postGetCompLog, postGetCompApp, postUpdateCompStatus } = useApiAdvisorySystem();
+    const { getImageFile, postGetComps, postGetCompLog, postGetCompApp, postUpdateCompStatus } = useApiAdvisorySystem();
     
     const cols = [
         { accessor: 'compName', title: '기업명' },
@@ -150,15 +150,15 @@ const ManagerListTable = () => {
         }
     }
 
-    const handleRowClick = (rowData) => {
-        setSelectedCompany(rowData);
-        fetchCompApp(rowData.compId);
+    const handleRowClick = (row) => {
+        setSelectedCompany(row);
+        fetchCompApp(row.compId);
         setShowDetails(true);
     };
     
-    const handleRowClickLog = (rowData) => {
-        setSelectedCompany(rowData);
-        fetchCompLog(rowData.compId);
+    const handleRowClickLog = (row) => {
+        setSelectedCompany(row);
+        fetchCompLog(row.compId);
         setModal(true);
     };
 
@@ -269,13 +269,13 @@ const ManagerListTable = () => {
                                     {
                                         accessor: 'compId',
                                         title: '번호',
-                                        sortable: true,
+                                        sortable: false,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'compName',
                                         title: '기업명',
-                                        sortable: true,
+                                        sortable: false,
                                         textAlign: 'center',
                                         render: (row) => (
                                             <div className="cursor-pointer text-blue-600 hover:text-blue-800"
@@ -287,25 +287,25 @@ const ManagerListTable = () => {
                                     {
                                         accessor: 'compNum',
                                         title: '사업자등록번호',
-                                        sortable: true,
+                                        sortable: false,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'cnsutCnt',
                                         title: '자문받은횟수',
-                                        sortable: true,
+                                        sortable: false,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'createDate',
                                         title: '등록일',
-                                        sortable: true,
+                                        sortable: false,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'historyManagement',
                                         title: '이력관리',
-                                        sortable: true,
+                                        sortable: false,
                                         textAlign: 'center',
                                         render: (row) => (
                                             <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => {
@@ -442,38 +442,38 @@ const ManagerListTable = () => {
                                                                 {
                                                                     accessor: 'index',
                                                                     title: '순번',
-                                                                    sortable: true,
+                                                                    sortable: false,
                                                                     textAlign: 'center',
                                                                     render: (_, index) => index + 1 + logPageSize * (logPage - 1),
                                                                 },
                                                                 {
                                                                     accessor: 'title',
                                                                     title: '자문주제',
-                                                                    sortable: true,
+                                                                    sortable: false,
                                                                     textAlign: 'center',
                                                                 },
                                                                 {
                                                                     accessor: 'name',
                                                                     title: '전문가',
-                                                                    sortable: true,
+                                                                    sortable: false,
                                                                     textAlign: 'center',
                                                                 },
                                                                 {
                                                                     accessor: 'progressStatusNm',
                                                                     title: '진행상태',
-                                                                    sortable: true,
+                                                                    sortable: false,
                                                                     textAlign: 'center',
                                                                 },
                                                                 {
                                                                     accessor: 'cnsutDate',
                                                                     title: '자문일',
-                                                                    sortable: true,
+                                                                    sortable: false,
                                                                     textAlign: 'center',
                                                                 },
                                                                 {
                                                                     accessor: 'cateNm',
                                                                     title: '구분',
-                                                                    sortable: true,
+                                                                    sortable: false,
                                                                     textAlign: 'center',
                                                                 },
                                                             ]}

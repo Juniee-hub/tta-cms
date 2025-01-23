@@ -13,7 +13,8 @@ import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { GetCompsResponse } from '@/types/advisorySystem/types';
+import { GetCompManagersResponse, CompManagers, GetCompManagerResponse, GetChangeManagerResponse } from '@/types/advisorySystem/types';
+import { GetCompManagersRequestDTO, GetCompManagerRequestDTO, UpdateCompManagerStatusRequestDTO } from '@/types/advisorySystem/parameters';
 
 interface RowData {
     no: string;
@@ -56,37 +57,145 @@ const ComponentsCorporateManager = () => {
 
     // show/hide
     const [page, setPage] = useState(1);
+    const PAGE_SIZES = [10, 20, 30, 50, 100];
+    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+    const [compManagers, setCompManagers] = useState<CompManagers[]>([]);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [compManager, setCompManager] = useState<GetCompManagerResponse | null>(null);
+    const [changeManager, setChangeManager] = useState<GetChangeManagerResponse | null>(null);
+
     const [activePage1, setActivePage1] = useState(false);
     const [activePage2, setActivePage2] = useState(false);
     const [activePage3, setActivePage3] = useState(false);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [addContactModal, setAddContactModal] = useState<any>(false);
-    const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus<RowData>>({
         columnAccessor: 'id',
         direction: 'asc',
     });
 
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-    const [selectedStatus, setSelectedStatus] = useState<RowData | null>(null);
+    const [selectedCompManager, setSelectedCompManager] = useState<any | null>(null);
     const [modal1, setModal1] = useState(false);
     const [modal2, setModal2] = useState(false);
 
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d) => d !== col));
+    const { postGetCompManagers, postGetCompManager, postUpdateCompManagerStatus, postGetChangeManager, postUpdateChangeManagerStatus } = useApiAdvisorySystem();
+    
+    const cols = [
+        { accessor: 'name', title: '담당자명' },
+        { accessor: 'department', title: '소속부서' },
+    ];
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+    const [search, setSearch] = useState(null);
+    const [rejectReason, setRejectReason] = useState('');
+
+    const fetchCompManagersData = async (searchType = searchtype, keyword = search) => {
+        let reqDTO: GetCompManagersRequestDTO = {
+            name: null,
+            department: null,
+        };
+        
+        if (keyword === null) {
+            setSearchType(null);
         } else {
-            setHideCols([...hideCols, col]);
+            reqDTO[searchType] = keyword;
         }
+
+        try {
+            const response = await postGetCompManagers(reqDTO, page-1, pageSize);
+            setCompManagers(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchCompManagerData = async (memberId: string) => {
+        let reqDTO: GetCompManagerRequestDTO = {
+            memberId: memberId,
+        };
+        
+        try {
+            const response = await postGetCompManager(reqDTO);
+            setCompManager(response);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchChangeManagerData = async (memberId: string) => {
+        let reqDTO: GetCompManagerRequestDTO = {
+            memberId: memberId,
+        };
+        
+        try {
+            const response = await postGetChangeManager(reqDTO);
+            setCompManager(response);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const updateCompManagerStatus = async (memberId:string, status:number, notes?:string) => {
+        const reqDTO: UpdateCompManagerStatusRequestDTO = {
+            memberId: memberId,
+            status: status,
+            notes: notes || null
+        };
+        
+        try {
+            const response = await postUpdateCompManagerStatus(reqDTO);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const updateChangeManagerStatus = async (memberId:string, status:number, notes?:string) => {
+        const reqDTO: UpdateCompManagerStatusRequestDTO = {
+            memberId: memberId,
+            status: status,
+            notes: notes || null
+        };
+        
+        try {
+            const response = await postUpdateChangeManagerStatus(reqDTO);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const handleRowClick = async (row) => {
+        await setSelectedCompManager(row);
+        await fetchCompManagerData(row.memberId);
+        setActivePage1(true);
     };
 
-    const handleRowClick = (row: RowData) => {
-        setSelectedStatus(row);
+    const handleRowClickChangeManager = async (row) => {
+        await setSelectedCompManager(row);
+        await fetchChangeManagerData(row.memberId);
         setActivePage1(true);
+    };
+
+    const handleInitCompManager = () => {
+        setActivePage1(false);
+        setSelectedCompManager(null);
+    }
+
+    const handleUpdateCompManagerStatus = async (status:number, notes:any=null) => {
+        await updateCompManagerStatus(selectedCompManager?.memberId, status, notes);
+        await fetchCompManagerData(selectedCompManager?.memberId);
+        fetchCompManagersData();
+        // setSelectedCompManager(null);
+        // setActivePage1(false);
+    };
+    
+    const handleUpdateChangeManagerStatus = async (status:number, notes:any=null) => {
+        // await updateChangeManagerStatus(selectedCompManager?.memberId, status, notes);
+        await fetchChangeManagerData(selectedCompManager?.memberId);
+        fetchCompManagersData();
+        // setSelectedCompManager(null);
+        // setActivePage1(false);
     };
 
     const openAddPublication = () => {
@@ -99,14 +208,9 @@ const ComponentsCorporateManager = () => {
         setParams((prevParams) => ({ ...prevParams, [id]: value }));
     };
 
-    const cols = [
-        { accessor: 'no', title: '번호' },
-        { accessor: 'name', title: '담당자 성명' },
-        { accessor: 'title', title: '소속부서' },
-        { accessor: 'status', title: '활동상태' },
-        { accessor: 'date', title: '수정일' },
-        { accessor: 'activate', title: '선택' },
-    ];
+    useEffect(() => {
+        fetchCompManagersData();
+    }, [page]);
 
     useEffect(() => {
         setPage(1);
@@ -121,7 +225,7 @@ const ComponentsCorporateManager = () => {
     useEffect(() => {
         setInitialRecords(() => {
             return rowData.filter((item) => {
-                return item.title.toLowerCase().includes(search.toLowerCase());
+                return item.title.toLowerCase().includes(search?.toLowerCase() || '');
             });
         });
     }, [search]);
@@ -138,59 +242,31 @@ const ComponentsCorporateManager = () => {
                 <>
                     <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                         <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                            {/* Dropdown */}
-                            <div className="dropdown">
-                                <Dropdown
-                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                    button={
-                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">카테고리</span>
-                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                        </div>
-                                    }
-                                >
-                                    <ul className="!min-w-[140px]">
-                                        {cols.map((col, i) => (
-                                            <li
-                                                key={i}
-                                                className="flex flex-col"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                }}
-                                            >
-                                                <div className="flex items-center px-4 py-1">
-                                                    <label className="mb-0 cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={!hideCols.includes(col.accessor)}
-                                                            className="form-checkbox"
-                                                            defaultValue={col.accessor}
-                                                            onChange={(event) => {
-                                                                setHideCols(event.target.value);
-                                                                showHideColumns(col.accessor, event.target.checked);
-                                                            }}
-                                                        />
-                                                        <span>{col.title}</span>
-                                                    </label>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </Dropdown>
-                            </div>
+                            <select
+                                className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                value={searchtype}
+                                onChange={(e) => setSearchType(e.target.value)}
+                            >
+                                {cols.map((col, i) => (
+                                    <option key={i} value={col.accessor}>
+                                        {col.title}
+                                    </option>
+                                ))}
+                            </select>
 
                             <div className="w-full">
                                 <div className="flex">
-                                    <input
-                                        type="text"
-                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
-                                        placeholder="검색어 입력"
-                                        value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
-                                    />
+                                    <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-                                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                    <button 
+                                        type="button" 
+                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                        onClick={() => {
+                                            setPage(1);
+                                            setSearch(search);
+                                            fetchCompManagersData();
+                                        }}
+                                    >
                                         검색
                                     </button>
                                 </div>
@@ -206,51 +282,57 @@ const ComponentsCorporateManager = () => {
                     <div className="datatables">
                         <DataTable<RowData>
                             className="table-hover whitespace-nowrap"
-                            records={recordsData}
+                            records={compManagers}
                             columns={[
                                 {
                                     accessor: 'no',
                                     title: '번호',
-                                    sortable: true,
-                                    // hidden: hideCols.includes('turn'),
+                                    sortable: false,
                                     textAlign: 'center',
+                                    render: (_, index) => index + 1 + pageSize * (page - 1),
                                 },
                                 {
                                     accessor: 'name',
                                     title: '담당자 성명',
-                                    sortable: true,
-                                    // hidden: hideCols.includes('turn'),
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'title',
-                                    title: '소속부서',
-                                    sortable: true,
+                                    sortable: false,
                                     textAlign: 'center',
                                     render: (row) => (
-                                        <button className="text-bold underline" type="button" onClick={() => handleRowClick(row)}>
-                                            {row.title as ReactNode}
-                                        </button>
-                                    ),
+                                        <div className={`${row.statusNm === '담당자변경신청' ? '' : 'cursor-pointer text-blue-600 hover:text-blue-800'}`}
+                                            onClick={() => row.statusNm !== '담당자변경신청' && handleRowClick(row)}>
+                                            {row.name as ReactNode}
+                                        </div>
+                                    )
                                 },
                                 {
-                                    accessor: 'status',
-                                    title: '활동상태',
-                                    sortable: true,
+                                    accessor: 'department',
+                                    title: '소속부서',
+                                    sortable: false,
                                     textAlign: 'center',
+                                },
+                                {
+                                    accessor: 'statusNm',
+                                    title: '활동상태',
+                                    sortable: false,
+                                    textAlign: 'center',
+                                    render: (row) => (
+                                        <div className={`${row.statusNm === '담당자변경신청' ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''}`}
+                                            onClick={() => row.statusNm === '담당자변경신청' && handleRowClickChangeManager(row)}>
+                                            {row.statusNm}
+                                        </div>
+                                    )
                                     // hidden: hideCols.includes('activate'),
                                 },
                                 {
-                                    accessor: 'date',
+                                    accessor: 'updatedDate',
                                     title: '수정일',
-                                    sortable: true,
+                                    sortable: false,
                                     textAlign: 'center',
                                     // hidden: hideCols.includes('activate'),
                                 },
                                 {
                                     accessor: 'activate',
                                     title: '선택',
-                                    sortable: true,
+                                    sortable: false,
                                     textAlign: 'center',
                                     // hidden: hideCols.includes('activate'),
                                     render: ({ activate }) => (
@@ -261,7 +343,7 @@ const ComponentsCorporateManager = () => {
                                 },
                             ]}
                             highlightOnHover
-                            totalRecords={initialRecords.length}
+                            totalRecords={totalRecords}
                             recordsPerPage={pageSize}
                             page={page}
                             onPageChange={(p) => setPage(p)}
@@ -283,68 +365,84 @@ const ComponentsCorporateManager = () => {
                                 <div className="border-grey-200 grid grid-cols-1 border-b sm:grid-cols-2">
                                     <div className="flex items-stretch border-b border-r">
                                         <div className="w-36 min-w-[144px] bg-gray-300 px-4 py-2 sm:px-6">기관명</div>
-                                        <div className="flex-1 px-4 py-2 sm:px-6">TTA</div>
+                                        <div className="flex-1 px-4 py-2 sm:px-6">{compManager?.compName}</div>
                                     </div>
                                     <div className="flex items-stretch border-r ">
                                         <div className="w-36 min-w-[144px] bg-gray-300 px-4 py-2 sm:px-6">사업자등록번호</div>
-                                        <div className="flex-1 px-4 py-2 sm:px-6">123-456732-324656</div>
+                                        <div className="flex-1 px-4 py-2 sm:px-6">{compManager?.compNum}</div>
                                     </div>
                                 </div>
                                 <div className="border-grey-200 grid grid-cols-1 border-b sm:grid-cols-2">
                                     <div className="flex items-center border-b border-r">
                                         <div className="w-36 min-w-[144px] text-nowrap bg-gray-300 px-4 py-2 sm:px-6">대표자</div>
-                                        <div className="text-nowrap px-4 py-2 sm:px-6">김현우</div>
+                                        <div className="text-nowrap px-4 py-2 sm:px-6">{compManager?.ceoName}</div>
                                     </div>
                                     <div className="flex items-center border-r">
                                         <div className="w-36 min-w-[144px] text-nowrap bg-gray-300 px-4 py-2 sm:px-6">설립년도</div>
-                                        <div className="text-nowrap px-4 py-2 sm:px-6">2010년</div>
+                                        <div className="text-nowrap px-4 py-2 sm:px-6">{compManager?.estbYear}</div>
                                     </div>
                                 </div>
                                 <div className="border-grey-200 grid grid-cols-1 border-b sm:grid-cols-2">
                                     <div className="flex items-center border-b border-r">
                                         <div className="w-36 min-w-[144px] text-nowrap bg-gray-300 px-4 py-2 sm:px-6">담당자 성명</div>
-                                        <div className="flex-1 text-nowrap px-4 py-2 sm:px-6">{selectedStatus?.name}</div>
+                                        <div className="flex-1 text-nowrap px-4 py-2 sm:px-6">{compManager?.name}</div>
                                     </div>
                                     <div className="flex items-center border-r">
                                         <div className="w-36 min-w-[144px] text-nowrap bg-gray-300 px-4 py-2 sm:px-6">담당자 부서</div>
-                                        <div className="flex-1 text-nowrap px-4 py-2 sm:px-6">{selectedStatus?.title}</div>
+                                        <div className="flex-1 text-nowrap px-4 py-2 sm:px-6">{compManager?.department}</div>
                                     </div>
                                 </div>
                                 <div className="border-grey-200 grid border-b">
                                     <div className="flex items-stretch border-r">
                                         <div className="w-36 min-w-[144px] text-nowrap bg-gray-300 px-4 py-2 sm:px-6">담당자 연락처</div>
-                                        <div className="flex-1 overflow-x-auto px-4 py-2 sm:px-6">010-1234-5678</div>
+                                        <div className="flex-1 overflow-x-auto px-4 py-2 sm:px-6">{compManager?.phoneHead}-{compManager?.phoneMid}-{compManager?.phoneTail}</div>
                                     </div>
                                 </div>
                                 <div className="border-grey-200 grid border-b">
                                     <div className="flex items-stretch border-r">
                                         <div className="w-36 min-w-[144px] bg-gray-300 px-4 py-2 sm:px-6">담당자 이메일</div>
-                                        <div className="flex-1 break-all px-4 py-2 sm:px-6">test.TTA@or.kr</div>
+                                        <div className="flex-1 break-all px-4 py-2 sm:px-6">{compManager?.emailHead}@{compManager?.emailTail}</div>
                                     </div>
                                 </div>
                                 <div className="border-grey-200 grid border-b">
                                     <div className="flex items-center border-r">
                                         <div className="w-36 min-w-[144px] text-nowrap bg-gray-300 px-4 py-2 sm:px-6">활동상태</div>
-                                        <div className="flex-1 text-nowrap px-4 py-2 sm:px-6">{selectedStatus?.status}</div>
+                                        {compManager?.activeStatusNm === '담당자변경신청' ? (
+                                            <div className="flex-1 text-nowrap px-4 py-2 sm:px-6">{compManager?.activeStatusNm}</div>
+                                        ) : (
+                                            <div className="flex-1 text-nowrap px-4 py-2 sm:px-6">{compManager?.statusNm}</div>
+                                        )}
                                     </div>
                                 </div>
                             </div>
-                            {selectedStatus?.status === '담당자 변경 신청' ? (
+                            {compManager?.activeStatusNm === '담당자변경신청' ? (
                                 <div className="flex flex-col justify-end gap-2 sm:flex-row sm:gap-4">
-                                    <button className="btn btn-primary w-full text-nowrap sm:w-auto" onClick={() => setActivePage1(false)}>
+                                    <button className="btn btn-primary w-full text-nowrap sm:w-auto" onClick={() => handleUpdateChangeManagerStatus(296)}>
                                         승인
                                     </button>
-                                    <button className="btn btn-dark w-full text-nowrap sm:w-auto" onClick={() => setModal1(true)}>
+                                    <button className="btn btn-primary w-full text-nowrap sm:w-auto" onClick={() => setModal1(true)}>
                                         반려
                                     </button>
                                     <button className="btn btn-dark w-full text-nowrap sm:w-auto">목록</button>
                                 </div>
+                            ) : compManager?.statusNm === '활동정지' ? (
+                                <div className="flex flex-col justify-end gap-2 sm:flex-row sm:gap-4">
+                                    <button className="btn btn-primary w-full text-nowrap sm:w-auto" onClick={() => {
+                                        handleUpdateCompManagerStatus(358);
+                                        // setActivePage1(false);
+                                    }}>
+                                        활동재개
+                                    </button>
+                                    <button className="btn btn-dark w-full text-nowrap sm:w-auto" onClick={handleInitCompManager}>
+                                        목록
+                                    </button>
+                                </div>
                             ) : (
                                 <div className="flex flex-col justify-end gap-2 sm:flex-row sm:gap-4">
-                                    <button className="btn btn-primary w-full text-nowrap sm:w-auto" onClick={() => (selectedStatus?.status === '활동중' ? setModal1(true) : setActivePage1(false))}>
+                                    <button className="btn btn-primary w-full text-nowrap sm:w-auto" onClick={() => (compManager?.statusNm === '활동중' ? setModal1(true) : setActivePage1(false))}>
                                         활동중지
                                     </button>
-                                    <button className="btn btn-dark w-full text-nowrap sm:w-auto" onClick={() => setActivePage1(false)}>
+                                    <button className="btn btn-dark w-full text-nowrap sm:w-auto" onClick={handleInitCompManager}>
                                         목록
                                     </button>
                                 </div>
@@ -400,14 +498,19 @@ const ComponentsCorporateManager = () => {
                                             className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark md:px-10 lg:px-36"
                                         >
                                             <div className="p-4 sm:p-6">
-                                                <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">활동중지</h1>
+                                                <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">활동중지 사유</h1>
 
-                                                <div className="flex flex-col gap-3 rounded border px-3 py-6 text-center text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-[12.5rem]">
-                                                    <p>활동중지사유 입력 영역</p>
-                                                </div>
-
+                                                <textarea
+                                                    className="border rounded flex flex-col gap-3 sm:gap-4 py-6 sm:py-12 md:py-32 px-3 sm:px-4 text-sm sm:text-base form-input"
+                                                    placeholder="활동중지사유를 입력하세요."
+                                                    value={rejectReason}
+                                                    onChange={(e) => setRejectReason(e.target.value)}
+                                                />
                                                 <div className="mt-4 flex justify-center sm:mt-6">
-                                                    <button type="button" className="btn btn-success px-6 py-2 text-white" onClick={() => setModal1(false)}>
+                                                    <button type="button" className="btn btn-success px-6 py-2 text-white" onClick={() => {
+                                                        handleUpdateCompManagerStatus(359, rejectReason);
+                                                        setModal1(false);
+                                                    }}>
                                                         저장
                                                     </button>
                                                 </div>
