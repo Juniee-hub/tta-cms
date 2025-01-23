@@ -3,7 +3,7 @@ import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
-import { DataModelsResponse, GetViewModelsResponse, IctPlanDetailResponse, IctPlanMastersResponse, KeywordLinkItem } from '@/types/icts/types';
+import { DataModelsResponse, GetViewModelsResponse, IctPlanDetailResponse, IctPlanVersionsResponse, KeywordLinkItem } from '@/types/icts/types';
 import { DeleteKeywordLinkRequest, UpdateActiveFlagRequest, UpdateColorRequest, CreateModelRequest } from '@/types/parameters';
 import { Button } from '@headlessui/react';
 import { Box } from '@mantine/core';
@@ -33,29 +33,55 @@ export const generateUUID = () => {
     });
 };
 
+export const Dropdown_Field = [
+    { accessor: '분야', value: '' },
+    { accessor: '인공지능', value: 113 },
+    { accessor: '데이터', value: 114 },
+    { accessor: '이동통신', value: 115 },
+    { accessor: '차세대보안', value: 116 },
+    { accessor: '디지털콘텐츠', value: 117 },
+    { accessor: '양자정보통신', value: 118 },
+]
+
+export const Dropdown_Type = [
+    { accessor: '종류', value: '' },
+    { accessor: '전체', value: 'all' },
+    { accessor: '로드맵', value: 162 },
+    { accessor: '전략맵', value: 163 },
+]
+
+const Dropdown_Searchtype = [
+    { accessor: '구분', value: '' },
+    { accessor: '표준화 대상 기술명', value: 'target_tech_name' },
+    { accessor: '중점 표준화 항목명', value: 'focused_std_item_name' },
+]
+
 
 const ComponentsTab2 = () => {
-    const { getKeywordLinks, deleteKeywordLink, getIctPlanMasters, getIctPlanDetails, getViewModels,
+    const { getKeywordLinks, deleteKeywordLink, getIctPlanVersions, getIctPlanDetails, getViewModels,
         updateKeywordLink, getKeywordLink, updateViewModel, updateIconImg, updateColor, updateActiveFlag,
-        getModels, DownloadCSVFile, updateDisplayOrder, createModel } = useApiPortals();
-    const [keywordData, setKeywordData] = useState<KeywordLinkItem[]>([]);
-    const [ictPlanMastersData, setIctPlanMastersdData] = useState<IctPlanMastersResponse>();
+        getModels, DownloadCSVFile, updateDisplayOrder, createModel, getLevelDropDown } = useApiPortals();
+    const [keywordsData, setKeywordsData] = useState<KeywordLinkItem[]>([]);
+    const [keywordData, setKeywordData] = useState<KeywordLinkItem | null>(null);
+    const [ictPlanMastersData, setIctPlanMastersdData] = useState<IctPlanVersionsResponse>();
     const [ictPlanDetailsData, setIctPlanDetailsdData] = useState<IctPlanDetailResponse>();
     const [levels, setLevels] = useState<any>([]);
-
+    
     const [showRoadMap, setShowRoadMap] = useState(false);
     const [showDialog, setShowDialog] = useState(false);
     const [currentPage, setCurrentPage] = useState<number>(1);
     const itemsPerPage = 10;
     const indexOfLastItem = currentPage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-    const totalItems = keywordData?.length || 0;
-    const totalPages = Math.ceil(tableData.length / itemsPerPage);
-    const currentItems = keywordData?.slice(indexOfFirstItem, indexOfLastItem) || [];
+    const totalItems = keywordsData?.length || 0;
+    const [totalPages, setTotalPages] = useState(0);
+    const currentItems = keywordsData?.slice(indexOfFirstItem, indexOfLastItem) || [];
+    const [totalRecords, setTotalRecords] = useState(0);
+
     const { data: initialData, loading } = useDateTable(10);
     const [modelId, setModelId] = useState<number | undefined>(undefined);
     const [viewModels, setViewModels] = useState<GetViewModelsResponse[]>([]);
-
+    
     const [data, setData] = useState<ManageDataWithId[]>([]);
     const [changeFile, setChangeFile] = useState<boolean>(false);
     const [modifierData, setModifierData] = useState<boolean>(false);
@@ -65,7 +91,6 @@ const ComponentsTab2 = () => {
     const [selectedRow, setSelectedRow] = useState<KeywordLinkItem | null>(null);
     const [showDetailed, setShowDetailed] = useState(false);
     const [standardItems, setStandardItems] = useState([{ id: 1, title: '예시 중점 항목 1', pageStart: '21', pageEnd: '31' }]);
-    const [search, setSearch] = useState('');
     const [selectedType, setSelectedType] = useState('');
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [file, setFile] = useState<File | null>(null);
@@ -79,53 +104,91 @@ const ComponentsTab2 = () => {
         '로드맵/전략맵': false,
         활용맵: false,
     });
+        
+    const [fieldtype, setFieldType] = useState<any>(Dropdown_Field[0].value);
+    const [typetype, setTypeType] = useState<any>(Dropdown_Type[0].value);
+    const [searchtype, setSearchType] = useState<any>(Dropdown_Searchtype[0].value);
+    const [search, setSearch] = useState('');
+    const [techdivId, setTechDivId] = useState<number>(0);
 
-    const loadKeywordLinks = async () => {
+
+
+    const loadKeywordLinks = async (page=currentPage, pageSize=itemsPerPage, 
+        Fieldtype=fieldtype, Typetype=typetype, Searchtype=searchtype, Search=search) => {
+        
+        if (Typetype === 'all') {
+            Typetype = ''
+        }
+
+        if (techdivId && !Fieldtype) {
+            Fieldtype = techdivId
+        } else if (techdivId && Fieldtype) {
+            Fieldtype = techdivId
+        }
+
+        const request = {
+            techFieldId: Number(Fieldtype),
+            subCodeId: Typetype,
+            searchType: Searchtype,
+            keyword: Search
+        }
+
         try {
-            const response = await getKeywordLinks({
-                techField: 2,
-                subCodeId: 1,
-                description: "target or item",
-                keyWord: ""
-            });
-            setKeywordData(response.content); // Lấy array từ response.content
-            setShowRoadMap(true);
+            const response = await getKeywordLinks(request, page - 1, pageSize);
+
+            const sortedResponse = response.content
+                .map((data, index) => ({
+                    ...data,
+                    order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
+                }));
+
+
+            setKeywordsData(sortedResponse); // Lấy array từ response.content
+            setTotalRecords(response.totalElements);
+            // 전체 페이지 수 계산 추가
+            const totalPages = Math.ceil(response.totalElements / pageSize);
+            setTotalPages(totalPages); // totalPages state 추가 필요
         } catch (error) {
             console.error('Failed to load keyword links:', error);
         }
     };
 
-    const loadIctPlanMasters = async () => {
-        try {
-            const response = await getIctPlanMasters();
-            setIctPlanMastersdData(response); // Lấy array từ response.content
-        } catch (error) {
-            console.error('Failed to load keyword links:', error);
+    useEffect(() => {
+        if (showRoadMap) {
+            loadKeywordLinks(currentPage);
         }
-    };
+    }, [currentPage, showRoadMap]);
 
-    const loadIctPlanDetails = async () => {
-        try {
-            const response = await getIctPlanDetails({
-                masterId: 1
-            });
-            setIctPlanDetailsdData(response); // Lấy array từ response.content
-        } catch (error) {
-            console.error('Failed to load keyword links:', error);
-        }
-    };
+    // const loadIctPlanVersions = async () => {
+    //     try {
+    //         const response = await getIctPlanVersions();
+    //         setIctPlanMastersdData(response); // Lấy array từ response.content
+    //     } catch (error) {
+    //         console.error('Failed to load keyword links:', error);
+    //     }
+    // };
 
-    const loadGetLevel = async () => {
-        const response = await getLevel({
-            levelId: 1,
-            modelId: 1
+    // const loadIctPlanDetails = async () => {
+    //     try {
+    //         const response = await getIctPlanDetails({
+    //             masterId: 1
+    //         });
+    //         setIctPlanDetailsdData(response); // Lấy array từ response.content
+    //     } catch (error) {
+    //         console.error('Failed to load keyword links:', error);
+    //     }
+    // };
 
-        });
+    // const loadGetLevel = async () => {
+    //     const response = await getLevelDropDown({
+    //         modelId: 105,
+    //         levelId: 1
+    //     });
 
-        if (response) {
-            setLevels(response);
-        }
-    };
+    //     if (response) {
+    //         setLevels(response);
+    //     }
+    // };
 
     // const handleUpdateModel = async () => {
     //     const response = await updateModel({
@@ -156,7 +219,7 @@ const ComponentsTab2 = () => {
         if (selectedRows.size === 0) return;
 
         const deleteRequest: DeleteKeywordLinkRequest = {
-            keywordIds: Array.from(selectedRows).map(id => Number(id)) // Convert to number
+            keywordLinkIds: Array.from(selectedRows).map(id => Number(id)) // Convert to number
         };
 
         try {
@@ -182,7 +245,7 @@ const ComponentsTab2 = () => {
     const handleSelectAll = () => {
         setSelectAll(!selectAll);
         if (!selectAll) {
-            const allIds = new Set(keywordData.map(item => item.keywordLinkId));
+            const allIds = new Set(keywordsData.map(item => item.keywordLinkId));
             setSelectedRows(allIds);
         } else {
             setSelectedRows(new Set());
@@ -197,7 +260,7 @@ const ComponentsTab2 = () => {
             } else {
                 next.add(id);
             }
-            setSelectAll(next.size === keywordData.length);
+            setSelectAll(next.size === keywordsData.length);
             return next;
         });
     };
@@ -230,11 +293,12 @@ const ComponentsTab2 = () => {
     };
 
     const labelStyle = 'w-32 text-right font-medium whitespace-nowrap';
-    const handleCellClick = (e: React.MouseEvent<HTMLElement>, data: KeywordLinkItem) => {
+    const handleCellClick = async (e: React.MouseEvent<HTMLElement>, data: KeywordLinkItem) => {
         e.preventDefault();
-        loadIctPlanMasters()
-        loadIctPlanDetails()
-        loadGetLevel()
+        handlegetKeywordLink(data.keywordLinkId)
+        // loadIctPlanVersions()
+        // loadIctPlanDetails()
+        // loadGetLevel()
         setSelectedRow(data);
         setIsEdit(true);
         setShowDialog(true);
@@ -371,29 +435,27 @@ const ComponentsTab2 = () => {
 
     const handlePageChange = (pageNumber: number): void => {
         setCurrentPage(pageNumber);
+        loadKeywordLinks(pageNumber, itemsPerPage, fieldtype, typetype, searchtype, search);
     };
 
-    const getPageNumbers = (): number[] => {
-        const pages: number[] = [];
-        for (let i = 1; i <= totalPages; i++) {
-            pages.push(i);
-        }
-        return pages;
+    const handleSearch = () => {
+        setCurrentPage(1); // 검색 시 첫 페이지로 이동
+        loadKeywordLinks(1, itemsPerPage, fieldtype, typetype, searchtype, search);
     };
 
     const openAddDialog = () => {
         setSelectedRow(null);
         setIsEdit(false);
         setShowDialog(true);
-        loadIctPlanMasters()
-        loadIctPlanDetails()
-        loadGetLevel()
+        // loadIctPlanVersions()
+        // loadIctPlanDetails()
+        // loadGetLevel()
     };
 
     const addStandardItem = () => {
         const newItem = {
-            id: Date.now(),
-            title: `예시 중점 항목 ${standardItems.length + 1}`,
+            id: null,
+            placeholder: `중점 항목을 입력하세요`,
             pageStart: '',
             pageEnd: '',
         };
@@ -466,10 +528,11 @@ const ComponentsTab2 = () => {
         console.log('response api update keyword link', response)
     };
 
-    const handlegetKeywordLink = async () => {
+    const handlegetKeywordLink = async (keywordLinkId: number) => {
         const response = await getKeywordLink({
-            keywordLinkId: 1
+            keywordLinkId: keywordLinkId
         });
+        setKeywordData(response);
         console.log('response api keyword link', response)
     };
 
@@ -739,12 +802,18 @@ const ComponentsTab2 = () => {
                                 <>
                                     <Button 
                                         className="btn btn-success h-auto text-nowrap px-3 py-1 text-[8px]" 
-                                        onClick={() => setOpenCalssify(true)}
+                                        onClick={() => { setOpenCalssify(true); }}
                                     >
                                         분류설정
                                     </Button>
                                     <Button 
-                                        onClick={loadKeywordLinks} 
+                                        onClick={() => {
+                                            setCurrentPage(1);
+                                            setFieldType(row.original.techDivId);
+                                            setTechDivId(row.original.techDivId); 
+                                            loadKeywordLinks(currentPage, itemsPerPage, row.original.techDivId, '', '', '')
+                                            setShowRoadMap(true);
+                                        }}
                                         className="btn btn-secondary h-auto text-nowrap px-3 py-1 text-[8px]"
                                     >
                                         로드맵 전략맵 키워드 연결
@@ -931,100 +1000,67 @@ const ComponentsTab2 = () => {
                     <div className="table-responsive mb-5">
                         <h1 className="my-6 text-lg font-bold">로드맵 전략맵 키워드 연결 관리</h1>
                         <div className="mb-6 flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                            {/* Dropdown */}
-                            <div className="dropdown w-full sm:w-auto">
-                                <Dropdown
-                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                    button={
-                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">분야</span>
-                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                        </div>
-                                    }
-                                >
-                                    <ul className="!min-w-[140px]">
-                                        {['로드맵/전략맵', '활용맵'].map((option, index) => (
-                                            <li key={index} className="flex flex-col text-nowrap" onClick={(e) => e.stopPropagation()}>
-                                                <div className="flex items-center px-4 py-1">
-                                                    <label className="mb-0 cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={checkboxes[option]}
-                                                            onChange={() => handleCheckboxChangeDropdown(option)}
-                                                            className="form-checkbox"
-                                                            defaultValue={option}
-                                                        />
-                                                        <span>{option}</span>
-                                                    </label>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </Dropdown>
+                            {/* <select
+                                className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                value={fieldtype}
+                                onChange={(e) => {
+                                    setFieldType(e.target.value);
+                                    setCurrentPage(1);
+                                    loadKeywordLinks(currentPage, itemsPerPage, e.target.value, typetype, searchtype, search);
+                                }}
+                            >
+                                {Dropdown_Field.map((col, i) => (
+                                    <option key={i} value={col.value} hidden={col.value === ''}>
+                                        {col.accessor}
+                                    </option>
+                                ))}
+                            </select> */}
+
+                            <div
+                                className="font-bold border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark flex items-center cursor-default"
+                            >
+                                {Dropdown_Field.find(col => col.value === techdivId)?.accessor || 'N/A'}
                             </div>
-                            <div className="dropdown w-full sm:w-auto">
-                                <Dropdown
-                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                    button={
-                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">종류</span>
-                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                        </div>
-                                    }
-                                >
-                                    <ul className="!min-w-[140px]">
-                                        {['로드맵/전략맵', '활용맵'].map((option, index) => (
-                                            <li key={index} className="flex flex-col text-nowrap" onClick={(e) => e.stopPropagation()}>
-                                                <div className="flex items-center px-4 py-1">
-                                                    <label className="mb-0 cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={checkboxes[option]}
-                                                            onChange={() => handleCheckboxChangeDropdown(option)}
-                                                            className="form-checkbox"
-                                                            defaultValue={option}
-                                                        />
-                                                        <span>{option}</span>
-                                                    </label>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </Dropdown>
-                            </div>
-                            <div className="dropdown w-full sm:w-auto">
-                                <Dropdown
-                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                    button={
-                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">구분</span>
-                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                        </div>
-                                    }
-                                >
-                                    <ul className="!min-w-[140px]">
-                                        {['로드맵/전략맵', '활용맵'].map((option, index) => (
-                                            <li key={index} className="flex flex-col text-nowrap" onClick={(e) => e.stopPropagation()}>
-                                                <div className="flex items-center px-4 py-1">
-                                                    <label className="mb-0 cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={checkboxes[option]}
-                                                            onChange={() => handleCheckboxChangeDropdown(option)}
-                                                            className="form-checkbox"
-                                                            defaultValue={option}
-                                                        />
-                                                        <span>{option}</span>
-                                                    </label>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </Dropdown>
-                            </div>
+
+
+
+
+                            <select
+                                className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                value={typetype}
+                                onChange={(e) => {
+                                    setTypeType(e.target.value);
+                                    setCurrentPage(1);
+                                    loadKeywordLinks(currentPage, itemsPerPage, fieldtype, e.target.value, searchtype, search);
+                                }}
+                            >
+                                {Dropdown_Type.map((col, i) => (
+                                    <option key={i} value={col.value} hidden={col.value === ''}>
+                                        {col.accessor}
+                                    </option>
+                                ))}
+                            </select>
+
+                            <select
+                                className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[250px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                value={searchtype}
+                                onChange={(e) => {
+                                    setSearchType(e.target.value);
+                                }}
+                            >
+                                {typetype === '162' ? (
+                                    <option value="targetTechName">표준화 대상 기술명</option>
+                                ) : typetype === '163' ? (
+                                    <option value="itemName">중점 표준화 항목명</option>
+                                ) : (
+                                    Dropdown_Searchtype.map((col, i) => (
+                                        <option key={i} value={col.value} hidden={col.value === ''} disabled style={{color: '#999'}}>
+                                            {col.accessor}
+                                        </option>
+                                    ))
+                                )}
+                            </select>
+
                             <div className="w-full">
                                 <div className="flex">
                                     <input
@@ -1033,14 +1069,25 @@ const ComponentsTab2 = () => {
                                         placeholder="검색어 입력"
                                         value={search}
                                         onChange={(e) => setSearch(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                setCurrentPage(1);
+                                                loadKeywordLinks(currentPage, itemsPerPage, fieldtype, typetype, searchtype, search);
+                                            }
+                                        }}
                                     />
 
-                                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                    <button 
+                                        type="button" 
+                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                        onClick={() => { setCurrentPage(1); loadKeywordLinks(currentPage, itemsPerPage, fieldtype, typetype, searchtype, search); }}
+                                    >
                                         검색
                                     </button>
                                 </div>
                             </div>
                         </div>
+
                         <table>
                             <thead>
                                 <tr>
@@ -1057,13 +1104,16 @@ const ComponentsTab2 = () => {
                                     <th className="text-center">Lv.6</th>
                                     <th className="text-center">종류</th>
                                     <th className="text-center">버전</th>
-                                    <th className="text-center">전략 검색기준 페이지</th>
+                                    <th className="text-center min-w-[100px]">
+                                        {'전략 검색'}<br />
+                                        {'기준 페이지'}
+                                    </th>
                                     <th className="text-center">표준화 대상 기술명</th>
                                     <th className="max-w-[140px] text-center">중점 표준화 항목명</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {keywordData.map((data, index) => (
+                                {keywordsData.map((data, index) => (
                                     <tr
                                         key={`${data.keywordLinkId}-${index}`}
                                         onClick={(e) => handleCellClick(e, data)}
@@ -1077,29 +1127,32 @@ const ComponentsTab2 = () => {
                                                 onChange={() => handleSelectRow(data.keywordLinkId)}
                                             />
                                         </td>
-                                        <td className="whitespace-nowrap text-center">
-                                            {data.keywordLinkId}
-                                        </td>
-                                        <td className="whitespace-nowrap text-center">{data.techField}</td>
-                                        <td className="whitespace-nowrap text-center">{data.subCode}</td>
-                                        <td className="whitespace-nowrap text-center">{data.subCode}</td>
-                                        <td className="whitespace-nowrap text-center">{data.subCode}</td>
-                                        <td className="whitespace-nowrap text-center">{data.subCode}</td>
-                                        <td className="whitespace-nowrap text-center">{data.subCode}</td>
-                                        <td className="whitespace-nowrap text-center">{data.subCode}</td>
-                                        <td className="whitespace-nowrap text-center">{data.subCode}</td>
+                                        <td className="whitespace-nowrap text-center">{data.order}</td>
+                                        <td className="whitespace-nowrap text-center">{data.techFieldNm}</td>
+                                        <td className="whitespace-nowrap text-center">{data.levelId1Nm}</td>
+                                        <td className="whitespace-nowrap text-center">{data.levelId2Nm}</td>
+                                        <td className="whitespace-nowrap text-center">{data.levelId3Nm}</td>
+                                        <td className="whitespace-nowrap text-center">{data.levelId4Nm}</td>
+                                        <td className="whitespace-nowrap text-center">{data.levelId5Nm}</td>
+                                        <td className="whitespace-nowrap text-center">{data.levelId6Nm}</td>
+                                        <td className="whitespace-nowrap text-center">{data.subCodeNm}</td>
                                         <td className="whitespace-nowrap text-center">{data.version}</td>
                                         <td className="whitespace-nowrap text-center">
-                                            {data.startPage ? `${data.startPage}-${data.endPage}` : ''}
+                                            {data.targetTechStartPage ? `${data.targetTechStartPage}-${data.targetTechEndPage}` : ''}
                                         </td>
                                         <td className="whitespace-nowrap text-center">{data.targetTechName}</td>
                                         <td className="group relative text-center">
-                                            <div className="max-w-[200px] truncate whitespace-nowrap">
-                                                {data.itemName}
+                                            <div
+                                                className="max-w-[200px] truncate whitespace-nowrap"
+                                                title={data.focusedStdItems?.map(item => item.itemName).join(', ')} // 툴크으로 전체 내용 표시
+                                            >
+                                                {data.focusedStdItems?.length > 0
+                                                    ? data.focusedStdItems.map(item => item.itemName).join(', ')
+                                                    : ''}
                                             </div>
-                                            {data.itemName && data.itemName.length > 30 && (
+                                            {data.focusedStdItems?.length > 0 && (
                                                 <div className="invisible absolute left-0 z-50 w-auto min-w-[200px] whitespace-normal rounded bg-black p-2 text-white opacity-0 group-hover:visible group-hover:opacity-100">
-                                                    {data.itemName}
+                                                    {data.focusedStdItems.map(item => item.itemName).join(', ')}
                                                 </div>
                                             )}
                                         </td>
@@ -1109,39 +1162,52 @@ const ComponentsTab2 = () => {
                         </table>
                     </div>
 
-                    <div className="relative mt-4 flex justify-end">
-                        <div className="absolute left-1/2 -translate-x-1/2 transform">
-                            <div className="flex items-center gap-1">
-                                <button className="border border-[#ddd] px-3 py-1.5 text-gray-500 hover:bg-gray-100" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}>
-                                    ＜
-                                </button>
-                                {getPageNumbers().map((number: number) => (
-                                    <button
-                                        key={number}
-                                        className={`px-3 py-1.5 ${currentPage === number ? 'border border-[#3B82F6] bg-[#3B82F6] text-white' : 'border border-[#ddd] text-gray-500 hover:bg-gray-100'}`}
-                                        onClick={() => handlePageChange(number)}
-                                    >
-                                        {number}
-                                    </button>
-                                ))}
-                                <button
-                                    className="border border-[#ddd] px-3 py-1.5 text-gray-500 hover:bg-gray-100"
-                                    onClick={() => handlePageChange(currentPage + 1)}
-                                    disabled={currentPage === totalPages}
-                                >
-                                    ＞
-                                </button>
-                            </div>
+                    <div className="flex justify-between items-center mt-4">
+                        <div className="flex items-center gap-2">
+                            <button 
+                                className="btn px-4 bg-blue-600 text-white hover:bg-blue-600 focus:ring-2 focus:ring-blue-400"
+                                onClick={() => setShowRoadMap(false)}
+                            >
+                                목록
+                            </button>
                         </div>
 
-                        <div className="mt-8 flex gap-2">
-                            <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => openAddDialog()}>
+                        <div className="flex items-center gap-2">
+                            <button 
+                                className="btn btn-outline-primary px-3"
+                                onClick={() => handlePageChange(currentPage - 1)}
+                                disabled={currentPage === 1}
+                            >
+                                &lt;
+                            </button>
+                            
+                            {Array.from({length: totalPages}, (_, i) => i + 1).map(page => (
+                                <button
+                                    key={page}
+                                    className={`btn ${currentPage === page ? 'btn-primary' : 'btn-outline-primary'} px-3`}
+                                    onClick={() => handlePageChange(page)}
+                                >
+                                    {page}
+                                </button>
+                            ))}
+                            
+                            <button 
+                                className="btn btn-outline-primary px-3"
+                                onClick={() => handlePageChange(currentPage + 1)}
+                                disabled={currentPage === totalPages}
+                            >
+                                &gt;
+                            </button>
+                        </div>
+
+                        <div className="flex gap-2">
+                            <button type="button" className="btn btn-primary px-4" onClick={() => openAddDialog()}>
                                 등록
                             </button>
                             <button
                                 onClick={handleDelete}
                                 type="button"
-                                className="btn btn-outline-dark mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3"
+                                className="btn px-4 bg-red-500 text-white hover:bg-red-600 focus:ring-2 focus:ring-red-400 disabled:bg-red-300 disabled:cursor-not-allowed"
                                 disabled={selectedRows.size === 0}
                             >
                                 삭제
@@ -1156,13 +1222,15 @@ const ComponentsTab2 = () => {
                 showDialog={showDialog}
                 setShowDialog={setShowDialog}
                 isEdit={isEdit}
-                selectedRow={selectedRow}
+                selectedRow={keywordData}
                 selectedType={selectedType}
                 setSelectedType={setSelectedType}
                 standardItems={standardItems}
                 setStandardItems={setStandardItems}
                 addStandardItem={addStandardItem}
-                removeStandardItem={removeStandardItem}
+                // removeStandardItem={removeStandardItem}
+                techdivId={techdivId}
+                onSuccess={() => loadKeywordLinks(currentPage)}
             />
             <DetailedDialog
                 showDetailed={showDetailed}
@@ -1173,7 +1241,6 @@ const ComponentsTab2 = () => {
                 removeStandardItem={removeStandardItem}
                 labelStyle={labelStyle}
             />
-            <ClassifyDialog openCalssify={openCalssify} setOpenCalssify={setOpenCalssify} />
             <TableAIUpdate showTaleAI={showTaleAI} setShowTaleAI={setShowTaleAI} />
         </>
     );

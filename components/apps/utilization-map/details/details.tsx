@@ -17,7 +17,8 @@ import { RoadmapsDetailsRequest, UtilizationmapRequest } from '@/types/parameter
 const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     const router = useRouter();
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-    const { postUtilizationmap, getDetailsUtilizationmaps, getDetailUtilizationmaps, deleteDetailsUtilizationmaps, postCreateDetailUtilizationmaps, postUpdateDetailUtilizationmaps } = useApiPortals();
+    const { postUtilizationmap, getDetailsUtilizationmaps, getDetailUtilizationmaps, deleteDetailsUtilizationmaps, 
+        postCreateDetailUtilizationmaps, postUpdateDetailUtilizationmaps, UtilizationPDFViewer, UtilizationPDFDownload } = useApiPortals();
     const [utilizationmapsDetails, setUtilizationmapsDetails] = useState<UtilizationmapsDetails[]>([]);
     const [utilizationmapsDetail, setUtilizationmapsDetail] = useState<UtilizationmapDetailResponse>({} as UtilizationmapDetailResponse);
     const [page, setPage] = useState(1);
@@ -25,7 +26,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     const [search, setSearch] = useState('');
     const [totalRecords, setTotalRecords] = useState(0);
     const [showDialogDetail, setShowDialogDetail] = useState(false);
-    const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+    const [selectedPdfUrl, setSelectedPdfUrl] = useState<string | null>(null);
     const [isOpenPDF, setIsOpenPDF] = useState(false);
     const [isEditDetail, setIsEditDetail] = useState(false);
     const [file, setFile] = useState<any>(null);
@@ -286,6 +287,53 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         if (isEditDetail) return '수정을 진행하시겠습니까?';
     };
 
+    const handleDownloadClick = async (detailId: number) => {
+        try {
+            const response = await UtilizationPDFDownload(detailId);
+            let filename = 'download.pdf';
+            
+            try {
+                const detailInfo = await getDetailUtilizationmaps({ detailId: detailId });
+                if (detailInfo.fileName) {
+                    filename = detailInfo.fileName;
+                }
+            } catch (error) {
+                console.error('파일명 가져오기 오류:', error);
+            }
+            
+            const blob = new Blob([response.data], { 
+                type: 'application/pdf'
+            });
+            
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            
+            document.body.appendChild(link);
+            link.click();
+            
+            setTimeout(() => {
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }, 100);
+        } catch (error) {
+            console.error('PDF 다운로드 오류:', error);
+        }
+    };
+
+    const handlePDFView = async (detailId: number) => {
+        try {
+            const response = await UtilizationPDFViewer(detailId);
+            const blob = new Blob([response.data], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            setSelectedPdfUrl(url);
+            setIsOpenPDF(true);
+        } catch (error) {
+            console.error('PDF 보기 오류:', error);
+        }
+    };
+
     return (
         <>
             <div className="panel mt-6">
@@ -349,7 +397,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                             title: 'NO',
                             width: '5%',
                             textAlign: 'center',
-                            render: ({ detailId }) => <div className="text-center">{detailId}</div>,
+                            render: ({ order }) => <div className="text-center">{order}</div>,
                         },
                         {
                             accessor: 'version',
@@ -405,14 +453,8 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                             textAlign: 'center',
                             render: (row) => (
                                 <div className="flex justify-center">
-                                    {row.fileViewerApi && (
-                                        <button
-                                            onClick={() => {
-                                                setPdfUrl(row.fileViewerApi);
-                                                setIsOpenPDF(true);
-                                            }}
-                                            className="hover:text-blue-500"
-                                        >
+                                    {row.detailId && row.fileViewerApi && (
+                                        <button onClick={() => handlePDFView(row.detailId)}>
                                             <IconPdf />
                                         </button>
                                     )}
@@ -424,7 +466,15 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                             title: '파일',
                             width: 100,
                             textAlign: 'center',
-                            render: (row) => <div className="flex justify-center">{row.fileDownloadApi && <IconPdf />}</div>,
+                            render: (row) => (
+                                <div className="flex cursor-pointer justify-center">
+                                    {row.detailId && row.fileDownloadApi &&(
+                                        <div onClick={() => handleDownloadClick(row.detailId)}>
+                                            <IconPdf />
+                                        </div>
+                                    )}
+                                </div>
+                            ),
                         },
                     ]}
                     totalRecords={totalRecords}
@@ -476,7 +526,17 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
                                         <div className="p-5">
                                             <div className="h-[80vh] w-full">
-                                                {pdfUrl ? <iframe src={pdfUrl} className="h-full w-full" title="PDF Document" /> : <div className="text-center">No PDF Available</div>}
+                                                {selectedPdfUrl ? (
+                                                    <iframe 
+                                                        src={selectedPdfUrl} 
+                                                        width="100% "
+                                                        height="100%"
+                                                        style={{ border: "none" }}
+                                                        title="PDF Viewer"
+                                                    />
+                                                ) : (
+                                                    <div className="text-center">No PDF Available</div>
+                                                )}
                                             </div>
                                         </div>
                                     </Dialog.Panel>

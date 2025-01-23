@@ -3,7 +3,8 @@ import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
-import { FusionServiceResponse } from '@/types/icts/types';
+import { FusionServiceEntryResponse, FusionServiceResponse } from '@/types/icts/types';
+import { FusionServiceEntryRequest } from '@/types/parameters';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { sortBy } from 'lodash';
@@ -245,15 +246,23 @@ const ComponentsTab3 = () => {
     const [pageSizeDetail, setPageSizeDetail] = useState(PAGE_SIZES[0]);
     const [recordsData, setRecordsData] = useState(rowData.slice(0, pageSize));
     const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'keyword'));
-    const [search, setSearch] = useState('');
     const [showDialog, setShowDialog] = useState(false);
     const [checkboxes, setCheckboxes] = useState({
         '로드맵/전략맵': false,
         활용맵: false,
     });
-
+    
     const [loading, setLoading] = useState(true);
-    const { getFusionService } = useApiPortals();
+    const { getFusionService, getFusionServiceEntry } = useApiPortals();
+    
+    const cols = [
+        { accessor: 'std_num', title: '표준번호' },
+        { accessor: 'std_name', title: '표준명' },
+        { accessor: 'std_desc', title: '주요내용' },
+    ];
+    const [search, setSearch] = useState('');
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+    const [fusionentry, setFusionEntry] = useState<FusionServiceEntryResponse>([]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -318,6 +327,20 @@ const ComponentsTab3 = () => {
         }));
     };
 
+    const handleGetFusionServiceEntry = async (searchType: string, keyWord: string) => {
+
+        const request: FusionServiceEntryRequest = {
+            fusionService: 120,
+            searchType: searchType,
+            keyword: keyWord,
+        };
+
+        const response = await getFusionServiceEntry(request);
+        setFusionEntry(response);
+
+        console.log('API Response:', response); // Debug log
+    };
+
     const getTechField = (techDivName: string): string | null => {
         const mapping = {
             인공지능: 'artificial_intelligence',
@@ -371,7 +394,7 @@ const ComponentsTab3 = () => {
                                     accessor: 'details',
                                     title: '상세목록',
                                     render: () => (
-                                        <button type="button" className="btn btn-success mx-auto" onClick={() => setShowDialog(true)}>
+                                        <button type="button" className="btn btn-success mx-auto" onClick={() => { handleGetFusionServiceEntry('', ''); setShowDialog(true); }}>
                                             확인
                                         </button>
                                     ),
@@ -420,7 +443,7 @@ const ComponentsTab3 = () => {
                                             <div className="flex w-full flex-col items-center gap-2 md:flex-row md:justify-start">
                                                 {/* Dropdown */}
                                                 <div className="dropdown w-full sm:w-auto">
-                                                    <Dropdown
+                                                    {/* <Dropdown
                                                         placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
                                                         btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
                                                         button={
@@ -448,20 +471,44 @@ const ComponentsTab3 = () => {
                                                                 </li>
                                                             ))}
                                                         </ul>
-                                                    </Dropdown>
+                                                    </Dropdown> */}
+                                                    <select
+                                                        className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                                                        value={searchtype}
+                                                        onChange={(e) => {
+                                                            setSearchType(e.target.value);
+                                                        }}
+                                                    >
+                                                        {cols.map((col, i) => (
+                                                            <option key={i} value={col.accessor}>
+                                                                {col.title}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+
                                                 </div>
 
                                                 {/* Search Input */}
                                                 <div className="w-full">
                                                     <div className="flex">
-                                                        <input
-                                                            type="text"
-                                                            className="form-input w-full ltr:rounded-r-none rtl:rounded-l-none"
-                                                            placeholder="검색어 입력"
-                                                            value={search}
-                                                            onChange={(e) => setSearch(e.target.value)}
+                                                        <input 
+                                                            type="text" 
+                                                            className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                                            placeholder="검색어 입력" 
+                                                            value={search} 
+                                                            onChange={(e) => setSearch(e.target.value)} 
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter') {
+                                                                    setPage(1);
+                                                                    handleGetFusionServiceEntry(searchtype, search);
+                                                                }
+                                                            }}
                                                         />
-                                                        <button type="button" className="btn btn-primary text-nowrap text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                                        <button 
+                                                            type="button" 
+                                                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                                            onClick={() => { setPage(1); handleGetFusionServiceEntry(searchtype, search); }}
+                                                        >
                                                             검색
                                                         </button>
                                                     </div>
@@ -473,18 +520,18 @@ const ComponentsTab3 = () => {
                                         <div className="datatables overflow-x-auto" style={{ maxHeight: '420px', overflowY: 'auto' }}>
                                             <DataTable
                                                 className="table-hover whitespace-nowrap"
-                                                records={detailRowData}
+                                                records={fusionentry}
                                                 columns={[
-                                                    { accessor: 'keyword', title: '키워드', textAlign: 'center' },
-                                                    { accessor: 'technicalField', title: '기술분야', textAlign: 'center' },
+                                                    { accessor: 'fusionServiceName', title: '키워드', textAlign: 'center' },
+                                                    { accessor: 'techDivIdName', title: '기술분야', textAlign: 'center' },
                                                     {
-                                                        accessor: 'standardizationOrganization',
+                                                        accessor: 'stdOrg',
                                                         title: '표준화기구',
                                                         textAlign: 'center',
                                                     },
-                                                    { accessor: 'standardNumber', title: '표준번호', textAlign: 'center' },
-                                                    { accessor: 'standardName', title: '표준명', textAlign: 'center' },
-                                                    { accessor: 'mainContents', title: '주요내용', textAlign: 'center' },
+                                                    { accessor: 'stdNum', title: '표준번호', textAlign: 'center' },
+                                                    { accessor: 'stdName', title: '표준명', textAlign: 'center' },
+                                                    { accessor: 'stdDesc', title: '주요내용', textAlign: 'center' },
                                                 ]}
                                                 minHeight={250}
                                             />

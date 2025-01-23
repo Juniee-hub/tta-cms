@@ -461,52 +461,100 @@ export interface CreateModelRequest {
 }
 
 export interface KeywordLinksRequest {
-    techField: number;
-    subCodeId: number;
-    description: string;
-    keyWord: string;
+    techFieldId: number;
+    subCodeId: number | null;
+    searchType: string | '';
+    keyword: string | '';
 }
 
 export interface KeywordLinkRequest {
     keywordLinkId: number;
 }
 
-export interface IctPlanDetailRequest {
-    masterId: number;
+export interface IctPlanVersionRequest {
+    subCodeNm: string;
+    techFieldNm: string;
 }
 
-export interface UpdateKeywordLinkRequest {
-    keywordLinkId: number;
-    techField: number;
-    subCodeId: number;
+export interface IctPlanDetailRequest {
+    ictPlanMasterId: number;
+    subCodeNm: string;
+    techFieldNm: string;
+}
+
+export interface CreateRoadmapLinkRequest {
+    techFieldId: number;
+    levelId: number | null;
+    levelId1: number | null;
+    levelId2: number | null;
+    levelId3: number | null;
+    levelId4: number | null;
+    levelId5: number | null;
+    levelId6: number | null;
+    levelId7: number | null;
     version: number;
-    targetTechName: string;
-    startPage: number;
-    endPage: number;
-    ictDetailId: number;
-    levelId: number;
-    levelId1: number;
-    levelId2: number;
-    levelId3: number;
-    levelId4: number;
-    levelId5: number;
-    itemList: {
+    ictDetailId: number | string | null;
+    targetTechName: string | '';
+    startPage: number | null;
+    endPage: number | null;
+}
+
+export interface CreateStrategyLinkRequest {
+    techFieldId: number;
+    levelId: number | null;
+    levelId1: number | null;
+    levelId2: number | null;
+    levelId3: number | null;
+    levelId4: number | null;
+    levelId5: number | null;
+    levelId6: number | null;
+    levelId7: number | null;
+    version: number | null;
+    ictDetailId: number | string | null;
+    targetTechName: string | '';
+    focusedStdItems: {
         itemName: string;
         startPage: number;
         endPage: number;
-        focusedStdItemId: number;
     }[];
 }
 
+export interface UpdateKeywordRoadmapLinkRequest {
+    keywordLinkId: number;
+    techFieldId: number;
+    version: number;
+    ictDetailId: number | null;
+    targetTechName: string | null;
+    startPage: number | null;
+    endPage: number | null;
+}
+
+export interface UpdateKeywordStrategyLinkRequest {
+    keywordLinkId: number;
+    techFieldId: number;
+    version: number;
+    ictDetailId: number | null;
+    targetTechName: string | null;
+    startPage: number | null;
+    endPage: number | null;
+    
+    focusedStdItems:  {
+        focusedStdItemId: number;
+        itemName: string;
+        startPage: number;
+        endPage: number;
+    }[];
+    deleteFocusedStdItems: number[];
+}
+
 export interface FusionServiceEntryRequest {
-    techField: number;
-    subCodeId: number;
-    description: string;
-    keyWord: string;
+    fusionService: number;
+    searchType: string | '';
+    keyword: string | '';
 }
 
 export interface DeleteKeywordLinkRequest {
-    keywordIds: number[];
+    keywordLinkIds: number[];
 }
 
 export interface UpdateDataLevelsRequest {
