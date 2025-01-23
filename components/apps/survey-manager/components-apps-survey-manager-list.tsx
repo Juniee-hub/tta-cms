@@ -472,19 +472,49 @@ const SurveyManager = () => {
     const addAnswer = (questionNum: number) => {
         setSurveyDetail(
             surveyDetail.map((q) => {
+                // 새로운 옵션 생성
+                const newOption = {
+                    optionId: null, // 새로운 옵션 ID
+                    num: q.surveyOptionList.length + 1, // 기본적으로 추가된 순서로 num 설정
+                    content: '', // 빈 콘텐츠로 초기화
+                };
+
+                // 기존 리스트에 새로운 옵션 추가
+                const updatedSurveyOptionList = [...q.surveyOptionList, newOption]
+                    // num 기준으로 정렬
+                    .sort((a, b) => a.num - b.num)
+                    // 다시 num 값을 1부터 순차적으로 부여
+                    .map((option, index) => ({
+                        ...option,
+                        num: index + 1,
+                    }));
+
+                // 업데이트된 surveyOptionList를 반환
+                return { ...q, surveyOptionList: updatedSurveyOptionList };
+            })
+        );
+    };
+    
+    const deleteAnswer = (questionNum: number, answerIndex: number) => {
+        setSurveyDetail(
+            surveyDetail.map((q) => {
                 if (q.num === questionNum) {
-                    const newOption = {
-                        optionId: Date.now(), // 고유한 ID 생성
-                        num: q.surveyOptionList.length + 1,
-                        content: '',
-                    };
-                    return { ...q, surveyOptionList: [...q.surveyOptionList, newOption] };
+                    // 특정 인덱스의 답변 제거
+                    const updatedSurveyOptionList = q.surveyOptionList
+                        .filter((_, index) => index !== answerIndex) // answerIndex에 해당하는 옵션 제거
+                        
+                        .map((option, index) => ({
+                            ...option,
+                            num: 1 + index, // num 값을 1부터 재정렬
+                        }));
+    
+                    return { ...q, surveyOptionList: updatedSurveyOptionList };
                 }
                 return q;
             })
         );
     };
-
+                        
     const addQuestion = () => {
         const num = surveyDetail.length + 1;
         setSurveyDetail([
@@ -514,18 +544,6 @@ const SurveyManager = () => {
         );
     }
 
-    const deleteAnswer = (questionNum: number, answerIndex: number) => {
-        setSurveyDetail(
-            surveyDetail.map((q, index) => {
-                if (q.num === questionNum) {
-                    const newAnswers = [...q.surveyOptionList];
-                    newAnswers.splice(answerIndex, 1); // 특정 인덱스의 답변 제거
-                    return { ...q, surveyOptionList: newAnswers };
-                }
-                return q;
-            }).map((q, index) => ({ ...q, num: index + 1 }))  // num 값 재정렬
-        );
-    };
 
     const deleteQuestion = (questionNum: number) => {
         setSurveyDetail(

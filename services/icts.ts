@@ -6,10 +6,12 @@ import {
     DeleteResponse,
     FusionServiceEntryResponse,
     FusionServiceResponse,
+    IctPlanVersionsResponse,
     IctPlanDetailResponse,
-    IctPlanMastersResponse,
-    KeywordLinkResponse,
+    // CreateRoadmapLinkResponse,
+    // KeywordLinkResponse,
     KeywordLinksResponse,
+    KeywordLinkItem,
     ModelDropDownResponse,
     LevelEntrysResponse,
     LevelDropDownResponse,
@@ -40,7 +42,9 @@ import {
     DeleteUtilizationmapsRequest,
     FusionServiceEntryRequest,
     GetSurveyRequest,
+    IctPlanVersionRequest,
     IctPlanDetailRequest,
+    CreateRoadmapLinkRequest,
     KeywordLinkRequest,
     KeywordLinksRequest,
     getModelDropDownRequest,
@@ -211,7 +215,7 @@ export const useApiPortals = () => {
     const getLevelEntrys = async (request: getLevelEntrysRequest): Promise<LevelEntrysResponse> => {
         return postData<LevelEntrysResponse>('/api/v1/strategy/cms/models/get-level-entrys', request);
     };
-    
+
     const updateDatas = async (request: UpdateDatasRequest): Promise<UpdateDatasResponse> => {
         return postData<UpdateDatasResponse>('/api/v1/strategy/cms/models/datas/get-update-datas', request);
     };
@@ -251,24 +255,29 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/strategy/cms/models/create-model', formData, 'multipart/form-data');
     };
 
-    const getKeywordLinks = async (request: KeywordLinksRequest): Promise<KeywordLinksResponse> => {
-        return postData<KeywordLinksResponse>('/api/v1/strategy/cms/models/datas/get-keyword-links', request);
+    const getKeywordLinks = async (request: KeywordLinksRequest, page = 0, pageSize = 10): Promise<KeywordLinksResponse> => {
+        const url = `/api/v1/strategy/cms/models/datas/keywords/get-keyword-links?page=${page}&size=${pageSize}`;
+        return postData<KeywordLinksResponse>(url, request);
     };
 
-    const getKeywordLink = async (request: KeywordLinkRequest): Promise<KeywordLinkResponse> => {
-        return postData<KeywordLinkResponse>('/api/v1/strategy/cms/models/datas/get-keyword-link', request);
+    const getKeywordLink = async (request: KeywordLinkRequest): Promise<KeywordLinkItem> => {
+        return postData<KeywordLinkItem>('/api/v1/strategy/cms/models/datas/keywords/get-keyword-link', request);
     };
 
     const deleteKeywordLink = async (request: DeleteKeywordLinkRequest): Promise<DeleteKeywordLinkResponse> => {
-        return postData<DeleteKeywordLinkResponse>('/api/v1/strategy/cms/models/datas/delete-keyword-links', request);
+        return postData<DeleteKeywordLinkResponse>('/api/v1/strategy/cms/models/datas/keywords/delete-keyword-links', request);
     };
 
-    const getIctPlanMasters = async (): Promise<IctPlanMastersResponse> => {
-        return postData<IctPlanMastersResponse>('/api/v1/strategy/cms/models/datas/get-ict-plan-masters', {});
+    const getIctPlanVersions = async (request: IctPlanVersionRequest): Promise<IctPlanVersionsResponse> => {
+        return postData<IctPlanVersionsResponse>('/api/v1/strategy/cms/models/datas/keywords/get-ict-plan-versions', request);
     };
 
     const getIctPlanDetails = async (request: IctPlanDetailRequest): Promise<IctPlanDetailResponse> => {
-        return postData<IctPlanDetailResponse>('/api/v1/strategy/cms/models/datas/get-ict-plan-details', request);
+        return postData<IctPlanDetailResponse>('/api/v1/strategy/cms/models/datas/keywords/get-ict-plan-details', request);
+    };
+
+    const createRoadmapLink = async (request: CreateRoadmapLinkRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/models/datas/keywords/create-roadmap-link', request);
     };
 
     const updateKeywordLink = async (request: UpdateKeywordLinkRequest): Promise<UpdateKeywordLinkResponse> => {
@@ -439,8 +448,9 @@ export const useApiPortals = () => {
         createModel,
         createEntry,
         getKeywordLinks,
-        getIctPlanMasters,
+        getIctPlanVersions,
         getIctPlanDetails,
+        createRoadmapLink,
         updateKeywordLink,
         getFusionService,
         getFusionServiceEntry,

@@ -244,37 +244,103 @@ export interface KeywordLinksResponse {
     };
 }
 
-export interface KeywordLinkResponse {
-    title: string;
-    codeName: string;
-    detailId: number;
-}
+/** 
+ export interface KeywordLinkItem {
+     keywordLinkId: number;
+     subCodeId: number;
+     subCodeNm: string;
+     techFieldId: number;
+     techFieldNm: string;
+     version: number;
+     targetTechName: string;
+     targetTechStartPage: number | null;
+     targetTechEndPage: number | null;
+     focusedStdItems: {
+         focusedStdItemId: number;
+         itemName: string;
+         startPage: number;
+         endPage: number;
+     }[];
+     levelId: number | null;
+     levelIdNm: string | null;
+     levelId1: number | null;
+     levelId1Nm: string | null;
+     levelId2: number | null;
+     levelId2Nm: string | null;
+     levelId3: number | null;
+     levelId3Nm: string | null;
+     levelId4: number | null;
+     levelId4Nm: string | null;
+     levelId5: number | null;
+     levelId5Nm: string | null;
+     levelId6: number | null;
+     levelId6Nm: string | null;
+     levelId7: number | null;
+     levelId7Nm: string | null;
+     ictDetailId: number | null;
+     ictDetailTitle: string;
+     itemName: string | null;
+     ictChildId: number | null;
+     levels: any[]; // 구체적인 타입을 알 수 있다면 여기에 수정하세요.
+ }
+
+*/
+
+
+
+
+// export interface KeywordLinkResponse {
+//     title: string;
+//     codeName: string;
+//     detailId: number;
+// }
 
 export interface KeywordLinkItem {
     keywordLinkId: number;
     subCodeId: number;
+    subCodeNm: string;
     techFieldId: number;
-    subCode: string;
-    techField: string;
+    techFieldNm: string;
+    levelId: number | null;
+    levelIdNm: string | null;
+    levelId1: number | null;
+    levelId1Nm: string | null;
+    levelId2: number | null;
+    levelId2Nm: string | null;
+    levelId3: number | null;
+    levelId3Nm: string | null;
+    levelId4: number | null;
+    levelId4Nm: string | null;
+    levelId5: number | null;
+    levelId5Nm: string | null;
+    levelId6: number | null;
+    levelId6Nm: string | null;
+    levelId7: number | null;
+    levelId7Nm: string | null;
     version: number;
+    ictDetailId: number | null;
+    ictDetailTitle: string;
     targetTechName: string;
-    itemName: string | null;
-    ictChildId: number | null;
-    startPage: number | null;
-    endPage: number | null;
-    levels: any[];
+    targetTechStartPage: number | null;
+    targetTechEndPage: number | null;
+    focusedStdItems: {
+        focusedStdItemId: number;
+        itemName: string;
+        startPage: number;
+        endPage: number;
+    }[];
 }
 
-export interface IctPlanMastersResponse {
-    masterId: number;
+export interface IctPlanVersionsResponse {
+    ictPlanMasterId: number;
     version: number;
 }
 
-export interface IctPlanDetailResponse {
-    title: string;
-    codeName: string;
+export type IctPlanDetailResponse = {
     detailId: number;
-}
+    title: string;
+    subCodeNm: string;
+}[]
 
 export interface UpdateKeywordLinkResponse {
     success: boolean;

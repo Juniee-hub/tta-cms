@@ -105,6 +105,7 @@ module.exports = {
             },
             fontFamily: {
                 nunito: ['var(--font-nunito)'],
+                pretendar: ['var(--font-pretendard)'],
             },
             spacing: {
                 4.5: '18px',
