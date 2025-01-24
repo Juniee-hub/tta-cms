@@ -37,6 +37,11 @@ export type CodeIdResponse = {
     codeKrName: string;
 }[]
 
+export type CodeIdFusionResponse = {
+    codeId: number;
+    codeNameKR: string;
+}[]
+
 export interface Pageable {
     sort: Sort;
     pageNumber: number;
@@ -223,7 +228,7 @@ export interface UpdateDatasResponse {
     levelList: number[];
 }
 
-export interface GetViewModelsResponse {
+export type GetViewModelsResponse = {
     codeId: number;
     name: string;
     flag: string;
@@ -301,6 +306,7 @@ export interface KeywordLinksResponse {
 // }
 
 export interface KeywordLinkItem {
+    rowNum: number;
     keywordLinkId: number;
     subCodeId: number;
     subCodeNm: string;

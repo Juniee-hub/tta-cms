@@ -395,7 +395,7 @@ export interface getModelDropDownRequest {
 export interface getLevelDropDownRequest {
     modelId: number;
     lv: number;
-    upLevelId: null;
+    upLevelId: number | null;
 }
 
 export interface getLevelEntrysRequest {

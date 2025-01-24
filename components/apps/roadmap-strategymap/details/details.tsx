@@ -442,7 +442,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                     records={detailRecords}
                     columns={[
                         {
-                            accessor: 'order',
+                            accessor: 'rowNum',
                             title: 'NO',
                             textAlign: 'center',
                         },

@@ -14,6 +14,12 @@ import { IRootState } from '@/store';
 import 'flatpickr/dist/flatpickr.css';
 import { RoadmapsDetailsRequest, UtilizationmapRequest } from '@/types/parameters';
 
+interface DetailFormData extends UtilizationmapDetailResponse {
+    masterId: number;
+    fileViewerApi: string;
+    fileDownloadApi: string;
+}
+
 const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     const router = useRouter();
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -43,22 +49,22 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         activeFlag: ""
     });
 
-    const defaultDetailFormData: UtilizationmapDetailResponse = {
+    const defaultDetailFormData: DetailFormData = {
         title: "",
         subCodeId: 0,
         writer: "",
         department: "",
-        publishedDate: new Date(),
+        publishedDate: new Date().toISOString(),
         masterId: masterId,
         detailId: 0,
         fileName: null,
-        fileViewerApi: null,
-        fileDownloadApi: null,
+        fileViewerApi: "",
+        fileDownloadApi: "",
         version: 0,
         subCodeNameKr: ""
     };
 
-    const [detailFormData, setDetailFormData] = useState<UtilizationmapDetailResponse>(defaultDetailFormData);
+    const [detailFormData, setDetailFormData] = useState<DetailFormData>(defaultDetailFormData);
 
     const cols = [
         { accessor: 'title', title: '제목' },
@@ -413,11 +419,11 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                     records={utilizationmapsDetails}
                     columns={[
                         {
-                            accessor: 'order',
+                            accessor: 'rowNum',
                             title: 'NO',
                             width: '5%',
                             textAlign: 'center',
-                            render: ({ order }) => <div className="text-center">{order}</div>,
+                            render: ({ rowNum }) => <div className="text-center">{rowNum}</div>,
                         },
                         {
                             accessor: 'version',

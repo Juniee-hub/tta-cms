@@ -314,7 +314,7 @@ const UtilizationMap = () => {
                         className="table-hover whitespace-nowrap"
                         records={utilizationmaps}
                         columns={[
-                            { accessor: 'order', title: 'No.', textAlign: 'center', width: '5%' },
+                            { accessor: 'rowNum', title: 'No.', textAlign: 'center', width: '5%' },
                             { accessor: 'version', title: '버전', textAlign: 'center', width: '10%' },
                             {
                                 accessor: 'title',

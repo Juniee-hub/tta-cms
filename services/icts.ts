@@ -28,6 +28,7 @@ import {
     UtilizationmapsResponse,
     UtilizationmapResponse,
     CodeIdResponse,
+    CodeIdFusionResponse,
 } from '@/types/icts/types';
 import {
     CreateEntryRequest,
@@ -158,7 +159,6 @@ export const useApiPortals = () => {
         return getPdfFile<Blob>(url);
     };
 
-
     //get-utilizationmaps
     const postUtilizationmaps = async (request: UtilizationmapsRequest, page = 0, size = 20): Promise<UtilizationmapsResponse> => {
         const url = `/api/v1/strategy/cms/utilizationmaps/get-utilizationmaps?page=${page}&size=${size}`;
@@ -212,6 +212,10 @@ export const useApiPortals = () => {
 
     const getModels = async (request: GetModelRequest): Promise<DataModelsResponse> => {
         return postData<DataModelsResponse>('/api/v1/strategy/cms/models/get-models', request);
+    };
+
+    const getTechDivCode = async (request: RequestCodeId): Promise<CodeIdResponse> => {
+        return postData<CodeIdResponse>('/api/v1/strategy/cms/models/get-codes', request);
     };
 
     const updateIconImg = async (file: File, reqDTO: UpdateIconImgRequest): Promise<any> => {
@@ -333,6 +337,10 @@ export const useApiPortals = () => {
 
     const getFusionServiceEntry = async (request: FusionServiceEntryRequest): Promise<FusionServiceEntryResponse> => {
         return postData<FusionServiceEntryResponse>('/api/v1/strategy/cms/fusions/get-fusion-entrys', request);
+    };
+
+    const getFusionCodeId = async (request: RequestCodeId): Promise<CodeIdFusionResponse> => {
+        return postData<CodeIdFusionResponse>('/api/v1/strategy/cms/fusions/get-fusion-service-drop-down', request);
     };
 
     const getUpdateDataLevels = async (request: UpdateDataLevelsRequest): Promise<UpdateDataLevelsResponse> => {
@@ -478,6 +486,7 @@ export const useApiPortals = () => {
         getDetailsUtilizationmaps,
         getDetailUtilizationmaps,
         getModels,
+        getTechDivCode,
         updateIconImg,
         updateColor,
         updateActiveFlag,
@@ -505,6 +514,7 @@ export const useApiPortals = () => {
         updateStrategyKeywordLink,
         getFusionService,
         getFusionServiceEntry,
+        getFusionCodeId,
         deleteKeywordLink,
         getKeywordLink,
         getUpdateDataLevels,

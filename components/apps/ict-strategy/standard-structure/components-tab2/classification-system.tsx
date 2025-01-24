@@ -2,161 +2,8 @@ import { DataTable } from 'mantine-datatable';
 import { useEffect, useState } from 'react';
 import Select from 'react-select';
 import { useApiPortals } from '@/services/icts';
-import { ModelDropDownResponse, LevelDropDownResponse, LevelEntrysResponse } from '@/types/icts/types';
-
-const rowData = [
-    {
-        classification: '개념/정의',
-        organization: 'TTA PG502',
-        number: 'TTAE OT-12.0017',
-        name: '예시 표준명 1',
-        contents: '예시 주요내용 1',
-        url: '-',
-        option: '2015',
-        service: '-',
-        unique: '1711193478 | 1711193479',
-        order: false,
-    },
-    {
-        classification: '개념/정의',
-        organization: 'TTA PG502',
-        number: 'TTAE OT-12.0017',
-        name: '예시 표준명 2',
-        contents: '예시 주요내용 2',
-        url: '-',
-        option: '2015',
-        service: '-',
-        unique: '1711193478 | 1711193479',
-        order: true,
-    },
-    {
-        classification: '개념/정의',
-        organization: 'TTA PG502',
-        number: 'TTAE OT-12.0017',
-        name: '예시 표준명 3',
-        contents: '예시 주요내용 3',
-        url: '-',
-        option: '2015',
-        service: '-',
-        unique: '1711193478 | 1711193479',
-        order: false,
-    },
-    {
-        classification: '개념/정의',
-        organization: 'TTA PG502',
-        number: 'TTAE OT-12.0017',
-        name: '예시 표준명 4',
-        contents: '예시 주요내용 4',
-        url: '-',
-        option: '2015',
-        service: '-',
-        unique: '1711193478 | 1711193479',
-        order: true,
-    },
-    {
-        classification: '개념/정의',
-        organization: 'TTA PG502',
-        number: 'TTAE OT-12.0017',
-        name: '예시 표준명 5',
-        contents: '예시 주요내용 5',
-        url: '-',
-        option: '2015',
-        service: '-',
-        unique: '1711193478 | 1711193479',
-        order: false,
-    },
-    {
-        classification: '개념/정의',
-        organization: 'TTA PG502',
-        number: 'TTAE OT-12.0017',
-        name: '예시 표준명 6',
-        contents: '예시 주요내용 6',
-        url: '-',
-        option: '2015',
-        service: '-',
-        unique: '1711193478 | 1711193479',
-        order: true,
-    },
-    {
-        classification: '개념/정의',
-        organization: 'TTA PG502',
-        number: 'TTAE OT-12.0017',
-        name: '예시 표준명 7',
-        contents: '예시 주요내용 7',
-        url: '-',
-        option: '2015',
-        service: '-',
-        unique: '1711193478 | 1711193479',
-        order: false,
-    },
-    {
-        classification: '개념/정의',
-        organization: 'TTA PG502',
-        number: 'TTAE OT-12.0017',
-        name: '예시 표준명 8',
-        contents: '예시 주요내용 8',
-        url: '-',
-        option: '2015',
-        service: '-',
-        unique: '1711193478 | 1711193479',
-        order: true,
-    },
-    {
-        classification: '개념/정의',
-        organization: 'TTA PG502',
-        number: 'TTAE OT-12.0017',
-        name: '예시 표준명 9',
-        contents: '예시 주요내용 9',
-        url: '-',
-        option: '2015',
-        service: '-',
-        unique: '1711193478 | 1711193479',
-        order: false,
-    },
-    {
-        classification: '개념/정의',
-        organization: 'TTA PG502',
-        number: 'TTAE OT-12.0017',
-        name: '예시 표준명 10',
-        contents: '예시 주요내용 10',
-        url: '-',
-        option: '2015',
-        service: '-',
-        unique: '1711193478 | 1711193479',
-        order: true,
-    },
-];
-
-const options1 = [
-    { value: 'orange', label: '인공지능' },
-    { value: 'white', label: '인공지능' },
-    { value: 'purple', label: '인공지능' },
-];
-const options2 = [
-    { value: 'orange', label: '인공지능 기반' },
-    { value: 'white', label: '인공지능 기반' },
-    { value: 'purple', label: '인공지능 기반' },
-];
-const options3 = [
-    { value: 'orange', label: '인지' },
-    { value: 'white', label: '인공지능' },
-    { value: 'purple', label: '인공지능' },
-];
-const options4 = [
-    { value: 'orange', label: '시각지능' },
-    { value: 'white', label: '인공지능' },
-    { value: 'purple', label: '인공지능' },
-];
-const options5 = [
-    { value: 'orange', label: '행동인식' },
-    { value: 'white', label: '인공지능' },
-    { value: 'purple', label: '인공지능' },
-];
-const options6 = [
-    { value: 'orange', label: '분류정보없음' },
-    { value: 'white', label: '인공지능' },
-    { value: 'purple', label: '인공지능' },
-];
+import { ModelDropDownResponse, LevelDropDownResponse, LevelEntrysResponse, CodeIdFusionResponse } from '@/types/icts/types';
+import { UpdateEntryRequest } from '@/types/parameters';
 
 type LevelEntry = {
     entryId: number;
@@ -186,7 +33,6 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize] = useState(PAGE_SIZES[0]);
     const [editRow, setEditRow] = useState<number | null>(null);
-    const [editedValue, setEditedValue] = useState('');
 
     const [recordsData, setRecordsData] = useState<LevelEntrysResponse>([]);
     const [modelDropDown, setModelDropDown] = useState<ModelDropDownResponse>([]);
@@ -194,22 +40,53 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
     const [modelvalue, setModelValue] = useState<number>(0);
     const [levelvalue, setLevelValue] = useState<number>(0);
-    const { getModelDropDown, getLevelDropDown, getLevelEntrys } = useApiPortals();
+    const { getModelDropDown, getLevelDropDown, getLevelEntrys, 
+        getFusionCodeId, updateEntry, deleteEntry } = useApiPortals();
 
-    // useEffect(() => {
-    //     setPage(1);
-    // }, [pageSize]);
+    const [mainCodeList, setMainCodeList] = useState<CodeIdFusionResponse>([]);
 
-    // useEffect(() => {
-    //     const from = (page - 1) * pageSize;
-    //     const to = from + pageSize;
-    //     setRecordsData(rowData.slice(from, to));
-    // }, [page, pageSize]);
+    const [level1DropDown, setLevel1DropDown] = useState<LevelDropDownResponse>([]);
+    const [level2DropDown, setLevel2DropDown] = useState<LevelDropDownResponse>([]);
+    const [level3DropDown, setLevel3DropDown] = useState<LevelDropDownResponse>([]);
+    const [level4DropDown, setLevel4DropDown] = useState<LevelDropDownResponse>([]);
+    const [level5DropDown, setLevel5DropDown] = useState<LevelDropDownResponse>([]);
 
-    const handleDeleteRow = (index: number) => {
-        const updatedData = recordsData.filter((_, i) => i !== index);
-        setRecordsData(updatedData);
+    const [level1Value, setLevel1Value] = useState<number>(0);
+    const [level2Value, setLevel2Value] = useState<number>(0);
+    const [level3Value, setLevel3Value] = useState<number>(0);
+    const [level4Value, setLevel4Value] = useState<number>(0);
+    const [level5Value, setLevel5Value] = useState<number>(0);
+
+    const handleDeleteRow = async (row: LevelEntry) => {
+        const response = await deleteEntry({
+            entryId: row.entryId
+        });
+
+        GetLevelEntrys(levelvalue);
     };
+
+    const handleUpdateEntry = async (row: LevelEntry) => {
+
+        const request: UpdateEntryRequest = {
+            entryId: row.entryId,
+            stdOrg1: row.stdOrg && row.stdOrg.split(' ')[0] ? row.stdOrg.split(' ')[0] : '',
+            stdOrg2: row.stdOrg && row.stdOrg.split(' ').length > 1 ? row.stdOrg.split(' ')[1] : '',
+            stdOrg3: row.stdOrg && row.stdOrg.split(' ').length > 2 ? row.stdOrg.split(' ')[2] : '',
+            stdNum: row.stdNum,
+            stdName: row.stdName,
+            stdDesc: row.stdDesc,
+            url: row.url ? row.url : '',
+            acceptedYear: row.acceptedYear,
+            fusionService: row.fusionService ? Number(row.fusionService) : '',
+        };
+
+        const response = await updateEntry(request);
+
+        console.log('response api update entry', response)
+
+        GetLevelEntrys(levelvalue);
+    };
+
 
     const swapRows = (index1: number, index2: number) => {
         if (index2 < 0 || index2 >= recordsData.length) return;
@@ -231,16 +108,43 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
         }
     };
 
-    const GetLevelDropDown = async (modelvalue: number) => {
+    // 레벨 변경 시 다음 레벨 데이터 조회
+    const GetLevelDropDown = async (modelId: number, level: number, upLevelId: number | null) => {
         try {
             const response = await getLevelDropDown({
-                modelId: modelvalue,
-                lv: 1,
-                upLevelId: null,
+                modelId: modelId,
+                lv: level,
+                upLevelId: upLevelId,
             });
             
-            setLevelDropDown(response);
-            
+            switch(level) {
+                case 1:
+                    setLevel1DropDown(response);
+                    // 상위 레벨이 변경되면 하위 레벨 초기화
+                    setLevel2DropDown([]);
+                    setLevel3DropDown([]);
+                    setLevel4DropDown([]);
+                    setLevel5DropDown([]);
+                    break;
+                case 2:
+                    setLevel2DropDown(response);
+                    setLevel3DropDown([]);
+                    setLevel4DropDown([]);
+                    setLevel5DropDown([]);
+                    break;
+                case 3:
+                    setLevel3DropDown(response);
+                    setLevel4DropDown([]);
+                    setLevel5DropDown([]);
+                    break;
+                case 4:
+                    setLevel4DropDown(response);
+                    setLevel5DropDown([]);
+                    break;
+                case 5:
+                    setLevel5DropDown(response);
+                    break;
+            }
         } catch (error) {
             console.error('Failed to get levels:', error);
         }
@@ -249,7 +153,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
     const GetLevelEntrys = async (levelvalue: number) => {
         try {
             const response = await getLevelEntrys({
-                levelId: 15399,
+                levelId: levelvalue,
                 // levelId: levelvalue,
             });
             
@@ -268,27 +172,57 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
     
     useEffect(() => {
         if (modelvalue > 0) {
-            GetLevelDropDown(modelvalue);
+            GetLevelDropDown(modelvalue, 1, null);
         }
     }, [modelvalue]);
 
-    // useEffect(() => {
-    //     if (levelvalue > 0) {
-    //         GetLevelEntrys(levelvalue);
-    //     }
-    // }, [levelvalue]);
+    useEffect(() => {
+        if (level1Value > 0) {
+            GetLevelDropDown(modelvalue, 2, level1Value);
+        }
+    }, [level1Value]);
+
+    useEffect(() => {
+        if (level2Value > 0) {
+            GetLevelDropDown(modelvalue, 3, level2Value);
+        }
+    }, [level2Value]);
+
+    useEffect(() => {
+        if (level3Value > 0) {
+            GetLevelDropDown(modelvalue, 4, level3Value);
+        }
+    }, [level3Value]);
+
+    useEffect(() => {
+        if (level4Value > 0) {
+            GetLevelDropDown(modelvalue, 5, level4Value);
+        }
+    }, [level4Value]);
 
     const dropdown_model = modelDropDown.map(item => ({
         value: String(item.modelId),
         label: item.techDivName
     }));
 
-    const dropdown_level = levelDropDown.map(item => ({
-        value: String(item.levelId),
-        label: item.name
-    }));
-    
-    
+    const fetchFusionCodeList = async () => {
+        const requestData = {
+            upCodeId: 119,
+        };
+        
+        try {
+            const data = await getFusionCodeId(requestData);
+            setMainCodeList(data);
+        } catch (error) {
+            console.error('Error fetching roadmaps:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchFusionCodeList();
+    }, [recordsData]);
+
+
     return (
         <div className="pt-5">
             <h2 className="mb-4 text-lg font-semibold">데이터 수정</h2>
@@ -299,51 +233,144 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                     </label>
                     <div className="flex gap-2">
                         <Select 
-                            defaultValue={{ value: '', label: '1차 분류값을 선택하세요' }}
+                            defaultValue={{ value: '', label: '분야값 선택' }}
                             options={dropdown_model} 
                             isSearchable={false} 
-                            onChange={(e) => { 
+                            onChange={(e) => {
                                 if (e) {
-                                    if (Number(e?.value) !== modelvalue) {
-                                        setLevelDropDown([]);
-                                    }
-                                    setModelValue(Number(e?.value));
+                                    setModelValue(Number(e.value));
+                                    setLevelValue(Number(e.value));
                                 }
                             }}
                             styles={{
                                 control: (base) => ({
                                     ...base,
-                                    minWidth: '150px', // 텍스트 크기에 맞는 최소 너비 설정
-                                    textAlign: 'center', // 텍스트 중심으로 정렬
+                                    minWidth: '100px',
+                                    textAlign: 'center'
                                 }),
                             }}
                         />
 
-                        {levelDropDown.length > 0 && (
+                        {level1DropDown.length > 0 && (
                             <Select 
-                                defaultValue={{ value: '', label: '2차 분류값을 선택하세요' }}
-                                options={dropdown_level}
+                                defaultValue={{ value: '', label: '1차 분류값 선택' }}
+                                options={level1DropDown.map(item => ({
+                                    value: String(item.levelId),
+                                    label: item.name
+                                }))}
                                 isSearchable={false} 
                                 onChange={(e) => {
                                     if (e) {
+                                        setLevel1Value(Number(e.value));
                                         setLevelValue(Number(e.value));
                                     }
                                 }}
                                 styles={{
                                     control: (base) => ({
                                         ...base,
-                                        minWidth: '150px', // 텍스트 크기에 맞는 최소 너비 설정
-                                        textAlign: 'center', // 텍스트 중심으로 정렬
+                                        minWidth: '100px',
+                                        textAlign: 'center'
                                     }),
                                 }}
                             />
                         )}
-                        
-                        {/* <Select defaultValue={options2[0]} options={options2} isSearchable={false} />
-                        <Select defaultValue={options3[0]} options={options3} isSearchable={false} />
-                        <Select defaultValue={options4[0]} options={options4} isSearchable={false} />
-                        <Select defaultValue={options5[0]} options={options5} isSearchable={false} />
-                        <Select defaultValue={options6[0]} options={options6} isSearchable={false} /> */}
+
+                        {level2DropDown.length > 0 && (
+                            <Select 
+                                defaultValue={{ value: '', label: '2차 분류값 선택' }}
+                                options={level2DropDown.map(item => ({
+                                    value: String(item.levelId),
+                                    label: item.name
+                                }))}
+                                isSearchable={false} 
+                                onChange={(e) => {
+                                    if (e) {
+                                        setLevel2Value(Number(e.value));
+                                        setLevelValue(Number(e.value));
+                                    }
+                                }}
+                                styles={{
+                                    control: (base) => ({
+                                        ...base,
+                                        minWidth: '100px',
+                                        textAlign: 'center'
+                                    }),
+                                }}
+                            />
+                        )}
+
+                        {level3DropDown.length > 0 && (
+                            <Select 
+                                defaultValue={{ value: '', label: '3차 분류값 선택' }}
+                                options={level3DropDown.map(item => ({
+                                    value: String(item.levelId),
+                                    label: item.name
+                                }))}
+                                isSearchable={false} 
+                                onChange={(e) => {
+                                    if (e) {
+                                        setLevel3Value(Number(e.value));
+                                        setLevelValue(Number(e.value));
+                                    }
+                                }}
+                                styles={{
+                                    control: (base) => ({
+                                        ...base,
+                                        minWidth: '100px',
+                                        textAlign: 'center'
+                                    }),
+                                }}
+                            />
+                        )}
+
+                        {level4DropDown.length > 0 && (
+                            <Select 
+                                defaultValue={{ value: '', label: '4차 분류값 선택' }}
+                                options={level4DropDown.map(item => ({
+                                    value: String(item.levelId),
+                                    label: item.name
+                                }))}
+                                isSearchable={false} 
+                                onChange={(e) => {
+                                    if (e) {
+                                        setLevel4Value(Number(e.value));
+                                        setLevelValue(Number(e.value));
+                                    }
+                                }}
+                                styles={{
+                                    control: (base) => ({
+                                        ...base,
+                                        minWidth: '100px',
+                                        textAlign: 'center'
+                                    }),
+                                }}
+                            />
+                        )}
+
+                        {level5DropDown.length > 0 && (
+                            <Select 
+                                defaultValue={{ value: '', label: '5차 분류값 선택' }}
+                                options={level5DropDown.map(item => ({
+                                    value: String(item.levelId),
+                                    label: item.name
+                                }))}
+                                isSearchable={false} 
+                                onChange={(e) => {
+                                    if (e) {
+                                        setLevel5Value(Number(e.value));
+                                        setLevelValue(Number(e.value));
+                                    }
+                                }}
+                                styles={{
+                                    control: (base) => ({
+                                        ...base,
+                                        minWidth: '100px',
+                                        textAlign: 'center'
+                                    }),
+                                }}
+                            />
+                        )}
+
                     </div>
                     <button 
                         type="button" 
@@ -509,44 +536,35 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                         },
                         { 
                             accessor: 'fusionService',
-                            title: '융합서비스',
+                            title: '융합서비스', 
                             textAlign: 'center',
-                            render: (row: LevelEntry) => (
-                                <div
-                                    style={{ lineHeight: '1.5', minWidth: '100px' }}
-                                    contentEditable
-                                    suppressContentEditableWarning={true}
-                                    onBlur={(e) => {
-                                        const updatedRecords = recordsData.map((record) =>
-                                            record.entryId === row.entryId ? { ...record, fusionService: Number(e.target.innerText) } : record
-                                        );
-                                        setRecordsData(updatedRecords);
-                                    }}
-                                >
-                                    {row.fusionService || ''}
-                                </div>
-                            )
+                            render: (row: LevelEntry) => {
+                                console.log('mainCodeList:', mainCodeList); // 디버깅용 로그 추가
+                                return (
+                                    <select
+                                        className="form-select min-w-[200px]"
+                                        value={row.fusionService || ''}
+                                        onChange={(e) => {
+                                            const updatedRecords = recordsData.map((record) =>
+                                                record.entryId === row.entryId ? { ...record, fusionService: Number(e.target.value) } : record
+                                            );
+                                            setRecordsData(updatedRecords);
+                                        }}
+                                    >
+                                        <option value="" hidden={true}>융합서비스 선택</option>
+                                        {mainCodeList && mainCodeList.length > 0 ? (
+                                            mainCodeList.map((code) => (
+                                                <option key={code.codeId} value={code.codeId}>
+                                                    {code.codeNameKR}
+                                                </option>
+                                            ))
+                                        ) : (
+                                            <option value="" disabled>...</option>
+                                        )}
+                                    </select>
+                                );
+                            }
                         },
-                        // { 
-                        //     accessor: 'unique',
-                        //     title: '과제고유번호',
-                        //     textAlign: 'center',
-                        //     render: (row: LevelEntry) => (
-                        //         <div
-                        //             style={{ lineHeight: '1.5' }}
-                        //             contentEditable
-                        //             suppressContentEditableWarning={true}
-                        //             onBlur={(e) => {
-                        //                 const updatedRecords = recordsData.map((record) =>
-                        //                     record.entryId === row.entryId ? { ...record, unique: e.target.innerText } : record
-                        //                 );
-                        //                 setRecordsData(updatedRecords);
-                        //             }}
-                        //         >
-                        //             {row.unique || ''}
-                        //         </div>
-                        //     )
-                        // },
                         {
                             accessor: 'order',
                             title: '순서',
@@ -569,19 +587,14 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                 <div className="flex gap-1">
                                     <button
                                         type="button"
-                                        className={`btn ${editRow === index ? 'btn-secondary' : 'btn-success'} mx-auto text-nowrap`}
+                                        className="btn btn-success mx-auto text-nowrap"
                                         onClick={() => {
-                                            if (editRow === index) {
-                                                setEditRow(null);
-                                            } else {
-                                                setEditRow(index);
-                                                setEditedValue(row.unique);
-                                            }
+                                            handleUpdateEntry(row);
                                         }}
                                     >
-                                        {editRow === index ? '취소' : '수정'}
+                                        수정
                                     </button>
-                                    <button type="button" className="btn btn-danger mx-auto text-nowrap" onClick={() => handleDeleteRow(index)}>
+                                    <button type="button" className="btn btn-danger mx-auto text-nowrap" onClick={() => handleDeleteRow(row)}>
                                         삭제
                                     </button>
                                 </div>
@@ -589,7 +602,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             textAlign: 'center',
                         },
                     ]}
-                    totalRecords={rowData.length}
+                    totalRecords={recordsData.length}
                     recordsPerPage={pageSize}
                     page={page}
                     onPageChange={(p) => setPage(p)}
