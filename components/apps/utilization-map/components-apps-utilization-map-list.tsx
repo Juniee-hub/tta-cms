@@ -15,6 +15,7 @@ import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import { UtilizationmapResponse } from '@/types/icts/types';
 import { useRouter } from 'next/navigation';
+import { Korean } from "flatpickr/dist/l10n/ko.js";
 
 interface UtilizationmapsRequestDTO {
     title: string;
@@ -554,7 +555,21 @@ const UtilizationMap = () => {
                                                         </label>
                                                         <Flatpickr
                                                             value={isEdit ? indiData.publishedDate : ''}
-                                                            options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                            options={{ 
+                                                                dateFormat: 'Y-m-d', 
+                                                                position: isRtl ? 'auto right' : 'auto left',
+                                                                defaultDate: new Date(),
+                                                                locale: Korean,
+                                                                disableMobile: true,
+                                                                onReady: function(selectedDates, dateStr, instance) {
+                                                                    instance.monthElements.forEach(month => {
+                                                                        month.style.order = '2';
+                                                                    });
+                                                                    instance.yearElements.forEach(year => {
+                                                                        year.style.order = '1';
+                                                                    });
+                                                                },
+                                                            }}
                                                             className="form-input"
                                                             onChange={handleDateChange}
                                                             placeholder="2024-10-20"
@@ -921,7 +936,21 @@ const UtilizationMap = () => {
                                                         </label>
                                                         <Flatpickr
                                                             value={selectedDate}
-                                                            options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                                options={{ 
+                                                                    dateFormat: 'Y-m-d', 
+                                                                    position: isRtl ? 'auto right' : 'auto left',
+                                                                    defaultDate: new Date(),
+                                                                    locale: Korean,
+                                                                    disableMobile: true,
+                                                                    onReady: function(selectedDates, dateStr, instance) {
+                                                                        instance.monthElements.forEach(month => {
+                                                                            month.style.order = '2';
+                                                                        });
+                                                                        instance.yearElements.forEach(year => {
+                                                                            year.style.order = '1';
+                                                                        });
+                                                                    },
+                                                                }}
                                                             className="form-input"
                                                             onChange={handleDateChange}
                                                             placeholder="날짜를 선택하세요"
@@ -1036,6 +1065,22 @@ const UtilizationMap = () => {
                     </Transition>
                 </div>
             )}
+        <style jsx>{`
+            :global(.flatpickr-current-month) {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                gap: 8px !important;
+            }
+            
+            :global(.flatpickr-current-month .cur-month) {
+                order: 2 !important;
+            }
+            
+            :global(.flatpickr-current-month .numInputWrapper) {
+                order: 1 !important;
+            }
+        `}</style>
         </>
     );
 };

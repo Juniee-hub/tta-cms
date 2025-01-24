@@ -4,6 +4,7 @@ import 'flatpickr/dist/flatpickr.css';
 import { useState } from 'react';
 import { IRootState } from '@/store';
 import { useSelector } from 'react-redux';
+import { Korean } from "flatpickr/dist/l10n/ko.js";
 
 const DataManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -138,7 +139,18 @@ const DataManagerListTable = () => {
                                             value={selectedDate}
                                             options={{
                                                 dateFormat: 'Y-m-d',
-                                                position: isRtl ? 'auto right' : 'auto left'
+                                                position: isRtl ? 'auto right' : 'auto left',
+                                                defaultDate: new Date(),
+                                                locale: Korean,
+                                                disableMobile: true,
+                                                onReady: function(selectedDates, dateStr, instance) {
+                                                    instance.monthElements.forEach(month => {
+                                                        month.style.order = '2';
+                                                    });
+                                                    instance.yearElements.forEach(year => {
+                                                        year.style.order = '1';
+                                                    });
+                                                },
                                             }}
                                             className="form-input w-full sm:w-40"
                                             onChange={(date) => setSelectedDate(date[0])}
@@ -152,7 +164,18 @@ const DataManagerListTable = () => {
                                             value={selectedDate2}
                                             options={{
                                                 dateFormat: 'Y-m-d',
-                                                position: isRtl ? 'auto right' : 'auto left'
+                                                position: isRtl ? 'auto right' : 'auto left',
+                                                defaultDate: new Date(),
+                                                locale: Korean,
+                                                disableMobile: true,
+                                                onReady: function(selectedDates, dateStr, instance) {
+                                                    instance.monthElements.forEach(month => {
+                                                        month.style.order = '2';
+                                                    });
+                                                    instance.yearElements.forEach(year => {
+                                                        year.style.order = '1';
+                                                    });
+                                                },
                                             }}
                                             className="form-input w-full sm:w-40"
                                             onChange={(date) => setSelectedDate2(date[0])}
@@ -169,6 +192,22 @@ const DataManagerListTable = () => {
                         </div>
                     </>
                 </form>
+                <style jsx>{`
+                    :global(.flatpickr-current-month) {
+                        display: flex !important;
+                        flex-direction: row !important;
+                        align-items: center !important;
+                        gap: 8px !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .cur-month) {
+                        order: 2 !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .numInputWrapper) {
+                        order: 1 !important;
+                    }
+                `}</style>
             </div>
         </>
     );

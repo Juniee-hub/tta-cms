@@ -16,6 +16,7 @@ import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
 import { pages } from 'next/dist/build/templates/app-page';
+import { Korean } from "flatpickr/dist/l10n/ko.js";
 
 const ComponentsStandardVideoList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -387,7 +388,21 @@ const ComponentsStandardVideoList = () => {
                                                     value={ 
                                                         params.publishedDate ? params.publishedDate : new Date().toISOString()
                                                     }
-                                                    options={{ dateFormat: 'Y-m', position: isRtl ? 'auto right' : 'auto left' }}
+                                                    options={{ 
+                                                        dateFormat: 'Y-m', 
+                                                        position: isRtl ? 'auto right' : 'auto left',
+                                                        defaultDate: new Date(),
+                                                        locale: Korean,
+                                                        disableMobile: true,
+                                                        onReady: function(selectedDates, dateStr, instance) {
+                                                            instance.monthElements.forEach(month => {
+                                                                month.style.order = '2';
+                                                            });
+                                                            instance.yearElements.forEach(year => {
+                                                                year.style.order = '1';
+                                                            });
+                                                        },
+                                                    }}
                                                     className="form-input"
                                                     onChange={(date) => {
                                                         console.log('Selected date:', date); 
@@ -550,6 +565,22 @@ const ComponentsStandardVideoList = () => {
                 </Dialog>
             </Transition>
 
+            <style jsx>{`
+                :global(.flatpickr-current-month) {
+                    display: flex !important;
+                    flex-direction: row !important;
+                    align-items: center !important;
+                    gap: 8px !important;
+                }
+                
+                :global(.flatpickr-current-month .cur-month) {
+                    order: 2 !important;
+                }
+                
+                :global(.flatpickr-current-month .numInputWrapper) {
+                    order: 1 !important;
+                }
+            `}</style>
         </div>
     );
 };

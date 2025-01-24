@@ -5,6 +5,7 @@ import ReactApexChart from 'react-apexcharts';
 import { useSelector } from 'react-redux';
 import 'flatpickr/dist/flatpickr.css';
 import Flatpickr from 'react-flatpickr';
+import { Korean } from "flatpickr/dist/l10n/ko.js";
 
 const ComponentsTab5: React.FC = () => {
     const isDark = useSelector((state: IRootState) => state.themeConfig.theme === 'dark' || state.themeConfig.isDarkMode);
@@ -151,9 +152,22 @@ const ComponentsTab5: React.FC = () => {
                                 <Flatpickr
                                     value={selectedStartDate}
                                     options={{
-                                        dateFormat: 'Y.m.d',
+                                        dateFormat: 'Y-m-d',
                                         clickOpens: true,
+                                        position: isRtl ? 'auto right' : 'auto left',
+                                        defaultDate: new Date(),
+                                        locale: Korean,
+                                        disableMobile: true,
+                                        onReady: function(selectedDates, dateStr, instance) {
+                                            instance.monthElements.forEach(month => {
+                                                month.style.order = '2';
+                                            });
+                                            instance.yearElements.forEach(year => {
+                                                year.style.order = '1';
+                                            });
+                                        },
                                     }}
+
                                     className="rounded border border-gray-300 px-4 py-2"
                                     onChange={(date) => setSelectedStartDate(date[0])}
                                 />
@@ -166,9 +180,22 @@ const ComponentsTab5: React.FC = () => {
                                 <Flatpickr
                                     value={selectedEndDate}
                                     options={{
-                                        dateFormat: 'Y.m.d',
+                                        dateFormat: 'Y-m-d',
                                         clickOpens: true,
+                                        position: isRtl ? 'auto right' : 'auto left',
+                                        defaultDate: new Date(),
+                                        locale: Korean,
+                                        disableMobile: true,
+                                        onReady: function(selectedDates, dateStr, instance) {
+                                            instance.monthElements.forEach(month => {
+                                                month.style.order = '2';
+                                            });
+                                            instance.yearElements.forEach(year => {
+                                                year.style.order = '1';
+                                            });
+                                        },
                                     }}
+
                                     className="rounded border border-gray-300 px-4 py-2"
                                     onChange={(date) => setSelectedEndDate(date[0])}
                                 />
@@ -216,9 +243,22 @@ const ComponentsTab5: React.FC = () => {
                             <Flatpickr
                                 value={selectedStartDate}
                                 options={{
-                                    dateFormat: 'Y.m.d',
+                                    dateFormat: 'Y-m-d',
                                     clickOpens: true,
-                                }}
+                                        position: isRtl ? 'auto right' : 'auto left',
+                                        defaultDate: new Date(),
+                                        locale: Korean,
+                                        disableMobile: true,
+                                        onReady: function(selectedDates, dateStr, instance) {
+                                            instance.monthElements.forEach(month => {
+                                                month.style.order = '2';
+                                            });
+                                            instance.yearElements.forEach(year => {
+                                                year.style.order = '1';
+                                            });
+                                        },
+                                    }}
+
                                 className="rounded border border-gray-300 px-4 py-2"
                                 onChange={(date) => setSelectedStartDate(date[0])}
                             />
@@ -231,9 +271,22 @@ const ComponentsTab5: React.FC = () => {
                             <Flatpickr
                                 value={selectedEndDate}
                                 options={{
-                                    dateFormat: 'Y.m.d',
+                                    dateFormat: 'Y-m-d',
                                     clickOpens: true,
-                                }}
+                                        position: isRtl ? 'auto right' : 'auto left',
+                                        defaultDate: new Date(),
+                                        locale: Korean,
+                                        disableMobile: true,
+                                        onReady: function(selectedDates, dateStr, instance) {
+                                            instance.monthElements.forEach(month => {
+                                                month.style.order = '2';
+                                            });
+                                            instance.yearElements.forEach(year => {
+                                                year.style.order = '1';
+                                            });
+                                        },
+                                    }}
+
                                 className="rounded border border-gray-300 px-4 py-2"
                                 onChange={(date) => setSelectedEndDate(date[0])}
                             />
@@ -262,9 +315,22 @@ const ComponentsTab5: React.FC = () => {
                                 <Flatpickr
                                     value={selectedEndDate}
                                     options={{
-                                        dateFormat: 'Y.m.d',
+                                        dateFormat: 'Y-m-d',
                                         clickOpens: true,
+                                        position: isRtl ? 'auto right' : 'auto left',
+                                        defaultDate: new Date(),
+                                        locale: Korean,
+                                        disableMobile: true,
+                                        onReady: function(selectedDates, dateStr, instance) {
+                                            instance.monthElements.forEach(month => {
+                                                month.style.order = '2';
+                                            });
+                                            instance.yearElements.forEach(year => {
+                                                year.style.order = '1';
+                                            });
+                                        },
                                     }}
+
                                     className="rounded border border-gray-300 px-4 py-2"
                                     onChange={(date) => setSelectedEndDate(date[0])}
                                 />
@@ -298,9 +364,22 @@ const ComponentsTab5: React.FC = () => {
                                 <Flatpickr
                                     value={selectedEndDate}
                                     options={{
-                                        dateFormat: 'Y.m.d',
+                                        dateFormat: 'Y-m-d',
                                         clickOpens: true,
+                                        position: isRtl ? 'auto right' : 'auto left',
+                                        defaultDate: new Date(),
+                                        locale: Korean,
+                                        disableMobile: true,
+                                        onReady: function(selectedDates, dateStr, instance) {
+                                            instance.monthElements.forEach(month => {
+                                                month.style.order = '2';
+                                            });
+                                            instance.yearElements.forEach(year => {
+                                                year.style.order = '1';
+                                            });
+                                        },
                                     }}
+
                                     className="rounded border border-gray-300 px-4 py-2"
                                     onChange={(date) => setSelectedEndDate(date[0])}
                                 />
@@ -326,6 +405,22 @@ const ComponentsTab5: React.FC = () => {
                         </button>
                     </div>
                 </div>
+                <style jsx>{`
+                    :global(.flatpickr-current-month) {
+                        display: flex !important;
+                        flex-direction: row !important;
+                        align-items: center !important;
+                        gap: 8px !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .cur-month) {
+                        order: 2 !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .numInputWrapper) {
+                        order: 1 !important;
+                    }
+                `}</style>
             </div>
         </>
     );
