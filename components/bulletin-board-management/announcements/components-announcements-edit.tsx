@@ -1,10 +1,10 @@
 import { Dialog, Transition } from '@headlessui/react';
-import { Fragment, useEffect, useState, useRef } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import IconX from '@/components/icon/icon-x';
-import IconPdf from '@/components/icon/icon-pdf';
 import { BaseForm } from '@/components/common/form/BaseForm';
 import { AnnouncementUpdateFormSchema, AnnouncementUpdateFormType } from '@/types/bulletin-board/schema';
 import { useZodForm } from '@/hooks/useZodForm';
+import FileAttachment from '@/components/common/form/FileAttachment';
 
 interface EditProps {
     isOpen: boolean;
@@ -23,9 +23,8 @@ const ComponentsAnnouncementsEdit = ({
 }: EditProps) => {
     const [formData, setFormData] = useState<AnnouncementUpdateFormType>(initialData);
     const [errors, setErrors] = useState<Record<string, string>>({});
-    const [files, setFiles] = useState<any[]>([]);
+    const [newFiles, setNewFiles] = useState<File[]>([]);
     const [deleteModal, setDeleteModal] = useState(false);
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
     
     const { getFieldConfigs, generateFormField } = useZodForm(AnnouncementUpdateFormSchema);
 
@@ -41,31 +40,26 @@ const ComponentsAnnouncementsEdit = ({
         }));
     };
 
-    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const selectedFile = e.target.files?.[0];
-        if (selectedFile) {
-            setFiles(prevFiles => [...prevFiles, selectedFile]);
-            if (fileInputRef.current) {
-                fileInputRef.current.value = '';
-            }
-        }
+    const handleFileAdd = (file: File) => {
+        setNewFiles(prev => [...prev, file]);
     };
 
-    const handleUploadClick = () => {
-        if (fileInputRef.current) {
-            fileInputRef.current.click();
-        }
-    };
-
-    const handleRemoveFile = (file: any) => {
-        if (file.fileId) {
+    const handleFileRemove = (file: any) => {
+        if (file instanceof File) {
+            setNewFiles(prev => prev.filter(f => f !== file));
+        } else {
             setFormData(prev => ({
                 ...prev,
-                deleteFileId: prev.deleteFileId ? [prev.deleteFileId, file.fileId].join(',') : [file.fileId].join(','),
                 files: prev.files?.filter(f => f.fileId !== file.fileId) || []
             }));
         }
-        setFiles(prevFiles => prevFiles.filter(f => f !== file));
+    };
+
+    const handleDeleteIdChange = (deleteFileIds: string) => {
+        setFormData(prev => ({
+            ...prev,
+            deleteFileId: deleteFileIds
+        }));
     };
 
     const fieldConfigs = getFieldConfigs({
@@ -107,10 +101,17 @@ const ComponentsAnnouncementsEdit = ({
 
     const handleSubmit = async (data: AnnouncementUpdateFormType) => {
         try {
+            const fileData = newFiles.map(file => ({
+                fileName: file.name,
+                fileSize: file.size,
+                file: file
+            }));
+            
             const submitData = {
                 ...data,
-                files: [...(formData.files || []), ...files]
+                files: fileData
             };
+            console.log(submitData);
             await onSubmit(submitData);
         } catch (error) {
             console.error('Form submission error:', error);
@@ -138,46 +139,21 @@ const ComponentsAnnouncementsEdit = ({
                     );
                 })}
                 
-                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                    <label htmlFor="attachment" className="w-24 shrink-0">
-                        첨부파일
-                    </label>
-                    <div className="flex grow">
-                        <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
-                            파일선택
-                        </button>
-                        <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
-                        <input
-                            type="text"
-                            id="attachment"
-                            placeholder="No file selected"
-                            value={[...(formData.files || []), ...files].map(file => file.fileName || file.name).join(', ')}
-                            readOnly
-                            className="form-input rounded-l-none"
-                        />
-                    </div>
-                </div>
-                <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
-                    <div className="w-24 shrink-0"></div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        {[...(formData.files || []), ...files].map((file: any, index: number) => (
-                            <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
-                                <IconPdf className="!h-5 !w-5" />
-                                <span>{file.fileName || file.name}</span>
-                                <button type="button" onClick={() => handleRemoveFile(file)}>
-                                    <IconX />
-                                </button>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                <FileAttachment
+                    files={formData.files || []}
+                    newFiles={newFiles}
+                    deleteFileIds={formData.deleteFileId || ''}
+                    onFileAdd={handleFileAdd}
+                    onFileRemove={handleFileRemove}
+                    onDeleteIdChange={handleDeleteIdChange}
+                />
             </>
         );
     };
 
     const handleReset = () => {
         setErrors({});
-        setFiles([]);
+        setNewFiles([]);
     };
 
     const handleCancel = () => {
@@ -187,7 +163,7 @@ const ComponentsAnnouncementsEdit = ({
 
     useEffect(() => {
         setFormData(initialData);
-        setFiles([]);
+        setNewFiles([]);
     }, [initialData]);
 
     return (

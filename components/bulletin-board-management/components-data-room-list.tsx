@@ -15,6 +15,7 @@ import IconX from '../icon/icon-x';
 import { useApiPortals } from '@/services/portals';
 import { GetBoardsItem } from '@/types/portals/types';
 import { CreateBoardRequest, UpdateBoardRequest, DeleteBoardRequest } from '@/types/parameters';
+import TableEmpty from '../TableEmpty';
 
 const rowData = [
     { turn: '57', category: '사이트 구분', title: '서브 사이트 선택', dateIssue: '2024.08' },
@@ -410,6 +411,7 @@ const ComponentsDataRoomList = () => {
                         striped
                         highlightOnHover
                         records={recordsData}
+                        emptyState={<TableEmpty />}
                         columns={[
                             {
                                 accessor: 'order',
@@ -585,7 +587,7 @@ const ComponentsDataRoomList = () => {
                                                         <input
                                                             type="text"
                                                             id="attachment"
-                                                            placeholder="No file selected"
+                                                            placeholder="현재 등록된 파일이 없습니다."
                                                             value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
                                                             readOnly
                                                             className={`form-input rounded-l-none ${files.length > 0 && 'rounded-none'}`}

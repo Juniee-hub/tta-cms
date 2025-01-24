@@ -20,6 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import ComponentsSiteRegister from './components-site-register';
 import ComponentsAnnouncementsEdit from './components-announcements-edit';
 import { AnnouncementUpdateFormType } from '@/types/bulletin-board/schema';
+import TableEmpty from '@/components/TableEmpty';
 
 type SiteProp = {
     siteCodeId: number;
@@ -254,14 +255,15 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         const deleteFileIds = deleteFileId ? deleteFileId.split(',').map(Number) : [];
         const reqDTO = {
             ...restData,
-            faqClass: '',
-            secretFlag: null,
-            processStatus: '',
+            // faqClass: '',
+            // secretFlag: null,
+            // processStatus: '',
             siteCodeId: siteCodeId,
             boardType: 12,
             deleteFileId: deleteFileIds
         };
-        const binaryFiles: File[] = files?.filter((file) => file instanceof File) ?? [];
+        const binaryFiles = files.map((f) => (f.file));
+
         try {
             const response = await postUpdateBoard(binaryFiles, reqDTO);
             setUpdateModal(false);
@@ -438,6 +440,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                         striped
                         highlightOnHover
                         records={recordsData}
+                        emptyState={<TableEmpty />}
                         columns={[
                             {
                                 accessor: 'order',
@@ -448,14 +451,14 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                             {
                                 accessor: 'title',
                                 title: '제목',
-                                sortable: true,
+                                sortable: false,
                                 textAlign: 'center',
                                 hidden: hideCols.includes('title'),
                             },
                             {
                                 accessor: 'createdDate',
                                 title: '등록일',
-                                sortable: true,
+                                sortable: false,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
                                 render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
@@ -463,7 +466,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                             {
                                 accessor: 'fileId',
                                 title: '첨부파일',
-                                sortable: true,
+                                sortable: false,
                                 render: (row) => {
                                     // 'fileId'가 hideCols에 포함되지 않은 경우에만 아이콘을 생성
                                     return !hideCols.includes('fileId') && row.fileId ? (
@@ -475,21 +478,21 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                             {
                                 accessor: 'downloadCount',
                                 title: '파일 다운로드 수',
-                                sortable: true,
+                                sortable: false,
                                 hidden: hideCols.includes('downloadCount'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'potShowFlag',
                                 title: '표출여부',
-                                sortable: true,
+                                sortable: false,
                                 hidden: hideCols.includes('potShowFlag'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'action',
                                 title: '상세',
-                                sortable: true,
+                                sortable: false,
                                 hidden: hideCols.includes('action'),
                                 textAlign: 'center',
                                 // render: ({ turn, title }) => <button className="btn btn-success mx-auto" onClick={() => handleTitleClick(`${turn}`)}>{`수정`}</button>,

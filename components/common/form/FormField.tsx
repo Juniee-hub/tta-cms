@@ -201,7 +201,7 @@ export const FormField = {
                         <input
                             ref={fileDisplayRef}
                             type="text"
-                            placeholder="No file selected"
+                            placeholder="현재 등록된 파일이 없습니다."
                             defaultValue={value}
                             readOnly
                             data-files={dataFiles}

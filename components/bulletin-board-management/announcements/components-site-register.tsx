@@ -1,7 +1,6 @@
 import { Dialog, Transition } from '@headlessui/react';
 import { Fragment, useState, useRef } from 'react';
 import IconX from '@/components/icon/icon-x';
-import IconPdf from '@/components/icon/icon-pdf';
 import { useSelector } from 'react-redux';
 import { IRootState } from '@/store';
 import { BaseForm } from '@/components/common/form/BaseForm';
@@ -55,12 +54,12 @@ const ComponentsSiteRegister = ({
             setSelectedFileName(newFiles[0].name);
             const fileData = [{
                 fileName: newFiles[0].name,
-                fileSize: newFiles[0].size
-            }];
+                fileSize: newFiles[0].size,
+                file: newFiles[0]
+            }] 
             setFormData(prev => ({
                 ...prev,
-                files: fileData,
-                binaryFiles: newFiles
+                files: fileData
             }));
             // Zod 검증을 위해 files 필드의 값을 설정
             if (fileDisplayRef.current) {

@@ -16,6 +16,7 @@ import IconX from '../icon/icon-x';
 import ComponentsFaqRegister from './components-faq-register';
 import ComponentsFaqEdit from './components-faq-edit';
 import { FaqFormType } from '@/types/bulletin-board/schema';
+import TableEmpty from '../TableEmpty';
 
 const ComponentsFaqList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -360,6 +361,7 @@ const ComponentsFaqList = () => {
                     striped
                     highlightOnHover
                     records={recordsData as any[]}
+                    emptyState={<TableEmpty />}
                     columns={[
                         {
                             accessor: 'order',
