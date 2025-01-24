@@ -32,6 +32,16 @@ export interface RoadmapsResponse {
     empty: boolean;
 }
 
+export type CodeIdResponse = {
+    codeId: number;
+    codeKrName: string;
+}[]
+
+export type CodeIdFusionResponse = {
+    codeId: number;
+    codeNameKR: string;
+}[]
+
 export interface Pageable {
     sort: Sort;
     pageNumber: number;
@@ -183,7 +193,7 @@ export type LevelDropDownResponse = {
     name: string;
 }[]
 
-export type LevelEntrysResponse {
+export type LevelEntrysResponse = {
     entryId: number;
     levelId: number;
     categoryName: string;
@@ -218,7 +228,7 @@ export interface UpdateDatasResponse {
     levelList: number[];
 }
 
-export interface GetViewModelsResponse {
+export type GetViewModelsResponse = {
     codeId: number;
     name: string;
     flag: string;
@@ -296,6 +306,7 @@ export interface KeywordLinksResponse {
 // }
 
 export interface KeywordLinkItem {
+    rowNum: number;
     keywordLinkId: number;
     subCodeId: number;
     subCodeNm: string;

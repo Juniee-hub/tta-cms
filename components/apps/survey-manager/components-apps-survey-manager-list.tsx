@@ -650,7 +650,7 @@ const SurveyManager = () => {
                         highlightOnHover
                         records={recordsData}
                         columns={[
-                            { accessor: 'order', title: '번호', width: 100, textAlign: 'center' },
+                            { accessor: 'rowNum', title: '번호', width: 100, textAlign: 'center' },
                             { 
                                 accessor: 'category', 
                                 title: '구분', 

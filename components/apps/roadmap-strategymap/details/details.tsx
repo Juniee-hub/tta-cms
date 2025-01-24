@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, Fragment, useRef } from 'react';
 import { useApiPortals } from '@/services/icts';
-import { RoadmapsDetails, Roadmaps } from '@/types/icts/types';
+import { RoadmapsDetails, Roadmaps, CodeIdResponse } from '@/types/icts/types';
 import { DataTable } from 'mantine-datatable';
 import IconPdf from '@/components/icon/icon-pdf';
 import IconX from '@/components/icon/icon-x';
@@ -15,15 +15,16 @@ import { Korean } from "flatpickr/dist/l10n/ko.js";
 
 // Types
 interface RoadmapsDetailsDTO {
+    masterId: number;
     version?: number;
+    detailId: number;
+    publishedDate: string;
     title: string;
+    subCodeId: number;
+    subCodeNameKr: string;
     writer: string;
     department: string;
-    publishedDate: string;
-    activeFlag: string;
-    masterId: number;
-    subCodeId: number;
-    detailId: number;
+    fileName: string;
 }
 
 interface RoadmapsDetailsRequest {
@@ -63,23 +64,28 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const masterId = parseInt(params.id);
     // Form Data
-    const defaultFormDataDetails = {
+    const defaultFormDataDetails: RoadmapsDetailsDTO = {
         masterId: masterId,
-        subCodeId: 0,
         version: 0,
-        title: '',
+        detailId: 0,
         publishedDate: new Date().toISOString(),
+        title: '',
+        subCodeId: 0,
+        subCodeNameKr: '',
         writer: '',
         department: '',
-        activeFlag: 'N',
-        detailId: 0,
+        fileName: '',
     }
+
     const [formDataDetails, setFormDataDetails] = useState<RoadmapsDetailsDTO>(defaultFormDataDetails);
+    const [mainCodeList, setMainCodeList] = useState<CodeIdResponse>([]);
+    const [subCodeList, setSubCodeList] = useState<CodeIdResponse>([]);
 
     // API Hooks
     const {
         getDetailsRoadmaps,
         getDetailRoadmap,
+        getRoadmapCodedId,
         postCreateRoadmapsDetails,
         postUpdateRoadmapsDetails,
         postDeleteRoadmapsDetails,
@@ -128,6 +134,53 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     useEffect(() => {
         fetchDetailRoadmaps(pageDetail);
     }, [pageDetail]);
+    
+    const fetchMainCodeList = async () => {
+        const requestData = {
+            upCodeId: 155,
+        };
+        
+        try {
+            const data = await getRoadmapCodedId(requestData);
+            setMainCodeList(data);
+        } catch (error) {
+            console.error('Error fetching roadmaps:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchMainCodeList();
+    }, []);
+
+    
+    const fetchSubCodeList = async (version: number) => {
+
+        const versionCode = mainCodeList.find(code => code.codeKrName === String(version))?.codeId;
+        if (!versionCode) {
+            setSubCodeList([]);
+            return;
+        }
+
+        const requestData = {
+            upCodeId: versionCode,
+        };
+        
+        try {
+            const data = await getRoadmapCodedId(requestData);
+            setSubCodeList(data);
+        } catch (error) {
+            console.error('Error fetching roadmaps:', error);
+        }
+    };
+    
+    useEffect(() => {
+        if (formDataDetails.version) {
+            fetchSubCodeList(formDataDetails.version);
+        } else {
+            setSubCodeList([]);
+        }
+    }, [formDataDetails.version]);
+
 
     // Event Handlers
     const handleEditClickDetail = async (record: RoadmapsDetails) => {
@@ -389,7 +442,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                     records={detailRecords}
                     columns={[
                         {
-                            accessor: 'order',
+                            accessor: 'rowNum',
                             title: 'NO',
                             textAlign: 'center',
                         },
@@ -642,11 +695,12 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                         }}
                                                         value={formDataDetails.subCodeId}
                                                     >
-                                                        <option value="">선택</option>
-                                                        <option value="157">요약보고서</option>
-                                                        <option value="158">로드맵</option>
-                                                        <option value="159">전략맵</option>
-                                                        <option value="160">전략보고서</option>
+                                                        <option value="" hidden={true}>카테고리 선택</option>
+                                                        {subCodeList.map((code) => (
+                                                            <option key={code.codeId} value={code.codeId}>
+                                                                {code.codeKrName}
+                                                            </option>
+                                                        ))}
                                                     </select>
                                                 </div>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -677,7 +731,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                 </div>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="attachment" className="w-24 shrink-0 sm:w-32">
-                                                        대표이미지
+                                                        첨부파일
                                                     </label>
                                                     <div className="flex grow flex-col">
                                                         <div className="mb-2 flex">
@@ -689,9 +743,9 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                                 type="text"
                                                                 id="attachment"
                                                                 placeholder="No file selected"
-                                                                value={file ? file.name : ''}
+                                                                value={file ? file.name : formDataDetails.fileName || ''}
                                                                 readOnly
-                                                                className={`form-input rounded-l-none ${file && 'rounded-none'}`}
+                                                                className={`form-input rounded-l-none ${(file || formDataDetails.fileName) && 'rounded-none'}`}
                                                             />
                                                             <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
                                                                 파일삭제
@@ -780,7 +834,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                         </div>
                                         <div className="p-5">
                                             <p className="text-center">{deletemodeDetail ? '삭제를 진행하시겠습니까?' : createmodeDetail ? '등록을 진행하시겠습니까?' : '수정을 진행하시겠습니까?'}</p>
-                                            <div className="mt-8 flex items-center justify-end">
+                                            <div className="mt-8 flex items-center justify-center">
                                                 <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
                                                     if (deletemodeDetail) {
                                                         handleDeleteRoadmapsDetail(masterId);

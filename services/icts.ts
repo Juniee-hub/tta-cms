@@ -27,6 +27,8 @@ import {
     UtilizationmapDetailResponse,
     UtilizationmapsResponse,
     UtilizationmapResponse,
+    CodeIdResponse,
+    CodeIdFusionResponse,
 } from '@/types/icts/types';
 import {
     CreateEntryRequest,
@@ -59,6 +61,7 @@ import {
     RoadmapsDetailRequest,
     RoadmapsRequest,
     RequestRoadmap,
+    RequestCodeId,
     SurveysRequest,
     UpdateDataLevelsRequest,
     UpdateDatasRequest,
@@ -69,6 +72,7 @@ import {
     UpdateKeywordRoadmapLinkRequest,
     UpdateKeywordStrategyLinkRequest,
     GetModelRequest,
+    DeleteModelRequest,
     UpdateIconImgRequest,
     UpdateColorRequest,
     UpdateActiveFlagRequest,
@@ -102,6 +106,11 @@ export const useApiPortals = () => {
     //get-roadmaps
     const getRoadmapImage = async (url: string): Promise<Blob> => {
         return getImageFile<Blob>(url);
+    };
+    
+    //get-roadmaps
+    const getRoadmapCodedId = async (reqDTO: RequestCodeId): Promise<CodeIdResponse> => {
+        return postData<CodeIdResponse>('/api/v1/strategy/cms/roadmaps/get-codes', reqDTO);
     };
 
     const postCreateRoadmaps = async (file: File, reqDTO: RoadmapRequestCreateDTO): Promise<any> => {
@@ -151,7 +160,6 @@ export const useApiPortals = () => {
         return getPdfFile<Blob>(url);
     };
 
-
     //get-utilizationmaps
     const postUtilizationmaps = async (request: UtilizationmapsRequest, page = 0, size = 20): Promise<UtilizationmapsResponse> => {
         const url = `/api/v1/strategy/cms/utilizationmaps/get-utilizationmaps?page=${page}&size=${size}`;
@@ -161,6 +169,11 @@ export const useApiPortals = () => {
     //get-utilizationmap
     const postUtilizationmap = async (request: UtilizationmapRequest): Promise<UtilizationmapResponse> => {
         return postData<UtilizationmapResponse>('/api/v1/strategy/cms/utilizationmaps/get-utilizationmap', request);
+    };
+
+    //get-utilizationmap
+    const getUtilizationmapCodedId = async (request: RequestCodeId): Promise<CodeIdResponse> => {
+        return postData<CodeIdResponse>('/api/v1/strategy/cms/utilizationmaps/get-codes', request);
     };
 
     const postCreateUtilizationmaps = async (request: UtilizationmapsRequestCreateDTO): Promise<any> => {
@@ -200,6 +213,14 @@ export const useApiPortals = () => {
 
     const getModels = async (request: GetModelRequest): Promise<DataModelsResponse> => {
         return postData<DataModelsResponse>('/api/v1/strategy/cms/models/get-models', request);
+    };
+
+    const DeleteModels = async (request: DeleteModelRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/models/delete-model', request);
+    };
+
+    const getTechDivCode = async (request: RequestCodeId): Promise<CodeIdResponse> => {
+        return postData<CodeIdResponse>('/api/v1/strategy/cms/models/get-codes', request);
     };
 
     const updateIconImg = async (file: File, reqDTO: UpdateIconImgRequest): Promise<any> => {
@@ -321,6 +342,10 @@ export const useApiPortals = () => {
 
     const getFusionServiceEntry = async (request: FusionServiceEntryRequest): Promise<FusionServiceEntryResponse> => {
         return postData<FusionServiceEntryResponse>('/api/v1/strategy/cms/fusions/get-fusion-entrys', request);
+    };
+
+    const getFusionCodeId = async (request: RequestCodeId): Promise<CodeIdFusionResponse> => {
+        return postData<CodeIdFusionResponse>('/api/v1/strategy/cms/fusions/get-fusion-service-drop-down', request);
     };
 
     const getUpdateDataLevels = async (request: UpdateDataLevelsRequest): Promise<UpdateDataLevelsResponse> => {
@@ -450,11 +475,13 @@ export const useApiPortals = () => {
         UtilizationPDFViewer,
         UtilizationPDFDownload,
         getRoadmapImage,
+        getRoadmapCodedId,
         postUpdateRoadmaps,
         postCreateRoadmaps,
         postDeleteRoadmaps,
         postUtilizationmaps,
         postUtilizationmap,
+        getUtilizationmapCodedId,
         postUpdateUtilizationmaps,
         postDeleteUtilizationmaps,
         postCreateUtilizationmaps,
@@ -464,6 +491,8 @@ export const useApiPortals = () => {
         getDetailsUtilizationmaps,
         getDetailUtilizationmaps,
         getModels,
+        DeleteModels,
+        getTechDivCode,
         updateIconImg,
         updateColor,
         updateActiveFlag,
@@ -491,6 +520,7 @@ export const useApiPortals = () => {
         updateStrategyKeywordLink,
         getFusionService,
         getFusionServiceEntry,
+        getFusionCodeId,
         deleteKeywordLink,
         getKeywordLink,
         getUpdateDataLevels,

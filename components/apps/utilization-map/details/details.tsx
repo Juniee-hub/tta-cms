@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef, Fragment } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApiPortals } from '@/services/icts';
-import { UtilizationmapsDetails, UtilizationmapDetailResponse } from '@/types/icts/types';
+import { UtilizationmapsDetails, UtilizationmapDetailResponse, CodeIdResponse } from '@/types/icts/types';
 import { DataTable } from 'mantine-datatable';
 import { Dialog, Transition } from '@headlessui/react';
 import IconPdf from '@/components/icon/icon-pdf';
@@ -14,13 +14,19 @@ import { IRootState } from '@/store';
 import 'flatpickr/dist/flatpickr.css';
 import { RoadmapsDetailsRequest, UtilizationmapRequest } from '@/types/parameters';
 
+interface DetailFormData extends UtilizationmapDetailResponse {
+    masterId: number;
+    fileViewerApi: string;
+    fileDownloadApi: string;
+}
+
 const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     const router = useRouter();
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-    const { postUtilizationmap, getDetailsUtilizationmaps, getDetailUtilizationmaps, deleteDetailsUtilizationmaps, 
-        postCreateDetailUtilizationmaps, postUpdateDetailUtilizationmaps, UtilizationPDFViewer, UtilizationPDFDownload } = useApiPortals();
+    const { postUtilizationmap, getDetailsUtilizationmaps, getDetailUtilizationmaps, 
+        deleteDetailsUtilizationmaps, postCreateDetailUtilizationmaps, postUpdateDetailUtilizationmaps, 
+        UtilizationPDFViewer, UtilizationPDFDownload, getUtilizationmapCodedId } = useApiPortals();
     const [utilizationmapsDetails, setUtilizationmapsDetails] = useState<UtilizationmapsDetails[]>([]);
-    const [utilizationmapsDetail, setUtilizationmapsDetail] = useState<UtilizationmapDetailResponse>({} as UtilizationmapDetailResponse);
     const [page, setPage] = useState(1);
     const [pageSize] = useState(10);
     const [search, setSearch] = useState('');
@@ -43,16 +49,22 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         activeFlag: ""
     });
 
-    const defaultDetailFormData = {
+    const defaultDetailFormData: DetailFormData = {
         title: "",
         subCodeId: 0,
         writer: "",
         department: "",
-        publishedDate: new Date(),
+        publishedDate: new Date().toISOString(),
         masterId: masterId,
-        detailId: 0
-    }
-    const [detailFormData, setDetailFormData] = useState(defaultDetailFormData);
+        detailId: 0,
+        fileName: null,
+        fileViewerApi: "",
+        fileDownloadApi: "",
+        version: 0,
+        subCodeNameKr: ""
+    };
+
+    const [detailFormData, setDetailFormData] = useState<DetailFormData>(defaultDetailFormData);
 
     const cols = [
         { accessor: 'title', title: '제목' },
@@ -64,39 +76,8 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     const [deletemode, setDeleteMode] = useState(false);
     const [createmode, setCreateMode] = useState(false);
 
-    const categories = [
-        { id: 251, name: "12대 융합 서비스 분야" },
-        { id: 253, name: "D.N.A. 생태계 강화" },
-        { id: 254, name: "SOC 디지털화" },
-        { id: 255, name: "비대면 인프라 고도화" },
-        { id: 256, name: "초연결 신산업 육성" },
-        { id: 257, name: "D.N.A. 생태계 강화" },
-        { id: 258, name: "SOC 디지털화" },
-        { id: 259, name: "비대면 산업 육성·교육 디지털 전환" },
-        { id: 260, name: "SW·AI/빅승·콘텐츠/차세대보안 분야" },
-        { id: 261, name: "미래통신/전파 디바이스 분야" },
-        { id: 262, name: "블록체인·융합 분야" },
-        { id: 263, name: "6대 전략분야 및 20대 중점기술" },
-        { id: 264, name: "SW·컴퓨팅/빅승·콘텐츠 분야" },
-        { id: 265, name: "미래통신·전파/디바이스 분야" },
-        { id: 266, name: "블록체인·융합/차세대보안" },
-        { id: 267, name: "10대 전략분야 및 22대 중점기술 분야" },
-        { id: 268, name: "SW/기반SW·컴퓨팅/융합서비스/ICT디바이스 분야" },
-        { id: 269, name: "융합서비스/ICT디바이스/정보보호 분야" },
-        { id: 270, name: "미동통신/전파·위성/네트워크/방송·스마트미디어/디지털" },
-        { id: 271, name: "10대 전략분야 및 30대 중점기술" },
-        { id: 272, name: "네트워크/정보보호" },
-        { id: 273, name: "디지털콘텐츠/SW/기반SW·컴퓨팅 분야" },
-        { id: 274, name: "방송·스마트미디어 분야" },
-        { id: 275, name: "융합서비스/ICT디바이스 분야" },
-        { id: 276, name: "미동통신/전파·위성 분야" },
-        { id: 277, name: "네트워크 분야" },
-        { id: 278, name: "디지털콘텐츠, SW, 기반SW/컴퓨팅 분야" },
-        { id: 279, name: "방송/스마트미디어 분야" },
-        { id: 280, name: "융합서비스 분야" },
-        { id: 281, name: "이동통신, 전파/위성 분야" },
-        { id: 282, name: "정보보호 분야" }
-      ];
+    const [mainCodeList, setMainCodeList] = useState<CodeIdResponse>([]);
+    const [subCodeList, setSubCodeList] = useState<CodeIdResponse>([]);
 
     const fetchDetails = async (page: number, searchType = searchtype, keyword = search) => {
         setDeleteMode(false);
@@ -134,6 +115,39 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         const response = await postUtilizationmap(requestData);
         setUtilizationmapsData(response);
     };
+
+    const fetchMainCodeList = async () => {
+        const requestData = {
+            upCodeId: 238,
+        };
+        
+        try {
+            const data = await getUtilizationmapCodedId(requestData);
+            setMainCodeList(data);
+        } catch (error) {
+            console.error('Error fetching roadmaps:', error);
+        }
+    };
+    
+    const fetchSubCodeList = async (version: number) => {
+
+        const versionCode = mainCodeList.find(code => code.codeKrName === String(version))?.codeId;
+        if (!versionCode) {
+            setSubCodeList([]);
+            return;
+        }
+
+        const requestData = {
+            upCodeId: versionCode,
+        };
+        
+        try {
+            const data = await getUtilizationmapCodedId(requestData);
+            setSubCodeList(data);
+        } catch (error) {
+            console.error('Error fetching roadmaps:', error);
+        }
+    };
     
     useEffect(() => {
         fetchDetails(page);
@@ -144,16 +158,23 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     }, []);
     
     useEffect(() => {
-        console.log('모달 체크 상태 변경:', checkmodal);
-    }, [checkmodal]);
+        fetchMainCodeList();
+    }, []);
     
+    useEffect(() => {
+        if (detailFormData.version || utilizationmapsDetails.length > 0) {
+            fetchSubCodeList(detailFormData.version || utilizationmapsDetails[0].version);
+        } else {
+            setSubCodeList([]);
+        }
+    }, [detailFormData.version, utilizationmapsDetails]);
 
     const fetchDetail = async (detailId: number) => {
         try {
             const data = await getDetailUtilizationmaps({
                 detailId: detailId,
             });
-            setUtilizationmapsDetail(data);
+            setDetailFormData(data);
         } catch (error) {
             console.error('Error fetching details:', error);
         }
@@ -168,7 +189,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         if (uploadedFile) {
             setFile(uploadedFile);
             if (isEditDetail) {
-                setUtilizationmapsDetail(prev => ({
+                setDetailFormData(prev => ({
                     ...prev,
                     fileName: uploadedFile.name
                 }));
@@ -184,7 +205,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     const handleRemoveFile = () => {
         setFile(null);
         if (isEditDetail) {
-            setUtilizationmapsDetail((prev) => ({
+            setDetailFormData(prev => ({
                 ...prev,
                 fileName: null,
             }));
@@ -193,7 +214,6 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
     const openEditDialogDetail = (row: any) => {
         fetchDetail(row.detailId);
-        // setSelectedDate(new Date(row.publishedDate || new Date()));
         setIsEditDetail(true);
         setShowDialogDetail(true);
     };
@@ -201,7 +221,6 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     const openAddDialogDetail = () => {
         setCreateMode(true);
         setDetailFormData(defaultDetailFormData);
-        // setSelectedDate(undefined);
         setFile(null);
         setIsEditDetail(false);
         setShowDialogDetail(true);
@@ -242,13 +261,12 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         setModalCheck(false);
 
         try {
-
             await postUpdateDetailUtilizationmaps(file, {
-                detailId: utilizationmapsDetail.detailId,
-                title: utilizationmapsDetail.title,
-                subCodeId: utilizationmapsDetail.subCodeId,
-                writer: utilizationmapsDetail.writer,
-                department: utilizationmapsDetail.department
+                detailId: detailFormData.detailId,
+                title: detailFormData.title,
+                subCodeId: detailFormData.subCodeId,
+                writer: detailFormData.writer,
+                department: detailFormData.department
             });
 
             await fetchDetails(page);
@@ -334,6 +352,14 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         }
     };
 
+    const handleResetForm = () => {
+        setDetailFormData(defaultDetailFormData);
+        setFile(null);
+        setIsEditDetail(false);
+        setCreateMode(false);
+        setDeleteMode(false);
+    };
+
     return (
         <>
             <div className="panel mt-6">
@@ -393,11 +419,11 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                     records={utilizationmapsDetails}
                     columns={[
                         {
-                            accessor: 'order',
+                            accessor: 'rowNum',
                             title: 'NO',
                             width: '5%',
                             textAlign: 'center',
-                            render: ({ order }) => <div className="text-center">{order}</div>,
+                            render: ({ rowNum }) => <div className="text-center">{rowNum}</div>,
                         },
                         {
                             accessor: 'version',
@@ -547,7 +573,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                 </Transition>
                 
                 <Transition appear show={showDialogDetail} as={Fragment}>
-                    <Dialog as="div" open={showDialogDetail} onClose={() => setShowDialogDetail(false)} className="relative z-50">
+                    <Dialog as="div" open={showDialogDetail} onClose={() => { setShowDialogDetail(false); handleResetForm(); }} className="relative z-50">
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -574,7 +600,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                     <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                         <button
                                             type="button"
-                                            onClick={() => setShowDialogDetail(false)}
+                                            onClick={() => { setShowDialogDetail(false); handleResetForm(); }}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
@@ -619,25 +645,18 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                                     </label>
                                                     <select
                                                         className="form-select"
-                                                        value={isEditDetail ? utilizationmapsDetail.subCodeId : detailFormData.subCodeId}
+                                                        value={detailFormData.subCodeId}
                                                         onChange={(e) => {
-                                                            if (isEditDetail) {
-                                                                setUtilizationmapsDetail(prev => ({
-                                                                    ...prev,
-                                                                    subCodeId: parseInt(e.target.value)
-                                                                }));
-                                                            } else {
-                                                                setDetailFormData(prev => ({
-                                                                    ...prev,
-                                                                    subCodeId: parseInt(e.target.value)
-                                                                }));
-                                                            }
+                                                            setDetailFormData(prev => ({
+                                                                ...prev,
+                                                                subCodeId: parseInt(e.target.value)
+                                                            }));
                                                         }}
                                                     >
-                                                        <option value="">카테고리를 선택해주세요.</option>
-                                                        {categories.map((category) => (
-                                                            <option key={category.id} value={category.id} selected={category.id === utilizationmapsDetail.subCodeId}>
-                                                                {category.name}
+                                                        <option value="" hidden={true}>카테고리를 선택해주세요.</option>
+                                                        {subCodeList.map((code) => (
+                                                            <option key={code.codeId} value={code.codeId}>
+                                                                {code.codeKrName}
                                                             </option>
                                                         ))}
                                                     </select>
@@ -652,19 +671,12 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                                         type="text"
                                                         placeholder="제목을 입력하세요."
                                                         className="form-input"
-                                                        value={isEditDetail ? utilizationmapsDetail.title : detailFormData.title}
+                                                        value={detailFormData.title}
                                                         onChange={(e) => {
-                                                            if (isEditDetail) {
-                                                                setUtilizationmapsDetail(prev => ({
-                                                                    ...prev,
-                                                                    title: e.target.value
-                                                                }));
-                                                            } else {
-                                                                setDetailFormData(prev => ({
-                                                                    ...prev,
-                                                                    title: e.target.value
-                                                                }));
-                                                            }
+                                                            setDetailFormData(prev => ({
+                                                                ...prev,
+                                                                title: e.target.value
+                                                            }));
                                                         }}
                                                     />
                                                 </div>
@@ -678,20 +690,14 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                                         type="text" 
                                                         placeholder="저자를 입력하세요." 
                                                         className="form-input" 
-                                                        value={isEditDetail ? utilizationmapsDetail.writer : detailFormData.writer}
+                                                        value={detailFormData.writer}
                                                         onChange={(e) => {
-                                                            if (isEditDetail) {
-                                                                setUtilizationmapsDetail(prev => ({
-                                                                    ...prev,
-                                                                    writer: e.target.value
-                                                                }));
-                                                            } else {
-                                                                setDetailFormData(prev => ({
-                                                                    ...prev,
-                                                                    writer: e.target.value
-                                                                }));
-                                                            }
-                                                    }} />
+                                                            setDetailFormData(prev => ({
+                                                                ...prev,
+                                                                writer: e.target.value
+                                                            }));
+                                                        }}
+                                                    />
                                                 </div>
 
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -703,19 +709,12 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                                         type="text"
                                                         placeholder="소속을 입력하세요."
                                                         className="form-input"
-                                                        value={isEditDetail ? utilizationmapsDetail.department : detailFormData.department}
+                                                        value={detailFormData.department}
                                                         onChange={(e) => {
-                                                            if (isEditDetail) {
-                                                                setUtilizationmapsDetail(prev => ({
-                                                                    ...prev,
-                                                                    department: e.target.value
-                                                                }));
-                                                            } else {
-                                                                setDetailFormData(prev => ({
-                                                                    ...prev,
-                                                                    department: e.target.value
-                                                                }));
-                                                            }
+                                                            setDetailFormData(prev => ({
+                                                                ...prev,
+                                                                department: e.target.value
+                                                            }));
                                                         }}
                                                     />
                                                 </div>
@@ -734,11 +733,11 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                                                 type="text"
                                                                 id="attachment"
                                                                 placeholder="No file selected"
-                                                                value={isEditDetail ? (utilizationmapsDetail.fileName || 'No file selected') : (file ? file.name : 'No file selected')}
+                                                                value={detailFormData.fileName || (file ? file.name : 'No file selected')}
                                                                 className={`form-input rounded-l-none ${file && 'rounded-none'}`}
                                                                 readOnly
                                                             />
-                                                            {(utilizationmapsDetail.fileName || file) && (
+                                                            {(detailFormData.fileName || file) && (
                                                                 <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
                                                                     파일삭제
                                                                 </button>
@@ -834,10 +833,10 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                             <p className="text-center">
                                                 {getModalMessage()}
                                             </p>
-                                            <div className="mt-8 flex items-center justify-end">
+                                            <div className="mt-8 flex items-center justify-center">
                                                 <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
                                                     if (deletemode) {
-                                                        handleDeleteDetailsUtilizationmaps(utilizationmapsDetail.detailId);
+                                                        handleDeleteDetailsUtilizationmaps(detailFormData.detailId);
                                                     } else if (createmode) {
                                                         handleCreateDetailsUtilizationmaps();
                                                     } else if (isEditDetail) {

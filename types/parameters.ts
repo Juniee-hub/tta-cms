@@ -266,6 +266,10 @@ export interface RequestRoadmap {
     masterId: number;
 }
 
+export interface RequestCodeId {
+    upCodeId: number;
+}
+
 export interface RoadmapsDetailsRequest {
     masterId: number;
     searchType: string;
@@ -355,6 +359,10 @@ export interface GetModelRequest {
     upCodeId: number;
 }
 
+export interface DeleteModelRequest {
+    modelId: number;
+}
+
 export interface UpdateIconImgRequest {
     modelId: number;
 }
@@ -391,7 +399,7 @@ export interface getModelDropDownRequest {
 export interface getLevelDropDownRequest {
     modelId: number;
     lv: number;
-    upLevelId: null;
+    upLevelId: number | null;
 }
 
 export interface getLevelEntrysRequest {
