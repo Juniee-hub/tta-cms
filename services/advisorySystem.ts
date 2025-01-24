@@ -7,7 +7,8 @@ import {
     GetChangeManagerResponse,
     GetExpertsResponse,
     GetExpertLogResponse,
-    GetExpertAppResponse
+    GetExpertAppResponse,
+    GetAllMainCateResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -17,7 +18,10 @@ import {
     GetCompManagerRequestDTO,
     UpdateCompManagerStatusRequestDTO,
     GetExpertsRequestDTO,
-    GetExpertIdRequestDTO
+    GetExpertIdRequestDTO,
+    GetAllMainCateRequestDTO,
+    UpdateExpertStatusRequestDTO,
+    UpdateExpertAdditionalInfoRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -89,6 +93,21 @@ export const useApiAdvisorySystem = () => {
         return postData<GetExpertAppResponse>(url, request);
     };
 
+    const postGetAllMainCate = async (request: GetAllMainCateRequestDTO): Promise<GetAllMainCateResponse> => {
+        const url = `/api/v1/cnsut/cms/experts/get-all-main-cate`;
+        return postData<GetAllMainCateResponse>(url, request);
+    };
+
+    const postUpdateExpertStatus = async (request: UpdateExpertStatusRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/experts/update-expert-status`;
+        return postData<any>(url, request);
+    };
+
+    const postUpdateExpertAdditionalInfo = async (request: UpdateExpertAdditionalInfoRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/experts/update-expert-info`;
+        return postData<any>(url, request);
+    };
+
     // const postUpdateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
     //     const formData = createFormData(file, reqDTO, "file");
     //     return postData<any>('/api/v1/strategy/cms/utilizationmaps/details/update-detail', formData, 'multipart/form-data');
@@ -149,6 +168,11 @@ export const useApiAdvisorySystem = () => {
         postUpdateChangeManagerStatus,
         postGetExperts,
         postGetExpertLog,
-        postGetExpertApp
+        postGetExpertApp,
+        postGetAllMainCate,
+        postUpdateExpertStatus,
+        postUpdateExpertAdditionalInfo
     };
 };
+
+

@@ -228,8 +228,21 @@ const ManagerListTable = () => {
 
                                 <div className="w-full">
                                     <div className="flex">
-                                        <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
-
+                                        <input 
+                                            type="text" 
+                                            className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                            placeholder="검색어 입력" 
+                                            value={search} 
+                                            onChange={(e) => setSearch(e.target.value)} 
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    setPage(1);
+                                                    setSearch(search);
+                                                    fetchCompsData();
+                                                }
+                                            }}
+                                        />
+                                        
                                         <button 
                                             type="button" 
                                             className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"

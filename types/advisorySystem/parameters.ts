@@ -43,5 +43,23 @@ export interface GetExpertsRequestDTO {
 }
 
 export interface GetExpertIdRequestDTO {
-    expertId: number;
+    expertId: string;
+}
+
+export interface GetAllMainCateRequestDTO {
+    codeId: number | null;
+}
+
+export interface UpdateExpertStatusRequestDTO extends GetExpertIdRequestDTO {
+    status: number;
+    rejectReason: string;
+}
+
+export interface UpdateExpertAdditionalInfoRequestDTO extends GetExpertIdRequestDTO {
+    publicFlag: number;
+    type: number;
+    cate: number;
+    additionalInfo: string;
+    recognizedExport: string;
+    others: string;
 }
