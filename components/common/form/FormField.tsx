@@ -277,6 +277,7 @@ export const FormField = {
     ),
 
     Select: ({ label, options, value,name, onChange, error, className = '', required, placeholder }: SelectFieldProps) => {
+        // console.log(value,options);
         const [selectedValue, setSelectedValue] = useState(value);
 
         const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {

@@ -58,6 +58,7 @@ const ComponentsFaqEdit = ({
                     value: String(fc.faqClassId)
                 })),
                 placeholder: '구분을 선택해주세요',
+                value: initialData.faqClass
             },
             answerId: {
                 type: 'hidden',
