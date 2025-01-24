@@ -266,6 +266,10 @@ export interface RequestRoadmap {
     masterId: number;
 }
 
+export interface RequestCodeId {
+    upCodeId: number;
+}
+
 export interface RoadmapsDetailsRequest {
     masterId: number;
     searchType: string;

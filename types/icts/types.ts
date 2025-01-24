@@ -32,6 +32,11 @@ export interface RoadmapsResponse {
     empty: boolean;
 }
 
+export type CodeIdResponse = {
+    codeId: number;
+    codeKrName: string;
+}[]
+
 export interface Pageable {
     sort: Sort;
     pageNumber: number;
@@ -183,7 +188,7 @@ export type LevelDropDownResponse = {
     name: string;
 }[]
 
-export type LevelEntrysResponse {
+export type LevelEntrysResponse = {
     entryId: number;
     levelId: number;
     categoryName: string;

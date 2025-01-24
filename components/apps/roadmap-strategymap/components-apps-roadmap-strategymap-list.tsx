@@ -1,12 +1,9 @@
 'use client';
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
-import IconPdf from '@/components/icon/icon-pdf';
 import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
-import { Roadmaps, Roadmap, RoadmapsDetails } from '@/types/icts/types';
-import { PaginationRequest, RoadmapDetailsCreateDTORequest, RoadmapDetailsUpdateDTORequest, RoadmapRequestCreateDTO, RoadmapRequestUpdateDTO, RoadmapsDetailRequest, RoadmapsDetailsRequest } from '@/types/parameters';
+import { Roadmaps, Roadmap, RoadmapsDetails, CodeIdResponse } from '@/types/icts/types';
+import { RoadmapRequestCreateDTO } from '@/types/parameters';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { DataTable } from 'mantine-datatable';
@@ -17,129 +14,64 @@ import { useSelector } from 'react-redux';
 import { Korean } from "flatpickr/dist/l10n/ko.js";
 
 interface RoadmapRequestDTO {
-    // version?: number;
+    masterId?: number;  // Optional for create, required for update
     masterCategory: number;
-    // masterId: number;
     publishedDate: string;
     mainCodeId: number;
-    activeFlag: string; // "Y" or "N"
-    // fileDeleteFlag: string;
-}
-
-interface UpdateRoadmapRequestDTO {
-    masterId : number;
-    publishedDate : string;
-    mainCodeId : number;
-    activeFlag : string;
-    fileDeleteFlag : string;
-}
-
-interface RoadmapsDetailsDTO {
-    version?: number;
-    title: string;
-    writer: string;
-    department: string;
-    publishedDate: string;
     activeFlag: string;
-    masterId: number;
-    subCodeId: number;
-    detailId: number;
+    fileDeleteFlag?: string;  // Optional for create, required for update
 }
 
 const RoadmapStrategyMapList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-    const [showDetailView, setShowDetailView] = useState(false);
 
     const [page, setPage] = useState(1);
-    const [pageDetail, setPageDetail] = useState(1);
     const [pageSize, setPageSize] = useState(10);
-    const [pageSizeDetail, setPageSizeDetail] = useState(10);
     const [totalRecords, setTotalRecords] = useState(0);
-    const [hideCols, setHideCols] = useState<string[]>(['thumbnail', 'date', 'status']);
     const [search, setSearch] = useState('');
-    const [searchDetail, setSearchDetail] = useState('');
 
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
     const [file, setFile] = useState<any>(null);
-    const [selectedStatus, setSelectedStatus] = useState<string>('발행');
-    const [isOpenPDF, setIsOpenPDF] = useState(false);
-    //new state
+
     const {
         postRoadmaps,
         postRoadmap,
-        getDetailsRoadmaps,
-        getDetailRoadmap,
         getRoadmapImage,
+        getRoadmapCodedId,
         postUpdateRoadmaps,
         postCreateRoadmaps,
         postDeleteRoadmaps,
-        postCreateRoadmapsDetails,
-        postUpdateRoadmapsDetails,
-        postDeleteRoadmapsDetails,
     } = useApiPortals();
+
     const [roadmaps, setRoadmaps] = useState<Roadmaps[]>([]);
     const [roadmapsEditId, setRoadmapsEditId] = useState<number>(0);
     const [showDialog, setShowDialog] = useState(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [isEdit, setIsEdit] = useState(false);
-    const [detailRecords, setDetailRecords] = useState<RoadmapsDetails[]>([]);
     const [showDialogDetail, setShowDialogDetail] = useState(false);
-    const [isEditDetail, setIsEditDetail] = useState(false);
-    const [selectedRowDetail, setSelectedRowDetail] = useState<RoadmapsDetails | null>(null);
     const [totalpage, setTotalpage] = useState<number>(0);
     const [checkmodal, setModalCheck] = useState(false);
     const [deletemode, setDeleteMode] = useState(false);
     const [createmode, setCreateMode] = useState(false);
-    const [checkmodalDetail, setModalDetailCheck] = useState(false);
-    const [deletemodeDetail, setDeleteModeDetail] = useState(false);
-    const [createmodeDetail, setCreateModeDetail] = useState(false);
-    const [masterid, setMasterId] = useState(0);
 
     const cols = [
         { accessor: 'title', title: '제목' },
-        // { accessor: 'displayOrder', title: '표출기간' },
-        // { accessor: 'activeFlag', title: '활성화 여부' },
-        // { accessor: 'startDate', title: '등록일' },
-        // { accessor: 'endDate', title: '마지막 수정일' },
-        // { accessor: 'edit', title: '수정' },
     ];
 
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
-    const [searchtypeDetail, setSearchTypeDetail] = useState<any>(cols[0].accessor);
 
-    const defaultData = {
-        // masterId: 0,
-        masterCategory: 0,
+    const defaultData: RoadmapRequestDTO & Partial<Roadmap> = {
+        masterCategory: 23,
         publishedDate: new Date().toISOString(),
         mainCodeId: 0,
         activeFlag: 'N',
-        // fileDeleteFlag: 'N',
-        // title: '',
-    };
-
-    const defaultRoadmapData: UpdateRoadmapRequestDTO = {
-        masterId: 0,
-        publishedDate: '',
-        mainCodeId: 0,
-        activeFlag: 'N',
-        fileDeleteFlag: 'N'
-    };
-
-    const [formDataDetails, setFormDataDetails] = useState<RoadmapsDetailsDTO>({
-        masterId: 0,
-        subCodeId: 0,
+        fileDeleteFlag: 'N',
         version: 0,
-        title: '',
-        publishedDate: new Date().toISOString(),
-        writer: '',
-        department: '',
-        activeFlag: 'N',
-        detailId: 0,
-    });
+        imageName: null,
+    };
 
-    const [formData, setFormData] = useState<RoadmapRequestDTO>(defaultData);
-    const [updateformData, setUpdateFormData] = useState<UpdateRoadmapRequestDTO>(defaultRoadmapData);
-    const [formRoadmapData, setFormRoadmapData] = useState<Roadmap>({} as Roadmap);
+    const [formData, setFormData] = useState<RoadmapRequestDTO & Partial<Roadmap>>(defaultData);
+    const [mainCodeList, setMainCodeList] = useState<CodeIdResponse>([]);
 
     const handleFileChange = (e) => {
         const uploadedFile = e.target.files[0];
@@ -155,27 +87,11 @@ const RoadmapStrategyMapList = () => {
     const handleRemoveFile = () => {
         setFile(null);
         if (isEdit) {
-            setUpdateFormData((prev) => ({
+            setFormData((prev) => ({
                 ...prev,
                 fileDeleteFlag: 'Y',
             }));
         }
-    };
-
-    const handleFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { id, value } = e.target;
-        setFormData((prev) => ({
-            ...prev,
-            [id]: value,
-        }));
-    };
-
-    const handleFormChangeDetails = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { id, value } = e.target;
-        setFormDataDetails((prev) => ({
-            ...prev,
-            [id]: value,
-        }));
     };
 
     const handleRadioChange = (value: string) => {
@@ -185,15 +101,13 @@ const RoadmapStrategyMapList = () => {
         }));
     };
 
-    const handleBack = () => {
-        setShowDetailView(false);
-    };
-
     const fetchRoadmaps = async (page: number, searchType = searchtype, keyword = search) => {
         setModalCheck(false);
         setDeleteMode(false);
         setCreateMode(false);
         
+        setFormData(defaultData);
+
         setRoadmaps([]);
         if (keyword=== null) {
             setSearchType(null);
@@ -210,27 +124,39 @@ const RoadmapStrategyMapList = () => {
             setRoadmaps(data.content);
             setTotalRecords(data.totalElements);
             setTotalpage(data.totalPages);
-            setFormRoadmapData({} as Roadmap);
+        } catch (error) {
+            console.error('Error fetching roadmaps:', error);
+        }
+    };
+
+    const fetchMainCodeList = async () => {
+
+        const requestData = {
+            upCodeId: 155,
+        };
+
+        try {
+            const data = await getRoadmapCodedId(requestData);
+            setMainCodeList(data);
         } catch (error) {
             console.error('Error fetching roadmaps:', error);
         }
     };
 
     const HandleRoadmap = async (masterId: number) => {
-
         const requestData = {
             masterId: masterId
         };
 
         try {
             const data = await postRoadmap(requestData);
-            setFormRoadmapData(data);
-            setUpdateFormData({
-                masterId: data.masterId,
+            setFormData({
+                ...data,
+                masterCategory: 23,
                 publishedDate: data.publishedDate,
                 mainCodeId: data.mainCodeId,
                 activeFlag: data.activeFlag,
-                fileDeleteFlag: ''
+                fileDeleteFlag: 'N'
             });
         } catch (error) {
             console.error('Error fetching roadmaps:', error);
@@ -269,52 +195,27 @@ const RoadmapStrategyMapList = () => {
     };
 
     useEffect(() => {
-        if (showDetailView) {
-            fetchDetailRoadmaps(pageDetail);
-        }
-    }, [pageDetail]);
-
-
-    useEffect(() => {
         fetchRoadmaps(page);
+        fetchMainCodeList();
     }, [page]);
 
-    const handleDateChange = (date: Date[]) => {
-        setSelectedDate(date[0]);
-        const selectedDate = new Date(date[0]);
-        selectedDate.setHours(17, 0, 0);
-
-        setFormData((prev) => ({
-            ...prev,
-            publishedDate: selectedDate.toISOString().slice(0, 19).replace('Z', ''),
-        }));
-        
-        if (isEdit) {
-            setUpdateFormData((prev) => ({
-                ...prev,
-                publishedDate: selectedDate.toISOString().slice(0, 19).replace('Z', ''),
-            }));
-        }
-    };
 
     const handleEditClick = () => {
-        setRoadmapsEditId(formRoadmapData.masterId);
-        setSelectedDate(new Date(formRoadmapData.publishedDate));
+        setRoadmapsEditId(formData.masterId || 0);
+        setSelectedDate(new Date(formData.publishedDate));
         setIsEdit(true);
         setShowDialog(true);
     };
 
     const handleEditRoadmaps = async () => {
-        const reqDTO: UpdateRoadmapRequestDTO = updateformData;
-
         try {
-            const response = await postUpdateRoadmaps(file, reqDTO);
-            console.log('Banner updated without user details:', response);
+            const updateDTO = {
+                ...formData,
+                masterId: formData.masterId || 0,
+                fileDeleteFlag: formData.fileDeleteFlag || 'N'
+            };
+            const response = await postUpdateRoadmaps(file, updateDTO);
             setIsEdit(false);
-            setFormData(defaultData);
-            setUpdateFormData(defaultRoadmapData);
-            setFormRoadmapData({} as Roadmap);
-            setFile(null);
             fetchRoadmaps(page);
             setShowDialog(false);
         } catch (error) {
@@ -324,27 +225,24 @@ const RoadmapStrategyMapList = () => {
     };
 
     const handleRegisterClick = () => {
+        setFile(null);
+        setIsEdit(false);
         setFormData({
             ...defaultData,
             masterCategory: 23, // Get last 2 digits
         });
-        setFile(null);
-        setIsEdit(false);
-        setCreateMode(true);
         setDeleteMode(false);
+        setCreateMode(true);
         setShowDialog(true);
     };
 
     const handleCreate = async () => {
-        const reqDTO: RoadmapRequestCreateDTO = formData;
-
+        const { masterId, fileDeleteFlag, ...createDTO } = formData; // Omit update-specific fields
         try {
-            const response = await postCreateRoadmaps(file, reqDTO);
+            const response = await postCreateRoadmaps(file, createDTO);
             console.log('Banner created without user details:', response);
             setShowDialog(false);
-            setFormData(defaultData);
-            setFile(null);
-            await fetchRoadmaps(page); // 등록 후 데이터 새로고침
+            await fetchRoadmaps(page);
         } catch (error) {
             console.error('Error creating banner:', error);
             setShowDialog(false);
@@ -362,130 +260,19 @@ const RoadmapStrategyMapList = () => {
         }
     };
 
-    const fetchDetailRoadmaps = async (page: number, searchType = searchtypeDetail, keyword = searchDetail, row: Roadmaps | null = null) => {
-        setModalDetailCheck(false);
-        setDeleteModeDetail(false);
-        setCreateModeDetail(false);
-
-        setDetailRecords([]);
-        if (keyword=== null) {
-            setSearchType(null);
-        }
-
-        const requestData: RoadmapsDetailsRequest = {
-            masterId: row ? row.masterId : masterid,
-            searchType: searchType,
-            keyword: keyword,
-        };
-
-        try {
-            const response = await getDetailsRoadmaps(requestData, page - 1, pageSize);
-            const sortedResponse = response.content
-                .map((data, index) => ({
-                    ...data,
-                    order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
-                }));
-
-            setDetailRecords(sortedResponse);
-            setTotalRecords(response.totalElements);
-            setTotalpage(response.totalPages);
-            setShowDetailView(true);
-        } catch (error) {
-            console.error('Error fetching details:', error);
-        }
-    };
-
-    const handleEditClickDetail = async (record: RoadmapsDetails) => {
-
-        const requestData: RoadmapsDetailRequest = {
-            detailId: record.detailId,
-        };
-
-        try {
-            const response = await getDetailRoadmap(requestData);
-            setFormDataDetails(prev => ({
-                ...prev,
-                ...Object.fromEntries(
-                    Object.entries(record).filter(([key]) => record[key] != null)
-                )
-            }));
-            setFormDataDetails(prev => ({
-                ...prev,
-                ...Object.fromEntries(
-                    Object.entries(response).filter(([key]) => response[key] != null)
-                )
-            }));
-            setSelectedDate(new Date(record.publishedDate));
-            setIsEditDetail(true);
-            setShowDialogDetail(true);
-            
-        } catch (error) {
-            console.error('Error fetching details:', error);
-        }
-    };
-
-    const handleRegisterClickDetail = () => {
-        setSelectedRowDetail(null);
-        setSelectedDate(undefined);
-        setIsEditDetail(false);
-        setShowDialogDetail(true);
-    };
-
-    const handleCreateDetail = async (row: Roadmaps) => {
-        const reqDTO: RoadmapDetailsCreateDTORequest = formDataDetails;
-        try {
-            const response = await postCreateRoadmapsDetails(file, reqDTO);
-            setShowDialogDetail(false);
-            fetchDetailRoadmaps(pageDetail);
-        } catch (error) {
-            console.error('Error creating detail:', error);
-            setShowDialogDetail(false);
-        }
-    };
-
-    const handleEditRoadmapsDetail = async () => {
-        const reqDTO = {
-            detailId: formDataDetails.detailId,
-            title: formDataDetails.title,
-            writer: formDataDetails.writer,
-            department: formDataDetails.department,
-            subCodeId: formDataDetails.subCodeId
-        };
-        
-        try {
-            const response = await postUpdateRoadmapsDetails(file, reqDTO);
-            setShowDialogDetail(false); 
-            fetchDetailRoadmaps(page);
-        } catch (error) {
-            console.error('Error updating detail:', error);
-            setShowDialogDetail(false);
-        }
-    };
-
-    const handleDeleteRoadmapsDetail = async (id: number) => {
-        try {
-            await postDeleteRoadmapsDetails({ detailId: id });
-            setShowDialogDetail(false);
-        } catch (error) {
-            console.error('Error deleting detail:', error);
-            setShowDialogDetail(false);
-        }
-    };
-
-    const handleDownloadClick = (url: string) => {
-        console.log(url);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `example.pdf`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    };
-
     const handleRowClick = (row: Roadmaps) => {
         window.location.href = `/apps/roadmap-strategymap/${row.masterId}`;
     };
 
+    const resetFormData = () => {
+        setFile(null);
+        setIsEdit(false);
+        setModalCheck(false);
+        setDeleteMode(false);
+        setCreateMode(false);
+        setFormData(defaultData);
+        setShowDialog(false);
+    };
 
     return (
         <>
@@ -637,7 +424,7 @@ const RoadmapStrategyMapList = () => {
                 </div>
 
                 <Transition appear show={showDialog} as={Fragment}>
-                    <Dialog as="div" open={showDialog} onClose={() => setShowDialog(false)} className="relative z-50">
+                    <Dialog as="div" open={showDialog} onClose={() => {resetFormData(); setShowDialog(false); }} className="relative z-50">
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -682,7 +469,7 @@ const RoadmapStrategyMapList = () => {
                                                         id="version" 
                                                         type="text" 
                                                         className="form-input bg-gray-100" 
-                                                        value={isEdit ? formRoadmapData.version : new Date().getFullYear() + 1}
+                                                        value={isEdit ? formData.version : new Date().getFullYear() + 1}
                                                         readOnly
                                                     />
                                                 </div>
@@ -692,13 +479,14 @@ const RoadmapStrategyMapList = () => {
                                                         발행일
                                                     </label>
                                                     <Flatpickr
-                                                        value={isEdit ? formRoadmapData.publishedDate : new Date()}
+                                                        value={isEdit ? formData.publishedDate : new Date()}
                                                         options={{ 
                                                             dateFormat: 'Y-m-d',
                                                             position: isRtl ? 'auto right' : 'auto left',
                                                             defaultDate: new Date(),
                                                             locale: Korean,
                                                             disableMobile: true,
+                                                            enableTime: false,
                                                             onReady: function(selectedDates, dateStr, instance) {
                                                                 instance.monthElements.forEach(month => {
                                                                     month.style.order = '2';
@@ -711,9 +499,9 @@ const RoadmapStrategyMapList = () => {
                                                         className="form-input"
                                                         onChange={(date) => {
                                                             if (date[0]) {
-                                                                const selectedDate = date[0];
+                                                                const selectedDate = new Date(date[0].getTime() + 9 * 60 * 60 * 1000); // Add 9 hours for KST
                                                                 if (isEdit) {
-                                                                    setUpdateFormData(prev => ({
+                                                                    setFormData(prev => ({
                                                                         ...prev,
                                                                         publishedDate: selectedDate.toISOString()
                                                                     }));
@@ -737,12 +525,20 @@ const RoadmapStrategyMapList = () => {
                                                             <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
                                                                 파일선택
                                                             </button>
-                                                            <input ref={fileInputRef} id="fileInput" type="file" accept=".png, .jpeg, .jpg" onChange={handleFileChange} className="hidden" />
+                                                            <input ref={fileInputRef} id="fileInput" type="file" accept=".png, .jpeg, .jpg" onChange={(e) => {
+                                                                handleFileChange(e);
+                                                                if (formData?.imageName) {
+                                                                    setFormData(prev => ({
+                                                                        ...prev,
+                                                                        fileDeleteFlag: "Y"
+                                                                    }));
+                                                                }
+                                                            }} className="hidden" />
                                                             <input
                                                                 type="text"
                                                                 id="attachment"
                                                                 placeholder="No file selected"
-                                                                value={file ? file.name : (formRoadmapData?.imageName || 'No file selected')}
+                                                                value={file ? file.name : (formData?.imageName || 'No file selected')}
                                                                 readOnly
                                                                 className={`form-input rounded-l-none ${file && 'rounded-none'}`}
                                                             />
@@ -751,14 +547,15 @@ const RoadmapStrategyMapList = () => {
                                                                 if (fileInputRef.current) {
                                                                     fileInputRef.current.value = '';
                                                                 }
-                                                                setFormRoadmapData(prev => ({
+                                                                setFormData(prev => ({
                                                                     ...prev,
                                                                     imageName: null
                                                                 }));
                                                                 if (isEdit) {
-                                                                    setUpdateFormData(prev => ({
+                                                                    setFormData(prev => ({
                                                                         ...prev,
-                                                                        imageName: null
+                                                                        imageName: null,
+                                                                        fileDeleteFlag: "Y"
                                                                     }));
                                                                 } else {
                                                                     setFormData(prev => ({
@@ -783,31 +580,23 @@ const RoadmapStrategyMapList = () => {
                                                     </label>
                                                     <select 
                                                         className="form-select"
-                                                        value={formRoadmapData.mainCodeId || ''}
+                                                        value={formData.mainCodeId || ''}
                                                         onChange={(e) => {
-                                                            if (isEdit) {
-                                                                setUpdateFormData(prev => ({
-                                                                    ...prev,
-                                                                    mainCodeId: Number(e.target.value)
-                                                                }));
-                                                            } else {
+                                                            if (!isEdit) {
                                                                 setFormData(prev => ({
                                                                     ...prev,
                                                                     mainCodeId: Number(e.target.value)
                                                                 }));
                                                             }
                                                         }}
+                                                        disabled={isEdit}
                                                     >
-                                                        <option value="">정책 선택</option>
-                                                        <option value="156">2024</option>
-                                                        <option value="182">2023</option>
-                                                        <option value="183">2022</option>
-                                                        <option value="184">2021</option>
-                                                        <option value="185">2020</option>
-                                                        <option value="186">2019</option>
-                                                        <option value="187">2018</option>
-                                                        <option value="188">2017</option>
-                                                        <option value="189">2011</option>
+                                                        <option value="" hidden={true}>정책 선택</option>
+                                                        {mainCodeList.map((code) => (
+                                                            <option key={code.codeId} value={code.codeId}>
+                                                                {code.codeKrName}
+                                                            </option>
+                                                        ))}
                                                     </select>
                                                 </div>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
@@ -820,17 +609,12 @@ const RoadmapStrategyMapList = () => {
                                                                 type="radio"
                                                                 className="form-radio"
                                                                 name="status"
-                                                                defaultValue={isEdit ? formRoadmapData.activeFlag : 'N'}
+                                                                defaultValue={isEdit ? formData.activeFlag : 'N'}
                                                                 value="발행"
                                                                 checked={formData.activeFlag === 'Y'}
                                                                 onChange={() => {
                                                                     handleRadioChange('Y');
                                                                     if (isEdit) {
-                                                                        setUpdateFormData(prev => ({
-                                                                            ...prev,
-                                                                            activeFlag: 'Y'
-                                                                        }));
-                                                                    } else {
                                                                         setFormData(prev => ({
                                                                             ...prev,
                                                                             activeFlag: 'Y'
@@ -850,11 +634,6 @@ const RoadmapStrategyMapList = () => {
                                                                 onChange={() => {
                                                                     handleRadioChange('N');
                                                                     if (isEdit) {
-                                                                        setUpdateFormData(prev => ({
-                                                                            ...prev,
-                                                                            activeFlag: 'N'
-                                                                        }));
-                                                                    } else {
                                                                         setFormData(prev => ({
                                                                             ...prev,
                                                                             activeFlag: 'N'
@@ -869,13 +648,11 @@ const RoadmapStrategyMapList = () => {
 
                                                 <div className={`mt-8 flex items-center ${isEdit ? 'justify-center' : 'justify-end'}`}>
                                                     {!isEdit && (
-                                                        // <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleCreate}>
                                                         <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
                                                             등록
                                                         </button>
                                                     )}
                                                     {isEdit && (
-                                                        // <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleEditRoadmaps}>
                                                         <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
                                                             수정
                                                         </button>
@@ -884,7 +661,6 @@ const RoadmapStrategyMapList = () => {
                                                         {isEdit ? '목록' : '취소'}
                                                     </button>
                                                     {isEdit && (
-                                                        // <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => {setDeleteMode(true); handleDeleteRoadmaps(formRoadmapData.masterId)}}>
                                                         <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => {setDeleteMode(true); setModalCheck(true)}}>
                                                             삭제
                                                         </button>
@@ -936,14 +712,17 @@ const RoadmapStrategyMapList = () => {
                                         </div>
                                         <div className="p-5">
                                             <p className="text-center">{deletemode ? '삭제를 진행하시겠습니까?' : createmode ? '등록을 진행하시겠습니까?' : '수정을 진행하시겠습니까?'}</p>
-                                            <div className="mt-8 flex items-center justify-end">
+                                            <div className="mt-8 flex items-center justify-center">
                                                 <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
                                                     if (deletemode) {
-                                                        handleDeleteRoadmaps(formRoadmapData.masterId);
+                                                        handleDeleteRoadmaps(formData.masterId || 0);
+                                                        setModalCheck(false);
                                                     } else if (createmode) {
                                                         handleCreate();
+                                                        setModalCheck(false);
                                                     } else {
                                                         handleEditRoadmaps();
+                                                        setModalCheck(false);
                                                     }
                                                 }}>
                                                     확인

@@ -27,6 +27,7 @@ import {
     UtilizationmapDetailResponse,
     UtilizationmapsResponse,
     UtilizationmapResponse,
+    CodeIdResponse,
 } from '@/types/icts/types';
 import {
     CreateEntryRequest,
@@ -59,6 +60,7 @@ import {
     RoadmapsDetailRequest,
     RoadmapsRequest,
     RequestRoadmap,
+    RequestCodeId,
     SurveysRequest,
     UpdateDataLevelsRequest,
     UpdateDatasRequest,
@@ -102,6 +104,11 @@ export const useApiPortals = () => {
     //get-roadmaps
     const getRoadmapImage = async (url: string): Promise<Blob> => {
         return getImageFile<Blob>(url);
+    };
+    
+    //get-roadmaps
+    const getRoadmapCodedId = async (reqDTO: RequestCodeId): Promise<CodeIdResponse> => {
+        return postData<CodeIdResponse>('/api/v1/strategy/cms/roadmaps/get-codes', reqDTO);
     };
 
     const postCreateRoadmaps = async (file: File, reqDTO: RoadmapRequestCreateDTO): Promise<any> => {
@@ -161,6 +168,11 @@ export const useApiPortals = () => {
     //get-utilizationmap
     const postUtilizationmap = async (request: UtilizationmapRequest): Promise<UtilizationmapResponse> => {
         return postData<UtilizationmapResponse>('/api/v1/strategy/cms/utilizationmaps/get-utilizationmap', request);
+    };
+
+    //get-utilizationmap
+    const getUtilizationmapCodedId = async (request: RequestCodeId): Promise<CodeIdResponse> => {
+        return postData<CodeIdResponse>('/api/v1/strategy/cms/utilizationmaps/get-codes', request);
     };
 
     const postCreateUtilizationmaps = async (request: UtilizationmapsRequestCreateDTO): Promise<any> => {
@@ -450,11 +462,13 @@ export const useApiPortals = () => {
         UtilizationPDFViewer,
         UtilizationPDFDownload,
         getRoadmapImage,
+        getRoadmapCodedId,
         postUpdateRoadmaps,
         postCreateRoadmaps,
         postDeleteRoadmaps,
         postUtilizationmaps,
         postUtilizationmap,
+        getUtilizationmapCodedId,
         postUpdateUtilizationmaps,
         postDeleteUtilizationmaps,
         postCreateUtilizationmaps,
