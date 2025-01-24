@@ -11,6 +11,7 @@ import { useSelector } from 'react-redux';
 import { IRootState } from '@/store';
 import 'flatpickr/dist/flatpickr.css';
 import { RoadmapDetailsCreateDTORequest } from '@/types/parameters';
+import { Korean } from "flatpickr/dist/l10n/ko.js";
 
 // Types
 interface RoadmapsDetailsDTO {
@@ -594,7 +595,17 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                         options={{ 
                                                             dateFormat: 'Y-m', 
                                                             position: isRtl ? 'auto right' : 'auto left',
-                                                            defaultDate: new Date()
+                                                            defaultDate: new Date(),
+                                                            locale: Korean,
+                                                            disableMobile: true,
+                                                            onReady: function(selectedDates, dateStr, instance) {
+                                                                instance.monthElements.forEach(month => {
+                                                                    month.style.order = '2';
+                                                                });
+                                                                instance.yearElements.forEach(year => {
+                                                                    year.style.order = '1';
+                                                                });
+                                                            },
                                                         }}
                                                         className="form-input"
                                                         onChange={(date) => setSelectedDate(date[0])}
@@ -792,6 +803,22 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                         </div>
                     </Dialog>
                 </Transition>
+                <style jsx>{`
+                    :global(.flatpickr-current-month) {
+                        display: flex !important;
+                        flex-direction: row !important;
+                        align-items: center !important;
+                        gap: 8px !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .cur-month) {
+                        order: 2 !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .numInputWrapper) {
+                        order: 1 !important;
+                    }
+                `}</style>
             </div>
         </>
     );

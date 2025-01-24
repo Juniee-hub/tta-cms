@@ -8,6 +8,7 @@ import 'flatpickr/dist/flatpickr.css';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
+import { Korean } from "flatpickr/dist/l10n/ko.js";
 
 const defaultValue = {
     showFlagId: 1,
@@ -523,7 +524,22 @@ const MajorEventListTable = () => {
                                                 <div className="relative w-full sm:w-1/2">
                                                     <Flatpickr
                                                         value={formDataSchedule.startDate}
-                                                        options={{ clickOpens: false }}
+                                                        options={{ 
+                                                            clickOpens: false,
+                                                            dateFormat: 'Y-m-d', 
+                                                            // position: isRtl ? 'auto right' : 'auto left',
+                                                            defaultDate: new Date(),
+                                                            locale: Korean,
+                                                            disableMobile: true,
+                                                            onReady: function(selectedDates, dateStr, instance) {
+                                                                instance.monthElements.forEach(month => {
+                                                                    month.style.order = '2';
+                                                                });
+                                                                instance.yearElements.forEach(year => {
+                                                                    year.style.order = '1';
+                                                                });
+                                                            },
+                                                        }}
                                                         className="form-input w-full bg-gray-100 pr-10"
                                                         placeholder="2024.10.10"
                                                         readOnly
@@ -533,7 +549,22 @@ const MajorEventListTable = () => {
                                                 <div className="relative w-full sm:w-1/2">
                                                     <Flatpickr
                                                         value={formDataSchedule.endDate}
-                                                        options={{ clickOpens: false }}
+                                                        options={{ 
+                                                            clickOpens: false,
+                                                            dateFormat: 'Y-m-d', 
+                                                            // position: isRtl ? 'auto right' : 'auto left',
+                                                            defaultDate: new Date(),
+                                                            locale: Korean,
+                                                            disableMobile: true,
+                                                            onReady: function(selectedDates, dateStr, instance) {
+                                                                instance.monthElements.forEach(month => {
+                                                                    month.style.order = '2';
+                                                                });
+                                                                instance.yearElements.forEach(year => {
+                                                                    year.style.order = '1';
+                                                                });
+                                                            },
+                                                        }}
                                                         className="form-input w-full bg-gray-100 pr-10"
                                                         placeholder="2024.10.25"
                                                         readOnly
@@ -592,6 +623,22 @@ const MajorEventListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
+                <style jsx>{`
+                    :global(.flatpickr-current-month) {
+                        display: flex !important;
+                        flex-direction: row !important;
+                        align-items: center !important;
+                        gap: 8px !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .cur-month) {
+                        order: 2 !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .numInputWrapper) {
+                        order: 1 !important;
+                    }
+                `}</style>
             </div>
         </div>
     );

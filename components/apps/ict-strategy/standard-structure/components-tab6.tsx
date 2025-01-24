@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux';
 import Select from 'react-select';
 import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.css';
+import { Korean } from "flatpickr/dist/l10n/ko.js";
 
 const minuteOptions = Array.from({ length: 60 }, (_, i) => ({
     value: i.toString().padStart(2, '0'),
@@ -27,7 +28,21 @@ const ComponentsTab6 = () => {
                         <div className="flex items-center justify-start gap-2">
                             <Flatpickr
                                 value={date1}
-                                options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                options={{ 
+                                    dateFormat: 'Y-m-d', 
+                                    position: isRtl ? 'auto right' : 'auto left',
+                                    defaultDate: new Date(),
+                                    locale: Korean,
+                                    disableMobile: true,
+                                    onReady: function(selectedDates, dateStr, instance) {
+                                        instance.monthElements.forEach(month => {
+                                            month.style.order = '2';
+                                        });
+                                        instance.yearElements.forEach(year => {
+                                            year.style.order = '1';
+                                        });
+                                    },
+                                }}
                                 className="form-input h-full max-w-32"
                                 onChange={(date) => setDate1(date)}
                             />
@@ -45,7 +60,21 @@ const ComponentsTab6 = () => {
                         <div className="flex items-center justify-start gap-2">
                             <Flatpickr
                                 value={date1}
-                                options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                options={{ 
+                                    dateFormat: 'Y-m-d', 
+                                    position: isRtl ? 'auto right' : 'auto left',
+                                    defaultDate: new Date(),
+                                    locale: Korean,
+                                    disableMobile: true,
+                                    onReady: function(selectedDates, dateStr, instance) {
+                                        instance.monthElements.forEach(month => {
+                                            month.style.order = '2';
+                                        });
+                                        instance.yearElements.forEach(year => {
+                                            year.style.order = '1';
+                                        });
+                                    },
+                                }}
                                 className="form-input h-full max-w-32"
                                 onChange={(date) => setDate1(date)}
                             />
@@ -68,6 +97,22 @@ const ComponentsTab6 = () => {
                         등록
                     </button>
                 </div>
+                <style jsx>{`
+                    :global(.flatpickr-current-month) {
+                        display: flex !important;
+                        flex-direction: row !important;
+                        align-items: center !important;
+                        gap: 8px !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .cur-month) {
+                        order: 2 !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .numInputWrapper) {
+                        order: 1 !important;
+                    }
+                `}</style>
             </div>
         </>
     );
