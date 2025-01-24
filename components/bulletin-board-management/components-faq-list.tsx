@@ -14,6 +14,7 @@ import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
 import ComponentsFaqRegister from './components-faq-register';
+import ComponentsFaqEdit from './components-faq-edit';
 import { FaqFormType } from '@/types/bulletin-board/schema';
 
 const ComponentsFaqList = () => {
@@ -36,7 +37,7 @@ const ComponentsFaqList = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const [recordsData, setRecordsData] = useState<GetBoardsItem[]>([]);
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
-    const [addContactModal, setAddContactModal] = useState<any>(false);
+    const [addContactModal, setAddContactModal] = useState<boolean>(false);
     const [date1, setDate1] = useState<any>('2024-11-12');
     const [date, setDate] = useState<any>('2024-11-13');
     // const [modal2, setModal2] = useState(false);
@@ -218,14 +219,13 @@ const ComponentsFaqList = () => {
         setCreateMode(false);
 
         try {
-            const selectedFaqClass = faqClasses.find(faqClass => faqClass.faqClassNm === data.faqClass);
             await postUpdateFaq({
                 boardId: params.boardId,
                 title: data.title,
                 question: data.question,
                 answerId: params.answerId,
                 answer: data.answer,
-                faqClass: selectedFaqClass?.faqClassId
+                faqClass: Number(data.faqClass)
             });
 
             setUpdateModal(!updateModal);
@@ -427,7 +427,7 @@ const ComponentsFaqList = () => {
                 faqClasses={faqClasses}
             />
 
-            <ComponentsFaqRegister 
+            <ComponentsFaqEdit 
                 isOpen={updateModal}
                 onClose={openUpdatePublication}
                 onSubmit={handleEdit}
@@ -435,9 +435,10 @@ const ComponentsFaqList = () => {
                     title: params.title || '',
                     question: params.content || '',
                     answer: params.answer || '',
-                    faqClass: params.faqClass || ''
+                    faqClass: params.faqClass ? String(params.faqClass) : '',
+                    boardId: params.boardId || 0,
+                    answerId: params.answerId || 0
                 }}
-                isEdit={true}
                 faqClasses={faqClasses}
             />
 

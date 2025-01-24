@@ -4,7 +4,8 @@ import { ReactNode } from 'react';
 
 type FieldConfig = {
   label: string;
-  type?: 'text' | 'textarea' | 'radio' | 'file' | 'date' | 'select';
+  type?: 'text' | 'textarea' | 'radio' | 'file' | 'date' | 'select' | 'hidden' | 'number';
+  _type?: string;
   options?: { label: string; value: any }[];
   maxLength?: number;
   required?: boolean;
@@ -65,7 +66,8 @@ export const useZodForm = (schema: z.ZodObject<any>) => {
         
         const config: FieldConfig = {
           label: field._def.metadata?.label || field._def.description || '',
-          required: field._def.typeName !== 'ZodOptional'
+          required: field._def.typeName !== 'ZodOptional',
+          _type: field._def.typeName
         };
        
         switch (baseField._def.typeName) {
@@ -73,6 +75,10 @@ export const useZodForm = (schema: z.ZodObject<any>) => {
             config.type = 'text';
             const maxLength = baseField._def.checks?.find(check => check.kind === 'max')?.value;
             if (maxLength) config.maxLength = maxLength;
+            return config;
+          
+          case 'ZodNumber':
+            config.type = 'number';
             return config;
        
           case 'ZodDate':
@@ -155,6 +161,8 @@ export const useZodForm = (schema: z.ZodObject<any>) => {
         return <FormField.File {...commonProps} />;
       case 'select':
         return <FormField.Select {...commonProps} options={config.options || []} />;
+      case 'hidden':
+        return <FormField.Hidden {...commonProps} />;
       default:
         return null;
     }
@@ -170,6 +178,7 @@ export const useZodForm = (schema: z.ZodObject<any>) => {
         }
       }
     }
+    console.log(configs);
     if(additionalProps) {
       for (const [key, value] of Object.entries(additionalProps)) {
         configs[key] = {
@@ -178,7 +187,7 @@ export const useZodForm = (schema: z.ZodObject<any>) => {
         };
       }
     }
-
+    console.log(configs);
     return configs;
   };
 

@@ -12,7 +12,7 @@ interface BaseFieldProps {
 }
 
 interface InputFieldProps extends BaseFieldProps, InputHTMLAttributes<HTMLInputElement> {
-    type?: 'text' | 'date' | 'radio' | 'file';
+    type?: 'text' | 'date' | 'radio' | 'file' | 'hidden';
 }
 
 interface FileFieldProps extends InputFieldProps {
@@ -311,5 +311,9 @@ export const FormField = {
                 <ErrorMessage message={error} />
             </div>
         </div>
-    )}
+    )},
+
+    Hidden: ({ name, value, ...props }: InputHTMLAttributes<HTMLInputElement>) => (
+        <input type="hidden" name={name} value={value || ''} {...props} />
+    )
 }; 

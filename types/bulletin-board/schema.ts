@@ -4,7 +4,7 @@ import { getOracleLength } from '@/utils/string';
 // Oracle DB 바이트 길이를 체크하는 커스텀 validator
 const oracleMaxLength = (max: number) => (value: string) => {
     const byteLength = getOracleLength(value);
-    return byteLength <= max || `최대 ${max/3}자까지 입력 가능합니다`;
+    return byteLength <= max || `최대 ${max}자까지 입력 가능합니다`;
 };
 
 //#region 등록 - 공지사항
@@ -13,8 +13,8 @@ export const AnnouncementFormSchema = z.object({
      
     title: z.string()
         .min(1, { message: '제목을 입력해주세요' })
-        .max(100, { message: '제목은 최대 100자까지 입력 가능합니다' })
-        .refine(oracleMaxLength(300), { message: '제목은 최대 100자까지 입력 가능합니다' })
+        .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
+        .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
         .describe('제목'),
 
     potShowFlag: z.enum(['Y', 'N'], {
@@ -57,27 +57,60 @@ export const FaqFormSchema = z.object({
     .min(1, { message: '구분을 선택해주세요' })
     .describe('구분'),
 
-    title:z.string()
-    .min(1, { message: '제목을 입력해주세요' })
-    .max(100, { message: '제목은 최대 100자까지 입력 가능합니다' })
-    .refine(oracleMaxLength(300), { message: '제목은 최대 100자까지 입력 가능합니다' })
+    title: z.string()
+    .min(1, { message: 'FAQ 제목은 필수 입력 항목입니다' })
+    .max(200, { message: 'FAQ 제목은 200자 이하만 가능합니다' })
+    .refine(oracleMaxLength(200), { message: 'FAQ 제목은 200자 이하만 가능합니다' })
     .describe('제목'),
 
     question: z.string()
-    .min(1, { message: '내용을 입력해주세요' })
-    .max(2000, { message: '내용은 최대 2000자까지 입력 가능합니다' })
-    .refine(oracleMaxLength(6000), { message: '내용은 최대 2000자까지 입력 가능합니다' })
-    .describe('내용'),
+    .min(1, { message: 'FAQ 내용을 입력해주세요' })
+    .describe('Q 내용'),
 
     answer: z.string()
-    .min(1, { message: '내용을 입력해주세요' })
-    .max(2000, { message: '내용은 최대 2000자까지 입력 가능합니다' })
-    .refine(oracleMaxLength(6000), { message: '내용은 최대 2000자까지 입력 가능합니다' })
-    .describe('내용'),
+    .min(1, { message: 'FAQ 답변 내용을 입력해주세요.' })
+    .max(1300, { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
+    .refine(oracleMaxLength(1300), { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
+    .describe('A 내용'),
 
    
 });
 //#endregion
 
+//#region 수정 - FAQ
+export const FaqUpdateFormSchema = z.object({
+    boardId: z.number()
+        .describe('boardId'),
+    title: z.string()
+        .min(1, { message: 'FAQ 제목은 필수 입력 항목입니다' })
+        .max(200, { message: 'FAQ 제목은 200자 이하만 가능합니다' })
+        .refine(oracleMaxLength(200), { message: 'FAQ 제목은 200자 이하만 가능합니다' })
+        .describe('제목'),
+    faqClass: z.string()
+        .min(1, { message: '구분을 선택해주세요' })
+        .describe('구분'),
+
+    question: z.string()
+        .min(1, { message: 'FAQ 내용을 입력해주세요' })
+        .describe('Q 내용'),
+    
+    answer: z.string()
+        .min(1, { message: 'FAQ 답변 내용을 입력해주세요.' })
+        .max(1300, { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
+        .refine(oracleMaxLength(1300), { message: 'FAQ 답변 내용은 1300자 이하만 가능합니다' })
+        .describe('A 내용'),
+    answerId: z.number()
+        .describe('answerId'),
+
+    // answerId: z.number()
+    //     .min(1, { message: 'answerId는 1 이상이어야 합니다' })
+    //     .max(9223372036854775807, { message: 'answerId는 9223372036854775807 이하만 가능합니다.' })
+    //     .describe('수정할 faq 의 answerId'),
+
+
+});
+//#endregion
+
 export type AnnouncementFormType = z.infer<typeof AnnouncementFormSchema>; 
 export type FaqFormType = z.infer<typeof FaqFormSchema>; 
+export type FaqUpdateFormType = z.infer<typeof FaqUpdateFormSchema>; 

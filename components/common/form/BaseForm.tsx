@@ -46,7 +46,9 @@ export function BaseForm<T extends z.ZodType>({
                         acc[key] = [];
                         acc.binaryFiles = [];
                     }
-                }else {
+                } else if (fieldConfig?.type === 'hidden' && fieldConfig?._type === 'ZodNumber') {
+                    acc[key] = Number(value);
+                } else {
                     acc[key] = value;
                 }
                 
