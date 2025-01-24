@@ -17,7 +17,7 @@ export function BaseForm<T extends z.ZodType>({
     children,
     className,
     onError,
-    fieldConfigs = {}
+    fieldConfigs = {},
 }: BaseFormProps<T>) {
     const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -26,22 +26,25 @@ export function BaseForm<T extends z.ZodType>({
         
         const formData = new FormData(e.currentTarget);
         const data = Object.fromEntries(formData);
-        
+
         try {
+            // form 데이터 후처리
             const processedData = Object.entries(data).reduce((acc, [key, value]) => {
                 const fieldConfig = fieldConfigs[key];
-                // console.log(fieldConfig);
 
                 if(fieldConfig?.type === 'date') {
                     acc[key] = value;
                 } else if (fieldConfig?.type === 'file') {
                     const fileInput = e.currentTarget.querySelector(`[name="${key}"]`) as HTMLInputElement;
-                    const filesData = fileInput?.getAttribute('data-files');
+                    const fileData = fileInput?.getAttribute('data-files');
+                    const files = fileInput?.files;
+                    
                     try {
-                        const parsedFiles = filesData ? JSON.parse(filesData) : [];
-                        acc[key] = Array.isArray(parsedFiles) ? parsedFiles : [];
+                        acc[key] = fileData ? JSON.parse(fileData) : [];
+                        acc.binaryFiles = files ? Array.from(files) : [];
                     } catch (e) {
                         acc[key] = [];
+                        acc.binaryFiles = [];
                     }
                 }else {
                     acc[key] = value;
@@ -49,6 +52,8 @@ export function BaseForm<T extends z.ZodType>({
                 
                 return acc;
             }, {} as Record<string, any>);
+
+            // console.log(processedData);
 
             const validatedData = schema.parse(processedData);
             setErrors({});
@@ -59,7 +64,7 @@ export function BaseForm<T extends z.ZodType>({
                 error.errors.forEach((err) => {
                     if (err.path.length > 0) {
                         const fieldName = err.path[0].toString();
-                        const fieldConfig = fieldConfigs[fieldName];
+                        // const fieldConfig = fieldConfigs[fieldName];
                         formattedErrors[fieldName] = err.message;
                     }
                 });

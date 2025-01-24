@@ -1,5 +1,5 @@
 import { Dialog, Transition } from '@headlessui/react';
-import { Fragment, useState } from 'react';
+import { Fragment, useState, useRef } from 'react';
 import IconX from '@/components/icon/icon-x';
 import IconPdf from '@/components/icon/icon-pdf';
 import { useSelector } from 'react-redux';
@@ -28,6 +28,8 @@ const ComponentsSiteRegister = ({
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [files, setFiles] = useState<File[]>([]);
     const [selectedFileName, setSelectedFileName] = useState<string>('');
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const fileDisplayRef = useRef<HTMLInputElement>(null);
     const [formData, setFormData] = useState<Partial<AnnouncementFormType>>({
         ...initialData,
         potShowFlag: initialData?.potShowFlag || 'Y',
@@ -36,7 +38,6 @@ const ComponentsSiteRegister = ({
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     const { getFieldConfigs, generateFormField } = useZodForm(AnnouncementFormSchema);
-
 
     const handleChange = (field: keyof AnnouncementFormType) => (value: any) => {
         setFormData(prev => ({
@@ -58,10 +59,13 @@ const ComponentsSiteRegister = ({
             }];
             setFormData(prev => ({
                 ...prev,
-                files: fileData
+                files: fileData,
+                binaryFiles: newFiles
             }));
             // Zod 검증을 위해 files 필드의 값을 설정
-            e.target.setAttribute('data-files', JSON.stringify(fileData));
+            if (fileDisplayRef.current) {
+                fileDisplayRef.current.setAttribute('data-files', JSON.stringify(fileData));
+            }
             // 에러 메시지 제거
             setErrors(prev => {
                 const { files: _, ...rest } = prev;
@@ -75,8 +79,18 @@ const ComponentsSiteRegister = ({
         setSelectedFileName('');
         setFormData(prev => ({
             ...prev,
-            files: undefined
+            files: undefined,
+            binaryFiles: []
         }));
+        // 파일 input 초기화
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+        // 파일 표시 input 초기화
+        if (fileDisplayRef.current) {
+            fileDisplayRef.current.value = '';
+            fileDisplayRef.current.setAttribute('data-files', '[]');
+        }
         // 파일이 삭제되면 에러 메시지는 표시하지 않음 (optional 필드이므로)
         setErrors(prev => {
             const { files: _, ...rest } = prev;
@@ -86,9 +100,6 @@ const ComponentsSiteRegister = ({
 
     const fieldConfigs = getFieldConfigs({
         additionalProps: {
-            registDate: {
-                type: 'date',
-            },
             content: {
                 type: 'textarea',
             },
@@ -98,8 +109,10 @@ const ComponentsSiteRegister = ({
                 multiple: false,
                 label: '첨부파일',
                 files: formData.files,
-                onFileRemove: handleFileRemove,
                 'data-files': JSON.stringify(formData.files),
+                onFileRemove: handleFileRemove,
+                fileInputRef,
+                fileDisplayRef
             }
         }
     });
@@ -107,18 +120,38 @@ const ComponentsSiteRegister = ({
 
     const handleSubmit = async (data: AnnouncementFormType) => {
         try {
-            console.log(data);
-            await onSubmit(data);
+            const submitData = {
+                ...data,
+                binaryFiles: files
+            };
+            await onSubmit(submitData);
+            handleReset();
         } catch (error) {
             console.error('Form submission error:', error);
         }
     };
 
+    const handleReset = () => {
+        setFormData({});
+        setFiles([]);
+        setSelectedFileName('');
+        // 파일 input 초기화
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+        // 파일 표시 input 초기화
+        if (fileDisplayRef.current) {
+            fileDisplayRef.current.value = '';
+            fileDisplayRef.current.setAttribute('data-files', '[]');
+        }
+        setErrors({});
+        onClose();
+    }
+
     const renderFormFields = () => {
         return Object.entries(fieldConfigs).map(([fieldName, config]) => {
             const key = fieldName as keyof AnnouncementFormType;
             
-
             return (
                 <div key={key}>
                     {generateFormField(
@@ -131,7 +164,7 @@ const ComponentsSiteRegister = ({
                                 e?.target?.value !== undefined ? e.target.value : e
                             ),
                         errors[key],
-                        
+                        key === 'files' ? handleFileRemove : undefined
                     )}
                 </div>
             );
@@ -140,7 +173,7 @@ const ComponentsSiteRegister = ({
 
     return (
         <Transition appear show={isOpen} as={Fragment}>
-            <Dialog as="div" open={isOpen} onClose={onClose} className="relative z-50">
+            <Dialog as="div" open={isOpen} onClose={handleReset} className="relative z-50">
                 <Transition.Child
                     as={Fragment}
                     enter="ease-out duration-300"
@@ -167,7 +200,7 @@ const ComponentsSiteRegister = ({
                             <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                 <button
                                     type="button"
-                                    onClick={onClose}
+                                    onClick={handleReset}
                                     className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                 >
                                     <IconX />
@@ -184,11 +217,8 @@ const ComponentsSiteRegister = ({
                                         fieldConfigs={fieldConfigs}
                                     >
                                         {renderFormFields()}
-                                        
-                                       
-
                                         <div className="mt-8 flex items-center justify-end">
-                                            <button type="button" className="btn btn-outline-dark" onClick={onClose}>
+                                            <button type="button" className="btn btn-outline-dark" onClick={handleReset}>
                                                 목록
                                             </button>
                                             <button type="submit" className="btn btn-primary ltr:ml-3 rtl:mr-3">

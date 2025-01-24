@@ -1,5 +1,7 @@
 import { InputHTMLAttributes, TextareaHTMLAttributes, useState, useRef } from 'react';
 import { getOracleLength, truncateByteLength } from '@/utils/string';
+import IconPdf from '@/components/icon/icon-pdf';
+import IconX from '@/components/icon/icon-x';
 
 interface BaseFieldProps {
     label: string;
@@ -13,16 +15,30 @@ interface InputFieldProps extends BaseFieldProps, InputHTMLAttributes<HTMLInputE
     type?: 'text' | 'date' | 'radio' | 'file';
 }
 
+interface FileFieldProps extends InputFieldProps {
+    value?: string;
+    files?: Array<{ fileName?: string; name?: string; file?: File }>;
+    onFileRemove?: (index: number) => void;
+    'data-files'?: string;
+    accept?: string;
+}
+
 interface TextAreaFieldProps extends BaseFieldProps, TextareaHTMLAttributes<HTMLTextAreaElement> {}
 
+interface SelectFieldProps extends BaseFieldProps {
+    options: { label: string; value: any }[];
+    value?: any;
+    onChange?: (value: any) => void;
+    placeholder?: string;
+    name: string;
+}
+
 const CharacterCount = ({ current, max }: { current: number; max?: number }) => (
-    
-
-
-    <div className="text-xs text-gray-500 mt-1">
-        {max ? `${current*3}/${max}자` : `${current*3}자`}
+    <div className="text-body-xs text-gray-500 mt-1">
+      {max ? `${current}/${max}자` : `${current}자`}
     </div>
-);
+  );
+  
 
 const RequiredMark = () => (
     <span className="text-red-500 ml-1">*</span>
@@ -42,9 +58,9 @@ export const FormField = {
             
             if (maxLength && byteLength > maxLength) {
                 e.target.value = truncateByteLength(newValue, maxLength);
-                setLength(e.target.value.length);
+                setLength(getOracleLength(e.target.value));
             } else {
-                setLength(newValue.length);
+                setLength(byteLength);
             }
             
             props.onChange?.(e);
@@ -83,9 +99,9 @@ export const FormField = {
             
             if (maxLength && byteLength > maxLength) {
                 e.target.value = truncateByteLength(newValue, maxLength);
-                setLength(e.target.value.length);
+                setLength(getOracleLength(e.target.value));
             } else {
-                setLength(newValue.length);
+                setLength(byteLength);
             }
             
             props.onChange?.(e);
@@ -113,18 +129,53 @@ export const FormField = {
         );
     },
 
-    File: ({ label, error, className = '', onChange, value, required, ...props }: InputFieldProps & {
-        value?: string;
-        onUploadClick?: () => void;
+    File: ({ 
+        label, 
+        error, 
+        className = '', 
+        onChange, 
+        value,
+        required,
+        files = [],
+        onFileRemove,
+        'data-files': dataFiles,
+        accept,
+        fileInputRef,
+        fileDisplayRef,
+        ...props 
+    }: FileFieldProps & { 
+        fileInputRef?: React.RefObject<HTMLInputElement>;
+        fileDisplayRef?: React.RefObject<HTMLInputElement>;
     }) => {
-        const fileInputRef = useRef<HTMLInputElement>(null);
-
         const handleUploadClick = () => {
-            fileInputRef.current?.click();
+            fileInputRef?.current?.click();
         };
-
+    
+        const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+            const newFiles = e.target.files;
+            if (newFiles?.length) {
+                const fileInfos = Array.from(newFiles).map(file => ({
+                    fileName: file.name,
+                    file: file
+                }));
+                e.currentTarget.setAttribute('data-files', JSON.stringify(fileInfos));
+                
+                const displayValue = Array.from(newFiles)
+                    .map(file => file.name)
+                    .join(', ');
+                
+                if (fileDisplayRef?.current) {
+                    fileDisplayRef.current.value = displayValue;
+                }
+                
+                if (onChange) {
+                    onChange(e);
+                }
+            }
+        };
+    
         return (
-            <div className={`mb-4 items-center justify-between gap-5 sm:flex md:gap-10 ${className}`}>
+            <div className={`mb-4 items-start justify-between gap-5 sm:flex md:gap-10 ${className}`}>
                 <label className="w-24 shrink-0">
                     {label}
                     {required && <RequiredMark />}
@@ -142,23 +193,46 @@ export const FormField = {
                             ref={fileInputRef}
                             type="file"
                             className="hidden"
-                            onChange={onChange}
+                            onChange={handleFileChange}
+                            accept={accept}
+                            multiple
                             {...props}
                         />
                         <input
+                            ref={fileDisplayRef}
                             type="text"
                             placeholder="No file selected"
-                            value={value}
+                            defaultValue={value}
                             readOnly
+                            data-files={dataFiles}
                             className={`form-input rounded-l-none ${value && 'rounded-none'} ${error ? 'border-red-500' : ''}`}
                         />
                     </div>
                     <ErrorMessage message={error} />
+                    
+                    {files && files.length > 0 && (
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                            {files.map((file, index) => (
+                                <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
+                                    <IconPdf className="h-5 w-5" />
+                                    <span>{file?.fileName || file?.name}</span>
+                                    {onFileRemove && (
+                                        <button 
+                                            type="button" 
+                                            onClick={() => onFileRemove(index)}
+                                            className="text-gray-500 hover:text-gray-700"
+                                        >
+                                            <IconX className="h-4 w-4" />
+                                        </button>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
         );
     },
-
     Radio: ({ label, options, name, value, onChange, error, className = '', required }: {
         label: string;
         options: { label: string; value: 'Y' | 'N' }[];
@@ -200,5 +274,42 @@ export const FormField = {
                 <ErrorMessage message={error} />
             </div>
         </div>
-    )
+    ),
+
+    Select: ({ label, options, value,name, onChange, error, className = '', required, placeholder }: SelectFieldProps) => {
+        const [selectedValue, setSelectedValue] = useState(value);
+
+        const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+            setSelectedValue(e.target.value);
+            onChange?.(e.target.value);
+        };
+
+        return (
+        <div className={`mb-4 items-start justify-between gap-5 sm:flex md:gap-10 ${className}`}>
+            <input type="hidden" name={name} value={selectedValue} />
+            <label className="w-24 shrink-0 pt-2">
+                {label}
+                {required && <RequiredMark />}
+            </label>
+            <div className="flex grow flex-col">
+                <select
+                    className={`selectize form-select ${error ? 'border-red-500' : ''}`}
+                    value={selectedValue || ''}
+                    onChange={handleChange}
+                >
+                    {placeholder && (
+                        <option value="" disabled>
+                            {placeholder}
+                        </option>
+                    )}
+                    {options.map((option) => (
+                        <option key={option.value} value={option.value}>
+                            {option.label}
+                        </option>
+                    ))}
+                </select>
+                <ErrorMessage message={error} />
+            </div>
+        </div>
+    )}
 }; 

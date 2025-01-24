@@ -4,21 +4,26 @@ import { ReactNode } from 'react';
 
 type FieldConfig = {
   label: string;
-  type?: 'text' | 'textarea' | 'radio' | 'file' | 'date';
-  options?: { label: string; value: 'Y' | 'N' }[];
+  type?: 'text' | 'textarea' | 'radio' | 'file' | 'date' | 'select';
+  options?: { label: string; value: any }[];
   maxLength?: number;
   required?: boolean;
   files?: Array<{ fileName?: string; name?: string }>;
   onFileRemove?: (index: number) => void;
   'data-files'?: string;
   fileUpload?: boolean;
-
+  placeholder?: string;
+  fileInputRef?: React.RefObject<HTMLInputElement>;
+  fileDisplayRef?: React.RefObject<HTMLInputElement>;
 };
 
 interface ZodBaseDef {
     typeName: string;
     checks?: { kind: string; value: any }[];
     description?: string;
+    metadata?: {
+        label?: string;
+    };
 }
 
 interface ZodEffectsDef extends ZodBaseDef {
@@ -59,7 +64,7 @@ export const useZodForm = (schema: z.ZodObject<any>) => {
         const baseField = getBaseType(field);
         
         const config: FieldConfig = {
-          label: field._def.description || '',
+          label: field._def.metadata?.label || field._def.description || '',
           required: field._def.typeName !== 'ZodOptional'
         };
        
@@ -120,11 +125,14 @@ export const useZodForm = (schema: z.ZodObject<any>) => {
       error,
       maxLength: config.maxLength,
       required: config.required,
+      placeholder: config.placeholder,
       ...(config.type === 'file' ? {
         accept: '.pdf,.doc,.docx,.xls,.xlsx',
         files: config.files,
         onFileRemove: config.onFileRemove,
-        'data-files': config['data-files']
+        'data-files': config['data-files'],
+        fileInputRef: config.fileInputRef,
+        fileDisplayRef: config.fileDisplayRef
       } : {}),
       ...additionalProps
     };
@@ -145,6 +153,8 @@ export const useZodForm = (schema: z.ZodObject<any>) => {
         );
       case 'file':
         return <FormField.File {...commonProps} />;
+      case 'select':
+        return <FormField.Select {...commonProps} options={config.options || []} />;
       default:
         return null;
     }

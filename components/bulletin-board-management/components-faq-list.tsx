@@ -13,6 +13,8 @@ import { Fragment, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
+import ComponentsFaqRegister from './components-faq-register';
+import { FaqFormType } from '@/types/bulletin-board/schema';
 
 const ComponentsFaqList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -50,6 +52,7 @@ const ComponentsFaqList = () => {
     const [createmode, setCreateMode] = useState(false);
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
+    const [updateModal, setUpdateModal] = useState(false);
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
         setDeleteMode(false);
@@ -153,7 +156,7 @@ const ComponentsFaqList = () => {
                 setDate1(new Date(boardDetails.createdDate));
             }
 
-            setAddContactModal(true);
+            setUpdateModal(true);
         } catch (error) {
             console.error('Error fetching data:', error);
         }
@@ -181,81 +184,60 @@ const ComponentsFaqList = () => {
         setParams(JSON.parse(JSON.stringify(defaultParams)));
     };
 
-    const openUpdateNewAws = async () => {
-        setModalCheck(false);
-
-        const selectedFaqClass = faqClasses.find(faqClass => faqClass.faqClassNm === params.faqClass);
-        const updatedParams = {
-            ...params,
-            faqClass: selectedFaqClass ? selectedFaqClass.faqClassId : params.faqClass,
-        };
-
-        try {
-            await postUpdateFaq({
-                boardId: updatedParams.boardId,
-                title: updatedParams.title,
-                question: updatedParams.content,
-                answerId: updatedParams.answerId,
-                answer: updatedParams.answer,
-                faqClass: updatedParams.faqClass,
-            });
-            setAddContactModal(false);
-            toast({
-                title: 'Update Success',
-            });
-            fetchBoardData(page);
-        } catch (error) {
-            console.error('Error:', error);
-        }
+    const openUpdatePublication = () => {
+        setUpdateModal(false);
+        setAddContactModal(false);
     };
 
-    const openCreateNewAws = async () => {
+    const handleAdd = async (data: FaqFormType) => {
         setModalCheck(false);
-
-        const selectedFaqClass = faqClasses.find(faqClass => faqClass.faqClassNm === params.faqClass);
-        const updatedParams = {
-            ...params,
-            faqClass: selectedFaqClass ? selectedFaqClass.faqClassId : params.faqClass,
-        };
+        setAddContactModal(!addContactModal);
+        setDeleteMode(false);
+        setCreateMode(false);
 
         try {
             await postCreateFaq({
-                title: updatedParams.title,
-                question: updatedParams.content,
-                answer: updatedParams.answer,
-                faqClass: updatedParams.faqClass
+                title: data.title,
+                question: data.question,
+                answer: data.answer,
+                faqClass: Number(data.faqClass)
             });
 
-            setAddContactModal(false);
             fetchBoardData(page);
-            setParams(JSON.parse(JSON.stringify(defaultParams)));
             toast({
                 title: 'Create Success',
             });
         } catch (error) {
-            console.error('Error:', error);
+            console.error('Error creating FAQ:', error);
         }
     };
 
-    const openOpenNewAws = () => {
-        setModeEdit(false);
-        setParams(JSON.parse(JSON.stringify(defaultParams)));
-        setAddContactModal(true);
+    const handleEdit = async (data: FaqFormType) => {
+        setModalCheck(false);
+        setDeleteMode(false);
+        setCreateMode(false);
+
+        try {
+            const selectedFaqClass = faqClasses.find(faqClass => faqClass.faqClassNm === data.faqClass);
+            await postUpdateFaq({
+                boardId: params.boardId,
+                title: data.title,
+                question: data.question,
+                answerId: params.answerId,
+                answer: data.answer,
+                faqClass: selectedFaqClass?.faqClassId
+            });
+
+            setUpdateModal(!updateModal);
+            fetchBoardData(page);
+            toast({
+                title: 'Update Success',
+            });
+        } catch (error) {
+            console.error('Error updating FAQ:', error);
+        }
     };
 
-    // const fetchAnswers = async () => {
-    //     const requestData: GetAnswersRequest = {
-    //         boardId: 1,
-    //     };
-
-    //     try {
-    //         const response = await postGetAnswers(requestData);
-    //         setAnswers(response);
-    //         console.log('Fetched Answers:', response);
-    //     } catch (error) {
-    //         console.error('Error fetching answers:', error);
-    //     }
-    // };
     const fetchFaqClasses = async () => {
         try {
             const response = await postGetFaqClass();
@@ -431,203 +413,33 @@ const ComponentsFaqList = () => {
                 />
             </div>
 
-            <Transition appear show={addContactModal} as={Fragment}>
-                <Dialog as="div" open={addContactModal} onClose={openAddBoard} className="relative z-50">
-                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
-                        <div className="fixed inset-0 bg-[black]/60" />
-                    </Transition.Child>
+            <ComponentsFaqRegister 
+                isOpen={addContactModal}
+                onClose={openAddBoard}
+                onSubmit={handleAdd}
+                initialData={{
+                    title: '',
+                    question: '',
+                    answer: '',
+                    faqClass: ''
+                }}
+                isEdit={false}
+                faqClasses={faqClasses}
+            />
 
-                    <div className="fixed inset-0 overflow-y-auto">
-                        <div className="flex min-h-full items-center justify-center px-4 py-8">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 scale-95"
-                                enterTo="opacity-100 scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 scale-100"
-                                leaveTo="opacity-0 scale-95"
-                            >
-                                <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <button
-                                        type="button"
-                                        onClick={openAddBoard}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                    >
-                                        <IconX />
-                                    </button>
-                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        {' '}
-                                        {modeEdit ? 'FAQ 관리 수정' : 'FAQ 관리 등록'}
-                                    </div>
-
-                                    <div className="p-5">
-                                        <form>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label className="w-24 shrink-0" htmlFor="dateExport">
-                                                    등록일
-                                                </label>
-                                                <Flatpickr
-                                                    value={date1}
-                                                    options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
-                                                    className="form-input"
-                                                    onChange={(date) => setDate1(date)}
-                                                />
-                                                <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
-                                            </div>
-
-                                            {modeEdit && (
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0" htmlFor="dateExport">
-                                                        수정일
-                                                    </label>
-                                                    <Flatpickr
-                                                        value={date}
-                                                        options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
-                                                        className="form-input"
-                                                        onChange={(date) => setDate(date)}
-                                                    />
-                                                    <input type="text" id="dateExport" value={date} readOnly className="hidden" />
-                                                </div>
-                                            )}
-
-                                            {/* <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label className="w-24 shrink-0" htmlFor="dateExport">
-                                                    수정일
-                                                </label>
-                                                <Flatpickr
-                                                    value={date}
-                                                    options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
-                                                    className="form-input"
-                                                    onChange={(date) => setDate(date)}
-                                                />
-                                                <input type="text" id="dateExport" value={date} readOnly className="hidden" />
-                                            </div> */}
-
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label className="w-24 shrink-0" htmlFor="faqClass">
-                                                    구분
-                                                </label>
-                                                <select
-                                                    id="faqClass"
-                                                    name="faqClass"
-                                                    className="form-select"
-                                                    value={params.faqClass || ''}
-                                                    onChange={(e) => changeValue(e)}
-                                                    >
-                                                    <option value="">선택해주세요</option>
-                                                        {faqClasses.map((faqClass) => (
-                                                            <option key={faqClass.faqClassId} value={faqClass.faqClassNm}>
-                                                                {faqClass.faqClassNm}
-                                                    </option>
-                                                    ))}
-                                                </select>                                                
-                                            </div>
-
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="title" className="w-24 shrink-0">
-                                                    제목
-                                                </label>
-                                                <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
-                                            </div>
-                                            {modeEdit && (
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="title" className="w-24 shrink-0">
-                                                        작성자
-                                                    </label>
-                                                    <input id="creator" type="text" placeholder="TTA (단순표출)" className="form-input" value={params.creator} onChange={(e) => changeValue(e)} />
-                                                </div>
-                                            )}
-
-                                            <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
-                                                <label className="w-24 shrink-0" htmlFor="desc">
-                                                    Q 내용
-                                                </label>
-                                                <textarea
-                                                    id="content"
-                                                    rows={3}
-                                                    className="form-textarea min-h-[130px] resize-none"
-                                                    placeholder="요약(키워드)를 입력해주세요"
-                                                    value={params.content}
-                                                    onChange={(e) => changeValue(e)}
-                                                ></textarea>
-                                            </div>
-                                            <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
-                                                <label className="w-24 shrink-0" htmlFor="desc">
-                                                    A 내용
-                                                </label>
-                                                <textarea
-                                                    id="answer"
-                                                    rows={3}
-                                                    className="form-textarea min-h-[130px] resize-none"
-                                                    placeholder="요약(키워드)를 입력해주세요"
-                                                    value={params.answer}
-                                                    onChange={(e) => changeValue(e)}
-                                                ></textarea>
-                                            </div>
-                                            {/* <div className={`mt-8 flex items-center justify-end`}>
-                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddBoard}>
-                                                    목록
-                                                </button>
-                                                {modeEdit ? (
-                                                    <button 
-                                                        type="button" 
-                                                        className="btn btn-primary ltr:ml-3 rtl:mr-3" 
-                                                        onClick={() => {
-                                                            if (params.faqClass === "") {
-                                                                setErrorModal(true);
-                                                                return;
-                                                            }
-                                                            openUpdateNewAws()
-                                                        }}
-                                                    >
-                                                        수정
-                                                    </button>
-                                                ) : (
-                                                    // <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={openCreateNewAws}>
-                                                    <button 
-                                                        type="button" 
-                                                        className="btn btn-primary ltr:ml-3 rtl:mr-3" 
-                                                        onClick={() => {
-                                                            if (params.faqClass === "") {
-                                                                setErrorModal(true);
-                                                                return;
-                                                            }
-                                                            openCreateNewAws()
-                                                        }}
-                                                    >
-                                                        등록
-                                                    </button>
-                                                )}
-                                            </div> */}
-
-                                            <div className={`mt-8 flex items-center justify-end`}>
-                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddBoard}>
-                                                    목록
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-primary ltr:ml-3 rtl:mr-3"
-                                                    onClick={() => {
-                                                        if (params.faqClass === "") {
-                                                            setErrorModal(true);
-                                                            return;
-                                                        }
-                                                        setModalCheck(true);
-                                                    }}
-                                                >
-                                                    {modeEdit ? '수정' : '등록'}
-                                                </button>
-                                            </div>
-
-                                        </form>
-                                    </div>
-                                </Dialog.Panel>
-                            </Transition.Child>
-                        </div>
-                    </div>
-                </Dialog>
-            </Transition>
+            <ComponentsFaqRegister 
+                isOpen={updateModal}
+                onClose={openUpdatePublication}
+                onSubmit={handleEdit}
+                initialData={{
+                    title: params.title || '',
+                    question: params.content || '',
+                    answer: params.answer || '',
+                    faqClass: params.faqClass || ''
+                }}
+                isEdit={true}
+                faqClasses={faqClasses}
+            />
 
             <Transition appear show={errorModal} as={Fragment}>
                 <Dialog as="div" open={errorModal} onClose={() => setErrorModal(false)} className="relative z-[1050]">
@@ -719,9 +531,9 @@ const ComponentsFaqList = () => {
                                                     if (deletemode) {
                                                         handleDeleteBoard(delBoardId);
                                                     } else if (createmode) {
-                                                        openCreateNewAws();
+                                                        openAddBoard();
                                                     } else {
-                                                        openUpdateNewAws();
+                                                        openUpdatePublication();
                                                     }
                                                 }}>
                                                     확인

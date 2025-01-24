@@ -214,19 +214,20 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     };
 
     const handleAdd = async (data: any) => {
+        const {binaryFiles,files, ...restData } = data;  // 둘 다 array
         setModalCheck(false);
         setAddContactModal(!addContactModal);
         setDeleteMode(false);
         setCreateMode(false);
         setParams(JSON.parse(JSON.stringify(params)));
         const reqDTO: CreateBoardRequest = {
-            ...data,
+            ...restData,
             siteCodeId: siteCodeId,
             boardType: 12,
         };
         
         try {
-            const response = await postCreateBoard(files, reqDTO);
+            const response = await postCreateBoard(binaryFiles, reqDTO);
             setIsEdit(false);
             fetchBoardData(page);
             setFiles([]);
@@ -317,14 +318,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     ];
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
-    const formatDate = (dateStr) => {
-        if (!dateStr) {
-            // console.error("Invalid date:", dateStr);
-            return '';
-        }
-        const date = new Date(dateStr);
-        return date.toISOString().split('T')[0];
-    };
+   
 
     useEffect(() => {
         fetchBoardData(page);
