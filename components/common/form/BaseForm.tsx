@@ -1,0 +1,89 @@
+import { ReactNode, useState } from 'react';
+import { z } from 'zod';
+import React from 'react';
+
+interface BaseFormProps<T extends z.ZodType> {
+    schema: T;
+    onSubmit: (values: z.infer<T>) => void;
+    children: ReactNode;
+    className?: string;
+    onError?: (errors: Record<string, string>) => void;
+    fieldConfigs?: Record<string, any>;
+}
+
+export function BaseForm<T extends z.ZodType>({ 
+    schema, 
+    onSubmit, 
+    children,
+    className,
+    onError,
+    fieldConfigs = {}
+}: BaseFormProps<T>) {
+    const [errors, setErrors] = useState<Record<string, string>>({});
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        
+        const formData = new FormData(e.currentTarget);
+        const data = Object.fromEntries(formData);
+        
+        try {
+            const processedData = Object.entries(data).reduce((acc, [key, value]) => {
+                const fieldConfig = fieldConfigs[key];
+                // console.log(fieldConfig);
+
+                if(fieldConfig?.type === 'date') {
+                    acc[key] = value;
+                } else if (fieldConfig?.type === 'file') {
+                    const fileInput = e.currentTarget.querySelector(`[name="${key}"]`) as HTMLInputElement;
+                    const filesData = fileInput?.getAttribute('data-files');
+                    try {
+                        const parsedFiles = filesData ? JSON.parse(filesData) : [];
+                        acc[key] = Array.isArray(parsedFiles) ? parsedFiles : [];
+                    } catch (e) {
+                        acc[key] = [];
+                    }
+                }else {
+                    acc[key] = value;
+                }
+                
+                return acc;
+            }, {} as Record<string, any>);
+
+            const validatedData = schema.parse(processedData);
+            setErrors({});
+            await onSubmit(validatedData);
+        } catch (error) {
+            if (error instanceof z.ZodError) {
+                const formattedErrors: Record<string, string> = {};
+                error.errors.forEach((err) => {
+                    if (err.path.length > 0) {
+                        const fieldName = err.path[0].toString();
+                        const fieldConfig = fieldConfigs[fieldName];
+                        formattedErrors[fieldName] = err.message;
+                    }
+                });
+                setErrors(formattedErrors);
+                onError?.(formattedErrors);
+            }
+            console.error('Validation error:', error);
+        }
+    };
+
+    // Clone children and pass error prop
+    const childrenWithErrors = React.Children.map(children, (child) => {
+        if (React.isValidElement(child) && typeof child.type !== 'string') {
+            const fieldName = child.props.name;
+            return React.cloneElement(child as React.ReactElement<any>, {
+                error: fieldName ? errors[fieldName] : undefined
+            });
+        }
+        return child;
+    });
+
+    return (
+        <form onSubmit={handleSubmit} className={className}>
+            {childrenWithErrors}
+        </form>
+    );
+} 
