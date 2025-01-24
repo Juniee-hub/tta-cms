@@ -359,6 +359,10 @@ export interface GetModelRequest {
     upCodeId: number;
 }
 
+export interface DeleteModelRequest {
+    modelId: number;
+}
+
 export interface UpdateIconImgRequest {
     modelId: number;
 }

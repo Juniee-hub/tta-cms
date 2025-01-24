@@ -72,6 +72,7 @@ import {
     UpdateKeywordRoadmapLinkRequest,
     UpdateKeywordStrategyLinkRequest,
     GetModelRequest,
+    DeleteModelRequest,
     UpdateIconImgRequest,
     UpdateColorRequest,
     UpdateActiveFlagRequest,
@@ -212,6 +213,10 @@ export const useApiPortals = () => {
 
     const getModels = async (request: GetModelRequest): Promise<DataModelsResponse> => {
         return postData<DataModelsResponse>('/api/v1/strategy/cms/models/get-models', request);
+    };
+
+    const DeleteModels = async (request: DeleteModelRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/models/delete-model', request);
     };
 
     const getTechDivCode = async (request: RequestCodeId): Promise<CodeIdResponse> => {
@@ -486,6 +491,7 @@ export const useApiPortals = () => {
         getDetailsUtilizationmaps,
         getDetailUtilizationmaps,
         getModels,
+        DeleteModels,
         getTechDivCode,
         updateIconImg,
         updateColor,

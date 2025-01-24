@@ -4,7 +4,7 @@ import IconCaretDown from '@/components/icon/icon-caret-down';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
 import { CodeIdResponse, DataModelsResponse, GetViewModelsResponse, IctPlanDetailResponse, IctPlanVersionsResponse, KeywordLinkItem } from '@/types/icts/types';
-import { DeleteKeywordLinkRequest, UpdateActiveFlagRequest, UpdateColorRequest, CreateModelRequest } from '@/types/parameters';
+import { DeleteKeywordLinkRequest, UpdateActiveFlagRequest, UpdateColorRequest, CreateModelRequest, DeleteModelRequest } from '@/types/parameters';
 import { Button } from '@headlessui/react';
 import { Box } from '@mantine/core';
 import { MantineReactTable, MRT_ColumnDef, MRT_Row } from 'mantine-react-table';
@@ -60,7 +60,7 @@ const Dropdown_Searchtype = [
 const ComponentsTab2 = () => {
     const { getKeywordLinks, deleteKeywordLink, getIctPlanVersions, getIctPlanDetails, getViewModels,
         getKeywordLink, updateViewModel, updateIconImg, updateColor, updateActiveFlag,
-        getModels, DownloadCSVFile, updateDisplayOrder, createModel, getLevelDropDown, getTechDivCode } = useApiPortals();
+        getModels, DownloadCSVFile, updateDisplayOrder, createModel, getLevelDropDown, getTechDivCode, DeleteModels } = useApiPortals();
     const [keywordsData, setKeywordsData] = useState<KeywordLinkItem[]>([]);
     const [keywordData, setKeywordData] = useState<KeywordLinkItem | null>(null);
     const [ictPlanMastersData, setIctPlanMastersdData] = useState<IctPlanVersionsResponse>();
@@ -381,9 +381,14 @@ const ComponentsTab2 = () => {
         setNewRowIds(prev => prev.filter(id => id !== rowId));
     };
 
-    const handleDeleteRow = (rowId: string) => {
+    const handleDeleteRow = async (rowId: string) => {
+        const request: DeleteModelRequest = {
+            modelId: Number(rowId)
+        };
+        await DeleteModels(request);
         setData((prevData) => prevData.filter((row) => row.id !== rowId));
         setNewRowIds((prev) => prev.filter((id) => id !== rowId));
+        fetchGetModels();
     };
 
     const handleCellChange = async (rowIndex: number, columnId: keyof ManageData, value: string) => {
@@ -783,7 +788,7 @@ const ComponentsTab2 = () => {
                                     </Button>
                                     <Button 
                                         className="btn btn-danger h-auto text-nowrap px-3 py-1 text-[8px]"
-                                        onClick={() => handleDeleteRow((row.original as ManageDataWithId).id)}
+                                        onClick={() => handleDeleteRow(String((row.original as ManageDataWithId).modelId))}
                                     >
                                         분야삭제
                                     </Button>
