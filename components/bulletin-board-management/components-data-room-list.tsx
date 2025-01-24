@@ -16,6 +16,10 @@ import { useApiPortals } from '@/services/portals';
 import { GetBoardsItem } from '@/types/portals/types';
 import { CreateBoardRequest, UpdateBoardRequest, DeleteBoardRequest } from '@/types/parameters';
 import TableEmpty from '../TableEmpty';
+import ComponentsDataRoomRegister from './data-room/components-data-room-register';
+import ComponentsDataRoomEdit from './data-room/components-data-room-edit';
+import { DataRoomFormType } from '@/types/bulletin-board/schema';
+import { useToast } from '@/hooks/use-toast';
 
 const rowData = [
     { turn: '57', category: '사이트 구분', title: '서브 사이트 선택', dateIssue: '2024.08' },
@@ -92,6 +96,12 @@ const ComponentsDataRoomList = () => {
     ];
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
+    const { toast } = useToast();
+
+    // Replace the existing addContactModal with separate modals for create and edit
+    const [registerModal, setRegisterModal] = useState(false);
+    const [editModal, setEditModal] = useState(false);
+
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
         setDeleteMode(false);
         setCreateMode(false);
@@ -155,86 +165,118 @@ const ComponentsDataRoomList = () => {
         }
     };
 
-    const openAddBoard = () => {
+    // Add handlers for the new modals
+    const openRegisterModal = () => {
         setParams(JSON.parse(JSON.stringify(defaultParams)));
-        setAddContactModal(!addContactModal);
+        setRegisterModal(true);
         setDeleteFileIds([]);
         setFiles([]);
     };
 
-    const openCreateBoard = async () => {
+    const closeRegisterModal = () => {
+        setRegisterModal(false);
+        setDeleteFileIds([]);
+        setFiles([]);
+    };
+
+    const openEditModal = () => {
+        setEditModal(true);
+    };
+
+    const closeEditModal = () => {
+        setEditModal(false);
+        setDeleteFileIds([]);
+        setFiles([]);
+    };
+
+    const handleAdd = async (data: any) => {
+        const {binaryFiles, files, ...restData } = data;
         setModalCheck(false);
-        setParams(JSON.parse(JSON.stringify(params)));
-        const reqDTO: CreateBoardRequest = {
-            ...params,
+        setDeleteMode(false);
+        setCreateMode(false);
+        
+        const reqDTO = {
+            ...restData,
             siteCodeId: 2,
+            boardType: 15,
         };
         
         try {
-            await postCreateBoard(files, reqDTO);
+            await postCreateBoard(binaryFiles, reqDTO);
+            setRegisterModal(false);
+            fetchBoardData(page);
+            setFiles([]);
+            setParams(defaultParams);
+            toast({
+                title: '자료가 등록되었습니다.',
+            });
+        } catch (error) {
+            console.error('Error creating data:', error);
+            setRegisterModal(false);
+        }
+    };
 
-            setAddContactModal(false);
+    const handleEdit = async (data: any) => {
+        setModalCheck(false);
+        setDeleteMode(false);
+        setCreateMode(false);
+
+        const {files, deleteFileId, ...restData} = data;
+        const deleteFileIds = deleteFileId ? deleteFileId.split(',').map(Number) : [];
+        const reqDTO = {
+            ...restData,
+            siteCodeId: 2,
+            boardType: 15,
+            deleteFileId: deleteFileIds
+        };
+        const binaryFiles = files?.map((f) => (f.file)) || [];
+
+        try {
+            await postUpdateBoard(binaryFiles, reqDTO);
+            setEditModal(false);
+            setParams(defaultParams);
             fetchBoardData(page);
             setDeleteFileIds([]);
             setFiles([]);
-    
+            toast({
+                title: '자료가 수정되었습니다.',
+            });
         } catch (error) {
-            console.error('Error:', error);
+            console.error('Error updating data:', error);
+            setEditModal(false);
         }
     };
 
-    const openUpdateBorad = async () => {
+    const handleDelete = async (boardId: number) => {
         setModalCheck(false);
-        setParams(JSON.parse(JSON.stringify(params)));
-        const reqDTO: UpdateBoardRequest = {
-            ...params,
-            siteCodeId: 2,
-            secretFlag: "", // 임시
-            potShowFlag: "", // 임시
-            deleteFileId: deleteFileIds
-        };
-        
-        try {
-            await postUpdateBoard(files, reqDTO);
+        setDeleteMode(false);
+        setCreateMode(false);
 
-            setAddContactModal(false);
+        try {
+            await postDeleteBoard({boardId: boardId});
+            setEditModal(false);
             fetchBoardData(page);
+            toast({
+                title: '자료가 삭제되었습니다.',
+            });
         } catch (error) {
-            console.error('Error:', error);
+            console.error('Error deleting data:', error);
+            setEditModal(false);
         }
     };
 
-    const changeValue = (e: any) => {
-        const { value, id } = e.target;
-        setParams((prevParams) => ({ ...prevParams, [id]: value }));
-    };
-
+    // Update the handleTitleClick function
     const handleTitleClick = async (boardId: number) => {
         const boardDetails = await handleGetBoard(boardId);
         if (boardDetails) {
             setParams({
                 ...defaultParams,
                 ...boardDetails,
-                turn: true
+                files: boardDetails.files || []
             });
             setDate1(new Date(boardDetails.createdDate));
-            setDate(new Date(boardDetails.updatedDate));
         }
-        setAddContactModal(true);
-    };
-
-    const handleDeleteBoard = async (boardId: number) => {
-        setModalCheck(false);
-        setDelBoardId(0);
-        try {
-            const response = await postDeleteBoard({
-                boardId: boardId,
-            });
-            fetchBoardData(page);
-            return response;
-        } catch (error) {
-            console.error('Error delete board details:', error);
-        }
+        openEditModal();
     };
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -398,7 +440,7 @@ const ComponentsDataRoomList = () => {
                     </div>
                 </div>
                 <div className="mb-4 text-right">
-                    <button type="button" className="btn btn-primary inline-block" onClick={() => { setCreateMode(true); openAddBoard() }}>
+                    <button type="button" className="btn btn-primary inline-block" onClick={openRegisterModal}>
                         등록
                     </button>
                 </div>
@@ -416,20 +458,20 @@ const ComponentsDataRoomList = () => {
                             {
                                 accessor: 'order',
                                 title: '순번',
-                                sortable: true,
+                                sortable: false,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
                                 title: '제목',
-                                sortable: true,
+                                sortable: false,
                                 hidden: hideCols.includes('category'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'createdDate',
                                 title: '등록일',
-                                sortable: true,
+                                sortable: false,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
                                 render: ({ createdDate }: any) => {
@@ -449,7 +491,7 @@ const ComponentsDataRoomList = () => {
                             {
                                 accessor: 'editAction',
                                 title: '수정',
-                                sortable: true,
+                                sortable: false,
                                 render: ({ boardId }: any) => (
                                     <button onClick={() => handleTitleClick(boardId)} className="btn btn-success mx-auto">
                                         수정
@@ -460,7 +502,7 @@ const ComponentsDataRoomList = () => {
                             {
                                 accessor: 'DeleteAction',
                                 title: '삭제',
-                                sortable: true,
+                                sortable: false,
                                 render: ({ boardId }: any) => (
                                     <button onClick={() => { setDeleteMode(true); setModalCheck(true); setDelBoardId(boardId); } } className="btn btn-danger mx-auto">
                                         삭제
@@ -477,207 +519,26 @@ const ComponentsDataRoomList = () => {
                     />
                 </div>
 
-                <Transition appear show={addContactModal} as={Fragment}>
-                    <Dialog as="div" open={addContactModal} onClose={openAddBoard} className="relative z-50">
-                        <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
-                            <div className="fixed inset-0 bg-[black]/60" />
-                        </Transition.Child>
+                <ComponentsDataRoomRegister 
+                    isOpen={registerModal}
+                    onClose={closeRegisterModal}
+                    onSubmit={handleAdd}
+                    initialData={params}
+                />
 
-                        <div className="fixed inset-0 overflow-y-auto">
-                            <div className="flex min-h-full items-center justify-center px-4 py-8">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={openAddBoard}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                            {params.turn ? '자료수정' : '자료실 관리 등록'}
-                                        </div>
-                                        <div className="p-5">
-                                            <form>
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0" htmlFor="dateExport">
-                                                        등록일
-                                                    </label>
-                                                    <Flatpickr
-                                                        value={date1}
-                                                        options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left', clickOpens: false }}
-                                                        className="form-input"
-                                                        onChange={(date) => setDate1(date)}
-                                                        readOnly
-                                                    />
-                                                    <input type="text" id="dateExport" value={date1} readOnly className="hidden" />
-                                                </div>
-                                                {/* {params.turn && (
-                                                    <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                        <label className="w-24 shrink-0" htmlFor="dateExport">
-                                                            수정일
-                                                        </label>
-                                                        <Flatpickr
-                                                            value={date}
-                                                            options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left', clickOpens: false }}
-                                                            className="form-input"
-                                                            onChange={(date) => setDate(date)}
-                                                            readOnly
-                                                        />
-                                                        <input type="text" id="dateExport" value={date} className="hidden" />
-                                                    </div>
-                                                )} */}
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="title" className="w-24 shrink-0">
-                                                        제목
-                                                    </label>
-                                                    <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" value={params.title} onChange={(e) => changeValue(e)} />
-                                                </div>
-                                                {/* <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="category" className="w-24 shrink-0">
-                                                        사이트 구분
-                                                    </label>
-                                                    <input
-                                                        id="category"
-                                                        type="text"
-                                                        placeholder="서브 사이트 선택"
-                                                        className="form-input"
-                                                        value={params.category}
-                                                        onChange={(e) => changeValue(e)}
-                                                    />
-                                                </div> */}
-                                                {/* <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="title" className="w-24 shrink-0">
-                                                        작성자(옵션)
-                                                    </label>
-                                                    <input id="title" type="text" placeholder="TTA (단순표출)" className="form-input" onChange={(e) => changeValue(e)} />
-                                                </div> */}
-
-                                                <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0" htmlFor="desc">
-                                                        자료 설명
-                                                    </label>
-                                                    <textarea
-                                                        id="content"
-                                                        rows={3}
-                                                        className="form-textarea min-h-[130px] resize-none"
-                                                        placeholder="자료 상세설명"
-                                                        value={params.content}
-                                                        onChange={(e) => changeValue(e)}
-                                                    ></textarea>
-                                                </div>
-
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="attachment" className="w-24 shrink-0">
-                                                        첨부파일
-                                                    </label>
-                                                    <div className="flex grow">
-                                                        <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
-                                                            파일선택
-                                                        </button>
-                                                        <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
-                                                        <input
-                                                            type="text"
-                                                            id="attachment"
-                                                            placeholder="현재 등록된 파일이 없습니다."
-                                                            value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
-                                                            readOnly
-                                                            className={`form-input rounded-l-none ${files.length > 0 && 'rounded-none'}`}
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
-                                                    <div className="w-24 shrink-0"></div>
-                                                    <div className="flex flex-wrap items-center gap-2">
-                                                        {files.length > 0 &&
-                                                            files.map((file: any, index: number) => (
-                                                                <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
-                                                                    <IconPdf className="!h-5 !w-5" />
-                                                                    <span>{file.fileName || file.name}</span>
-                                                                    {/* {file.fileId && (
-                                                                        <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)}>
-                                                                            <IconX />
-                                                                        </button>
-                                                                    )} */}
-                                                                    <button type="button" onClick={() => handleSetFileDeleteIds(file)}>
-                                                                        <IconX />
-                                                                    </button>
-                                                                </div>
-                                                            ))}
-                                                    </div>
-                                                </div>
-
-                                                <div className={`mt-8 flex items-center justify-end`}>
-                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={openAddBoard}>
-                                                        목록
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-primary ltr:ml-3 rtl:mr-3"
-                                                        onClick={() => setModalCheck(true)}
-                                                    >
-                                                        {params.turn ? '수정' : '등록'}
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </Dialog.Panel>
-                                </Transition.Child>
-                            </div>
-                        </div>
-                    </Dialog>
-                </Transition>
-{/* 
-                <Transition appear show={modal2} as={Fragment}>
-                    <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
-                        <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
-                            <div className="fixed inset-0" />
-                        </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                            <div className="flex min-h-screen items-center justify-center px-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => setModal2(false)}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">Confirm Delete</div>
-                                        <div className="p-5">
-                                            <p>Do you want delete item?</p>
-                                            <div className="mt-8 flex items-center justify-end">
-                                                <button type="button" className="btn btn-outline-danger" onClick={() => setModal2(false)}>
-                                                    Cancel
-                                                </button>
-                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => setModal2(false)}>
-                                                    OK
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </Dialog.Panel>
-                                </Transition.Child>
-                            </div>
-                        </div>
-                    </Dialog>
-                </Transition> */}
+                <ComponentsDataRoomEdit 
+                    isOpen={editModal}
+                    onClose={closeEditModal}
+                    onSubmit={handleEdit}
+                    onDelete={handleDelete}
+                    initialData={{
+                        boardId: params.boardId || 0,
+                        title: params.title || '',
+                        content: params.content || '',
+                        deleteFileId: params.deleteFileId || '',
+                        files: params.files || []
+                    }}
+                />
 
                 <Transition appear show={checkmodal} as={Fragment}>
                     <Dialog as="div" open={checkmodal} onClose={() => { setModalCheck(false); }}>
@@ -719,11 +580,11 @@ const ComponentsDataRoomList = () => {
                                             <div className="mt-8 flex items-center justify-end">
                                                 <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
                                                     if (deletemode) {
-                                                        handleDeleteBoard(delBoardId);
+                                                        handleDelete(delBoardId);
                                                     } else if (createmode) {
-                                                        openCreateBoard();
+                                                        openRegisterModal();
                                                     } else {
-                                                        openUpdateBorad();
+                                                        openEditModal();
                                                     }
                                                 }}>
                                                     확인

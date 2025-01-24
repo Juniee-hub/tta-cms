@@ -131,8 +131,50 @@ export const FaqUpdateFormSchema = z.object({
 
 });
 //#endregion
+
+//#region 등록 - 자료실
+export const DataRoomFormSchema = z.object({
+    title: z.string()
+        .min(1, { message: '제목을 입력해주세요' })
+        .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
+        .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
+        .describe('제목'),
+    
+    content: z.string()
+    .min(1, { message: '내용을 입력해주세요' })
+    .describe('자료설명'),
+
+    files: z.array(FileTypeSchema)
+    .optional()
+    .describe('첨부파일'),
+});
+//#endregion
+
+//#region 수정 - 자료실
+export const DataRoomUpdateFormSchema = z.object({
+    boardId: z.number()
+        .describe('boardId'),
+    title: z.string()
+        .min(1, { message: '제목을 입력해주세요' })
+        .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
+        .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
+        .describe('제목'),
+    content: z.string()
+        .min(1, { message: '내용을 입력해주세요' })
+        .describe('자료설명'),
+    files: z.array(FileTypeSchema)
+        .optional()
+        .describe('첨부파일'),
+    deleteFileId: z.string()
+        .optional()
+        .describe('삭제할 파일 ID')
+});
+//#endregion
+
 export type FileType = z.infer<typeof FileTypeSchema>;
 export type AnnouncementFormType = z.infer<typeof AnnouncementFormSchema>;
 export type AnnouncementUpdateFormType = z.infer<typeof AnnouncementUpdateFormSchema>;
 export type FaqFormType = z.infer<typeof FaqFormSchema>; 
 export type FaqUpdateFormType = z.infer<typeof FaqUpdateFormSchema>; 
+export type DataRoomFormType = z.infer<typeof DataRoomFormSchema>;
+export type DataRoomUpdateFormType = z.infer<typeof DataRoomUpdateFormSchema>;

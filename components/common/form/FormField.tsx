@@ -50,7 +50,7 @@ const ErrorMessage = ({ message }: { message?: string }) => (
 
 export const FormField = {
     Input: ({ label, error, className = '', maxLength, required, ...props }: InputFieldProps) => {
-        const [length, setLength] = useState(props.value ? props.value.toString().length : 0);
+        const [length, setLength] = useState(props.value ? getOracleLength(props.value.toString()) : 0);
 
         const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
             const newValue = e.target.value;
@@ -91,7 +91,7 @@ export const FormField = {
     },
 
     TextArea: ({ label, error, className = '', maxLength, required, ...props }: TextAreaFieldProps) => {
-        const [length, setLength] = useState(props.value ? props.value.toString().length : 0);
+        const [length, setLength] = useState(props.value ? getOracleLength(props.value.toString()) : 0);
 
         const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
             const newValue = e.target.value;
