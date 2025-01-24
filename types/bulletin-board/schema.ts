@@ -23,8 +23,8 @@ export const AnnouncementFormSchema = z.object({
 
     content: z.string()
         .min(1, { message: '내용을 입력해주세요' })
-        .max(2000, { message: '내용은 최대 2000자까지 입력 가능합니다' })
-        .refine(oracleMaxLength(6000), { message: '내용은 최대 2000자까지 입력 가능합니다' })
+        // .max(2000, { message: '내용은 최대 2000자까지 입력 가능합니다' })
+        // .refine(oracleMaxLength(6000), { message: '내용은 최대 2000자까지 입력 가능합니다' })
         .describe('내용'),
 
     files: z.preprocess(
@@ -51,6 +51,52 @@ export const AnnouncementFormSchema = z.object({
 });
 //#endregion
 
+//#region 수정 - 공지사항
+export const AnnouncementUpdateFormSchema = z.object({
+    boardId: z.number()
+        .describe('boardId'),
+    title: z.string()
+        .min(1, { message: '제목을 입력해주세요' })
+        .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
+        .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
+        .describe('제목'),
+
+    potShowFlag: z.enum(['Y', 'N'], {
+        required_error: '표출여부를 선택해주세요',
+    }).describe('표출여부'),
+
+    content: z.string()
+        .min(1, { message: '내용을 입력해주세요' })
+        .describe('내용'),
+
+    files: z.preprocess(
+        (val) => {
+            if (val instanceof FileList) {
+                return Array.from(val).map(file => ({
+                    fileName: file.name,
+                    fileSize: file.size
+                }));
+            }
+            return val;
+        },
+        z.array(
+            z.object({
+                fileName: z.string(),
+                fileSize: z.number().optional(),
+                fileId: z.string().optional()
+            })
+        ).max(1, { message: '파일은 1개만 첨부 가능합니다' })
+        .optional()
+    )
+    .describe('첨부파일'),
+
+    deleteFileId: z.string()
+        .optional()
+        .describe('삭제할 파일 ID')
+});
+//#endregion
+
+
 //#region 등록 - FAQ
 export const FaqFormSchema = z.object({
     faqClass: z.string()
@@ -76,6 +122,7 @@ export const FaqFormSchema = z.object({
    
 });
 //#endregion
+
 
 //#region 수정 - FAQ
 export const FaqUpdateFormSchema = z.object({
@@ -111,6 +158,7 @@ export const FaqUpdateFormSchema = z.object({
 });
 //#endregion
 
-export type AnnouncementFormType = z.infer<typeof AnnouncementFormSchema>; 
+export type AnnouncementFormType = z.infer<typeof AnnouncementFormSchema>;
+export type AnnouncementUpdateFormType = z.infer<typeof AnnouncementUpdateFormSchema>;
 export type FaqFormType = z.infer<typeof FaqFormSchema>; 
 export type FaqUpdateFormType = z.infer<typeof FaqUpdateFormSchema>; 

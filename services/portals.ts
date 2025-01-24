@@ -430,7 +430,7 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/portal/cms/boards/create-board', formData, 'multipart/form-data');
     };
 
-    const postUpdateBoard = async (file: File, reqDTO: UpdateBoardRequest): Promise<any> => {
+    const postUpdateBoard = async (file: File[], reqDTO: UpdateBoardRequest): Promise<any> => {
         const formData = createFormData(file, reqDTO, 'file');
 
         return postData<any>('/api/v1/portal/cms/boards/update-board', formData, 'multipart/form-data');

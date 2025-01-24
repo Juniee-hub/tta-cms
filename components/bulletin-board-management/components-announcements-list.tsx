@@ -108,8 +108,10 @@ const ComponentsAnnouncementsList = () => {
             boardType: 12,
             searchType: '',
             keyword: '',
+            startDate: '',
+            endDate: '',
         });
-        console.log('response api get update data levels', response);
+        // console.log('response api get update data levels', response);
     };
     
     const handleGetBoard = async () => {
