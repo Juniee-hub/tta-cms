@@ -10,22 +10,10 @@ import { useSelector } from 'react-redux';
 import { Dialog, Transition } from '@headlessui/react';
 import Image from 'next/image';
 
-import { useApiAdvisorySystem, getImageFile } from '@/services/advisorySystem';
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetCompsResponse, Pageable, Comps, GetCompLogResponse, CompLog, GetCompAppResponse } from '@/types/advisorySystem/types';
 import { GetCompsRequestDTO, DownloadExcelRequestDTO, GetCompIdRequestDTO, UpdateCompStatusRequestDTO } from '@/types/advisorySystem/parameters';
 
-interface TableRecord {
-    id: number;
-    number: string;
-    companyName: string;
-    businessNumber: string;
-    memberInfo: string;
-    consultAmount: string;
-    registrationDate: string;
-    historyManagement: string;
-    approvalStatus: string;
-    selected: boolean;
-}
 
 const ManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -36,7 +24,7 @@ const ManagerListTable = () => {
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [comps, setComps] = useState<Comps[]>([]);
-    const [checkedComps, setCheckedComps] = useState([]);
+    const [checkedComps, setCheckedComps] = useState<[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     
     const [logPage, setLogPage] = useState(1);
@@ -51,13 +39,12 @@ const ManagerListTable = () => {
         columnAccessor: 'id',
         direction: 'asc',
     });
-    // const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-    const [selectedCompany, setSelectedCompany] = useState<TableRecord | null>(null);
+    const [selectedCompany, setSelectedCompany] = useState<Comps | null>(null);
     const [showDetails, setShowDetails] = useState(false);
     const [modal, setModal] = useState(false);
     const [modal2, setModal2] = useState(false);
     
-    const { getImageFile, postGetComps, postGetCompLog, postGetCompApp, postUpdateCompStatus } = useApiAdvisorySystem();
+    const { postGetComps, postGetCompLog, postGetCompApp, postUpdateCompStatus, postCompDownloadExcel } = useApiAdvisorySystem();
     
     const cols = [
         { accessor: 'compName', title: '기업명' },
@@ -142,9 +129,27 @@ const ManagerListTable = () => {
         }
     }
 
-    const fetchImageFile = async (url:string) => {
+    const fetchCompDownloadExcelData = async (searchType = searchtype, keyword = search) => {
+        let reqDTO: DownloadExcelRequestDTO = {
+            name: null,
+            userId: null,
+            cnsutAreas: null,
+            currentWorkplace: null,
+            notApproveFlag: notApproveFlag,
+            expertList: checkedComps,
+        };
+
+        if (keyword === null) {
+            setSearchType(null);
+        } else {
+            reqDTO[searchType] = keyword;
+        }
+
+        console.log("reqDTO", reqDTO);
+
         try {
-            const response = await getImageFile(url);
+            const response = await postCompDownloadExcel(reqDTO);
+            // 수정필요. excel 다운로드 처리
         } catch (error) {
             console.error('Error:', error);
         }
@@ -177,9 +182,18 @@ const ManagerListTable = () => {
         setSelectedCompany(null);
     };
 
+    const handleDownload = async () => {
+        await fetchCompDownloadExcelData();
+    }
+
     useEffect(() => {
         fetchCompsData();
-    }, [page, notApproveFlag]);
+    }, [page]);
+
+    useEffect(() => {
+        fetchCompsData();
+        setCheckedComps([]);
+    }, [notApproveFlag]);
 
     useEffect(() => {
         setPage(1);
@@ -191,21 +205,6 @@ const ManagerListTable = () => {
             fetchCompLog(selectedCompany.compId);
         }
     }, [logPage, logPageSize]);
-
-    // useEffect(() => {
-    //     const from = (page - 1) * pageSize;
-    //     const to = from + pageSize;
-    //     setRecordsData([...initialRecords.slice(from, to)]);
-    //     setRecordsData2([...initialRecords2.slice(from, to)]);
-    // }, [page, pageSize, initialRecords, initialRecords2]);
-
-    // useEffect(() => {
-    //     const data = sortBy(initialRecords, sortStatus.columnAccessor);
-    //     setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-    //     const data2 = sortBy(initialRecords2, sortStatus.columnAccessor);
-    //     setInitialRecords2(sortStatus.direction === 'desc' ? data2.reverse() : data2);
-    //     setPage(1);
-    // }, [sortStatus]);
 
     return (
         <>
@@ -228,7 +227,21 @@ const ManagerListTable = () => {
 
                                 <div className="w-full">
                                     <div className="flex">
-                                        <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                                        <input 
+                                            type="text" 
+                                            className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                            placeholder="검색어 입력" 
+                                            value={search} 
+                                            onChange={(e) => setSearch(e.target.value)} 
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    setPage(1);
+                                                    setSearch(search);
+                                                    fetchCompsData();
+                                                    setCheckedComps([]);
+                                                }
+                                            }}
+                                        />
 
                                         <button 
                                             type="button" 
@@ -237,6 +250,7 @@ const ManagerListTable = () => {
                                                 setPage(1);
                                                 setSearch(search);
                                                 fetchCompsData();
+                                                setCheckedComps([]);
                                             }}
                                         >
                                             검색
@@ -256,8 +270,7 @@ const ManagerListTable = () => {
                             >
                                 {notApproveFlag === null ? '미승인 기업만 보기' : '미승인 기업만 보기 해제'}
                             </button>
-                            <button type="button" className="btn btn-success text-nowrap text-white"
-                            >
+                            <button type="button" className="btn btn-success text-nowrap text-white" onClick={handleDownload}>
                                 다운로드
                             </button>
                         </div>
@@ -267,7 +280,7 @@ const ManagerListTable = () => {
                                 records={comps}
                                 columns={[
                                     {
-                                        accessor: 'compId',
+                                        accessor: 'rowNum',
                                         title: '번호',
                                         sortable: false,
                                         textAlign: 'center',
@@ -325,11 +338,23 @@ const ManagerListTable = () => {
                                         accessor: 'select',
                                         title: '선택',
                                         textAlign: 'center',
-                                        render: () => (
+                                        render: (row) => (
                                             <div className="flex items-center justify-center">
-                                                <input type="checkbox" className="h-4 w-4 cursor-pointer" />
+                                                <input 
+                                                    type="checkbox" 
+                                                    className="h-4 w-4 cursor-pointer" 
+                                                    checked={checkedComps.includes(row.compId)}
+                                                    onChange={() => {
+                                                        if (checkedComps.includes(row.compId)) {
+                                                            setCheckedComps(checkedComps.filter(compId => compId !== row.compId));
+                                                        } else {
+                                                            setCheckedComps([...checkedComps, row.compId]);
+                                                        }
+                                                    }} 
+                                                />
                                             </div>
                                         ),
+
                                     },
                                 ]}
                                 highlightOnHover
@@ -423,11 +448,6 @@ const ManagerListTable = () => {
                                                 <div className="flex items-center justify-center py-5 dark:bg-[#121c2c]">
                                                     <h1 className="text-center text-xl font-bold">이력관리</h1>
                                                 </div>
-                                                {/* <div className="mb-8 flex items-center gap-2">
-                                                    <h1 className="text-base">현재 관리자</h1>
-                                                    <div className="rounded border bg-gray-200 px-32 py-0.5 text-center text-base font-bold">김표준</div>
-                                                </div> */}
-                                                {/* <h1 className="mb-4 text-center text-xl font-bold">이관할 관리자 선택</h1> */}
                                                 <>
                                                     <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                                                         <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
@@ -440,11 +460,10 @@ const ManagerListTable = () => {
                                                             records={compLog}
                                                             columns={[
                                                                 {
-                                                                    accessor: 'index',
-                                                                    title: '순번',
+                                                                    accessor: 'rowNum',
+                                                                    title: '번호',
                                                                     sortable: false,
                                                                     textAlign: 'center',
-                                                                    render: (_, index) => index + 1 + logPageSize * (logPage - 1),
                                                                 },
                                                                 {
                                                                     accessor: 'title',
@@ -610,7 +629,6 @@ const ManagerListTable = () => {
                                             <a
                                                 href="#"
                                                 className="btn btn-primary ml-2"
-                                                onClick={() => fetchImageFile(`${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}${compApp.filePath}${compApp.fileName}`)}
                                             >
                                                 다운로드
                                             </a>
@@ -632,9 +650,6 @@ const ManagerListTable = () => {
                                 </div>
                             </div>
                             <div className="mb-4 flex items-center justify-end gap-2 mt-4">
-                                {/* <button type="button" className="btn btn-primary text-nowrap text-white">
-                                    수정
-                                </button> */}
                                 <button type="button" className="btn btn-success text-nowrap text-white"
                                     onClick={() => {
                                         setShowDetails(false);

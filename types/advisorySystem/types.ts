@@ -272,3 +272,16 @@ export interface GetExpertAppResponse {
     expertAppTechSubCateReqDTOList: ExpertAppTechSubCateReqDTOList[];
 }
 
+
+export interface GetAllMainCateResponse {
+    codeId: number;
+    mainCatenm: string;
+    mainCateCd: number;
+    subCateList: SubCateList[];
+}
+
+export interface SubCateList {
+    subMainCateId: number;
+    subCateCd: number;
+    subCateNm: string;
+}
