@@ -1,3 +1,4 @@
+/// 회원관리 - 기업
 export interface GetCompsRequestDTO {
     compName: null;
     compNum: null;
@@ -20,6 +21,7 @@ export interface UpdateCompStatusRequestDTO {
     rejectReason: string;
 }
 
+/// 회원관리 - 기업 담당자
 export interface GetCompManagersRequestDTO {
     name: string | null;
     department: string | null;
@@ -34,6 +36,15 @@ export interface UpdateCompManagerStatusRequestDTO extends GetCompManagerRequest
     notes: string | null;
 }
 
+export interface DownloadExcelCompManagerRequestDTO extends GetCompManagersRequestDTO {
+    memberIds: CompManagerMemberId[];
+}
+
+export interface CompManagerMemberId {
+    memberId: string;
+}
+
+/// 회원관리 - 전문가
 export interface GetExpertsRequestDTO {
     name: string | null;
     userId: string | null;
@@ -43,5 +54,46 @@ export interface GetExpertsRequestDTO {
 }
 
 export interface GetExpertIdRequestDTO {
-    expertId: number;
+    expertId: string;
+}
+
+export interface GetAllMainCateRequestDTO {
+    codeId: number | null;
+}
+
+export interface UpdateExpertStatusRequestDTO extends GetExpertIdRequestDTO {
+    status: number;
+    rejectReason: string;
+}
+
+export interface UpdateExpertAdditionalInfoRequestDTO extends GetExpertIdRequestDTO {
+    publicFlag: number;
+    type: number;
+    cate: number;
+    additionalInfo: string;
+    recognizedExport: string;
+    others: string;
+}
+
+export interface DownloadExcelExpertRequestDTO extends GetExpertsRequestDTO {
+    expertList: [];
+}
+
+/// 회원관리 - 관리자
+export interface GetAdminsRequestDTO {
+    adminId: string;
+    department: string;
+    phoneNumber: string;
+}
+
+export interface CreateAdminTransferRequestDTO {
+    originAdminId: string;
+    targetAdminId: string;
+}
+
+/// 회원관리 - 개인정보 열람이력 목록 조회
+export interface GetUserInfoAuditLogsRequestDTO {
+    taskType: string;
+    searchType: string;
+    keyword: string;
 }

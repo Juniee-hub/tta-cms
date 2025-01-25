@@ -9,143 +9,186 @@ import { useEffect, useState, Fragment } from 'react';
 import { useSelector } from 'react-redux';
 import { Dialog, Transition } from '@headlessui/react';
 
-interface TableRecord {
-    number: number;
-    name: string;
-    id: string;
-    department_name: string;
-    contact: string;
-    selected: boolean;
-}
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { Admins } from '@/types/advisorySystem/types';
+import { GetAdminsRequestDTO, CreateAdminTransferRequestDTO } from '@/types/advisorySystem/parameters';
 
-const rowData = [
-    { number: 1, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-    { number: 2, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-    { number: 3, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-    { number: 4, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-    { number: 5, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-    { number: 6, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-    { number: 7, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-    { number: 8, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-    { number: 9, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-    { number: 10, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-];
-
-const rowData2 = [
-    { number: 1, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-    { number: 2, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-    { number: 3, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-    { number: 4, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-];
 
 const EnterpriseListTable = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-
-    // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
-    const [selectedRow, setSelectedRow] = useState<TableRecord | null>(null);
-    const [search, setSearch] = useState('');
-    const [records, setRecords] = useState<TableRecord[]>(recordsData);
+    const [admins, setAdmins] = useState<Admins[]>([]);
+    const [selectedAdmin, setSelectedAdmin] = useState<string | null>(null);
+    const [totalRecords, setTotalRecords] = useState(0);
+    
+    const [targetPage, setTargetPage] = useState(1);
+    const PAGE_SIZES_TARGET = [10, 20, 30, 50, 100];
+    const [targetPageSize, setTargetPageSize] = useState(PAGE_SIZES_TARGET[0]);
+    const [targetAdmins, setTargetAdmins] = useState<Admins[]>([]);
+    const [targetAdmin, setTargetAdmin] = useState<string | null>(null);
+    const [targetTotalRecords, setTargetTotalRecords] = useState(0);
+
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
         direction: 'asc',
     });
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
+    const [targetSortStatus, setTargetSortStatus] = useState<DataTableSortStatus>({
+        columnAccessor: 'id',
+        direction: 'asc',
+    });
     const [modal, setModal] = useState(false);
 
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
 
-    const handleCheckboxChange = (record: TableRecord) => {
-        setRecords((prevRecords) => prevRecords.map((item) => (item.id === record.id ? { ...item, selected: !item.selected } : item)));
-    };
-
+    
+    const { postGetAdmins, postCreateAdminTransfer } = useApiAdvisorySystem();
+    
     const cols = [
-        { accessor: 'number', title: '번호' },
-        { accessor: 'name', title: '성명' },
-        { accessor: 'id', title: '아이디' },
-        { accessor: 'department_name', title: '부서명' },
-        { accessor: 'contact', title: '연락처' },
-        { accessor: 'selected', title: '선택' },
+        { accessor: 'adminId', title: '아이디' },
+        { accessor: 'department', title: '부서명' },
+        { accessor: 'phoneNumber', title: '연락처' },
     ];
+
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+    const [targetSearchType, setTargetSearchType] = useState<any>(cols[0].accessor);
+    const [search, setSearch] = useState('');
+    const [targetSearch, setTargetSearch] = useState('');
+
+
+    const fetchAdminsData = async (searchType = searchtype, keyword = search) => {
+        let reqDTO: GetAdminsRequestDTO = {
+            adminId: null,
+            department: null,
+            phoneNumber: null,
+        };
+        
+        if (keyword === null) {
+            setSearchType(null);
+        } else {
+            reqDTO[searchType] = keyword;
+        }
+
+        try {
+            const response = await postGetAdmins(reqDTO, page-1, pageSize);
+            setAdmins(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }   
+
+    const fetchAdminsDataTarget = async (searchType = targetSearchType, keyword = targetSearch) => {
+        let reqDTO: GetAdminsRequestDTO = {
+            adminId: null,
+            department: null,
+            phoneNumber: null,
+        };
+        
+        if (keyword === null) {
+            setTargetSearchType(null);
+        } else {
+            reqDTO[searchType] = keyword;
+        }
+
+        try {
+            const response = await postGetAdmins(reqDTO, targetPage-1, targetPageSize);
+            setTargetAdmins(response.content);
+            setTargetTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }   
+
+    const updateCreateAdminTransfer = async () => {
+        let reqDTO: CreateAdminTransferRequestDTO = {
+            originAdminId: selectedAdmin,
+            targetAdminId: targetAdmin,
+        };
+        
+        try {
+            const response = await postCreateAdminTransfer(reqDTO);
+            console.log(response);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }   
+
+    const handleCreateAdminTransfer = async () => {
+        await updateCreateAdminTransfer();
+        setModal(false);
+        setSelectedAdmin(null);
+        setTargetAdmin(null);
+        // fetchAdminsData();
+    }
+    
+    const handleCancelCreateAdminTransfer = () => {
+        setModal(false);
+        setTargetSearch("");
+        setTargetPage(1);
+        setTargetAdmin(null);
+    }
+
+    useEffect(() => {
+        fetchAdminsData();
+    }, [page]);
 
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
 
     useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
+        fetchAdminsDataTarget();
+    }, [targetPage]);
 
     useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
+        setTargetPage(1);
+    }, [targetPageSize]);
 
     return (
         <div className="panel mt-6">
             <>
                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        {/* Dropdown */}
-                        <div className="dropdown">
-                            <Dropdown
-                                placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                button={
-                                    <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                        <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                    </div>
-                                }
-                            >
-                                <ul className="!min-w-[140px]">
-                                    {cols.map((col, i) => (
-                                        <li
-                                            key={i}
-                                            className="flex flex-col"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                            }}
-                                        >
-                                            <div className="flex items-center px-4 py-1">
-                                                <label className="mb-0 cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={!hideCols.includes(col.accessor)}
-                                                        className="form-checkbox"
-                                                        defaultValue={col.accessor}
-                                                        onChange={(event) => {
-                                                            setHideCols(event.target.value);
-                                                            showHideColumns(col.accessor, event.target.checked);
-                                                        }}
-                                                    />
-                                                    <span>{col.title}</span>
-                                                </label>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </Dropdown>
-                        </div>
+                        <select
+                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                            value={searchtype}
+                            onChange={(e) => setSearchType(e.target.value)}
+                        >
+                            {cols.map((col, i) => (
+                                <option key={i} value={col.accessor}>
+                                    {col.title}
+                                </option>
+                            ))}
+                        </select>
 
                         <div className="w-full">
                             <div className="flex">
-                                <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                                <input 
+                                    type="text" 
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                    placeholder="검색어 입력" 
+                                    value={search} 
+                                    onChange={(e) => setSearch(e.target.value)} 
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            setPage(1);
+                                            setSearch(search);
+                                            fetchAdminsData();
+                                            setSelectedAdmin(null);
+                                        }
+                                    }}
+                                />
 
-                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                <button 
+                                    type="button" 
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    onClick={() => {
+                                        setPage(1);
+                                        setSearch(search);
+                                        fetchAdminsData();
+                                        setSelectedAdmin(null);
+                                    }}
+                                >
                                     검색
                                 </button>
                             </div>
@@ -156,45 +199,64 @@ const EnterpriseListTable = () => {
                 <div className="datatables">
                     <DataTable
                         className="table-hover whitespace-nowrap"
-                        records={recordsData}
+                        records={admins}
                         columns={[
                             {
-                                accessor: 'number',
+                                accessor: 'rowNum',
                                 title: '번호',
-                                sortable: true,
+                                sortable: false,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'name',
                                 title: '성명',
-                                sortable: true,
+                                sortable: false,
+                                textAlign: 'center',
                             },
                             {
-                                accessor: 'id',
+                                accessor: 'adminId',
                                 title: '아이디',
-                                sortable: true,
+                                sortable: false,
+                                textAlign: 'center',
                             },
                             {
-                                accessor: 'department_name',
+                                accessor: 'department',
                                 title: '부서명',
-                                sortable: true,
+                                sortable: false,
+                                textAlign: 'center',
                             },
                             {
-                                accessor: 'contact',
+                                accessor: 'mobile',
                                 title: '연락처',
-                                sortable: true,
+                                sortable: false,
+                                textAlign: 'center',
+                                render: (row) => {
+                                    return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
+                                },
                             },
                             {
                                 accessor: 'select',
                                 title: '선택',
-                                render: () => (
-                                    <div className="flex items-center">
-                                        <input type="checkbox" className="h-4 w-4 cursor-pointer" />
+                                render: (row) => (
+                                    <div className="flex items-center justify-center">
+                                        <input 
+                                            type="checkbox" 
+                                            className="h-4 w-4 cursor-pointer" 
+                                            checked={selectedAdmin === row.adminId}
+                                            onChange={() => {
+                                                if (selectedAdmin === row.adminId) {
+                                                    setSelectedAdmin(null);
+                                                } else {
+                                                    setSelectedAdmin(row.adminId);
+                                                }
+                                            }} 
+                                        />
                                     </div>
                                 ),
                             },
                         ]}
                         highlightOnHover
-                        totalRecords={initialRecords.length}
+                        totalRecords={totalRecords}
                         recordsPerPage={pageSize}
                         page={page}
                         onPageChange={(p) => setPage(p)}
@@ -207,7 +269,12 @@ const EnterpriseListTable = () => {
                     />
                 </div>
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={() => setModal(true)}>
+                    <button 
+                        type="button" 
+                        className="btn btn-primary text-nowrap text-white" 
+                        onClick={() => setModal(true)} 
+                        disabled={!selectedAdmin}
+                    >
                         담당관리자 이관
                     </button>
                 </div>
@@ -241,127 +308,142 @@ const EnterpriseListTable = () => {
                                         </div>
                                         <div className="mb-8 flex items-center gap-2">
                                             <h1 className="text-base">현재 관리자</h1>
-                                            <div className="rounded border bg-gray-200 px-32 py-0.5 text-center text-base font-bold">김표준</div>
+                                            <div className="rounded border bg-gray-200 px-32 py-0.5 text-center text-base font-bold">{selectedAdmin?.name}</div>
                                         </div>
                                         <h1 className="mb-4 text-center text-xl font-bold">이관할 관리자 선택</h1>
                                         <>
                                             <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                                                 <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                                    {/* Dropdown */}
-                                                    <div className="dropdown">
-                                                        <Dropdown
-                                                            placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                                            btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                                            button={
-                                                                <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                                                    <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                                                    <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                                                </div>
-                                                            }
-                                                        >
-                                                            <ul className="!min-w-[140px]">
-                                                                {cols.map((col, i) => (
-                                                                    <li
-                                                                        key={i}
-                                                                        className="flex flex-col"
-                                                                        onClick={(e) => {
-                                                                            e.stopPropagation();
-                                                                        }}
-                                                                    >
-                                                                        <div className="flex items-center px-4 py-1">
-                                                                            <label className="mb-0 cursor-pointer">
-                                                                                <input
-                                                                                    type="checkbox"
-                                                                                    checked={!hideCols.includes(col.accessor)}
-                                                                                    className="form-checkbox"
-                                                                                    defaultValue={col.accessor}
-                                                                                    onChange={(event) => {
-                                                                                        setHideCols(event.target.value);
-                                                                                        showHideColumns(col.accessor, event.target.checked);
-                                                                                    }}
-                                                                                />
-                                                                                <span>{col.title}</span>
-                                                                            </label>
-                                                                        </div>
-                                                                    </li>
-                                                                ))}
-                                                            </ul>
-                                                        </Dropdown>
-                                                    </div>
-                                                    <div className="w-full">
-                                                        <div className="flex">
-                                                            <input
-                                                                type="text"
-                                                                className="form-input ltr:rounded-r-none rtl:rounded-l-none"
-                                                                placeholder="검색어 입력"
-                                                                value={search}
-                                                                onChange={(e) => setSearch(e.target.value)}
-                                                            />
+                                                <select
+                                                    className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                                    value={searchtype}
+                                                    onChange={(e) => setSearchType(e.target.value)}
+                                                >
+                                                    {cols.map((col, i) => (
+                                                        <option key={i} value={col.accessor}>
+                                                            {col.title}
+                                                        </option>
+                                                    ))}
+                                                </select>
 
-                                                            <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
-                                                                검색
-                                                            </button>
-                                                        </div>
+                                                <div className="w-full">
+                                                    <div className="flex">
+                                                        <input 
+                                                            type="text" 
+                                                            className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                                            placeholder="검색어 입력" 
+                                                            value={targetSearch} 
+                                                            onChange={(e) => setTargetSearch(e.target.value)} 
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter') {
+                                                                    setTargetPage(1);
+                                                                    setTargetSearch(search);
+                                                                    fetchAdminsDataTarget();
+                                                                    setTargetAdmin(null);
+                                                                }
+                                                            }}
+                                                        />
+
+                                                        <button 
+                                                            type="button" 
+                                                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                                            onClick={() => {
+                                                                setTargetPage(1);
+                                                                setTargetSearch(search);
+                                                                fetchAdminsDataTarget();
+                                                                setTargetAdmin(null);
+                                                            }}
+                                                        >
+                                                            검색
+                                                        </button>
                                                     </div>
+                                                </div>
                                                 </div>
                                             </div>
                                             <div className="datatables">
                                                 <DataTable
                                                     className="table-hover whitespace-nowrap"
-                                                    records={rowData2}
+                                                    records={targetAdmins}
                                                     columns={[
                                                         {
-                                                            accessor: 'number',
+                                                            accessor: 'rowNum',
                                                             title: '번호',
-                                                            sortable: true,
+                                                            sortable: false,
+                                                            textAlign: 'center',
                                                         },
                                                         {
                                                             accessor: 'name',
                                                             title: '성명',
-                                                            sortable: true,
+                                                            sortable: false,
+                                                            textAlign: 'center',
                                                         },
                                                         {
-                                                            accessor: 'id',
+                                                            accessor: 'adminId',
                                                             title: '아이디',
-                                                            sortable: true,
+                                                            sortable: false,
+                                                            textAlign: 'center',
                                                         },
                                                         {
-                                                            accessor: 'department_name',
+                                                            accessor: 'department',
                                                             title: '부서명',
-                                                            sortable: true,
+                                                            sortable: false,
+                                                            textAlign: 'center',
                                                         },
                                                         {
-                                                            accessor: 'contact',
+                                                            accessor: 'mobile',
                                                             title: '연락처',
-                                                            sortable: true,
+                                                            sortable: false,
+                                                            textAlign: 'center',
+                                                            render: (row) => {
+                                                                return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
+                                                            },
                                                         },
                                                         {
                                                             accessor: 'select',
                                                             title: '선택',
-                                                            render: () => (
-                                                                <div className="flex items-center">
-                                                                    <input type="checkbox" className="h-4 w-4 cursor-pointer" />
+                                                            render: (row) => (
+                                                                <div className="flex items-center justify-center">
+                                                                    <input 
+                                                                        type="checkbox" 
+                                                                        className="h-4 w-4 cursor-pointer" 
+                                                                        checked={targetAdmin === row.adminId}
+                                                                        onChange={() => {
+                                                                            if (targetAdmin === row.adminId) {
+                                                                                setTargetAdmin(null);
+                                                                            } else {
+                                                                                setTargetAdmin(row.adminId);
+                                                                            }
+                                                                        }} 
+                                                                    />
                                                                 </div>
                                                             ),
                                                         },
                                                     ]}
                                                     highlightOnHover
-                                                    sortStatus={sortStatus}
-                                                    onSortStatusChange={setSortStatus}
+                                                    totalRecords={targetTotalRecords}
+                                                    recordsPerPage={targetPageSize}
+                                                    page={targetPage}
+                                                    onPageChange={(p) => setTargetPage(p)}
+                                                    onRecordsPerPageChange={setTargetPageSize}
+                                                    recordsPerPageOptions={[10, 20, 30, 50, 100]}
+                                                    sortStatus={targetSortStatus}
+                                                    onSortStatusChange={setTargetSortStatus}
                                                     minHeight={200}
                                                     withTableBorder={true}
                                                 />
                                             </div>
                                         </>
                                         <div className="my-4 flex items-center justify-center gap-2">
-                                            <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal(false)}>
+                                            <button type="button" className="btn btn-outline-dark gap-2" onClick={() => {
+                                                handleCancelCreateAdminTransfer();
+                                            }}>
                                                 목록
                                             </button>
                                             <button
                                                 type="button"
                                                 className="btn btn-primary ltr:ml-3 rtl:mr-3"
                                                 onClick={() => {
-                                                    setModal(false);
+                                                    handleCreateAdminTransfer();
                                                 }}
                                             >
                                                 저장

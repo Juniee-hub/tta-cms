@@ -7,7 +7,10 @@ import {
     GetChangeManagerResponse,
     GetExpertsResponse,
     GetExpertLogResponse,
-    GetExpertAppResponse
+    GetExpertAppResponse,
+    GetAllMainCateResponse,
+    GetAdminsResponse,
+    GetUserInfoAuditLogsResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -16,23 +19,32 @@ import {
     GetCompManagersRequestDTO,
     GetCompManagerRequestDTO,
     UpdateCompManagerStatusRequestDTO,
+    DownloadExcelCompManagerRequestDTO,
     GetExpertsRequestDTO,
-    GetExpertIdRequestDTO
+    GetExpertIdRequestDTO,
+    GetAllMainCateRequestDTO,
+    UpdateExpertStatusRequestDTO,
+    UpdateExpertAdditionalInfoRequestDTO,
+    DownloadExcelExpertRequestDTO,
+    GetAdminsRequestDTO,
+    CreateAdminTransferRequestDTO,
+    GetUserInfoAuditLogsRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
 export const useApiAdvisorySystem = () => {
     const { postData, getData, getImageFile } = useApi();
 
+    // 회원관리-기업
     const postGetComps = async (request: GetCompsRequestDTO, page = 0, size = 20): Promise<GetCompsResponse> => {
         const url = `/api/v1/cnsut/cms/companies/get-comps?page=${page}&size=${size}`;
         return postData<GetCompsResponse>(url, request);
     };
 
-    // const postDownloadExcel = async (request: DownloadExcelRequestDTO): Promise<Blob> => {
-    //     const url = `/api/v1/cnsut/cms/companies/download-excel`;
-    //     return getFileData<Blob>(url, request);
-    // };
+    const postCompDownloadExcel = async (request: DownloadExcelRequestDTO): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/companies/download-excel`;
+        return postData<Blob>(url, request);
+    };
 
     const postGetCompLog = async (request: GetCompIdRequestDTO, page = 0, size = 10): Promise<GetCompLogResponse> => {
         const url = `/api/v1/cnsut/cms/companies/get-comp-log?page=${page}&size=${size}`;
@@ -49,6 +61,7 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+    // 회원관리-기업담당자
     const postGetCompManagers = async (request: GetCompManagersRequestDTO, page = 0, size = 20): Promise<GetCompManagersResponse> => {
         const url = `/api/v1/cnsut/cms/companies/get-managers?page=${page}&size=${size}`;
         return postData<GetCompManagersResponse>(url, request);
@@ -74,6 +87,12 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+    const postCompManagerDownloadExcel = async (request: DownloadExcelCompManagerRequestDTO): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/companies/download-units-excel`;
+        return postData<Blob>(url, request);
+    };
+
+    // 회원관리-전문가
     const postGetExperts = async (request: GetExpertsRequestDTO, page = 0, size = 20): Promise<GetExpertsResponse> => {
         const url = `/api/v1/cnsut/cms/experts/get-experts?page=${page}&size=${size}`;
         return postData<GetExpertsResponse>(url, request);
@@ -87,6 +106,43 @@ export const useApiAdvisorySystem = () => {
     const postGetExpertApp = async (request: GetExpertIdRequestDTO): Promise<GetExpertAppResponse> => {
         const url = `/api/v1/cnsut/cms/experts/get-expert-app`;
         return postData<GetExpertAppResponse>(url, request);
+    };
+
+    const postGetAllMainCate = async (request: GetAllMainCateRequestDTO): Promise<GetAllMainCateResponse> => {
+        const url = `/api/v1/cnsut/cms/experts/get-all-main-cate`;
+        return postData<GetAllMainCateResponse>(url, request);
+    };
+
+    const postUpdateExpertStatus = async (request: UpdateExpertStatusRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/experts/update-expert-status`;
+        return postData<any>(url, request);
+    };
+
+    const postUpdateExpertAdditionalInfo = async (request: UpdateExpertAdditionalInfoRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/experts/update-expert-info`;
+        return postData<any>(url, request);
+    };
+
+    const postExpertDownloadExcel = async (request: DownloadExcelExpertRequestDTO): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/experts/download-excel`;
+        return postData<Blob>(url, request);
+    };
+
+    // 회원관리-관리자
+    const postGetAdmins = async (request: GetAdminsRequestDTO, page = 0, size = 20): Promise<GetAdminsResponse> => {
+        const url = `/api/v1/cnsut/cms/admins/get-admins?page=${page}&size=${size}`;
+        return postData<GetAdminsResponse>(url, request);
+    };
+    
+    const postCreateAdminTransfer = async (request: CreateAdminTransferRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/admins/create-admin-transfer`;
+        return postData<any>(url, request);
+    };
+    
+    // 회원관리-개인정보 열람이력 목록 조회
+    const postGetUserInfoAuditLogs = async (request: GetUserInfoAuditLogsRequestDTO, page = 0, size = 20): Promise<GetUserInfoAuditLogsResponse> => {
+        const url = `/api/v1/cnsut/cms/users/get-user-info-audit-logs?page=${page}&size=${size}`;
+        return postData<GetUserInfoAuditLogsResponse>(url, request);
     };
 
     // const postUpdateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
@@ -138,7 +194,7 @@ export const useApiAdvisorySystem = () => {
     return {
         getImageFile,
         postGetComps,
-        // postDownloadExcel,
+        postCompDownloadExcel,
         postGetCompLog,
         postGetCompApp,
         postUpdateCompStatus,
@@ -147,8 +203,18 @@ export const useApiAdvisorySystem = () => {
         postUpdateCompManagerStatus,
         postGetChangeManager,
         postUpdateChangeManagerStatus,
+        postCompManagerDownloadExcel,
         postGetExperts,
         postGetExpertLog,
-        postGetExpertApp
+        postGetExpertApp,
+        postGetAllMainCate,
+        postUpdateExpertStatus,
+        postUpdateExpertAdditionalInfo,
+        postExpertDownloadExcel,
+        postGetAdmins,
+        postCreateAdminTransfer,
+        postGetUserInfoAuditLogs
     };
 };
+
+
