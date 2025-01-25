@@ -13,18 +13,17 @@ import { useSelector } from 'react-redux';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { Experts, GetExpertsResponse, GetExpertLogResponse, ExpertLog, GetExpertAppResponse, GetAllMainCateResponse } from '@/types/advisorySystem/types';
-import { GetExpertsRequestDTO, GetExpertIdRequestDTO, UpdateExpertStatusRequestDTO, GetAllMainCateRequestDTO, UpdateExpertAdditionalInfoRequestDTO } from '@/types/advisorySystem/parameters';
+import { GetExpertsRequestDTO, GetExpertIdRequestDTO, UpdateExpertStatusRequestDTO, GetAllMainCateRequestDTO, UpdateExpertAdditionalInfoRequestDTO, DownloadExcelExpertRequestDTO } from '@/types/advisorySystem/parameters';
 
 
 const ExpertListTable = () => {
-    // show/hide
     const [page, setPage] = useState(1);
     const [notApproveFlag, setNotApproveFlag] = useState<string | null>(null);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [experts, setExperts] = useState<Experts[]>([]);
     const [expertsAdditionalInfo, setExpertsAdditionalInfo] = useState<UpdateExpertAdditionalInfoRequestDTO>();
-    const [checkedExperts, setCheckedExperts] = useState([]);
+    const [checkedExperts, setCheckedExperts] = useState<[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
 
     const [logPage, setLogPage] = useState(1);
@@ -41,20 +40,15 @@ const ExpertListTable = () => {
         columnAccessor: 'id',
         direction: 'asc',
     });
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
+
     const [selectedExpert, setSelectedExpert] = useState<Experts | null>(null);
     const [showDetails, setShowDetails] = useState(false);
     const [modal, setModal] = useState(false);
     const [modal2, setModal2] = useState(false);
-    const [content, setContent] = useState('');
     const quillFormats = ['header', 'font', 'size', 'bold', 'italic', 'underline', 'strike', 'blockquote', 'align', 'list', 'bullet', 'color', 'background', 'link', 'image'];
 
-    const { postGetExperts, postGetExpertLog, postGetExpertApp, postGetAllMainCate, postUpdateExpertStatus, postUpdateExpertAdditionalInfo } = useApiAdvisorySystem();
+    const { postGetExperts, postGetExpertLog, postGetExpertApp, postGetAllMainCate, postUpdateExpertStatus, postUpdateExpertAdditionalInfo, postExpertDownloadExcel } = useApiAdvisorySystem();
 
-
-    const handleChange = (value) => {
-        setContent(value);
-    };
 
     const quillModules = {
         toolbar: [
@@ -149,6 +143,32 @@ const ExpertListTable = () => {
         }
     }
 
+    const fetchExpertDownloadExcelData = async (searchType = searchtype, keyword = search) => {
+        let reqDTO: DownloadExcelExpertRequestDTO = {
+            name: null,
+            userId: null,
+            cnsutAreas: null,
+            currentWorkplace: null,
+            notApproveFlag: notApproveFlag,
+            expertList: checkedExperts,
+        };
+
+        if (keyword === null) {
+            setSearchType(null);
+        } else {
+            reqDTO[searchType] = keyword;
+        }
+
+        console.log("reqDTO", reqDTO);
+
+        try {
+            const response = await postExpertDownloadExcel(reqDTO);
+            // 수정필요. excel 다운로드 처리
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
     const updateExpertStatus = async (expertId: string, status: number, rejectReason: string="") => {
         let reqDTO: UpdateExpertStatusRequestDTO = {
             expertId: expertId,
@@ -209,6 +229,10 @@ const ExpertListTable = () => {
         // setShowDetails(false);
     };
 
+    const handleDownload = async () => {
+        await fetchExpertDownloadExcelData();
+    }
+
     const handleInitExpertAdditionalInfo = () => {
         setExpertsAdditionalInfo({
             expertId: "",    
@@ -223,7 +247,12 @@ const ExpertListTable = () => {
 
     useEffect(() => {
         fetchExpertsData();
-    }, [page, notApproveFlag]);
+    }, [page]);
+
+    useEffect(() => {
+        fetchExpertsData();
+        setCheckedExperts([]);
+    }, [notApproveFlag]);
 
     useEffect(() => {
         setPage(1);
@@ -284,6 +313,7 @@ const ExpertListTable = () => {
                                                     setPage(1);
                                                     setSearch(search);
                                                     fetchExpertsData();
+                                                    setCheckedExperts([]);
                                                 }
                                             }}
                                         />
@@ -292,6 +322,7 @@ const ExpertListTable = () => {
                                                 setPage(1);
                                                 setSearch(search);
                                                 fetchExpertsData();
+                                                setCheckedExperts([]);
                                             }}>
                                             검색
                                         </button>
@@ -311,7 +342,7 @@ const ExpertListTable = () => {
                             >
                                 {notApproveFlag === null ? '미승인 전문가만 보기' : '미승인 전문가만 보기 해제'}
                             </button>
-                            <button type="button" className="btn btn-success text-nowrap text-white"
+                            <button type="button" className="btn btn-success text-nowrap text-white" onClick={handleDownload}
                             >
                                 다운로드
                             </button>
@@ -322,10 +353,9 @@ const ExpertListTable = () => {
                                 records={experts}
                                 columns={[
                                     {
-                                        accessor: 'number',
+                                        accessor: 'rowNum',
                                         title: '번호',
                                         sortable: false,
-                                        render: (row, index) => (page - 1) * pageSize + index + 1,
                                     },
                                     {
                                         accessor: 'name',
@@ -415,9 +445,20 @@ const ExpertListTable = () => {
                                         accessor: 'selection',
                                         title: '선택',
                                         sortable: false,
-                                        render: () => (
+                                        render: (row) => (
                                             <div className="flex items-center justify-center">
-                                                <input type="checkbox" className="h-4 w-4 cursor-pointer" />
+                                                <input 
+                                                    type="checkbox" 
+                                                    className="h-4 w-4 cursor-pointer" 
+                                                    checked={checkedExperts.includes(row.username)}
+                                                    onChange={() => {
+                                                        if (checkedExperts.includes(row.username)) {
+                                                            setCheckedExperts(checkedExperts.filter(username => username !== row.username));
+                                                        } else {
+                                                            setCheckedExperts([...checkedExperts, row.username]);
+                                                        }
+                                                    }} 
+                                                />
                                             </div>
                                         ),
                                     },
@@ -471,10 +512,9 @@ const ExpertListTable = () => {
                                                             records={expertLog}
                                                             columns={[
                                                                 {
-                                                                    accessor: 'index',
-                                                                    title: '순번',
+                                                                    accessor: 'rowNum',
+                                                                    title: '번호',
                                                                     sortable: false,
-                                                                    render: (_, index) => index + 1 + logPageSize * (logPage - 1),
                                                                 },
                                                                 {
                                                                     accessor: 'cnsutTitle',
@@ -497,7 +537,12 @@ const ExpertListTable = () => {
                                                                     sortable: false,
                                                                 },
                                                             ]}
-                                                            highlightOnHover
+                                                            totalRecords={totalRecordsLog}
+                                                            recordsPerPage={logPageSize}
+                                                            page={logPage}
+                                                            onPageChange={(p) => setLogPage(p)}
+                                                            onRecordsPerPageChange={setLogPageSize}
+                                                            recordsPerPageOptions={[10, 20, 30, 50, 100]}
                                                             sortStatus={sortStatus}
                                                             onSortStatusChange={setSortStatus}
                                                             minHeight={200}
@@ -687,7 +732,6 @@ const ExpertListTable = () => {
                                                     <label className="w-full md:w-32 font-medium mb-1 md:mb-0">{item.label}</label>
                                                     <div className="flex flex-wrap gap-4">
                                                         {item.options.map((option, index) => {
-                                                            const isChecked = checkedExperts[item.name] === item.codes[index];
                                                             return (
                                                                 <label key={index} className="flex items-center gap-2 min-w-[100px]">
                                                                     <input

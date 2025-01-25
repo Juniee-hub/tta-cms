@@ -34,6 +34,14 @@ export interface UpdateCompManagerStatusRequestDTO extends GetCompManagerRequest
     notes: string | null;
 }
 
+export interface DownloadExcelCompManagerRequestDTO extends GetCompManagersRequestDTO {
+    memberIds: CompManagerMemberId[];
+}
+
+export interface CompManagerMemberId {
+    memberId: string;
+}
+
 export interface GetExpertsRequestDTO {
     name: string | null;
     userId: string | null;
@@ -62,4 +70,8 @@ export interface UpdateExpertAdditionalInfoRequestDTO extends GetExpertIdRequest
     additionalInfo: string;
     recognizedExport: string;
     others: string;
+}
+
+export interface DownloadExcelExpertRequestDTO extends GetExpertsRequestDTO {
+    expertList: [];
 }
