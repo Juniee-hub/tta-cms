@@ -13,7 +13,7 @@ import { useSelector } from 'react-redux';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { Experts, GetExpertsResponse, GetExpertLogResponse, ExpertLog, GetExpertAppResponse, GetAllMainCateResponse } from '@/types/advisorySystem/types';
-import { GetExpertsRequestDTO, GetExpertIdRequestDTO, UpdateExpertStatusRequestDTO, UpdateExpertAdditionalInfoRequestDTO } from '@/types/advisorySystem/parameters';
+import { GetExpertsRequestDTO, GetExpertIdRequestDTO, UpdateExpertStatusRequestDTO, GetAllMainCateRequestDTO, UpdateExpertAdditionalInfoRequestDTO } from '@/types/advisorySystem/parameters';
 
 
 const ExpertListTable = () => {
@@ -33,8 +33,8 @@ const ExpertListTable = () => {
     const [expertLog, setExpertLog] = useState<any[]>([]);
     const [totalRecordsLog, setTotalRecordsLog] = useState(0);
 
-    const [expertApp, setExpertApp] = useState<GetExpertAppResponse[]>([]);
-    const [allMainCate, setAllMainCate] = useState<GetAllMainCateResponse[]>([]);
+    const [expertApp, setExpertApp] = useState<GetExpertAppResponse>();
+    const [allMainCate, setAllMainCate] = useState<GetAllMainCateResponse>();
 
 
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
@@ -149,7 +149,7 @@ const ExpertListTable = () => {
         }
     }
 
-    const updateExpertStatus = async (expertId: number, status: number, rejectReason: string="") => {
+    const updateExpertStatus = async (expertId: string, status: number, rejectReason: string="") => {
         let reqDTO: UpdateExpertStatusRequestDTO = {
             expertId: expertId,
             status: status,
@@ -173,22 +173,12 @@ const ExpertListTable = () => {
         }
     }
 
-    // 여기부터
     const handleRowClick = async (row) => {
-        await handleInitExpertAdditionalInfo();
         await setSelectedExpert(row);
+        await fetchAllMainCateData();
         await fetchExpertAppData(row.username);
-        setExpertsAdditionalInfo({
-            expertId : row.username,
-            additionalInfo: expertApp.additionalInfo,
-            cate : expertApp.cateCd,
-            others : expertApp.others,
-            publicFlag : expertApp.publicFlagCd,
-            recognizedExport : expertApp.recognizedExpert,
-            type: expertApp.typeCd,
-        });
-        fetchAllMainCateData();
         setShowDetails(true);
+        
     };
     
     const handleRowClickLog = (row) => {
@@ -196,19 +186,26 @@ const ExpertListTable = () => {
         fetchExpertLogData(row.username);
         setModal(true);
     };
+
+    const handleInitExpert = () => {
+        setSelectedExpert(null);
+        setExpertApp(undefined);
+        handleInitExpertAdditionalInfo();
+    }
     
-    const handleUpdateExpertStatus = async (expertId: number, status: number, rejectReason: string="") => {
+    const handleUpdateExpertStatus = async (expertId: string, status: number, rejectReason: string="") => {
         await updateExpertStatus(expertId, status, rejectReason);
         await fetchExpertsData();
-        setRejectReason('');
-        setSelectedExpert(null);
+        // setRejectReason('');
+        // setSelectedExpert(null);
         // setShowDetails(false);
     };
 
     const handleUpdateExpertAdditionalInfo = async () => {
         await updateExpertAdditionalInfo();
         await fetchExpertsData();
-        setSelectedExpert(null);
+        await fetchExpertAppData(selectedExpert.username);
+        // setSelectedExpert(null);
         // setShowDetails(false);
     };
 
@@ -238,6 +235,22 @@ const ExpertListTable = () => {
             fetchExpertLogData(selectedExpert.username);
         }
     }, [logPage, logPageSize]);
+
+    useEffect(() => {
+        if (expertApp) {
+            setExpertsAdditionalInfo({
+                expertId : expertApp?.expertId || "",
+                additionalInfo: expertApp?.additionalInfo || "",
+                cate : expertApp?.cateCd || 0,
+                others : expertApp?.others || "",
+                publicFlag : expertApp?.publicFlagCd || 0,
+                recognizedExport : expertApp?.recognizedExpert || "",
+                type: expertApp?.typeCd || 0,
+            });
+        } else {
+            handleInitExpertAdditionalInfo();
+        }
+    }, [expertApp]);
 
     return (
         <>
@@ -493,7 +506,10 @@ const ExpertListTable = () => {
                                                     </div>
                                                 </>
                                                 <div className="my-4 flex items-center justify-end gap-2">
-                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal(false)}>
+                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => {
+                                                        setModal(false);
+                                                        handleInitExpert();
+                                                    }}>
                                                         목록
                                                     </button>
                                                 </div>
@@ -517,21 +533,21 @@ const ExpertListTable = () => {
                                         <div className="flex gap-2 flex-1 flex-wrap">
                                             <input
                                                 type="text"
-                                                value={expertApp.phoneHead || ''}
+                                                value={expertApp?.phoneHead || ''}
                                                 readOnly
                                                 className="w-20 md:w-24 px-2 py-1 border rounded bg-gray-100 text-center"
                                             />
                                             <span className="text-gray-500 self-center">-</span>
                                             <input
                                                 type="text"
-                                                value={expertApp.phoneMid || ''}
+                                                value={expertApp?.phoneMid || ''}
                                                 readOnly
                                                 className="w-20 md:w-24 px-2 py-1 border rounded bg-gray-100 text-center"
                                             />
                                             <span className="text-gray-500 self-center">-</span>
                                             <input
                                                 type="text"
-                                                value={expertApp.phoneTail || ''}
+                                                value={expertApp?.phoneTail || ''}
                                                 readOnly
                                                 className="w-20 md:w-24 px-2 py-1 border rounded bg-gray-100 text-center"
                                             />
@@ -543,21 +559,21 @@ const ExpertListTable = () => {
                                         <div className="flex gap-2 flex-1 flex-wrap">
                                             <input
                                                 type="text"
-                                                value={expertApp.mobileHead || ''}
+                                                value={expertApp?.mobileHead || ''}
                                                 readOnly
                                                 className="w-20 md:w-24 px-2 py-1 border rounded bg-gray-100 text-center"
                                             />
                                             <span className="text-gray-500 self-center">-</span>
                                             <input
                                                 type="text"
-                                                value={expertApp.mobileMid || ''}
+                                                value={expertApp?.mobileMid || ''}
                                                 readOnly
                                                 className="w-20 md:w-24 px-2 py-1 border rounded bg-gray-100 text-center"
                                             />
                                             <span className="text-gray-500 self-center">-</span>
                                             <input
                                                 type="text"
-                                                value={expertApp.mobileTail || ''}
+                                                value={expertApp?.mobileTail || ''}
                                                 readOnly
                                                 className="w-20 md:w-24 px-2 py-1 border rounded bg-gray-100 text-center"
                                             />
@@ -569,7 +585,7 @@ const ExpertListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input w-full md:flex-1 bg-gray-100 border-gray-300 rounded"
-                                            value={expertApp.currentWorkplace || ''}
+                                            value={expertApp?.currentWorkplace || ''}
                                             readOnly
                                         />
                                     </div>
@@ -579,7 +595,7 @@ const ExpertListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input w-full md:flex-1 bg-gray-100 border-gray-300 rounded"
-                                            value={expertApp.position || ''}
+                                            value={expertApp?.position || ''}
                                             readOnly
                                         />
                                     </div>
@@ -587,7 +603,7 @@ const ExpertListTable = () => {
                                         <label className="w-full md:w-40 font-medium mb-1 md:mb-0">전공분야</label>
                                         <div className="border rounded w-full">
                                             <div className="p-3 md:p-4 space-y-3">
-                                                {expertApp.expertAppEduReqDTOList?.map((degree, index) => (
+                                                {expertApp?.expertAppEduReqDTOList?.map((degree, index) => (
                                                     <div key={`edu-${index}`} className="flex flex-col md:flex-row md:items-center">
                                                         <div className="grid grid-cols-5 gap-2 md:gap-4 w-full md:flex-1">
                                                             <label className="col-span-1 mb-1 md:mb-0">{degree.typeNm}</label>
@@ -603,7 +619,7 @@ const ExpertListTable = () => {
                                         <label className="w-full md:w-40 font-medium mb-1 md:mb-0">경력</label>
                                         <div className="border rounded w-full">
                                             <div className="p-3 md:p-4 space-y-3">
-                                                {expertApp.expertAppCareerReqDTOList?.map((career, index) => (
+                                                {expertApp?.expertAppCareerReqDTOList?.map((career, index) => (
                                                     <div key={`career-${index}`} className="flex flex-col md:flex-row md:items-center">
                                                         <label className="w-full md:w-28 mb-1 md:mb-0">{career.compName}</label>
                                                         <div className="grid grid-cols-1 gap-2 md:gap-4 w-full md:flex-1">
@@ -627,7 +643,7 @@ const ExpertListTable = () => {
                                                     <div key={rowIndex} className="grid grid-cols-2 gap-2 md:gap-4 w-full md:flex-1">
                                                         {row.map((cate, idx) => {
                                                             // 체크박스 체크 여부 결정
-                                                            const isChecked = expertApp.expertAppTechMainCateReqDTOList?.some(item => item.mainCateNm === cate.mainCateNm);
+                                                            const isChecked = expertApp?.expertAppTechMainCateReqDTOList?.some(item => item.mainCateNm === cate.mainCateNm);
                                                             return (
                                                                 <label key={`${cate.mainCateNm}-${idx}`} className="flex items-center gap-2 min-w-[120px]">
                                                                     <input
@@ -650,7 +666,7 @@ const ExpertListTable = () => {
                                         <input
                                             type="text"
                                             className="form-input w-full md:flex-1 bg-gray-100 border-gray-300 rounded h-10 md:h-12 text-center"
-                                            value={expertApp.cnsutAreas || ''}
+                                            value={expertApp?.cnsutAreas || ''}
                                             readOnly
                                         />
                                     </div>
@@ -665,7 +681,7 @@ const ExpertListTable = () => {
                                         <div className="space-y-3 md:space-y-4">
                                             <h3 className="text-base md:text-lg font-bold mb-3 md:mb-4 text-center">승인정보</h3>
                                             {[
-                                                { label: '승인여부', options: ['미승인', '승인', '반려'], codes: [295, 296, 297], name: 'approval', value: expertApp.statusCd},
+                                                { label: '승인여부', options: ['미승인', '승인', '반려'], codes: [295, 296, 297], name: 'approval', value: expertApp?.statusCd || 0},
                                             ].map((item, idx) => (
                                                 <div className="flex flex-col md:flex-row md:items-center" key={idx}>
                                                     <label className="w-full md:w-32 font-medium mb-1 md:mb-0">{item.label}</label>
@@ -678,7 +694,7 @@ const ExpertListTable = () => {
                                                                         type="radio"
                                                                         name={item.name}
                                                                         className="form-radio cursor-default"
-                                                                        checked={isChecked}
+                                                                        checked={item.value === item.codes[index]}
                                                                     />
                                                                     <span className="text-sm md:text-base">{option}</span>
                                                                 </label>
@@ -696,7 +712,7 @@ const ExpertListTable = () => {
                                                     type="text"
                                                     className="form-input w-full md:flex-1 bg-gray-100 border-gray-300 rounded"
                                                     placeholder="YYYY-MM-DD"
-                                                    value={expertApp.createdDate ? new Date(expertApp.createdDate).toISOString().split('T')[0].replace(/-/g, '-') : ''}
+                                                    value={expertApp?.createdDate ? new Date(expertApp.createdDate).toISOString().split('T')[0].replace(/-/g, '-') : ''}
                                                     readOnly
                                                 />
                                             </div>
@@ -707,7 +723,7 @@ const ExpertListTable = () => {
                                                     type="text"
                                                     className="form-input w-full md:flex-1 bg-gray-100 border-gray-300 rounded"
                                                     placeholder="YYYY-MM-DD"
-                                                    value={expertApp.approvalDate ? new Date(expertApp.approvalDate).toISOString().split('T')[0].replace(/-/g, '-') : ''}
+                                                    value={expertApp?.approvalDate ? new Date(expertApp.approvalDate).toISOString().split('T')[0].replace(/-/g, '-') : ''}
                                                     readOnly
                                                 />
                                             </div>
@@ -729,7 +745,7 @@ const ExpertListTable = () => {
                                 <div className="w-full">
                                     <div className="border rounded p-3 md:p-4">
                                         <div className="space-y-3 md:space-y-4">
-                                            <h3 className="text-base md:text-lg font-bold mb-3 md:mb-4 text-center">추가 정보</h3>
+                                            <h3 className="text-base md:text-lg font-bold mb-3 md:mb-4 text-center">추가정보</h3>
                                             {[
                                                 { label: '외부공개', options: ['공개', '미공개'], codes: [299, 300], name: 'publicFlag', value: expertApp.publicFlagCd || 0},
                                                 { label: '전문가 분류', options: ['내부전문가', '외부전문가'], codes: [302, 303], name: 'type', value: expertApp.typeCd || 0},
@@ -803,7 +819,10 @@ const ExpertListTable = () => {
                                         >
                                             저장
                                         </button>
-                                        <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => setShowDetails(false)}>
+                                        <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => {
+                                            handleInitExpert();
+                                            setShowDetails(false);
+                                        }}>
                                             목록
                                         </button>
                                     </div>
