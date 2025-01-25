@@ -75,7 +75,6 @@ const UtilizationMap = () => {
 
     const cols = [
         { accessor: 'title', title: '제목' },
-        { accessor: 'version', title: '버전' },
     ];
     
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);

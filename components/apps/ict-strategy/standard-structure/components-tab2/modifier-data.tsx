@@ -16,16 +16,16 @@ interface EntryData {
     entryId: number;
     levelId: number;
     levelInfos: LevelInfo[];
-    stdOrg: string;
-    stdOrg1: string;
-    stdOrg2: string;
+    stdOrg: string | null;
+    stdOrg1: string | null;
+    stdOrg2: string | null;
     stdOrg3: string | null;
     stdNum: string;
     stdName: string;
     stdDesc: string;
-    url: string;
+    url: string | null;
     acceptedYear: string;
-    fusionService: string | null;
+    fusionService: number | null;
     displayOrder: number;
 }
 
@@ -66,15 +66,16 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
 
         const request: UpdateEntryRequest = {
             entryId: row.entryId,
-            stdOrg1: row.stdOrg && row.stdOrg.split(' ')[0] ? row.stdOrg.split(' ')[0] : '',
-            stdOrg2: row.stdOrg && row.stdOrg.split(' ').length > 1 ? row.stdOrg.split(' ')[1] : '',
-            stdOrg3: row.stdOrg && row.stdOrg.split(' ').length > 2 ? row.stdOrg.split(' ')[2] : '',
+            // stdOrg: row.stdOrg || '',
+            stdOrg1: row.stdOrg && row.stdOrg.split(' ')[0] ? row.stdOrg.split(' ')[0] : null,
+            stdOrg2: row.stdOrg && row.stdOrg.split(' ').length > 1 ? row.stdOrg.split(' ')[1] : null,
+            stdOrg3: row.stdOrg && row.stdOrg.split(' ').length > 2 ? row.stdOrg.split(' ')[2] : null,
             stdNum: row.stdNum,
             stdName: row.stdName,
             stdDesc: row.stdDesc,
-            url: row.url ? row.url : "",
+            url: row.url ? row.url : null,
             acceptedYear: row.acceptedYear,
-            fusionService: row.fusionService ? Number(row.fusionService) : '',
+            fusionService: row.fusionService ? Number(row.fusionService) : null,
         };
 
         const response = await updateEntry(request);
