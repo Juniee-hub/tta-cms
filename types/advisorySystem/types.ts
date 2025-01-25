@@ -1,5 +1,6 @@
 import { number } from "yup";
 
+/// 회원관리 - 기업
 export interface Pageable {
     sort: Sort;
     pageNumber: number;
@@ -99,6 +100,7 @@ export interface GetCompAppResponse {
     filePath: string;
 }
 
+/// 회원관리 - 기업 담당자
 export interface CompManagers {
     memberId: string;
     name: string;
@@ -148,7 +150,7 @@ export interface GetChangeManagerResponse extends GetCompManagerResponse {
 }
 
 
-
+/// 회원관리 - 전문가
 export interface GetExpertsResponse {
     content: Experts[];
     pageable: Pageable;
@@ -284,4 +286,28 @@ export interface SubCateList {
     subMainCateId: number;
     subCateCd: number;
     subCateNm: string;
+}
+
+/// 회원관리 - 관리자
+export interface Admins {
+    adminId: string;
+    name: string;
+    department: string;
+    mobileHead: string;
+    mobileMid: string;
+    mobileTail: string;
+}
+
+export interface GetAdminsResponse {
+    content: Admins[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    sort: Sort;
+    size: number;
+    number: number;
+    empty: boolean;
 }

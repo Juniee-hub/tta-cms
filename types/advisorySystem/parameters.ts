@@ -1,3 +1,4 @@
+/// 회원관리 - 기업
 export interface GetCompsRequestDTO {
     compName: null;
     compNum: null;
@@ -20,6 +21,7 @@ export interface UpdateCompStatusRequestDTO {
     rejectReason: string;
 }
 
+/// 회원관리 - 기업 담당자
 export interface GetCompManagersRequestDTO {
     name: string | null;
     department: string | null;
@@ -42,6 +44,7 @@ export interface CompManagerMemberId {
     memberId: string;
 }
 
+/// 회원관리 - 전문가
 export interface GetExpertsRequestDTO {
     name: string | null;
     userId: string | null;
@@ -74,4 +77,16 @@ export interface UpdateExpertAdditionalInfoRequestDTO extends GetExpertIdRequest
 
 export interface DownloadExcelExpertRequestDTO extends GetExpertsRequestDTO {
     expertList: [];
+}
+
+/// 회원관리 - 관리자
+export interface GetAdminsRequestDTO {
+    adminId: string;
+    department: string;
+    phoneNumber: string;
+}
+
+export interface CreateAdminTransferRequestDTO {
+    originAdminId: string;
+    targetAdminId: string;
 }

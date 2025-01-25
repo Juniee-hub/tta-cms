@@ -8,7 +8,8 @@ import {
     GetExpertsResponse,
     GetExpertLogResponse,
     GetExpertAppResponse,
-    GetAllMainCateResponse
+    GetAllMainCateResponse,
+    GetAdminsResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -23,7 +24,9 @@ import {
     GetAllMainCateRequestDTO,
     UpdateExpertStatusRequestDTO,
     UpdateExpertAdditionalInfoRequestDTO,
-    DownloadExcelExpertRequestDTO
+    DownloadExcelExpertRequestDTO,
+    GetAdminsRequestDTO,
+    CreateAdminTransferRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -123,6 +126,17 @@ export const useApiAdvisorySystem = () => {
         return postData<Blob>(url, request);
     };
 
+    // 회원관리-관리자
+    const postGetAdmins = async (request: GetAdminsRequestDTO, page = 0, size = 20): Promise<GetAdminsResponse> => {
+        const url = `/api/v1/cnsut/cms/admins/get-admins?page=${page}&size=${size}`;
+        return postData<GetAdminsResponse>(url, request);
+    };
+
+    const postCreateAdminTransfer = async (request: CreateAdminTransferRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/admins/create-admin-transfer`;
+        return postData<any>(url, request);
+    };
+
     // const postUpdateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
     //     const formData = createFormData(file, reqDTO, "file");
     //     return postData<any>('/api/v1/strategy/cms/utilizationmaps/details/update-detail', formData, 'multipart/form-data');
@@ -188,7 +202,9 @@ export const useApiAdvisorySystem = () => {
         postGetAllMainCate,
         postUpdateExpertStatus,
         postUpdateExpertAdditionalInfo,
-        postExpertDownloadExcel
+        postExpertDownloadExcel,
+        postGetAdmins,
+        postCreateAdminTransfer
     };
 };
 
