@@ -10,26 +10,9 @@ import { useSelector } from 'react-redux';
 import { Dialog, Transition } from '@headlessui/react';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { GetAdminsResponse, Pageable, Admins } from '@/types/advisorySystem/types';
+import { Admins } from '@/types/advisorySystem/types';
 import { GetAdminsRequestDTO, CreateAdminTransferRequestDTO } from '@/types/advisorySystem/parameters';
 
-
-interface TableRecord {
-    number: number;
-    name: string;
-    id: string;
-    department_name: string;
-    contact: string;
-    selected: boolean;
-}
-
-const rowData = [
-    { number: 1, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-];
-
-const rowData2 = [
-    { number: 1, name: `성명`, id: `아이디`, department_name: `부서명`, contact: `010-0000-0000`, selected: true },
-];
 
 const EnterpriseListTable = () => {
     const [page, setPage] = useState(1);
@@ -46,13 +29,6 @@ const EnterpriseListTable = () => {
     const [targetAdmin, setTargetAdmin] = useState<string | null>(null);
     const [targetTotalRecords, setTargetTotalRecords] = useState(0);
 
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-
-    // show/hide
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
-    const [selectedRow, setSelectedRow] = useState<TableRecord | null>(null);
-    const [records, setRecords] = useState<TableRecord[]>(recordsData);
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
         direction: 'asc',
@@ -61,17 +37,9 @@ const EnterpriseListTable = () => {
         columnAccessor: 'id',
         direction: 'asc',
     });
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [modal, setModal] = useState(false);
 
-    
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
+
     
     const { postGetAdmins, postCreateAdminTransfer } = useApiAdvisorySystem();
     
@@ -236,31 +204,31 @@ const EnterpriseListTable = () => {
                             {
                                 accessor: 'rowNum',
                                 title: '번호',
-                                sortable: true,
+                                sortable: false,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'name',
                                 title: '성명',
-                                sortable: true,
+                                sortable: false,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'adminId',
                                 title: '아이디',
-                                sortable: true,
+                                sortable: false,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'department',
                                 title: '부서명',
-                                sortable: true,
+                                sortable: false,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'mobile',
                                 title: '연락처',
-                                sortable: true,
+                                sortable: false,
                                 textAlign: 'center',
                                 render: (row) => {
                                     return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
@@ -400,31 +368,31 @@ const EnterpriseListTable = () => {
                                                         {
                                                             accessor: 'rowNum',
                                                             title: '번호',
-                                                            sortable: true,
+                                                            sortable: false,
                                                             textAlign: 'center',
                                                         },
                                                         {
                                                             accessor: 'name',
                                                             title: '성명',
-                                                            sortable: true,
+                                                            sortable: false,
                                                             textAlign: 'center',
                                                         },
                                                         {
                                                             accessor: 'adminId',
                                                             title: '아이디',
-                                                            sortable: true,
+                                                            sortable: false,
                                                             textAlign: 'center',
                                                         },
                                                         {
                                                             accessor: 'department',
                                                             title: '부서명',
-                                                            sortable: true,
+                                                            sortable: false,
                                                             textAlign: 'center',
                                                         },
                                                         {
                                                             accessor: 'mobile',
                                                             title: '연락처',
-                                                            sortable: true,
+                                                            sortable: false,
                                                             textAlign: 'center',
                                                             render: (row) => {
                                                                 return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;

@@ -8,202 +8,82 @@ import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-// interface TableRecord {
-//     id: number;
-//     number: string;
-//     datasubject: string;
-//     datasubjectname: string;
-//     handlerinformationid: string;
-//     handlerinformationname: string;
-//     workperformed: string;
-//     purpose: string;
-//     accesslocation: string;
-//     accessdatetime: string;
-// }
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { UserInfoAuditLogs } from '@/types/advisorySystem/types';
+import { GetUserInfoAuditLogsRequestDTO } from '@/types/advisorySystem/parameters';
 
-const rowData = [
-    {
-        id: 1,
-        number: '413',
-        datasubject: 'yjyjoo99',
-        datasubjectname: '',
-        handlerinformationid: 'ykhan',
-        handlerinformationname: '한윤경',
-        workperformed: '수정',
-        purpose: '회원정보변경조회',
-        accesslocation: '10.10.11.86',
-        accessdatetime: '2024-08~~~',
-    },
-    {
-        id: 1,
-        number: '413',
-        datasubject: 'yjyjoo99',
-        datasubjectname: '',
-        handlerinformationid: 'ykhan',
-        handlerinformationname: '한윤경',
-        workperformed: '수정',
-        purpose: '회원정보변경조회',
-        accesslocation: '10.10.11.86',
-        accessdatetime: '2024-08~~~',
-    }, {
-        id: 1,
-        number: '413',
-        datasubject: 'yjyjoo99',
-        datasubjectname: '',
-        handlerinformationid: 'ykhan',
-        handlerinformationname: '한윤경',
-        workperformed: '수정',
-        purpose: '비밀번호 변경',
-        accesslocation: '10.10.11.86',
-        accessdatetime: '2024-08~~~',
-    }, {
-        id: 1,
-        number: '413',
-        datasubject: 'yjyjoo99',
-        datasubjectname: '',
-        handlerinformationid: 'ykhan',
-        handlerinformationname: '한윤경',
-        workperformed: '수정',
-        purpose: '회원정보변경조회',
-        accesslocation: '10.10.11.86',
-        accessdatetime: '2024-08~~~',
-    }, {
-        id: 1,
-        number: '413',
-        datasubject: 'yjyjoo99',
-        datasubjectname: '',
-        handlerinformationid: 'ykhan',
-        handlerinformationname: '한윤경',
-        workperformed: '수정',
-        purpose: '회원정보변경조회',
-        accesslocation: '10.10.11.86',
-        accessdatetime: '2024-08~~~',
-    }, {
-        id: 1,
-        number: '413',
-        datasubject: 'yjyjoo99',
-        datasubjectname: '',
-        handlerinformationid: 'ykhan',
-        handlerinformationname: '한윤경',
-        workperformed: '수정',
-        purpose: '회원정보변경조회',
-        accesslocation: '10.10.11.86',
-        accessdatetime: '2024-08~~~',
-    }, {
-        id: 1,
-        number: '413',
-        datasubject: 'yjyjoo99',
-        datasubjectname: '',
-        handlerinformationid: 'ykhan',
-        handlerinformationname: '한윤경',
-        workperformed: '수정',
-        purpose: '회원정보변경조회',
-        accesslocation: '10.10.11.86',
-        accessdatetime: '2024-08~~~',
-    }, {
-        id: 1,
-        number: '413',
-        datasubject: 'yjyjoo99',
-        datasubjectname: '',
-        handlerinformationid: 'ykhan',
-        handlerinformationname: '한윤경',
-        workperformed: '수정',
-        purpose: '회원정보변경조회',
-        accesslocation: '10.10.11.86',
-        accessdatetime: '2024-08~~~',
-    }, {
-        id: 1,
-        number: '413',
-        datasubject: 'yjyjoo99',
-        datasubjectname: '',
-        handlerinformationid: 'ykhan',
-        handlerinformationname: '한윤경',
-        workperformed: '수정',
-        purpose: '비밀번호 변경',
-        accesslocation: '10.10.11.86',
-        accessdatetime: '2024-08~~~',
-    }, {
-        id: 1,
-        number: '413',
-        datasubject: 'yjyjoo99',
-        datasubjectname: '',
-        handlerinformationid: 'ykhan',
-        handlerinformationname: '한윤경',
-        workperformed: '수정',
-        purpose: '회원정보변경조회',
-        accesslocation: '10.10.11.86',
-        accessdatetime: '2024-08~~~',
-    }, {
-        id: 1,
-        number: '413',
-        datasubject: 'yjyjoo99',
-        datasubjectname: '',
-        handlerinformationid: 'ykhan',
-        handlerinformationname: '한윤경',
-        workperformed: '수정',
-        purpose: '비밀번호 변경',
-        accesslocation: '10.10.11.86',
-        accessdatetime: '2024-08~~~',
-    }, {
-        id: 1,
-        number: '413',
-        datasubject: 'yjyjoo99',
-        datasubjectname: '',
-        handlerinformationid: 'ykhan',
-        handlerinformationname: '한윤경',
-        workperformed: '수정',
-        purpose: '비밀번호 변경',
-        accesslocation: '10.10.11.86',
-        accessdatetime: '2024-08~~~',
-    },
-];
 
 const PersonalInfoAccessHistoryTable = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-
-    // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    // const [recordsData, setRecordsData] = useState(initialRecords);
-    const [search, setSearch] = useState('');
+    const [userInfoAuditLogs, setUserInfoAuditLogs] = useState<UserInfoAuditLogs[]>([]);
+    const [totalRecords, setTotalRecords] = useState(0);
+
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
         direction: 'asc',
     });
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
 
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
+    const { postGetUserInfoAuditLogs } = useApiAdvisorySystem();
+
+    const colsTaskType = [
+        { accessor: '', title: '전체' },
+        { accessor: '수행업무', title: '수행업무' },
+        { accessor: '등록', title: '등록' },
+        { accessor: '수정', title: '수정' },
+        { accessor: '삭제', title: '삭제' },
+        { accessor: '열람', title: '열람' },
+        { accessor: '로그인', title: '로그인' },
+        { accessor: '이동', title: '이동' },
+        { accessor: '복사', title: '복사' },
+        { accessor: '영구삭제', title: '영구삭제' },
+        { accessor: '복원', title: '복원' },
+    ];
 
     const cols = [
-        { accessor: 'turn', title: '순번' },
-        { accessor: 'title', title: '제목' },
-        { accessor: 'modificationDate', title: '수정일' },
-        { accessor: 'registrationDate', title: '등록일' },
+        { accessor: '정보주체 이름', title: '정보주체 이름' },
+        { accessor: '정보주체 ID', title: '정보주체 ID' },
+        { accessor: '취급자정보 이름', title: '취급자정보 이름' },
+        { accessor: '취급자정보 ID', title: '취급자정보 ID' },
+        { accessor: '열람목적', title: '열람목적' },
     ];
+
+
+    const [searchtypeTaskType, setSearchTypeTaskType] = useState<string>(colsTaskType[0].accessor);
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+    const [search, setSearch] = useState('');
+
+    const fetchUserInfoAuditLogsData = async (searchType = searchtype, keyword = search) => {
+        let reqDTO: GetUserInfoAuditLogsRequestDTO = {
+            taskType: searchtypeTaskType,
+            searchType: searchType,
+            keyword: keyword,
+        };
+        
+        if (keyword === null) {
+            setSearchType(null);
+        } else {
+            reqDTO[searchType] = keyword;
+        }
+
+        try {
+            const response = await postGetUserInfoAuditLogs(reqDTO, page-1, 20);
+            setUserInfoAuditLogs(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }   
+
+
+    useEffect(() => {
+        fetchUserInfoAuditLogsData();
+    }, [page]);
 
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
-
-    // useEffect(() => {
-    //     const from = (page - 1) * pageSize;
-    //     const to = from + pageSize;
-    //     setRecordsData([...initialRecords.slice(from, to)]);
-    // }, [page, pageSize, initialRecords]);
-
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
 
     return (
         <>
@@ -211,132 +91,56 @@ const PersonalInfoAccessHistoryTable = () => {
                 <>
                     <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                         <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                            {/* Dropdown */}
-                            <div className="dropdown">
-                                <Dropdown
-                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                    button={
-                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">10페이지</span>
-                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                        </div>
-                                    }
-                                >
-                                    <ul className="!min-w-[140px]">
-                                        {cols.map((col, i) => (
-                                            <li
-                                                key={i}
-                                                className="flex flex-col"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                }}
-                                            >
-                                                <div className="flex items-center px-4 py-1">
-                                                    <label className="mb-0 cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={!hideCols.includes(col.accessor)}
-                                                            className="form-checkbox"
-                                                            defaultValue={col.accessor}
-                                                            onChange={(event) => {
-                                                                setHideCols(event.target.value);
-                                                                showHideColumns(col.accessor, event.target.checked);
-                                                            }}
-                                                        />
-                                                        <span>{col.title}</span>
-                                                    </label>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </Dropdown>
-                            </div>
-                            <div className="dropdown">
-                                <Dropdown
-                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                    btnClassName="flex items-center justify-between border font-semibold border-gray-300 dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark shadow-sm hover:bg-gray-200 dark:hover:bg-[#233c5e] transition-all"
-                                    button={
-                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                        </div>
-                                    }
-                                >
-                                    <ul className="!min-w-[140px] bg-white dark:bg-[#1b2e4b] border border-gray-300 dark:border-[#253b5c] rounded-md shadow-lg py-1 text-gray-700 dark:text-white-dark">
-                                        {[
-                                            '등록',
-                                            '수정',
-                                            '삭제',
-                                            '열람',
-                                            '로그인',
-                                            '이동',
-                                            '복사',
-                                            '영구삭제',
-                                            '복원',
-                                        ].map((item, index) => (
-                                            <li
-                                                key={index}
-                                                className="flex flex-col"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    console.log(`${item} 선택됨`);
-                                                }}
-                                            >
-                                                <div className="flex items-center px-4 py-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-[#233c5e] rounded-md transition-all">
-                                                    <span>{item}</span>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </Dropdown>
-                            </div>
-                            <div className="dropdown">
-                                <Dropdown
-                                    placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                    btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                    button={
-                                        <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                            <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                            <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                        </div>
-                                    }
-                                >
-                                    <ul className="!min-w-[140px]">
-                                        {cols.map((col, i) => (
-                                            <li
-                                                key={i}
-                                                className="flex flex-col"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                }}
-                                            >
-                                                <div className="flex items-center px-4 py-1">
-                                                    <label className="mb-0 cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={!hideCols.includes(col.accessor)}
-                                                            className="form-checkbox"
-                                                            defaultValue={col.accessor}
-                                                            onChange={(event) => {
-                                                                setHideCols(event.target.value);
-                                                                showHideColumns(col.accessor, event.target.checked);
-                                                            }}
-                                                        />
-                                                        <span>{col.title}</span>
-                                                    </label>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </Dropdown>
-                            </div>
+                            <select
+                                className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                value={searchtypeTaskType}
+                                onChange={(e) => setSearchTypeTaskType(e.target.value)}
+                            >
+                                {colsTaskType.map((col, i) => (
+                                    <option key={i} value={col.accessor}>
+                                        {col.title}
+                                    </option>
+                                ))}
+                            </select>
+
+                            <select
+                                className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                value={searchtype}
+                                onChange={(e) => setSearchType(e.target.value)}
+                            >
+                                {cols.map((col, i) => (
+                                    <option key={i} value={col.accessor}>
+                                        {col.title}
+                                    </option>
+                                ))}
+                            </select>
 
                             <div className="w-full">
                                 <div className="flex">
-                                    <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                                    <input 
+                                        type="text" 
+                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                        placeholder="검색어 입력" 
+                                        value={search} 
+                                        onChange={(e) => setSearch(e.target.value)} 
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                setPage(1);
+                                                setSearch(search);
+                                                fetchUserInfoAuditLogsData();
+                                            }
+                                        }}
+                                    />
 
-                                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                    <button 
+                                        type="button" 
+                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                        onClick={() => {
+                                            setPage(1);
+                                            setSearch(search);
+                                            fetchUserInfoAuditLogsData();
+                                        }}
+                                    >
                                         검색
                                     </button>
                                 </div>
@@ -346,57 +150,66 @@ const PersonalInfoAccessHistoryTable = () => {
                     <div className="datatables">
                         <DataTable
                             className="table-hover whitespace-nowrap"
-                            records={rowData}
+                            records={userInfoAuditLogs}
                             columns={[
                                 {
-                                    accessor: 'number',
+                                    accessor: 'rowNum',
                                     title: '번호',
-                                    sortable: true,
+                                    sortable: false,
+                                    textAlign: 'center',
                                 },
                                 {
-                                    accessor: 'datasubject',
+                                    accessor: 'targetUserId',
                                     title: '정보주체',
-                                    sortable: true,
+                                    sortable: false,
+                                    textAlign: 'center',
                                 },
                                 {
-                                    accessor: 'datasubjectname',
+                                    accessor: 'targetUserName',
                                     title: '정보주체 이름',
-                                    sortable: true,
+                                    sortable: false,
+                                    textAlign: 'center',
                                 },
                                 {
-                                    accessor: 'handlerinformationid',
-                                    title: '취급자정보 ID',
-                                    sortable: true,
+                                    accessor: 'creatorId',
+                                    title: '취급자 ID',
+                                    sortable: false,
+                                    textAlign: 'center',
                                 },
                                 {
-                                    accessor: 'handlerinformationname',
-                                    title: '취급자정보 이름',
-                                    sortable: true,
+                                    accessor: 'creatorName',
+                                    title: '취급자 이름',
+                                    sortable: false,
+                                    textAlign: 'center',
                                 },
                                 {
-                                    accessor: 'workperformed',
+                                    accessor: 'taskType',
                                     title: '수행업무',
-                                    sortable: true,
+                                    sortable: false,
+                                    textAlign: 'center',
                                 },
                                 {
                                     accessor: 'purpose',
                                     title: '목적',
-                                    sortable: true,
-
+                                    sortable: false,
+                                    textAlign: 'center',
                                 },
                                 {
-                                    accessor: 'accesslocation',
+                                    accessor: 'taskUserIp',
                                     title: '접속지',
-                                    sortable: true,
+                                    sortable: false,
+                                    textAlign: 'center',
                                 },
                                 {
-                                    accessor: 'accessdatetime',
+                                    accessor: 'createdDate',
                                     title: '접속일시',
+                                    sortable: false,
+                                    textAlign: 'center',
 
                                 },
                             ]}
                             highlightOnHover
-                            totalRecords={initialRecords.length}
+                            totalRecords={totalRecords}
                             recordsPerPage={pageSize}
                             page={page}
                             onPageChange={(p) => setPage(p)}

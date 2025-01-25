@@ -17,6 +17,7 @@ export interface Sort {
 }
 
 export interface Comps {
+    rowNum: number;
     compId: number;
     compName: string;
     compNum: number;
@@ -41,6 +42,7 @@ export interface GetCompsResponse {
 }
 
 export interface CompLog {
+    rowNum: number;
     compId: number;
     title: string;
     name: string;
@@ -102,6 +104,7 @@ export interface GetCompAppResponse {
 
 /// 회원관리 - 기업 담당자
 export interface CompManagers {
+    rowNum: number;
     memberId: string;
     name: string;
     department: string;
@@ -166,6 +169,7 @@ export interface GetExpertsResponse {
 }
 
 export interface Experts {
+    rowNum: number;
     name: string;
     username: string;
     position: string;
@@ -192,6 +196,7 @@ export interface ExpertLogCateList{
 }
 
 export interface ExpertLog {
+    rowNum: number;
     cnsutTitle: string;
     compName: string;
     statusNm: number;
@@ -290,6 +295,7 @@ export interface SubCateList {
 
 /// 회원관리 - 관리자
 export interface Admins {
+    rowNum: number;
     adminId: string;
     name: string;
     department: string;
@@ -300,6 +306,33 @@ export interface Admins {
 
 export interface GetAdminsResponse {
     content: Admins[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    sort: Sort;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
+/// 회원관리 - 개인정보 열람이력 목록 조회
+export interface UserInfoAuditLogs {
+    rowNum: number;
+    taskType: string;
+    purpose: string;
+    taskUserIp: string;
+    targetUserId: string;
+    targetUserName: string;
+    creatorId: string;
+    creatorName: string;
+    createdDate: string;
+}
+
+export interface GetUserInfoAuditLogsResponse {
+    content: UserInfoAuditLogs[];
     pageable: Pageable;
     totalPages: number;
     totalElements: number;

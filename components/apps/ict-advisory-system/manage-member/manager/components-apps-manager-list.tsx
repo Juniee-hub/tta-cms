@@ -16,9 +16,6 @@ import { GetCompsRequestDTO, DownloadExcelRequestDTO, GetCompIdRequestDTO, Updat
 
 
 const ManagerListTable = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-
-    // show/hide
     const [page, setPage] = useState(1);
     const [notApproveFlag, setNotApproveFlag] = useState<string | null>(null);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
@@ -331,7 +328,7 @@ const ManagerListTable = () => {
                                     {
                                         accessor: 'statusNm',
                                         title: '승인여부',
-                                        sortable: true,
+                                        sortable: false,
                                         textAlign: 'center',
                                     },
                                     {

@@ -90,3 +90,10 @@ export interface CreateAdminTransferRequestDTO {
     originAdminId: string;
     targetAdminId: string;
 }
+
+/// 회원관리 - 개인정보 열람이력 목록 조회
+export interface GetUserInfoAuditLogsRequestDTO {
+    taskType: string;
+    searchType: string;
+    keyword: string;
+}

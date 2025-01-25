@@ -9,7 +9,8 @@ import {
     GetExpertLogResponse,
     GetExpertAppResponse,
     GetAllMainCateResponse,
-    GetAdminsResponse
+    GetAdminsResponse,
+    GetUserInfoAuditLogsResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -26,7 +27,8 @@ import {
     UpdateExpertAdditionalInfoRequestDTO,
     DownloadExcelExpertRequestDTO,
     GetAdminsRequestDTO,
-    CreateAdminTransferRequestDTO
+    CreateAdminTransferRequestDTO,
+    GetUserInfoAuditLogsRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -131,10 +133,16 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/admins/get-admins?page=${page}&size=${size}`;
         return postData<GetAdminsResponse>(url, request);
     };
-
+    
     const postCreateAdminTransfer = async (request: CreateAdminTransferRequestDTO): Promise<any> => {
         const url = `/api/v1/cnsut/cms/admins/create-admin-transfer`;
         return postData<any>(url, request);
+    };
+    
+    // 회원관리-개인정보 열람이력 목록 조회
+    const postGetUserInfoAuditLogs = async (request: GetUserInfoAuditLogsRequestDTO, page = 0, size = 20): Promise<GetUserInfoAuditLogsResponse> => {
+        const url = `/api/v1/cnsut/cms/users/get-user-info-audit-logs?page=${page}&size=${size}`;
+        return postData<GetUserInfoAuditLogsResponse>(url, request);
     };
 
     // const postUpdateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
@@ -204,7 +212,8 @@ export const useApiAdvisorySystem = () => {
         postUpdateExpertAdditionalInfo,
         postExpertDownloadExcel,
         postGetAdmins,
-        postCreateAdminTransfer
+        postCreateAdminTransfer,
+        postGetUserInfoAuditLogs
     };
 };
 
