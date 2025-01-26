@@ -96,6 +96,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     // Table Columns
     const cols = [
         { accessor: 'title', title: '제목' },
+        { accessor: 'version', title: '버전' },
     ];
 
     // Functions

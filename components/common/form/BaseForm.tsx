@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode, useState, useEffect, useRef } from 'react';
 import { z } from 'zod';
 import React from 'react';
 
@@ -20,6 +20,31 @@ export function BaseForm<T extends z.ZodType>({
     fieldConfigs = {},
 }: BaseFormProps<T>) {
     const [errors, setErrors] = useState<Record<string, string>>({});
+    const formRef = useRef<HTMLFormElement>(null);
+
+    useEffect(() => {
+        // Add small delay to ensure all inputs are rendered
+        const timeoutId = setTimeout(() => {
+            if (formRef.current) {
+                const inputs = formRef.current.querySelectorAll('input:not([type="hidden"]), textarea, select');
+                for (let i = 0; i < inputs.length; i++) {
+                    const input = inputs[i];
+                    const fieldName = input.getAttribute('name');
+                    if (fieldName) {
+                        const fieldConfig = fieldConfigs[fieldName];
+                        if (!fieldConfig?.type || fieldConfig.type !== 'date') {
+                            if (document.activeElement !== input) {
+                                (input as HTMLElement).focus();
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }, 100);
+
+        return () => clearTimeout(timeoutId);
+    }, []); // Only run on mount
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -89,7 +114,7 @@ export function BaseForm<T extends z.ZodType>({
     });
 
     return (
-        <form onSubmit={handleSubmit} className={className}>
+        <form ref={formRef} onSubmit={handleSubmit} className={className}>
             {childrenWithErrors}
         </form>
     );

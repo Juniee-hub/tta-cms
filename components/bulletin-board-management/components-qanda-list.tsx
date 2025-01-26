@@ -13,6 +13,7 @@ import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
 import { useApiPortals } from '@/services/portals';
 import { GetBoardsItem, GetBoardsResponse } from '@/types/portals/types';
+import TableEmpty from '../TableEmpty';
 
 const rowData = [
     { turn: '57', status: '답변대기', title: '표준기술 자문전문가 등록', author: '김철수', dateIssue: '2024.08', description: '등록시 입력된 Q 내용' },
@@ -335,6 +336,7 @@ const ComponentsQAndAList = () => {
                     <DataTable
                         className="table-hover whitespace-nowrap"
                         records={recordsData as any[]}
+                        emptyState={<TableEmpty />}
                         columns={[
                             {
                                 accessor: 'order',

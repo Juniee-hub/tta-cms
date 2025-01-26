@@ -16,16 +16,16 @@ interface EntryData {
     entryId: number;
     levelId: number;
     levelInfos: LevelInfo[];
-    stdOrg: string;
-    stdOrg1: string;
-    stdOrg2: string;
+    stdOrg: string | null;
+    stdOrg1: string | null;
+    stdOrg2: string | null;
     stdOrg3: string | null;
     stdNum: string;
     stdName: string;
     stdDesc: string;
-    url: string;
+    url: string | null;
     acceptedYear: string;
-    fusionService: string | null;
+    fusionService: number | null;
     displayOrder: number;
 }
 
@@ -61,20 +61,31 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
         }
         setSearch(key); // Update the search state
     };
-
     const handleUpdateEntry = async (row: EntryData) => {
 
+        const currentRecord = recordsData.find((record: EntryData) => record.entryId === row.entryId);
+        
+        if (!currentRecord) return;
+
+        let fusionServiceValue = currentRecord.fusionService;
+        if (mainCodeList && mainCodeList.length > 0 && 
+            typeof currentRecord.fusionService === 'string' && 
+            isNaN(Number(currentRecord.fusionService))) {
+            const selectedCode = mainCodeList.find(code => code.codeNameKR === currentRecord.fusionService);
+            fusionServiceValue = selectedCode?.codeId || null;
+        }
+
         const request: UpdateEntryRequest = {
-            entryId: row.entryId,
-            stdOrg1: row.stdOrg && row.stdOrg.split(' ')[0] ? row.stdOrg.split(' ')[0] : '',
-            stdOrg2: row.stdOrg && row.stdOrg.split(' ').length > 1 ? row.stdOrg.split(' ')[1] : '',
-            stdOrg3: row.stdOrg && row.stdOrg.split(' ').length > 2 ? row.stdOrg.split(' ')[2] : '',
-            stdNum: row.stdNum,
-            stdName: row.stdName,
-            stdDesc: row.stdDesc,
-            url: row.url ? row.url : "",
-            acceptedYear: row.acceptedYear,
-            fusionService: row.fusionService ? Number(row.fusionService) : '',
+            entryId: currentRecord.entryId,
+            stdOrg1: currentRecord.stdOrg && currentRecord.stdOrg.split(' ')[0] ? currentRecord.stdOrg.split(' ')[0] : null,
+            stdOrg2: currentRecord.stdOrg && currentRecord.stdOrg.split(' ').length > 1 ? currentRecord.stdOrg.split(' ')[1] : null,
+            stdOrg3: currentRecord.stdOrg && currentRecord.stdOrg.split(' ').length > 2 ? currentRecord.stdOrg.split(' ')[2] : null,
+            stdNum: currentRecord.stdNum,
+            stdName: currentRecord.stdName,
+            stdDesc: currentRecord.stdDesc,
+            url: currentRecord.url ? currentRecord.url : null,
+            acceptedYear: currentRecord.acceptedYear,
+            fusionService: fusionServiceValue,
         };
 
         const response = await updateEntry(request);
@@ -336,10 +347,11 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                         return (
                                             <select
                                                 className="form-select min-w-[200px]"
-                                                value={row.fusionService || ''}
+                                                value={mainCodeList && mainCodeList.length > 0 ? mainCodeList.find(code => code.codeId === row.fusionService)?.codeNameKR || row.fusionService || '' : ''}
                                                 onChange={(e) => {
+                                                    const selectedCode = mainCodeList.find(code => code.codeNameKR === e.target.value);
                                                     const updatedRecords = recordsData.map((record) =>
-                                                        record.entryId === row.entryId ? { ...record, fusionService: e.target.value } : record
+                                                        record.entryId === row.entryId ? { ...record, fusionService: selectedCode?.codeId || null } : record
                                                     );
                                                     setRecordsData(updatedRecords);
                                                 }}
@@ -347,7 +359,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                                 <option value="" hidden={true}>융합서비스 선택</option>
                                                 {mainCodeList && mainCodeList.length > 0 ? (
                                                     mainCodeList.map((code) => (
-                                                        <option key={code.codeId} value={code.codeId}>
+                                                        <option key={code.codeNameKR} value={code.codeNameKR}>
                                                             {code.codeNameKR}
                                                         </option>
                                                     ))

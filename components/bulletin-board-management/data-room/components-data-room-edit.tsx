@@ -1,0 +1,286 @@
+import { Dialog, Transition } from '@headlessui/react';
+import { Fragment, useEffect, useState } from 'react';
+import IconX from '@/components/icon/icon-x';
+import { BaseForm } from '@/components/common/form/BaseForm';
+import { DataRoomUpdateFormSchema, DataRoomUpdateFormType } from '@/types/bulletin-board/schema';
+import { useZodForm } from '@/hooks/useZodForm';
+import FileAttachment from '@/components/common/form/FileAttachment';
+
+interface EditProps {
+    isOpen: boolean;
+    onClose: () => void;
+    onSubmit: (data: DataRoomUpdateFormType) => void;
+    initialData: DataRoomUpdateFormType;
+    onDelete: (boardId: number) => void;
+}
+
+const ComponentsDataRoomEdit = ({
+    isOpen,
+    onClose,
+    onSubmit,
+    initialData,
+    onDelete,
+}: EditProps) => {
+    const [formData, setFormData] = useState<DataRoomUpdateFormType>(initialData);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [newFiles, setNewFiles] = useState<File[]>([]);
+    const [deleteModal, setDeleteModal] = useState(false);
+    
+    const { getFieldConfigs, generateFormField } = useZodForm(DataRoomUpdateFormSchema);
+
+    const handleChange = (field: keyof DataRoomUpdateFormType) => (value: any) => {
+        const newValue = value?.target?.value !== undefined ? value.target.value : value;
+        setFormData(prev => ({
+            ...prev,
+            [field]: newValue
+        }));
+        setErrors(prev => ({
+            ...prev,
+            [field]: ''
+        }));
+    };
+
+    const handleFileAdd = (file: File) => {
+        setNewFiles(prev => [...prev, file]);
+    };
+
+    const handleFileRemove = (file: any) => {
+        if (file instanceof File) {
+            setNewFiles(prev => prev.filter(f => f !== file));
+        } else {
+            setFormData(prev => ({
+                ...prev,
+                files: prev.files?.filter(f => f.fileId !== file.fileId) || []
+            }));
+        }
+    };
+
+    const handleDeleteIdChange = (deleteFileIds: string) => {
+        setFormData(prev => ({
+            ...prev,
+            deleteFileId: deleteFileIds
+        }));
+    };
+
+    const fieldConfigs = getFieldConfigs({
+        additionalProps: {
+            boardId: {
+                type: 'hidden',
+                value: initialData.boardId
+            },
+            title: {
+                type: 'text',
+                placeholder: '제목을 입력해주세요',
+            },
+            content: {
+                type: 'textarea',
+                placeholder: '자료 상세설명을 입력해주세요',
+            },
+            deleteFileId: {
+                type: 'hidden',
+                value: initialData.deleteFileId
+            }
+        }
+    });
+
+    const handleDelete = () => {
+        setDeleteModal(true);
+    };
+
+    const handleConfirmDelete = async () => {
+        await onDelete(initialData.boardId);
+        setDeleteModal(false);
+    };
+
+    const handleSubmit = async (data: DataRoomUpdateFormType) => {
+        try {
+            const fileData = newFiles.map(file => ({
+                fileName: file.name,
+                fileSize: file.size,
+                file: file
+            }));
+            
+            const submitData = {
+                ...data,
+                files: fileData
+            };
+            await onSubmit(submitData);
+        } catch (error) {
+            console.error('Form submission error:', error);
+        }
+    };
+
+    const renderFormFields = () => {
+        return (
+            <>
+                {Object.entries(fieldConfigs).map(([fieldName, config]) => {
+                    const key = fieldName as keyof DataRoomUpdateFormType;
+                    if (key === 'files') return null;
+                    return (
+                        <div key={key}>
+                            {generateFormField(
+                                fieldName,
+                                config,
+                                formData[key] || '',
+                                (e: any) => handleChange(key)(
+                                    e?.target?.value !== undefined ? e.target.value : e
+                                ),
+                                errors[key]
+                            )}
+                        </div>
+                    );
+                })}
+                
+                <FileAttachment
+                    files={formData.files || []}
+                    newFiles={newFiles}
+                    deleteFileIds={formData.deleteFileId || ''}
+                    onFileAdd={handleFileAdd}
+                    onFileRemove={handleFileRemove}
+                    onDeleteIdChange={handleDeleteIdChange}
+                />
+            </>
+        );
+    };
+
+    const handleReset = () => {
+        setErrors({});
+        setNewFiles([]);
+    };
+
+    const handleCancel = () => {
+        handleReset();
+        onClose();
+    };
+
+    useEffect(() => {
+        setFormData(initialData);
+        setNewFiles([]);
+    }, [initialData]);
+
+    return (
+        <>
+        <Transition appear show={isOpen} as={Fragment}>
+            <Dialog as="div" open={isOpen} onClose={onClose} className="relative z-50">
+                <Transition.Child
+                    as={Fragment}
+                    enter="ease-out duration-300"
+                    enterFrom="opacity-0"
+                    enterTo="opacity-100"
+                    leave="ease-in duration-200"
+                    leaveFrom="opacity-100"
+                    leaveTo="opacity-0"
+                >
+                    <div className="fixed inset-0 bg-[black]/60" />
+                </Transition.Child>
+
+                <div className="fixed inset-0 overflow-y-auto">
+                    <div className="flex min-h-full items-center justify-center px-4 py-8">
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0 scale-95"
+                            enterTo="opacity-100 scale-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100 scale-100"
+                            leaveTo="opacity-0 scale-95"
+                        >
+                            <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                <button
+                                    type="button"
+                                    onClick={handleCancel}
+                                    className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                >
+                                    <IconX />
+                                </button>
+                                <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
+                                    자료실 수정
+                                </div>
+                                <div className="p-5">
+                                    <BaseForm
+                                        schema={DataRoomUpdateFormSchema}
+                                        onSubmit={handleSubmit}
+                                        className="space-y-4"
+                                        onError={setErrors}
+                                        fieldConfigs={fieldConfigs}
+                                    >
+                                        {renderFormFields()}
+
+                                        <div className="mt-8 flex items-center justify-end gap-4">
+                                            <button type="button" className="btn btn-outline-dark" onClick={handleCancel}>
+                                                취소
+                                            </button>
+                                            <button type="button" className="btn btn-danger" onClick={handleDelete}>
+                                                삭제
+                                            </button>
+                                            <button type="submit" className="btn btn-primary">
+                                                수정
+                                            </button>
+                                        </div>
+                                    </BaseForm>
+                                </div>
+                            </Dialog.Panel>
+                        </Transition.Child>
+                    </div>
+                </div>
+            </Dialog>
+        </Transition>
+        <Transition appear show={deleteModal} as={Fragment}>
+            <Dialog as="div" open={deleteModal} onClose={() => setDeleteModal(false)}>
+                <Transition.Child
+                    as={Fragment}
+                    enter="ease-out duration-300"
+                    enterFrom="opacity-0"
+                    enterTo="opacity-100"
+                    leave="ease-in duration-200"
+                    leaveFrom="opacity-100"
+                    leaveTo="opacity-0"
+                >
+                    <div className="fixed inset-0" />
+                </Transition.Child>
+                <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                    <div className="flex min-h-screen items-center justify-center px-4">
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0 scale-95"
+                            enterTo="opacity-100 scale-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100 scale-100"
+                            leaveTo="opacity-0 scale-95"
+                        >
+                            <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                <button
+                                    type="button"
+                                    onClick={() => setDeleteModal(false)}
+                                    className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                >
+                                    <IconX />
+                                </button>
+                                <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 text-center mt-2">
+                                    삭제 확인
+                                </div>
+                                <div className="p-5">
+                                    <p className="text-center">
+                                        해당 자료를 삭제하시겠습니까?
+                                    </p>
+                                    <div className="mt-8 flex items-center justify-end">
+                                        <button type="button" className="btn btn-danger ltr:ml-4 rtl:mr-4" onClick={handleConfirmDelete}>
+                                            확인
+                                        </button>
+                                        <button type="button" className="btn btn-outline-dark ltr:ml-2 rtl:mr-2" onClick={() => setDeleteModal(false)}>
+                                            취소
+                                        </button>
+                                    </div>
+                                </div>
+                            </Dialog.Panel>
+                        </Transition.Child>
+                    </div>
+                </div>
+            </Dialog>
+        </Transition>
+        </>
+    );
+};
+
+export default ComponentsDataRoomEdit; 

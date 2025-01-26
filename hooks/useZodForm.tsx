@@ -178,7 +178,6 @@ export const useZodForm = (schema: z.ZodObject<any>) => {
         }
       }
     }
-    console.log(configs);
     if(additionalProps) {
       for (const [key, value] of Object.entries(additionalProps)) {
         configs[key] = {
@@ -187,7 +186,6 @@ export const useZodForm = (schema: z.ZodObject<any>) => {
         };
       }
     }
-    console.log(configs);
     return configs;
   };
 

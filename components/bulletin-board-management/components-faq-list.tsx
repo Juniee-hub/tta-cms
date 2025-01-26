@@ -9,13 +9,14 @@ import { Answer, GetBoardsItem } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { DataTable } from 'mantine-datatable';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import IconX from '../icon/icon-x';
 import ComponentsFaqRegister from './components-faq-register';
 import ComponentsFaqEdit from './components-faq-edit';
 import { FaqFormType } from '@/types/bulletin-board/schema';
+import TableEmpty from '../TableEmpty';
 
 const ComponentsFaqList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -135,33 +136,6 @@ const ComponentsFaqList = () => {
         setParams((prevParams) => ({ ...prevParams, [id]: value }));
     };
 
-    const handleTitleClick = async (boardId: number) => {
-        try {
-            const [boardDetails, answersResponse] = await Promise.all([handleGetBoard(boardId), postGetAnswers({ boardId })]);
-            setModeEdit(true);
-
-            if (boardDetails && answersResponse.length > 0) {
-                setParams({
-                    ...defaultParams,
-                    ...boardDetails,
-                    answer: answersResponse[0].answer,
-                    answerId: answersResponse[0].answerId,
-                });
-                setDate1(new Date(boardDetails.createdDate));
-                setDate(new Date(boardDetails.updatedDate));
-            } else if (boardDetails) {
-                setParams({
-                    ...defaultParams,
-                    ...boardDetails,
-                });
-                setDate1(new Date(boardDetails.createdDate));
-            }
-
-            setUpdateModal(true);
-        } catch (error) {
-            console.error('Error fetching data:', error);
-        }
-    };
 
     const cols = [
         { accessor: 'title', title: '제목' },
@@ -178,6 +152,38 @@ const ComponentsFaqList = () => {
 
     // const [answers, setAnswers] = useState<Answer[]>([]);
     // const [answersDetail, setAnswersDetail] = useState<Answer>();
+
+
+    const handleTitleClick = useCallback(async (boardId: number) => {
+        try {
+            const [boardDetails, answersResponse] = await Promise.all([handleGetBoard(boardId), postGetAnswers({ boardId })]);
+            setModeEdit(true);
+
+            const _faqClass = faqClasses.find((faq: any) => faq.faqClassNm === boardDetails?.faqClass);
+            if (boardDetails && answersResponse.length > 0) {
+                setParams({
+                    ...defaultParams,
+                    ...boardDetails,
+                    answer: answersResponse[0].answer,
+                    answerId: answersResponse[0].answerId,
+                    faqClass: _faqClass?.faqClassId
+                });
+                setDate1(new Date(boardDetails.createdDate));
+                setDate(new Date(boardDetails.updatedDate));
+            } else if (boardDetails) {
+                setParams({
+                    ...defaultParams,
+                    ...boardDetails,
+                    faqClass: _faqClass?.faqClassNm
+                });
+                setDate1(new Date(boardDetails.createdDate));
+            }
+
+            setUpdateModal(true);
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
+    }, [faqClasses, handleGetBoard, postGetAnswers]);
 
     const openAddBoard = () => {
         setModalCheck(false);
@@ -360,32 +366,33 @@ const ComponentsFaqList = () => {
                     striped
                     highlightOnHover
                     records={recordsData as any[]}
+                    emptyState={<TableEmpty />}
                     columns={[
                         {
                             accessor: 'order',
                             title: '순번',
-                            sortable: true,
+                            sortable: false,
                             hidden: hideCols.includes('order'),
                             textAlign: 'center',
                         },
                         {
                             accessor: 'faqClass',
                             title: '구분',
-                            sortable: true,
+                            sortable: false,
                             hidden: hideCols.includes('faqClass'),
                             textAlign: 'center',
                         },
                         {
                             accessor: 'title',
                             title: '제목',
-                            sortable: true,
+                            sortable: false,
                             textAlign: 'center',
                             hidden: hideCols.includes('title'),
                         },
                         {
                             accessor: 'action1',
                             title: '수정',
-                            sortable: true,
+                            sortable: false,
                             render: ({ boardId }: any) => (
                                 <button onClick={() => handleTitleClick(boardId)} className="btn btn-success mx-auto">
                                     수정
@@ -396,7 +403,7 @@ const ComponentsFaqList = () => {
                         {
                             accessor: 'action2',
                             title: '삭제',
-                            sortable: true,
+                            sortable: false,
                             render: ({ boardId }: any) => (
                                 <button onClick={() => { setDeleteMode(true); setModalCheck(true); setDelBoardId(boardId); } } className="btn btn-danger mx-auto">
                                     삭제
@@ -442,7 +449,7 @@ const ComponentsFaqList = () => {
                 faqClasses={faqClasses}
             />
 
-            <Transition appear show={errorModal} as={Fragment}>
+            {/* <Transition appear show={errorModal} as={Fragment}>
                 <Dialog as="div" open={errorModal} onClose={() => setErrorModal(false)} className="relative z-[1050]">
                     <Transition.Child
                         as={Fragment}
@@ -549,7 +556,7 @@ const ComponentsFaqList = () => {
                             </div>
                         </div>
                     </Dialog>
-                </Transition>
+                </Transition> */}
 
             </>
         </div>

@@ -7,6 +7,13 @@ const oracleMaxLength = (max: number) => (value: string) => {
     return byteLength <= max || `최대 ${max}자까지 입력 가능합니다`;
 };
 
+const FileTypeSchema =z.object({
+    file: z.custom<File>(),
+    fileId: z.string().optional(),
+    fileName: z.string().optional(),
+    fileSize: z.number().optional()
+})
+
 //#region 등록 - 공지사항
 export const AnnouncementFormSchema = z.object({
     // registDate: z.string().min(1, { message: '등록일을 선택해주세요' }).metadata({ label: '등록일' }),
@@ -27,27 +34,11 @@ export const AnnouncementFormSchema = z.object({
         // .refine(oracleMaxLength(6000), { message: '내용은 최대 2000자까지 입력 가능합니다' })
         .describe('내용'),
 
-    files: z.preprocess(
-        (val) => {
-            if (val instanceof FileList) {
-                return Array.from(val).map(file => ({
-                    fileName: file.name,
-                    fileSize: file.size
-                }));
-            }
-            return val;
-        },
-        z.array(
-            z.object({
-                fileName: z.string(),
-                fileSize: z.number().optional(),
-                fileId: z.string().optional()
-            })
-        ).max(1, { message: '파일은 1개만 첨부 가능합니다' })
-        // .min(1,{message: '파일을 첨부해주세요'})
-        .optional()
-    )
-    .describe('첨부파일')
+    files: z.array(FileTypeSchema)
+    .optional()
+    .describe('첨부파일'),
+
+  
 });
 //#endregion
 
@@ -69,25 +60,8 @@ export const AnnouncementUpdateFormSchema = z.object({
         .min(1, { message: '내용을 입력해주세요' })
         .describe('내용'),
 
-    files: z.preprocess(
-        (val) => {
-            if (val instanceof FileList) {
-                return Array.from(val).map(file => ({
-                    fileName: file.name,
-                    fileSize: file.size
-                }));
-            }
-            return val;
-        },
-        z.array(
-            z.object({
-                fileName: z.string(),
-                fileSize: z.number().optional(),
-                fileId: z.string().optional()
-            })
-        ).max(1, { message: '파일은 1개만 첨부 가능합니다' })
-        .optional()
-    )
+    files: z.array(FileTypeSchema)
+    .optional()
     .describe('첨부파일'),
 
     deleteFileId: z.string()
@@ -158,7 +132,49 @@ export const FaqUpdateFormSchema = z.object({
 });
 //#endregion
 
+//#region 등록 - 자료실
+export const DataRoomFormSchema = z.object({
+    title: z.string()
+        .min(1, { message: '제목을 입력해주세요' })
+        .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
+        .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
+        .describe('제목'),
+    
+    content: z.string()
+    .min(1, { message: '내용을 입력해주세요' })
+    .describe('자료설명'),
+
+    files: z.array(FileTypeSchema)
+    .optional()
+    .describe('첨부파일'),
+});
+//#endregion
+
+//#region 수정 - 자료실
+export const DataRoomUpdateFormSchema = z.object({
+    boardId: z.number()
+        .describe('boardId'),
+    title: z.string()
+        .min(1, { message: '제목을 입력해주세요' })
+        .max(200, { message: '제목은 최대 200자까지 입력 가능합니다' })
+        .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
+        .describe('제목'),
+    content: z.string()
+        .min(1, { message: '내용을 입력해주세요' })
+        .describe('자료설명'),
+    files: z.array(FileTypeSchema)
+        .optional()
+        .describe('첨부파일'),
+    deleteFileId: z.string()
+        .optional()
+        .describe('삭제할 파일 ID')
+});
+//#endregion
+
+export type FileType = z.infer<typeof FileTypeSchema>;
 export type AnnouncementFormType = z.infer<typeof AnnouncementFormSchema>;
 export type AnnouncementUpdateFormType = z.infer<typeof AnnouncementUpdateFormSchema>;
 export type FaqFormType = z.infer<typeof FaqFormSchema>; 
 export type FaqUpdateFormType = z.infer<typeof FaqUpdateFormSchema>; 
+export type DataRoomFormType = z.infer<typeof DataRoomFormSchema>;
+export type DataRoomUpdateFormType = z.infer<typeof DataRoomUpdateFormSchema>;

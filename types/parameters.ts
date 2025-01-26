@@ -424,16 +424,16 @@ export interface GetEntryRequest {
 
 export interface UpdateEntryRequest {
     entryId: number;
-    // stdOrg: string;
-    stdOrg1: string | '';
-    stdOrg2: string | '';
-    stdOrg3: string | '';
+    // stdOrg: string | null;
+    stdOrg1: string | null;
+    stdOrg2: string | null;
+    stdOrg3: string | null;
     stdNum: string;
     stdName: string;
     stdDesc: string;
     url: string | null;
     acceptedYear: string;
-    fusionService: number | '';
+    fusionService: number | null;
     // displayOrder: number;
 }
 
