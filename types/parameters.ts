@@ -638,26 +638,41 @@ export interface SurveysRequest {
     activeFlag: string | null;
     surveyName: string | null;
 }
+
 export interface CreateSurveyRequest {
     category: number;
     activeFlag: string;
-    surveyName: string;
+    surveyName: string | null;
+    guideText: string | null;
+}
+
+export interface GetSurveyQuestionOptionsRequest {
+    upCodeId: number;
 }
 
 export interface UpdateSurveyRequest {
     surveyId: number;
     category: number;
     activeFlag: string;
-    surveyName: string;
+    surveyName: string | null;
+    guideText: string | null;
 }
 
 export interface GetSurveyRequest {
     surveyId: number;
 }
 
+export interface GetSurveyCategoryRequest {
+    upCodeId: number;
+}
+
 export interface UpdateSurveyDetailRequest {
     surveyId: number;
     surveyUpdateDetails: SurveyUpdateDetail[];
+}
+
+export interface GetSurveyDetailRequest {
+    surveyId: number;
 }
 
 interface SurveyUpdateDetail {

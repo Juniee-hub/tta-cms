@@ -413,9 +413,45 @@ export interface SurveysResponse {
 }
 
 export interface SurveysItem {
+    rowNum: number;
     surveyId: number;
     category: number;
+    categoryName: string;
     activeFlag: string;
     surveyName: string;
     createdDate: string;
+}
+
+export interface GetSurveyResponse {
+    surveyId: number;
+    categoryName: string;
+    surveyName: string;
+    createdDate: string;
+    activeFlag: string;
+    guideText: string;
+}
+
+export type SurveyCategory = {
+    codeId: number;
+    codeKrName: string;
+}[]
+
+export type SurveyQuestionOptions = {
+    codeId: number;
+    codeKrName: string;
+}[]
+
+export type SurveyDetail = {
+    questionId: number;
+    num: number;
+    type: number;
+    content: string;
+    optionDetails: OptionDetail[] | null;
+    satisfactionLv: number;
+}[]
+
+export interface OptionDetail {
+    optionId: number | null;
+    num: number;
+    content: string;
 }

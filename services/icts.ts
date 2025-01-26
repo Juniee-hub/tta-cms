@@ -19,6 +19,9 @@ import {
     RoadmapsDetailResponse,
     RoadmapsResponse,
     SurveysResponse,
+    GetSurveyResponse,
+    SurveyCategory,
+    SurveyDetail,
     UpdateDataLevelsResponse,
     UpdateDatasResponse,
     GetViewModelsResponse,
@@ -29,6 +32,7 @@ import {
     UtilizationmapResponse,
     CodeIdResponse,
     CodeIdFusionResponse,
+    SurveyQuestionOptions,
 } from '@/types/icts/types';
 import {
     CreateEntryRequest,
@@ -44,6 +48,7 @@ import {
     DeleteUtilizationmapsRequest,
     FusionServiceEntryRequest,
     GetSurveyRequest,
+    GetSurveyCategoryRequest,
     IctPlanVersionRequest,
     IctPlanDetailRequest,
     CreateRoadmapLinkRequest,
@@ -78,6 +83,7 @@ import {
     UpdateActiveFlagRequest,
     UpdateDisplayOrderRequest,
     UpdateModelRequest,
+    GetSurveyDetailRequest,
     UpdateSurveyDetailRequest,
     UpdateSurveyRequest,
     UpdateViewModelRequest,
@@ -87,6 +93,7 @@ import {
     UtilizationmapRequest,
     UtilizationmapsRequestCreateDTO,
     UtilizationmapsRequestUpdateDTO,
+    GetSurveyQuestionOptionsRequest,
 } from '@/types/parameters';
 import { useApi } from './apiService';
 
@@ -352,13 +359,17 @@ export const useApiPortals = () => {
         return postData<UpdateDataLevelsResponse>('api/v1/strategy/cms/models/datas/get-update-data-levels', request);
     };
 
-    const Surveys = async (request: SurveysRequest, page = 0, size = 20): Promise<SurveysResponse> => {
-        const url = `/api/v1/strategy/cms/surveys?page=${page}&size=${size}`;
+    const getSurveys = async (request: SurveysRequest, page = 0, size = 10): Promise<SurveysResponse> => {
+        const url = `/api/v1/strategy/cms/surveys/get-surveys?page=${page}&size=${size}`;
         return postData<SurveysResponse>(url, request);
     };
 
-    const getSurvey = async (request: GetSurveyRequest): Promise<GetSurveyRequest> => {
-        return postData<GetSurveyRequest>('/api/v1/strategy/cms/surveys/get-survey', request);
+    const getSurvey = async (request: GetSurveyRequest): Promise<GetSurveyResponse> => {
+        return postData<GetSurveyResponse>('/api/v1/strategy/cms/surveys/get-survey', request);
+    };
+
+    const getSurveyCategory = async (request: GetSurveyCategoryRequest): Promise<SurveyCategory> => {
+        return postData<SurveyCategory>('/api/v1/strategy/cms/surveys/get-category-drop-down', request);
     };
 
     const postDeleteSurvey = async (request: DeleteSurveyRequest): Promise<any> => {
@@ -373,6 +384,14 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/strategy/cms/surveys/create-survey', request);
     };
 
+    const getSurveyQuestionOptions = async (request: GetSurveyQuestionOptionsRequest): Promise<SurveyQuestionOptions> => {
+        return postData<SurveyQuestionOptions>('/api/v1/strategy/cms/surveys/get-question-options', request);
+    };
+
+    const getSurveyDetail = async (request: GetSurveyDetailRequest): Promise<SurveyDetail> => {
+        return postData<SurveyDetail>('/api/v1/strategy/cms/surveys/get-survey-details', request);
+    };
+    
     const postUpdateSurveyDetail = async (request: UpdateSurveyDetailRequest): Promise<any> => {
         return postData<any>('/api/v1/strategy/cms/surveys/update-survey-detail', request);
     };
@@ -524,11 +543,14 @@ export const useApiPortals = () => {
         deleteKeywordLink,
         getKeywordLink,
         getUpdateDataLevels,
-        Surveys,
+        getSurveys,
         getSurvey,
+        getSurveyCategory,
         postDeleteSurvey,
         postUpdateSurvey,
         postCreateSurvey,
+        getSurveyQuestionOptions,
+        getSurveyDetail,
         postUpdateSurveyDetail,
         postCreateSurveyDetail,
         deleteDetailsUtilizationmaps,
