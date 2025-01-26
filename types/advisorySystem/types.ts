@@ -344,3 +344,85 @@ export interface GetUserInfoAuditLogsResponse {
     number: number;
     empty: boolean;
 }
+
+/// 자문관리-자문일정
+export interface Schedules {
+    rowNum: number;
+    scheduleId: number;
+    adminId: string;
+    title: string;
+    startDate: string;
+    endDate: string;
+    place: string;
+}
+
+export interface GetSchedulesResponse {
+    content: Schedules[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    sort: Sort;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
+export interface SchedulesDetails {
+    compNm: string;
+    scheduleId: number;
+    title: string;
+    summary: string;
+    startDate: string;
+    endDate: string;
+    startTime: string;
+    endTime: string;
+    place: string;
+    progressStatus: number;
+    progressStatusNm: string;
+    launchFlag: any;
+}
+
+export interface CnstComps {
+    rowNum: number;
+    compId: number;
+    compName: string;
+}
+
+export interface GetCnsutCompListResponse {
+    content: CnstComps[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    sort: Sort;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
+export interface SelectCompCnsts {
+    rowNum: number;
+    cnsutId: number;
+    applicationTitle: string;
+}
+
+export interface GetSelectCompCnstListResponse {
+    content: SelectCompCnsts[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    sort: Sort;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
+

@@ -97,3 +97,30 @@ export interface GetUserInfoAuditLogsRequestDTO {
     searchType: string;
     keyword: string;
 }
+
+// 자문관리-자문일정
+export interface GetSchedulesRequestDTO {
+    adminId: string;
+    year: string;
+    month: string;
+}
+
+export interface GetSchedulesDetailRequestDTO {
+    date: string;
+}
+
+export interface GetSelectCompCnstListRequestDTO {
+    compId: number;
+}
+
+export interface CreateScheduleRequestDTO {
+    cnsutId: number;
+    title: string;
+    stdScheduleStart: number;
+    stdScheduleEnd: number;
+    startTime: string;
+    endTime: string;
+    launchFlag: string;
+    place: string;
+    expertId: string;
+}

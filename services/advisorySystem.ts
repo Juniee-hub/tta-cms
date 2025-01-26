@@ -10,7 +10,11 @@ import {
     GetExpertAppResponse,
     GetAllMainCateResponse,
     GetAdminsResponse,
-    GetUserInfoAuditLogsResponse
+    GetUserInfoAuditLogsResponse,
+    GetSchedulesResponse,
+    SchedulesDetails,
+    GetSelectCompCnstListResponse,
+    GetCnsutCompListResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -28,7 +32,11 @@ import {
     DownloadExcelExpertRequestDTO,
     GetAdminsRequestDTO,
     CreateAdminTransferRequestDTO,
-    GetUserInfoAuditLogsRequestDTO
+    GetUserInfoAuditLogsRequestDTO,
+    GetSchedulesRequestDTO,
+    GetSchedulesDetailRequestDTO,
+    GetSelectCompCnstListRequestDTO,
+    CreateScheduleRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -145,6 +153,32 @@ export const useApiAdvisorySystem = () => {
         return postData<GetUserInfoAuditLogsResponse>(url, request);
     };
 
+    // 자문관리-자문일정
+    const postGetSchedules = async (request: GetSchedulesRequestDTO, page = 0, size = 20): Promise<GetSchedulesResponse> => {
+        const url = `/api/v1/cnsut/cms/schedules/get-schedules?page=${page}&size=${size}`;
+        return postData<GetSchedulesResponse>(url, request);
+    };
+    
+    const postGetSchedulesDetail = async (request: GetSchedulesDetailRequestDTO): Promise<Array<SchedulesDetails>> => {
+        const url = `/api/v1/cnsut/cms/schedules/get-schedules-detail`;
+        return postData<Array<SchedulesDetails>>(url, request);
+    };
+
+    const postGetCnsutCompList = async (request = {}, page = 0, size = 20): Promise<GetCnsutCompListResponse> => {
+        const url = `/api/v1/cnsut/cms/schedules/get-cnsutCompList?page=${page}&size=${size}`;
+        return postData<GetCnsutCompListResponse>(url, request);
+    };
+
+    const postGetSelectCompCnstList = async (request: GetSelectCompCnstListRequestDTO, page = 0, size = 20): Promise<GetSelectCompCnstListResponse> => {
+        const url = `/api/v1/cnsut/cms/schedules/get-selectCompCnstList?page=${page}&size=${size}`;
+        return postData<GetSelectCompCnstListResponse>(url, request);
+    };
+
+    const postCreateSchedule = async (request: CreateScheduleRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/schedules/create-schedule`;
+        return postData<any>(url, request);
+    };
+
     // const postUpdateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
     //     const formData = createFormData(file, reqDTO, "file");
     //     return postData<any>('/api/v1/strategy/cms/utilizationmaps/details/update-detail', formData, 'multipart/form-data');
@@ -213,7 +247,12 @@ export const useApiAdvisorySystem = () => {
         postExpertDownloadExcel,
         postGetAdmins,
         postCreateAdminTransfer,
-        postGetUserInfoAuditLogs
+        postGetUserInfoAuditLogs,
+        postGetSchedules,
+        postGetSchedulesDetail,
+        postGetCnsutCompList,
+        postGetSelectCompCnstList,
+        postCreateSchedule
     };
 };
 
