@@ -1,6 +1,18 @@
 import { number } from "yup";
 
-/// 회원관리 - 기업
+export interface PageableResponse {
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    sort: Sort;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
 export interface Pageable {
     sort: Sort;
     pageNumber: number;
@@ -16,6 +28,8 @@ export interface Sort {
     empty: boolean;
 }
 
+/// 회원관리 - 기업
+
 export interface Comps {
     rowNum: number;
     compId: number;
@@ -27,18 +41,8 @@ export interface Comps {
     createdDate: null;
 }
 
-export interface GetCompsResponse {
+export interface GetCompsResponse extends PageableResponse {
     content: Comps[];
-    pageable: Pageable;
-    totalPages: number;
-    totalElements: number;
-    last: boolean;
-    first: boolean;
-    numberOfElements: number;
-    sort: Sort;
-    size: number;
-    number: number;
-    empty: boolean;
 }
 
 export interface CompLog {
@@ -58,18 +62,8 @@ export interface CateList {
     cateNm: string;
 }
 
-export interface GetCompLogResponse {
+export interface GetCompLogResponse extends PageableResponse {
     content: CompLog[];
-    pageable: Pageable;
-    totalPages: number;
-    totalElements: number;
-    last: boolean;
-    first: boolean;
-    numberOfElements: number;
-    sort: Sort;
-    size: number;
-    number: number;
-    empty: boolean;
 }
 
 export interface GetCompAppResponse {
@@ -113,18 +107,8 @@ export interface CompManagers {
     updatedDate: string;
 }
 
-export interface GetCompManagersResponse {
+export interface GetCompManagersResponse extends PageableResponse {
     content: CompManagers[];
-    pageable: Pageable;
-    totalPages: number;
-    totalElements: number;
-    last: boolean;
-    first: boolean;
-    numberOfElements: number;
-    sort: Sort;
-    size: number;
-    number: number;
-    empty: boolean;
 }
 
 export interface GetCompManagerResponse {
@@ -154,18 +138,8 @@ export interface GetChangeManagerResponse extends GetCompManagerResponse {
 
 
 /// 회원관리 - 전문가
-export interface GetExpertsResponse {
+export interface GetExpertsResponse extends PageableResponse {
     content: Experts[];
-    pageable: Pageable;
-    totalPages: number;
-    totalElements: number;
-    last: boolean;
-    first: boolean;
-    numberOfElements: number;
-    sort: Sort;
-    size: number;
-    number: number;
-    empty: boolean;
 }
 
 export interface Experts {
@@ -205,18 +179,8 @@ export interface ExpertLog {
     cateList: CateList[];
 }
 
-export interface GetExpertLogResponse {
+export interface GetExpertLogResponse extends PageableResponse {
     content: ExpertLog[];
-    pageable: Pageable;
-    totalPages: number;
-    totalElements: number;
-    last: boolean;
-    first: boolean;
-    numberOfElements: number;
-    sort: Sort;
-    size: number;
-    number: number;
-    empty: boolean;
 }
 
 export interface ExpertAppEduReqDTOList {
@@ -304,18 +268,8 @@ export interface Admins {
     mobileTail: string;
 }
 
-export interface GetAdminsResponse {
+export interface GetAdminsResponse extends PageableResponse {
     content: Admins[];
-    pageable: Pageable;
-    totalPages: number;
-    totalElements: number;
-    last: boolean;
-    first: boolean;
-    numberOfElements: number;
-    sort: Sort;
-    size: number;
-    number: number;
-    empty: boolean;
 }
 
 /// 회원관리 - 개인정보 열람이력 목록 조회
@@ -331,18 +285,8 @@ export interface UserInfoAuditLogs {
     createdDate: string;
 }
 
-export interface GetUserInfoAuditLogsResponse {
+export interface GetUserInfoAuditLogsResponse extends PageableResponse {
     content: UserInfoAuditLogs[];
-    pageable: Pageable;
-    totalPages: number;
-    totalElements: number;
-    last: boolean;
-    first: boolean;
-    numberOfElements: number;
-    sort: Sort;
-    size: number;
-    number: number;
-    empty: boolean;
 }
 
 /// 자문관리-자문일정
@@ -356,18 +300,8 @@ export interface Schedules {
     place: string;
 }
 
-export interface GetSchedulesResponse {
+export interface GetSchedulesResponse extends PageableResponse {
     content: Schedules[];
-    pageable: Pageable;
-    totalPages: number;
-    totalElements: number;
-    last: boolean;
-    first: boolean;
-    numberOfElements: number;
-    sort: Sort;
-    size: number;
-    number: number;
-    empty: boolean;
 }
 
 export interface SchedulesDetails {
@@ -391,18 +325,8 @@ export interface CnstComps {
     compName: string;
 }
 
-export interface GetCnsutCompListResponse {
+export interface GetCnsutCompListResponse extends PageableResponse {
     content: CnstComps[];
-    pageable: Pageable;
-    totalPages: number;
-    totalElements: number;
-    last: boolean;
-    first: boolean;
-    numberOfElements: number;
-    sort: Sort;
-    size: number;
-    number: number;
-    empty: boolean;
 }
 
 export interface SelectCompCnsts {
@@ -411,18 +335,68 @@ export interface SelectCompCnsts {
     applicationTitle: string;
 }
 
-export interface GetSelectCompCnstListResponse {
+export interface GetSelectCompCnstListResponse extends PageableResponse {
     content: SelectCompCnsts[];
-    pageable: Pageable;
-    totalPages: number;
-    totalElements: number;
-    last: boolean;
-    first: boolean;
-    numberOfElements: number;
-    sort: Sort;
-    size: number;
-    number: number;
-    empty: boolean;
 }
 
+export interface CnsutApps {
+    rowNum: number;
+    cnsutId: number;
+    compName: string;
+    applicationTitle: string;
+    createdDate: string;
+    startDate: string;
+    endDate: string;
+    status: number;
+    statusNm: string;
+    progressStatus: number;
+    progressStatusNm: string;
+    scheduleCnt: number;
+    cnsutCateResDTOList: CateList[];
+    rejctReason: null;
+}
+
+
+export interface GetCnsutAppResponse extends PageableResponse {
+    content: CnsutApps[];
+}
+
+export interface subCateList {
+    subCodeId: number;
+    cnsutSubCateId: number;
+    mainSubCateId: number;
+    subCateId: number;
+    subCateNm: string;
+    etcNm: string | null;
+}
+
+export interface mainCateList {
+    mainCodeId: number;
+    cnsutMainCateId: number;
+    mainCateId: number;
+    mainCateNm: string;
+}
+
+export interface TotalExperts extends PageableResponse {
+    expertId: string;
+    expertName: string;
+    mainCateList: mainCateList[];
+    subCateList: subCateList[];
+}
+
+export interface GetTotalExpertsListResponse extends PageableResponse {
+    content: TotalExperts[];
+}
+
+
+export interface RecognizedExperts extends PageableResponse {
+    expertId: string;
+    expertName: string;
+    techMainCateList: mainCateList[];
+    techSubCateList: subCateList[];
+}
+
+export interface GetExpertsListResponse extends PageableResponse {
+    content: RecognizedExperts[];
+}
 

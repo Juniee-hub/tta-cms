@@ -71,7 +71,7 @@ export interface UpdateExpertAdditionalInfoRequestDTO extends GetExpertIdRequest
     type: number;
     cate: number;
     additionalInfo: string;
-    recognizedExport: string;
+    recognizedExpert: string;
     others: string;
 }
 
@@ -109,6 +109,10 @@ export interface GetSchedulesDetailRequestDTO {
     date: string;
 }
 
+export interface GetCnsutCompListRequestDTO {
+    compName: string;
+}
+
 export interface GetSelectCompCnstListRequestDTO {
     compId: number;
 }
@@ -116,11 +120,29 @@ export interface GetSelectCompCnstListRequestDTO {
 export interface CreateScheduleRequestDTO {
     cnsutId: number;
     title: string;
-    stdScheduleStart: number;
-    stdScheduleEnd: number;
+    stdScheduleStart: string;
     startTime: string;
     endTime: string;
     launchFlag: string;
     place: string;
     expertId: string;
 }
+
+export interface GetCnsutAppRequestDTO {
+    cnsutId: number;
+    compName: string;
+    applicationTilte: string;
+    adminName: string;
+    cnsutDate: string;
+}
+
+export interface CateLists {
+    mainCateId: number;
+    subCateId: number;
+}
+
+export interface GetCnsutExpertsRequestDTO {
+    cateList: CateLists[];
+    expertName: string;
+}
+

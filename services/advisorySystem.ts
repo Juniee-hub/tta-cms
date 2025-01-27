@@ -14,7 +14,10 @@ import {
     GetSchedulesResponse,
     SchedulesDetails,
     GetSelectCompCnstListResponse,
-    GetCnsutCompListResponse
+    GetCnsutCompListResponse,
+    GetCnsutAppResponse,
+    GetTotalExpertsListResponse,
+    GetExpertsListResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -37,6 +40,9 @@ import {
     GetSchedulesDetailRequestDTO,
     GetSelectCompCnstListRequestDTO,
     CreateScheduleRequestDTO,
+    GetCnsutCompListRequestDTO,
+    GetCnsutExpertsRequestDTO,
+    GetCnsutAppRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -164,7 +170,7 @@ export const useApiAdvisorySystem = () => {
         return postData<Array<SchedulesDetails>>(url, request);
     };
 
-    const postGetCnsutCompList = async (request = {}, page = 0, size = 20): Promise<GetCnsutCompListResponse> => {
+    const postGetCnsutCompList = async (request:GetCnsutCompListRequestDTO, page = 0, size = 20): Promise<GetCnsutCompListResponse> => {
         const url = `/api/v1/cnsut/cms/schedules/get-cnsutCompList?page=${page}&size=${size}`;
         return postData<GetCnsutCompListResponse>(url, request);
     };
@@ -177,6 +183,21 @@ export const useApiAdvisorySystem = () => {
     const postCreateSchedule = async (request: CreateScheduleRequestDTO): Promise<any> => {
         const url = `/api/v1/cnsut/cms/schedules/create-schedule`;
         return postData<any>(url, request);
+    };
+
+    const postGetCnsutApp = async (request: GetCnsutAppRequestDTO, page = 0, size = 20): Promise<GetCnsutAppResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/get-cnsuts-app?page=${page}&size=${size}`;
+        return postData<GetCnsutAppResponse>(url, request);
+    };
+
+    const postGetCnsutExperts = async (request: GetCnsutExpertsRequestDTO, page = 0, size = 20): Promise<GetTotalExpertsListResponse> => {
+        const url = `/api/v1/cnsut/consultations/get-experts?page=${page}&size=${size}`;
+        return postData<GetTotalExpertsListResponse>(url, request);
+    };
+
+    const postGetRecognizedExperts = async (request: GetCnsutExpertsRequestDTO, page = 0, size = 20): Promise<GetExpertsListResponse> => {
+        const url = `/api/v1/cnsut/consultations/get-recognized-experts?page=${page}&size=${size}`;
+        return postData<GetExpertsListResponse>(url, request);
     };
 
     // const postUpdateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
@@ -252,7 +273,10 @@ export const useApiAdvisorySystem = () => {
         postGetSchedulesDetail,
         postGetCnsutCompList,
         postGetSelectCompCnstList,
-        postCreateSchedule
+        postCreateSchedule,
+        postGetCnsutApp,
+        postGetCnsutExperts,
+        postGetRecognizedExperts
     };
 };
 

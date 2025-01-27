@@ -19,14 +19,14 @@ const EnterpriseListTable = () => {
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [admins, setAdmins] = useState<Admins[]>([]);
-    const [selectedAdmin, setSelectedAdmin] = useState<string | null>(null);
+    const [selectedAdmin, setSelectedAdmin] = useState<Admins | null>(null);
     const [totalRecords, setTotalRecords] = useState(0);
     
     const [targetPage, setTargetPage] = useState(1);
     const PAGE_SIZES_TARGET = [10, 20, 30, 50, 100];
     const [targetPageSize, setTargetPageSize] = useState(PAGE_SIZES_TARGET[0]);
     const [targetAdmins, setTargetAdmins] = useState<Admins[]>([]);
-    const [targetAdmin, setTargetAdmin] = useState<string | null>(null);
+    const [targetAdmin, setTargetAdmin] = useState<Admins | null>(null);
     const [targetTotalRecords, setTargetTotalRecords] = useState(0);
 
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
@@ -101,8 +101,8 @@ const EnterpriseListTable = () => {
 
     const updateCreateAdminTransfer = async () => {
         let reqDTO: CreateAdminTransferRequestDTO = {
-            originAdminId: selectedAdmin,
-            targetAdminId: targetAdmin,
+            originAdminId: selectedAdmin?.adminId || "",
+            targetAdminId: targetAdmin?.adminId || "",
         };
         
         try {
@@ -242,12 +242,12 @@ const EnterpriseListTable = () => {
                                         <input 
                                             type="checkbox" 
                                             className="h-4 w-4 cursor-pointer" 
-                                            checked={selectedAdmin === row.adminId}
+                                            checked={selectedAdmin === row}
                                             onChange={() => {
-                                                if (selectedAdmin === row.adminId) {
+                                                if (selectedAdmin === row) {
                                                     setSelectedAdmin(null);
                                                 } else {
-                                                    setSelectedAdmin(row.adminId);
+                                                    setSelectedAdmin(row);
                                                 }
                                             }} 
                                         />
@@ -406,12 +406,12 @@ const EnterpriseListTable = () => {
                                                                     <input 
                                                                         type="checkbox" 
                                                                         className="h-4 w-4 cursor-pointer" 
-                                                                        checked={targetAdmin === row.adminId}
+                                                                        checked={targetAdmin === row}
                                                                         onChange={() => {
-                                                                            if (targetAdmin === row.adminId) {
+                                                                            if (targetAdmin === row) {
                                                                                 setTargetAdmin(null);
                                                                             } else {
-                                                                                setTargetAdmin(row.adminId);
+                                                                                setTargetAdmin(row);
                                                                             }
                                                                         }} 
                                                                     />
