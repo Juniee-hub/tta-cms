@@ -77,8 +77,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     const [checkmodal, setModalCheck] = useState(false);
     const [deletemode, setDeleteMode] = useState(false);
     const [createmode, setCreateMode] = useState(false);
-    const [startDate, setStartDate] = useState<Date | null>(null);
-    const [endDate, setEndDate] = useState<Date | null>(null);
+    const [startDate, setStartDate] = useState<Date | null>(new Date());
+    const [endDate, setEndDate] = useState<Date | null>(new Date());
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
         setDeleteMode(false);

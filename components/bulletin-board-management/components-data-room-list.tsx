@@ -69,8 +69,8 @@ const ComponentsDataRoomList = () => {
     const [date1, setDate1] = useState<any>(new Date);
     const [date, setDate] = useState<any>(new Date);
     const [modal2, setModal2] = useState(false);
-    const [startDate, setStartDate] = useState<Date | null>(null);
-    const [endDate, setEndDate] = useState<Date | null>(null);
+    const [startDate, setStartDate] = useState<Date | null>(new Date());
+    const [endDate, setEndDate] = useState<Date | null>(new Date());
 
     const [files, setFiles] = useState<any>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
