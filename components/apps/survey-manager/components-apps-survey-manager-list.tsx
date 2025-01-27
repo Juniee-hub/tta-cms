@@ -7,6 +7,7 @@ import { IRootState } from '@/store';
 import { SurveysItem } from '@/types/icts/types';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
+import { set } from 'lodash';
 import { Calendar } from 'lucide-react';
 import { DataTable } from 'mantine-datatable';
 import { Fragment, useEffect, useRef, useState } from 'react';
@@ -18,7 +19,7 @@ interface SurveyDetail {
     num: number;
     type: number;
     content: string;
-    surveyOptionList: SurveyOptionList[];
+    surveyOptionList: SurveyOptionList[] | null;
     isMultipleChoice?: boolean | null;
     isRequired?: boolean | null;
     isOtherEnabled?: boolean | null;
@@ -192,8 +193,6 @@ const SurveyManager = () => {
             //     setIsEdit(false);
             // }
 
-            // console.log(response);
-
             let categoryId = 0;
             if (response.categoryName) {
                 const matchingCategory = surveyCategory.find(cat => cat.codeKrName === response.categoryName);
@@ -226,6 +225,10 @@ const SurveyManager = () => {
             });
 
             setSurveyDetail(Array.isArray(response) ? response : []);
+
+            if (response && response.length > 0) {
+                setIsEdit(true);
+            }
 
         } catch (error) {
             console.error('Error getting survey details:', error);
@@ -312,12 +315,22 @@ const SurveyManager = () => {
         // });
         setViewer(true);
     };
-
     const handleCreateDetailSurvey = async () => {
 
         const transformedSurveyDetails = surveyDetail.map(detail => ({
-            ...detail,
-            optionDetails: detail.surveyOptionList, // 키 이름 변경
+            questionId: detail.questionId,
+            num: detail.num,
+            type: detail.type,
+            content: detail.content,
+            optionDetails: detail.surveyOptionList ? detail.surveyOptionList.map(option => ({
+                optionId: option.optionId,
+                num: option.num,
+                content: option.content,
+            })) : null,
+            // isMultipleChoice: detail.isMultipleChoice,
+            // isRequired: detail.isRequired,
+            // isOtherEnabled: detail.isOtherEnabled,
+            satisfactionLv: detail.satisfactionLv,
         }));
 
         try {
@@ -338,53 +351,30 @@ const SurveyManager = () => {
 
     const handleUpdateDetailSurvey = async () => {
         try {
+            const surveyUpdateDetails = surveyDetail.map(detail => ({
+                questionId: detail.questionId,
+                num: detail.num,
+                type: detail.type,
+                content: detail.content,
+                optionUpdateDetails: detail.surveyOptionList.map(option => ({
+                    optionId: option.optionId,
+                    num: option.num,
+                    content: option.content,
+                })),
+            }));
+
             const response = await postUpdateSurveyDetail({
                 surveyId: formData.surveyId,
-                surveyUpdateDetails: [
-                    {
-                        questionId: 1,
-                        num: 1,
-                        type: 2,
-                        content: '수정된 주관식 내용입니다.',
-                        optionUpdateDetails: null,
-                    },
-                    {
-                        questionId: 2,
-                        num: 2,
-                        type: 2,
-                        content: '수정된 두번째 유형이 같은 내용입니다.',
-                        optionUpdateDetails: null,
-                    },
-                    {
-                        questionId: 3,
-                        num: 3,
-                        type: 1,
-                        content: '수정된 세번째 유형이 같은 내용입니다.',
-                        optionUpdateDetails: [
-                            {
-                                optionId: 1,
-                                num: 1,
-                                content: '수정된 객관식 첫번째 질문입니다.11',
-                            },
-                            {
-                                optionId: null,
-                                num: 2,
-                                content: '새롭게 추가된 두번째 질문입니다.22',
-                            },
-                            {
-                                optionId: null,
-                                num: 3,
-                                content: '새롭게 추가된 세번째 질문입니다.33',
-                            },
-                        ],
-                    },
-                ],
+                surveyUpdateDetails: surveyUpdateDetails,
             });
-            setReview(true);
-            return response;
+
         } catch (error) {
             console.error('Error delete survey details:', error);
         }
+
+        setReview(true);
+        setIsEdit(false);
+        setSurveyDetail([]);
     };
 
     useEffect(() => {
@@ -589,14 +579,14 @@ const SurveyManager = () => {
                         }
                         // 주관식인 경우
                         else if (surveyQuestionOptions.find(opt => opt.codeId === value)?.codeKrName === "주관식") {
-                            updatedQuestion.surveyOptionList = [];
+                            updatedQuestion.surveyOptionList = null;
                             updatedQuestion.isMultipleChoice = null;
                             updatedQuestion.isOtherEnabled = null;
                             updatedQuestion.satisfactionLv = null;
                         }
                         // 만족도인 경우
                         else if (surveyQuestionOptions.find(opt => opt.codeId === value)?.codeKrName === "만족도") {
-                            updatedQuestion.surveyOptionList = [];
+                            updatedQuestion.surveyOptionList = null;
                             updatedQuestion.isMultipleChoice = null;
                             updatedQuestion.isOtherEnabled = null;
                             updatedQuestion.satisfactionLv = 5;
@@ -628,6 +618,22 @@ const SurveyManager = () => {
         setSelectedEndDate(undefined);
     }
 
+
+
+    const [guideTextForPreview, setGuideTextForPreview] = useState('');
+    const handleGuideText = async () => {
+
+        try {
+            const response = await getSurvey({
+                surveyId: surveyId,
+            });
+
+            setGuideTextForPreview(response.guideText);
+
+        } catch (error) {
+            console.error('Error get survey:', error);
+        }
+    };
 
 
 
@@ -1132,7 +1138,7 @@ const SurveyManager = () => {
                                                             등록
                                                         </button>
                                                     )}
-                                                    <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setSurveyPreviewModal(true)}>
+                                                    <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => { handleGuideText(); setSurveyPreviewModal(true);}}>
                                                         미리보기
                                                     </button>
                                                 </div>
@@ -1192,11 +1198,10 @@ const SurveyManager = () => {
                                                                 <label className="flex w-full">{question.num}. {question.content}</label>
                                                             </div>
 
-                                                            {/* {question.type === 1 && ( */}
                                                             {surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "객관식" && (
                                                                 <div className="mb-6 flex items-center justify-between gap-5 sm:flex md:gap-10">
                                                                     <div className="flex flex-col gap-2 w-full">
-                                                                        {question.surveyOptionList.map((option) => (
+                                                                        {question.surveyOptionList && question.surveyOptionList.map((option) => (
                                                                             <label key={option.optionId} className="flex items-center gap-2">
                                                                                 <input
                                                                                     type="radio"
@@ -1211,8 +1216,6 @@ const SurveyManager = () => {
                                                                 </div>
                                                             )}
 
-
-                                                            {/* {question.type === 2 && ( */}
                                                             {surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "주관식" && (
                                                                 <div className="mb-4 gap-5 sm:flex md:gap-10">
                                                                     <textarea
@@ -1224,7 +1227,7 @@ const SurveyManager = () => {
                                                                 </div>
                                                             )}
 
-                                                            {question.type === 3 && (
+                                                            {surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "만족도" && (
                                                                 <div className="mb-4">
                                                                     <div className="flex items-center justify-between w-full">
                                                                         <span className="text-sm text-gray-500">매우 불만족</span>
@@ -1254,9 +1257,12 @@ const SurveyManager = () => {
                                                             )}
 
 
-
                                                         </form>
                                                     ))}
+                                                    
+                                                <div className="mt-4 text-black flex justify-center">
+                                                    <span>{guideTextForPreview}</span>
+                                                </div>
                                             </div>
 
                                             <div className="sticky bottom-0 bg-white dark:bg-gray-800 p-4 border-t border-gray-200 dark:border-gray-700 mt-auto">

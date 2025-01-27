@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Select from 'react-select';
 import { useApiPortals } from '@/services/icts';
 import { ModelDropDownResponse, LevelDropDownResponse, LevelEntrysResponse, CodeIdFusionResponse } from '@/types/icts/types';
-import { UpdateEntryRequest } from '@/types/parameters';
+import { UpdateEntryRequest, UpdateLevelEntrysDisplayOrderRequest } from '@/types/parameters';
 
 type LevelEntry = {
     entryId: number;
@@ -41,7 +41,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
     const [modelvalue, setModelValue] = useState<number>(0);
     const [levelvalue, setLevelValue] = useState<number>(0);
     const { getModelDropDown, getLevelDropDown, getLevelEntrys, 
-        getFusionCodeId, updateEntry, deleteEntry } = useApiPortals();
+        getFusionCodeId, updateEntry, deleteEntry, updateLevelEntrysDisplayOrder } = useApiPortals();
 
     const [mainCodeList, setMainCodeList] = useState<CodeIdFusionResponse>([]);
 
@@ -66,33 +66,67 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
     };
 
     const handleUpdateEntry = async (row: LevelEntry) => {
+        const currentRecord = recordsData.find((record) => record.entryId === row.entryId);
+        
+        if (!currentRecord) return;
+
+        let fusionServiceValue = currentRecord.fusionService;
+        if (mainCodeList && mainCodeList.length > 0 && 
+            typeof currentRecord.fusionService === 'string' && 
+            isNaN(Number(currentRecord.fusionService))) {
+            const selectedCode = mainCodeList.find(code => code.codeNameKR === currentRecord.fusionService);
+            fusionServiceValue = selectedCode?.codeId || null;
+        }
 
         const request: UpdateEntryRequest = {
-            entryId: row.entryId,
-            stdOrg1: row.stdOrg && row.stdOrg.split(' ')[0] ? row.stdOrg.split(' ')[0] : '',
-            stdOrg2: row.stdOrg && row.stdOrg.split(' ').length > 1 ? row.stdOrg.split(' ')[1] : '',
-            stdOrg3: row.stdOrg && row.stdOrg.split(' ').length > 2 ? row.stdOrg.split(' ')[2] : '',
-            stdNum: row.stdNum,
-            stdName: row.stdName,
-            stdDesc: row.stdDesc,
-            url: row.url ? row.url : '',
-            acceptedYear: row.acceptedYear,
-            fusionService: row.fusionService ? Number(row.fusionService) : '',
+            entryId: currentRecord.entryId,
+            stdOrg1: currentRecord.stdOrg && currentRecord.stdOrg.split(' ')[0] ? currentRecord.stdOrg.split(' ')[0] : null,
+            stdOrg2: currentRecord.stdOrg && currentRecord.stdOrg.split(' ').length > 1 ? currentRecord.stdOrg.split(' ')[1] : null,
+            stdOrg3: currentRecord.stdOrg && currentRecord.stdOrg.split(' ').length > 2 ? currentRecord.stdOrg.split(' ')[2] : null,
+            stdNum: currentRecord.stdNum,
+            stdName: currentRecord.stdName,
+            stdDesc: currentRecord.stdDesc,
+            url: currentRecord.url ? currentRecord.url : null,
+            acceptedYear: currentRecord.acceptedYear,
+            fusionService: fusionServiceValue,
         };
 
         const response = await updateEntry(request);
-
-        console.log('response api update entry', response)
-
+        console.log('response api update entry', response);
         GetLevelEntrys(levelvalue);
     };
 
 
-    const swapRows = (index1: number, index2: number) => {
+    const swapRows = async (index1: number, index2: number) => {
         if (index2 < 0 || index2 >= recordsData.length) return;
+        
         const updatedData = [...recordsData];
+        
+        // 서로의 displayOrder 값을 저장
+        const order1 = updatedData[index1].displayOrder;
+        const order2 = updatedData[index2].displayOrder;
+        
+        // 실제 배열에서 항목 위치 교환
         [updatedData[index1], updatedData[index2]] = [updatedData[index2], updatedData[index1]];
-        setRecordsData(updatedData);
+        
+        // displayOrder 값 교환
+        const request: UpdateLevelEntrysDisplayOrderRequest = [
+            { entryId: updatedData[index1].entryId, displayOrder: order1 },
+            { entryId: updatedData[index2].entryId, displayOrder: order2 }
+        ];
+        
+        try {
+            // API 호출
+            await updateLevelEntrysDisplayOrder(request);
+            
+            // 화면 업데이트
+            setRecordsData(updatedData);
+        } catch (error) {
+            console.error('Failed to update display order:', error);
+            // API 호출이 실패하면 원래 순서로 되돌림
+            [updatedData[index1], updatedData[index2]] = [updatedData[index2], updatedData[index1]];
+            setRecordsData(updatedData);
+        }
     };
 
     const GetModelClassification = async () => {
@@ -539,14 +573,18 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             title: '융합서비스', 
                             textAlign: 'center',
                             render: (row: LevelEntry) => {
-                                console.log('mainCodeList:', mainCodeList); // 디버깅용 로그 추가
                                 return (
                                     <select
                                         className="form-select min-w-[200px]"
-                                        value={row.fusionService || ''}
+                                        value={mainCodeList && mainCodeList.length > 0 ? 
+                                            mainCodeList.find(code => code.codeId === row.fusionService)?.codeNameKR || 
+                                            row.fusionService || '' : ''}
                                         onChange={(e) => {
+                                            const selectedCode = mainCodeList.find(code => code.codeNameKR === e.target.value);
                                             const updatedRecords = recordsData.map((record) =>
-                                                record.entryId === row.entryId ? { ...record, fusionService: Number(e.target.value) } : record
+                                                record.entryId === row.entryId ? 
+                                                { ...record, fusionService: selectedCode?.codeId || null } : 
+                                                record
                                             );
                                             setRecordsData(updatedRecords);
                                         }}
@@ -554,7 +592,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                         <option value="" hidden={true}>융합서비스 선택</option>
                                         {mainCodeList && mainCodeList.length > 0 ? (
                                             mainCodeList.map((code) => (
-                                                <option key={code.codeId} value={code.codeId}>
+                                                <option key={code.codeNameKR} value={code.codeNameKR}>
                                                     {code.codeNameKR}
                                                 </option>
                                             ))

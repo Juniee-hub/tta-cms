@@ -406,6 +406,11 @@ export interface getLevelEntrysRequest {
     levelId: number;
 }
 
+export type UpdateLevelEntrysDisplayOrderRequest = {
+    entryId: number;
+    displayOrder: number;
+}[]
+
 export interface UpdateDatasRequest {
     stdNum: string;
 }

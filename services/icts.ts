@@ -94,6 +94,7 @@ import {
     UtilizationmapsRequestCreateDTO,
     UtilizationmapsRequestUpdateDTO,
     GetSurveyQuestionOptionsRequest,
+    UpdateLevelEntrysDisplayOrderRequest,
 } from '@/types/parameters';
 import { useApi } from './apiService';
 
@@ -265,6 +266,10 @@ export const useApiPortals = () => {
     
     const getLevelEntrys = async (request: getLevelEntrysRequest): Promise<LevelEntrysResponse> => {
         return postData<LevelEntrysResponse>('/api/v1/strategy/cms/models/get-level-entrys', request);
+    };
+    
+    const updateLevelEntrysDisplayOrder = async (request: UpdateLevelEntrysDisplayOrderRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/models/update-level-entrys-display-order', request);
     };
 
     const updateDatas = async (request: UpdateDatasRequest): Promise<UpdateDatasResponse> => {
@@ -523,6 +528,7 @@ export const useApiPortals = () => {
         getModelDropDown,
         getLevelDropDown,
         getLevelEntrys,
+        updateLevelEntrysDisplayOrder,
         updateDatas,
         updateCSVFile,
         getEntry,
