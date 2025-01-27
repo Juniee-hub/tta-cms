@@ -240,7 +240,7 @@ const ExpertListTable = () => {
             type: 0,
             cate: 0,
             additionalInfo: "",
-            recognizedExport: "",
+            recognizedExpert: "",
             others: ""
         });
     }
@@ -273,7 +273,7 @@ const ExpertListTable = () => {
                 cate : expertApp?.cateCd || 0,
                 others : expertApp?.others || "",
                 publicFlag : expertApp?.publicFlagCd || 0,
-                recognizedExport : expertApp?.recognizedExpert || "",
+                recognizedExpert : expertApp?.recognizedExpert || "",
                 type: expertApp?.typeCd || 0,
             });
         } else {
@@ -839,8 +839,8 @@ const ExpertListTable = () => {
                                                 <input
                                                     type="text"
                                                     className="form-input w-full md:flex-1 rounded"
-                                                    value={expertsAdditionalInfo.recognizedExport || ''}
-                                                    onChange={(e) => setExpertsAdditionalInfo(prev => ({ ...prev, recognizedExport: e.target.value }))}
+                                                    value={expertsAdditionalInfo.recognizedExpert || ''}
+                                                    onChange={(e) => setExpertsAdditionalInfo(prev => ({ ...prev, recognizedExpert: e.target.value }))}
                                                 />
                                             </div>
 
