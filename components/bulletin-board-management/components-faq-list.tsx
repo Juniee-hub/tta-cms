@@ -17,7 +17,7 @@ import ComponentsFaqRegister from './components-faq-register';
 import ComponentsFaqEdit from './components-faq-edit';
 import { FaqFormType } from '@/types/bulletin-board/schema';
 import TableEmpty from '../TableEmpty';
-
+import { Korean } from "flatpickr/dist/l10n/ko.js";
 const ComponentsFaqList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
@@ -291,7 +291,18 @@ const ComponentsFaqList = () => {
                                     options={{
                                         dateFormat: 'Y-m-d',
                                         position: isRtl ? 'auto right' : 'auto left',
-                                        altInput: false
+                                        altInput: false,
+                                        defaultDate: new Date(),
+                                        locale: Korean,
+                                        disableMobile: true,
+                                        onReady: function(selectedDates, dateStr, instance) {
+                                            instance.monthElements.forEach(month => {
+                                                month.style.order = '2';
+                                            });
+                                            instance.yearElements.forEach(year => {
+                                                year.style.order = '1';
+                                            });
+                                        },
                                     }}
                                     className="form-input w-full"
                                     placeholder="검색 시작일"
@@ -306,7 +317,18 @@ const ComponentsFaqList = () => {
                                     options={{
                                         dateFormat: 'Y-m-d',
                                         position: isRtl ? 'auto right' : 'auto left',
-                                        altInput: false
+                                        altInput: false,
+                                        defaultDate: new Date(),
+                                        locale: Korean,
+                                        disableMobile: true,
+                                        onReady: function(selectedDates, dateStr, instance) {
+                                            instance.monthElements.forEach(month => {
+                                                month.style.order = '2';
+                                            });
+                                            instance.yearElements.forEach(year => {
+                                                year.style.order = '1';
+                                            });
+                                        },
                                     }}
                                     className="form-input w-full"
                                     placeholder="검색 종료일"
@@ -557,6 +579,22 @@ const ComponentsFaqList = () => {
                         </div>
                     </Dialog>
                 </Transition> */}
+                <style jsx>{`
+                    :global(.flatpickr-current-month) {
+                        display: flex !important;
+                        flex-direction: row !important;
+                        align-items: center !important;
+                        gap: 8px !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .cur-month) {
+                        order: 2 !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .numInputWrapper) {
+                        order: 1 !important;
+                    }
+                `}</style>
 
             </>
         </div>
