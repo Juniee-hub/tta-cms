@@ -72,8 +72,8 @@ const ConsultScheduleListTable = () => {
         cnsutId: 0,
         title: "",
         stdScheduleStart: "",
-        startTime: "",
-        endTime: "",
+        startTime: "00:00",
+        endTime: "00:00",
         launchFlag: "N",
         place: "",
         expertId: "",
@@ -367,8 +367,8 @@ const ConsultScheduleListTable = () => {
             cnsutId: 0,
             title: "",
             stdScheduleStart: "",
-            startTime: "",
-            endTime: "",
+            startTime: "00:00",
+            endTime: "00:00",
             launchFlag: "N",
             place: "",
             expertId: "",
@@ -760,33 +760,61 @@ const ConsultScheduleListTable = () => {
                                                     <label htmlFor="date" className="w-24 shrink-0 font-semibold sm:w-32">
                                                         자문시간
                                                     </label>
-                                                    <input 
-                                                        type="time" 
-                                                        className="form-input w-40" 
-                                                        name="startTime"
-                                                        placeholder="시작시간"
-                                                        onChange={(e) => {
-                                                            const [hours, minutes] = e.target.value.split(':');
+                                                    {/* Start Time */}
+                                                    <div className="flex items-center space-x-1">
+                                                        <select className="rounded border p-2" onChange={(e) => {
+                                                            const selectedHour = e.target.value;
                                                             setCnsutSchedule(prev => ({
                                                                 ...prev,
-                                                                startTime: `${hours}:${minutes}`
+                                                                startTime: `${selectedHour}:${prev.startTime.split(':')[1]}` // 시간 설정
                                                             }));
-                                                        }} 
-                                                    />
-                                                    <input 
-                                                        type="time" 
-                                                        className="form-input w-40" 
-                                                        name="endTime"
-                                                        placeholder="종료시간"
-                                                        // value={selectedDate2?.toISOString().slice(11, 16) || ''} 
-                                                        onChange={(e) => {
-                                                            const [hours, minutes] = e.target.value.split(':');
+                                                        }}>
+                                                            {[...Array(24)].map((_, i) => (
+                                                                <option key={i} value={i.toString().padStart(2, '0')}>{i.toString().padStart(2, '0')}</option>
+                                                            ))}
+                                                        </select>
+                                                        <span>시</span>
+                                                        <select className="rounded border p-2" onChange={(e) => {
+                                                            const selectedMinute = e.target.value;
                                                             setCnsutSchedule(prev => ({
                                                                 ...prev,
-                                                                endTime: `${hours}:${minutes}`
+                                                                startTime: `${prev.startTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}` // 분 설정
                                                             }));
-                                                        }} 
-                                                    />
+                                                        }}>
+                                                            {[0, 10, 20, 30, 40, 50].map((v) => (
+                                                                <option key={v}>{v.toString().padStart(2, '0')}</option> // 두 자리로 포맷팅
+                                                            ))}
+                                                        </select>
+                                                        <span>분</span>
+                                                    </div>
+                                                    <span>~</span>
+                                                    {/* End Time */}
+                                                    <div className="flex items-center space-x-1">
+                                                        <select className="rounded border p-2" onChange={(e) => {
+                                                            const selectedHour = e.target.value;
+                                                            setCnsutSchedule(prev => ({
+                                                                ...prev,
+                                                                endTime: `${selectedHour}:${prev.endTime.split(':')[1]}` // 시간 설정
+                                                            }));
+                                                        }}>
+                                                            {[...Array(24)].map((_, i) => (
+                                                                <option key={i} value={i.toString().padStart(2, '0')}>{i.toString().padStart(2, '0')}</option>
+                                                            ))}
+                                                        </select>
+                                                        <span>시</span>
+                                                        <select className="rounded border p-2" onChange={(e) => {
+                                                            const selectedMinute = e.target.value;
+                                                            setCnsutSchedule(prev => ({
+                                                                ...prev,
+                                                                endTime: `${prev.endTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}` // 분 설정
+                                                            }));
+                                                        }}>
+                                                            {[0, 10, 20, 30, 40, 50].map((v) => (
+                                                                <option key={v}>{v.toString().padStart(2, '0')}</option> // 두 자리로 포맷팅
+                                                            ))}
+                                                        </select>
+                                                        <span>분</span>
+                                                    </div>
                                                     <label className="flex items-center gap-4">
                                                         <span>점심시간 포함</span>
                                                         <input 

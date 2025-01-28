@@ -146,3 +146,25 @@ export interface GetCnsutExpertsRequestDTO {
     expertName: string;
 }
 
+// 자문관리-신청자문관리
+export interface CnsutIdRequestDTO {
+    cnsutId: number;
+}
+
+export interface UpdateCnsutStatusRequestDTO {
+    cnsutId: number;
+    status: number;
+    rejectReason: string|null;
+}
+export interface UpdateCnsutSchedulesRequestDTO {
+    scheduleId: number;
+    progressStatus: number;
+}
+
+export interface CreateCnsutMngRequestDTO {
+    cate: number;
+    adminId: string;
+    adminNotes: string;
+    cnsutId: number;
+    approvalDate: string;
+}

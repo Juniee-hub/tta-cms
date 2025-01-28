@@ -400,3 +400,99 @@ export interface GetExpertsListResponse extends PageableResponse {
     content: RecognizedExperts[];
 }
 
+/// 자문관리-신청자문관리
+
+export interface CnsutTechMainCateReqDTOList {
+    mainCateId: number;
+    mainCateNm: string;
+    cnsutTechSubCateReqDTOS: CnsutTechSubCateReqDTOS[];
+}
+
+export interface CnsutTechSubCateReqDTOS {
+    subCateId: number;
+    subCateNm: string;
+    etcName: string | null;
+}
+
+export interface CnsutCateReqDTOList {
+    cate: number;
+    cateNm: string;
+}
+
+export interface GetCnsutAppDetailResponse {
+    cnsutId: number;
+    cnsutDocumentNumber: string;
+    applicationTitle: string;
+    desiredDateFirst: string;
+    desiredDateSecond: string;
+    expectedParticipantsCnt: number;
+    applicationBackground: string;  
+    requestDetails: string;
+    targetTechStd: string;
+    ongoingGovProjects: string;
+    type: number;
+    typeNm: string;
+    directInput: null;
+    cnsutTechMainCateReqDTOList: CnsutTechMainCateReqDTOList[];
+    cnsutCateReqDTOList: CnsutCateReqDTOList[];
+    expertId: null;
+    expertNm: null;
+}
+
+export interface GetCnsutCompDetailResponse {
+    compName: string;
+    estbYear: number;
+    salesAmount: number;
+    salesAmountNm: string;
+    employeeStatus: number;
+    employeeStatusNm: string;
+    url: string;
+    service: string;
+    addr: string;
+    name: string;
+    department: string;
+    position: string;
+    phoneHead: string;
+    phoneMid: string;
+    phoneTail: string;
+    mobileHead: string;
+    mobileMid: string;
+    mobileTail: string;
+    emailHead: string;
+    emailTail: string;
+}
+
+export interface GetAdminManagersResponse {
+    memberId: string;
+    name: string;
+}
+
+export interface GetCnsutMngResponse {
+    cateId: number;
+    cateName: string;
+    adminNote: string;
+    adminId: string;
+    adminName: string;
+    approvalDate: string;
+    cnsutMngAttaFileList: {
+        fileName: string;
+        mgnFileId: number;
+    }[];
+}
+
+export interface CnsutSchedules {
+    rowNum: number;
+    scheduleId: number;
+    title: string;
+    startDate: string;
+    cnsutTime: string;
+    place: string;
+    expertId: string;
+    expertName: string;
+    progressStatus: number;
+    progressStatusName: string;
+}
+
+export interface GetCnsutSchedulesResponse extends PageableResponse {
+    content: CnsutSchedules[];
+}

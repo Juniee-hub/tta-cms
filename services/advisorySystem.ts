@@ -17,7 +17,12 @@ import {
     GetCnsutCompListResponse,
     GetCnsutAppResponse,
     GetTotalExpertsListResponse,
-    GetExpertsListResponse
+    GetExpertsListResponse,
+    GetCnsutAppDetailResponse,
+    GetCnsutCompDetailResponse,
+    GetAdminManagersResponse,
+    GetCnsutMngResponse,
+    GetCnsutSchedulesResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -42,7 +47,11 @@ import {
     CreateScheduleRequestDTO,
     GetCnsutCompListRequestDTO,
     GetCnsutExpertsRequestDTO,
-    GetCnsutAppRequestDTO
+    GetCnsutAppRequestDTO,
+    CnsutIdRequestDTO,
+    UpdateCnsutStatusRequestDTO,
+    UpdateCnsutSchedulesRequestDTO,
+    CreateCnsutMngRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -200,51 +209,75 @@ export const useApiAdvisorySystem = () => {
         return postData<GetExpertsListResponse>(url, request);
     };
 
-    // const postUpdateDetailUtilizationmaps = async (file: File, reqDTO: UtilizationmapsDetailUpdateDTORequest): Promise<any> => {
-    //     const formData = createFormData(file, reqDTO, "file");
-    //     return postData<any>('/api/v1/strategy/cms/utilizationmaps/details/update-detail', formData, 'multipart/form-data');
-    // };
+    // 자문관리-신청자문관리
+    const postDownloadCnsutUnitExcel = async (request: CnsutIdRequestDTO): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/consultations/download-cnsuts-unit-excel`;
+        return postData<Blob>(url, request);
+    };
 
-    const createFormData = (file: File | File[], reqDTO: any, paramName:string = "files"): FormData => {
+    const postGetCnsutAppDetail = async (request: CnsutIdRequestDTO): Promise<GetCnsutAppDetailResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/get-cnsut-app`;
+        return postData<GetCnsutAppDetailResponse>(url, request);
+    };
+    
+    const postUpdateCnsutStatus = async (request: UpdateCnsutStatusRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/consultations/update-cnsut-status`;
+        return postData<any>(url, request);
+    };
+    
+    const postDownloadCnsutCompExcel = async (request: CnsutIdRequestDTO): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/consultations/download-cnsuts-comp-excel`;
+        return postData<Blob>(url, request);
+    };
+    
+    const postGetCnsutCompDetail = async (request: CnsutIdRequestDTO): Promise<GetCnsutCompDetailResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/get-comp`;
+        return postData<GetCnsutCompDetailResponse>(url, request);
+    };
+
+    const postGetAdminManagers = async (request: any={}): Promise<GetAdminManagersResponse[]> => {
+        const url = `/api/v1/cnsut/cms/admins/get-managers`;
+        return postData<GetAdminManagersResponse[]>(url, request);
+    };
+
+    const postGetCnsutMng = async (request: CnsutIdRequestDTO): Promise<GetCnsutMngResponse[]> => {
+        const url = `/api/v1/cnsut/cms/consultations/get-cnsut-mng`;
+        return postData<GetCnsutMngResponse[]>(url, request);
+    };
+
+    const postGetCnsutScedules = async (request: CnsutIdRequestDTO, page = 0, size = 20): Promise<GetCnsutSchedulesResponse> => {
+        const url = `/api/v1/cnsut/cms/schedules/get-cnsut-schedules?page=${page}&size=${size}`;
+        return postData<GetCnsutSchedulesResponse>(url, request);
+    };
+
+    const postUpdateCnsutScedules = async (request: UpdateCnsutSchedulesRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/schedules/update-schedule`;
+        return postData<any>(url, request);
+    };
+
+    const postCreateCnsutMng = async (file: File, reqDTO: CreateCnsutMngRequestDTO): Promise<any> => {
+        // Create FormData
         const formData = new FormData();
 
-        // Append the file(s)
-        if (Array.isArray(file)) {
-            if (file.length > 0) {
-                file.forEach((f) => {
-                    if (f instanceof File || !(f as any).fileId) {
-                        formData.append(paramName, f);
-                    }
-                });
-            } else {
-                const emptyFile = new Blob([], { type: 'application/octet-stream' });
-                formData.append(paramName, emptyFile, 'empty-file');
-            }
+        // Append the file
+        if (file) {
+            formData.append('files', file);
         } else {
-            if (file instanceof File) {
-                formData.append(paramName, file);
-            } else {
-                const emptyFile = new Blob([], { type: 'application/octet-stream' });
-                formData.append(paramName, emptyFile, 'empty-file');
-            }
-        }
-
-        // 'files' 키가 있는지 확인
-        if (!formData.has(paramName)) {
-            const emptyFile = new Blob([], { type: 'application/octet-stream' });
-            formData.append(paramName, emptyFile, 'empty-file');
-        }
-
-        // 변환 코드 publishedDate가 "2024-12" 이런식으로 들어가는데, iso 8601 형식으로 들어가야함
-        if (reqDTO['publishedDate'] && /^\d{4}-\d{2}$/.test(reqDTO['publishedDate'])) {
-            reqDTO['publishedDate'] = `${reqDTO['publishedDate']}-01T00:00:00.000Z`;
+            // 파일이 없으면 빈 파일을 FormData에 추가
+            const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
+            formData.append('files', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
         }
 
         // Append the request DTO as a string
         formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
 
-        return formData;
+        // // Append the request userDetails as a string
+        // formData.append('userDetails', JSON.stringify(userDetails));
+
+        // Send the POST request
+        return postData<any>('/api/v1/cnsut/cms/consultations/create-cnsut-mng', formData, 'multipart/form-data');
     };
+
 
     return {
         getImageFile,
@@ -276,7 +309,17 @@ export const useApiAdvisorySystem = () => {
         postCreateSchedule,
         postGetCnsutApp,
         postGetCnsutExperts,
-        postGetRecognizedExperts
+        postGetRecognizedExperts,
+        postDownloadCnsutUnitExcel,
+        postGetCnsutAppDetail,
+        postUpdateCnsutStatus,
+        postDownloadCnsutCompExcel,
+        postGetCnsutCompDetail,
+        postGetAdminManagers,
+        postGetCnsutMng,
+        postGetCnsutScedules,
+        postUpdateCnsutScedules,
+        postCreateCnsutMng
     };
 };
 
