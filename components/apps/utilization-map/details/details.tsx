@@ -732,8 +732,8 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                                             <input
                                                                 type="text"
                                                                 id="attachment"
-                                                                placeholder="No file selected"
-                                                                value={detailFormData.fileName || (file ? file.name : 'No file selected')}
+                                                                placeholder="선택된 파일이 없습니다."
+                                                                value={detailFormData.fileName || (file ? file.name : '선택된 파일이 없습니다.')}
                                                                 className={`form-input rounded-l-none ${file && 'rounded-none'}`}
                                                                 readOnly
                                                             />
