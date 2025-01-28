@@ -138,6 +138,14 @@ function dispatch(action: Action) {
 type Toast = Omit<ToasterToast, 'id'>;
 
 function toast({ ...props }: Toast) {
+    if (process.env.NEXT_PUBLIC_USE_TOAST !== 'true') {
+        return {
+            id: '',
+            dismiss: () => {},
+            update: () => {},
+        };
+    }
+
     const id = genId();
 
     const update = (props: ToasterToast) =>
@@ -170,19 +178,21 @@ function useToast() {
     const [state, setState] = React.useState<State>(memoryState);
 
     React.useEffect(() => {
-        listeners.push(setState);
-        return () => {
-            const index = listeners.indexOf(setState);
-            if (index > -1) {
-                listeners.splice(index, 1);
-            }
-        };
+        if (process.env.NEXT_PUBLIC_USE_TOAST === 'true') {
+            listeners.push(setState);
+            return () => {
+                const index = listeners.indexOf(setState);
+                if (index > -1) {
+                    listeners.splice(index, 1);
+                }
+            };
+        }
     }, [state]);
 
     return {
         ...state,
-        toast,
-        dismiss: (toastId?: string) => dispatch({ type: 'DISMISS_TOAST', toastId }),
+        toast: process.env.NEXT_PUBLIC_USE_TOAST === 'true' ? toast : () => {},
+        dismiss: (toastId?: string) => process.env.NEXT_PUBLIC_USE_TOAST === 'true' ? dispatch({ type: 'DISMISS_TOAST', toastId }) : () => {},
     };
 }
 
