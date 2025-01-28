@@ -20,6 +20,7 @@ import ComponentsDataRoomRegister from './data-room/components-data-room-registe
 import ComponentsDataRoomEdit from './data-room/components-data-room-edit';
 import { DataRoomFormType } from '@/types/bulletin-board/schema';
 import { useToast } from '@/hooks/use-toast';
+import { Korean } from "flatpickr/dist/l10n/ko.js";
 
 const rowData = [
     { turn: '57', category: '사이트 구분', title: '서브 사이트 선택', dateIssue: '2024.08' },
@@ -68,8 +69,8 @@ const ComponentsDataRoomList = () => {
     const [date1, setDate1] = useState<any>(new Date);
     const [date, setDate] = useState<any>(new Date);
     const [modal2, setModal2] = useState(false);
-    const [startDate, setStartDate] = useState<Date | null>(null);
-    const [endDate, setEndDate] = useState<Date | null>(null);
+    const [startDate, setStartDate] = useState<Date | null>(new Date());
+    const [endDate, setEndDate] = useState<Date | null>(new Date());
 
     const [files, setFiles] = useState<any>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -378,7 +379,18 @@ const ComponentsDataRoomList = () => {
                                     options={{
                                         dateFormat: 'Y-m-d',
                                         position: isRtl ? 'auto right' : 'auto left',
-                                        altInput: false
+                                        altInput: false,
+                                        defaultDate: new Date(),
+                                        locale: Korean,
+                                        disableMobile: true,
+                                        onReady: function(selectedDates, dateStr, instance) {
+                                            instance.monthElements.forEach(month => {
+                                                month.style.order = '2';
+                                            });
+                                            instance.yearElements.forEach(year => {
+                                                year.style.order = '1';
+                                            });
+                                        },
                                     }}
                                     className="form-input w-full"
                                     placeholder="검색 시작일"
@@ -393,7 +405,18 @@ const ComponentsDataRoomList = () => {
                                     options={{
                                         dateFormat: 'Y-m-d',
                                         position: isRtl ? 'auto right' : 'auto left',
-                                        altInput: false
+                                        altInput: false,
+                                        defaultDate: new Date(),
+                                        locale: Korean,
+                                        disableMobile: true,
+                                        onReady: function(selectedDates, dateStr, instance) {
+                                            instance.monthElements.forEach(month => {
+                                                month.style.order = '2';
+                                            });
+                                            instance.yearElements.forEach(year => {
+                                                year.style.order = '1';
+                                            });
+                                        },
                                     }}
                                     className="form-input w-full"
                                     placeholder="검색 종료일"
@@ -600,6 +623,22 @@ const ComponentsDataRoomList = () => {
                         </div>
                     </Dialog>
                 </Transition>
+                <style jsx>{`
+                    :global(.flatpickr-current-month) {
+                        display: flex !important;
+                        flex-direction: row !important;
+                        align-items: center !important;
+                        gap: 8px !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .cur-month) {
+                        order: 2 !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .numInputWrapper) {
+                        order: 1 !important;
+                    }
+                `}</style>
             </>
         </div>
     );

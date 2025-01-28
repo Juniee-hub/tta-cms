@@ -295,11 +295,17 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                                       toggleSubMenu(subitem.label);
                                                                       updateBreadcrumbs(subitem.label, [item.label]);
                                                                   }}
-                                                                  className={`nav-link group flex w-full items-center justify-between rounded-md ${
-                                                                      subSubmenuOpen[subitem.label] && isSubMenuActive(subitem)
-                                                                          ? '!bg-blue-light font-semibold text-blue-300'
-                                                                          : 'text-white hover:!bg-gray-50/50'
-                                                                  }`}
+                                                                //   className={`nav-link group flex w-full items-center justify-between rounded-md ${
+                                                                //       subSubmenuOpen[subitem.label] && isSubMenuActive(subitem)
+                                                                //           ? '!bg-blue-light font-semibold text-blue-300'
+                                                                //           : 'text-white hover:!bg-gray-50/50'
+                                                                //   }`}
+                                                                className={`nav-link rounded-md ${
+                                                                    subSubmenuOpen[subitem.label] && isSubMenuActive(subitem)
+                                                                        ? '!bg-blue-light font-semibold text-blue-300'
+                                                                        : 'hover:!bg-gray-50/50 hover:!text-white'
+                                                                }`}
+
                                                               >
                                                                   <span className={`${subSubmenuOpen[subitem.label] && isSubMenuActive(subitem) ? 'text-blue-300' : 'text-white'}`}>
                                                                       {subitem.label}

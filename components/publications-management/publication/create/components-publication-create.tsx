@@ -193,7 +193,7 @@ const ComponentsPublicationCreate = ({ isOpen, onClose, onSuccess }) => {
                                                     <input
                                                         type="text"
                                                         id="attachment"
-                                                        placeholder="No file selected"
+                                                        placeholder="선택된 파일이 없습니다."
                                                         value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
                                                         readOnly
                                                         className={`form-input rounded-l-none ${files.length > 0 && 'rounded-none'}`}

@@ -538,8 +538,8 @@ const RoadmapStrategyMapList = () => {
                                                             <input
                                                                 type="text"
                                                                 id="attachment"
-                                                                placeholder="No file selected"
-                                                                value={file ? file.name : (formData?.imageName || 'No file selected')}
+                                                                placeholder="선택된 파일이 없습니다."
+                                                                value={file ? file.name : (formData?.imageName || '선택된 파일이 없습니다.')}
                                                                 readOnly
                                                                 className={`form-input rounded-l-none ${file && 'rounded-none'}`}
                                                             />

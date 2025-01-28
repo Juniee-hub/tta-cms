@@ -644,31 +644,18 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                     <label htmlFor="date" className="w-24 shrink-0 sm:w-32">
                                                         발행일
                                                     </label>
-                                                    <Flatpickr
-                                                        value={selectedDate || new Date()}
-                                                        options={{ 
-                                                            dateFormat: 'Y-m', 
-                                                            position: isRtl ? 'auto right' : 'auto left',
-                                                            defaultDate: new Date(),
-                                                            locale: Korean,
-                                                            disableMobile: true,
-                                                            onReady: function(selectedDates, dateStr, instance) {
-                                                                instance.monthElements.forEach(month => {
-                                                                    month.style.order = '2';
-                                                                });
-                                                                instance.yearElements.forEach(year => {
-                                                                    year.style.order = '1';
-                                                                });
-                                                            },
-                                                        }}
+                                                    <input
+                                                        type="text"
                                                         className="form-input"
-                                                        onChange={(date) => setSelectedDate(date[0])}
-                                                        placeholder={new Date().toLocaleDateString('ko-KR', {
+                                                        value={new Date(formDataDetails.publishedDate).toLocaleDateString('ko-KR', {
                                                             year: 'numeric',
-                                                            month: '2-digit'
+                                                            month: '2-digit', 
+                                                            day: '2-digit'
                                                         })}
+                                                        readOnly
                                                     />
                                                 </div>
+
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0 sm:w-32" htmlFor="title">
                                                         제목
@@ -743,7 +730,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                             <input
                                                                 type="text"
                                                                 id="attachment"
-                                                                placeholder="No file selected"
+                                                                placeholder="선택된 파일이 없습니다."
                                                                 value={file ? file.name : formDataDetails.fileName || ''}
                                                                 readOnly
                                                                 className={`form-input rounded-l-none ${(file || formDataDetails.fileName) && 'rounded-none'}`}

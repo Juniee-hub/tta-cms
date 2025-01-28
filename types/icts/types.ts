@@ -446,7 +446,7 @@ export type SurveyDetail = {
     num: number;
     type: number;
     content: string;
-    optionDetails: OptionDetail[] | null;
+    surveyOptionList: OptionDetail[] | null;
     satisfactionLv: number;
 }[]
 

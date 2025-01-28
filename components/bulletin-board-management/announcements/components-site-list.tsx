@@ -21,6 +21,7 @@ import ComponentsSiteRegister from './components-site-register';
 import ComponentsAnnouncementsEdit from './components-announcements-edit';
 import { AnnouncementUpdateFormType } from '@/types/bulletin-board/schema';
 import TableEmpty from '@/components/TableEmpty';
+import { Korean } from "flatpickr/dist/l10n/ko.js";
 
 type SiteProp = {
     siteCodeId: number;
@@ -76,8 +77,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     const [checkmodal, setModalCheck] = useState(false);
     const [deletemode, setDeleteMode] = useState(false);
     const [createmode, setCreateMode] = useState(false);
-    const [startDate, setStartDate] = useState<Date | null>(null);
-    const [endDate, setEndDate] = useState<Date | null>(null);
+    const [startDate, setStartDate] = useState<Date | null>(new Date());
+    const [endDate, setEndDate] = useState<Date | null>(new Date());
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
         setDeleteMode(false);
@@ -365,7 +366,18 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                     options={{
                                         dateFormat: 'Y-m-d',
                                         position: isRtl ? 'auto right' : 'auto left',
-                                        altInput: false
+                                        altInput: false,
+                                        defaultDate: new Date(),
+                                        locale: Korean,
+                                        disableMobile: true,
+                                        onReady: function(selectedDates, dateStr, instance) {
+                                            instance.monthElements.forEach(month => {
+                                                month.style.order = '2';
+                                            });
+                                            instance.yearElements.forEach(year => {
+                                                year.style.order = '1';
+                                            });
+                                        },
                                     }}
                                     className="form-input w-full"
                                     placeholder="검색 시작일"
@@ -380,7 +392,18 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                     options={{
                                         dateFormat: 'Y-m-d',
                                         position: isRtl ? 'auto right' : 'auto left',
-                                        altInput: false
+                                        altInput: false,
+                                        defaultDate: new Date(),
+                                        locale: Korean,
+                                        disableMobile: true,
+                                        onReady: function(selectedDates, dateStr, instance) {
+                                            instance.monthElements.forEach(month => {
+                                                month.style.order = '2';
+                                            });
+                                            instance.yearElements.forEach(year => {
+                                                year.style.order = '1';
+                                            });
+                                        },
                                     }}
                                     className="form-input w-full"
                                     placeholder="검색 종료일"
@@ -452,8 +475,11 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                                 accessor: 'title',
                                 title: '제목',
                                 sortable: false,
-                                textAlign: 'center',
+                                textAlign: 'center', // 헤더는 가운데 정렬
                                 hidden: hideCols.includes('title'),
+                                render: (row) => (
+                                    <div style={{ textAlign: 'left' }}>{row.title}</div> // 나머지 값들은 좌측 정렬
+                                ),
                             },
                             {
                                 accessor: 'createdDate',
@@ -510,6 +536,25 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                         onPageChange={setPage}
                         minHeight={250}
                     />
+
+                    <style jsx>{`
+                        :global(.flatpickr-current-month) {
+                            display: flex !important;
+                            flex-direction: row !important;
+                            align-items: center !important;
+                            gap: 8px !important;
+                        }
+                        
+                        :global(.flatpickr-current-month .cur-month) {
+                            order: 2 !important;
+                        }
+                        
+                        :global(.flatpickr-current-month .numInputWrapper) {
+                            order: 1 !important;
+                        }
+                    `}</style>
+
+
                 </div>
 
                 <ComponentsSiteRegister 
