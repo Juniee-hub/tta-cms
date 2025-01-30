@@ -24,7 +24,8 @@ import {
     GetCnsutMngResponse,
     GetCnsutSchedulesResponse,
     GetCnsutResultRequestDTOResponse,
-    GetCnsutApplicationForm
+    GetCnsutApplicationForm,
+    CnsutExpertsResultResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -54,7 +55,11 @@ import {
     UpdateCnsutStatusRequestDTO,
     UpdateCnsutSchedulesRequestDTO,
     CreateCnsutMngRequestDTO,
-    GetCnsutResultRequestDTO
+    GetCnsutResultRequestDTO,
+    CnsutRsltRequestDTO,
+    ExpertRsltIdRequestDTO,
+    CorpRsltIdRequestDTO,
+    AdminOpinionRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -291,12 +296,66 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/consultations/download-rslts-excel`;
         return postData<Blob>(url, request);
     };
-
+    
     const postGetCnsutApplicationForm = async (request: CnsutIdRequestDTO): Promise<GetCnsutApplicationForm[]> => {
         const url = `/api/v1/cnsut/cms/consultations/get-cnsut-application-form`;
         return postData<GetCnsutApplicationForm[]>(url, request);
     };
+    
+    const postDownloadExpertsResultExcel = async (request: CnsutRsltRequestDTO): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/consultations/download-experts-rslt-excel`;
+        return postData<Blob>(url, request);
+    };
+    
+    const postGetCnsutExpertsRslt = async (request: CnsutRsltRequestDTO): Promise<CnsutExpertsResultResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/get-experts-cnsut-rslt`;
+        return postData<CnsutExpertsResultResponse>(url, request);
+    };
+    
+    const getDownloadCnsutExpertsRsltFile = async (fileid: number): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/consultations/file/download/${fileid}`;
+        return getData<Blob>(url);
+    };
+    
+    const postDownloadCnsutExpertsCertification = async (request: CnsutIdRequestDTO): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/consultations/file/download-certification`;
+        return postData<Blob>(url, request);
+    };
+    
+    const postUpdateExpertsCnsutStatus = async (request: ExpertRsltIdRequestDTO): Promise<any[]> => {
+        const url = `/api/v1/cnsut/cms/consultations/update-experts-cnsut-status`;
+        return postData<any[]>(url, request);
+    };
 
+    const postDownloadCompRsltExcel = async (request: CnsutRsltRequestDTO): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/consultations/download-comp-rslt-excel`;
+        return postData<Blob>(url, request);
+    };
+
+    const postGetCnsutCompRslt = async (request: CnsutRsltRequestDTO): Promise<CnsutExpertsResultResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/get-comp-cnsut-rslt`;
+        return postData<CnsutExpertsResultResponse>(url, request);
+    };
+    
+    const postUpdateCompCnsutStatus = async (request: CorpRsltIdRequestDTO): Promise<any[]> => {
+        const url = `/api/v1/cnsut/cms/consultations/update-comp-cnsut-status`;
+        return postData<any[]>(url, request);
+    };
+    
+    const postGetCnsutSurvey = async (request: CnsutRsltRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/consultations/get-cnsut-survey`;
+        return postData<any>(url, request);
+    };
+
+    const postGetAdminOpinion = async (request: CnsutRsltRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/consultations/get-admin-opinion`;
+        return postData<any>(url, request);
+    };
+
+    const postUpdateAdminOpinion = async (request: AdminOpinionRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/consultations/create-admin-opinion`;
+        return postData<any>(url, request);
+    };
 
     return {
         getImageFile,
@@ -342,6 +401,17 @@ export const useApiAdvisorySystem = () => {
         postGetCnsutResult,
         postDownloadCnsutResultExcel,
         postGetCnsutApplicationForm,
+        postDownloadExpertsResultExcel,
+        postGetCnsutExpertsRslt,
+        getDownloadCnsutExpertsRsltFile,
+        postDownloadCnsutExpertsCertification,
+        postUpdateExpertsCnsutStatus,
+        postDownloadCompRsltExcel,
+        postGetCnsutCompRslt,
+        postUpdateCompCnsutStatus,
+        postGetCnsutSurvey,
+        postGetAdminOpinion,
+        postUpdateAdminOpinion
     };
 };
 

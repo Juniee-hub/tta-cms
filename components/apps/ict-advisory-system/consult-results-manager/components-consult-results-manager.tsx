@@ -14,40 +14,21 @@ import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { 
     GetCnsutResultRequestDTOResponse,
     GetCnsutApplicationForm,
-    CnsutResult
+    CnsutResult,
+    CnsutSchedules,
+    CnsutExpertsResultResponse,
+    GetAdminManagersResponse
 } from '@/types/advisorySystem/types';
 import { 
     GetCnsutResultRequestDTO,
-    CnsutIdRequestDTO
+    CnsutIdRequestDTO,
+    CnsutRsltRequestDTO,
+    ExpertRsltIdRequestDTO,
+    CorpRsltIdRequestDTO,
+    AdminOpinionRequestDTO
 } from '@/types/advisorySystem/parameters';
 
 
-export interface TableRecord {
-    id: number;
-    number: string;
-    companyName: string;
-    appTopic: string;
-    appDate: string;
-    consultDate: string;
-    status: string;
-    noConsult: string;
-    classify: string;
-    remarks: boolean;
-}
-
-const rowData = [
-    {
-        number: '순번',
-        companyName: '업체명',
-        appTopic: '자문주제',
-        expert: '전문가',
-        status: '진행상태',
-        appDate: '자문일',
-        classify: '자문구분',
-        companyResult: '미작성',
-        expertResult: '작성완료',
-    },
-];
 const rowData2 = [
     {
         name: '김표준',
@@ -79,8 +60,6 @@ const menuTabs = [
 ];
 
 const AppConsultResultManagerListTable = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
@@ -88,7 +67,26 @@ const AppConsultResultManagerListTable = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const [checkedCnsutResult, setCheckedCnsutResult] = useState<number[]>([]);
     const [selectedCnsutResult, setSelectedCnsutResult] = useState<CnsutResult | null>(null);
+    const [cnsutApplicationForm, setCnsutApplicationForm] = useState<GetCnsutApplicationForm | null>(null);
 
+    const [cnsutSchedulesPage, setCnsutSchedulesPage] = useState(1);
+    const CNSUT_SCHEDULES_PAGE_SIZES = [10, 20, 30, 50, 100];
+    const [cnsutSchedulesPageSize, setCnsutSchedulesPageSize] = useState(CNSUT_SCHEDULES_PAGE_SIZES[0]);
+    const [cnsutSchedules, setCnsutSchedules] = useState<CnsutSchedules[]>([]);
+    const [cnsutSchedulesTotalRecords, setCnsutSchedulesTotalRecords] = useState(0);
+    const [cnsutExpertsRslt, setCnsutExpertsRslt] = useState<CnsutExpertsResultResponse | null>(null);
+    const [cnsutCompRslt, setCnsutCompRslt] = useState<CnsutExpertsResultResponse | null>(null);
+    const [cnsutSurvey, setCnsutSurvey] = useState<any | null>(null);
+
+    const [adminManagers, setAdminManagers] = useState<GetAdminManagersResponse[]>([]);
+    const [adminOpinion, setAdminOpinion] = useState<any | null>(null);
+    const [adminOpinionRequest, setAdminOpinionRequest] = useState<AdminOpinionRequestDTO>({
+        adminId: '',
+        specialNotes: '',
+        reference: '',
+        cnsutId: 0,
+        scheduleId: 0,
+    });
 
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
@@ -97,22 +95,27 @@ const AppConsultResultManagerListTable = () => {
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [modal, setModal] = useState(false); // 자문결과 상세
     const [modal2, setModal2] = useState(false); // 자문결과 작성
-    const [modal3, setModal3] = useState(false); // 자문결과 승인
+    const [modal3, setModal3] = useState(false); // 설문조사
     const [file, setFile] = useState<any>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
 
     const { 
         postGetCnsutResult,
         postDownloadCnsutResultExcel,
         postGetCnsutApplicationForm,
+        postGetCnsutScedules,
+        postGetCnsutExpertsRslt,
+        getDownloadCnsutExpertsRsltFile,
+        postDownloadCnsutExpertsCertification,
+        postUpdateExpertsCnsutStatus,
+        postDownloadExpertsResultExcel,
+        postDownloadCompRsltExcel,
+        postGetCnsutCompRslt,
+        postUpdateCompCnsutStatus,
+        postGetCnsutSurvey,
+        postGetAdminManagers,
+        postGetAdminOpinion,
+        postUpdateAdminOpinion
     } = useApiAdvisorySystem();
 
     const yearCols = [];
@@ -156,6 +159,153 @@ const AppConsultResultManagerListTable = () => {
         }
     }
 
+    const fetchCnsutApplicationForm = async (cnsutId: number) => {
+        let reqDTO: CnsutIdRequestDTO = {
+            cnsutId: cnsutId,
+        };
+
+        try {
+            const response = await postGetCnsutApplicationForm(reqDTO);
+            if (response.length > 0) {
+                setCnsutApplicationForm(response[0]);
+            } else {
+                setCnsutApplicationForm(null);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchCnsutSchedules = async (cnsutId: number) => {
+        let reqDTO: CnsutIdRequestDTO = {
+            cnsutId: cnsutId,
+        };
+
+        try {
+            const response = await postGetCnsutScedules(reqDTO, page-1, pageSize);
+            setCnsutSchedules(response.content);
+            setCnsutSchedulesTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchCnsutExpertsRslt = async (cnsutId: number, scheduleId: number) => {
+        let reqDTO: CnsutRsltRequestDTO = {
+            cnsutId: cnsutId,
+            scheduleId: scheduleId,
+        };
+
+        try {
+            const response = await postGetCnsutExpertsRslt(reqDTO);
+            if (response.length > 0) {
+                setCnsutExpertsRslt(response[0]);
+            } else {
+                setCnsutExpertsRslt(null);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchCnsutCompRslt = async (cnsutId: number, scheduleId: number) => {
+        let reqDTO: CnsutRsltRequestDTO = {
+            cnsutId: cnsutId,
+            scheduleId: scheduleId,
+        };
+
+        try {
+            const response = await postGetCnsutCompRslt(reqDTO);
+            if (response.length > 0) {
+                setCnsutCompRslt(response[0]);
+            } else {
+                setCnsutCompRslt(null);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchCnsutSurvey = async (scheduleId: number) => {
+        let reqDTO: CnsutRsltRequestDTO = {
+            cnsutId: selectedCnsutResult?.cnsutId,
+            scheduleId: scheduleId,
+        };
+
+        try {
+            const response = await postGetCnsutSurvey(reqDTO);
+            setCnsutSurvey(response);
+            
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchAdminManagers = async () => {
+        try {
+            const response = await postGetAdminManagers();
+            setAdminManagers(response);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchAdminOpinion = async (cnsutId: number, scheduleId: number) => {
+        let reqDTO: CnsutRsltRequestDTO = {
+            cnsutId: cnsutId,
+            scheduleId: scheduleId,
+        };
+        
+        try {
+            const response = await postGetAdminOpinion(reqDTO);
+            setAdminOpinion(response);
+            setAdminOpinionRequest({ ...adminOpinionRequest, adminId: response.adminId, specialNotes: response.specialNotes, reference: response.reference});
+            
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const updateCnsutExpertsRsltStatus = async (expertRsltId: number) => {
+        let reqDTO: ExpertRsltIdRequestDTO = {
+            expertRsltId: expertRsltId,
+        };
+
+        try {
+            const response = await postUpdateExpertsCnsutStatus(reqDTO);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const updateCnsutCompRsltStatus = async (corpRsltId: number) => {
+        let reqDTO: CorpRsltIdRequestDTO = {
+            corpRsltId: corpRsltId,
+        };
+
+        try {
+            const response = await postUpdateCompCnsutStatus(reqDTO);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const updateAdminOpinion = async (cnsutId: number, scheduleId: number) => {
+        let reqDTO: AdminOpinionRequestDTO = {
+            adminId: adminOpinionRequest.adminId,
+            specialNotes: adminOpinionRequest.specialNotes,
+            reference: adminOpinionRequest.reference,
+            cnsutId: cnsutId,
+            scheduleId: scheduleId,
+        }
+
+        try {
+            const response = await postUpdateAdminOpinion(reqDTO);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
     const downloadCnsutResultExcel = async (searchType = cnsutResultSearchType, keyword = cnsutResultSearch, year = cnsutResultYear) => {
         let reqDTO: GetCnsutResultRequestDTO = {
             compName: "",
@@ -179,6 +329,56 @@ const AppConsultResultManagerListTable = () => {
         }
     }
 
+    const downloadCnsutExpertsRsltFile = async (fileId: number) => {
+        try {
+            const response = await getDownloadCnsutExpertsRsltFile(fileId);
+            // 수정필요. excel 다운로드 처리
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const downloadCnsutExpertsRsltExcel = async (scheduleId: number) => {
+        let reqDTO: CnsutRsltRequestDTO = {
+            cnsutId: selectedCnsutResult?.cnsutId,
+            scheduleId: scheduleId,
+        };
+
+        try {
+            const response = await postDownloadExpertsResultExcel(reqDTO);
+            // 수정필요. excel 다운로드 처리
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+        
+    const downloadCnsutCompRsltExcel = async (scheduleId: number) => {
+        let reqDTO: CnsutRsltRequestDTO = {
+            cnsutId: selectedCnsutResult?.cnsutId,
+            scheduleId: scheduleId,
+        };
+
+        try {
+            const response = await postDownloadCompRsltExcel(reqDTO);
+            // 수정필요. excel 다운로드 처리
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const downloadCnsutExpertsCertification = async (cnsutId: number) => {
+        let reqDTO: CnsutIdRequestDTO = {
+            cnsutId: cnsutId,
+        };
+
+        try {
+            const response = await postDownloadCnsutExpertsCertification(reqDTO);
+            // 수정필요. excel 다운로드 처리
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
 
     const handleCnsutResultSearch = () => {
         setPage(1);
@@ -189,41 +389,54 @@ const AppConsultResultManagerListTable = () => {
 
     const handleClickAppDetail = (cnsutResult: CnsutResult) => {
         setSelectedCnsutResult(cnsutResult);
-        // fetchCnsutResultDetail(cnsutResult.cnsutId);
-        // fetchCnsutCompDetail(cnsutResult.cnsutId);
-        // fetchCnsutSchedules(cnsutResult.cnsutId);
-        // fetchCnsutMng(cnsutResult.cnsutId);
-        // handleInitCnsutScheduleRequest(cnsutApp.cnsutId);
-        // fetchAdminManagers();
-        // fetchAllMainCateData();
+        fetchCnsutApplicationForm(cnsutResult.cnsutId);
+        fetchAdminManagers();
+        fetchCnsutExpertsRslt(cnsutResult.cnsutId, cnsutResult.scheduleId);
+        fetchCnsutCompRslt(cnsutResult.cnsutId, cnsutResult.scheduleId);
+        fetchAdminOpinion(cnsutResult.cnsutId, cnsutResult.scheduleId);
         setModal(true);
     }
 
     const handleCloseAppDetail = () => {
         setModal(false);
         setSelectedCnsutResult(null);
-        // setSelectedCnsutApp(null);
-        // setCnsutAppDetail(null);
-        // setCnsutSchedules([]);
-        // setCnsutSchedulesPage(1);
-        // setFile(null);
-        // handleInitCnsutMngRequest();
+        setCnsutApplicationForm(null);
+        setCnsutSchedules([]);
+        setCnsutSchedulesPage(1);
+        setCnsutExpertsRslt(null);
+        setCnsutCompRslt(null);
+        handleInitAdminOpinionRequest();
     }
 
-    const handleFileChange = (e) => {
-        const uploadedFile = e.target.files[0];
-        if (uploadedFile) {
-            setFile(uploadedFile);
-        }
-    };
+    const handleUpdateCnsutExpertsRsltStatus = async (expertRsltId: number) => {
+        await updateCnsutExpertsRsltStatus(expertRsltId);
+        handleCloseAppDetail();
+    }
 
-    const handleRemoveFile = () => {
-        setFile(null);
-    };
+    const handleUpdateCnsutCompRsltStatus = async (corpRsltId: number) => {
+        await updateCnsutCompRsltStatus(corpRsltId);
+        handleCloseAppDetail();
+    }
 
-    const handleUploadClick = () => {
-        fileInputRef.current?.click();
-    };
+    const handleClickSurvey = (scheduleId: number) => {
+        fetchCnsutSurvey(scheduleId);
+        setModal3(true);
+    }
+
+    const handleCloseSurvey = () => {
+        setModal3(false);
+        setCnsutSurvey(null);
+    }
+
+    const handleInitAdminOpinionRequest = (cnsutId:number=0, scheduleId:number=0) => {
+        setAdminOpinionRequest({
+            adminId: '',
+            specialNotes: '',
+            reference: '',
+            cnsutId: cnsutId,
+            scheduleId: scheduleId,
+        });
+    }
 
     useEffect(() => {
         fetchCnsutResultData();
@@ -233,17 +446,15 @@ const AppConsultResultManagerListTable = () => {
         setPage(1);
     }, [pageSize]);
 
-    // useEffect(() => {
-    //     const from = (page - 1) * pageSize;
-    //     const to = from + pageSize;
-    //     setRecordsData([...initialRecords.slice(from, to)]);
-    // }, [page, pageSize, initialRecords]);
-
-    // useEffect(() => {
-    //     const data = sortBy(initialRecords, sortStatus.columnAccessor);
-    //     setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-    //     setPage(1);
-    // }, [sortStatus]);
+    useEffect(() => {
+        if (selectedCnsutResult) {
+            fetchCnsutSchedules(selectedCnsutResult.cnsutId);
+        }
+    }, [cnsutSchedulesPage]);
+    
+    useEffect(() => {
+        setCnsutSchedulesPage(1);
+    }, [cnsutSchedulesPageSize]);
 
     return (
         <>
@@ -423,6 +634,28 @@ const AppConsultResultManagerListTable = () => {
                                         </div>
                                     ),
                                 },
+                                {
+                                    accessor: 'activate',
+                                    title: '선택',
+                                    sortable: false,
+                                    textAlign: 'center',
+                                    render: (row) => (
+                                        <div className="flex items-center justify-center">
+                                            <input 
+                                                type="checkbox" 
+                                                className="h-4 w-4 cursor-pointer" 
+                                                checked={checkedCnsutResult.includes(row.scheduleId)}
+                                                onChange={() => {
+                                                    if (checkedCnsutResult.includes(row.scheduleId)) {
+                                                        setCheckedCnsutResult(checkedCnsutResult.filter(cnsutId => cnsutId !== row.scheduleId));
+                                                    } else {
+                                                        setCheckedCnsutResult([...checkedCnsutResult, row.scheduleId]);
+                                                    }
+                                                }}
+                                            />
+                                        </div>
+                                    ),
+                                },
                             ]}
                             highlightOnHover
                             totalRecords={totalRecords}
@@ -522,7 +755,7 @@ const AppConsultResultManagerListTable = () => {
                                                                 className={`${
                                                                     selected ? '!border-white-light !border-b-white text-primary !outline-none dark:!border-[#191e3a] dark:!border-b-black' : ''
                                                                 } 
-                                    -mb-[1px] block whitespace-nowrap border border-transparent p-2 text-sm hover:text-primary dark:hover:border-b-black sm:p-3 sm:text-base`}
+                                                                -mb-[1px] block whitespace-nowrap border border-transparent p-2 text-sm hover:text-primary dark:hover:border-b-black sm:p-3 sm:text-base`}
                                                             >
                                                                 {item.label}
                                                             </button>
@@ -538,14 +771,15 @@ const AppConsultResultManagerListTable = () => {
                                                         <div className="rounded border">
                                                             <div className="grid grid-cols-1 divide-y">
                                                                 <div className="flex">
-                                                                    <div className="flex w-48 items-center border-r bg-gray-100 p-2">문서정보</div>
+                                                                    <div className="flex w-48 items-center border-r bg-gray-100 p-2">신청사항</div>
                                                                     <div className="flex-1">
                                                                         <div className="grid grid-cols-1 divide-x divide-y">
                                                                             {[
-                                                                                { label: '문서번호', value: '0000-00000000-00' },
-                                                                                { label: '신청주제', value: '신청주제 표출' },
-                                                                                { label: '자문내용구분', value: '표준적용' },
-                                                                                { label: '세부기술구분', value: '클라우드/데이터, 클라우드 컴퓨팅' },
+                                                                                { label: '문서번호', value: cnsutApplicationForm?.cnsutDocumentNumber || '' },
+                                                                                { label: '신청주제', value: cnsutApplicationForm?.applicationTitle || '' },
+                                                                                { label: '자문내용 구분', value: cnsutApplicationForm?.cateList?.map(cate => cate.cateNm).join(", ") || '' },
+                                                                                { label: '기술구분', value: cnsutApplicationForm?.cnsutTechMainCateReqDTOList?.map(mainCate => mainCate.mainCateNm).join(", ") || ''},
+                                                                                { label: '세부기술 구분', value: cnsutApplicationForm?.cnsutTechMainCateReqDTOList?.flatMap(mainCate => mainCate.cnsutTechSubCateReqDTOS)?.map(subCate => subCate.subCateNm).join(", ") || ''},
                                                                             ].map(({ label, value }, index) => (
                                                                                 <div key={index} className="flex">
                                                                                     <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
@@ -561,15 +795,31 @@ const AppConsultResultManagerListTable = () => {
                                                                     <div className="flex-1">
                                                                         <div className="grid grid-cols-1 divide-x divide-y">
                                                                             {[
-                                                                                { label: '자문희망일', value: '2024. 01. 02, 2024. 01. 05' },
-                                                                                { label: '참석 예정인원', value: '5명' },
-                                                                                { label: '자문 신청배경 및 목적', value: '신청배경 내용' },
-                                                                                { label: '자문요청사항', value: '요청사항 내용' },
+                                                                                // { label: '자문희망일', value: `${new Date(cnsutApplicationForm?.desiredDateFirst).toISOString().split('T')[0] || ''}, ${new Date(cnsutApplicationForm?.desiredDateSecond).toISOString().split('T')[0] || ''}` },
+                                                                                { label: '자문희망일', value: `${cnsutApplicationForm?.desiredDateFirst.split('T')[0] || ''}, ${cnsutApplicationForm?.desiredDateSecond.split('T')[0] || ''}` },
+                                                                                { label: '참석 예정인원', value: `${cnsutApplicationForm?.expectedParticipantsCnt || ''}명` },
+                                                                                { label: '자문 신청배경 및 목적', value: cnsutApplicationForm?.applicationBackground || ''},
+                                                                                { label: '자문요청사항', value: cnsutApplicationForm?.requestDetails || '' },
                                                                                 {
                                                                                     label: '자문으로 기획 또는 구현하고자 하는 기술/제품/서비스 및 관련 표준',
-                                                                                    value: '자문으로 기획 또는 구현하고자 하는 기술/제품/서비스 및 관련 표준 내용',
+                                                                                    value: cnsutApplicationForm?.targetTechStd,
                                                                                 },
-                                                                                { label: '관련하여 추진중인 정부사업', value: '관련하여 추진중인 정부사업 내용' },
+                                                                                { label: '관련하여 추진중인 정부사업', value: cnsutApplicationForm?.ongoingGovProjects || '' },
+                                                                            ].map(({ label, value }, index) => (
+                                                                                <div key={index} className="flex">
+                                                                                    <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
+                                                                                    <div className="flex-1 p-2">{value}</div>
+                                                                                </div>
+                                                                            ))}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div className="flex">
+                                                                    <div className="flex w-48 items-center border-r bg-gray-100 p-2">자문전문가</div>
+                                                                    <div className="flex-1">
+                                                                        <div className="grid grid-cols-1 divide-x divide-y">
+                                                                            {[
+                                                                                { label: '자문전문가', value: cnsutApplicationForm?.expertNm || '' }
                                                                             ].map(({ label, value }, index) => (
                                                                                 <div key={index} className="flex">
                                                                                     <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
@@ -583,27 +833,14 @@ const AppConsultResultManagerListTable = () => {
                                                                     <div className="flex w-48 items-center border-r bg-gray-100 p-2">기업정보</div>
                                                                     <div className="flex-1">
                                                                         <div className="grid grid-cols-1 divide-x divide-y">
-                                                                            {[{ label: '자문전문가', value: '자문전문가1, 자문전문가2, 자문전문가3' }].map(({ label, value }, index) => (
-                                                                                <div key={index} className="flex">
-                                                                                    <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
-                                                                                    <div className="flex-1 p-2">{value}</div>
-                                                                                </div>
-                                                                            ))}
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <div className="flex">
-                                                                    <div className="flex w-48 items-center border-r bg-gray-100 p-2">기업정보</div>
-                                                                    <div className="flex-1">
-                                                                        <div className="grid grid-cols-1 divide-x divide-y">
                                                                             {[
-                                                                                { label: '업체명', value: '(주)테스트기업' },
-                                                                                { label: '설립년도', value: '0000년' },
-                                                                                { label: '전년도매출액', value: '0억원' },
-                                                                                { label: '상시종업원수', value: '0명' },
-                                                                                { label: '홈페이지', value: 'www.test.com' },
-                                                                                { label: '주요제품/서비스', value: '빅데이터' },
-                                                                                { label: '주소', value: '경기도 성남시 분당구' },
+                                                                                { label: '업체명', value: cnsutApplicationForm?.compName || '' },
+                                                                                { label: '설립년도', value: `${cnsutApplicationForm?.estbYear || ''}년` },
+                                                                                { label: '전년도매출액', value: cnsutApplicationForm?.salesAmountNm || '' },
+                                                                                { label: '상시종업원수', value: cnsutApplicationForm?.employeeStatusNm || '' },
+                                                                                { label: '홈페이지', value: cnsutApplicationForm?.url || '' },
+                                                                                { label: '주요제품/서비스', value: cnsutApplicationForm?.service || '' },
+                                                                                { label: '주소', value: `${cnsutApplicationForm?.addr || ''} ${cnsutApplicationForm?.addrDetail || ''}`},
                                                                             ].map(({ label, value }, index) => (
                                                                                 <div key={index} className="flex">
                                                                                     <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
@@ -620,14 +857,22 @@ const AppConsultResultManagerListTable = () => {
                                                                     <div className="flex-1">
                                                                         <div className="grid grid-cols-1 divide-x divide-y">
                                                                             {[
-                                                                                { label: '성명', value: '김땡땡' },
-                                                                                { label: '부서', value: '테스트팀' },
-                                                                                { label: '직위', value: '부장' },
-                                                                                { label: '휴대폰', value: '010-0000-0000' },
-                                                                                { label: '유선전화', value: '00-000-0000' },
-                                                                                { label: 'E-mail', value: 'testcompany@gmail.com' },
-                                                                                { label: '제품/서비스 설명자료', value: '제품/서비스 설명자료' },
-                                                                                { label: '사업자등록증', value: '사업자등록증 보기' },
+                                                                                { label: '성명', value: cnsutApplicationForm?.name || '' },
+                                                                                { label: '부서', value: cnsutApplicationForm?.department || '' },
+                                                                                { label: '직위', value: cnsutApplicationForm?.position || '' },
+                                                                                { label: '휴대폰', value: `${cnsutApplicationForm?.mobileHead || ''}-${cnsutApplicationForm?.mobileBody || ''}-${cnsutApplicationForm?.mobileTail || ''}` },
+                                                                                { label: '유선전화', value: `${cnsutApplicationForm?.phoneHead || ''}-${cnsutApplicationForm?.phoneBody || ''}-${cnsutApplicationForm?.phoneTail || ''}` },
+                                                                                { label: 'E-mail', value: `${cnsutApplicationForm?.emailHead || ''}@${cnsutApplicationForm?.emailTail || ''}` },
+                                                                                { label: '제품/서비스 설명자료', value: '설명자료' }, // 수정필요. 다운로드가 필요할 듯함
+                                                                                { label: '사업자등록증', value: (
+                                                                                    <button 
+                                                                                        type="button" 
+                                                                                        className="btn btn-outline-primary" 
+                                                                                        onClick={() => downloadCnsutExpertsCertification(cnsutApplicationForm?.cnsutId)}
+                                                                                    >
+                                                                                        다운로드
+                                                                                    </button>
+                                                                                )}, // 수정필요. 다운로드가 필요할 듯함
                                                                             ].map(({ label, value }, index) => (
                                                                                 <div key={index} className="flex">
                                                                                     <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
@@ -638,6 +883,11 @@ const AppConsultResultManagerListTable = () => {
                                                                     </div>
                                                                 </div>
                                                             </div>
+                                                        </div>
+                                                        <div className={`mt-8 flex items-center justify-end`}>
+                                                            <button type="button" className="btn btn-outline-dark w-full text-nowrap sm:w-auto" onClick={() => handleCloseAppDetail()}>
+                                                                목록
+                                                            </button>
                                                         </div>
                                                     </div>
                                                 </>
@@ -651,12 +901,14 @@ const AppConsultResultManagerListTable = () => {
                                                                 <div className="flex-1">
                                                                     <div className="grid grid-cols-1 divide-x divide-y">
                                                                         {[
-                                                                            { label: '소속', value: '00대학교' },
-                                                                            { label: '직위', value: '전임교수' },
-                                                                            { label: '성명', value: '김교수' },
+                                                                            { label: '소속', value: cnsutExpertsRslt?.currentWorkplace || '' },
+                                                                            { label: '직위', value: cnsutExpertsRslt?.position || '' },
+                                                                            { label: '성명', value: cnsutExpertsRslt?.name || '' },
                                                                             { label: '주민등록번호', value: '000000 - 0000000' },
-                                                                            { label: '주소', value: '경기도 성남시 분당구 땡땡아파트' },
-                                                                            { label: '연락처', value: '클라우드/데이터, 클라우드 컴퓨팅' },
+                                                                            { label: '주소', value: `${cnsutExpertsRslt?.address || ''} ${cnsutExpertsRslt?.addressDetail || ''}` },
+                                                                            { label: '휴대폰', value: `${cnsutExpertsRslt?.mobileHead || ''}-${cnsutExpertsRslt?.mobileMid || ''}-${cnsutExpertsRslt?.mobileTail || ''}` },
+                                                                            { label: '유선전화', value: `${cnsutExpertsRslt?.phoneHead || ''}-${cnsutExpertsRslt?.phoneMid || ''}-${cnsutExpertsRslt?.phoneTail || ''}` },
+                                                                            { label: 'E-mail', value: `${cnsutExpertsRslt?.emailHead || ''}@${cnsutExpertsRslt?.emailTail || ''}` },
                                                                         ].map(({ label, value }, index) => (
                                                                             <div key={index} className="flex">
                                                                                 <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
@@ -672,34 +924,46 @@ const AppConsultResultManagerListTable = () => {
                                                                 <div className="flex-1">
                                                                     <div className="grid grid-cols-1 divide-x divide-y">
                                                                         {[
-                                                                            { label: '자문제목', value: '자문제목' },
-                                                                            { label: '자문내용 구분', value: '표준적용' },
+                                                                            { label: '자문제목', value: cnsutExpertsRslt?.title || '' },
+                                                                            { label: '자문내용 구분', value: cnsutExpertsRslt?.cateList?.map((cate) => cate.cateNm).join(', ') || '' },
                                                                             {
                                                                                 label: '자문방식',
                                                                                 value: (
                                                                                     <div className="flex items-center gap-4">
                                                                                         <label className="font-normal">
-                                                                                            <input type="radio" name="consultation_method" value="대면자문" className="mr-2" defaultChecked />
+                                                                                            <input type="radio" name="consultation_method cursor-default" value="대면자문" className="mr-2" checked={cnsutExpertsRslt?.consultationMethod === "대면자문"} />
                                                                                             대면자문
                                                                                         </label>
                                                                                         <label className="font-normal">
-                                                                                            <input type="radio" name="consultation_method" value="비대면자문" className="mr-2" />
+                                                                                            <input type="radio" name="consultation_method cursor-default" value="비대면자문" className="mr-2" checked={cnsutExpertsRslt?.consultationMethod === "비대면자문"} />
                                                                                             비대면자문
                                                                                         </label>
                                                                                     </div>
                                                                                 ),
                                                                             },
-                                                                            { label: '세부기술 구분', value: '클라우드/빅데이터, 클라우드 컴퓨팅' },
-                                                                            { label: '자문일시', value: '2024. 01. 02, 2024. 01. 05' },
-                                                                            { label: '자문대상', value: '(주)테스트기업 테스트팀 인원 ' },
-                                                                            { label: '자문장소', value: '(주)테스트기업 2층 1번 회의실' },
-                                                                            { label: '주요이슈', value: '기업에서 요청한 표준화 추진관련 애로사항,기술 등 주요이슈' },
-                                                                            { label: '자문내용', value: '자문내용 입력' },
-                                                                            { label: '자문자료 첨부', value: '컨설팅 내용에 대한 자문자료 업로드' },
-                                                                            {
-                                                                                label: '자문성과',
-                                                                                value: '표준을 적용한 (시) 제품 개발, 상기 개발제품/서비스의 시험인증 연계, ICT표준 개발, 정부 제품/서비스 개발 과제 수주, 표준특허 개발, 기타성과',
+                                                                            { label: '기술구분', value: cnsutExpertsRslt?.cnsutTechMainCateReqDTOList?.map(mainCate => mainCate.mainCateNm).join(", ") || ''},
+                                                                            { label: '세부기술구분', value: cnsutExpertsRslt?.cnsutTechMainCateReqDTOList?.flatMap(mainCate => mainCate.cnsutTechSubCateReqDTOS)?.map(subCate => subCate.subCateNm).join(", ") || ''},
+                                                                            { label: '자문일시', value: `${cnsutExpertsRslt?.scheduleInfoList?.length > 0 ? cnsutExpertsRslt.scheduleInfoList[0].startDate.split('T').join(' ') : '' } ~ ${cnsutExpertsRslt?.scheduleInfoList?.length > 0 ? cnsutExpertsRslt.scheduleInfoList[0].endDate.split('T').join(' ') : ''}` },
+                                                                            { label: '자문대상', value: cnsutExpertsRslt?.compName || '' },
+                                                                            { label: '자문장소', value: cnsutExpertsRslt?.scheduleInfoList?.length > 0 ? cnsutExpertsRslt.scheduleInfoList[0].place : '' },
+                                                                            { label: '주요이슈', value: cnsutExpertsRslt?.mainIssue || '' },
+                                                                            { label: '자문내용', value: cnsutExpertsRslt?.content || '' },
+                                                                            { label: '자문자료 첨부', 
+                                                                                value: (
+                                                                                    <>
+                                                                                        {cnsutExpertsRslt?.expertFileList?.map(file => (
+                                                                                            <div
+                                                                                                key={`file-${file.expertRsltFileId}`}
+                                                                                                className="cursor-pointer text-blue-600 hover:text-blue-800" 
+                                                                                                onClick={() => downloadCnsutExpertsRsltFile(file.expertRsltFileId)}
+                                                                                            >
+                                                                                                {file.fileName as ReactNode}
+                                                                                            </div>
+                                                                                        )) || ''}
+                                                                                    </>
+                                                                                ),
                                                                             },
+                                                                            { label: '자문성과', value: cnsutExpertsRslt?.etcRslt || '' },
                                                                         ].map(({ label, value }, index) => (
                                                                             <div key={index} className="flex">
                                                                                 <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
@@ -718,21 +982,8 @@ const AppConsultResultManagerListTable = () => {
                                                                 <div className="flex-1">
                                                                     <div className="grid grid-cols-1 divide-x divide-y">
                                                                         {[
-                                                                            {
-                                                                                label: '자문비용',
-                                                                                value: (
-                                                                                    <div className="flex flex-col">
-                                                                                        <span>1,000,000 원</span>
-                                                                                        <div>
-                                                                                            자문비용은 1시간 200,000원, 이후 2~4시간은 150,000원으로 계산(세금포함,청탁금지법을 고려해 지급함) 서면자문
-                                                                                            비용은 1건당 100,000원으로 계산
-                                                                                        </div>
-                                                                                    </div>
-                                                                                ),
-                                                                            },
-                                                                            {
-                                                                                label: '자문료 지급 신청서 파일업로드',
-                                                                                value: (
+                                                                            { label: '자문비용', value: `${cnsutExpertsRslt?.cnsutFee || ''}원` },
+                                                                            { label: '자문료 지급 신청서 파일업로드', value: (
                                                                                     <div className="flex items-center gap-4">
                                                                                         <div className="bg-black p-1 text-white">자문료 지급 신청서 파일업로드 버튼</div>
                                                                                         <div>자문료 지급 신청서 파일.확장자</div>
@@ -750,362 +1001,320 @@ const AppConsultResultManagerListTable = () => {
                                                             </div>
                                                         </div>
                                                     </div>
+                                                    <div className={`mt-8 flex items-center justify-end`}>
+                                                        <button 
+                                                            type="button" 
+                                                            className="btn btn-primary ltr:ml-3 rtl:mr-3" 
+                                                            onClick={() => downloadCnsutExpertsRsltExcel(cnsutExpertsRslt?.scheduleId)} 
+                                                            disabled={!cnsutExpertsRslt}
+                                                        >
+                                                            다운로드
+                                                        </button>
+                                                        <button 
+                                                            type="button" 
+                                                            className="btn btn-primary ltr:ml-3 rtl:mr-3" 
+                                                            onClick={() => handleUpdateCnsutExpertsRsltStatus(cnsutExpertsRslt?.expertRsltId)} 
+                                                            disabled={!cnsutExpertsRslt}
+                                                        >
+                                                            승인
+                                                        </button>
+                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleCloseAppDetail()}>
+                                                            목록
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             </TabPanel>
                                             <TabPanel>
                                                 <div className="p-5">
-                                                    <form>
-                                                        <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="title" className="w-24 shrink-0">
-                                                                제목
-                                                            </label>
-                                                            <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" />
-                                                        </div>
-                                                        <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="title" className="w-24 shrink-0">
-                                                                사이트 구분
-                                                            </label>
-                                                            <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" />
-                                                        </div>
-                                                        <div className="mb-4 items-center justify-start gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="active" className="w-24 shrink-0 sm:w-24">
-                                                                자문구분
-                                                            </label>
-                                                            <div className="flex gap-4">
-                                                                <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                                    <input type="checkbox" className="form-checkbox" name="type" value="O" defaultChecked />
-                                                                    <span className="ltr:pl-2 rtl:pr-2">집중자문</span>
-                                                                </label>
-                                                                <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                                    <input type="checkbox" className="form-checkbox" name="type" value="X" />
-                                                                    <span className="ltr:pl-2 rtl:pr-2">표준특허자문</span>
-                                                                </label>
-                                                                <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                                    <input type="checkbox" className="form-checkbox" name="type" value="X" />
-                                                                    <span className="ltr:pl-2 rtl:pr-2">단기자문</span>
-                                                                </label>
+                                                    <div className="rounded border">
+                                                        <div className="grid grid-cols-1 divide-y">
+                                                            <div className="flex-1">
+                                                                <div className="grid grid-cols-1 divide-x divide-y">
+                                                                    {[
+                                                                        { label: '업체명', value: cnsutCompRslt?.compName || '' },
+                                                                        { label: '제목', value: cnsutCompRslt?.title || '' },
+                                                                        { label: '자문내용 구분', value: cnsutCompRslt?.cateList?.map(cate => cate.cateNm).join(", ") || '' },
+                                                                        { label: '기술구분', value: cnsutCompRslt?.cnsutTechMainCateReqDTOList?.map(mainCate => mainCate.mainCateNm).join(", ") || ''},
+                                                                        { label: '세부기술 구분', value: cnsutCompRslt?.cnsutTechMainCateReqDTOList?.flatMap(mainCate => mainCate.cnsutTechSubCateReqDTOS)?.map(subCate => subCate.subCateNm).join(", ") || ''},
+                                                                        { label: '자문일시', value: `${cnsutCompRslt?.scheduleInfoList?.length > 0 ? cnsutCompRslt.scheduleInfoList[0].startDate.split('T').join(' ') : '' } ~ ${cnsutCompRslt?.scheduleInfoList?.length > 0 ? cnsutCompRslt.scheduleInfoList[0].endDate.split('T').join(' ') : ''}` },
+                                                                        { label: '자문장소', value: cnsutCompRslt?.scheduleInfoList?.length > 0 ? cnsutCompRslt.scheduleInfoList[0].place : '' },
+                                                                        { label: '자문전문가', value: cnsutCompRslt?.expertNm || '' }, 
+                                                                        { label: '참석인원', value: `${cnsutCompRslt?.participantCnt || ''}명` }, 
+                                                                        { label: '자문참석자 명단', value: (
+                                                                            <>
+                                                                                {cnsutCompRslt?.fileList.length > 0 ? cnsutCompRslt?.fileList.filter(file => file.type === 716).map(file => (
+                                                                                    <div
+                                                                                        key={`file-${file.fileId}`}
+                                                                                        className="cursor-pointer text-blue-600 hover:text-blue-800" 
+                                                                                        onClick={() => downloadCnsutExpertsRsltFile(file.fileId)}
+                                                                                    >
+                                                                                        {file.fileName as ReactNode}
+                                                                                    </div>
+                                                                                )) : ''}
+                                                                            </>
+                                                                        )}, 
+                                                                        { label: '기타첨부파일', value: (
+                                                                            <>
+                                                                                {cnsutCompRslt?.fileList.length > 0 ? cnsutCompRslt?.fileList.filter(file => file.type !== 716).map(file => (
+                                                                                    <div
+                                                                                        key={`file-${file.fileId}`}
+                                                                                        className="cursor-pointer text-blue-600 hover:text-blue-800" 
+                                                                                        onClick={() => downloadCnsutExpertsRsltFile(file.fileId)}
+                                                                                    >
+                                                                                        {file.fileName as ReactNode}
+                                                                                    </div>
+                                                                                )) : ''}
+                                                                            </>
+                                                                        )}, 
+                                                                        
+                                                                    ].map(({ label, value }, index) => (
+                                                                        <div key={index} className="flex">
+                                                                            <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
+                                                                            <div className="flex-1 p-2">{value}</div>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
                                                             </div>
                                                         </div>
-                                                        <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
-                                                            <label className="w-24 shrink-0" htmlFor="desc">
-                                                                자료 설명
-                                                            </label>
-                                                            <textarea
-                                                                id="description"
-                                                                rows={10}
-                                                                className="form-textarea min-h-[130px] resize-none"
-                                                                placeholder="요약(키워드)를 입력해주세요"
-                                                            ></textarea>
-                                                        </div>
-                                                        <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="title" className="w-24 shrink-0">
-                                                                사이트 구분
-                                                            </label>
-                                                            <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" />
-                                                        </div>
-                                                        <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="title" className="w-24 shrink-0">
-                                                                사이트 구분
-                                                            </label>
-                                                            <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" />
-                                                        </div>
-                                                        <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="title" className="w-24 shrink-0">
-                                                                사이트 구분
-                                                            </label>
-                                                            <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" />
-                                                        </div>
-                                                        <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="title" className="w-24 shrink-0">
-                                                                사이트 구분
-                                                            </label>
-                                                            <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" />
-                                                        </div>
-                                                        <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="title" className="w-24 shrink-0">
-                                                                사이트 구분
-                                                            </label>
-                                                            <input id="title" type="text" placeholder="제목을 입력해주세요" className="form-input" />
-                                                        </div>
-                                                        <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="attachment" className="w-24 shrink-0">
-                                                                첨부파일
-                                                            </label>
-                                                            <div className="flex grow">
-                                                                <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
-                                                                    파일선택
-                                                                </button>
-                                                                <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
-                                                                <input
-                                                                    type="text"
-                                                                    id="attachment"
-                                                                    placeholder="선택된 파일이 없습니다."
-                                                                    value={file ? file.name : ''}
-                                                                    readOnly
-                                                                    className={`form-input rounded-l-none ${file && 'rounded-none'}`}
-                                                                />
-                                                                {file && (
-                                                                    <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
-                                                                        파일삭제
-                                                                    </button>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                        <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="attachment" className="w-24 shrink-0">
-                                                                첨부파일
-                                                            </label>
-                                                            <div className="flex grow">
-                                                                <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
-                                                                    파일선택
-                                                                </button>
-                                                                <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
-                                                                <input
-                                                                    type="text"
-                                                                    id="attachment"
-                                                                    placeholder="선택된 파일이 없습니다."
-                                                                    value={file ? file.name : ''}
-                                                                    readOnly
-                                                                    className={`form-input rounded-l-none ${file && 'rounded-none'}`}
-                                                                />
-                                                                {file && (
-                                                                    <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
-                                                                        파일삭제
-                                                                    </button>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                        <div className="mb-6 flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
-                                                            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                                                                <button type="button" className="btn btn-outline-dark w-full text-nowrap sm:w-auto">
-                                                                    다운로드
-                                                                </button>
-                                                                <button type="button" className="btn btn-outline-dark w-full text-nowrap sm:w-auto">
-                                                                    인쇄
-                                                                </button>
-                                                                <button type="button" className="btn btn-outline-dark w-full text-nowrap sm:w-auto" onClick={() => setModal3(true)}>
-                                                                    설문조사
-                                                                </button>
-                                                            </div>
-
-                                                            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                                                                <button type="button" className="btn btn-primary w-full text-nowrap text-white sm:w-auto">
-                                                                    수정저장
-                                                                </button>
-                                                                <button type="button" className="btn btn-outline-dark w-full text-nowrap sm:w-auto">
-                                                                    승인
-                                                                </button>
-                                                                <button type="button" className="btn btn-outline-dark w-full text-nowrap sm:w-auto">
-                                                                    목록
-                                                                </button>
-                                                            </div>
-                                                        </div>
-                                                        <Transition appear show={modal3} as={Fragment}>
-                                                            <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
+                                                    </div>
+                                                    <div className={`mt-8 flex items-center justify-end`}>
+                                                        <button 
+                                                            type="button" 
+                                                            className="btn btn-primary ltr:ml-3 rtl:mr-3" 
+                                                            onClick={() => downloadCnsutCompRsltExcel(cnsutCompRslt?.scheduleId)} 
+                                                            disabled={!cnsutCompRslt}
+                                                        >
+                                                            다운로드
+                                                        </button>
+                                                        <button 
+                                                            type="button" 
+                                                            className="btn btn-primary ltr:ml-3 rtl:mr-3" 
+                                                            onClick={() => handleClickSurvey(cnsutCompRslt?.scheduleId)} 
+                                                            disabled={!cnsutCompRslt}
+                                                        >
+                                                            설문조사
+                                                        </button>
+                                                        <button 
+                                                            type="button" 
+                                                            className="btn btn-primary ltr:ml-3 rtl:mr-3" 
+                                                            onClick={() => handleUpdateCnsutCompRsltStatus(cnsutCompRslt?.corpRsltId)} 
+                                                            disabled={!cnsutCompRslt}
+                                                        >
+                                                            승인
+                                                        </button>
+                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleCloseAppDetail()}>
+                                                            목록
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                {/* 설문조사 수정 필요 */}
+                                                <Transition appear show={modal3} as={Fragment}> 
+                                                    <Dialog as="div" open={modal3} onClose={() => handleCloseSurvey()}>
+                                                        <Transition.Child
+                                                            as={Fragment}
+                                                            enter="ease-out duration-300"
+                                                            enterFrom="opacity-0"
+                                                            enterTo="opacity-100"
+                                                            leave="ease-in duration-200"
+                                                            leaveFrom="opacity-100"
+                                                            leaveTo="opacity-0"
+                                                        >
+                                                            <div className="fixed inset-0" />
+                                                        </Transition.Child>
+                                                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                                            <div className="flex min-h-screen items-center justify-center px-4">
                                                                 <Transition.Child
                                                                     as={Fragment}
                                                                     enter="ease-out duration-300"
-                                                                    enterFrom="opacity-0"
-                                                                    enterTo="opacity-100"
+                                                                    enterFrom="opacity-0 scale-95"
+                                                                    enterTo="opacity-100 scale-100"
                                                                     leave="ease-in duration-200"
-                                                                    leaveFrom="opacity-100"
-                                                                    leaveTo="opacity-0"
+                                                                    leaveFrom="opacity-100 scale-100"
+                                                                    leaveTo="opacity-0 scale-95"
                                                                 >
-                                                                    <div className="fixed inset-0" />
-                                                                </Transition.Child>
-                                                                <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                                                                    <div className="flex min-h-screen items-center justify-center px-4">
-                                                                        <Transition.Child
-                                                                            as={Fragment}
-                                                                            enter="ease-out duration-300"
-                                                                            enterFrom="opacity-0 scale-95"
-                                                                            enterTo="opacity-100 scale-100"
-                                                                            leave="ease-in duration-200"
-                                                                            leaveFrom="opacity-100 scale-100"
-                                                                            leaveTo="opacity-0 scale-95"
+                                                                    <Dialog.Panel
+                                                                        as="div"
+                                                                        className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-8 text-black dark:text-white-dark md:px-10 lg:px-20"
+                                                                    >
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => handleCloseSurvey()}
+                                                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                                                         >
-                                                                            <Dialog.Panel
-                                                                                as="div"
-                                                                                className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-8 text-black dark:text-white-dark md:px-10 lg:px-20"
-                                                                            >
-                                                                                <button
-                                                                                    type="button"
-                                                                                    onClick={() => setModal3(false)}
-                                                                                    className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                                                                >
-                                                                                    <IconX />
+                                                                            <IconX />
+                                                                        </button>
+                                                                        <>
+                                                                            <div className=" border bg-white p-6">
+                                                                                <div className="rounded-lg border p-2">
+                                                                                    <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">
+                                                                                        귀 사는 본 표준기술 자문서비스를 어떻게 알게 되었습니까?
+                                                                                    </div>
+                                                                                    <div className="mx-6 space-y-2">
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group1" className="mr-2 h-4 w-4" />
+                                                                                            <span>전자신문인터넷 이메일 뉴스레터</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group1" className="mr-2 h-4 w-4" />
+                                                                                            <span>네이버 등 포털 인터넷 기사</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group1" className="mr-2 h-4 w-4" />
+                                                                                            <span>TTA저널</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group1" className="mr-2 h-4 w-4" />
+                                                                                            <span>TTA에서 보내주는 이메일(위클리 등)</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group1" className="mr-2 h-4 w-4" />
+                                                                                            <span>주위의 소개</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group1" className="mr-2 h-4 w-4" />
+                                                                                            <span>외부 교육, 세미나 등에서 정보 습득</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group4" className="mr-2 h-4 w-4" />
+                                                                                            <span>기타</span>
+                                                                                            <input type="text" className="ml-5 h-7 w-[11.25rem] rounded border p-1 focus:outline-none" />
+                                                                                        </label>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div className="rounded-lg border p-2">
+                                                                                    <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">
+                                                                                        귀 사의 에로사항이 자문을 통해 해결되었습니까?
+                                                                                    </div>
+                                                                                    <div className="mx-6 space-y-2">
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group2" className="mr-2 h-4 w-4" />
+                                                                                            <span>모두 해결됨</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group2" className="mr-2 h-4 w-4" />
+                                                                                            <span>약간 해결됨</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group2" className="mr-2 h-4 w-4" />
+                                                                                            <span>보통</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group2" className="mr-2 h-4 w-4" />
+                                                                                            <span>별로 해결되지 않음</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group2" className="mr-2 h-4 w-4" />
+                                                                                            <span>전혀 해결되지 않음</span>
+                                                                                        </label>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div className="rounded-lg border p-2">
+                                                                                    <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">전문가의 자문이 만족스러웠습니까?</div>
+                                                                                    <div className="mx-6 space-y-2">
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
+                                                                                            <span>매우 만족함</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
+                                                                                            <span>약간 만족함</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
+                                                                                            <span>보통</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
+                                                                                            <span>별로 만족하지 않음</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
+                                                                                            <span>전혀 만족하지 않음</span>
+                                                                                        </label>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div className="rounded-lg border p-2">
+                                                                                    <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">자문으로 예상되는 효과는 무엇이 있습니까?</div>
+                                                                                    <div className="mx-6 space-y-2">
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
+                                                                                            <span>기획 및 연구개발을 위한 비용 절감</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
+                                                                                            <span>제품/서비스 개발 기간 단축</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
+                                                                                            <span>제품/서비스의 신뢰도 확보</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
+                                                                                            <span>표준개발 및 특허 대응 확보로 인한 매출 증대</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
+                                                                                            <span>국내외 표준화 정보습득 및 활동에 도움됨</span>
+                                                                                        </label>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div className="rounded-lg border p-2">
+                                                                                    <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">
+                                                                                        {' '}
+                                                                                        귀 사는 본 표준기술 자문서비스를 어떻게 알게 되었습니까?
+                                                                                    </div>
+                                                                                    <div className="mx-6 space-y-2">
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
+                                                                                            <span>예</span>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
+                                                                                            <span>아니오</span>
+                                                                                        </label>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div className="rounded-lg border p-2">
+                                                                                    <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">
+                                                                                        {' '}
+                                                                                        귀 사는 본 표준기술 자문서비스를 어떻게 알게 되었습니까?
+                                                                                    </div>
+                                                                                    <div className="mx-6 space-y-2">
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
+                                                                                            <span>최신 기술 및 표준화 동향에 대한 트렌드 교육 (기술명 등 작성)</span>
+                                                                                            <button type="button" className="btn btn-outline-dark ml-6 gap-2" onClick={() => setModal2(false)}>
+                                                                                                AI관련기술동향자료
+                                                                                            </button>
+                                                                                        </label>
+                                                                                        <label className="flex items-center">
+                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
+                                                                                            <span>TTA 또는 국외 표준화기구 활동(참여) 방법 (해당 표준화기구 등 작성)</span>
+                                                                                            <button type="button" className="btn btn-outline-dark ml-6 gap-2" onClick={() => setModal2(false)}>
+                                                                                                AI관련기술동향자료
+                                                                                            </button>
+                                                                                        </label>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div className={`my-4 flex items-center justify-end gap-2`}>
+                                                                                <button type="button" className="btn btn-primary gap-2" onClick={() => setModal2(false)}>
+                                                                                    설문내용 다운로드
                                                                                 </button>
-                                                                                <>
-                                                                                    <div className=" border bg-white p-6">
-                                                                                        <div className="rounded-lg border p-2">
-                                                                                            <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">
-                                                                                                귀 사는 본 표준기술 자문서비스를 어떻게 알게 되었습니까?
-                                                                                            </div>
-                                                                                            <div className="mx-6 space-y-2">
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group1" className="mr-2 h-4 w-4" />
-                                                                                                    <span>전자신문인터넷 이메일 뉴스레터</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group1" className="mr-2 h-4 w-4" />
-                                                                                                    <span>네이버 등 포털 인터넷 기사</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group1" className="mr-2 h-4 w-4" />
-                                                                                                    <span>TTA저널</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group1" className="mr-2 h-4 w-4" />
-                                                                                                    <span>TTA에서 보내주는 이메일(위클리 등)</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group1" className="mr-2 h-4 w-4" />
-                                                                                                    <span>주위의 소개</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group1" className="mr-2 h-4 w-4" />
-                                                                                                    <span>외부 교육, 세미나 등에서 정보 습득</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group4" className="mr-2 h-4 w-4" />
-                                                                                                    <span>기타</span>
-                                                                                                    <input type="text" className="ml-5 h-7 w-[11.25rem] rounded border p-1 focus:outline-none" />
-                                                                                                </label>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div className="rounded-lg border p-2">
-                                                                                            <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">
-                                                                                                귀 사의 에로사항이 자문을 통해 해결되었습니까?
-                                                                                            </div>
-                                                                                            <div className="mx-6 space-y-2">
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group2" className="mr-2 h-4 w-4" />
-                                                                                                    <span>모두 해결됨</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group2" className="mr-2 h-4 w-4" />
-                                                                                                    <span>약간 해결됨</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group2" className="mr-2 h-4 w-4" />
-                                                                                                    <span>보통</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group2" className="mr-2 h-4 w-4" />
-                                                                                                    <span>별로 해결되지 않음</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group2" className="mr-2 h-4 w-4" />
-                                                                                                    <span>전혀 해결되지 않음</span>
-                                                                                                </label>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div className="rounded-lg border p-2">
-                                                                                            <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">전문가의 자문이 만족스러웠습니까?</div>
-                                                                                            <div className="mx-6 space-y-2">
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                                    <span>매우 만족함</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                                    <span>약간 만족함</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                                    <span>보통</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                                    <span>별로 만족하지 않음</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                                    <span>전혀 만족하지 않음</span>
-                                                                                                </label>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div className="rounded-lg border p-2">
-                                                                                            <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">자문으로 예상되는 효과는 무엇이 있습니까?</div>
-                                                                                            <div className="mx-6 space-y-2">
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                                    <span>기획 및 연구개발을 위한 비용 절감</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                                    <span>제품/서비스 개발 기간 단축</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                                    <span>제품/서비스의 신뢰도 확보</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                                    <span>표준개발 및 특허 대응 확보로 인한 매출 증대</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                                    <span>국내외 표준화 정보습득 및 활동에 도움됨</span>
-                                                                                                </label>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div className="rounded-lg border p-2">
-                                                                                            <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">
-                                                                                                {' '}
-                                                                                                귀 사는 본 표준기술 자문서비스를 어떻게 알게 되었습니까?
-                                                                                            </div>
-                                                                                            <div className="mx-6 space-y-2">
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                                    <span>예</span>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                                    <span>아니오</span>
-                                                                                                </label>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div className="rounded-lg border p-2">
-                                                                                            <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">
-                                                                                                {' '}
-                                                                                                귀 사는 본 표준기술 자문서비스를 어떻게 알게 되었습니까?
-                                                                                            </div>
-                                                                                            <div className="mx-6 space-y-2">
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                                    <span>최신 기술 및 표준화 동향에 대한 트렌드 교육 (기술명 등 작성)</span>
-                                                                                                    <button type="button" className="btn btn-outline-dark ml-6 gap-2" onClick={() => setModal2(false)}>
-                                                                                                        AI관련기술동향자료
-                                                                                                    </button>
-                                                                                                </label>
-                                                                                                <label className="flex items-center">
-                                                                                                    <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                                    <span>TTA 또는 국외 표준화기구 활동(참여) 방법 (해당 표준화기구 등 작성)</span>
-                                                                                                    <button type="button" className="btn btn-outline-dark ml-6 gap-2" onClick={() => setModal2(false)}>
-                                                                                                        AI관련기술동향자료
-                                                                                                    </button>
-                                                                                                </label>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div className={`my-4 flex items-center justify-end gap-2`}>
-                                                                                        <button type="button" className="btn btn-primary gap-2" onClick={() => setModal2(false)}>
-                                                                                            설문내용 다운로드
-                                                                                        </button>
-                                                                                        <button type="button" className="btn btn-primary gap-2" onClick={() => setModal2(false)}>
-                                                                                            인쇄
-                                                                                        </button>
-                                                                                    </div>
-                                                                                </>
-                                                                            </Dialog.Panel>
-                                                                        </Transition.Child>
-                                                                    </div>
-                                                                </div>
-                                                            </Dialog>
-                                                        </Transition>
-                                                    </form>
-                                                </div>
+                                                                                <button type="button" className="btn btn-primary gap-2" onClick={() => setModal2(false)}>
+                                                                                    인쇄
+                                                                                </button>
+                                                                                <button type="button" className="btn btn-primary gap-2" onClick={() => handleCloseSurvey()}>
+                                                                                    닫기
+                                                                                </button>
+                                                                            </div>
+                                                                        </>
+                                                                    </Dialog.Panel>
+                                                                </Transition.Child>
+                                                            </div>
+                                                        </div>
+                                                    </Dialog>
+                                                </Transition>
                                             </TabPanel>
                                             <TabPanel>
                                                 <div className="p-5">
@@ -1114,10 +1323,17 @@ const AppConsultResultManagerListTable = () => {
                                                             <label htmlFor="version" className="w-24 shrink-0 sm:w-32">
                                                                 담당관리자
                                                             </label>
-                                                            <select id="version" className="form-select">
-                                                                <option value="">관리자 목록</option>
-                                                                <option value="선택 1">선택 1</option>
-                                                                <option value="선택 2">선택 2</option>
+                                                            <select
+                                                                id="version"
+                                                                className="form-select"
+                                                                value={adminOpinionRequest.adminId}
+                                                                onChange={(e) => setAdminOpinionRequest({ ...adminOpinionRequest, adminId: e.target.value })}
+                                                            >
+                                                                {adminManagers.map((col, i) => (
+                                                                    <option key={i} value={col.memberId}>
+                                                                        {col.name}
+                                                                    </option>
+                                                                ))}
                                                             </select>
                                                         </div>
                                                         <div className="mb-4 flex items-center justify-end gap-2">
@@ -1129,19 +1345,32 @@ const AppConsultResultManagerListTable = () => {
                                                             <label className="w-24 shrink-0" htmlFor="desc">
                                                                 특이사항
                                                             </label>
-                                                            <textarea id="description" rows={10} className="form-textarea min-h-[130px] resize-none" placeholder="특이사항 내용"></textarea>
+                                                            <textarea id="description" rows={10} className="form-textarea min-h-[130px] resize-none" placeholder="특이사항 내용"
+                                                                value={adminOpinionRequest.specialNotes}
+                                                                onChange={(e) => setAdminOpinionRequest({ ...adminOpinionRequest, specialNotes: e.target.value })}
+                                                            ></textarea>
+                                                            {/* <input id="specialNotes" type="text" className="form-input" placeholder="관리자 기술사항 입력" 
+                                                                value={adminOpinionRequest.specialNotes}
+                                                                onChange={(e) => setAdminOpinionRequest({ ...adminOpinionRequest, specialNotes: e.target.value })}
+                                                            /> */}
                                                         </div>
                                                         <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
                                                             <label className="w-24 shrink-0" htmlFor="desc">
                                                                 참고사항
                                                             </label>
-                                                            <textarea id="description" rows={10} className="form-textarea min-h-[130px] resize-none" placeholder="참고사항 내용"></textarea>
+                                                            <textarea id="description" rows={10} className="form-textarea min-h-[130px] resize-none" placeholder="참고사항 내용"
+                                                                value={adminOpinionRequest.reference}
+                                                                onChange={(e) => setAdminOpinionRequest({ ...adminOpinionRequest, reference: e.target.value })}
+                                                            ></textarea>
+                                                            {/* <input id="reference" type="text" className="form-input" placeholder="관리자 기술사항 입력" 
+                                                                value={adminOpinionRequest.reference} 
+                                                                onChange={(e) => setAdminOpinionRequest({ ...adminOpinionRequest, reference: e.target.value })} /> */}
                                                         </div>
                                                         <div className={`mt-8 flex items-center justify-end`}>
-                                                            <button type="button" className="btn btn-outline-dark gap-2">
+                                                            <button type="button" className="btn btn-outline-dark gap-2" onClick={() => updateAdminOpinion(selectedCnsutResult?.cnsutId, selectedCnsutResult?.scheduleId)}>
                                                                 수정저장
                                                             </button>
-                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3">
+                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleCloseAppDetail()}>
                                                                 목록
                                                             </button>
                                                         </div>
@@ -1210,7 +1439,7 @@ const AppConsultResultManagerListTable = () => {
                                                                                     },
                                                                                 ]}
                                                                                 highlightOnHover
-                                                                                totalRecords={rowData.length}
+                                                                                totalRecords={rowData2.length}
                                                                                 recordsPerPage={pageSize}
                                                                                 page={page}
                                                                                 onPageChange={(p) => setPage(p)}

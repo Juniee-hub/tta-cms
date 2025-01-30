@@ -583,3 +583,56 @@ export interface GetCnsutApplicationForm {
     fileName: string;
     filePath: string;
 }
+
+export interface CnsutExpertsResultResponse {
+    cnsutId: number;
+    scheduleId: number;
+    currentWorkplace: string;
+    position: string;
+    expertId: string;
+    name: string;
+    address: string;
+    addressDetail: string;
+    phoneHead: string;
+    phoneMid: string;
+    phoneTail: string;
+    mobileHead: string;
+    mobileMid: string;
+    mobileTail: string;
+    emailHead: string | null;
+    emailTail: string | null;
+    title: string;
+    cateList: {
+        cate: number;
+        cateNm: string;
+    }[];
+    cnsutTechMainCateReqDTOList: {
+        codeId: number;
+        mainCateId: number;
+        mainCateNm: string;
+        cnsutTechSubCateReqDTOS: {
+            subCateId: number;
+            subCateNm: string;
+            etcName: string | null;
+        }[];
+    }[];
+    type: number | null;
+    typeNm: string | null;
+    scheduleInfoList: {
+        startDate: string;
+        endDate: string;
+        place: string;
+    }[];
+    compName: string;
+    mainIssue: string;
+    content: string;
+    expertFileList: {
+            expertRsltFileId: number;
+            type: number;
+            typeNm: string;
+            fileName: string;
+        }[];
+    etcRslt: string | null;
+    cnsutFee: string;
+    expertRsltId: number;
+}

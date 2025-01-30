@@ -177,3 +177,23 @@ export interface GetCnsutResultRequestDTO {
     expertsNm: string|null;
     adminNm: string|null;
 }
+
+export interface CnsutRsltRequestDTO extends CnsutIdRequestDTO {
+    scheduleId: number;
+}
+
+export interface ExpertRsltIdRequestDTO {
+    expertRsltId: number;
+}
+
+export interface CorpRsltIdRequestDTO {
+    corpRsltId: number;
+}
+
+export interface AdminOpinionRequestDTO {
+    adminId: string;
+    specialNotes: string;
+    reference: string;
+    cnsutId: number;
+    scheduleId: number;
+}
