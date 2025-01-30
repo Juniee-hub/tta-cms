@@ -22,7 +22,9 @@ import {
     GetCnsutCompDetailResponse,
     GetAdminManagersResponse,
     GetCnsutMngResponse,
-    GetCnsutSchedulesResponse
+    GetCnsutSchedulesResponse,
+    GetCnsutResultRequestDTOResponse,
+    GetCnsutApplicationForm
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -51,7 +53,8 @@ import {
     CnsutIdRequestDTO,
     UpdateCnsutStatusRequestDTO,
     UpdateCnsutSchedulesRequestDTO,
-    CreateCnsutMngRequestDTO
+    CreateCnsutMngRequestDTO,
+    GetCnsutResultRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -278,6 +281,22 @@ export const useApiAdvisorySystem = () => {
         return postData<any>('/api/v1/cnsut/cms/consultations/create-cnsut-mng', formData, 'multipart/form-data');
     };
 
+    // 자문관리 - 자문결과관리
+    const postGetCnsutResult = async (request: GetCnsutResultRequestDTO, page = 0, size = 20): Promise<GetCnsutResultRequestDTOResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/get-rslts?page=${page}&size=${size}`;
+        return postData<GetCnsutResultRequestDTOResponse>(url, request);
+    };
+
+    const postDownloadCnsutResultExcel = async (request: GetCnsutResultRequestDTO): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/consultations/download-rslts-excel`;
+        return postData<Blob>(url, request);
+    };
+
+    const postGetCnsutApplicationForm = async (request: CnsutIdRequestDTO): Promise<GetCnsutApplicationForm[]> => {
+        const url = `/api/v1/cnsut/cms/consultations/get-cnsut-application-form`;
+        return postData<GetCnsutApplicationForm[]>(url, request);
+    };
+
 
     return {
         getImageFile,
@@ -319,7 +338,10 @@ export const useApiAdvisorySystem = () => {
         postGetCnsutMng,
         postGetCnsutScedules,
         postUpdateCnsutScedules,
-        postCreateCnsutMng
+        postCreateCnsutMng,
+        postGetCnsutResult,
+        postDownloadCnsutResultExcel,
+        postGetCnsutApplicationForm,
     };
 };
 

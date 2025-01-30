@@ -168,3 +168,12 @@ export interface CreateCnsutMngRequestDTO {
     cnsutId: number;
     approvalDate: string;
 }
+
+// 자문관리 - 자문결과관리
+export interface GetCnsutResultRequestDTO {
+    cnsutYear: string|null;
+    compName: string|null;
+    title: string|null;
+    expertsNm: string|null;
+    adminNm: string|null;
+}

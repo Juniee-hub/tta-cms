@@ -496,3 +496,90 @@ export interface CnsutSchedules {
 export interface GetCnsutSchedulesResponse extends PageableResponse {
     content: CnsutSchedules[];
 }
+
+/// 자문관리 - 자문결과관리
+export interface GetCnsutResultRequestDTOResponse extends PageableResponse {
+    content: CnsutResult[];
+}
+
+export interface CnsutResultCateList {
+    cate: number;
+    cateNm: string;
+}
+
+export interface CorpStatusList {
+    status: number;
+    corpStatusNm: string;
+}
+
+export interface ExpertStatusList {
+    status: number;
+    expertStatusNm: string;
+}
+
+export interface CnsutResult {
+    rowNum: number;
+    cnsutId: number;
+    scheduleId: number;
+    compId: number;
+    compName: string;
+    title: string;
+    expertId: string;
+    name: string;
+    progressStatus: number;
+    progressStatusNm: string;
+    startDate: string;
+    endDate: string,
+    cateList: CnsutResultCateList[],
+    corpStatusList: CorpStatusList[],
+    expertStatusList: ExpertStatusList[],
+}
+
+export interface GetCnsutApplicationForm {
+    cnsutId: number;
+    cnsutDocumentNumber: string | null;
+    applicationTitle: string;
+    cateList: CnsutResultCateList[];
+    cnsutTechMainCateReqDTOList: {
+        codeId: number;
+        mainCateId: number;
+        mainCateNm: string;
+        cnsutTechSubCateReqDTOS: {
+            subCateId: number;
+            subCateNm: string;
+            etcName: string | null;
+        }[];
+    }[];
+    desiredDateFirst: string;
+    desiredDateSecond: string;
+    expectedParticipantsCnt: number;
+    applicationBackground: string;
+    requestDetails: string;
+    targetTechStd: string;
+    ongoingGovProjects: string;
+    expertId: string | null;
+    expertNm: string | null;
+    compName: string;
+    estbYear: string;
+    salesAmount: number;
+    salesAmountNm: string;
+    employeeStatus: number;
+    employeeStatusNm: string;
+    url: string | null;
+    service: string;
+    addr: string;
+    addrDetail: string;
+    name: string;
+    department: string;
+    position: string;
+    phoneHead: string;
+    phoneMid: string;
+    phoneTail: string;
+    mobileHead: string;
+    mobileMid: string;
+    mobileTail: string;
+    emailHead: string;
+    emailTail: string;
+    fileName: string;
+    filePath: string;
+}
