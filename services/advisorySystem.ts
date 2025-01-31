@@ -23,7 +23,7 @@ import {
     GetAdminManagersResponse,
     GetCnsutMngResponse,
     GetCnsutSchedulesResponse,
-    GetCaseManagementResponse
+    GetCaseManagementResponse,
     GetCnsutResultRequestDTOResponse,
     GetCnsutApplicationForm,
     CnsutExpertsResultResponse,
