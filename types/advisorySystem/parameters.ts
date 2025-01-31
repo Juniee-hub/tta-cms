@@ -267,6 +267,25 @@ export interface CreateSubCateRequestDTO {
     activeFlag: string;
 }
 
+
+
+
+
+
+
+export interface GetCaseManagementRequestDTO {
+    cnsutYear: string;
+    title: string;
+    compName: string;
+    content: string;
+}
+
+export interface UpdateCaseOrderRequestDTO {
+    caseId: number;
+    displayOrder: number;
+}
+
+
 // 자문관리-설문관리
 export interface GetSurveysRequestDTO {
     title: string;

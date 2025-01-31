@@ -267,11 +267,20 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                     </label>
                     <div className="flex gap-2">
                         <Select 
-                            defaultValue={{ value: '', label: '분야값 선택' }}
+                            value={modelvalue ? { 
+                                value: String(modelvalue), 
+                                label: modelDropDown.find(item => item.modelId === modelvalue)?.techDivName 
+                            } : { value: '', label: '분야값 선택' }}
+                            placeholder="분야값 선택"
                             options={dropdown_model} 
                             isSearchable={false} 
                             onChange={(e) => {
                                 if (e) {
+                                    setLevel1Value(0);
+                                    setLevel2Value(0);
+                                    setLevel3Value(0);
+                                    setLevel4Value(0);
+                                    setLevel5Value(0);
                                     setModelValue(Number(e.value));
                                     setLevelValue(Number(e.value));
                                 }
@@ -287,7 +296,11 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
                         {level1DropDown.length > 0 && (
                             <Select 
-                                defaultValue={{ value: '', label: '1차 분류값 선택' }}
+                                value={level1Value ? {
+                                    value: String(level1Value),
+                                    label: level1DropDown.find(item => item.levelId === level1Value)?.name
+                                } : { value: '', label: '1차 분류값 선택' }}
+                                placeholder="1차 분류값 선택"
                                 options={level1DropDown.map(item => ({
                                     value: String(item.levelId),
                                     label: item.name
@@ -295,6 +308,11 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                 isSearchable={false} 
                                 onChange={(e) => {
                                     if (e) {
+                                        setLevel1Value(0);
+                                        setLevel2Value(0);
+                                        setLevel3Value(0);
+                                        setLevel4Value(0);
+                                        setLevel5Value(0);    
                                         setLevel1Value(Number(e.value));
                                         setLevelValue(Number(e.value));
                                     }
@@ -311,7 +329,11 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
                         {level2DropDown.length > 0 && (
                             <Select 
-                                defaultValue={{ value: '', label: '2차 분류값 선택' }}
+                                value={level2Value ? {
+                                    value: String(level2Value),
+                                    label: level2DropDown.find(item => item.levelId === level2Value)?.name
+                                } : { value: '', label: '2차 분류값 선택' }}
+                                placeholder="2차 분류값 선택"
                                 options={level2DropDown.map(item => ({
                                     value: String(item.levelId),
                                     label: item.name
@@ -319,6 +341,10 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                 isSearchable={false} 
                                 onChange={(e) => {
                                     if (e) {
+                                        setLevel2Value(0);
+                                        setLevel3Value(0);
+                                        setLevel4Value(0);
+                                        setLevel5Value(0);
                                         setLevel2Value(Number(e.value));
                                         setLevelValue(Number(e.value));
                                     }
@@ -335,7 +361,11 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
                         {level3DropDown.length > 0 && (
                             <Select 
-                                defaultValue={{ value: '', label: '3차 분류값 선택' }}
+                                value={level3Value ? {
+                                    value: String(level3Value),
+                                    label: level3DropDown.find(item => item.levelId === level3Value)?.name
+                                } : { value: '', label: '3차 분류값 선택' }}
+                                placeholder="3차 분류값 선택"
                                 options={level3DropDown.map(item => ({
                                     value: String(item.levelId),
                                     label: item.name
@@ -343,6 +373,9 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                 isSearchable={false} 
                                 onChange={(e) => {
                                     if (e) {
+                                        setLevel3Value(0);
+                                        setLevel4Value(0);
+                                        setLevel5Value(0);
                                         setLevel3Value(Number(e.value));
                                         setLevelValue(Number(e.value));
                                     }
@@ -359,7 +392,11 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
                         {level4DropDown.length > 0 && (
                             <Select 
-                                defaultValue={{ value: '', label: '4차 분류값 선택' }}
+                                value={level4Value ? {
+                                    value: String(level4Value),
+                                    label: level4DropDown.find(item => item.levelId === level4Value)?.name
+                                } : { value: '', label: '4차 분류값 선택' }}
+                                placeholder="4차 분류값 선택"
                                 options={level4DropDown.map(item => ({
                                     value: String(item.levelId),
                                     label: item.name
@@ -367,6 +404,8 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                 isSearchable={false} 
                                 onChange={(e) => {
                                     if (e) {
+                                        setLevel4Value(0);
+                                        setLevel5Value(0);
                                         setLevel4Value(Number(e.value));
                                         setLevelValue(Number(e.value));
                                     }
@@ -383,7 +422,11 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
 
                         {level5DropDown.length > 0 && (
                             <Select 
-                                defaultValue={{ value: '', label: '5차 분류값 선택' }}
+                                value={level5Value ? {
+                                    value: String(level5Value),
+                                    label: level5DropDown.find(item => item.levelId === level5Value)?.name
+                                } : { value: '', label: '5차 분류값 선택' }}
+                                placeholder="5차 분류값 선택"
                                 options={level5DropDown.map(item => ({
                                     value: String(item.levelId),
                                     label: item.name
@@ -391,6 +434,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                 isSearchable={false} 
                                 onChange={(e) => {
                                     if (e) {
+                                        setLevel5Value(0);
                                         setLevel5Value(Number(e.value));
                                         setLevelValue(Number(e.value));
                                     }
@@ -445,27 +489,105 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             accessor: 'stdOrg',
                             title: '표준화기구',
                             textAlign: 'center',
-                            render: (row: LevelEntry) => {
-                                let stdOrgValue = row.stdOrg || '';
-                                if (stdOrgValue.endsWith(' ')) {
-                                    stdOrgValue = stdOrgValue.trim(); // 마지막 공백 제거
-                                }
-                                return (
-                                    <div
-                                        className="w-full overflow-auto"
-                                        contentEditable
-                                        suppressContentEditableWarning={true}
-                                        onBlur={(e) => {
-                                            const updatedRecords = recordsData.map((record) =>
-                                                record.entryId === row.entryId ? { ...record, stdOrg: e.target.innerText } : record
-                                            );
-                                            setRecordsData(updatedRecords);
-                                        }}
-                                    >
-                                        {stdOrgValue}
-                                    </div>
-                                );
-                            }
+                            cellsClassName: 'bg-gray-100',
+                            render: (row: LevelEntry) => (
+                                <div className="w-full overflow-auto bg-gray-100">
+                                    {row.stdOrg || ''}
+                                </div>
+                            )
+                        },
+                        {
+                            accessor: 'stdOrg1',
+                            title: '표준화기구 구분1',
+                            textAlign: 'center',
+                            render: (row: LevelEntry) => (
+                                <div
+                                    className="w-full overflow-auto"
+                                    contentEditable
+                                    suppressContentEditableWarning={true}
+                                    onBlur={(e) => {
+                                        const updatedRecords = recordsData.map((record) => {
+                                            if (record.entryId === row.entryId) {
+                                                const newRecord = { ...record, stdOrg1: e.target.innerText };
+                                                // 표준화기구 값 업데이트
+                                                const orgParts = [
+                                                    newRecord.stdOrg1,
+                                                    newRecord.stdOrg2,
+                                                    newRecord.stdOrg3
+                                                ].filter(part => part && part.trim());
+                                                newRecord.stdOrg = orgParts.join(' ');
+                                                return newRecord;
+                                            }
+                                            return record;
+                                        });
+                                        setRecordsData(updatedRecords);
+                                    }}
+                                >
+                                    {row.stdOrg1 || ''}
+                                </div>
+                            )
+                        },
+                        {
+                            accessor: 'stdOrg2',
+                            title: '표준화기구 구분2',
+                            textAlign: 'center',
+                            render: (row: LevelEntry) => (
+                                <div
+                                    className="w-full overflow-auto"
+                                    contentEditable
+                                    suppressContentEditableWarning={true}
+                                    onBlur={(e) => {
+                                        const updatedRecords = recordsData.map((record) => {
+                                            if (record.entryId === row.entryId) {
+                                                const newRecord = { ...record, stdOrg2: e.target.innerText };
+                                                // 표준화기구 값 업데이트
+                                                const orgParts = [
+                                                    newRecord.stdOrg1,
+                                                    newRecord.stdOrg2,
+                                                    newRecord.stdOrg3
+                                                ].filter(part => part && part.trim());
+                                                newRecord.stdOrg = orgParts.join(' ');
+                                                return newRecord;
+                                            }
+                                            return record;
+                                        });
+                                        setRecordsData(updatedRecords);
+                                    }}
+                                >
+                                    {row.stdOrg2 || ''}
+                                </div>
+                            )
+                        },
+                        {
+                            accessor: 'stdOrg3',
+                            title: '표준화기구 구분3',
+                            textAlign: 'center',
+                            render: (row: LevelEntry) => (
+                                <div
+                                    className="w-full overflow-auto"
+                                    contentEditable
+                                    suppressContentEditableWarning={true}
+                                    onBlur={(e) => {
+                                        const updatedRecords = recordsData.map((record) => {
+                                            if (record.entryId === row.entryId) {
+                                                const newRecord = { ...record, stdOrg3: e.target.innerText };
+                                                // 표준화기구 값 업데이트
+                                                const orgParts = [
+                                                    newRecord.stdOrg1,
+                                                    newRecord.stdOrg2,
+                                                    newRecord.stdOrg3
+                                                ].filter(part => part && part.trim());
+                                                newRecord.stdOrg = orgParts.join(' ');
+                                                return newRecord;
+                                            }
+                                            return record;
+                                        });
+                                        setRecordsData(updatedRecords);
+                                    }}
+                                >
+                                    {row.stdOrg3 || ''}
+                                </div>
+                            )
                         },
                         { 
                             accessor: 'stdNum',
@@ -514,7 +636,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             textAlign: 'center',
                             render: (row: LevelEntry) => (
                                 <div
-                                    style={{ lineHeight: '1.5', minWidth: '150px' }}
+                                    style={{ lineHeight: '1.5', minWidth: '200px' }}
                                     contentEditable
                                     suppressContentEditableWarning={true}
                                     onBlur={(e) => {
@@ -534,7 +656,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             textAlign: 'center',
                             render: (row: LevelEntry) => (
                                 <div
-                                    style={{ lineHeight: '1.5' }}
+                                    style={{ lineHeight: '1.5', maxWidth: '200px' }}
                                     contentEditable
                                     suppressContentEditableWarning={true}
                                     onBlur={(e) => {

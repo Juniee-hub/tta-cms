@@ -217,27 +217,105 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                     accessor: 'stdOrg',
                                     title: '표준화기구',
                                     textAlign: 'center',
-                                    render: (row: EntryData) => {
-                                        let stdOrgValue = row.stdOrg || '';
-                                        if (stdOrgValue.endsWith(' ')) {
-                                            stdOrgValue = stdOrgValue.trim(); // 마지막 공백 제거
-                                        }
-                                        return (
-                                            <div
-                                                className="w-full overflow-auto"
-                                                contentEditable
-                                                suppressContentEditableWarning={true}
-                                                onBlur={(e) => {
-                                                    const updatedRecords = recordsData.map((record) =>
-                                                        record.entryId === row.entryId ? { ...record, stdOrg: e.target.innerText } : record
-                                                    );
-                                                    setRecordsData(updatedRecords);
-                                                }}
-                                            >
-                                                {stdOrgValue}
-                                            </div>
-                                        );
-                                    }
+                                    cellsClassName: 'bg-gray-100',
+                                    render: (row: EntryData) => (
+                                        <div className="w-full overflow-auto bg-gray-100">
+                                            {row.stdOrg || ''}
+                                        </div>
+                                    )
+                                },
+                                {
+                                    accessor: 'stdOrg1',
+                                    title: '표준화기구 구분1',
+                                    textAlign: 'center',
+                                    render: (row: EntryData) => (
+                                        <div
+                                            className="w-full overflow-auto"
+                                            contentEditable
+                                            suppressContentEditableWarning={true}
+                                            onBlur={(e) => {
+                                                const updatedRecords = recordsData.map((record) => {
+                                                    if (record.entryId === row.entryId) {
+                                                        const newRecord = { ...record, stdOrg1: e.target.innerText };
+                                                        // 표준화기구 값 업데이트
+                                                        const orgParts = [
+                                                            newRecord.stdOrg1,
+                                                            newRecord.stdOrg2,
+                                                            newRecord.stdOrg3
+                                                        ].filter(part => part && part.trim());
+                                                        newRecord.stdOrg = orgParts.join(' ');
+                                                        return newRecord;
+                                                    }
+                                                    return record;
+                                                });
+                                                setRecordsData(updatedRecords);
+                                            }}
+                                        >
+                                            {row.stdOrg1 || ''}
+                                        </div>
+                                    )
+                                },
+                                {
+                                    accessor: 'stdOrg2',
+                                    title: '표준화기구 구분2',
+                                    textAlign: 'center',
+                                    render: (row: EntryData) => (
+                                        <div
+                                            className="w-full overflow-auto"
+                                            contentEditable
+                                            suppressContentEditableWarning={true}
+                                            onBlur={(e) => {
+                                                const updatedRecords = recordsData.map((record) => {
+                                                    if (record.entryId === row.entryId) {
+                                                        const newRecord = { ...record, stdOrg2: e.target.innerText };
+                                                        // 표준화기구 값 업데이트
+                                                        const orgParts = [
+                                                            newRecord.stdOrg1,
+                                                            newRecord.stdOrg2,
+                                                            newRecord.stdOrg3
+                                                        ].filter(part => part && part.trim());
+                                                        newRecord.stdOrg = orgParts.join(' ');
+                                                        return newRecord;
+                                                    }
+                                                    return record;
+                                                });
+                                                setRecordsData(updatedRecords);
+                                            }}
+                                        >
+                                            {row.stdOrg2 || ''}
+                                        </div>
+                                    )
+                                },
+                                {
+                                    accessor: 'stdOrg3',
+                                    title: '표준화기구 구분3',
+                                    textAlign: 'center',
+                                    render: (row: EntryData) => (
+                                        <div
+                                            className="w-full overflow-auto"
+                                            contentEditable
+                                            suppressContentEditableWarning={true}
+                                            onBlur={(e) => {
+                                                const updatedRecords = recordsData.map((record) => {
+                                                    if (record.entryId === row.entryId) {
+                                                        const newRecord = { ...record, stdOrg3: e.target.innerText };
+                                                        // 표준화기구 값 업데이트
+                                                        const orgParts = [
+                                                            newRecord.stdOrg1,
+                                                            newRecord.stdOrg2,
+                                                            newRecord.stdOrg3
+                                                        ].filter(part => part && part.trim());
+                                                        newRecord.stdOrg = orgParts.join(' ');
+                                                        return newRecord;
+                                                    }
+                                                    return record;
+                                                });
+                                                setRecordsData(updatedRecords);
+                                            }}
+                                        >
+                                            {row.stdOrg3 || ''}
+                                        </div>
+                                    )
                                 },
                                 { 
                                     accessor: 'stdNum',

@@ -23,6 +23,7 @@ import {
     GetAdminManagersResponse,
     GetCnsutMngResponse,
     GetCnsutSchedulesResponse,
+    GetCaseManagementResponse
     GetCnsutResultRequestDTOResponse,
     GetCnsutApplicationForm,
     CnsutExpertsResultResponse,
@@ -85,6 +86,8 @@ import {
     GetSubCatesRequestDTO,
     UpdateSubCateRequestDTO,
     CreateSubCateRequestDTO,
+    GetCaseManagementRequestDTO,
+    UpdateCaseOrderRequestDTO,
     GetSurveysRequestDTO,
     GetSurveyRequestDTO,
     UpdateSurveyRequestDTO,
@@ -476,6 +479,31 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+
+
+
+
+
+    
+    //get-banner image
+    const getImage = async (url: string): Promise<Blob> => {
+        return getImageFile<Blob>(url);
+    };
+
+    // 정보관리 - 자문 사례 관리
+    const postGetCaseManagement = async (request: GetCaseManagementRequestDTO, page = 0, size = 20): Promise<GetCaseManagementResponse> => {
+        const url = `/api/v1/cnsut/cms/cases/get-cases?page=${page}&size=${size}`;
+        return postData<GetCaseManagementResponse>(url, request);
+    };
+
+    const postUpdateCaseOrder = async (request: UpdateCaseOrderRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/cases/update-case-order`;
+        return postData<any>(url, request);
+    };
+
+
+
+
     // 자문관리-설문관리
     const postGetSurveys = async (request: GetSurveysRequestDTO, page = 0, size = 20): Promise<GetSurveysResponse> => {
         const url = `/api/v1/cnsut/cms/surveys/get-surveys?page=${page}&size=${size}`;
@@ -599,6 +627,9 @@ export const useApiAdvisorySystem = () => {
         postGetSubCate,
         postUpdateSubCate,
         postCreateSubCate,
+        getImage,
+        postGetCaseManagement,
+        postUpdateCaseOrder,
         postGetSurveys,
         postGetSurvey,
         postUpdateSurvey,

@@ -191,6 +191,7 @@ export type LevelDropDownResponse = {
     levelId: number;
     lv: number;
     name: string;
+    displayOrder: number;
 }[]
 
 export type LevelEntrysResponse = {
@@ -420,6 +421,7 @@ export interface SurveysItem {
     activeFlag: string;
     surveyName: string;
     createdDate: string;
+    guideText: string | null;
 }
 
 export interface GetSurveyResponse {
@@ -447,7 +449,10 @@ export type SurveyDetail = {
     type: number;
     content: string;
     surveyOptionList: OptionDetail[] | null;
-    satisfactionLv: number;
+    satisfactionLv: number | null;
+    multipleChoiceFlag: string | null;
+    requiredFlag: string | null;
+    otherAnswerFlag: string | null;
 }[]
 
 export interface OptionDetail {

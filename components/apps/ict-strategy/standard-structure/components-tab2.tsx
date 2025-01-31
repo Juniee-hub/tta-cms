@@ -18,6 +18,8 @@ import TableAIUpdate from '../children-tab2/table-AI-update';
 import ChangeFile from './components-tab2/change-file';
 import ModifierData from './components-tab2/modifier-data';
 import { ManageData, tableData, useDateTable } from './makeDataTab2';
+import HierarchyLevels from './components-tab2/classify-setting';
+import { IconX } from '@tabler/icons-react';
 
 interface ManageDataWithId extends ManageData {
     id: string;
@@ -111,7 +113,7 @@ const ComponentsTab2 = () => {
     const [search, setSearch] = useState('');
     const [techdivId, setTechDivId] = useState<number>(0);
     const [techDivCode, setTechDivCode] = useState<CodeIdResponse>([]);
-
+    const [techDivName, setTechDivName] = useState<string>('');
 
     const loadKeywordLinks = async (page=currentPage, pageSize=itemsPerPage, 
         Fieldtype=fieldtype, Typetype=typetype, Searchtype=searchtype, Search=search) => {
@@ -415,6 +417,7 @@ const ComponentsTab2 = () => {
     const handleBackCurrent = () => {
         setChangeFile(false);
         setModifierData(false);
+        setOpenCalssify(false);
     };
 
     const handlePageChange = (pageNumber: number): void => {
@@ -770,7 +773,12 @@ const ComponentsTab2 = () => {
                                 <>
                                     <Button 
                                         className="btn btn-success h-auto text-nowrap px-3 py-1 text-[8px]" 
-                                        onClick={() => { setOpenCalssify(true); }}
+                                        onClick={() => { 
+                                            setFieldType(row.original.techDivId);
+                                            setTechDivId(row.original.techDivId); 
+                                            setTechDivName(row.original.techDivName);
+                                            setOpenCalssify(true); 
+                                        }}
                                     >
                                         분류설정
                                     </Button>
@@ -841,13 +849,15 @@ const ComponentsTab2 = () => {
 
     return (
         <>
-            {!showRoadMap && !changeFile && !modifierData && (
+            {!showRoadMap && !changeFile && !modifierData && !openCalssify && (
                 <div className="pt-5">
                     <div className="mb-4 flex items-center justify-between">
                         <h2 className="text-lg font-semibold">데이터 목록</h2>
-                        <button className="btn btn-success" onClick={() => setModifierData(true)}>
-                            데이터 수정
-                        </button>
+                        <div className="flex gap-2">
+                            <button className="btn btn-success" onClick={() => setModifierData(true)}>
+                                데이터 수정
+                            </button>
+                        </div>
                     </div>
                     <div className="relative w-full overflow-x-auto">
                         <MantineReactTable
@@ -962,7 +972,7 @@ const ComponentsTab2 = () => {
 
                     </div>{' '}
                 </div>
-            )}{' '}
+            )}
             {showRoadMap && (
                 <div>
                     <div className="table-responsive mb-5">
@@ -1186,6 +1196,8 @@ const ComponentsTab2 = () => {
             )}
             {changeFile && <ChangeFile onBack={handleBackCurrent} modelId={modelId} setData={setData}/>}
             {modifierData && <ModifierData onBack={handleBackCurrent} />}
+            {openCalssify && <HierarchyLevels onBack={handleBackCurrent} setOpenCalssify={setOpenCalssify} techDivId={techdivId} techDivName={techDivName} />}
+            
             <RoadmapDialog
                 showDialog={showDialog}
                 setShowDialog={setShowDialog}
