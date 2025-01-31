@@ -266,3 +266,22 @@ export interface CreateSubCateRequestDTO {
     codeNameKr: string;
     activeFlag: string;
 }
+
+
+
+
+
+
+
+export interface GetCaseManagementRequestDTO {
+    cnsutYear: string;
+    title: string;
+    compName: string;
+    content: string;
+}
+
+export interface UpdateCaseOrderRequestDTO {
+    caseId: number;
+    displayOrder: number;
+}
+

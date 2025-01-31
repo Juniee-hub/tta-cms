@@ -765,3 +765,29 @@ export interface GetSubCateDetailResponse {
     codeNameKr: string;
     activeFlag: string;
 }
+
+
+
+
+
+
+export interface CaseManagement extends PageableResponse {
+    caseId: number;
+    displayOrder: number;
+    compName: string;
+    cates: CaseManagementCateList[];
+    title: string;
+    content: string;
+    fileName: string;
+    filePath: string;
+}
+
+export interface CaseManagementCateList {
+    cate: number;
+    cateNm: string;
+}
+
+export interface GetCaseManagementResponse extends PageableResponse {
+    content: CaseManagement[];
+}
+

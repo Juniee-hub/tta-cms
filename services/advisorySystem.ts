@@ -23,18 +23,7 @@ import {
     GetAdminManagersResponse,
     GetCnsutMngResponse,
     GetCnsutSchedulesResponse,
-    GetCnsutResultRequestDTOResponse,
-    GetCnsutApplicationForm,
-    CnsutExpertsResultResponse,
-    GetCnsutChangeManagerResponse,
-    GetInterruptionCnsutResponse,
-    GetInterruptionCnsutDetailResponse,
-    GetTechCatesResponse,
-    GetTechCateDetailResponse,
-    GetMainCatesResponse,
-    GetMainCateDetailResponse,
-    GetsubCatesResponse,
-    GetSubCateDetailResponse
+    GetCaseManagementResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -80,7 +69,9 @@ import {
     CreateMainCateRequestDTO,
     GetSubCatesRequestDTO,
     UpdateSubCateRequestDTO,
-    CreateSubCateRequestDTO
+    CreateSubCateRequestDTO,
+    GetCaseManagementRequestDTO,
+    UpdateCaseOrderRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -465,6 +456,31 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+
+
+
+
+
+    
+    //get-banner image
+    const getImage = async (url: string): Promise<Blob> => {
+        return getImageFile<Blob>(url);
+    };
+
+    // 정보관리 - 자문 사례 관리
+    const postGetCaseManagement = async (request: GetCaseManagementRequestDTO, page = 0, size = 20): Promise<GetCaseManagementResponse> => {
+        const url = `/api/v1/cnsut/cms/cases/get-cases?page=${page}&size=${size}`;
+        return postData<GetCaseManagementResponse>(url, request);
+    };
+
+    const postUpdateCaseOrder = async (request: UpdateCaseOrderRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/cases/update-case-order`;
+        return postData<any>(url, request);
+    };
+
+
+
+
     return {
         getImageFile,
         postGetComps,
@@ -536,7 +552,10 @@ export const useApiAdvisorySystem = () => {
         postGetSubCates,
         postGetSubCate,
         postUpdateSubCate,
-        postCreateSubCate
+        postCreateSubCate,
+        getImage,
+        postGetCaseManagement,
+        postUpdateCaseOrder
     };
 };
 

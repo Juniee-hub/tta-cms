@@ -9,6 +9,9 @@ import { Dialog, Transition } from '@headlessui/react';
 import { Card } from '@mantine/core';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { CaseManagement } from '@/types/advisorySystem/types';
+import { el } from '@fullcalendar/core/internal-common';
 
 const AdvisoryCaseManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -16,15 +19,23 @@ const AdvisoryCaseManagerListTable = () => {
     // show/hide
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState('');
-    const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(8);
-    const totalRecords = 100; // Total number of records
-    const totalPages = Math.ceil(totalRecords / pageSize);
+    // const totalRecords = 100; // Total number of records
+    // const totalPages = Math.ceil(totalRecords / pageSize);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [totalPages, setTotalPages] = useState(0);
+
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [selectedCard, setSelectedCard] = useState<number | null>(null);
     const [isAnswerEditing, setIsAnswerEditing] = useState(false);
-    const allCards = Array.from({ length: totalRecords }, (_, i) => i + 1);
+    // const allCards = Array.from({ length: totalRecords }, (_, i) => i + 1);
     const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
+    const [caseManagementData, setCaseManagementData] = useState<CaseManagement[]>([]);
+    const [imageUrls, setImageUrls] = useState<{ [key: string]: string }>({});
+
+    const { postGetCaseManagement, postUpdateCaseOrder, getImage } = useApiAdvisorySystem();
+
+    const [searchtype, setSearchType] = useState('');
 
     const [formData, setFormData] = useState({
         name: '',
@@ -32,6 +43,69 @@ const AdvisoryCaseManagerListTable = () => {
         title: '',
         image: '',
     });
+
+
+    const fetchCaseManagement = async (page: number, searchtype: string = '', search: string = '') => {
+        const request = {
+            cnsutYear: searchtype === 'cnsutYear' ? search : '',
+            title: searchtype === 'title' ? search : '',
+            compName: searchtype === 'compName' ? search : '',
+            content: searchtype === 'content' ? search : '',
+        };
+
+        const response = await postGetCaseManagement(request, page-1, pageSize);
+
+        console.log(response.content);
+        setCaseManagementData(response.content || []); // API 응답 구조에 따라 조정 필요
+        setTotalRecords(response.totalElements);
+        setTotalPages(response.totalPages);
+    };
+
+
+    const updateDisplayOrder = async (caseId: number, newOrder: number) => {
+        const request = {
+            caseId: caseId,
+            displayOrder: newOrder
+        };
+        const response = await postUpdateCaseOrder(request);
+    
+        fetchCaseManagement(page, searchtype, search);
+    };
+
+    useEffect(() => {
+        fetchCaseManagement(page);
+    }, [page]);
+
+    // 이미지 URL을 가져오는 함수
+    const loadImage = async (filePath: string) => {
+        try {
+            const imageBlob = await getImage(filePath);
+            const imageUrl = URL.createObjectURL(imageBlob);
+            setImageUrls(prev => ({
+                ...prev,
+                [filePath]: imageUrl
+            }));
+        } catch (error) {
+            console.error('이미지 로딩 실패:', error);
+        }
+    };
+
+    // 컴포넌트가 언마운트될 때 URL 정리
+    useEffect(() => {
+        return () => {
+            Object.values(imageUrls).forEach(url => URL.revokeObjectURL(url));
+        };
+    }, []);
+
+    // 케이스 데이터가 변경될 때마다 이미지 로드
+    useEffect(() => {
+        caseManagementData.forEach(caseItem => {
+            if (caseItem.filePath && !imageUrls[caseItem.filePath]) {
+                loadImage(caseItem.filePath);
+            }
+        });
+    }, [caseManagementData]);
+
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
             setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
@@ -67,55 +141,55 @@ const AdvisoryCaseManagerListTable = () => {
         });
     };
 
-    const getCurrentPageCards = () => {
-        const startIndex = (currentPage - 1) * pageSize;
-        const endIndex = startIndex + pageSize;
-        return allCards.slice(startIndex, endIndex);
-    };
+    // const getCurrentPageCards = () => {
+    //     const startIndex = (page - 1) * pageSize;
+    //     const endIndex = startIndex + pageSize;
+    //     return allCards.slice(startIndex, endIndex);
+    // };
 
     const nextPage = () => {
-        if (currentPage < totalPages) {
-            setCurrentPage(currentPage + 1);
+        if (page < totalPages) {
+            setPage(page + 1);
         }
     };
 
     const prevPage = () => {
-        if (currentPage > 1) {
-            setCurrentPage(currentPage - 1);
+        if (page > 1) {
+            setPage(page - 1);
         }
     };
 
-    const goToFirstPage = () => setCurrentPage(1);
-    const goToLastPage = () => setCurrentPage(totalPages);
+    const goToFirstPage = () => setPage(1);
+    const goToLastPage = () => setPage(totalPages);
     const goToPage = (page: number) => {
         if (page >= 1 && page <= totalPages) {
-            setCurrentPage(page);
+            setPage(page);
         }
     };
+
+
 
     const getPageNumbers = (): number[] => {
         const pages: number[] = [];
-        const maxPagesToShow = 3;
-        let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
-        const endPage = Math.min(startPage + maxPagesToShow - 1, totalPages);
+        const maxPagesToShow = 5; // 한 번에 보여줄 페이지 수를 5개로 변경
+        
+        // 현재 페이지를 중심으로 시작 페이지 계산
+        let startPage = Math.max(1, Math.floor((page - 1) / maxPagesToShow) * maxPagesToShow + 1);
+        let endPage = Math.min(startPage + maxPagesToShow - 1, totalPages);
 
-        if (endPage - startPage + 1 < maxPagesToShow) {
-            startPage = Math.max(1, endPage - maxPagesToShow + 1);
-        }
-
+        // 시작 페이지부터 끝 페이지까지 배열 생성
         for (let i = startPage; i <= endPage; i++) {
             pages.push(i);
         }
+        
         return pages;
     };
 
     const cols = [
-        { accessor: 'number', title: '번호' },
-        { accessor: 'name', title: '성명' },
-        { accessor: 'id', title: '아이디' },
-        { accessor: 'department_name', title: '부서명' },
-        { accessor: 'contact', title: '연락처' },
-        { accessor: 'selected', title: '선택' },
+        { accessor: 'title', title: '제목' },
+        { accessor: 'compName', title: '업체명' },
+        { accessor: 'content', title: '내용' },
+        { accessor: 'cnsutYear', title: '자문 진행 연도' },
     ];
 
     useEffect(() => {
@@ -125,151 +199,213 @@ const AdvisoryCaseManagerListTable = () => {
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
+            <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        {/* Dropdown */}
-                        <div className="dropdown">
-                            <Dropdown
-                                placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                button={
-                                    <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                        <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                    </div>
-                                }
-                            >
-                                <ul className="!min-w-[140px]">
-                                    {cols.map((col, i) => (
-                                        <li
-                                            key={i}
-                                            className="flex flex-col"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                            }}
-                                        >
-                                            <div className="flex items-center px-4 py-1">
-                                                <label className="mb-0 cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={!hideCols.includes(col.accessor)}
-                                                        className="form-checkbox"
-                                                        defaultValue={col.accessor}
-                                                        onChange={(event) => {
-                                                            setHideCols(event.target.value);
-                                                            showHideColumns(col.accessor, event.target.checked);
-                                                        }}
-                                                    />
-                                                    <span>{col.title}</span>
-                                                </label>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </Dropdown>
-                        </div>
+                        <select
+                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                            value={searchtype}
+                            onChange={(e) => setSearchType(e.target.value)}
+                        >
+                            {cols.map((col, i) => (
+                                <option key={i} value={col.accessor}>
+                                    {col.title}
+                                </option>
+                            ))}
+                        </select>
 
-                        <div className="w-full">
-                            <div className="flex">
-                                <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
-                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
-                                    검색
-                                </button>
-                            </div>
+                        <div className="flex w-full">
+                            <input 
+                                type="text" 
+                                className="form-input ltr:rounded-r-none rtl:rounded-l-none w-full" 
+                                placeholder="검색어 입력" 
+                                value={search} 
+                                onChange={(e) => setSearch(e.target.value)} 
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        setPage(1);
+                                        fetchCaseManagement(page, searchtype, search);
+                                    }
+                                }}
+                            />
+                            <button 
+                                type="button" 
+                                className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                onClick={() => { setPage(1); fetchCaseManagement(page, searchtype, search); }}
+                            >
+                                검색
+                            </button>
                         </div>
                     </div>
                 </div>
+
+
+
                 <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
-                    {getCurrentPageCards().map((num) => (
-                        <Card key={num} className="cursor-pointer border border-gray-200" onClick={() => handleCardClick(num)}>
-                            <div className="border-b border-gray-200">
-                                <div className="px-2 py-1 text-sm">표출순서 {String(num).padStart(2, '0')}</div>
+                    {caseManagementData.map((caseItem) => (
+                        <div key={caseItem.caseId} className="border border-gray-200 rounded-md shadow-sm p-4 bg-white">
+                            {/* 표출순서 */}
+                            <div className="flex items-center justify-between border-b pb-2 mb-4">
+                                <span className="text-sm font-medium text-gray-700">표출순서:</span>
+                                <input
+                                    type="number"
+                                    className="w-16 text-center border border-gray-300 rounded-md focus:ring focus:ring-blue-300"
+                                    value={caseItem.displayOrder}
+                                    onChange={(e) => {
+                                        e.stopPropagation();
+                                        const newOrder = parseInt(e.target.value, 10);
+                                        if (!isNaN(newOrder)) {
+                                            setCaseManagementData(prevData =>
+                                                prevData.map(item =>
+                                                    item.caseId === caseItem.caseId
+                                                        ? { ...item, displayOrder: newOrder }
+                                                        : item
+                                                )
+                                            );
+                                        }
+                                    }}
+                                />
+                                <button
+                                    type="button"
+                                    className="w-16 text-center text-white border border-gray-300 rounded-md focus:ring focus:ring-blue-300 ml-2 bg-blue-600"
+                                    onClick={() => updateDisplayOrder(caseItem.caseId, caseItem.displayOrder)}
+                                >
+                                    수정
+                                </button>
                             </div>
-                            <div className="p-3">
-                                <div className="space-y-1">
-                                    <div className="border-b border-gray-200 py-1">
-                                        <span className="text-sm">업체명</span>
-                                    </div>
-                                    <div className="border-b border-gray-200 py-1">
-                                        <span className="text-sm">제목</span>
-                                    </div>
-                                    <div className="border-b border-gray-200 py-1">
-                                        <span className="text-sm">본아</span>
-                                    </div>
-                                </div>
-                                <div className="mt-4 flex h-32 items-center justify-center bg-gray-50">
-                                    <span className="text-gray-400">이미지</span>
-                                </div>
+
+                            {/* 카드 내용 */}
+                            <table className="w-full text-sm text-left text-gray-700">
+                                <tbody>
+                                    {/* 업체명 */}
+                                    <tr>
+                                        <td className="font-medium w-1/3">업체명:</td>
+                                        <td>
+                                            <div className="text-gray-700 break-words whitespace-pre-wrap">
+                                                {caseItem.compName}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {/* 제목 */}
+                                    <tr>
+                                        <td className="font-medium w-1/3">제목:</td>
+                                        <td>
+                                            <div
+                                                dangerouslySetInnerHTML={{ __html: caseItem.title }}
+                                                className="text-gray-700 font-medium break-words whitespace-pre-wrap"
+                                            />
+                                        </td>
+                                    </tr>
+                                    {/* 내용 */}
+                                    <tr>
+                                        <td className="font-medium w-1/3">내용:</td>
+                                        <td>
+                                            <div
+                                                // dangerouslySetInnerHTML={{ __html: caseItem.content }}
+                                                dangerouslySetInnerHTML={{ __html: '' }}
+                                                className="text-gray-700 font-medium break-words whitespace-pre-wrap"
+                                            />
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            {/* 이미지 */}
+                            <div className="mt-4 h-32 flex items-center justify-center bg-gray-50 border border-gray-200 rounded-md">
+                                {caseItem.filePath ? (
+                                    <img
+                                        src={imageUrls[caseItem.filePath]}
+                                        alt={caseItem.fileName || "이미지"}
+                                        className="h-full w-full object-contain"
+                                    />
+                                ) : (
+                                    <span className="text-sm text-gray-400">이미지가 없습니다</span>
+                                )}
                             </div>
-                        </Card>
+                        </div>
                     ))}
                 </div>
+
+
+
+
                 <div className="mb-4 flex items-center justify-end gap-2 px-4">
                     <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => setIsAnswerEditing(true)}>
                         등록
                     </button>
                 </div>
-                <div className="mb-5">
-                    <div className="flex w-full flex-col justify-center">
-                        <ul className="m-auto mb-4 inline-flex flex-wrap items-center justify-center gap-1 px-2">
-                            <li className="hidden sm:block">
-                                <button
-                                    type="button"
-                                    onClick={goToFirstPage}
-                                    disabled={currentPage === 1}
-                                    className="flex justify-center rounded bg-white-light p-2 font-semibold text-dark transition hover:bg-primary hover:text-white disabled:opacity-50 dark:bg-[#191e3a] dark:text-white-light dark:hover:bg-primary"
-                                >
-                                    <IconCaretsDown className="rotate-90 rtl:-rotate-90" />
-                                </button>
-                            </li>
-                            <li>
-                                <button
-                                    type="button"
-                                    onClick={prevPage}
-                                    disabled={currentPage === 1}
-                                    className="flex justify-center rounded bg-white-light p-2 font-semibold text-dark transition hover:bg-primary hover:text-white disabled:opacity-50 dark:bg-[#191e3a] dark:text-white-light dark:hover:bg-primary"
-                                >
-                                    <IconCaretDown className="h-5 w-5 rotate-90 rtl:-rotate-90" />
-                                </button>
-                            </li>
-                            {getPageNumbers().map((pageNum) => (
-                                <li key={pageNum}>
-                                    <button
-                                        type="button"
-                                        onClick={() => goToPage(pageNum)}
-                                        className={`flex justify-center rounded px-3.5 py-2 font-semibold transition ${
-                                            pageNum === currentPage
-                                                ? 'bg-primary text-white dark:bg-primary dark:text-white-light'
-                                                : 'bg-white-light text-dark hover:bg-primary hover:text-white dark:bg-[#191e3a] dark:text-white-light dark:hover:bg-primary'
-                                        }`}
-                                    >
-                                        {pageNum}
-                                    </button>
-                                </li>
-                            ))}
-                            <li>
-                                <button
-                                    type="button"
-                                    onClick={nextPage}
-                                    disabled={currentPage === totalPages}
-                                    className="flex justify-center rounded bg-white-light p-2 font-semibold text-dark transition hover:bg-primary hover:text-white disabled:opacity-50 dark:bg-[#191e3a] dark:text-white-light dark:hover:bg-primary"
-                                >
-                                    <IconCaretDown className="h-5 w-5 -rotate-90 rtl:rotate-90" />
-                                </button>
-                            </li>
-                            <li className="hidden sm:block">
-                                <button
-                                    type="button"
-                                    onClick={goToLastPage}
-                                    disabled={currentPage === totalPages}
-                                    className="flex justify-center rounded bg-white-light p-2 font-semibold text-dark transition hover:bg-primary hover:text-white disabled:opacity-50 dark:bg-[#191e3a] dark:text-white-light dark:hover:bg-primary"
-                                >
-                                    <IconCaretsDown className="-rotate-90 rtl:rotate-90" />
-                                </button>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+                
+
+
+
+                
+<div className="mb-5">
+    <div className="flex w-full flex-col justify-center">
+        <ul className="m-auto mb-4 inline-flex flex-wrap items-center justify-center gap-1 px-2">
+            <li>
+                <button
+                    type="button"
+                    onClick={goToFirstPage}
+                    disabled={page === 1}
+                    className="flex justify-center rounded bg-white p-2 font-semibold text-black border border-gray-200 transition hover:bg-gray-100 disabled:opacity-50"
+                >
+                    <IconCaretsDown className="rotate-90 rtl:-rotate-90" />
+                </button>
+            </li>
+            <li>
+                <button
+                    type="button"
+                    onClick={prevPage}
+                    disabled={page === 1}
+                    className="flex justify-center rounded bg-white p-2 font-semibold text-black border border-gray-200 transition hover:bg-gray-100 disabled:opacity-50"
+                >
+                    <IconCaretDown className="h-5 w-5 rotate-90 rtl:-rotate-90" />
+                </button>
+            </li>
+            
+            {getPageNumbers().map((pageNum) => (
+                <li key={pageNum}>
+                    <button
+                        type="button"
+                        onClick={() => goToPage(pageNum)}
+                        className={`flex justify-center rounded px-3.5 py-2 font-semibold transition border ${
+                            pageNum === page
+                                ? 'bg-primary text-white border-primary'
+                                : 'bg-white text-black border-gray-200 hover:bg-gray-100'
+                        }`}
+                    >
+                        {pageNum}
+                    </button>
+                </li>
+            ))}
+
+            <li>
+                <button
+                    type="button"
+                    onClick={nextPage}
+                    disabled={page === totalPages}
+                    className="flex justify-center rounded bg-white p-2 font-semibold text-black border border-gray-200 transition hover:bg-gray-100 disabled:opacity-50"
+                >
+                    <IconCaretDown className="h-5 w-5 -rotate-90 rtl:rotate-90" />
+                </button>
+            </li>
+            <li className="hidden sm:block">
+                <button
+                    type="button"
+                    onClick={goToLastPage}
+                    disabled={page === totalPages}
+                    className="flex justify-center rounded bg-white p-2 font-semibold text-black border border-gray-200 transition hover:bg-gray-100 disabled:opacity-50"
+                >
+                    <IconCaretsDown className="-rotate-90 rtl:rotate-90" style={{ fill: '#000000' }} />
+                </button>
+            </li>
+        </ul>
+    </div>
+</div>
+
+
+
+
+
                 <Transition appear show={isDialogOpen} as={Fragment}>
                     <Dialog as="div" className="relative z-50" onClose={closeDialog}>
                         <Transition.Child
@@ -438,7 +574,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                         미리보기
                                                     </button>
                                                     <button
-                                                        type="button"
+                                                        type="button"   
                                                         className="btn btn-primary text-nowrap text-white"
                                                         onClick={() => {
                                                             setIsAnswerEditing(false);
