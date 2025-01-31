@@ -136,7 +136,7 @@ export const menuData = [
                     { label: '자문일정', href: '/apps/ict-advisory-system/consult-schedule' },
                     { label: '신청자문관리', href: '/apps/ict-advisory-system/app-consult-manager' },
                     { label: '자문결과관리', href: '/apps/ict-advisory-system/consult-results-manager' },
-                    { label: '중단자문관리', href: '/apps/ict-advisory-system/company' },
+                    { label: '중단자문관리', href: '/apps/ict-advisory-system/consult-stop-manager' },
                     { label: '기술분류관리', href: '/apps/ict-advisory-system/technology-classify-manager' },
                     { label: '설문관리', href: '/apps/ict-advisory-system/survey-manager' },
                     { label: '데이터관리', href: '/apps/ict-advisory-system/data-manager' },

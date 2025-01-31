@@ -17,7 +17,8 @@ import {
     CnsutResult,
     CnsutSchedules,
     CnsutExpertsResultResponse,
-    GetAdminManagersResponse
+    GetAdminManagersResponse,
+    GetCnsutChangeManagerResponse
 } from '@/types/advisorySystem/types';
 import { 
     GetCnsutResultRequestDTO,
@@ -77,7 +78,14 @@ const AppConsultResultManagerListTable = () => {
     const [cnsutExpertsRslt, setCnsutExpertsRslt] = useState<CnsutExpertsResultResponse | null>(null);
     const [cnsutCompRslt, setCnsutCompRslt] = useState<CnsutExpertsResultResponse | null>(null);
     const [cnsutSurvey, setCnsutSurvey] = useState<any | null>(null);
-
+    
+    const [cnsutChangeManagerPage, setCnsutChangeManagerPage] = useState(1);
+    const CNSUT_CHANGE_MANAGER_PAGE_SIZES = [10, 20, 30, 50, 100];
+    const [cnsutChangeManagerPageSize, setCnsutChangeManagerPageSize] = useState(CNSUT_CHANGE_MANAGER_PAGE_SIZES[0]);
+    const [cnsutChangeManager, setCnsutChangeManager] = useState<GetCnsutChangeManagerResponse | null>(null);
+    const [cnsutChangeManagerTotalRecords, setCnsutChangeManagerTotalRecords] = useState(0);
+    
+    
     const [adminManagers, setAdminManagers] = useState<GetAdminManagersResponse[]>([]);
     const [adminOpinion, setAdminOpinion] = useState<any | null>(null);
     const [adminOpinionRequest, setAdminOpinionRequest] = useState<AdminOpinionRequestDTO>({
@@ -115,7 +123,8 @@ const AppConsultResultManagerListTable = () => {
         postGetCnsutSurvey,
         postGetAdminManagers,
         postGetAdminOpinion,
-        postUpdateAdminOpinion
+        postUpdateAdminOpinion,
+        postGetCnsutChangeManager
     } = useApiAdvisorySystem();
 
     const yearCols = [];
@@ -266,6 +275,20 @@ const AppConsultResultManagerListTable = () => {
         }
     }
 
+    const fetchCnsutChangeManager = async (cnsutId: number) => {
+        let reqDTO: CnsutIdRequestDTO = {
+            cnsutId: cnsutId,
+        };
+        
+        try {
+            const response = await postGetCnsutChangeManager(reqDTO);
+            setCnsutChangeManager(response.content);
+            setCnsutChangeManagerTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
     const updateCnsutExpertsRsltStatus = async (expertRsltId: number) => {
         let reqDTO: ExpertRsltIdRequestDTO = {
             expertRsltId: expertRsltId,
@@ -394,6 +417,7 @@ const AppConsultResultManagerListTable = () => {
         fetchCnsutExpertsRslt(cnsutResult.cnsutId, cnsutResult.scheduleId);
         fetchCnsutCompRslt(cnsutResult.cnsutId, cnsutResult.scheduleId);
         fetchAdminOpinion(cnsutResult.cnsutId, cnsutResult.scheduleId);
+        fetchCnsutChangeManager(cnsutResult.cnsutId);
         setModal(true);
     }
 
@@ -405,6 +429,7 @@ const AppConsultResultManagerListTable = () => {
         setCnsutSchedulesPage(1);
         setCnsutExpertsRslt(null);
         setCnsutCompRslt(null);
+        setCnsutChangeManager(null);
         handleInitAdminOpinionRequest();
     }
 
@@ -1415,35 +1440,33 @@ const AppConsultResultManagerListTable = () => {
                                                                             <h1 className="mt-6 text-center text-2xl font-bold">담당관리자 변경이력</h1>
                                                                             <DataTable
                                                                                 className="table-hover whitespace-nowrap"
-                                                                                records={rowData2}
+                                                                                records={cnsutChangeManager}
                                                                                 columns={[
                                                                                     {
                                                                                         accessor: 'name',
                                                                                         title: '이름',
                                                                                         sortable: false,
+                                                                                        textAlign: 'center',    
                                                                                     },
                                                                                     {
-                                                                                        accessor: 'id',
+                                                                                        accessor: 'memberId',
                                                                                         title: '아이디',
                                                                                         sortable: false,
+                                                                                        textAlign: 'center',
                                                                                     },
                                                                                     {
-                                                                                        accessor: 'date',
+                                                                                        accessor: 'updatedDate',
                                                                                         title: '변경일자',
                                                                                         sortable: false,
-                                                                                    },
-                                                                                    {
-                                                                                        accessor: 'reason',
-                                                                                        title: '변경사유',
-                                                                                        sortable: false,
+                                                                                        textAlign: 'center',
                                                                                     },
                                                                                 ]}
                                                                                 highlightOnHover
-                                                                                totalRecords={rowData2.length}
-                                                                                recordsPerPage={pageSize}
-                                                                                page={page}
-                                                                                onPageChange={(p) => setPage(p)}
-                                                                                onRecordsPerPageChange={setPageSize}
+                                                                                totalRecords={cnsutChangeManagerTotalRecords}
+                                                                                recordsPerPage={cnsutChangeManagerPageSize}
+                                                                                page={cnsutChangeManagerPage}
+                                                                                onPageChange={(p) => setCnsutChangeManagerPage(p)}
+                                                                                onRecordsPerPageChange={setCnsutChangeManagerPageSize}
                                                                                 recordsPerPageOptions={[10, 20, 30, 50, 100]}
                                                                                 sortStatus={sortStatus}
                                                                                 onSortStatusChange={setSortStatus}

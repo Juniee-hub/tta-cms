@@ -197,3 +197,10 @@ export interface AdminOpinionRequestDTO {
     cnsutId: number;
     scheduleId: number;
 }
+
+// 자문관리-중단자문관리
+export interface GetInterruptionCnsutRequestDTO {
+    compName: string|null;
+    title: string|null;
+    year: string|null;
+}

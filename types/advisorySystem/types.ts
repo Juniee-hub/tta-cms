@@ -636,3 +636,68 @@ export interface CnsutExpertsResultResponse {
     cnsutFee: string;
     expertRsltId: number;
 }
+
+export interface GetCnsutChangeManagerResponse extends PageableResponse {
+    content: {
+        name: string;
+        memberId: string;
+        updatedDate: string;
+    }[];
+}
+
+// 자문관리-중단자문관리
+export interface InterruptionCnsuts {
+    rowNum: number;
+    cnsutId: number;
+    compName: string;
+    title: string;
+    createdDate: string;
+    beforeProgressStatus: string | null;
+    beforeProgressStatusNm: string | null;
+    expertId: string | null;
+    expertNm: string | null;
+    cnsutCateList: {
+        cate: number;
+        cateNm: string;
+    }[];
+}
+
+export interface GetInterruptionCnsutResponse extends PageableResponse {
+    content: InterruptionCnsuts[];
+}
+
+export interface GetInterruptionCnsutDetailResponse {
+    cnsutId: number;
+    cnsutDocumentNumber: string | null;
+    applicationTitle: string;
+    cateList: {
+        cate: number;
+        cateNm: string;
+    }[];
+    cnsutTechMainCateReqDTOList: {
+        codeId: number;
+        mainCateId: number;
+        mainCateNm: string;
+        cnsutTechSubCateReqDTOS: {
+            subCateId: number;
+            subCateNm: string;
+            etcName: string | null;
+        }[];
+    }[];
+    desiredDateFirst: string;
+    desiredDateSecond: string;
+    expectedParticipantsCnt: number;
+    applicationBackground: string;
+    requestDetails: string;
+    targetTechStd: string;
+    ongoingGovProjects: string;
+    expertSelectionList: {
+        expertSelectionId: number;
+        typeCd: number;
+        typeNm: string;
+        directInput: string | null;
+        selectExpertId: string | null;
+        selectExpertNm: string | null;
+    }[];
+    interruptReason: string;
+}

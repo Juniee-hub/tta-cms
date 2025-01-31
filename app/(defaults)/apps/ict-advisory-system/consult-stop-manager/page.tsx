@@ -1,4 +1,4 @@
-import CompanyListTable from '@/components/apps/ict-advisory-system/company/components-company';
+import CompanyListTable from '@/components/apps/ict-advisory-system/consult-stop-manager/components-consult-stop-manager';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {

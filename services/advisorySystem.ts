@@ -25,7 +25,10 @@ import {
     GetCnsutSchedulesResponse,
     GetCnsutResultRequestDTOResponse,
     GetCnsutApplicationForm,
-    CnsutExpertsResultResponse
+    CnsutExpertsResultResponse,
+    GetCnsutChangeManagerResponse,
+    GetInterruptionCnsutResponse,
+    GetInterruptionCnsutDetailResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -59,7 +62,8 @@ import {
     CnsutRsltRequestDTO,
     ExpertRsltIdRequestDTO,
     CorpRsltIdRequestDTO,
-    AdminOpinionRequestDTO
+    AdminOpinionRequestDTO,
+    GetInterruptionCnsutRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -351,10 +355,31 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/consultations/get-admin-opinion`;
         return postData<any>(url, request);
     };
-
+    
     const postUpdateAdminOpinion = async (request: AdminOpinionRequestDTO): Promise<any> => {
         const url = `/api/v1/cnsut/cms/consultations/create-admin-opinion`;
         return postData<any>(url, request);
+    };
+    
+    const postGetCnsutChangeManager = async (request: CnsutIdRequestDTO): Promise<GetCnsutChangeManagerResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/get-change-manager`;
+        return postData<GetCnsutChangeManagerResponse>(url, request);
+    };
+    
+    // 자문관리-중단자문관리
+    const postDownloadInterruptionCnsutExcel = async (request: GetInterruptionCnsutRequestDTO): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/consultations/download-interruption-cnsuts-excel`;
+        return postData<Blob>(url, request);
+    };
+    
+    const postGetInterruptionCnsut = async (request: GetInterruptionCnsutRequestDTO, page = 0, size = 20): Promise<GetInterruptionCnsutResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/get-interruption-cnsuts?page=${page}&size=${size}`;
+        return postData<GetInterruptionCnsutResponse>(url, request);
+    };
+
+    const postGetInterruptionCnsutDetail = async (request: CnsutIdRequestDTO): Promise<GetInterruptionCnsutDetailResponse[]> => {
+        const url = `/api/v1/cnsut/cms/consultations/get-interruption-cnsutDetail`;
+        return postData<GetInterruptionCnsutDetailResponse[]>(url, request);
     };
 
     return {
@@ -411,7 +436,11 @@ export const useApiAdvisorySystem = () => {
         postUpdateCompCnsutStatus,
         postGetCnsutSurvey,
         postGetAdminOpinion,
-        postUpdateAdminOpinion
+        postUpdateAdminOpinion,
+        postGetCnsutChangeManager,
+        postDownloadInterruptionCnsutExcel,
+        postGetInterruptionCnsut,
+        postGetInterruptionCnsutDetail,
     };
 };
 
