@@ -496,3 +496,272 @@ export interface CnsutSchedules {
 export interface GetCnsutSchedulesResponse extends PageableResponse {
     content: CnsutSchedules[];
 }
+
+/// 자문관리 - 자문결과관리
+export interface GetCnsutResultRequestDTOResponse extends PageableResponse {
+    content: CnsutResult[];
+}
+
+export interface CnsutResultCateList {
+    cate: number;
+    cateNm: string;
+}
+
+export interface CorpStatusList {
+    status: number;
+    corpStatusNm: string;
+}
+
+export interface ExpertStatusList {
+    status: number;
+    expertStatusNm: string;
+}
+
+export interface CnsutResult {
+    rowNum: number;
+    cnsutId: number;
+    scheduleId: number;
+    compId: number;
+    compName: string;
+    title: string;
+    expertId: string;
+    name: string;
+    progressStatus: number;
+    progressStatusNm: string;
+    startDate: string;
+    endDate: string,
+    cateList: CnsutResultCateList[],
+    corpStatusList: CorpStatusList[],
+    expertStatusList: ExpertStatusList[],
+}
+
+export interface GetCnsutApplicationForm {
+    cnsutId: number;
+    cnsutDocumentNumber: string | null;
+    applicationTitle: string;
+    cateList: CnsutResultCateList[];
+    cnsutTechMainCateReqDTOList: {
+        codeId: number;
+        mainCateId: number;
+        mainCateNm: string;
+        cnsutTechSubCateReqDTOS: {
+            subCateId: number;
+            subCateNm: string;
+            etcName: string | null;
+        }[];
+    }[];
+    desiredDateFirst: string;
+    desiredDateSecond: string;
+    expectedParticipantsCnt: number;
+    applicationBackground: string;
+    requestDetails: string;
+    targetTechStd: string;
+    ongoingGovProjects: string;
+    expertId: string | null;
+    expertNm: string | null;
+    compName: string;
+    estbYear: string;
+    salesAmount: number;
+    salesAmountNm: string;
+    employeeStatus: number;
+    employeeStatusNm: string;
+    url: string | null;
+    service: string;
+    addr: string;
+    addrDetail: string;
+    name: string;
+    department: string;
+    position: string;
+    phoneHead: string;
+    phoneMid: string;
+    phoneTail: string;
+    mobileHead: string;
+    mobileMid: string;
+    mobileTail: string;
+    emailHead: string;
+    emailTail: string;
+    fileName: string;
+    filePath: string;
+}
+
+export interface CnsutExpertsResultResponse {
+    cnsutId: number;
+    scheduleId: number;
+    currentWorkplace: string;
+    position: string;
+    expertId: string;
+    name: string;
+    address: string;
+    addressDetail: string;
+    phoneHead: string;
+    phoneMid: string;
+    phoneTail: string;
+    mobileHead: string;
+    mobileMid: string;
+    mobileTail: string;
+    emailHead: string | null;
+    emailTail: string | null;
+    title: string;
+    cateList: {
+        cate: number;
+        cateNm: string;
+    }[];
+    cnsutTechMainCateReqDTOList: {
+        codeId: number;
+        mainCateId: number;
+        mainCateNm: string;
+        cnsutTechSubCateReqDTOS: {
+            subCateId: number;
+            subCateNm: string;
+            etcName: string | null;
+        }[];
+    }[];
+    type: number | null;
+    typeNm: string | null;
+    scheduleInfoList: {
+        startDate: string;
+        endDate: string;
+        place: string;
+    }[];
+    compName: string;
+    mainIssue: string;
+    content: string;
+    expertFileList: {
+            expertRsltFileId: number;
+            type: number;
+            typeNm: string;
+            fileName: string;
+        }[];
+    etcRslt: string | null;
+    cnsutFee: string;
+    expertRsltId: number;
+}
+
+export interface GetCnsutChangeManagerResponse extends PageableResponse {
+    content: {
+        name: string;
+        memberId: string;
+        updatedDate: string;
+    }[];
+}
+
+// 자문관리-중단자문관리
+export interface InterruptionCnsuts {
+    rowNum: number;
+    cnsutId: number;
+    compName: string;
+    title: string;
+    createdDate: string;
+    beforeProgressStatus: string | null;
+    beforeProgressStatusNm: string | null;
+    expertId: string | null;
+    expertNm: string | null;
+    cnsutCateList: {
+        cate: number;
+        cateNm: string;
+    }[];
+}
+
+export interface GetInterruptionCnsutResponse extends PageableResponse {
+    content: InterruptionCnsuts[];
+}
+
+export interface GetInterruptionCnsutDetailResponse {
+    cnsutId: number;
+    cnsutDocumentNumber: string | null;
+    applicationTitle: string;
+    cateList: {
+        cate: number;
+        cateNm: string;
+    }[];
+    cnsutTechMainCateReqDTOList: {
+        codeId: number;
+        mainCateId: number;
+        mainCateNm: string;
+        cnsutTechSubCateReqDTOS: {
+            subCateId: number;
+            subCateNm: string;
+            etcName: string | null;
+        }[];
+    }[];
+    desiredDateFirst: string;
+    desiredDateSecond: string;
+    expectedParticipantsCnt: number;
+    applicationBackground: string;
+    requestDetails: string;
+    targetTechStd: string;
+    ongoingGovProjects: string;
+    expertSelectionList: {
+        expertSelectionId: number;
+        typeCd: number;
+        typeNm: string;
+        directInput: string | null;
+        selectExpertId: string | null;
+        selectExpertNm: string | null;
+    }[];
+    interruptReason: string;
+}
+
+// 자문관리-기술분류관리
+export interface TechCates {
+    rowNum: number;
+    codeId: number;
+    codeNameKr: string;
+    startDate: string;
+    endDate: string;
+    activeFlag: string;
+}
+
+export interface GetTechCatesResponse extends PageableResponse {
+    content: TechCates[];
+}
+
+export interface GetTechCateDetailResponse {
+    codeNameKr: string;
+    startDate: string;
+    endDate: string;
+    activeFlag: string;
+}
+
+export interface MainCates {
+    rowNum: number;
+    techCateCodeId: number;
+    techCateTitle: string;
+    startDate: string;
+    endDate: string;
+    codeId: number;
+    codeNameKr: string;
+    activeFlag: string;
+    displayOrder: number;
+}
+
+export interface GetMainCatesResponse extends PageableResponse {
+    content: MainCates[];
+}
+
+export interface GetMainCateDetailResponse {
+    codeId: string;
+    codeNameKr: string;
+    activeFlag: string;
+}
+
+export interface SubCates {
+    rowNum: number;
+    mainCateCodeId: number;
+    mainCateTitle: string;
+    codeId: number;
+    codeNameKr: string;
+    activeFlag: string;
+    displayOrder: number;
+}
+
+export interface GetsubCatesResponse extends PageableResponse {
+    content: SubCates[];
+}
+
+
+export interface GetSubCateDetailResponse {
+    codeId: string;
+    codeNameKr: string;
+    activeFlag: string;
+}

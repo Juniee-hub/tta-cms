@@ -168,3 +168,101 @@ export interface CreateCnsutMngRequestDTO {
     cnsutId: number;
     approvalDate: string;
 }
+
+// 자문관리 - 자문결과관리
+export interface GetCnsutResultRequestDTO {
+    cnsutYear: string|null;
+    compName: string|null;
+    title: string|null;
+    expertsNm: string|null;
+    adminNm: string|null;
+}
+
+export interface CnsutRsltRequestDTO extends CnsutIdRequestDTO {
+    scheduleId: number;
+}
+
+export interface ExpertRsltIdRequestDTO {
+    expertRsltId: number;
+}
+
+export interface CorpRsltIdRequestDTO {
+    corpRsltId: number;
+}
+
+export interface AdminOpinionRequestDTO {
+    adminId: string;
+    specialNotes: string;
+    reference: string;
+    cnsutId: number;
+    scheduleId: number;
+}
+
+// 자문관리-중단자문관리
+export interface GetInterruptionCnsutRequestDTO {
+    compName: string|null;
+    title: string|null;
+    year: string|null;
+}
+
+// 자문관리-기술분류관리
+export interface GetTechCatesRequestDTO {
+    searchType: string;
+    keyword: string;
+}
+
+export interface GetTechCateDetailRequestDTO {
+    codeId: number;
+}
+
+export interface UpdateTechCateDetailRequestDTO extends GetTechCateDetailRequestDTO {
+    codeNameKr: string;
+    startDate: string;
+    endDate: string;
+    activeFlag: string;
+}
+
+export interface CreateTechCateDetailRequestDTO {
+    codeNameKr: string;
+    startDate: string;
+    endDate: string;
+    activeFlag: string;
+    copyTechCateId: number|null;
+}
+
+export interface GetMainCatesRequestDTO {
+    techCateCodeId: number;
+}
+
+export interface UpdateMainCateDisplayOrderRequestDTO {
+    codeId: number;
+    direction: string;
+}
+
+export interface UpdateMainCateRequestDTO {
+    codeId: number;
+    codeNameKr: string;
+    activeFlag: string;
+}
+
+export interface CreateMainCateRequestDTO {
+    techCateCodeId: number;
+    codeNameKr: string;
+    activeFlag: string;
+}
+
+export interface GetSubCatesRequestDTO {
+    mainCateCodeId: number;
+}
+
+export interface UpdateSubCateRequestDTO {
+    codeId: number;
+    codeNameKr: string;
+    activeFlag: string;
+}
+
+export interface CreateSubCateRequestDTO {
+    mainCateCodeId: number;
+    codeNameKr: string;
+    activeFlag: string;
+}

@@ -758,7 +758,7 @@ const AppConsultManagerListTable = () => {
                                     textAlign: 'center',
                                     render: (row) => (
                                         <div className="text-center">
-                                            {row.cnsutCateResDTOList.length > 0 ? row.cnsutCateResDTOList[0].cateNm : ""}
+                                            {row.cnsutCateResDTOList.length > 0 ? row.cnsutCateResDTOList.map(cate => cate.cateNm).join(", ") : ""}
                                         </div>
                                     ),
                                 },
