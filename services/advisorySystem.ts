@@ -34,7 +34,11 @@ import {
     GetMainCatesResponse,
     GetMainCateDetailResponse,
     GetsubCatesResponse,
-    GetSubCateDetailResponse
+    GetSubCateDetailResponse,
+    GetSurveysResponse,
+    GetSurveyResponse,
+    GetSurveyItemsResponse,
+    GetSurveyItemResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -80,7 +84,14 @@ import {
     CreateMainCateRequestDTO,
     GetSubCatesRequestDTO,
     UpdateSubCateRequestDTO,
-    CreateSubCateRequestDTO
+    CreateSubCateRequestDTO,
+    GetSurveysRequestDTO,
+    GetSurveyRequestDTO,
+    UpdateSurveyRequestDTO,
+    CreateSurveyRequestDTO,
+    GetSurveyItemsRequestDTO,
+    SurveyItemRequestDTO,
+    UpdateSurveyItemRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -465,6 +476,57 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+    // 자문관리-설문관리
+    const postGetSurveys = async (request: GetSurveysRequestDTO, page = 0, size = 20): Promise<GetSurveysResponse> => {
+        const url = `/api/v1/cnsut/cms/surveys/get-surveys?page=${page}&size=${size}`;
+        return postData<GetSurveysResponse>(url, request);
+    };
+
+    const postGetSurvey = async (request: GetSurveyRequestDTO): Promise<GetSurveyResponse> => {
+        const url = `/api/v1/cnsut/cms/surveys/get-survey`;
+        return postData<GetSurveyResponse>(url, request);
+    };
+
+    const postUpdateSurvey = async (request: UpdateSurveyRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/surveys/update-survey`;
+        return postData<any>(url, request);
+    };
+
+    const postCreateSurvey = async (request: CreateSurveyRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/surveys/create-survey`;
+        return postData<any>(url, request);
+    };
+
+    const postGetSurveyItems = async (request: GetSurveyItemsRequestDTO, page = 0, size = 20): Promise<GetSurveyItemsResponse> => {
+        const url = `/api/v1/cnsut/cms/surveys/get-survey-items?page=${page}&size=${size}`;
+        return postData<GetSurveyItemsResponse>(url, request);
+    };
+
+    const postUpdateSurveyItemOrderUp = async (request: SurveyItemRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/surveys/update-order-up`;
+        return postData<any>(url, request);
+    };
+
+    const postUpdateSurveyItemOrderDown = async (request: SurveyItemRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/surveys/update-order-down`;
+        return postData<any>(url, request);
+    };
+
+    const postGetSurveyItem = async (request: SurveyItemRequestDTO): Promise<GetSurveyItemResponse> => {
+        const url = `/api/v1/cnsut/cms/surveys/get-survey-detail`;
+        return postData<GetSurveyItemResponse>(url, request);
+    };
+
+    const postUpdateSurveyItem = async (request: UpdateSurveyItemRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/surveys/update-survey-detail`;
+        return postData<any>(url, request);
+    };
+
+    const postCreateSurveyItem = async (request: UpdateSurveyItemRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/surveys/create-survey-item`;
+        return postData<any>(url, request);
+    };
+
     return {
         getImageFile,
         postGetComps,
@@ -536,7 +598,17 @@ export const useApiAdvisorySystem = () => {
         postGetSubCates,
         postGetSubCate,
         postUpdateSubCate,
-        postCreateSubCate
+        postCreateSubCate,
+        postGetSurveys,
+        postGetSurvey,
+        postUpdateSurvey,
+        postCreateSurvey,
+        postGetSurveyItems,
+        postUpdateSurveyItemOrderUp,
+        postUpdateSurveyItemOrderDown,
+        postGetSurveyItem,
+        postUpdateSurveyItem,
+        postCreateSurveyItem,
     };
 };
 

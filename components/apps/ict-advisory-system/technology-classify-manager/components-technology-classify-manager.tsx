@@ -36,24 +36,6 @@ import {
     CreateSubCateRequestDTO
 } from '@/types/advisorySystem/parameters';
 
-interface TableRecord {
-    number: string;
-    technicalCategoryTitle: string;
-    startDate: string;
-    endDate: string;
-    status: string;
-    manager: string;
-}
-
-const rowData4 = [
-    {
-        number: '번호',
-        category: '대분류',
-        status: '상태',
-        selection: '선택횟수',
-        numbering: '순번지정',
-    },
-];
 
 const TechnologyClassifyManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -98,15 +80,11 @@ const TechnologyClassifyManagerListTable = () => {
         columnAccessor: 'number',
         direction: 'asc',
     });
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [modal, setModal] = useState(false); // 기술분류 수정/등록
     const [modal1, setModal1] = useState(false); // 대분류 상세
     const [modal2, setModal2] = useState(false); // 대분류 관리
     const [popup, setPopup] = useState(false); // 기술분류 등록
     const [popup1, setPopup1] = useState(false); // 대분류 등록
-    const [selectedCompany, setSelectedCompany] = useState<TableRecord | null>(null);
-    const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-    const [selectedDate2, setSelectedDate2] = useState<Date | undefined>(undefined);
     const [isEdit, setIsEdit] = useState(false);
 
     const { 

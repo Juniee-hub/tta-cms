@@ -11,144 +11,26 @@ import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import { Korean } from "flatpickr/dist/l10n/ko.js";
 
-interface TableRecord {
-    number: string;
-    surveyTitle: string;
-    startDate: string;
-    endDate: string;
-    status: string;
-    manage: string;
-}
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { 
+    GetSurveysResponse,
+    Surveys,
+    GetSurveyResponse,
+    GetSurveyItemsResponse,
+    SurveyItems,
+    GetSurveyItemResponse
+} from '@/types/advisorySystem/types';
+import { 
+    GetSurveysRequestDTO,
+    GetSurveyRequestDTO,
+    UpdateSurveyRequestDTO,
+    CreateSurveyRequestDTO,
+    GetSurveyItemsRequestDTO,
+    SurveyItemRequestDTO,
+    UpdateSurveyItemRequestDTO
+} from '@/types/advisorySystem/parameters';
 
-const rowData = [
-    {
-        number: '번호',
-        surveyTitle: '설문제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        manage: '항목'
-    },
-    {
-        number: '번호',
-        surveyTitle: '설문제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        manage: '항목'
-    }, {
-        number: '번호',
-        surveyTitle: '설문제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        manage: '항목'
-    },
-    {
-        number: '번호',
-        surveyTitle: '설문제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        manage: '항목'
-    }, {
-        number: '번호',
-        surveyTitle: '설문제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        manage: '항목'
-    },
-    {
-        number: '번호',
-        surveyTitle: '설문제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        manage: '항목'
-    }, {
-        number: '번호',
-        surveyTitle: '설문제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        manage: '항목'
-    },
-    {
-        number: '번호',
-        surveyTitle: '설문제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        manage: '항목'
-    }, {
-        number: '번호',
-        surveyTitle: '설문제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        manage: '항목'
-    },
-    {
-        number: '번호',
-        surveyTitle: '설문제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        manage: '항목'
-    },
-];
-const rowData2 = [
-    {
-        title: '기술분류 제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        applyCopy: '구분',
-    },
-    {
-        title: '기술분류 제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        applyCopy: '구분',
-    },
-    {
-        title: '기술분류 제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        applyCopy: '구분',
-    },
-    {
-        title: '기술분류 제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        applyCopy: '구분',
-    },
-    {
-        title: '기술분류 제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        applyCopy: '구분',
-    },
-    {
-        title: '기술분류 제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        applyCopy: '구분',
-    },
-    {
-        title: '기술분류 제목',
-        startDate: '시작일',
-        endDate: '종료일',
-        status: '상태',
-        applyCopy: '구분',
-    },
-];
+
 const rowData3 = [
     {
         number: '번호',
@@ -159,186 +41,368 @@ const rowData3 = [
         status: '상태',
         orderNumber: '순번지정'
     },
-    {
-        number: '번호',
-        surveyTitle: '설문제목',
-        format: '형식',
-        viewCount: '보기개수',
-        duplicateCheck: '중복설정',
-        status: '상태',
-        orderNumber: '순번지정'
-    }, {
-        number: '번호',
-        surveyTitle: '설문제목',
-        format: '형식',
-        viewCount: '보기개수',
-        duplicateCheck: '중복설정',
-        status: '상태',
-        orderNumber: '순번지정'
-    },
-    {
-        number: '번호',
-        surveyTitle: '설문제목',
-        format: '형식',
-        viewCount: '보기개수',
-        duplicateCheck: '중복설정',
-        status: '상태',
-        orderNumber: '순번지정'
-    }, {
-        number: '번호',
-        surveyTitle: '설문제목',
-        format: '형식',
-        viewCount: '보기개수',
-        duplicateCheck: '중복설정',
-        status: '상태',
-        orderNumber: '순번지정'
-    },
-    {
-        number: '번호',
-        surveyTitle: '설문제목',
-        format: '형식',
-        viewCount: '보기개수',
-        duplicateCheck: '중복설정',
-        status: '상태',
-        orderNumber: '순번지정'
-    }, {
-        number: '번호',
-        surveyTitle: '설문제목',
-        format: '형식',
-        viewCount: '보기개수',
-        duplicateCheck: '중복설정',
-        status: '상태',
-        orderNumber: '순번지정'
-    },
-    {
-        number: '번호',
-        surveyTitle: '설문제목',
-        format: '형식',
-        viewCount: '보기개수',
-        duplicateCheck: '중복설정',
-        status: '상태',
-        orderNumber: '순번지정'
-    }, {
-        number: '번호',
-        surveyTitle: '설문제목',
-        format: '형식',
-        viewCount: '보기개수',
-        duplicateCheck: '중복설정',
-        status: '상태',
-        orderNumber: '순번지정'
-    },
-    {
-        number: '번호',
-        surveyTitle: '설문제목',
-        format: '형식',
-        viewCount: '보기개수',
-        duplicateCheck: '중복설정',
-        status: '상태',
-        orderNumber: '순번지정'
-    }, {
-        number: '번호',
-        surveyTitle: '설문제목',
-        format: '형식',
-        viewCount: '보기개수',
-        duplicateCheck: '중복설정',
-        status: '상태',
-        orderNumber: '순번지정'
-    },
-    {
-        number: '번호',
-        surveyTitle: '설문제목',
-        format: '형식',
-        viewCount: '보기개수',
-        duplicateCheck: '중복설정',
-        status: '상태',
-        orderNumber: '순번지정'
-    },
 ];
-
 
 
 const ServeyManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
-    // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'number'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
-    const [search, setSearch] = useState('');
+    const [surveysList, setSurveysList] = useState<GetSurveysResponse>([]);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [selectedSurveys, setSelectedSurveys] = useState<Surveys | null>(null);
+    const [updateSurveyRequest, setUpdateSurveyRequest] = useState<UpdateSurveyRequestDTO | null>(null);
+    const [createSurveyRequest, setCreateSurveyRequest] = useState<CreateSurveyRequestDTO | null>(null);
+    
+    const [pageCopy, setPageCopy] = useState(1);
+    const PAGE_SIZES_COPY = [10, 20, 30, 50, 100];
+    const [pageSizeCopy, setPageSizeCopy] = useState(PAGE_SIZES_COPY[0]);
+    const [surveysListCopy, setSurveysListCopy] = useState<GetSurveysResponse>([]);
+    const [totalRecordsCopy, setTotalRecordsCopy] = useState(0);
+    
+    const [pageItem, setPageItem] = useState(1);
+    const PAGE_SIZES_ITEM = [10, 20, 30, 50, 100];
+    const [pageSizeItem, setPageSizeItem] = useState(PAGE_SIZES_ITEM[0]);
+    const [surveyItemsList, setSurveyItemsList] = useState<GetSurveyItemsResponse>([]);
+    const [totalRecordsItem, setTotalRecordsItem] = useState(0);
+    const [selectedSurveyItem, setSelectedSurveyItem] = useState<GetSurveyItemResponse | null>(null);
+    const [updateSurveyItemRequest, setUpdateSurveyItemRequest] = useState<UpdateSurveyItemRequestDTO | null>(null);
+    const [createSurveyItemRequest, setCreateSurveyItemRequest] = useState<UpdateSurveyItemRequestDTO | null>(null);
+    
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'number',
         direction: 'asc',
     });
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-    const [modal, setModal] = useState(false);
-    const [modal1, setModal1] = useState(false);
+
+    const [modal, setModal] = useState(false); // 설문 수정/등록
+    const [modal1, setModal1] = useState(false); // 설문 항목 관리
     const [popup, setPopup] = useState(false);
-    const [selectedCompany, setSelectedCompany] = useState<TableRecord | null>(null);
+
     const [isEdit, setIsEdit] = useState(false);
-    const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-    const [selectedDate2, setSelectedDate2] = useState<Date | undefined>(undefined);
 
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
 
-    const handleRowClick = (rowData) => {
-        setSelectedCompany(rowData);
-        setIsEdit(true);
-        setModal1(true);
-    };
-
-    const handleRowClick2 = (rowData) => {
-        setSelectedCompany(rowData);
-        setModal(true);
-        setIsEdit(false);
-    };
-
-    const handleRowClick3 = () => {
-        setModal1(true);
-    };
+    const { 
+        postGetSurveys,
+        postGetSurvey,
+        postUpdateSurvey,
+        postCreateSurvey,
+        postGetSurveyItems,
+        postUpdateSurveyItemOrderUp,
+        postUpdateSurveyItemOrderDown,
+        postGetSurveyItem,
+        postUpdateSurveyItem,
+        postCreateSurveyItem,
+    } = useApiAdvisorySystem();
 
     const cols = [
-        { accessor: 'number', title: '번호' },
-        { accessor: 'name', title: '성명' },
-        { accessor: 'id', title: '아이디' },
-        { accessor: 'department_name', title: '부서명' },
-        { accessor: 'contact', title: '연락처' },
-        { accessor: 'selected', title: '선택' },
+        { accessor: 'title', title: '설문제목' },
     ];
+
+    const [surveySearch, setSurveySearch] = useState<string>('');
+    const [surveySearchType, setSurveySearchType] = useState<string|null>(cols[0].accessor);
+
+    const [surveySearchCopy, setSurveySearchCopy] = useState<string>('');
+    const [surveySearchTypeCopy, setSurveySearchTypeCopy] = useState<string|null>(cols[0].accessor);
+
+    const fetchSurveysData = async (searchType = surveySearchType, keyword = surveySearch) => {
+        let reqDTO: GetSurveysRequestDTO = {
+            title: "",
+        };
+
+        if (keyword === null) {
+            setSurveySearchType(null);
+        } else {
+            reqDTO[searchType] = keyword;
+        }
+
+        try {
+            const response = await postGetSurveys(reqDTO, page-1, pageSize);
+            setSurveysList(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchSurveysDataCopy = async (searchType = surveySearchTypeCopy, keyword = surveySearchCopy) => {
+        let reqDTO: GetSurveysRequestDTO = {
+            title: "",
+        };
+
+        if (keyword === null) {
+            setSurveySearchTypeCopy(null);
+        } else {
+            reqDTO[searchType] = keyword;
+        }
+
+        try {
+            const response = await postGetSurveys(reqDTO, pageCopy-1, pageSizeCopy);
+            setSurveysListCopy(response.content);
+            setTotalRecordsCopy(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchSurveyDetail = async (surveyId: number) => {
+        let reqDTO: GetSurveyRequestDTO = {
+            surveyId: surveyId,
+        };
+
+        try {
+            const response = await postGetSurvey(reqDTO);
+            setSelectedSurveys(response);
+            setUpdateSurveyRequest(response);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchSurveyItems = async (surveyId: number) => {
+        let reqDTO: GetSurveyItemsRequestDTO = {
+            surveyId: surveyId,
+        };
+
+        try {
+            const response = await postGetSurveyItems(reqDTO);
+            setSurveyItemsList(response.content);
+            setTotalRecordsItem(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchSurveyItemDetail = async (surveyItemId: number) => {
+        let reqDTO: SurveyItemRequestDTO = {
+            surveyItemId: surveyItemId,
+        };
+
+        try {
+            const response = await postGetSurveyItem(reqDTO);
+            setSelectedSurveyItem(response);
+            setUpdateSurveyItemRequest(response);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const updateSurvey = async () => {
+        let reqDTO: UpdateSurveyRequestDTO = updateSurveyRequest;
+
+        try {
+            const response = await postUpdateSurvey(reqDTO);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const updateSurveyItemOrderUp = async (surveyItemId: number) => {
+        let reqDTO: SurveyItemRequestDTO = {
+            surveyItemId: surveyItemId,
+        };
+
+        try {
+            const response = await postUpdateSurveyItemOrderUp(reqDTO);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const updateSurveyItemOrderDown = async (surveyItemId: number) => {
+        let reqDTO: SurveyItemRequestDTO = {
+            surveyItemId: surveyItemId,
+        };
+
+        try {
+            const response = await postUpdateSurveyItemOrderDown(reqDTO);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }   
+
+    const updateSurveyItem = async () => {
+        let reqDTO: UpdateSurveyItemRequestDTO = updateSurveyItemRequest;
+
+        try {
+            const response = await postUpdateSurveyItem(reqDTO);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const createSurvey = async () => {
+        let reqDTO: CreateSurveyRequestDTO = createSurveyRequest;
+
+        try {
+            const response = await postCreateSurvey(reqDTO);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const createSurveyItem = async () => {
+        let reqDTO: UpdateSurveyItemRequestDTO = createSurveyItemRequest;
+
+        try {
+            const response = await postCreateSurveyItem(reqDTO);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const handleSurveySearch = () => {
+        setPage(1);
+        setSurveySearch(surveySearch);
+        fetchSurveysData();
+    }
+
+    const handleSurveySearchCopy = () => {
+        setPageCopy(1);
+        setSurveySearchCopy(surveySearchCopy);
+        fetchSurveysDataCopy();
+    }
+
+    const handleClickSurveyDetail = (row: Surveys) => {
+        setSelectedSurveys(row);
+        fetchSurveyDetail(row.surveyId);
+        setIsEdit(true);
+        setModal(true);
+    }
+
+    const handleCloseSurveyDetail = () => {
+        setModal(false);
+        setSelectedSurveys(null);
+        setUpdateSurveyRequest(null);
+    }
+
+    const handleUpdateSurvey = async () => {
+        await updateSurvey();
+        await fetchSurveysData();
+        handleCloseSurveyDetail();
+    }
+
+    const handleClickCreateSurvey = async () => {
+        await fetchSurveysDataCopy();
+        setIsEdit(false);
+        setCreateSurveyRequest({
+            title: '',
+            postingStartDate: '',
+            postingEndDate: '',
+            activeFlag: '',
+            copiedSurveyId: null,
+        });
+        setModal(true);
+    }
+
+    const handleCreateSurvey = async () => {
+        await createSurvey();
+        await fetchSurveysData();
+        handleCloseSurveyDetail();
+    }   
+
+    const handleCloseCreateSurvey = () => {
+        setModal(false);
+        setCreateSurveyRequest(null);
+    }   
+
+    
+    const handleClickSurveyManage = async (row: Surveys) => {
+        await fetchSurveyItems(row.surveyId);
+        setSelectedSurveys(row);
+        setModal1(true);
+    }
+
+    const handleSurveyItemOrderUp = async (row: SurveyItems) => {
+        await updateSurveyItemOrderUp(row.surveyItemId);
+        await fetchSurveyItems(selectedSurveys.surveyId);
+    }
+
+    const handleSurveyItemOrderDown = async (row: SurveyItems) => {
+        await updateSurveyItemOrderDown(row.surveyItemId);
+        await fetchSurveyItems(selectedSurveys.surveyId);
+    }
+
+    const handleClickSurveyItemDetail = async (row: SurveyItems) => {
+        await fetchSurveyItemDetail(row.surveyItemId);
+        setPopup(true);
+    }
+
+    const handleCloseSurveyItemDetail = () => {
+        setPopup(false);
+        setSelectedSurveyItem(null);
+        setUpdateSurveyItemRequest(null);
+    }
+
+    const handleUpdateSurveyItem = async () => {
+        await updateSurveyItem();
+        await fetchSurveyItems(selectedSurveys.surveyId);
+        handleCloseSurveyItemDetail();
+    }
+
+    const handleCreateSurveyItem = async () => {
+        await createSurveyItem();
+        await fetchSurveyItems(selectedSurveys.surveyId);
+        handleCloseSurveyItemDetail();
+    }
+
+
+    useEffect(() => {
+        fetchSurveysData();
+    }, [page]);
 
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
 
     useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
+        fetchSurveysDataCopy();
+    }, [pageCopy]);
 
     useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
+        setPageCopy(1);
+    }, [pageSizeCopy]);
 
     return (
         <div className="panel mt-6">
             <>
                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
+                        <select
+                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                            value={surveySearchType}
+                            onChange={(e) => setSurveySearchType(e.target.value)}
+                        >
+                            {cols.map((col, i) => (
+                                <option key={i} value={col.accessor}>
+                                    {col.title}
+                                </option>
+                            ))}
+                        </select>
+
                         <div className="w-full">
                             <div className="flex">
-                                <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="주제명 검색" value={search} onChange={(e) => setSearch(e.target.value)} />
+                                <input 
+                                    type="text" 
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                    placeholder="검색어 입력" 
+                                    value={surveySearch} 
+                                    onChange={(e) => setSurveySearch(e.target.value)} 
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            handleSurveySearch();
+                                        }
+                                    }}
+                                />
 
-                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                <button 
+                                    type="button" 
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    onClick={() => {
+                                        handleSurveySearch();
+                                    }}
+                                >
                                     검색
                                 </button>
                             </div>
@@ -349,46 +413,61 @@ const ServeyManagerListTable = () => {
                 <div className="datatables">
                     <DataTable
                         className="table-hover whitespace-nowrap"
-                        records={recordsData}
+                        records={surveysList}
                         columns={[
                             {
-                                accessor: 'number',
+                                accessor: 'rowNum',
                                 title: '번호',
-                                sortable: true,
+                                sortable: false,
                             },
                             {
-                                accessor: 'surveyTitle',
-                                title: '성명',
-                                sortable: true,
+                                accessor: 'title',
+                                title: '설문제목',
+                                sortable: false,
                                 render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                                        {row.surveyTitle as ReactNode}
+                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyDetail(row)}>
+                                        {row.title as ReactNode}
                                     </div>
                                 ),
                             },
                             {
-                                accessor: 'startDate',
-                                title: '아이디',
-                                sortable: true,
+                                accessor: 'postingStartDate',
+                                title: '시작일',
+                                sortable: false,
+                                render: (row) => (
+                                    <div className="text-center">
+                                        {row.postingStartDate.split('T')[0]}
+                                    </div>
+                                ),
                             },
                             {
-                                accessor: 'endDate',
-                                title: '부서명',
-                                sortable: true,
+                                accessor: 'postingEndDate',
+                                title: '종료일',
+                                sortable: false,
+                                render: (row) => (
+                                    <div className="text-center">
+                                        {row.postingEndDate.split('T')[0]}
+                                    </div>
+                                ),
                             },
                             {
-                                accessor: 'status',
-                                title: '연락처',
-                                sortable: true,
+                                accessor: 'activeFlag',
+                                title: '상태',
+                                sortable: false,
                             },
                             {
-                                accessor: 'manage',
+                                accessor: '관리(항목)',
                                 title: '선택',
-                                sortable: true,
+                                sortable: false,
+                                render: (row) => (
+                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyManage(row)}>
+                                        {'관리' as ReactNode}
+                                    </div>
+                                ),
                             },
                         ]}
                         highlightOnHover
-                        totalRecords={initialRecords.length}
+                        totalRecords={totalRecords}
                         recordsPerPage={pageSize}
                         page={page}
                         onPageChange={(p) => setPage(p)}
@@ -400,7 +479,7 @@ const ServeyManagerListTable = () => {
                         withTableBorder={true}
                     />
                     <div className="mb-4 flex items-center justify-end gap-2">
-                        <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={(row) => handleRowClick2(row)}>
+                        <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={(row) => handleClickCreateSurvey()}>
                             등록
                         </button>
                     </div>
@@ -441,61 +520,92 @@ const ServeyManagerListTable = () => {
                                             <div className="panel mt-6">
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                        대분류 제목
+                                                        설문제목
                                                     </label>
-                                                    <input id="programCode" type="text" className="form-input" placeholder="대분류제목" readOnly={true} />
+                                                    <input 
+                                                        id="surveyTitle" 
+                                                        type="text" 
+                                                        className="form-input" 
+                                                        placeholder="설문제목" 
+                                                        readOnly={true} 
+                                                        value={`${selectedSurveys?.title}`}
+                                                    />
                                                 </div>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
                                                         게시기간
                                                     </label>
-                                                    <input id="programCode" type="text" className="form-input" placeholder="게시기간 표출" readOnly={true} />
+                                                    <input 
+                                                        id="period" 
+                                                        type="text" 
+                                                        className="form-input" 
+                                                        placeholder="게시기간 표출" 
+                                                        readOnly={true} 
+                                                        value={`${selectedSurveys?.postingStartDate.split('T')[0]} ~ ${selectedSurveys?.postingEndDate.split('T')[0]}`}
+                                                    />
                                                 </div>
                                                 <div className="datatables">
                                                     <DataTable
                                                         className="table-hover whitespace-nowrap"
-                                                        records={rowData3}
+                                                        records={surveyItemsList}
                                                         columns={[
                                                             {
-                                                                accessor: 'number',
-                                                                title: '번호',
-                                                                sortable: true,
+                                                                accessor: 'displayOrder',
+                                                                title: '순번',
+                                                                sortable: false,
+                                                                textAlign: 'center',
                                                             },
                                                             {
-                                                                accessor: 'surveyTitle',
+                                                                accessor: 'itemQuestion',
                                                                 title: '설문항목',
-                                                                sortable: true,
+                                                                sortable: false,
+                                                                textAlign: 'center',
                                                                 render: (row) => (
-                                                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => setPopup(true)}>
-                                                                        {row.surveyTitle as ReactNode}
+                                                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyItemDetail(row)}>
+                                                                        {row.itemQuestion as ReactNode}
                                                                     </div>
                                                                 ),
                                                             },
                                                             {
-                                                                accessor: 'format',
+                                                                accessor: 'respTypeNm',
                                                                 title: '형식',
-                                                                sortable: true,
+                                                                sortable: false,
+                                                                textAlign: 'center',
                                                             },
                                                             {
-                                                                accessor: 'viewCount',
+                                                                accessor: 'optionCount',
                                                                 title: '보기개수',
-                                                                sortable: true,
+                                                                sortable: false,
+                                                                textAlign: 'center',
                                                             },
 
                                                             {
-                                                                accessor: 'duplicateCheck',
+                                                                accessor: 'duplicateRespFlag',
                                                                 title: '중복설정',
-                                                                sortable: true,
+                                                                sortable: false,
+                                                                textAlign: 'center',
                                                             },
                                                             {
-                                                                accessor: 'status',
-                                                                title: '상태',
-                                                                sortable: true,
+                                                                accessor: 'activeFlag',
+                                                                title: '표출여부',
+                                                                sortable: false,
+                                                                textAlign: 'center',
                                                             },
                                                             {
                                                                 accessor: 'orderNumber',
                                                                 title: '순번지정',
-                                                                sortable: true,
+                                                                sortable: false,
+                                                                textAlign: 'center',
+                                                                render: (row) => (
+                                                                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto justify-center">
+                                                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleSurveyItemOrderDown(row)}>
+                                                                            {"↓" as ReactNode}
+                                                                        </div>
+                                                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleSurveyItemOrderUp(row)}>
+                                                                            {"↑" as ReactNode}
+                                                                        </div>
+                                                                    </div>
+                                                            ),
                                                             },
                                                         ]}
                                                         highlightOnHover
@@ -523,7 +633,7 @@ const ServeyManagerListTable = () => {
                 </Transition>
 
                 <Transition appear show={popup} as={Fragment}>
-                    <Dialog as="div" open={popup} onClose={() => setPopup(false)}>
+                    <Dialog as="div" open={popup} onClose={() => handleCloseSurveyItemDetail()}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -549,7 +659,7 @@ const ServeyManagerListTable = () => {
                                     <Dialog.Panel as="div" className="panel  w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-10 text-black dark:text-white-dark">
                                         <button
                                             type="button"
-                                            onClick={() => setPopup(false)}
+                                            onClick={() => handleCloseSurveyItemDetail()}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
@@ -563,6 +673,18 @@ const ServeyManagerListTable = () => {
                                                         <option>선다형</option>
                                                         <option>입력형</option>
                                                     </select>
+                                                    {/* 여기부터 */}
+                                                    {/* <select className="rounded border p-2" onChange={(e) => {
+                                                        const selectedOptionCount = e.target.value;
+                                                        setUpdateSurveyItemRequest(prev => ({
+                                                            ...prev,
+                                                            optionCount: selectedOptionCount
+                                                        }));
+                                                    }}>
+                                                        {[{respTypeNm: "선다형", respType: 805}, {respTypeNm: "입력형", respType: 806}].map((v) => (
+                                                            <option key={v.respTypeNm}>{v.optionCount}</option> // 두 자리로 포맷팅
+                                                        ))}
+                                                    </select> */}
                                                 </div>
 
                                                 <div className='flex w-64'>
@@ -691,7 +813,7 @@ const ServeyManagerListTable = () => {
                     </Dialog>
                 </Transition>
                 <Transition appear show={modal} as={Fragment}>
-                    <Dialog as="div" open={modal} onClose={() => setModal(false)}>
+                    <Dialog as="div" open={modal} onClose={() => handleCloseSurveyDetail()}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -714,10 +836,10 @@ const ServeyManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                         <button
                                             type="button"
-                                            onClick={() => setModal(false)}
+                                            onClick={() => handleCloseSurveyDetail()}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
@@ -727,14 +849,21 @@ const ServeyManagerListTable = () => {
                                                 <form>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                            정책명
+                                                            설문제목
                                                         </label>
                                                         <input
-                                                            id="policyName"
+                                                            id="surveyTitle"
                                                             type="text"
                                                             className="form-input"
-                                                            placeholder="텍스트 입력폼"
-                                                            value={isEdit ? `${selectedCompany?.surveyTitle}` : ''}
+                                                            placeholder="설문제목"
+                                                            value={isEdit ? `${updateSurveyRequest?.title}` : `${createSurveyRequest?.title}`}
+                                                            onChange={isEdit ? (e) => setUpdateSurveyRequest({
+                                                                ...updateSurveyRequest,
+                                                                title: e.target.value,
+                                                            }) : (e) => setCreateSurveyRequest({
+                                                                ...createSurveyRequest,
+                                                                title: e.target.value,
+                                                            })}
                                                         />
                                                     </div>
 
@@ -744,45 +873,29 @@ const ServeyManagerListTable = () => {
                                                         </label>
                                                         <div className="flex gap-2">
                                                             <Flatpickr
-                                                                value={selectedDate}
-                                                                options={{ 
-                                                                    dateFormat: 'Y-m-d', 
-                                                                    position: isRtl ? 'auto right' : 'auto left',
-                                                                    defaultDate: new Date(),
-                                                                    locale: Korean,
-                                                                    disableMobile: true,
-                                                                    onReady: function(selectedDates, dateStr, instance) {
-                                                                        instance.monthElements.forEach(month => {
-                                                                            month.style.order = '2';
-                                                                        });
-                                                                        instance.yearElements.forEach(year => {
-                                                                            year.style.order = '1';
-                                                                        });
-                                                                    },
-                                                                }}
+                                                                value={isEdit ? updateSurveyRequest?.postingStartDate : createSurveyRequest?.postingStartDate}
+                                                                options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
                                                                 className="form-input w-40"
-                                                                onChange={(date) => setSelectedDate(date[0])}
+                                                                onChange={isEdit ? (date) => setUpdateSurveyRequest({
+                                                                    ...updateSurveyRequest,
+                                                                    postingStartDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                                                                }) : (date) => setCreateSurveyRequest({
+                                                                    ...createSurveyRequest,
+                                                                    postingStartDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                                                                })}
                                                                 placeholder="시작일"
                                                             />
                                                             <Flatpickr
-                                                                value={selectedDate2}
-                                                                options={{ 
-                                                                    dateFormat: 'Y-m-d', 
-                                                                    position: isRtl ? 'auto right' : 'auto left',
-                                                                    defaultDate: new Date(),
-                                                                    locale: Korean,
-                                                                    disableMobile: true,
-                                                                    onReady: function(selectedDates, dateStr, instance) {
-                                                                        instance.monthElements.forEach(month => {
-                                                                            month.style.order = '2';
-                                                                        });
-                                                                        instance.yearElements.forEach(year => {
-                                                                            year.style.order = '1';
-                                                                        });
-                                                                    },
-                                                                }}
+                                                                value={isEdit ? updateSurveyRequest?.postingEndDate : createSurveyRequest?.postingEndDate}
+                                                                options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
                                                                 className="form-input w-40"
-                                                                onChange={(date) => setSelectedDate2(date[0])}
+                                                                onChange={isEdit ? (date) => setUpdateSurveyRequest({
+                                                                    ...updateSurveyRequest,
+                                                                    postingEndDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                                                                }) : (date) => setCreateSurveyRequest({
+                                                                    ...createSurveyRequest,
+                                                                    postingEndDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                                                                })}
                                                                 placeholder="종료일"
                                                             />
                                                         </div>
@@ -793,11 +906,35 @@ const ServeyManagerListTable = () => {
                                                         </label>
                                                         <div className="flex gap-4">
                                                             <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                                <input type="radio" className="form-radio" name="type" value="O" defaultChecked />
+                                                                <input type="radio"
+                                                                    className="form-radio"
+                                                                    name="type"
+                                                                    value="Y"
+                                                                    checked={isEdit ? updateSurveyRequest?.activeFlag === 'Y' : createSurveyRequest?.activeFlag === 'Y'}
+                                                                    onChange={isEdit ? (e) => setUpdateSurveyRequest({
+                                                                        ...updateSurveyRequest,
+                                                                        activeFlag: e.target.value,
+                                                                    }) : (e) => setCreateSurveyRequest({
+                                                                        ...createSurveyRequest,
+                                                                        activeFlag: e.target.value,
+                                                                    })}
+                                                                />
                                                                 <span className="ltr:pl-2 rtl:pr-2">사용</span>
                                                             </label>
                                                             <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                                <input type="radio" className="form-radio" name="type" value="X" />
+                                                                <input type="radio"
+                                                                    className="form-radio"
+                                                                    name="type"
+                                                                    value="N"
+                                                                    checked={isEdit ? updateSurveyRequest?.activeFlag === 'N' : createSurveyRequest?.activeFlag === 'N'}
+                                                                    onChange={isEdit ? (e) => setUpdateSurveyRequest({
+                                                                        ...updateSurveyRequest,
+                                                                        activeFlag: e.target.value,
+                                                                    }) : (e) => setCreateSurveyRequest({
+                                                                        ...createSurveyRequest,
+                                                                        activeFlag: e.target.value,
+                                                                    })}
+                                                                />
                                                                 <span className="ltr:pl-2 rtl:pr-2">미사용</span>
                                                             </label>
                                                         </div>
@@ -805,61 +942,132 @@ const ServeyManagerListTable = () => {
                                                     {!isEdit && (
                                                         <div className="mb-4 gap-5 sm:flex md:gap-10">
                                                             <label htmlFor="active" className="w-24 shrink-0 sm:w-32">
-                                                                표출여부
+                                                                기존데이터 복사
                                                             </label>
-                                                            <div className="datatables">
-                                                                <DataTable
-                                                                    className="table-hover whitespace-nowrap"
-                                                                    records={rowData2}
-                                                                    columns={[
-                                                                        {
-                                                                            accessor: 'title',
-                                                                            title: '순번',
-                                                                            sortable: true,
-                                                                        },
-                                                                        {
-                                                                            accessor: 'startDate',
-                                                                            title: '자문주제',
-                                                                            sortable: true,
-                                                                        },
-                                                                        {
-                                                                            accessor: 'endDate',
-                                                                            title: '전문가',
-                                                                            sortable: true,
-                                                                        },
-                                                                        {
-                                                                            accessor: 'status',
-                                                                            title: '진행상태',
-                                                                            sortable: true,
-                                                                        },
-                                                                        {
-                                                                            accessor: 'applyCopy',
-                                                                            title: '자문일',
-                                                                            sortable: true,
-                                                                            render: () => (
-                                                                                <div className="flex justify-center">
-                                                                                    <input type="radio" />
-                                                                                </div>
-                                                                            ),
-                                                                        },
-                                                                    ]}
-                                                                    highlightOnHover
-                                                                    sortStatus={sortStatus}
-                                                                    onSortStatusChange={setSortStatus}
-                                                                    minHeight={200}
-                                                                    withTableBorder={true}
-                                                                />
+                                                            <div className="w-full flex flex-wrap gap-2">
+                                                                <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
+                                                                    <select
+                                                                        className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                                                        value={surveySearchTypeCopy}
+                                                                        onChange={(e) => setSurveySearchTypeCopy(e.target.value)}
+                                                                    >
+                                                                        {cols.map((col, i) => (
+                                                                            <option key={i} value={col.accessor}>
+                                                                                {col.title}
+                                                                            </option>
+                                                                        ))}
+                                                                    </select>
+                                                                    <input 
+                                                                        type="text" 
+                                                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                                                        placeholder="검색어 입력" 
+                                                                        value={surveySearchCopy} 
+                                                                        onChange={(e) => setSurveySearchCopy(e.target.value)} 
+                                                                        onKeyDown={(e) => {
+                                                                            if (e.key === 'Enter') {
+                                                                                handleSurveySearchCopy();
+                                                                            }
+                                                                        }}
+                                                                    />
+
+                                                                    <button 
+                                                                        type="button" 
+                                                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                                                        onClick={() => {
+                                                                            handleSurveySearchCopy();
+                                                                        }}
+                                                                    >
+                                                                        검색
+                                                                    </button>
+                                                                </div>
+                                                                <div className="datatables w-full">
+                                                                    <DataTable
+                                                                        className="table-hover whitespace-nowrap"
+                                                                        records={surveysListCopy}
+                                                                        columns={[
+                                                                            {
+                                                                                accessor: 'rowNum',
+                                                                                title: '번호',
+                                                                                sortable: false,
+                                                                            },
+                                                                            {
+                                                                                accessor: 'title',
+                                                                                title: '설문제목',
+                                                                                sortable: false,
+                                                                            },
+                                                                            {
+                                                                                accessor: 'postingStartDate',
+                                                                                title: '시작일',
+                                                                                sortable: false,
+                                                                                render: (row) => (
+                                                                                    <div className="text-center">
+                                                                                        {new Date(row.postingStartDate).toISOString().split('T')[0]}
+                                                                                    </div>
+                                                                                ),
+                                                                            },
+                                                                            {
+                                                                                accessor: 'postingEndDate',
+                                                                                title: '종료일',
+                                                                                sortable: false,
+                                                                                render: (row) => (
+                                                                                    <div className="text-center">
+                                                                                        {new Date(row.postingEndDate).toISOString().split('T')[0]}
+                                                                                    </div>
+                                                                                ),
+                                                                            },
+                                                                            {
+                                                                                accessor: 'select',
+                                                                                title: 'Copy 적용',
+                                                                                sortable: false,
+                                                                                render: (row) => (
+                                                                                    <div className="text-center">
+                                                                                        <input 
+                                                                                            type="radio" 
+                                                                                            checked={createSurveyRequest?.copiedSurveyId === row.surveyId} 
+                                                                                            onChange={() => setCreateSurveyRequest({
+                                                                                                ...createSurveyRequest,
+                                                                                                copiedSurveyId: createSurveyRequest?.copiedSurveyId === row.surveyId ? 0 : row.surveyId,
+                                                                                            })} 
+                                                                                        />
+                                                                                    </div>
+                                                                                ),
+                                                                            },
+                                                                        ]}
+                                                                        highlightOnHover
+                                                                        totalRecords={totalRecordsCopy}
+                                                                        recordsPerPage={pageSizeCopy}
+                                                                        page={pageCopy}
+                                                                        onPageChange={(p) => setPageCopy(p)}
+                                                                        onRecordsPerPageChange={setPageSizeCopy}
+                                                                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
+                                                                        sortStatus={sortStatus}
+                                                                        onSortStatusChange={setSortStatus}
+                                                                        minHeight={200}
+                                                                        withTableBorder={true}
+                                                                    />
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     )}
-                                                    <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                                        <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal(false)}>
-                                                            수정
-                                                        </button>
-                                                        <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => setModal(false)}>
-                                                            목록
-                                                        </button>
-                                                    </div>
+                                                    {isEdit ? (
+                                                        <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                                            <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => handleUpdateSurvey()}>
+                                                                수정
+                                                            </button>
+                                                            <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => handleCloseSurveyDetail()}>
+                                                                목록
+                                                            </button>
+                                                        </div>
+                                                    ) : (
+                                                        <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                                            <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => handleCreateSurvey()}>
+                                                                등록
+                                                            </button>
+                                                            <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => handleCloseCreateSurvey()}>
+                                                                목록
+                                                            </button>
+                                                        </div>
+                                                    )}
                                                 </form>
                                             </div>
                                         </>

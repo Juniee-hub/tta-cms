@@ -765,3 +765,59 @@ export interface GetSubCateDetailResponse {
     codeNameKr: string;
     activeFlag: string;
 }
+
+// 자문관리-설문관리
+export interface Surveys {
+    rowNum: number;
+    surveyId: number;
+    title: string;
+    postingStartDate: string;
+    postingEndDate: string;
+    activeFlag: string;
+}
+
+export interface GetSurveysResponse extends PageableResponse {
+    content: Surveys[];
+}
+
+export interface GetSurveyResponse {
+    surveyId: number;
+    title: string;
+    postingStartDate: string;
+    postingEndDate: string;
+    activeFlag: string;
+}
+
+export interface SurveyItems {
+    rowNum: number;
+    surveyItemId: number;
+    itemQuestion: string;
+    respTypeCd: number;
+    respTypeNm: string;
+    optionCount: number;
+    duplicateRespFlag: string;
+    activeFlag: string;
+    displayOrder: number;
+}
+
+export interface GetSurveyItemsResponse extends PageableResponse {
+    content: SurveyItems[];
+}
+
+export interface GetSurveyItemResponse {
+    surveyItemId: number;
+    respType: number;
+    respTypeNm: string;
+    activeFlag: string;
+    duplicateRespFlag: string;
+    itemQuestion: string;
+    surveyId: number;
+    surveyItemOptionList: {
+        optionId: number;
+        surveyItemId: number;
+        num: number;
+        content: string;
+        activeFlag: string;
+        inputFlag: string;
+    }[];
+}

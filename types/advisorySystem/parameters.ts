@@ -266,3 +266,61 @@ export interface CreateSubCateRequestDTO {
     codeNameKr: string;
     activeFlag: string;
 }
+
+// 자문관리-설문관리
+export interface GetSurveysRequestDTO {
+    title: string;
+}
+
+export interface GetSurveyRequestDTO {
+    surveyId: number;
+}
+
+export interface UpdateSurveyRequestDTO {
+    surveyId: number;
+    title: string;
+    postingStartDate: string;
+    postingEndDate: string;
+    activeFlag: string;
+}
+
+export interface CreateSurveyRequestDTO {
+    title: string;
+    postingStartDate: string;
+    postingEndDate: string;
+    activeFlag: string;
+}
+
+export interface CreateSurveyRequestDTO {
+    title: string;
+    postingStartDate: string;
+    postingEndDate: string;
+    activeFlag: string;
+    copiedSurveyId: number|null;
+}
+
+export interface GetSurveyItemsRequestDTO {
+    surveyId: number;
+}
+
+export interface SurveyItemRequestDTO {
+    surveyItemId: number;
+}
+
+export interface UpdateSurveyItemRequestDTO {
+    surveyItemId: number;
+    respType: number;
+    respTypeNm: string;
+    activeFlag: string;
+    duplicateRespFlag: string;
+    itemQuestion: string;
+    surveyId: number;
+    surveyItemOptionList: {
+        optionId: number;
+        surveyItemId: number;
+        num: number;
+        content: string;
+        activeFlag: string;
+        inputFlag: string;
+    }[];
+}
