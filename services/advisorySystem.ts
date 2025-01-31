@@ -28,7 +28,13 @@ import {
     CnsutExpertsResultResponse,
     GetCnsutChangeManagerResponse,
     GetInterruptionCnsutResponse,
-    GetInterruptionCnsutDetailResponse
+    GetInterruptionCnsutDetailResponse,
+    GetTechCatesResponse,
+    GetTechCateDetailResponse,
+    GetMainCatesResponse,
+    GetMainCateDetailResponse,
+    GetsubCatesResponse,
+    GetSubCateDetailResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -63,7 +69,18 @@ import {
     ExpertRsltIdRequestDTO,
     CorpRsltIdRequestDTO,
     AdminOpinionRequestDTO,
-    GetInterruptionCnsutRequestDTO
+    GetInterruptionCnsutRequestDTO,
+    GetTechCatesRequestDTO,
+    GetTechCateDetailRequestDTO,
+    UpdateTechCateDetailRequestDTO,
+    CreateTechCateDetailRequestDTO,
+    GetMainCatesRequestDTO,
+    UpdateMainCateDisplayOrderRequestDTO,
+    UpdateMainCateRequestDTO,
+    CreateMainCateRequestDTO,
+    GetSubCatesRequestDTO,
+    UpdateSubCateRequestDTO,
+    CreateSubCateRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -382,6 +399,72 @@ export const useApiAdvisorySystem = () => {
         return postData<GetInterruptionCnsutDetailResponse[]>(url, request);
     };
 
+    // 자문관리-기술분류관리
+    const postGetTechCates = async (request: GetTechCatesRequestDTO, page = 0, size = 20): Promise<GetTechCatesResponse> => {
+        const url = `/api/v1/cnsut/cms/codes/get-tech-cates?page=${page}&size=${size}`;
+        return postData<GetTechCatesResponse>(url, request);
+    };
+
+    const postGetTechCateDetail = async (request: GetTechCateDetailRequestDTO): Promise<GetTechCateDetailResponse> => {
+        const url = `/api/v1/cnsut/cms/codes/get-tech-cate`;
+        return postData<GetTechCateDetailResponse>(url, request);
+    };
+    
+    const postUpdateTechCate = async (request: UpdateTechCateDetailRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/update-tech-cate`;
+        return postData<any>(url, request);
+    };
+    
+    const postCreateTechCate = async (request: CreateTechCateDetailRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/create-tech-cate`;
+        return postData<any>(url, request);
+    };
+    
+    const postGetMainCates = async (request: GetMainCatesRequestDTO, page = 0, size = 20): Promise<GetMainCatesResponse> => {
+        const url = `/api/v1/cnsut/cms/codes/get-main-cates?page=${page}&size=${size}`;
+        return postData<GetMainCatesResponse>(url, request);
+    };
+
+    const postUpdateMainCateDisplayOrder = async (request: UpdateMainCateDisplayOrderRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/update-displayOrder`;
+        return postData<any>(url, request);
+    };
+
+    const postGetMainCate = async (request: GetTechCateDetailRequestDTO): Promise<GetMainCateDetailResponse> => {
+        const url = `/api/v1/cnsut/cms/codes/get-main-cate`;
+        return postData<GetMainCateDetailResponse>(url, request);
+    };
+
+    const postUpdateMainCate = async (request: UpdateMainCateRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/update-main-cate`;
+        return postData<any>(url, request);
+    };
+
+    const postCreateMainCate = async (request: CreateMainCateRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/create-main-cate`;
+        return postData<any>(url, request);
+    };
+
+    const postGetSubCates = async (request: GetSubCatesRequestDTO, page = 0, size = 20): Promise<GetsubCatesResponse> => {
+        const url = `/api/v1/cnsut/cms/codes/get-sub-cates?page=${page}&size=${size}`;
+        return postData<GetsubCatesResponse>(url, request);
+    };
+
+    const postGetSubCate = async (request: GetSubCatesRequestDTO): Promise<GetSubCateDetailResponse> => {
+        const url = `/api/v1/cnsut/cms/codes/get-sub-cate`;
+        return postData<GetSubCateDetailResponse>(url, request);
+    };
+
+    const postUpdateSubCate = async (request: UpdateSubCateRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/update-sub-cate`;
+        return postData<any>(url, request);
+    };
+
+    const postCreateSubCate = async (request: CreateSubCateRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/codes/create-sub-cate`;
+        return postData<any>(url, request);
+    };
+
     return {
         getImageFile,
         postGetComps,
@@ -441,6 +524,19 @@ export const useApiAdvisorySystem = () => {
         postDownloadInterruptionCnsutExcel,
         postGetInterruptionCnsut,
         postGetInterruptionCnsutDetail,
+        postGetTechCates,
+        postGetTechCateDetail,
+        postUpdateTechCate,
+        postCreateTechCate,
+        postGetMainCates,
+        postUpdateMainCateDisplayOrder,
+        postGetMainCate,
+        postUpdateMainCate,
+        postCreateMainCate,
+        postGetSubCates,
+        postGetSubCate,
+        postUpdateSubCate,
+        postCreateSubCate
     };
 };
 

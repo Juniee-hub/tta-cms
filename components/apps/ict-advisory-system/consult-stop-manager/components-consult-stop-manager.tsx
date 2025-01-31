@@ -159,6 +159,12 @@ const CompanyListTable = () => {
         }
     }
 
+    const handleCnsutSearch = () => {
+        setPage(1);
+        fetchInterruptionCnsutData();
+        setCheckedCnsut([]);
+    }
+
     const handleClickDetail = (rowData: InterruptionCnsuts) => {
         setSelectedCnsut(rowData);
         fetchInterruptionCnsutDetailData(rowData.cnsutId);
@@ -233,7 +239,7 @@ const CompanyListTable = () => {
                                     onChange={(e) => setCnsutSearch(e.target.value)} 
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') {
-                                            fetchInterruptionCnsutData();
+                                            handleCnsutSearch();
                                         }
                                     }}
                                 />
@@ -242,7 +248,7 @@ const CompanyListTable = () => {
                                     type="button" 
                                     className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
                                     onClick={() => {
-                                        fetchInterruptionCnsutData();
+                                        handleCnsutSearch();
                                     }}
                                 >
                                     검색

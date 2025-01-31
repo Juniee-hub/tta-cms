@@ -29,22 +29,6 @@ import {
     AdminOpinionRequestDTO
 } from '@/types/advisorySystem/parameters';
 
-
-const rowData2 = [
-    {
-        name: '김표준',
-        id: 'vywnsrla9974',
-        date: '2024. 09.05',
-        reason: '담당자 업무변경',
-    },
-    {
-        name: '이위원',
-        id: 'dnldnjsdl7898',
-        date: '2024. 06.01',
-        reason: '담당자 업무변경',
-    },
-];
-
 const menuTabs = [
     {
         label: '자문신청서',

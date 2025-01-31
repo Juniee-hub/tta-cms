@@ -204,3 +204,65 @@ export interface GetInterruptionCnsutRequestDTO {
     title: string|null;
     year: string|null;
 }
+
+// 자문관리-기술분류관리
+export interface GetTechCatesRequestDTO {
+    searchType: string;
+    keyword: string;
+}
+
+export interface GetTechCateDetailRequestDTO {
+    codeId: number;
+}
+
+export interface UpdateTechCateDetailRequestDTO extends GetTechCateDetailRequestDTO {
+    codeNameKr: string;
+    startDate: string;
+    endDate: string;
+    activeFlag: string;
+}
+
+export interface CreateTechCateDetailRequestDTO {
+    codeNameKr: string;
+    startDate: string;
+    endDate: string;
+    activeFlag: string;
+    copyTechCateId: number|null;
+}
+
+export interface GetMainCatesRequestDTO {
+    techCateCodeId: number;
+}
+
+export interface UpdateMainCateDisplayOrderRequestDTO {
+    codeId: number;
+    direction: string;
+}
+
+export interface UpdateMainCateRequestDTO {
+    codeId: number;
+    codeNameKr: string;
+    activeFlag: string;
+}
+
+export interface CreateMainCateRequestDTO {
+    techCateCodeId: number;
+    codeNameKr: string;
+    activeFlag: string;
+}
+
+export interface GetSubCatesRequestDTO {
+    mainCateCodeId: number;
+}
+
+export interface UpdateSubCateRequestDTO {
+    codeId: number;
+    codeNameKr: string;
+    activeFlag: string;
+}
+
+export interface CreateSubCateRequestDTO {
+    mainCateCodeId: number;
+    codeNameKr: string;
+    activeFlag: string;
+}

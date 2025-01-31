@@ -701,3 +701,67 @@ export interface GetInterruptionCnsutDetailResponse {
     }[];
     interruptReason: string;
 }
+
+// 자문관리-기술분류관리
+export interface TechCates {
+    rowNum: number;
+    codeId: number;
+    codeNameKr: string;
+    startDate: string;
+    endDate: string;
+    activeFlag: string;
+}
+
+export interface GetTechCatesResponse extends PageableResponse {
+    content: TechCates[];
+}
+
+export interface GetTechCateDetailResponse {
+    codeNameKr: string;
+    startDate: string;
+    endDate: string;
+    activeFlag: string;
+}
+
+export interface MainCates {
+    rowNum: number;
+    techCateCodeId: number;
+    techCateTitle: string;
+    startDate: string;
+    endDate: string;
+    codeId: number;
+    codeNameKr: string;
+    activeFlag: string;
+    displayOrder: number;
+}
+
+export interface GetMainCatesResponse extends PageableResponse {
+    content: MainCates[];
+}
+
+export interface GetMainCateDetailResponse {
+    codeId: string;
+    codeNameKr: string;
+    activeFlag: string;
+}
+
+export interface SubCates {
+    rowNum: number;
+    mainCateCodeId: number;
+    mainCateTitle: string;
+    codeId: number;
+    codeNameKr: string;
+    activeFlag: string;
+    displayOrder: number;
+}
+
+export interface GetsubCatesResponse extends PageableResponse {
+    content: SubCates[];
+}
+
+
+export interface GetSubCateDetailResponse {
+    codeId: string;
+    codeNameKr: string;
+    activeFlag: string;
+}
