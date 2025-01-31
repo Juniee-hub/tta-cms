@@ -557,7 +557,7 @@ const MainBannerListTable = () => {
                                                             <input
                                                                 type="text"
                                                                 id="attachment"
-                                                                placeholder="No file selected"
+                                                                placeholder="선택된 파일이 없습니다."
                                                                 readOnly
                                                                 className={`form-input rounded-l-none ${file && 'rounded-none'}`}
                                                                 value={file ? '1 file uploaded' : ''}

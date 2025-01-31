@@ -674,6 +674,8 @@ export interface GetSurveyCategoryRequest {
 export interface UpdateSurveyDetailRequest {
     surveyId: number;
     surveyUpdateDetails: SurveyUpdateDetail[];
+    deletedOptionIds: number[];
+    deletedQuestionIds: number[];
 }
 
 export interface GetSurveyDetailRequest {
@@ -681,7 +683,7 @@ export interface GetSurveyDetailRequest {
 }
 
 interface SurveyUpdateDetail {
-    questionId: number;
+    questionId: number | null;
     num: number;
     type: number;
     content: string;
@@ -700,11 +702,15 @@ export interface CreateSurveyDetailRequest {
 }
 
 interface SurveyDetail {
-    surveyId: number;
+    questionId: number | null;
     num: number;
     type: number;
     content: string;
     optionDetails: OptionDetail[] | null;
+    multipleChoiceFlag: string | null;
+    requiredFlag: string | null;
+    otherAnswerFlag: string | null;
+    satisfactionLv: number | null;
 }
 
 interface OptionDetail {
