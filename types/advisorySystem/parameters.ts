@@ -360,3 +360,19 @@ export interface CreateSurveyItemRequestDTO {
         inputFlag: string;
     }[];
 }
+
+// 상담/메일관리 - 메일발송
+export interface GetMembersRequestDTO {
+    isCompany: string;
+    memberId: string;
+    name: string;
+    email: string;
+    sortNm: string;
+    sort: string;
+    mainCateInfoList: {
+            mainCateId: number;
+            subCateInfoList: {
+                    subCateId: number;
+            }[];
+    }[];
+}

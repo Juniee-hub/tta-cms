@@ -39,7 +39,8 @@ import {
     GetSurveysResponse,
     GetSurveyResponse,
     GetSurveyItemsResponse,
-    GetSurveyItemResponse
+    GetSurveyItemResponse,
+    GetMembersResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -95,7 +96,8 @@ import {
     GetSurveyItemsRequestDTO,
     SurveyItemRequestDTO,
     UpdateSurveyItemRequestDTO,
-    CreateSurveyItemRequestDTO
+    CreateSurveyItemRequestDTO,
+    GetMembersRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -556,6 +558,12 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+    // 상담/메일관리 - 메일발송
+    const postGetMembers = async (request: GetMembersRequestDTO, page = 0, size = 20): Promise<GetMembersResponse> => {
+        const url = `/api/v1/cnsut/cms/mail/get-members?page=${page}&size=${size}`;
+        return postData<GetMembersResponse>(url, request);
+    };
+
     return {
         getImageFile,
         postGetComps,
@@ -641,6 +649,7 @@ export const useApiAdvisorySystem = () => {
         postGetSurveyItem,
         postUpdateSurveyItem,
         postCreateSurveyItem,
+        postGetMembers
     };
 };
 

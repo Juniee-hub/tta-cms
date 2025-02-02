@@ -1,230 +1,402 @@
 'use client';
 import IconX from '@/components/icon/icon-x';
 import { Dialog, Transition } from '@headlessui/react';
-import { useState, Fragment } from 'react';
 import 'tippy.js/dist/tippy.css';
 import Flatpickr from 'react-flatpickr';
+import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IRootState } from '@/store';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from "flatpickr/dist/l10n/ko.js";
 
-interface TableDataType {
-    id: number;
-    userId: string;
-    name: string;
-    email: string;
-    regDate: string;
-}
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { 
+    GetMembersResponse,
+    Members,
+    GetAllMainCateResponse
+} from '@/types/advisorySystem/types';
+import { 
+    GetMembersRequestDTO,
+    GetAllMainCateRequestDTO
+} from '@/types/advisorySystem/parameters';
 
-const tableData: TableDataType[] = [
-    {
-        id: 1,
-        userId: 'yyw1997',
-        name: '윤영우',
-        email: 'yw.yun@lge.com',
-        regDate: '2024-01-15'
-    },
-    {
-        id: 2,
-        userId: 'bmchin',
-        name: '진병문',
-        email: 'bmchin@naver.com',
-        regDate: '2024-01-15'
-    },
-    {
-        id: 3,
-        userId: 'leeis',
-        name: '이인섭',
-        email: 'lee.inseop220@gmail.com',
-        regDate: '2024-01-15'
-    },
-    {
-        id: 4,
-        userId: 'channel',
-        name: '김기훈',
-        email: 'channel@tta.or.kr',
-        regDate: '2024-01-15'
-    },
-    {
-        id: 5,
-        userId: 'ahnjy',
-        name: '안재영',
-        email: 'ahnjy1210@gmail.com',
-        regDate: '2024-01-15'
-    },
-    {
-        id: 6,
-        userId: 'hryou',
-        name: '유흥열',
-        email: 'heungryeol.you@kw.ac.kr',
-        regDate: '2024-01-15'
-    },
-    {
-        id: 7,
-        userId: 'backbum',
-        name: '정찬형',
-        email: 'backbum@rapa.or.kr',
-        regDate: '2024-01-15'
-    }
-];
+
 
 const SendingMailTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
+    const [page, setPage] = useState(1);
+    const PAGE_SIZES = [10, 20, 30, 50, 100];
+    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [membersList, setMembersList] = useState<GetMembersResponse>([]);
+    const [selectedMembers, setSelectedMembers] = useState<Members | null>(null);
+    const [checkedMembers, setCheckedMembers] = useState<Members[]>([]);
+
+    const [allMainCateList, setAllMainCateList] = useState<GetAllMainCateResponse[]|null>(null);
+
     const [modal, setModal] = useState(false);
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
 
+
+    const { 
+        postGetMembers,
+        postGetAllMainCate,
+    } = useApiAdvisorySystem();
+
+    const colsSortNm = [
+        { accessor: 'createdDate', title: '가입일시' },
+        { accessor: 'memberId', title: '아이디' },
+        { accessor: 'name', title: '이름' },
+        { accessor: 'email', title: 'email' },
+    ];
+
+    const colsSort = [
+        { accessor: 'asc', title: '오름차순' },
+        { accessor: 'desc', title: '내림차순' },
+    ];
+
+    const colsIsComp = [
+        { accessor: 'Y', title: '기업' },
+        { accessor: 'N', title: '전문가' },
+    ];
+
+    const colsSearch = [
+        { accessor: '', title: '전체' },
+        { accessor: 'memberId', title: '아이디' },
+        { accessor: 'name', title: '이름' },
+        { accessor: 'email', title: 'email' },
+    ];
+
+    const [search, setSearch] = useState<string>('');
+    const [searchType, setSearchType] = useState<string>(colsSearch[0].accessor);
+    const [sortNm, setSortNm] = useState<string>(colsSortNm[0].accessor);
+    const [sort, setSort] = useState<string>(colsSort[0].accessor);
+    const [isComp, setIsComp] = useState<string>(colsIsComp[0].accessor);
+
+    const [mainCateList, setMainCateList] = useState<any[]>([]);
+    const [checkedMainCateList, setCheckedMainCateList] = useState<[]>([]);
+    const [checkedSubCateList, setCheckedSubCateList] = useState<any[]>([]);
+
+
+    const fetchMembersData = async (searchtype:string = searchType, keyword:string = search) => {
+        let reqDTO: GetMembersRequestDTO = {
+            isCompany: isComp,
+            memberId: "",
+            name: "",
+            email: "",
+            sortNm: sortNm,
+            sort: sort,
+            mainCateInfoList: mainCateList,
+        };
+
+        if (keyword === null) {
+            setSearchType(null);
+        } else {
+            reqDTO[searchtype] = keyword;
+        }
+
+        try {
+            const response = await postGetMembers(reqDTO, page-1, pageSize);
+            setMembersList(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchAllMainCateData = async () => {
+        let reqDTO: GetAllMainCateRequestDTO = {
+            codeId: null,
+        };
+
+        try {
+            const response = await postGetAllMainCate(reqDTO);
+            setAllMainCateList(response);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const handleMembersSearch = () => {
+        setPage(1);
+        setSearch(search);
+        fetchMembersData();
+        handleInitMainCateList();
+        setCheckedMainCateList([]);
+        setCheckedSubCateList([]);
+    }
+
+    const handleInitMainCateList = () => {
+        setMainCateList([]);
+    }
+
+    const handleSetMainCateList = () => {
+        checkedSubCateList.forEach(item => {
+            if (checkedMainCateList.includes(item.mainCateId)) {
+                const existingMainCate = mainCateList.find(mainCate => mainCate.mainCateId === item.mainCateId);
+                if (existingMainCate) {
+                    existingMainCate.subCateInfoList.push({ subCateId: item.subCateId });
+                } else {
+                    setMainCateList(prev => [
+                        ...prev,
+                        { mainCateId: item.mainCateId, subCateInfoList: [{ subCateId: item.subCateId }] }
+                    ]);
+                }
+            }
+        });
+    }
+
+    const handleClickSendMail = () => {
+        // console.log(mainCateList);
+        setModal(true);
+    }
+
+    const handleCloseSendMail = () => {
+        setModal(false);
+    }
+
+    useEffect(() => {
+        if (allMainCateList === null) {
+            fetchAllMainCateData();
+        }
+    }, [allMainCateList]);
+
+    useEffect(() => {
+        fetchMembersData();
+    }, [page]);
+
+    useEffect(() => {
+        setPage(1);
+    }, [pageSize]);
+
     return (
-        <div>
-            <div className="mb-6">
-                {/* Search and Sort Section */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
-                    {/* Left side - Sort Options */}
-                    <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
-                        <div className="flex items-center w-full sm:w-auto">
-                            <label className="mr-2 text-sm whitespace-nowrap">정렬조건</label>
-                            <select className="border rounded-md px-3 py-1.5 text-sm bg-white flex-1 sm:flex-none">
-                                <option>가입일시</option>
-                            </select>
-                        </div>
+        <div className="panel mt-6">
+            <>
+                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
+                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
+                        <select
+                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                            value={sortNm}
+                            onChange={(e) => setSortNm(e.target.value)}
+                        >
+                            {colsSortNm.map((col, i) => (
+                                <option key={i} value={col.accessor}>
+                                    {col.title}
+                                </option>
+                            ))}
+                        </select>
 
-                        <div className="w-full sm:w-auto">
-                            <select className="border rounded-md px-3 py-1.5 text-sm bg-white w-full">
-                                <option>내림차순</option>
-                            </select>
-                        </div>
-                    </div>
+                        <select
+                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                            value={sort}
+                            onChange={(e) => setSort(e.target.value)}
+                        >
+                            {colsSort.map((col, i) => (
+                                <option key={i} value={col.accessor}>
+                                    {col.title}
+                                </option>
+                            ))}
+                        </select>
 
-                    {/* Right side - Search Options */}
-                    <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
-                        <div className="flex items-center w-full sm:w-auto">
-                            <label className="mr-2 text-sm whitespace-nowrap">검색조건</label>
-                            <select className="border rounded-md px-3 py-1.5 text-sm bg-white flex-1 sm:flex-none">
-                                <option>전체</option>
-                            </select>
-                        </div>
+                        <select
+                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                            value={isComp}
+                            onChange={(e) => setIsComp(e.target.value)}
+                        >
+                            {colsIsComp.map((col, i) => (
+                                <option key={i} value={col.accessor}>
+                                    {col.title}
+                                </option>
+                            ))}
+                        </select>
 
-                        <div className="flex gap-2 w-full sm:w-auto">
-                            <input
-                                type="text"
-                                placeholder="Search"
-                                className="border rounded-md px-3 py-1.5 text-sm flex-1"
-                            />
-                            <button className="border border-blue-500 text-blue-500 hover:bg-blue-500 hover:text-white rounded-md px-4 py-1.5 text-sm whitespace-nowrap">
-                                검색
-                            </button>
+                        <select
+                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                            value={searchType}
+                            onChange={(e) => setSearchType(e.target.value)}
+                        >
+                            {colsSearch.map((col, i) => (
+                                <option key={i} value={col.accessor}>
+                                    {col.title}
+                                </option>
+                            ))}
+                        </select>
+
+                        <div className="w-full">
+                            <div className="flex">
+                                <input 
+                                    type="text" 
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                    placeholder="검색어 입력" 
+                                    value={search} 
+                                    onChange={(e) => setSearch(e.target.value)} 
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            handleMembersSearch();
+                                        }
+                                    }}
+                                />
+
+                                <button 
+                                    type="button" 
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    onClick={() => {
+                                        handleMembersSearch();
+                                    }}
+                                >
+                                    검색
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                {/* Checkboxes Section - Always align to right */}
                 <div className="flex justify-end mb-4">
                     <div className="flex flex-col sm:flex-row items-start gap-4">
-                        <label className="text-sm whitespace-nowrap mt-1 sm:mt-0">세부활동분야</label>
-                        <div className="flex flex-col gap-3">
+                        <label className="text-sm whitespace-nowrap mt-1 sm:mt-0">활동분야</label>
+                        <div className="flex flex-col gap-1">
                             {/* First row checkboxes */}
                             <div className="flex flex-wrap gap-4 justify-end">
-                                <label className="flex items-center cursor-pointer">
-                                    <input type="checkbox" className="w-4 h-4 border border-gray-300 rounded form-checkbox mr-2" />
-                                    <span className="text-sm">AI</span>
-                                </label>
-                                <label className="flex items-center cursor-pointer">
-                                    <input type="checkbox" className="w-4 h-4 border border-gray-300 rounded form-checkbox mr-2" />
-                                    <span className="text-sm">ICT융합</span>
-                                </label>
-                                <label className="flex items-center cursor-pointer">
-                                    <input type="checkbox" className="w-4 h-4 border border-gray-300 rounded form-checkbox mr-2" />
-                                    <span className="text-sm">SW·컴퓨팅</span>
-                                </label>
-                                <label className="flex items-center cursor-pointer">
-                                    <input type="checkbox" className="w-4 h-4 border border-gray-300 rounded form-checkbox mr-2" />
-                                    <span className="text-sm">네트워크</span>
-                                </label>
-                                <label className="flex items-center cursor-pointer">
-                                    <input type="checkbox" className="w-4 h-4 border border-gray-300 rounded form-checkbox mr-2" />
-                                    <span className="text-sm">디지털콘텐츠</span>
-                                </label>
-                            </div>
-
-                            {/* Second row checkboxes */}
-                            <div className="flex flex-wrap gap-4 justify-end">
-                                <label className="flex items-center cursor-pointer">
-                                    <input type="checkbox" className="w-4 h-4 border border-gray-300 rounded form-checkbox mr-2" />
-                                    <span className="text-sm">방송</span>
-                                </label>
-                                <label className="flex items-center cursor-pointer">
-                                    <input type="checkbox" className="w-4 h-4 border border-gray-300 rounded form-checkbox mr-2" />
-                                    <span className="text-sm">스마트서비스</span>
-                                </label>
-                                <label className="flex items-center cursor-pointer">
-                                    <input type="checkbox" className="w-4 h-4 border border-gray-300 rounded form-checkbox mr-2" />
-                                    <span className="text-sm">이동통신</span>
-                                </label>
-                                <label className="flex items-center cursor-pointer">
-                                    <input type="checkbox" className="w-4 h-4 border border-gray-300 rounded form-checkbox mr-2" />
-                                    <span className="text-sm">전파·위성</span>
-                                </label>
-                                <label className="flex items-center cursor-pointer">
-                                    <input type="checkbox" className="w-4 h-4 border border-gray-300 rounded form-checkbox mr-2" />
-                                    <span className="text-sm">정보보호</span>
-                                </label>
-                                <label className="flex items-center cursor-pointer">
-                                    <input type="checkbox" className="w-4 h-4 border border-gray-300 rounded form-checkbox mr-2" />
-                                    <span className="text-sm">기타</span>
-                                </label>
+                                {allMainCateList?.map((item, index) => (
+                                    <label key={index} className="flex items-center cursor-pointer">
+                                        <input 
+                                            type="checkbox" 
+                                            className="w-4 h-4 border border-gray-300 rounded form-checkbox mr-2" 
+                                            checked={checkedMainCateList.some(mainCate => mainCate === item.mainCateCd)}
+                                            onChange={(e) => {
+                                                if (e.target.checked) {
+                                                    setCheckedMainCateList([...checkedMainCateList, item.mainCateCd]);
+                                                } else {
+                                                    setCheckedMainCateList(checkedMainCateList.filter(mainCate => mainCate !== item.mainCateCd));
+                                                }
+                                            }}
+                                        />
+                                        <span className="text-sm">{item.mainCateNm}</span>
+                                    </label>
+                                ))}
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <div className="table-responsive">
-                <table className="table-hover">
-                    <thead>
-                        <tr>
-                            <th>
-                                <input type="checkbox" className="form-checkbox" />
-                            </th>
-                            <th>아이디</th>
-                            <th>이름</th>
-                            <th>이메일</th>
-                            <th>가입일시</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {tableData.map((data) => {
-                            return (
-                                <tr key={data.id}>
-                                    <td className='flex justify-center'>
-                                        <input type="checkbox" className="form-checkbox" />
-                                    </td>
-                                    <td>
-                                        <div className="whitespace-nowrap flex justify-center">{data.userId}</div>
-                                    </td>
-                                    <td>
-                                        <div className="whitespace-nowrap flex justify-center">{data.name}</div>
-                                    </td>
-                                    <td>
-                                        <div className="whitespace-nowrap flex justify-center">{data.email}</div>
-                                    </td>
-                                    <td>
-                                        <div className="whitespace-nowrap flex justify-center">{data.regDate}</div>
-                                    </td>
-                                </tr>
-                            );
-                        })}
-
-                    </tbody>
-                </table>
-                <div className="my-6 flex items-center justify-start gap-2">
-                    <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={() => setModal(true)}>
-                        메일발송예약
-                    </button>
+                <hr className="my-4 border-t border-gray-300 w-full" />
+                
+                <div className="flex justify-end mb-4">
+                    <div className="flex flex-col sm:flex-row items-start gap-4">
+                        {/* Second row checkboxes */}
+                        <div className="flex flex-wrap gap-4 justify-end">
+                            {allMainCateList?.filter(mainCate => 
+                                checkedMainCateList.some(item => item === mainCate.mainCateCd)
+                            ).map((mainCate, index) => (
+                                <div key={index}>
+                                    <label className="text-sm whitespace-nowrap mt-1 sm:mt-0 text-right">{mainCate.mainCateNm}</label>
+                                    <div className="flex flex-wrap gap-4 justify-end">
+                                        {mainCate.subCateList.map((subCate, subIndex) => (
+                                            <label key={subIndex} className="flex items-center cursor-pointer">
+                                                <input 
+                                                    type="checkbox" 
+                                                    className="w-4 h-4 border border-gray-300 rounded form-checkbox mr-2" 
+                                                    checked={checkedSubCateList.some(item => item.subCateId === subCate.subCateCd)}
+                                                    onChange={(e) => {
+                                                        if (e.target.checked) {
+                                                            const newItem = { subCateId: subCate.subCateCd, mainCateId: mainCate.mainCateCd };
+                                                            setCheckedSubCateList([...checkedSubCateList, newItem]);
+                                                        } else {
+                                                            setCheckedSubCateList(checkedSubCateList.filter(item => item.subCateId !== subCate.subCateCd));
+                                                        }
+                                                        handleInitMainCateList();
+                                                        handleSetMainCateList();
+                                                    }}
+                                                />
+                                                <span className="text-sm">{subCate.subCateNm}</span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 </div>
-            </div>
+                <hr className="my-4 border-t border-gray-300 w-full" />
+
+
+                <div className="datatables">
+                    <DataTable
+                        className="table-hover whitespace-nowrap"
+                        records={membersList}
+                        columns={[
+                            {
+                                accessor: 'memberId',
+                                title: '아이디',
+                                sortable: false,
+                                textAlign: 'center',
+                            },
+                            {
+                                accessor: 'name',
+                                title: '이름',
+                                sortable: false,
+                                textAlign: 'center',
+                            },
+                            {
+                                accessor: 'email',
+                                title: '이메일',
+                                sortable: false,
+                                textAlign: 'center',
+                            },
+                            {
+                                accessor: 'createdDate',
+                                title: '상태',
+                                sortable: false,
+                                textAlign: 'center',
+                                render: (row) => (
+                                    <div className="text-center">
+                                        {`${row.createdDate.split('T')[0]} ${row.createdDate.split('T')[1].split('.')[0]}`}
+                                    </div>
+                                ),
+                            },
+                            {
+                                accessor: 'activate',
+                                title: '선택',
+                                sortable: false,
+                                textAlign: 'center',
+                                render: (row) => (
+                                    <div className="flex items-center justify-center">
+                                        <input 
+                                            type="checkbox" 
+                                            className="h-4 w-4 cursor-pointer" 
+                                            checked={checkedMembers.some(member => member.memberId === row.memberId)}
+                                            onChange={() => {
+                                                if (checkedMembers.some(member => member.memberId === row.memberId)) {
+                                                    setCheckedMembers(checkedMembers.filter(member => member !== row));
+                                                } else {
+                                                    setCheckedMembers([...checkedMembers, row]);
+                                                }
+                                            }} 
+                                        />
+                                    </div>
+                                ),
+                            },
+                        ]}
+                        highlightOnHover
+                        totalRecords={totalRecords}
+                        recordsPerPage={pageSize}
+                        page={page}
+                        onPageChange={(p) => setPage(p)}
+                        onRecordsPerPageChange={setPageSize}
+                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
+                        minHeight={200}
+                        withTableBorder={true}
+                    />
+                    <div className="mb-4 flex items-center justify-end gap-2">
+                        <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={() => handleClickSendMail()}>
+                            메일발송예약
+                        </button>
+                    </div>
+                </div>
+            </>
             <Transition appear show={modal} as={Fragment}>
-                <Dialog as="div" open={modal} onClose={() => setModal(false)}>
+                <Dialog as="div" open={modal} onClose={() => handleCloseSendMail()}>
                     <Transition.Child
                         as={Fragment}
                         enter="ease-out duration-300"
@@ -250,7 +422,7 @@ const SendingMailTable = () => {
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
                                     <button
                                         type="button"
-                                        onClick={() => setModal(false)}
+                                        onClick={() => handleCloseSendMail()}
                                         className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                     >
                                         <IconX />
@@ -365,7 +537,7 @@ const SendingMailTable = () => {
                                             <button type="button" className="btn bg-primary text-white w-full sm:w-auto sm:min-w-[100px]">
                                                 발송
                                             </button>
-                                            <button type="button" className="btn bg-gray-400 text-white w-full sm:w-auto sm:min-w-[100px]" onClick={() => setModal(false)}>
+                                            <button type="button" className="btn bg-gray-400 text-white w-full sm:w-auto sm:min-w-[100px]" onClick={() => handleCloseSendMail()}>
                                                 닫기
                                             </button>
                                         </div>

@@ -822,7 +822,17 @@ export interface GetSurveyItemResponse {
     }[];
 }
 
+// 상담/메일관리 - 메일발송
+export interface Members {
+    memberId: string;
+    name: string;
+    email: string;
+    createdDate: string;
+}
 
+export interface GetMembersResponse extends PageableResponse {
+    content: Members[];
+}
 
 
 
