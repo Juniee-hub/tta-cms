@@ -435,3 +435,13 @@ export interface UpdateUnsubscribeRequestDTO {
         memberId: string;
     }[];
 }
+
+// 상담/메일관리 - 자동발송메일내역
+export interface GetAutoSendingMailsRequestDTO {
+    title: string;
+    email: string;
+}
+
+export interface GetAutoSendingMailRequestDTO {
+    receiverId: number;
+}

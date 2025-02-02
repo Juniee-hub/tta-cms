@@ -45,6 +45,8 @@ import {
     GetNoticeResponse,
     GetMembersResponse,
     GetUnsubscribeMembersResponse,
+    GetAutoSendingMailsResponse,
+    GetAutoSendingMailResponse,
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -112,6 +114,8 @@ import {
     GetMembersRequestDTO,
     GetUnsubscribeMembersRequestDTO,
     UpdateUnsubscribeRequestDTO,
+    GetAutoSendingMailsRequestDTO,
+    GetAutoSendingMailRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -681,6 +685,22 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+    // 상담/메일관리 - 자동발송메일내역
+    const postGetAutoSendingMails = async (request: GetAutoSendingMailsRequestDTO, page = 0, size = 20): Promise<GetAutoSendingMailsResponse> => {
+        const url = `/api/v1/cnsut/cms/mail/get-auto-sending-mails?page=${page}&size=${size}`;
+        return postData<GetAutoSendingMailsResponse>(url, request);
+    };
+
+    const postGetAutoSendingMail = async (request: GetAutoSendingMailRequestDTO): Promise<GetAutoSendingMailResponse> => {
+        const url = `/api/v1/cnsut/cms/mail/get-auto-sending-mail`;
+        return postData<GetAutoSendingMailResponse>(url, request);
+    };
+
+    const postDeleteAutoMail = async (request: GetAutoSendingMailRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/mail/delete-auto-mail`;
+        return postData<any>(url, request);
+    };
+
     return {
         getImageFile,
         postGetComps,
@@ -781,6 +801,9 @@ export const useApiAdvisorySystem = () => {
         postDownloadUnsubscribeMembersExcel,
         postUpdateUnsubscribe,
         postUpdateSubscribe,
+        postGetAutoSendingMails,
+        postGetAutoSendingMail,
+        postDeleteAutoMail,
     };
 };
 

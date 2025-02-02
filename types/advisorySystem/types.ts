@@ -906,3 +906,34 @@ export interface UnsubscribeMembers {
     email: string;
     unsubscribeDate: string|null;
 }
+
+// 상담/메일관리 - 자동발송메일내역
+export interface GetAutoSendingMailsResponse extends PageableResponse {
+    content: AutoSendingMails[];
+}
+
+export interface AutoSendingMails {
+    rowNum: number;
+    mailId: number;
+    receiverId: number;
+    statusNm: string;
+    statusCd: number;
+    sender: string;
+    receiver: string;
+    title: string;
+    sendDate: string;
+}
+
+export interface GetAutoSendingMailResponse {
+    receiverId: number;
+    sender: string;
+    receiver: string;
+    title: string;
+    statusNm: string;
+    statusCd: number;
+    mailFileInfoList: {
+        mailFileId: number;
+        mailId: number;
+        fileName: string;
+    }[];
+}

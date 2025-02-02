@@ -10,191 +10,169 @@ import { useSelector } from 'react-redux';
 import { Dialog, Transition } from '@headlessui/react';
 import IconX from '@/components/icon/icon-x';
 
-interface TableRecord {
-    no: string;        // 번호
-    status: string;    // 상태 
-    sender: string;    // 발신자
-    receiver: string;  // 수신자
-    title: string;     // 제목
-    sendDate: string;  // 발송일자
-}
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { 
+    GetAutoSendingMailsResponse,
+    AutoSendingMails,
+    GetAutoSendingMailResponse,
+} from '@/types/advisorySystem/types';
+import { 
+    GetAutoSendingMailsRequestDTO,
+    GetAutoSendingMailRequestDTO
+} from '@/types/advisorySystem/parameters';
 
-const rowData = [
-    {
-        no: "번호",
-        status: "상태",
-        sender: "발신자",
-        receiver: "수신자",
-        title: "제목",
-        sendDate: "발송일자"
-    }, {
-        no: "번호",
-        status: "상태",
-        sender: "발신자",
-        receiver: "수신자",
-        title: "제목",
-        sendDate: "발송일자"
-    }, {
-        no: "번호",
-        status: "상태",
-        sender: "발신자",
-        receiver: "수신자",
-        title: "제목",
-        sendDate: "발송일자"
-    }, {
-        no: "번호",
-        status: "상태",
-        sender: "발신자",
-        receiver: "수신자",
-        title: "제목",
-        sendDate: "발송일자"
-    }, {
-        no: "번호",
-        status: "상태",
-        sender: "발신자",
-        receiver: "수신자",
-        title: "제목",
-        sendDate: "발송일자"
-    }, {
-        no: "번호",
-        status: "상태",
-        sender: "발신자",
-        receiver: "수신자",
-        title: "제목",
-        sendDate: "발송일자"
-    }, {
-        no: "번호",
-        status: "상태",
-        sender: "발신자",
-        receiver: "수신자",
-        title: "제목",
-        sendDate: "발송일자"
-    }, {
-        no: "번호",
-        status: "상태",
-        sender: "발신자",
-        receiver: "수신자",
-        title: "제목",
-        sendDate: "발송일자"
-    }, {
-        no: "번호",
-        status: "상태",
-        sender: "발신자",
-        receiver: "수신자",
-        title: "제목",
-        sendDate: "발송일자"
-    },
-];
 
 const AutoSendEmailHistoryListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
-    // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'no'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
-    const [search, setSearch] = useState('');
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [mailsList, setMailsList] = useState<GetAutoSendingMailsResponse>([]);
+    const [selectedMails, setSelectedMails] = useState<AutoSendingMails|null>(null);
+    const [mailDetail, setMailDetail] = useState<GetAutoSendingMailResponse|null>(null);
+
+    // show/hide
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'no',
         direction: 'asc',
     });
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-    const [modal, setModal] = useState(false);
-    const [selectedCompany, setSelectedCompany] = useState<TableRecord | null>(null);
 
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
+    const [modal, setModal] = useState(false);
+
+
+    const { 
+        postGetAutoSendingMails,
+        postGetAutoSendingMail,
+        postDeleteAutoMail,
+    } = useApiAdvisorySystem();
 
     const cols = [
-        { accessor: 'number', title: '번호' },
-        { accessor: 'name', title: '성명' },
-        { accessor: 'id', title: '아이디' },
-        { accessor: 'department_name', title: '부서명' },
-        { accessor: 'contact', title: '연락처' },
-        { accessor: 'selected', title: '선택' },
+        { accessor: 'title', title: '제목' },
+        { accessor: 'email', title: '성명' },
     ];
+
+    const [search, setSearch] = useState<string>('');
+    const [searchType, setSearchType] = useState<string>(cols[0].accessor);
+
+    const fetchAutoSendingMails = async (searchtype:string = searchType, keyword:string = search) => {
+        let reqDTO: GetAutoSendingMailsRequestDTO = {
+            title: "",
+            email: "",
+        };
+
+        if (keyword === null) {
+            setSearchType(null);
+        } else {
+            reqDTO[searchtype] = keyword;
+        }
+
+        try {
+            const response = await postGetAutoSendingMails(reqDTO, page-1, pageSize);
+            setMailsList(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchAutoSendingMailDetail = async (receiverId:number) => {
+        let reqDTO: GetAutoSendingMailRequestDTO = {
+            receiverId: receiverId,
+        };
+
+        try {
+            const response = await postGetAutoSendingMail(reqDTO);
+            setMailDetail(response);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const deleteAutoSendingMail = async (receiverId:number) => {
+        let reqDTO: GetAutoSendingMailRequestDTO = {
+            receiverId: receiverId,
+        };
+
+        try {
+            const response = await postDeleteAutoMail(reqDTO);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const handleClickDetail = async (rowData:AutoSendingMails) => {
+        await fetchAutoSendingMailDetail(rowData.receiverId);
+        setSelectedMails(rowData);
+        setModal(true);
+    }
+
+    const handleCloseDetail = async () => {
+        setSelectedMails(null);
+        setMailDetail(null);
+        setModal(false);
+    }
+
+    const handleDeleteMail = async () => {
+        await deleteAutoSendingMail(selectedMails?.receiverId);
+        await fetchAutoSendingMails();
+        handleCloseDetail();
+    }
+
+    const handleSearch = () => {
+        setPage(1);
+        setSearch(search);
+        fetchAutoSendingMails();
+    }
+
+    useEffect(() => {
+        fetchAutoSendingMails();
+    }, [page]);
 
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
-
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
-
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
-
-    const handleRowClick = (rowData) => {
-        setSelectedCompany(rowData);
-        setModal(true);
-    };
-
 
     return (
         <div className="panel mt-6">
             <>
                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        {/* Dropdown */}
-                        <div className="dropdown">
-                            <Dropdown
-                                placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                button={
-                                    <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                        <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                    </div>
-                                }
-                            >
-                                <ul className="!min-w-[140px]">
-                                    {cols.map((col, i) => (
-                                        <li
-                                            key={i}
-                                            className="flex flex-col"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                            }}
-                                        >
-                                            <div className="flex items-center px-4 py-1">
-                                                <label className="mb-0 cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={!hideCols.includes(col.accessor)}
-                                                        className="form-checkbox"
-                                                        defaultValue={col.accessor}
-                                                        onChange={(event) => {
-                                                            setHideCols(event.target.value);
-                                                            showHideColumns(col.accessor, event.target.checked);
-                                                        }}
-                                                    />
-                                                    <span>{col.title}</span>
-                                                </label>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </Dropdown>
-                        </div>
+                        <select
+                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                            value={searchType}
+                            onChange={(e) => setSearchType(e.target.value)}
+                        >
+                            {cols.map((col, i) => (
+                                <option key={i} value={col.accessor}>
+                                    {col.title}
+                                </option>
+                            ))}
+                        </select>
 
                         <div className="w-full">
                             <div className="flex">
-                                <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                                <input 
+                                    type="text" 
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                    placeholder="검색어 입력" 
+                                    value={search} 
+                                    onChange={(e) => setSearch(e.target.value)} 
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            handleSearch();
+                                        }
+                                    }}
+                                />
 
-                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                <button 
+                                    type="button" 
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    onClick={() => {
+                                        handleSearch();
+                                    }}
+                                >
                                     검색
                                 </button>
                             </div>
@@ -204,15 +182,15 @@ const AutoSendEmailHistoryListTable = () => {
                 <div className="datatables">
                     <DataTable
                         className="table-hover whitespace-nowrap"
-                        records={rowData}
+                        records={mailsList}
                         columns={[
                             {
-                                accessor: 'no',
+                                accessor: 'rowNum',
                                 title: '번호',
                                 sortable: true,
                             },
                             {
-                                accessor: 'status',
+                                accessor: 'statusNm',
                                 title: '상태',
                                 sortable: true,
                             },
@@ -231,7 +209,7 @@ const AutoSendEmailHistoryListTable = () => {
                                 title: '제목',
                                 sortable: true,
                                 render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
                                         {row.title as ReactNode}
                                     </div>
                                 ),
@@ -240,10 +218,15 @@ const AutoSendEmailHistoryListTable = () => {
                                 accessor: 'sendDate',
                                 title: '발송일자',
                                 sortable: true,
+                                render: (row) => (
+                                    <div className="text-center">
+                                        {`${row.sendDate?.split('T')[0]} ${row.sendDate?.split('T')[1].split('.')[0]}`}
+                                    </div>
+                                ),
                             },
                         ]}
                         highlightOnHover
-                        totalRecords={initialRecords.length}
+                        totalRecords={totalRecords}
                         recordsPerPage={pageSize}
                         page={page}
                         onPageChange={(p) => setPage(p)}
@@ -283,7 +266,7 @@ const AutoSendEmailHistoryListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                         <button
                                             type="button"
-                                            onClick={() => setModal(false)}
+                                            onClick={() => handleCloseDetail()}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
@@ -299,43 +282,85 @@ const AutoSendEmailHistoryListTable = () => {
                                                         <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
                                                             발신인
                                                         </label>
-                                                        <input id="programCode" type="text" className="form-input" value={selectedCompany?.sendDate} placeholder="" readOnly={true} />
+                                                        <input 
+                                                            id="sender"
+                                                            type="text"
+                                                            className="form-input"
+                                                            value={mailDetail?.sender}
+                                                            placeholder=""
+                                                            readOnly={true}
+                                                        />
                                                     </div>
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
                                                             수신인
                                                         </label>
-                                                        <input id="programCode" type="text" className="form-input" value={selectedCompany?.receiver} placeholder="관리자" readOnly={true} />
+                                                        <input 
+                                                            id="receiver" 
+                                                            type="text" 
+                                                            className="form-input" 
+                                                            value={mailDetail?.receiver} 
+                                                            placeholder="관리자" 
+                                                            readOnly={true}
+                                                        />
                                                     </div>
                                                     <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                         <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
                                                             제목
                                                         </label>
-                                                        <input id="programCode" type="text" className="form-input" value={selectedCompany?.title} placeholder="등록일자 표출" readOnly={true} />
+                                                        <input
+                                                            id="title"
+                                                            type="text"
+                                                            className="form-input"
+                                                            value={mailDetail?.title} 
+                                                            placeholder="등록일자 표출" 
+                                                            readOnly={true}
+                                                        />
                                                     </div>
                                                     <div className="mb-4 items-center gap-2 sm:flex md:gap-10">
                                                         <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
                                                             발송결과
                                                         </label>
-                                                        <input id="programCode" type="text" className="form-input" value={`이메일 등록 (입력폼)`} placeholder="" readOnly={true} />
+                                                        <input 
+                                                            id="statusNm" 
+                                                            type="text" 
+                                                            className="form-input"
+                                                            value={mailDetail?.statusNm} 
+                                                            placeholder="" 
+                                                            readOnly={true} 
+                                                        />
                                                     </div>
                                                     <div className="mb-4 items-center gap-2 sm:flex md:gap-10">
                                                         <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
                                                             XML 메일 보기
                                                         </label>
-                                                        <input id="programCode" type="text" className="form-input" value={'XML 메일 다운로드'} placeholder="" readOnly={true} />
+                                                        <input type="text" className="form-input" value="" placeholder="" readOnly={true} />
                                                     </div>
                                                     <div className="mb-4 items-center gap-2 sm:flex md:gap-10">
                                                         <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
                                                             첨부파일
                                                         </label>
-                                                        <input id="programCode" type="text" className="form-input" value={'첨부파일'} placeholder="" readOnly={true} />
+                                                        {mailDetail?.mailFileInfoList.length > 0 ? (
+                                                            mailDetail?.mailFileInfoList.map((mailFile, index) => (
+                                                                <input 
+                                                                    key={index}
+                                                                    id="programCode" 
+                                                                    type="text"
+                                                                    className="form-input" 
+                                                                    value={mailFile.fileName} 
+                                                                    placeholder="" 
+                                                                    readOnly={true}
+                                                                />
+                                                            ))
+                                                        ) : (
+                                                            <input type="text" className="form-input" value="" placeholder="" readOnly={true} />
+                                                        )}
                                                     </div>
                                                     <div className="mb-4 mt-6 flex items-center justify-center gap-2">
-                                                        <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal(false)}>
+                                                        <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => handleCloseDetail()}>
                                                             뒤로
                                                         </button>
-                                                        <button type="button" className="btn btn-primary text-nowrap" onClick={() => setModal(false)}>
+                                                        <button type="button" className="btn btn-primary text-nowrap" onClick={() => handleDeleteMail()}>
                                                             삭제
                                                         </button>
                                                     </div>

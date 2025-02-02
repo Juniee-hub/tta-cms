@@ -21,38 +21,7 @@ import {
 } from '@/types/advisorySystem/parameters';
 
 
-interface TableRecord {
-    select: string; // 선택
-    name: string;   // 성명 
-    id: string;     // 아이디
-    userGroup: string; // 회원구분
-    email: string;  // 이메일
-    regDate: string; // 수신거부일
-}
-
-interface TableRecord {
-    select: string; // 선택
-    name: string;   // 성명 
-    id: string;     // 아이디
-    userGroup: string; // 회원구분
-    email: string;  // 이메일
-    regDate: string; // 수신거부일
-}
-
-const rowData = [
-    {
-        select: "선택",
-        name: "성명",
-        id: "아이디",
-        userGroup: "회원구분",
-        email: "이메일",
-        regDate: "수신거부일"
-    },
-];
-
 const RejectionManagerListTable = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
@@ -61,24 +30,11 @@ const RejectionManagerListTable = () => {
     const [checkedMembers, setCheckedMembers] = useState<string[]>([]);
 
     // show/hide
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'select'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'select',
         direction: 'asc',
     });
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-    const [modal, setModal] = useState(false);
-    const [selectedCompany, setSelectedCompany] = useState<TableRecord | null>(null);
-    const [isReadOnly, setIsReadOnly] = useState(true);
 
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
 
     const { 
         postGetUnsubscribeMembers,
@@ -181,18 +137,6 @@ const RejectionManagerListTable = () => {
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
-
-    // useEffect(() => {
-    //     const from = (page - 1) * pageSize;
-    //     const to = from + pageSize;
-    //     setRecordsData([...initialRecords.slice(from, to)]);
-    // }, [page, pageSize, initialRecords]);
-
-    // useEffect(() => {
-    //     const data = sortBy(initialRecords, sortStatus.columnAccessor);
-    //     setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-    //     setPage(1);
-    // }, [sortStatus]);
 
     return (
         <div className="panel mt-6">
