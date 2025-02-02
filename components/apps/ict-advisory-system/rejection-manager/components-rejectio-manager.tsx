@@ -10,6 +10,17 @@ import { useSelector } from 'react-redux';
 import { Dialog, Transition } from '@headlessui/react';
 import IconX from '@/components/icon/icon-x';
 
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { 
+    GetUnsubscribeMembersResponse,
+    UnsubscribeMembers,
+} from '@/types/advisorySystem/types';
+import { 
+    GetUnsubscribeMembersRequestDTO,
+    UpdateUnsubscribeRequestDTO
+} from '@/types/advisorySystem/parameters';
+
+
 interface TableRecord {
     select: string; // 선택
     name: string;   // 성명 
@@ -37,90 +48,21 @@ const rowData = [
         email: "이메일",
         regDate: "수신거부일"
     },
-    {
-        select: "선택",
-        name: "성명",
-        id: "아이디",
-        userGroup: "회원구분",
-        email: "이메일",
-        regDate: "수신거부일"
-    },
-    {
-        select: "선택",
-        name: "성명",
-        id: "아이디",
-        userGroup: "회원구분",
-        email: "이메일",
-        regDate: "수신거부일"
-    },
-    {
-        select: "선택",
-        name: "성명",
-        id: "아이디",
-        userGroup: "회원구분",
-        email: "이메일",
-        regDate: "수신거부일"
-    },
-    {
-        select: "선택",
-        name: "성명",
-        id: "아이디",
-        userGroup: "회원구분",
-        email: "이메일",
-        regDate: "수신거부일"
-    },
-    {
-        select: "선택",
-        name: "성명",
-        id: "아이디",
-        userGroup: "회원구분",
-        email: "이메일",
-        regDate: "수신거부일"
-    },
-    {
-        select: "선택",
-        name: "성명",
-        id: "아이디",
-        userGroup: "회원구분",
-        email: "이메일",
-        regDate: "수신거부일"
-    },
-    {
-        select: "선택",
-        name: "성명",
-        id: "아이디",
-        userGroup: "회원구분",
-        email: "이메일",
-        regDate: "수신거부일"
-    },
-    {
-        select: "선택",
-        name: "성명",
-        id: "아이디",
-        userGroup: "회원구분",
-        email: "이메일",
-        regDate: "수신거부일"
-    },
-    {
-        select: "선택",
-        name: "성명",
-        id: "아이디",
-        userGroup: "회원구분",
-        email: "이메일",
-        regDate: "수신거부일"
-    }
 ];
 
 const RejectionManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
-    // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [membersList, setMembersList] = useState<GetUnsubscribeMembersResponse>([]);
+    const [checkedMembers, setCheckedMembers] = useState<string[]>([]);
+
+    // show/hide
     const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'select'));
     const [recordsData, setRecordsData] = useState(initialRecords);
-    const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'select',
         direction: 'asc',
@@ -138,83 +80,159 @@ const RejectionManagerListTable = () => {
         }
     };
 
+    const { 
+        postGetUnsubscribeMembers,
+        postDownloadUnsubscribeMembersExcel,
+        postUpdateUnsubscribe,
+        postUpdateSubscribe,
+    } = useApiAdvisorySystem();
+
     const cols = [
-        { accessor: 'number', title: '번호' },
         { accessor: 'name', title: '성명' },
-        { accessor: 'id', title: '아이디' },
-        { accessor: 'department_name', title: '부서명' },
-        { accessor: 'contact', title: '연락처' },
-        { accessor: 'selected', title: '선택' },
+        { accessor: 'memberId', title: '아이디' },
+        { accessor: 'email', title: '이메일' },
     ];
+
+    const [search, setSearch] = useState<string>('');
+    const [searchType, setSearchType] = useState<string>(cols[0].accessor);
+    
+
+
+    const fetchUnsubscribeMembers = async (searchtype:string = searchType, keyword:string = search) => {
+        let reqDTO: GetUnsubscribeMembersRequestDTO = {
+            name: "",
+            memberId: "",
+            email: "",
+        };
+
+        if (keyword === null) {
+            setSearchType(null);
+        } else {
+            reqDTO[searchtype] = keyword;
+        }
+
+        try {
+            const response = await postGetUnsubscribeMembers(reqDTO, page-1, pageSize);
+            setMembersList(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchUnsubscribeMembersDownloadExcelData = async (searchType = searchType, keyword = search) => {
+        let reqDTO: GetUnsubscribeMembersRequestDTO = {
+            name: null,
+            memberId: null,
+            email: null,
+        };
+
+        if (keyword === null) {
+            setSearchType(null);
+        } else {
+            reqDTO[searchType] = keyword;
+        }
+
+        try {
+            const response = await postDownloadUnsubscribeMembersExcel(reqDTO);
+            // 수정필요. excel 다운로드 처리
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const updateUnsubscribeMembers = async () => {
+        let reqDTO: UpdateUnsubscribeRequestDTO = {
+            userInfoList: checkedMembers.map(memberId => ({ memberId: memberId })),
+        };
+        await postUpdateUnsubscribe(reqDTO);
+    }
+
+    const updateSubscribeMembers = async () => {
+        let reqDTO: UpdateUnsubscribeRequestDTO = {
+            userInfoList: checkedMembers.map(memberId => ({ memberId: memberId })),
+        };
+        await postUpdateSubscribe(reqDTO);
+    }
+
+    const handleUpdateUnsubscribe = async () => {
+        await updateUnsubscribeMembers();
+        await fetchUnsubscribeMembers();
+        setCheckedMembers([]);
+    }
+
+    const handleUpdateSubscribe = async () => {
+        await updateSubscribeMembers();
+        await fetchUnsubscribeMembers();
+        setCheckedMembers([]);
+    }
+
+    const handleMembersSearch = () => {
+        setPage(1);
+        setSearch(search);
+        fetchUnsubscribeMembers();
+        setCheckedMembers([]);
+    }
+
+    useEffect(() => {
+        fetchUnsubscribeMembers();
+    }, [page]);
 
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
 
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
+    // useEffect(() => {
+    //     const from = (page - 1) * pageSize;
+    //     const to = from + pageSize;
+    //     setRecordsData([...initialRecords.slice(from, to)]);
+    // }, [page, pageSize, initialRecords]);
 
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
+    // useEffect(() => {
+    //     const data = sortBy(initialRecords, sortStatus.columnAccessor);
+    //     setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
+    //     setPage(1);
+    // }, [sortStatus]);
 
     return (
         <div className="panel mt-6">
             <>
                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        {/* Dropdown */}
-                        <div className="dropdown">
-                            <Dropdown
-                                placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                button={
-                                    <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                        <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                    </div>
-                                }
-                            >
-                                <ul className="!min-w-[140px]">
-                                    {cols.map((col, i) => (
-                                        <li
-                                            key={i}
-                                            className="flex flex-col"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                            }}
-                                        >
-                                            <div className="flex items-center px-4 py-1">
-                                                <label className="mb-0 cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={!hideCols.includes(col.accessor)}
-                                                        className="form-checkbox"
-                                                        defaultValue={col.accessor}
-                                                        onChange={(event) => {
-                                                            setHideCols(event.target.value);
-                                                            showHideColumns(col.accessor, event.target.checked);
-                                                        }}
-                                                    />
-                                                    <span>{col.title}</span>
-                                                </label>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </Dropdown>
-                        </div>
+                        <select
+                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                            value={searchType}
+                            onChange={(e) => setSearchType(e.target.value)}
+                        >
+                            {cols.map((col, i) => (
+                                <option key={i} value={col.accessor}>
+                                    {col.title}
+                                </option>
+                            ))}
+                        </select>
 
                         <div className="w-full">
                             <div className="flex">
-                                <input type="text" className="form-input ltr:rounded-r-none rtl:rounded-l-none" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                                <input 
+                                    type="text" 
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                    placeholder="검색어 입력" 
+                                    value={search} 
+                                    onChange={(e) => setSearch(e.target.value)} 
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            handleMembersSearch();
+                                        }
+                                    }}
+                                />
 
-                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none">
+                                <button 
+                                    type="button" 
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    onClick={() => {
+                                        handleMembersSearch();
+                                    }}
+                                >
                                     검색
                                 </button>
                             </div>
@@ -222,48 +240,78 @@ const RejectionManagerListTable = () => {
                     </div>
                 </div>
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <button type="button" className="btn btn-primary text-nowrap  text-white">
+                    <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={() => {
+                        fetchUnsubscribeMembersDownloadExcelData();
+                    }}>
                         엑셀 다운로드
                     </button>
                 </div>
                 <div className="datatables">
                     <DataTable
                         className="table-hover whitespace-nowrap"
-                        records={recordsData}
+                        records={membersList}
                         columns={[
                             {
-                                accessor: 'select',
-                                title: '선택',
-                                sortable: true,
+                                accessor: 'rowNum',
+                                title: '번호',
+                                sortable: false,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'name',
                                 title: '성명',
-                                sortable: true,
+                                sortable: false,
+                                textAlign: 'center',
                             },
                             {
-                                accessor: 'id',
+                                accessor: 'memberId',
                                 title: '아이디',
-                                sortable: true,
+                                sortable: false,
+                                textAlign: 'center',
                             },
                             {
-                                accessor: 'userGroup',
+                                accessor: 'memberType',
                                 title: '회원구분',
-                                sortable: true,
+                                sortable: false,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'email',
                                 title: '이메일',
-                                sortable: true,
+                                sortable: false,
+                                textAlign: 'center',
                             },
                             {
-                                accessor: 'regDate',
+                                accessor: 'unsubscribeDate',
                                 title: '수신거부일',
-                                sortable: true,
-                            }
+                                sortable: false,
+                                textAlign: 'center',
+                            },
+                            {
+                                accessor: 'select',
+                                title: '선택',
+                                sortable: false,
+                                textAlign: 'center',
+                                render: (row) => (
+                                    <div className="flex items-center justify-center">
+                                        <input 
+                                            type="checkbox" 
+                                            className="h-4 w-4 cursor-pointer" 
+                                            checked={checkedMembers.some(member => member === row.memberId)}
+                                            onChange={() => {
+                                                if (checkedMembers.some(member => member === row.memberId)) {
+                                                    setCheckedMembers(checkedMembers.filter(member => member !== row.memberId));
+                                                } else {
+                                                    setCheckedMembers([...checkedMembers, row.memberId]);
+                                                }
+                                            }} 
+                                        />
+                                    </div>
+                                ),
+                            },
                         ]}
                         highlightOnHover
-                        totalRecords={initialRecords.length}
+                        totalRecords={totalRecords}
                         recordsPerPage={pageSize}
                         page={page}
                         onPageChange={(p) => setPage(p)}
@@ -275,10 +323,10 @@ const RejectionManagerListTable = () => {
                         withTableBorder={true}
                     />
                     <div className="mb-4 flex items-center justify-end gap-2">
-                        <button type="button" className="btn btn-primary text-nowrap  text-white" >
+                        <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleUpdateUnsubscribe}>
                             등록
                         </button>
-                        <button type="button" className="btn btn-primary text-nowrap  text-white" >
+                        <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleUpdateSubscribe}>
                             해제
                         </button>
                     </div>

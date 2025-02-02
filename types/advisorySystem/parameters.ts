@@ -422,3 +422,16 @@ export interface GetMembersRequestDTO {
             }[];
     }[];
 }
+
+// 상담/메일관리 - 수신거부 관리
+export interface GetUnsubscribeMembersRequestDTO {
+    name: string|null;
+    memberId: string|null;
+    email: string|null;
+}
+
+export interface UpdateUnsubscribeRequestDTO {
+    userInfoList: {
+        memberId: string;
+    }[];
+}

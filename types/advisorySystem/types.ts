@@ -893,3 +893,16 @@ export interface GetNoticeResponse {
         fileName: string;
     }[];
 }
+
+// 상담/메일관리 - 수신거부 관리
+export interface GetUnsubscribeMembersResponse extends PageableResponse {
+    content: UnsubscribeMembers[];
+}
+
+export interface UnsubscribeMembers {
+    name: string;
+    memberId: string;
+    memberType: string;
+    email: string;
+    unsubscribeDate: string|null;
+}

@@ -43,7 +43,8 @@ import {
     GetCaseResponse,
     GetNoticesResponse,
     GetNoticeResponse,
-    GetMembersResponse
+    GetMembersResponse,
+    GetUnsubscribeMembersResponse,
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -108,7 +109,9 @@ import {
     UpdateNoticeRequestDTO,
     CreateNoticeRequestDTO,
     CreateSurveyItemRequestDTO,
-    GetMembersRequestDTO
+    GetMembersRequestDTO,
+    GetUnsubscribeMembersRequestDTO,
+    UpdateUnsubscribeRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -657,6 +660,27 @@ export const useApiAdvisorySystem = () => {
         return postData<GetMembersResponse>(url, request);
     };
 
+    // 상담/메일관리 - 수신거부 관리
+    const postGetUnsubscribeMembers = async (request: GetUnsubscribeMembersRequestDTO, page = 0, size = 20): Promise<GetUnsubscribeMembersResponse> => {
+        const url = `/api/v1/cnsut/cms/mail/get-unsubscribe-members?page=${page}&size=${size}`;
+        return postData<GetUnsubscribeMembersResponse>(url, request);
+    };
+
+    const postDownloadUnsubscribeMembersExcel = async (request: GetUnsubscribeMembersRequestDTO): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/mail/download-excel`;
+        return postData<Blob>(url, request);
+    };
+
+    const postUpdateUnsubscribe = async (request: UpdateUnsubscribeRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/mail/update-unsubscribe`;
+        return postData<any>(url, request);
+    };
+
+    const postUpdateSubscribe = async (request: UpdateUnsubscribeRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/mail/update-subscribe`;
+        return postData<any>(url, request);
+    };
+
     return {
         getImageFile,
         postGetComps,
@@ -752,7 +776,11 @@ export const useApiAdvisorySystem = () => {
         postGetSurveyItem,
         postUpdateSurveyItem,
         postCreateSurveyItem,
-        postGetMembers
+        postGetMembers,
+        postGetUnsubscribeMembers,
+        postDownloadUnsubscribeMembersExcel,
+        postUpdateUnsubscribe,
+        postUpdateSubscribe,
     };
 };
 
