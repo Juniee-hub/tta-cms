@@ -343,3 +343,20 @@ export interface UpdateSurveyItemRequestDTO {
         inputFlag: string;
     }[];
 }
+
+export interface CreateSurveyItemRequestDTO {
+    respType: number;
+    respTypeNm: string;
+    activeFlag: string;
+    duplicateRespFlag: string;
+    itemQuestion: string;
+    surveyId: number;
+    surveyItemOptionList: {
+        optionId: number;
+        surveyItemId: number;
+        num: number;
+        content: string;
+        activeFlag: string;
+        inputFlag: string;
+    }[];
+}

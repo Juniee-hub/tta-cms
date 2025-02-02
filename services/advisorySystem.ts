@@ -95,6 +95,7 @@ import {
     GetSurveyItemsRequestDTO,
     SurveyItemRequestDTO,
     UpdateSurveyItemRequestDTO,
+    CreateSurveyItemRequestDTO
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -550,7 +551,7 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
-    const postCreateSurveyItem = async (request: UpdateSurveyItemRequestDTO): Promise<any> => {
+    const postCreateSurveyItem = async (request: CreateSurveyItemRequestDTO): Promise<any> => {
         const url = `/api/v1/cnsut/cms/surveys/create-survey-item`;
         return postData<any>(url, request);
     };
