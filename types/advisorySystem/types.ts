@@ -857,3 +857,39 @@ export interface GetCaseManagementResponse extends PageableResponse {
     content: CaseManagement[];
 }
 
+export interface GetCaseResponse {
+    title: string;
+    cnsutYear: number;
+    content: string;
+    fileName: string;
+    filePath: string;
+    updatedDate: string;
+    cates: CaseManagementCateList[];
+}
+
+export interface GetNoticesResponse extends PageableResponse {
+    content: Notices[];
+}
+
+export interface Notices {
+    boardId: number;
+    title: string;
+    creator: string;
+    updater: string;
+    createdDate: string;
+    updatedDate: string;
+}
+
+export interface GetNoticeResponse {
+    boardId: number;
+    title: string;
+    content: string;
+    creator: string;
+    updater: string;
+    createdDate: string;
+    updatedDate: string;
+    fileInfoResDTOs: {
+        fileId: number;
+        fileName: string;
+    }[];
+}

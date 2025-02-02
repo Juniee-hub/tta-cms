@@ -40,6 +40,9 @@ import {
     GetSurveyResponse,
     GetSurveyItemsResponse,
     GetSurveyItemResponse,
+    GetCaseResponse,
+    GetNoticesResponse,
+    GetNoticeResponse,
     GetMembersResponse
 } from '@/types/advisorySystem/types';
 import {
@@ -96,6 +99,14 @@ import {
     GetSurveyItemsRequestDTO,
     SurveyItemRequestDTO,
     UpdateSurveyItemRequestDTO,
+    GetCaseRequestDTO,
+    UpdateCaseRequestDTO,
+    DeleteCaseRequestDTO,
+    GetNoticesRequestDTO,
+    GetNoticeRequestDTO,
+    DeleteNoticeRequestDTO,
+    UpdateNoticeRequestDTO,
+    CreateNoticeRequestDTO,
     CreateSurveyItemRequestDTO,
     GetMembersRequestDTO
 } from '@/types/advisorySystem/parameters';
@@ -503,9 +514,91 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/cases/update-case-order`;
         return postData<any>(url, request);
     };
+    
+    const postGetCase = async (request: GetCaseRequestDTO): Promise<GetCaseResponse> => {
+        const url = `/api/v1/cnsut/cms/cases/get-case`;
+        return postData<GetCaseResponse>(url, request);
+    };
+
+    const postUpdateCase = async (request: UpdateCaseRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/cases/update-case`;
+        return postData<any>(url, request);
+    };
+
+    const postDeleteCase = async (request: DeleteCaseRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/cases/delete-case`;
+        return postData<any>(url, request);
+    };
+
+    const postGetNotices = async (request: GetNoticesRequestDTO, page = 0, size = 10): Promise<GetNoticesResponse> => {
+        const url = `/api/v1/cnsut/cms/boards/get-notices?page=${page}&size=${size}`;
+        return postData<GetNoticesResponse>(url, request);
+    };
+
+    const postGetNotice = async (request: GetNoticeRequestDTO): Promise<GetNoticeResponse> => {
+        const url = `/api/v1/cnsut/cms/boards/get-notice`;
+        return postData<GetNoticeResponse>(url, request);
+    };
 
 
+    const postCreateNotice = async (files: File[], request: CreateNoticeRequestDTO): Promise<any> => {
+        const formData = createFormData(files, request, 'files');
+        const url = `/api/v1/cnsut/cms/boards/create-notice`;
+        return postData<any>(url, formData, 'multipart/form-data');
+    };
 
+    const postUpdateNotice = async (files: File[], request: UpdateNoticeRequestDTO): Promise<any> => {
+        const formData = createFormData(files, request, 'files');
+        const url = `/api/v1/cnsut/cms/boards/update-notice`;
+        return postData<any>(url, formData, 'multipart/form-data');
+    };
+
+    const postDeleteNotice = async (request: DeleteNoticeRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/boards/delete-notice`;
+        return postData<any>(url, request);
+    };
+
+
+    const createFormData = (file: File | File[], reqDTO: any, paramName:string = "files"): FormData => {
+        const formData = new FormData();
+
+        // Append the file(s)
+        if (Array.isArray(file)) {
+            if (file.length > 0) {
+                file.forEach((f) => {
+                    if (f instanceof File || !(f as any).fileId) {
+                        formData.append(paramName, f);
+                    }
+                });
+            } else {
+                const emptyFile = new Blob([], { type: 'application/octet-stream' });
+                formData.append(paramName, emptyFile, 'empty-file');
+            }
+        } else {
+            if (file instanceof File) {
+                formData.append(paramName, file);
+            } else {
+                const emptyFile = new Blob([], { type: 'application/octet-stream' });
+                formData.append(paramName, emptyFile, 'empty-file');
+            }
+        }
+
+        // 'files' 키가 있는지 확인
+        if (!formData.has(paramName)) {
+            const emptyFile = new Blob([], { type: 'application/octet-stream' });
+            formData.append(paramName, emptyFile, 'empty-file');
+        }
+
+        // 변환 코드 publishedDate가 "2024-12" 이런식으로 들어가는데, iso 8601 형식으로 들어가야함
+        if (reqDTO['publishedDate'] && /^\d{4}-\d{2}$/.test(reqDTO['publishedDate'])) {
+            reqDTO['publishedDate'] = `${reqDTO['publishedDate']}-01T00:00:00.000Z`;
+        }
+
+        // Append the request DTO as a string
+        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
+
+        return formData;
+    };
 
     // 자문관리-설문관리
     const postGetSurveys = async (request: GetSurveysRequestDTO, page = 0, size = 20): Promise<GetSurveysResponse> => {
@@ -639,6 +732,16 @@ export const useApiAdvisorySystem = () => {
         getImage,
         postGetCaseManagement,
         postUpdateCaseOrder,
+        postGetCase,
+        postUpdateCase,
+        postDeleteCase,
+        postGetNotices,
+        postGetNotice,
+        postCreateNotice,
+        postUpdateNotice,
+        postDeleteNotice,
+
+        
         postGetSurveys,
         postGetSurvey,
         postUpdateSurvey,

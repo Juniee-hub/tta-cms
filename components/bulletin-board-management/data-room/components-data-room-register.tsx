@@ -24,7 +24,7 @@ const ComponentsDataRoomRegister = ({
 }: RegisterProps) => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [files, setFiles] = useState<File[]>([]);
-    const [selectedFileName, setSelectedFileName] = useState<string>('');
+    const [selectedFileNames, setSelectedFileNames] = useState<string[]>([]);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const fileDisplayRef = useRef<HTMLInputElement>(null);
     const [formData, setFormData] = useState<Partial<DataRoomFormType>>({
@@ -45,21 +45,31 @@ const ComponentsDataRoomRegister = ({
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const fileList = e.target.files;
         if (fileList && fileList.length > 0) {
-            const newFiles = Array.from(fileList).slice(0, 1);
-            setFiles(newFiles);
-            setSelectedFileName(newFiles[0].name);
-            const fileData = [{
-                fileName: newFiles[0].name,
-                fileSize: newFiles[0].size,
-                file: newFiles[0]
-            }]
+            const newFile = fileList[0];
+            setFiles(prevFiles => [...prevFiles, newFile]);
+            setSelectedFileNames(prevNames => [...prevNames, newFile.name]);
+            
+            const fileData = files.map(file => ({
+                fileName: file.name,
+                fileSize: file.size,
+                file: file
+            }));
+            
+            fileData.push({
+                fileName: newFile.name,
+                fileSize: newFile.size,
+                file: newFile
+            });
+
             setFormData(prev => ({
                 ...prev,
                 files: fileData
             }));
-            if (fileDisplayRef.current) {
-                fileDisplayRef.current.setAttribute('data-files', JSON.stringify(fileData));
+
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
             }
+
             setErrors(prev => {
                 const { files: _, ...rest } = prev;
                 return rest;
@@ -68,24 +78,25 @@ const ComponentsDataRoomRegister = ({
     };
 
     const handleFileRemove = (index: number) => {
-        setFiles([]);
-        setSelectedFileName('');
+        setFiles(prevFiles => prevFiles.filter((_, i) => i !== index));
+        setSelectedFileNames(prevNames => prevNames.filter((_, i) => i !== index));
+        
+        const updatedFileData = files
+            .filter((_, i) => i !== index)
+            .map(file => ({
+                fileName: file.name,
+                fileSize: file.size,
+                file: file
+            }));
+
         setFormData(prev => ({
             ...prev,
-            files: undefined,
-            binaryFiles: []
+            files: updatedFileData.length > 0 ? updatedFileData : undefined
         }));
-        if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-        }
+
         if (fileDisplayRef.current) {
-            fileDisplayRef.current.value = '';
-            fileDisplayRef.current.setAttribute('data-files', '[]');
+            fileDisplayRef.current.setAttribute('data-files', JSON.stringify(updatedFileData));
         }
-        setErrors(prev => {
-            const { files: _, ...rest } = prev;
-            return rest;
-        });
     };
 
     const fieldConfigs = getFieldConfigs({
@@ -103,7 +114,8 @@ const ComponentsDataRoomRegister = ({
                 'data-files': JSON.stringify(formData.files),
                 onFileRemove: handleFileRemove,
                 fileInputRef,
-                fileDisplayRef
+                fileDisplayRef,
+                selectedFileNames
             }
         }
     });
@@ -124,7 +136,7 @@ const ComponentsDataRoomRegister = ({
     const handleReset = () => {
         setFormData({});
         setFiles([]);
-        setSelectedFileName('');
+        setSelectedFileNames([]);
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }
@@ -145,7 +157,7 @@ const ComponentsDataRoomRegister = ({
                     {generateFormField(
                         fieldName,
                         config,
-                        key === 'files' ? selectedFileName : (formData[key] || ''),
+                        key === 'files' ? selectedFileNames.join(', ') : (formData[key] || ''),
                         key === 'files' 
                             ? handleFileChange 
                             : (e: any) => handleChange(key)(
