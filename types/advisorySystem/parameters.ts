@@ -280,10 +280,56 @@ export interface GetCaseManagementRequestDTO {
     content: string;
 }
 
+export interface GetCaseRequestDTO {
+    caseId: number;
+}
+
+
+export interface UpdateCaseRequestDTO {
+    caseId: number;
+    createdDate: string;
+    cnsutYear: number;
+    title: string;
+    content: string;
+}
+
+export interface DeleteCaseRequestDTO {
+    caseId: number;
+}
+
 export interface UpdateCaseOrderRequestDTO {
     caseId: number;
     displayOrder: number;
 }
+
+export interface GetNoticesRequestDTO {
+    keyword: string | '';
+    searchType: string | '';
+}
+
+export interface GetNoticeRequestDTO {
+    boardId: number;
+}
+
+export interface CreateNoticeRequestDTO {
+    title: string;
+    content: string;
+}
+
+export interface UpdateNoticeRequestDTO {
+    boardId: number;
+    title: string;
+    content: string;
+    deleteFileIds: number[];
+}
+
+export interface DeleteNoticeRequestDTO {
+    boardId: number;
+}   
+
+
+
+
 
 
 // 자문관리-설문관리

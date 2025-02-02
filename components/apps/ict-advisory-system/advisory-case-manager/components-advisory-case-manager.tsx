@@ -7,11 +7,38 @@ import IconX from '@/components/icon/icon-x';
 import { IRootState } from '@/store';
 import { Dialog, Transition } from '@headlessui/react';
 import { Card } from '@mantine/core';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { CaseManagement } from '@/types/advisorySystem/types';
+import { CaseManagement, GetCaseResponse } from '@/types/advisorySystem/types';
 import { el } from '@fullcalendar/core/internal-common';
+import Flatpickr from 'react-flatpickr';
+import 'flatpickr/dist/flatpickr.css';
+import { Korean } from "flatpickr/dist/l10n/ko.js";
+import { DEXT5Editor } from 'dext5editor-react';
+
+
+const defaultFormData = {
+    compName: '',
+    createdDate: new Date().toISOString(),
+    cnsutYear: 0,
+    title: '',
+    content: '',
+    caseCateReqDTOList: [] as number[],
+
+    fileName: '',
+};
+
+
+const defaultCaseData: GetCaseResponse = {
+    title: '',
+    cnsutYear: 0,
+    content: '',
+    fileName: '',
+    filePath: '',
+    updatedDate: '',
+    cates: [],
+};
 
 const AdvisoryCaseManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -20,30 +47,28 @@ const AdvisoryCaseManagerListTable = () => {
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState('');
     const [pageSize, setPageSize] = useState(8);
-    // const totalRecords = 100; // Total number of records
-    // const totalPages = Math.ceil(totalRecords / pageSize);
     const [totalRecords, setTotalRecords] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-    const [selectedCard, setSelectedCard] = useState<number | null>(null);
-    const [isAnswerEditing, setIsAnswerEditing] = useState(false);
-    // const allCards = Array.from({ length: totalRecords }, (_, i) => i + 1);
+    const [selectedCard, setSelectedCard] = useState<number>(0);
+    const [isCreate, setCreate] = useState(false);
     const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
     const [caseManagementData, setCaseManagementData] = useState<CaseManagement[]>([]);
     const [imageUrls, setImageUrls] = useState<{ [key: string]: string }>({});
 
-    const { postGetCaseManagement, postUpdateCaseOrder, getImage } = useApiAdvisorySystem();
+    const { postGetCaseManagement, postUpdateCaseOrder, getImage, 
+        postGetCase, postUpdateCase, postDeleteCase } = useApiAdvisorySystem();
 
     const [searchtype, setSearchType] = useState('');
 
-    const [formData, setFormData] = useState({
-        name: '',
-        date: '',
-        title: '',
-        image: '',
-    });
+    const [formData, setFormData] = useState(defaultFormData);
 
+    const [caseData, setCaseData] = useState(defaultCaseData);
+    const [isEdit, setIsEdit] = useState(false);
+
+    const [file, setFile] = useState<any>(null);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const fetchCaseManagement = async (page: number, searchtype: string = '', search: string = '') => {
         const request = {
@@ -106,6 +131,35 @@ const AdvisoryCaseManagerListTable = () => {
         });
     }, [caseManagementData]);
 
+
+    const getCase = async (caseId: number) => {
+        const request = {
+            caseId: caseId
+        };
+        const response = await postGetCase(request);
+        setCaseData(response);
+    };
+
+    const updateCase = async (caseId: number) => {
+        const request = {
+            caseId: caseId,
+            title: caseData.title,
+            content: caseData.content,
+            cnsutYear: caseData.cnsutYear,
+            createdDate: caseData.updatedDate,
+            // cates: caseData.cates
+        };
+        const response = await postUpdateCase(request);
+    };
+
+    const deleteCase = async (caseId: number) => {
+        const request = {
+            caseId: caseId
+        };
+        const response = await postDeleteCase(request);
+    };
+
+
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
             setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
@@ -115,30 +169,52 @@ const AdvisoryCaseManagerListTable = () => {
     };
 
     const handleCardClick = (cardNum: number) => {
+        setIsEdit(true);
         setSelectedCard(cardNum);
+        getCase(cardNum);
         setIsDialogOpen(true);
+    };
+
+    const handleEditClick = () => {
+        setIsDialogOpen(false);
+        updateCase(selectedCard);
+        fetchCaseManagement(page, searchtype, search);
+        setCaseData(defaultCaseData);
+    };
+
+    const handleDeleteClick = () => {
+        deleteCase(selectedCard);
+        fetchCaseManagement(page, searchtype, search);
     };
 
     const closeDialog = () => {
         setIsDialogOpen(false);
-        setSelectedCard(null);
-        setFormData({
-            name: '',
-            date: '',
-            title: '',
-            image: '',
-        });
+        setSelectedCard(0);
+        setFormData(defaultFormData);
+        setCaseData(defaultCaseData);
     };
 
-    const handleEditClick = (num) => {
-        setIsAnswerEditing(true);
-        setSelectedCard(null);
-        setFormData({
-            name: `표출순서`,
-            date: '등록일자 표출',
-            title: '표출 제목 설정 (입력폼)',
-            image: '파일 업로드',
-        });
+    const handleCreateClick = () => {
+        if (!isEdit) {
+            setFormData(defaultFormData);
+        } else {
+            // setFormData에 caseData 넣기
+        }
+        setIsEdit(false);
+        setCreate(true);
+        setSelectedCard(0);
+    };
+
+
+    const handleUploadClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleFileChange = (e) => {
+        const uploadedFile = e.target.files[0];
+        if (uploadedFile) {
+            setFile(uploadedFile);
+        }
     };
 
     // const getCurrentPageCards = () => {
@@ -193,90 +269,105 @@ const AdvisoryCaseManagerListTable = () => {
     ];
 
     useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
+        let previousContent = '';
+        // Function to capture value on changes
+        const handleValueChange = () => {
+            const content = (window as any).DEXT5?.getBodyValue('my-editor');
+            if (content !== previousContent) {
+                previousContent = content; // Update the previous content
+                setFormData((prev) => ({ ...prev, content }));
+            }
+        };
+
+        // Add a periodic check to simulate `onChange`
+        const interval = setInterval(() => {
+            handleValueChange();
+        }, 500);
+
+        return () => clearInterval(interval); // Clean up on unmount
+    }, []);
 
     return (
         <div className="panel mt-6">
-            <>
             <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        <select
-                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                            value={searchtype}
-                            onChange={(e) => setSearchType(e.target.value)}
-                        >
-                            {cols.map((col, i) => (
-                                <option key={i} value={col.accessor}>
-                                    {col.title}
-                                </option>
-                            ))}
-                        </select>
+                <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
+                    <select
+                        className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                        value={searchtype}
+                        onChange={(e) => setSearchType(e.target.value)}
+                    >
+                        {cols.map((col, i) => (
+                            <option key={i} value={col.accessor}>
+                                {col.title}
+                            </option>
+                        ))}
+                    </select>
 
-                        <div className="flex w-full">
-                            <input 
-                                type="text" 
-                                className="form-input ltr:rounded-r-none rtl:rounded-l-none w-full" 
-                                placeholder="검색어 입력" 
-                                value={search} 
-                                onChange={(e) => setSearch(e.target.value)} 
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        setPage(1);
-                                        fetchCaseManagement(page, searchtype, search);
+                    <div className="flex w-full">
+                        <input 
+                            type="text" 
+                            className="form-input ltr:rounded-r-none rtl:rounded-l-none w-full" 
+                            placeholder="검색어 입력" 
+                            value={search} 
+                            onChange={(e) => setSearch(e.target.value)} 
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    setPage(1);
+                                    fetchCaseManagement(page, searchtype, search);
+                                }
+                            }}
+                        />
+                        <button 
+                            type="button" 
+                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                            onClick={() => { setPage(1); fetchCaseManagement(page, searchtype, search); }}
+                        >
+                            검색
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
+                {caseManagementData.map((caseItem) => (
+                    <div key={caseItem.caseId} className="border border-gray-200 rounded-md shadow-sm p-4 bg-white">
+                        {/* 표출순서 */}
+                        <div className="flex items-center justify-between border-b pb-2 mb-4">
+                            <span className="text-sm font-medium text-gray-700">표출순서:</span>
+                            <input
+                                type="number"
+                                className="w-16 text-center border border-gray-300 rounded-md focus:ring focus:ring-blue-300"
+                                value={caseItem.displayOrder}
+                                onChange={(e) => {
+                                    e.stopPropagation();
+                                    const newOrder = parseInt(e.target.value, 10);
+                                    if (!isNaN(newOrder)) {
+                                        setCaseManagementData(prevData =>
+                                            prevData.map(item =>
+                                                item.caseId === caseItem.caseId
+                                                    ? { ...item, displayOrder: newOrder }
+                                                    : item
+                                            )
+                                        );
                                     }
                                 }}
                             />
-                            <button 
-                                type="button" 
-                                className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
-                                onClick={() => { setPage(1); fetchCaseManagement(page, searchtype, search); }}
+                            <button
+                                type="button"
+                                className="w-16 text-center text-white border border-gray-300 rounded-md focus:ring focus:ring-blue-300 ml-2 bg-blue-600"
+                                onClick={() => updateDisplayOrder(caseItem.caseId, caseItem.displayOrder)}
                             >
-                                검색
+                                수정
                             </button>
                         </div>
-                    </div>
-                </div>
 
-
-
-                <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
-                    {caseManagementData.map((caseItem) => (
-                        <div key={caseItem.caseId} className="border border-gray-200 rounded-md shadow-sm p-4 bg-white">
-                            {/* 표출순서 */}
-                            <div className="flex items-center justify-between border-b pb-2 mb-4">
-                                <span className="text-sm font-medium text-gray-700">표출순서:</span>
-                                <input
-                                    type="number"
-                                    className="w-16 text-center border border-gray-300 rounded-md focus:ring focus:ring-blue-300"
-                                    value={caseItem.displayOrder}
-                                    onChange={(e) => {
-                                        e.stopPropagation();
-                                        const newOrder = parseInt(e.target.value, 10);
-                                        if (!isNaN(newOrder)) {
-                                            setCaseManagementData(prevData =>
-                                                prevData.map(item =>
-                                                    item.caseId === caseItem.caseId
-                                                        ? { ...item, displayOrder: newOrder }
-                                                        : item
-                                                )
-                                            );
-                                        }
-                                    }}
-                                />
-                                <button
-                                    type="button"
-                                    className="w-16 text-center text-white border border-gray-300 rounded-md focus:ring focus:ring-blue-300 ml-2 bg-blue-600"
-                                    onClick={() => updateDisplayOrder(caseItem.caseId, caseItem.displayOrder)}
-                                >
-                                    수정
-                                </button>
-                            </div>
-
-                            {/* 카드 내용 */}
+                        {/* 카드 내용 */}
+                        <div 
+                            className="cursor-pointer"
+                            onClick={() => handleCardClick(caseItem.caseId)}
+                        >
                             <table className="w-full text-sm text-left text-gray-700">
                                 <tbody>
-                                    {/* 업체명 */}
                                     <tr>
                                         <td className="font-medium w-1/3">업체명:</td>
                                         <td>
@@ -285,7 +376,6 @@ const AdvisoryCaseManagerListTable = () => {
                                             </div>
                                         </td>
                                     </tr>
-                                    {/* 제목 */}
                                     <tr>
                                         <td className="font-medium w-1/3">제목:</td>
                                         <td>
@@ -295,12 +385,10 @@ const AdvisoryCaseManagerListTable = () => {
                                             />
                                         </td>
                                     </tr>
-                                    {/* 내용 */}
                                     <tr>
                                         <td className="font-medium w-1/3">내용:</td>
                                         <td>
                                             <div
-                                                // dangerouslySetInnerHTML={{ __html: caseItem.content }}
                                                 dangerouslySetInnerHTML={{ __html: '' }}
                                                 className="text-gray-700 font-medium break-words whitespace-pre-wrap"
                                             />
@@ -322,285 +410,505 @@ const AdvisoryCaseManagerListTable = () => {
                                 )}
                             </div>
                         </div>
-                    ))}
-                </div>
+                    </div>
+                ))}
+            </div>
 
-
-
-
-                <div className="mb-4 flex items-center justify-end gap-2 px-4">
-                    <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => setIsAnswerEditing(true)}>
-                        등록
-                    </button>
-                </div>
-                
-
-
-
-                
-<div className="mb-5">
-    <div className="flex w-full flex-col justify-center">
-        <ul className="m-auto mb-4 inline-flex flex-wrap items-center justify-center gap-1 px-2">
-            <li>
-                <button
-                    type="button"
-                    onClick={goToFirstPage}
-                    disabled={page === 1}
-                    className="flex justify-center rounded bg-white p-2 font-semibold text-black border border-gray-200 transition hover:bg-gray-100 disabled:opacity-50"
-                >
-                    <IconCaretsDown className="rotate-90 rtl:-rotate-90" />
+            <div className="mb-4 flex items-center justify-end gap-2 px-4">
+                <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => setCreate(true)}>
+                    등록
                 </button>
-            </li>
-            <li>
-                <button
-                    type="button"
-                    onClick={prevPage}
-                    disabled={page === 1}
-                    className="flex justify-center rounded bg-white p-2 font-semibold text-black border border-gray-200 transition hover:bg-gray-100 disabled:opacity-50"
-                >
-                    <IconCaretDown className="h-5 w-5 rotate-90 rtl:-rotate-90" />
-                </button>
-            </li>
-            
-            {getPageNumbers().map((pageNum) => (
-                <li key={pageNum}>
-                    <button
-                        type="button"
-                        onClick={() => goToPage(pageNum)}
-                        className={`flex justify-center rounded px-3.5 py-2 font-semibold transition border ${
-                            pageNum === page
-                                ? 'bg-primary text-white border-primary'
-                                : 'bg-white text-black border-gray-200 hover:bg-gray-100'
-                        }`}
+            </div>
+
+            <div className="mb-5">
+                <div className="flex w-full flex-col justify-center">
+                    <ul className="m-auto mb-4 inline-flex flex-wrap items-center justify-center gap-1 px-2">
+                        <li>
+                            <button
+                                type="button"
+                                onClick={goToFirstPage}
+                                disabled={page === 1}
+                                className="flex justify-center rounded bg-white p-2 font-semibold text-black border border-gray-200 transition hover:bg-gray-100 disabled:opacity-50"
+                            >
+                                <IconCaretsDown className="rotate-90 rtl:-rotate-90" />
+                            </button>
+                        </li>
+                        <li>
+                            <button
+                                type="button"
+                                onClick={prevPage}
+                                disabled={page === 1}
+                                className="flex justify-center rounded bg-white p-2 font-semibold text-black border border-gray-200 transition hover:bg-gray-100 disabled:opacity-50"
+                            >
+                                <IconCaretDown className="h-5 w-5 rotate-90 rtl:-rotate-90" />
+                            </button>
+                        </li>
+                        
+                        {getPageNumbers().map((pageNum) => (
+                            <li key={pageNum}>
+                                <button
+                                    type="button"
+                                    onClick={() => goToPage(pageNum)}
+                                    className={`flex justify-center rounded px-3.5 py-2 font-semibold transition border ${
+                                        pageNum === page
+                                            ? 'bg-primary text-white border-primary'
+                                            : 'bg-white text-black border-gray-200 hover:bg-gray-100'
+                                    }`}
+                                >
+                                    {pageNum}
+                                </button>
+                            </li>
+                        ))}
+
+                        <li>
+                            <button
+                                type="button"
+                                onClick={nextPage}
+                                disabled={page === totalPages}
+                                className="flex justify-center rounded bg-white p-2 font-semibold text-black border border-gray-200 transition hover:bg-gray-100 disabled:opacity-50"
+                            >
+                                <IconCaretDown className="h-5 w-5 -rotate-90 rtl:rotate-90" />
+                            </button>
+                        </li>
+                        <li className="hidden sm:block">
+                            <button
+                                type="button"
+                                onClick={goToLastPage}
+                                disabled={page === totalPages}
+                                className="flex justify-center rounded bg-white p-2 font-semibold text-black border border-gray-200 transition hover:bg-gray-100 disabled:opacity-50"
+                            >
+                                <IconCaretsDown className="-rotate-90 rtl:rotate-90" style={{ fill: '#000000' }} />
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <Transition appear show={isDialogOpen} as={Fragment}>
+                <Dialog as="div" className="relative z-50" onClose={closeDialog}>
+                    <Transition.Child
+                        as={Fragment}
+                        enter="ease-out duration-300"
+                        enterFrom="opacity-0"
+                        enterTo="opacity-100"
+                        leave="ease-in duration-200"
+                        leaveFrom="opacity-100"
+                        leaveTo="opacity-0"
                     >
-                        {pageNum}
-                    </button>
-                </li>
-            ))}
+                        <div className="fixed inset-0 bg-black/30" />
+                    </Transition.Child>
 
-            <li>
-                <button
-                    type="button"
-                    onClick={nextPage}
-                    disabled={page === totalPages}
-                    className="flex justify-center rounded bg-white p-2 font-semibold text-black border border-gray-200 transition hover:bg-gray-100 disabled:opacity-50"
-                >
-                    <IconCaretDown className="h-5 w-5 -rotate-90 rtl:rotate-90" />
-                </button>
-            </li>
-            <li className="hidden sm:block">
-                <button
-                    type="button"
-                    onClick={goToLastPage}
-                    disabled={page === totalPages}
-                    className="flex justify-center rounded bg-white p-2 font-semibold text-black border border-gray-200 transition hover:bg-gray-100 disabled:opacity-50"
-                >
-                    <IconCaretsDown className="-rotate-90 rtl:rotate-90" style={{ fill: '#000000' }} />
-                </button>
-            </li>
-        </ul>
-    </div>
-</div>
-
-
-
-
-
-                <Transition appear show={isDialogOpen} as={Fragment}>
-                    <Dialog as="div" className="relative z-50" onClose={closeDialog}>
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                        >
-                            <div className="fixed inset-0 bg-black/30" />
-                        </Transition.Child>
-
-                        <div className="fixed inset-0 overflow-y-auto">
-                            <div className="flex min-h-full items-center justify-center p-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
-                                        <button
-                                            type="button"
-                                            onClick={closeDialog}
-                                            className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                        <>
-                                            <div className="mb-6">
-                                                <div className="mb-4 flex flex-col sm:flex-row">
-                                                    <label className="mb-2 w-full text-sm sm:mb-0 sm:w-24">제목</label>
-                                                    <input type="text" className="flex-1 rounded border border-gray-300 px-3 py-2 focus:outline-none" placeholder="지문사례 제목" />
-                                                </div>
-
-                                                <div className="mb-4 flex flex-col sm:flex-row">
-                                                    <label className="mb-2 w-full text-sm sm:mb-0 sm:w-24">자문방법</label>
-                                                    <input type="text" className="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none sm:w-44" placeholder="자문방법" />
-                                                </div>
-
-                                                <div className="flex flex-col sm:flex-row">
-                                                    <label className="mb-2 w-full text-sm sm:mb-0 sm:w-24">자문사례</label>
-                                                    <textarea className="flex-1 rounded border border-gray-300 px-3 py-2 focus:outline-none" rows={12} placeholder="자문사례 본문" />
+                    <div className="fixed inset-0 overflow-y-auto">
+                        <div className="flex min-h-full items-center justify-center p-4">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
+                            >
+                                <Dialog.Panel className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
+                                    <button
+                                        type="button"
+                                        onClick={closeDialog}
+                                        className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
+                                    >
+                                        <IconX />
+                                    </button>
+                                    <>
+                                        <div className="mb-6">
+                                            <div className="mb-4 flex flex-col sm:flex-row">
+                                                <label className="mb-2 w-full text-sm sm:mb-0 sm:w-24">
+                                                    제목
+                                                    <span className="text-red-500 ml-1">*</span>
+                                                </label>
+                                                <div className="flex-1">
+                                                    <input 
+                                                        type="text" 
+                                                        className="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none" 
+                                                        placeholder="자문 사례 제목을 입력해주세요" 
+                                                        value={caseData?.title ?? ''} 
+                                                        required
+                                                        onChange={(e) => setCaseData(prev => ({ ...prev!, title: e.target.value }))}
+                                                    />
+                                                    {!caseData?.title && (
+                                                        <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
+                                                    )}
                                                 </div>
                                             </div>
-                                            <div className="mt-8 flex flex-col items-center justify-center gap-2 sm:flex-row">
-                                                <button type="button" className="btn btn-primary w-full text-nowrap sm:w-auto" onClick={closeDialog}>
-                                                    목록
-                                                </button>
-                                                <button type="button" className="btn btn-primary w-full text-nowrap text-white sm:w-auto" onClick={handleEditClick}>
-                                                    수정
-                                                </button>
-                                                <button type="button" className="btn btn-primary w-full text-nowrap text-white sm:w-auto" onClick={closeDialog}>
-                                                    삭제
-                                                </button>
+
+                                            <div className="mb-4 flex flex-col sm:flex-row">
+                                                <label className="mb-2 w-full text-sm sm:mb-0 sm:w-24">
+                                                    자문 연도
+                                                    <span className="text-red-500 ml-1">*</span>
+                                                </label>
+                                                <div className="w-full sm:w-44">
+                                                    <input 
+                                                        type="text" 
+                                                        className="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none" 
+                                                        placeholder="자문 연도를 입력해주세요" 
+                                                        value={caseData?.cnsutYear ?? ''} 
+                                                        required
+                                                        onChange={(e) => setCaseData(prev => ({ ...prev!, cnsutYear: parseInt(e.target.value, 0) }))}
+                                                    />
+                                                    {!caseData?.cnsutYear && (
+                                                        <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
+                                                    )}
+                                                </div>
                                             </div>
-                                        </>
-                                    </Dialog.Panel>
-                                </Transition.Child>
-                            </div>
+
+                                            <div className="flex flex-col sm:flex-row">
+                                                <label className="mb-2 w-full text-sm sm:mb-0 sm:w-24">
+                                                    자문사례
+                                                    <span className="text-red-500 ml-1">*</span>
+                                                </label>
+                                                <div className="flex-1">
+                                                    <textarea 
+                                                        className="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none" 
+                                                        rows={12} 
+                                                        placeholder="자문 사례 본문을 입력해주세요" 
+                                                        value={caseData?.content ?? ''} 
+                                                        required
+                                                        onChange={(e) => setCaseData(prev => ({ ...prev!, content: e.target.value }))}
+                                                    />
+                                                    {!caseData?.content && (
+                                                        <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="mt-8 flex flex-col items-center justify-center gap-2 sm:flex-row">
+                                            <button type="button" className="btn btn-primary w-full text-nowrap sm:w-auto" onClick={closeDialog}>
+                                                목록
+                                            </button>
+                                            <button type="button" className="btn btn-primary w-full text-nowrap text-white sm:w-auto" onClick={handleCreateClick}>
+                                                수정
+                                            </button>
+                                            <button type="button" className="btn btn-primary w-full text-nowrap text-white sm:w-auto" onClick={handleDeleteClick}>
+                                                삭제
+                                            </button>
+                                        </div>
+                                    </>
+                                </Dialog.Panel>
+                            </Transition.Child>
                         </div>
-                    </Dialog>
-                </Transition>
+                    </div>
+                </Dialog>
+            </Transition>
 
-                <Transition appear show={isAnswerEditing} as={Fragment}>
-                    <Dialog as="div" open={isAnswerEditing} onClose={() => setIsAnswerEditing(false)}>
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                        >
-                            <div className="fixed inset-0" />
-                        </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                            <div className="flex min-h-screen items-center justify-center px-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-8 text-black dark:text-white-dark md:px-10 lg:px-20">
-                                        <button
-                                            type="button"
-                                            onClick={() => setIsAnswerEditing(false)}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                        <>
-                                            <h1 className="mt-6 text-center text-2xl font-bold">추가하다</h1>
-                                            <form className="py-10">
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="programCode" className="w-24 shrink-0 sm:w-28">
-                                                        기업명
-                                                    </label>
-                                                    <input id="programCode" type="text" className="form-input" value={formData.name} readOnly={true} />
-                                                    <label htmlFor="programCode" className="w-24 shrink-0 sm:w-20">
-                                                        등록일
-                                                    </label>
-                                                    <input id="programCode" type="text" className="form-input" value={formData.date} readOnly={true} />
+            <Transition appear show={isCreate} as={Fragment}>
+                <Dialog as="div" open={isCreate} onClose={() => setCreate(false)}>
+                    <Transition.Child
+                        as={Fragment}
+                        enter="ease-out duration-300"
+                        enterFrom="opacity-0"
+                        enterTo="opacity-100"
+                        leave="ease-in duration-200"
+                        leaveFrom="opacity-100"
+                        leaveTo="opacity-0"
+            >
+                        <div className="fixed inset-0" />
+                    </Transition.Child>
+                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                        <div className="flex min-h-screen items-center justify-center px-4">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
+                    >
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark md:px-10 lg:px-20">
+                                    <button
+                                        type="button"
+                                        onClick={() => setCreate(false)}
+                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                    >
+                                        <IconX />
+                                    </button>
+                                    <>
+                                        <h1 className="mt-6 text-center text-2xl font-bold">
+                                            {isEdit ? '자문사례 수정' : '자문사례 등록'}
+                                        </h1>
+                                        <form className="py-10">
+                                            
+                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                <label htmlFor="companyName" className="w-24 shrink-0 sm:w-28">
+                                                    기업명
+                                                    <span className="text-red-500 ml-1">*</span>
+                                                </label>
+                                                <div className="flex-1">
+                                                    <input 
+                                                        id="companyName" 
+                                                        type="text" 
+                                                        className="form-input w-full" 
+                                                        value={formData.compName} 
+                                                        onChange={(e) => setFormData(prev => ({ ...prev, compName: e.target.value }))}
+                                                        required 
+                                                    />
+                                                    {!formData.compName && (
+                                                        <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
+                                                    )}
                                                 </div>
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="programCode" className="w-24 shrink-0 sm:w-28">
-                                                        버전
-                                                    </label>
-                                                    <select id="version" className="form-select">
-                                                        <option value="">드랍다운</option>
-                                                        <option value="선택 1">선택 1</option>
-                                                        <option value="선택 2">선택 2</option>
+                                                <label htmlFor="registrationDate" className="w-24 shrink-0 sm:w-20">
+                                                    등록일
+                                                    <span className="text-red-500 ml-1">*</span>
+                                                </label>
+                                                <div className="flex-1">
+                                                    <Flatpickr
+                                                        value={formData.createdDate}
+                                                        options={{ 
+                                                            dateFormat: 'Y-m-d', 
+                                                            position: isRtl ? 'auto right' : 'auto left',
+                                                            defaultDate: new Date(),
+                                                            locale: Korean,
+                                                            disableMobile: true,
+                                                            onReady: function(selectedDates, dateStr, instance) {
+                                                                instance.monthElements.forEach(month => {
+                                                                    month.style.order = '2';
+                                                                });
+                                                                instance.yearElements.forEach(year => {
+                                                                    year.style.order = '1';
+                                                                });
+                                                            },
+                                                        }}
+                                                    
+                                                        onChange={(date) => setFormData(prev => ({ ...prev, 'createdDate': date[0].toISOString() }))}
+                                                        className="form-input w-full pr-10"
+                                                        placeholder="2024.10.10"
+                                                    />
+                                                    {!formData.createdDate && (
+                                                        <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                <label htmlFor="version" className="w-24 shrink-0 sm:w-28">
+                                                    사례연도
+                                                    <span className="text-red-500 ml-1">*</span>
+                                                </label>
+                                                <div className="flex-1">
+                                                    <select 
+                                                        id="version" 
+                                                        className="form-select w-full" 
+                                                        value={formData.cnsutYear}
+                                                        onChange={(e) => setFormData(prev => ({ ...prev, cnsutYear: parseInt(e.target.value, 0) }))}
+                                                        required
+                                                    >
+                                                        <option value="" hidden={true}>선택</option>
+                                                        <option value="2025">2025</option>
+                                                        <option value="2024">2024</option>
+                                                        <option value="2023">2023</option>
+                                                        <option value="2022">2022</option>
+                                                        <option value="2021">2021</option>
+                                                        <option value="2020">2020</option>
+                                                        <option value="2019">2019</option>
+                                                        <option value="2018">2018</option>
+                                                        <option value="2017">2017</option>
+                                                        <option value="2016">2016</option>
                                                     </select>
-                                                    <label htmlFor="programCode" className="w-24 shrink-0 sm:w-24">
-                                                        보기 (입력형)
-                                                    </label>
-
-                                                    <label className="inline-flex items-center">
-                                                        <input type="checkbox" name="duplicateResponse" className="form-checkbox" defaultChecked />
-                                                        <span className="ml-2 text-nowrap">표준적용</span>
-                                                    </label>
-                                                    <label className="inline-flex items-center">
-                                                        <input type="checkbox" name="duplicateResponse" className="form-checkbox" />
-                                                        <span className="ml-2 text-nowrap">표준개발</span>
-                                                    </label>
-                                                    <label className="inline-flex items-center">
-                                                        <input type="checkbox" name="duplicateResponse" className="form-checkbox" />
-                                                        <span className="ml-2 text-nowrap">동향파악</span>
-                                                    </label>
-                                                </div>
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="programCode" className="w-24 shrink-0 sm:w-28">
-                                                        기업명
-                                                    </label>
-                                                    <input id="programCode" type="text" className="form-input" value={formData.title} readOnly={true} />
-                                                    <label htmlFor="programCode" className="w-24 shrink-0 sm:w-20">
-                                                        등록일
-                                                    </label>
-                                                    <input id="programCode" type="text" className="form-input" value={formData.image} readOnly={true} />
-                                                </div>
-                                                <div className="mb-4 gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-28">
-                                                        공지사항 상세
-                                                    </label>
-                                                    <textarea id="codeDesc" className="form-textarea" rows={10} placeholder="공지사항 상세내용 표출" />
+                                                    {!formData.cnsutYear && (
+                                                        <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
+                                                    )}
                                                 </div>
 
-                                                <div className="mt-8 flex items-center justify-center gap-2">
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-primary text-nowrap"
-                                                        onClick={() => {
-                                                            setIsAnswerEditing(false);
-                                                        }}
-                                                    >
-                                                        미리보기
-                                                    </button>
-                                                    <button
-                                                        type="button"   
-                                                        className="btn btn-primary text-nowrap text-white"
-                                                        onClick={() => {
-                                                            setIsAnswerEditing(false);
-                                                        }}
-                                                    >
-                                                        취소
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-primary text-nowrap text-white"
-                                                        onClick={() => {
-                                                            setIsAnswerEditing(false);
-                                                        }}
-                                                    >
-                                                        저장
-                                                    </button>
+                                                <label htmlFor="viewType" className="w-24 shrink-0 sm:w-20">
+                                                    구분
+                                                    <span className="text-red-500 ml-1">*</span>
+                                                </label>
+                                                <div className="flex-1">
+                                                    <div className="flex gap-12">
+                                                        <label className="inline-flex items-center">
+                                                            <input 
+                                                                type="checkbox" 
+                                                                name="standardApplication" 
+                                                                className="form-checkbox" 
+                                                                checked={formData.caseCateReqDTOList.includes(347)}
+                                                                onChange={(e) => setFormData(prev => ({
+                                                                    ...prev,
+                                                                    caseCateReqDTOList: e.target.checked
+                                                                        ? [...prev.caseCateReqDTOList, 347]
+                                                                        : prev.caseCateReqDTOList.filter(id => id !== 347)
+                                                                }))}
+                                                                required 
+                                                            />
+                                                            <span className="text-sl text-nowrap ml-1">표준적용</span>
+                                                        </label>
+                                                        <label className="inline-flex items-center">
+                                                            <input 
+                                                                type="checkbox" 
+                                                                name="standardDevelopment" 
+                                                                className="form-checkbox" 
+                                                                checked={formData.caseCateReqDTOList.includes(348)}
+                                                                onChange={(e) => setFormData(prev => ({
+                                                                    ...prev,
+                                                                    caseCateReqDTOList: e.target.checked
+                                                                        ? [...prev.caseCateReqDTOList, 348]
+                                                                        : prev.caseCateReqDTOList.filter(id => id !== 348)
+                                                                }))}
+                                                                required 
+                                                            />
+                                                            <span className="text-sl text-nowrap ml-1">표준개발</span>
+                                                        </label>
+                                                        <label className="inline-flex items-center">
+                                                            <input 
+                                                                type="checkbox" 
+                                                                name="trendAnalysis" 
+                                                                className="form-checkbox" 
+                                                                checked={formData.caseCateReqDTOList.includes(349)}
+                                                                onChange={(e) => setFormData(prev => ({
+                                                                    ...prev,
+                                                                    caseCateReqDTOList: e.target.checked
+                                                                        ? [...prev.caseCateReqDTOList, 349]
+                                                                        : prev.caseCateReqDTOList.filter(id => id !== 349)
+                                                                }))}
+                                                                required 
+                                                            />
+                                                            <span className="text-sl text-nowrap ml-1">동향파악</span>
+                                                        </label>
+                                                    </div>
+                                                    {!formData.caseCateReqDTOList.length && (
+                                                        <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
+                                                    )}
                                                 </div>
-                                            </form>
-                                        </>
-                                    </Dialog.Panel>
-                                </Transition.Child>
-                            </div>
+                                            </div>
+                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                <label htmlFor="title" className="w-24 shrink-0 sm:w-28">
+                                                    제목
+                                                    <span className="text-red-500 ml-1">*</span>
+                                                </label>
+                                                <div className="flex-1">
+                                                    <input 
+                                                        id="title" 
+                                                        type="text" 
+                                                        className="form-input w-full" 
+                                                        value={formData.title} 
+                                                        onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                                                        required 
+                                                    />
+                                                    {!formData.title && (
+                                                        <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
+                                                    )}
+                                                </div>
+                                                <label htmlFor="image" className="w-24 shrink-0 sm:w-20">
+                                                    이미지
+                                                    <span className="text-red-500 ml-1">*</span>
+                                                </label>
+                                                <div className="flex-1">
+                                                    {formData.fileName ? (
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="flex-1 truncate">{formData.fileName}</span>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-sm btn-outline-danger"
+                                                                onClick={() => setFormData(prev => ({ ...prev, fileName: '', filePath: '' }))}
+                                                            >
+                                                                삭제
+                                                            </button>
+                                                        </div>
+                                                    ) : (
+                                                        <div className="flex items-center gap-2">
+                                                            <input
+                                                                type="file"
+                                                                id="image"
+                                                                className="hidden"
+                                                                accept="image/*"
+                                                                onChange={(e) => {
+                                                                    const file = e.target.files?.[0];
+                                                                    if (file) {
+                                                                        setFile(file);
+                                                                        setFormData(prev => ({
+                                                                            ...prev,
+                                                                            fileName: file.name,
+                                                                            // 실제 파일 업로드 로직은 여기에 추가해야 합니다
+                                                                        }));
+                                                                    }
+                                                                }}
+                                                            />
+                                                            <label
+                                                                htmlFor="image"
+                                                                className="btn btn-outline-primary cursor-pointer"
+                                                            >
+                                                                파일 선택
+                                                            </label>
+                                                            {/* <button 
+                                                                type="button" 
+                                                                className="btn btn-outline-primary cursor-pointer" 
+                                                                onClick={handleUploadClick}>
+                                                                파일선택
+                                                            </button> */}
+
+                                                            <span className="text-sm text-gray-500">
+                                                                이미지 파일을 선택해주세요
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                    {!formData.fileName && (
+                                                        <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
+                                                    )}
+                                                </div>
+                                            </div>
+
+
+
+                                            <div className="mb-4 gap-5 sm:flex md:gap-10 w-full">
+                                                <label htmlFor="noticeDetail" className="w-24 shrink-0 sm:w-28">
+                                                    본문 입력
+                                                    <span className="text-red-500 ml-1">*</span>
+                                                </label>
+                                                <div className="flex-1 bg-white p-2">
+                                                    <DEXT5Editor 
+                                                        id="my-editor" 
+                                                        initData={formData.content} 
+                                                    />
+                                                    {!formData.content && (
+                                                        <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className="mt-8 flex items-center justify-center gap-2">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-primary text-nowrap"
+                                                    onClick={() => {
+                                                        setCreate(false);
+                                                    }}
+                                                >
+                                                    미리보기
+                                                </button>
+                                                <button
+                                                    type="button"   
+                                                    className="btn btn-primary text-nowrap text-white"
+                                                    onClick={() => {
+                                                        setCreate(false);
+                                                    }}
+                                                >
+                                                    취소
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-primary text-nowrap text-white"
+                                                    onClick={() => {
+                                                        setCreate(false);
+                                                    }}
+                                                >
+                                                    저장
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </>
+                                </Dialog.Panel>
+                            </Transition.Child>
                         </div>
-                    </Dialog>
-                </Transition>
-            </>
+                    </div>
+                </Dialog>
+            </Transition>
         </div>
     );
 };
