@@ -62,6 +62,7 @@ const AppConsultResultManagerListTable = () => {
     const [cnsutExpertsRslt, setCnsutExpertsRslt] = useState<CnsutExpertsResultResponse | null>(null);
     const [cnsutCompRslt, setCnsutCompRslt] = useState<CnsutExpertsResultResponse | null>(null);
     const [cnsutSurvey, setCnsutSurvey] = useState<any | null>(null);
+    const [cnsutResponse, setCnsutResponse] = useState<any | null>(null);
     
     const [cnsutChangeManagerPage, setCnsutChangeManagerPage] = useState(1);
     const CNSUT_CHANGE_MANAGER_PAGE_SIZES = [10, 20, 30, 50, 100];
@@ -227,8 +228,9 @@ const AppConsultResultManagerListTable = () => {
 
         try {
             const response = await postGetCnsutSurvey(reqDTO);
-            setCnsutSurvey(response);
-            
+            setCnsutSurvey(response.survey);
+            setCnsutResponse(response.response);
+
         } catch (error) {
             console.error('Error:', error);
         }
@@ -427,14 +429,15 @@ const AppConsultResultManagerListTable = () => {
         handleCloseAppDetail();
     }
 
-    const handleClickSurvey = (scheduleId: number) => {
-        fetchCnsutSurvey(scheduleId);
+    const handleClickSurvey = async (scheduleId: number) => {
+        await fetchCnsutSurvey(scheduleId);
         setModal3(true);
     }
 
     const handleCloseSurvey = () => {
         setModal3(false);
         setCnsutSurvey(null);
+        setCnsutResponse(null);
     }
 
     const handleInitAdminOpinionRequest = (cnsutId:number=0, scheduleId:number=0) => {
@@ -1153,159 +1156,54 @@ const AppConsultResultManagerListTable = () => {
                                                                             <IconX />
                                                                         </button>
                                                                         <>
-                                                                            <div className=" border bg-white p-6">
-                                                                                <div className="rounded-lg border p-2">
-                                                                                    <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">
-                                                                                        귀 사는 본 표준기술 자문서비스를 어떻게 알게 되었습니까?
-                                                                                    </div>
-                                                                                    <div className="mx-6 space-y-2">
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group1" className="mr-2 h-4 w-4" />
-                                                                                            <span>전자신문인터넷 이메일 뉴스레터</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group1" className="mr-2 h-4 w-4" />
-                                                                                            <span>네이버 등 포털 인터넷 기사</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group1" className="mr-2 h-4 w-4" />
-                                                                                            <span>TTA저널</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group1" className="mr-2 h-4 w-4" />
-                                                                                            <span>TTA에서 보내주는 이메일(위클리 등)</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group1" className="mr-2 h-4 w-4" />
-                                                                                            <span>주위의 소개</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group1" className="mr-2 h-4 w-4" />
-                                                                                            <span>외부 교육, 세미나 등에서 정보 습득</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group4" className="mr-2 h-4 w-4" />
-                                                                                            <span>기타</span>
-                                                                                            <input type="text" className="ml-5 h-7 w-[11.25rem] rounded border p-1 focus:outline-none" />
-                                                                                        </label>
-                                                                                    </div>
+                                                                            <div className="mt-6 border bg-white p-6 ">
+                                                                                <div>
+                                                                                    <h1 className="text-center text-2xl font-bold">{cnsutSurvey?.title}</h1>
                                                                                 </div>
-                                                                                <div className="rounded-lg border p-2">
-                                                                                    <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">
-                                                                                        귀 사의 에로사항이 자문을 통해 해결되었습니까?
+
+                                                                                {cnsutSurvey?.surveyItems.map((surveyItem, index) => (
+                                                                                    <div className="rounded-lg border p-2">
+                                                                                        <div key={index}>
+                                                                                            <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">
+                                                                                                {index + 1}. {surveyItem.itemQuestion}
+                                                                                            </div>
+                                                                                            <div className="mx-6 space-y-2">
+                                                                                                {surveyItem.respType === 805 ? (
+                                                                                                    surveyItem.cnsutSurveyInfoList.map((item, itemIndex) => (
+                                                                                                        <div key={`item-${index}-${itemIndex}`} className="mx-6 space-y-2">
+                                                                                                            <label className="flex items-center">
+                                                                                                                <input
+                                                                                                                    type="radio"
+                                                                                                                    name={`group-${index}-${itemIndex}`}
+                                                                                                                    className="mr-2 h-4 w-4"
+                                                                                                                    checked={cnsutResponse.surveyResItemList.filter(resItem => resItem.surveyItemId === surveyItem.surveyItemId && resItem.optionResNumber === itemIndex+1).length > 0}
+                                                                                                                />
+                                                                                                                <span>{item.content}</span>
+                                                                                                                {item.content === '기타' &&
+                                                                                                                    <input
+                                                                                                                        type="text"
+                                                                                                                        className="form-input flex-1 mx-2"
+                                                                                                                        value={cnsutResponse.surveyResItemList.filter(resItem => resItem.surveyItemId === surveyItem.surveyItemId && resItem.optionResNumber === itemIndex+1).length > 0 ? cnsutResponse.surveyResItemList.filter(resItem => resItem.surveyItemId === surveyItem.surveyItemId && resItem.optionResNumber === itemIndex+1)[0].textRes : ''}
+                                                                                                                    />
+                                                                                                                }
+                                                                                                            </label>
+                                                                                                            <div>{surveyItem.textRes || ''}</div>
+                                                                                                        </div>
+                                                                                                        
+                                                                                                    ))
+                                                                                                ) : (
+                                                                                                    <input
+                                                                                                        type="text"
+                                                                                                        className="form-input flex-1 mx-2"
+                                                                                                        value={cnsutResponse.surveyResItemList.filter(resItem => resItem.surveyItemId === surveyItem.surveyItemId).length > 0 ? cnsutResponse.surveyResItemList.filter(resItem => resItem.surveyItemId === surveyItem.surveyItemId)[0].textRes : ''}
+                                                                                                    />
+                                                                                                )}
+                                                                                            </div>
+                                                                                        </div>
                                                                                     </div>
-                                                                                    <div className="mx-6 space-y-2">
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group2" className="mr-2 h-4 w-4" />
-                                                                                            <span>모두 해결됨</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group2" className="mr-2 h-4 w-4" />
-                                                                                            <span>약간 해결됨</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group2" className="mr-2 h-4 w-4" />
-                                                                                            <span>보통</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group2" className="mr-2 h-4 w-4" />
-                                                                                            <span>별로 해결되지 않음</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group2" className="mr-2 h-4 w-4" />
-                                                                                            <span>전혀 해결되지 않음</span>
-                                                                                        </label>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <div className="rounded-lg border p-2">
-                                                                                    <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">전문가의 자문이 만족스러웠습니까?</div>
-                                                                                    <div className="mx-6 space-y-2">
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                            <span>매우 만족함</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                            <span>약간 만족함</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                            <span>보통</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                            <span>별로 만족하지 않음</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                            <span>전혀 만족하지 않음</span>
-                                                                                        </label>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <div className="rounded-lg border p-2">
-                                                                                    <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">자문으로 예상되는 효과는 무엇이 있습니까?</div>
-                                                                                    <div className="mx-6 space-y-2">
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                            <span>기획 및 연구개발을 위한 비용 절감</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                            <span>제품/서비스 개발 기간 단축</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                            <span>제품/서비스의 신뢰도 확보</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                            <span>표준개발 및 특허 대응 확보로 인한 매출 증대</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                            <span>국내외 표준화 정보습득 및 활동에 도움됨</span>
-                                                                                        </label>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <div className="rounded-lg border p-2">
-                                                                                    <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">
-                                                                                        {' '}
-                                                                                        귀 사는 본 표준기술 자문서비스를 어떻게 알게 되었습니까?
-                                                                                    </div>
-                                                                                    <div className="mx-6 space-y-2">
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                            <span>예</span>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                            <span>아니오</span>
-                                                                                        </label>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <div className="rounded-lg border p-2">
-                                                                                    <div className="bg-grey-600 mb-3 flex h-9 items-center px-4">
-                                                                                        {' '}
-                                                                                        귀 사는 본 표준기술 자문서비스를 어떻게 알게 되었습니까?
-                                                                                    </div>
-                                                                                    <div className="mx-6 space-y-2">
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                            <span>최신 기술 및 표준화 동향에 대한 트렌드 교육 (기술명 등 작성)</span>
-                                                                                            <button type="button" className="btn btn-outline-dark ml-6 gap-2" onClick={() => setModal2(false)}>
-                                                                                                AI관련기술동향자료
-                                                                                            </button>
-                                                                                        </label>
-                                                                                        <label className="flex items-center">
-                                                                                            <input type="radio" name="group3" className="mr-2 h-4 w-4" />
-                                                                                            <span>TTA 또는 국외 표준화기구 활동(참여) 방법 (해당 표준화기구 등 작성)</span>
-                                                                                            <button type="button" className="btn btn-outline-dark ml-6 gap-2" onClick={() => setModal2(false)}>
-                                                                                                AI관련기술동향자료
-                                                                                            </button>
-                                                                                        </label>
-                                                                                    </div>
-                                                                                </div>
+                                                                                ))}
                                                                             </div>
+
                                                                             <div className={`my-4 flex items-center justify-end gap-2`}>
                                                                                 <button type="button" className="btn btn-primary gap-2" onClick={() => setModal2(false)}>
                                                                                     설문내용 다운로드

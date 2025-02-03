@@ -127,6 +127,20 @@ const ComponentsCorporateManager = () => {
         
         try {
             const response = await postUpdateCompManagerStatus(reqDTO);
+            console.log('/api/v1/cnsut/cms/companies/update-manager-status response', response)
+            
+            // Blob 생성 (엑셀 파일 형식으로 변경)
+            const blob = new Blob([response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            
+            // 다운로드 링크 생성
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.download = '다운로드.xlsx'; // 파일 이름을 엑셀 파일에 맞게 수정
+
+            // 링크 클릭
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
         } catch (error) {
             console.error('Error:', error);
         }
