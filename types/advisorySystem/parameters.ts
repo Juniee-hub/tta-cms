@@ -268,11 +268,7 @@ export interface CreateSubCateRequestDTO {
 }
 
 
-
-
-
-
-
+// 정보관리 - 자문사례관리
 export interface GetCaseManagementRequestDTO {
     cnsutYear: string;
     title: string;
@@ -302,6 +298,7 @@ export interface UpdateCaseOrderRequestDTO {
     displayOrder: number;
 }
 
+// 정보관리 - 공지사항
 export interface GetNoticesRequestDTO {
     keyword: string | '';
     searchType: string | '';
@@ -314,6 +311,7 @@ export interface GetNoticeRequestDTO {
 export interface CreateNoticeRequestDTO {
     title: string;
     content: string;
+    showFlag: string;
 }
 
 export interface UpdateNoticeRequestDTO {
@@ -321,11 +319,65 @@ export interface UpdateNoticeRequestDTO {
     title: string;
     content: string;
     deleteFileIds: number[];
+    showFlag: string;
 }
 
 export interface DeleteNoticeRequestDTO {
     boardId: number;
 }   
+
+
+// 정보관리 - 자료실
+export interface GetDataRoomRequestDTO {
+    siteCodeId: number;
+    boardType: number;
+    mainCate: number;
+    subCate: number | null;
+    searchType: string | null;
+    keyword: string | null;
+}
+
+export interface GetDataRoomDetailRequestDTO {
+    boardId: number;
+}
+
+export interface GetCodeInfosRequestDTO {
+    upCodeId: number;
+}
+
+export interface GetRepositoryLinkRequestDTO {
+    siteCodeId: number;
+    boardType: number;
+    mainCate: number;
+}
+
+export interface UpdateRepositoryLinkRequestDTO {
+    boardId: number;
+    url: string;
+}
+
+export interface CreateRepositoryRequestDTO {
+    siteCodeId: number;
+    boardType: number;
+    mainCate: number;
+    subCate: number;
+    publishedDate: string;
+    title: string;
+    content: string;
+    downloadFlag: string;
+}
+
+export interface UpdateRepositoryRequestDTO {
+    boardId: number;
+    mainCate: number;
+    subCate: number;
+    publishedDate: string;
+    title: string;
+    content: string;
+    downloadFlag: string;
+    deleteFileIds: number[];
+}
+
 
 
 

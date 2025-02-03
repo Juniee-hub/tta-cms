@@ -33,6 +33,7 @@ const defaultFormData: (GetNoticeResponse & UpdateNoticeRequestDTO & CreateNotic
     updatedDate: new Date().toISOString(),
     fileInfoResDTOs: [],
     deleteFileIds:[],
+    showFlag: '',
 };
 
 const AnnouncementListTable = () => {
@@ -88,7 +89,7 @@ const AnnouncementListTable = () => {
     const fetchGetNotice = async (boardId: number) => {
         try {
             const response = await postGetNotice({ boardId });
-            setFormData({ ...response, deleteFileIds: [] });
+            setFormData({ ...response, deleteFileIds: [], showFlag: '' });
             setIsEdit(true);
             setModal(true);
         } catch (error) {
@@ -101,6 +102,7 @@ const AnnouncementListTable = () => {
         const request = {
             title: formData.title,
             content: formData.content,
+            showFlag: formData.showFlag,
         };
 
         try {
@@ -117,6 +119,7 @@ const AnnouncementListTable = () => {
             title: formData.title,
             content: formData.content,
             deleteFileIds: formData.deleteFileIds,
+            showFlag: formData.showFlag,
         };
 
         try {
@@ -304,7 +307,7 @@ const AnnouncementListTable = () => {
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'activeFlag',
+                                accessor: 'potShowFlag',
                                 title: '게시여부',
                                 textAlign: 'center',
                             },
@@ -314,7 +317,7 @@ const AnnouncementListTable = () => {
                         page={page}
                         onPageChange={setPage}
                         minHeight={250}
-                        />
+                    />
                     <div className="mb-5 flex items-center justify-end gap-2">
                         <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleRegisterClick}>
                             등록
@@ -380,6 +383,33 @@ const AnnouncementListTable = () => {
                                                         작성자
                                                     </label>
                                                     <input id="programCode" type="text" className="form-input" value={formData.creator} readOnly={true} />
+                                                </div>
+
+                                                <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
+                                                    <label className="w-24 shrink-0 sm:w-28">게시여부</label>
+                                                    <div className="flex items-center gap-4">
+                                                        {/* Y 체크박스 */}
+                                                        <label className="flex items-center gap-2 cursor-pointer">
+                                                            <input
+                                                                type="checkbox"
+                                                                className="form-checkbox h-5 w-5 text-blue-600"
+                                                                checked={formData.showFlag === 'Y'}
+                                                                onChange={() => setFormData({ ...formData, showFlag: 'Y' })}
+                                                            />
+                                                            <span>예</span>
+                                                        </label>
+
+                                                        {/* N 체크박스 */}
+                                                        <label className="flex items-center gap-2 cursor-pointer">
+                                                            <input
+                                                                type="checkbox"
+                                                                className="form-checkbox h-5 w-5 text-blue-600"
+                                                                checked={formData.showFlag === 'N'}
+                                                                onChange={() => setFormData({ ...formData, showFlag: 'N' })}
+                                                            />
+                                                            <span>아니오</span>
+                                                        </label>
+                                                    </div>
                                                 </div>
 
                                                 <div className="mb-5 gap-5 sm:flex md:gap-10">
@@ -553,34 +583,6 @@ const AnnouncementListTable = () => {
                                                     />
                                                 </div>
 
-
-                                                
-                                                <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32">
-                                                        상단 공지 적용 여부
-                                                    </label>
-                                                    <div className="flex items-center gap-2">
-                                                        <input 
-                                                            type="radio" 
-                                                            id="noticeYes" 
-                                                            name="notice" 
-                                                            value="yes" 
-                                                            checked={formData.onTop === 'Y'}
-                                                            onChange={() => setFormData(prev => ({ ...prev, onTop: 'Y' }))}
-                                                        />
-                                                        <label htmlFor="noticeYes">예</label>
-                                                        <input 
-                                                            type="radio" 
-                                                            id="noticeNo" 
-                                                            name="notice" 
-                                                            value="no" 
-                                                            checked={formData.onTop === 'N'}
-                                                            onChange={() => setFormData(prev => ({ ...prev, onTop: 'N' }))}
-                                                        />
-                                                        <label htmlFor="noticeNo">아니오</label>
-                                                    </div>
-                                                </div>
-
                                                 <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0 sm:w-32">
                                                         게시 여부
@@ -588,22 +590,22 @@ const AnnouncementListTable = () => {
                                                     <div className="flex items-center gap-2">
                                                         <input 
                                                             type="radio" 
-                                                            id="version1" 
-                                                            name="version" 
-                                                            value="yes" 
-                                                            checked={formData.activeFlag === 'Y'}
-                                                            onChange={() => setFormData(prev => ({ ...prev, activeFlag: 'Y' }))}
+                                                            id="showFlagY" 
+                                                            name="showFlag" 
+                                                            value="Y" 
+                                                            checked={formData.showFlag === 'Y'}
+                                                            onChange={() => setFormData(prev => ({ ...prev, showFlag: 'Y' }))}
                                                         />
-                                                        <label htmlFor="version1">예</label>
+                                                        <label htmlFor="Y">예</label>
                                                         <input 
                                                             type="radio" 
-                                                            id="version2" 
-                                                            name="version" 
-                                                            value="no" 
-                                                            checked={formData.activeFlag === 'N'}
-                                                            onChange={() => setFormData(prev => ({ ...prev, activeFlag: 'N' }))}
+                                                            id="showFlagN" 
+                                                            name="showFlag" 
+                                                            value="N" 
+                                                            checked={formData.showFlag === 'N'}
+                                                            onChange={() => setFormData(prev => ({ ...prev, showFlag: 'N' }))}
                                                         />
-                                                        <label htmlFor="version2">아니오</label>
+                                                        <label htmlFor="N">아니오</label>
                                                     </div>
                                                 </div>
 
@@ -723,7 +725,7 @@ const AnnouncementListTable = () => {
                                                         className="btn btn-primary"
                                                         onClick={() => {
                                                             setIsAnswerEditing(false);
-                                                            fetchCreateNotice();
+                                                            handleCreateNotice();
                                                         }}
                                                     >
                                                         저장
@@ -733,6 +735,7 @@ const AnnouncementListTable = () => {
                                                         className="btn btn-danger"
                                                         onClick={() => {
                                                             setIsAnswerEditing(false);
+                                                            handleResetForm();
                                                         }}
                                                     >
                                                         취소

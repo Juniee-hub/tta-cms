@@ -43,6 +43,10 @@ import {
     GetCaseResponse,
     GetNoticesResponse,
     GetNoticeResponse,
+    GetDataRoomResponse,
+    GetRepositoryLinkResponse,
+    GetDataRoomDetailResponse,
+    GetCodeInfosResponse,
     GetMembersResponse,
     GetUnsubscribeMembersResponse,
     GetAutoSendingMailsResponse,
@@ -111,11 +115,19 @@ import {
     UpdateNoticeRequestDTO,
     CreateNoticeRequestDTO,
     CreateSurveyItemRequestDTO,
+    GetDataRoomRequestDTO,
+    GetRepositoryLinkRequestDTO,
+    UpdateRepositoryLinkRequestDTO,
+    GetDataRoomDetailRequestDTO,
+    GetCodeInfosRequestDTO,
+    UpdateRepositoryRequestDTO,
+    CreateRepositoryRequestDTO,
     GetMembersRequestDTO,
     GetUnsubscribeMembersRequestDTO,
     UpdateUnsubscribeRequestDTO,
     GetAutoSendingMailsRequestDTO,
     GetAutoSendingMailRequestDTO,
+
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -537,6 +549,7 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+    // 정보관리 - 공지사항
     const postGetNotices = async (request: GetNoticesRequestDTO, page = 0, size = 10): Promise<GetNoticesResponse> => {
         const url = `/api/v1/cnsut/cms/boards/get-notices?page=${page}&size=${size}`;
         return postData<GetNoticesResponse>(url, request);
@@ -564,6 +577,49 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/boards/delete-notice`;
         return postData<any>(url, request);
     };
+
+    // 정보관리 - 자료실
+    const postGetDataRoom = async (request: GetDataRoomRequestDTO, page = 0, size = 10): Promise<GetDataRoomResponse> => {
+        const url = `/api/v1/cnsut/cms/boards/get-repositorys?page=${page}&size=${size}`;
+        return postData<GetDataRoomResponse>(url, request);
+    };
+
+    const postGetDataRoomDetail = async (request: GetDataRoomDetailRequestDTO): Promise<GetDataRoomDetailResponse> => {
+        const url = `/api/v1/cnsut/cms/boards/get-repository`;
+        return postData<GetDataRoomDetailResponse>(url, request);
+    };
+
+
+    const postGetRepositoryLink = async (request: GetRepositoryLinkRequestDTO): Promise<GetRepositoryLinkResponse> => {
+        const url = `/api/v1/cnsut/cms/boards/get-repository-link`;
+        return postData<GetRepositoryLinkResponse>(url, request);
+    };
+
+    const postUpdateRepositoryLink = async (request: UpdateRepositoryLinkRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/boards/update-repository-link`;
+        return postData<any>(url, request);
+    };
+
+    const postGetCodeInfos = async (request: GetCodeInfosRequestDTO): Promise<GetCodeInfosResponse> => {
+        const url = `/api/v1/cnsut/cms/codes/get-code-infos`;
+        return postData<GetCodeInfosResponse>(url, request);
+    };
+
+    const postCreateRepository = async (files: File[], request: CreateRepositoryRequestDTO): Promise<any> => {
+        const formData = createFormData(files, request, 'files');
+        const url = `/api/v1/cnsut/cms/boards/create-repository`;
+        return postData<any>(url, formData, 'multipart/form-data');
+    };
+
+    const postUpdateRepository = async (files: File[], request: UpdateRepositoryRequestDTO): Promise<any> => {
+        const formData = createFormData(files, request, 'files');
+        const url = `/api/v1/cnsut/cms/boards/update-repository`;
+        return postData<any>(url, formData, 'multipart/form-data');
+    };
+
+
+
+
 
 
     const createFormData = (file: File | File[], reqDTO: any, paramName:string = "files"): FormData => {
@@ -784,8 +840,13 @@ export const useApiAdvisorySystem = () => {
         postCreateNotice,
         postUpdateNotice,
         postDeleteNotice,
-
-        
+        postGetDataRoom,
+        postGetDataRoomDetail,
+        postGetRepositoryLink,
+        postUpdateRepositoryLink,
+        postGetCodeInfos,
+        postCreateRepository,
+        postUpdateRepository,
         postGetSurveys,
         postGetSurvey,
         postUpdateSurvey,

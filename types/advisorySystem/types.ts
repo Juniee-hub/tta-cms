@@ -822,21 +822,7 @@ export interface GetSurveyItemResponse {
     }[];
 }
 
-// 상담/메일관리 - 메일발송
-export interface Members {
-    memberId: string;
-    name: string;
-    email: string;
-    createdDate: string;
-}
-
-export interface GetMembersResponse extends PageableResponse {
-    content: Members[];
-}
-
-
-
-
+// 정보관리 - 자문사례관리
 export interface CaseManagement extends PageableResponse {
     caseId: number;
     displayOrder: number;
@@ -867,6 +853,7 @@ export interface GetCaseResponse {
     cates: CaseManagementCateList[];
 }
 
+// 정보관리 - 공지사항
 export interface GetNoticesResponse extends PageableResponse {
     content: Notices[];
 }
@@ -878,6 +865,7 @@ export interface Notices {
     updater: string;
     createdDate: string;
     updatedDate: string;
+    potShowFlag: string;
 }
 
 export interface GetNoticeResponse {
@@ -892,7 +880,81 @@ export interface GetNoticeResponse {
         fileId: number;
         fileName: string;
     }[];
+    showFlag: string;
 }
+
+// 정보관리 - 자료실
+export interface GetDataRoomResponse extends PageableResponse {
+    content: DataRoom[];
+}
+
+export interface GetDataRoomDetailResponse {
+    boardId: number;
+    mainCate: number;
+    mainCateName: string;
+    subCate: number;
+    subCateName: string;
+    title: string;
+    content: string;
+    publishedDate: string | null;
+    files: {
+        fileId: number;
+        fileName: string;
+    }[];
+    imageInfos: {
+        imageApi: string;
+        imageName: string;
+    }[];
+}
+
+export interface DataRoom {
+    siteCodeId: number;
+    siteCodeIdName: string;
+    boardType: number;
+    boardTypeName: string;
+    mainCate: number;
+    mainCateName: string;
+    subCate: number;
+    subCateName: string;
+    boardId: number;
+    title: string;
+    content: string;
+    publishedDate: string | null;
+    files: {
+        fileId: number;
+        fileName: string;
+    }[];
+    viewCount: number;
+}
+
+export interface GetRepositoryLinkResponse {
+    boardId: number;
+    siteCodeId: number;
+    siteCodeIdName: string;
+    boardType: number;
+    boardTypeName: string;
+    mainCate: number;
+    mainCateName: string;
+    url: string;
+}
+
+export type GetCodeInfosResponse = {
+    codeId: number;
+    codeNameKr: string;
+}[]
+
+// 상담/메일관리 - 메일발송
+export interface Members {
+    memberId: string;
+    name: string;
+    email: string;
+    createdDate: string;
+}
+
+export interface GetMembersResponse extends PageableResponse {
+    content: Members[];
+}
+
 
 // 상담/메일관리 - 수신거부 관리
 export interface GetUnsubscribeMembersResponse extends PageableResponse {
