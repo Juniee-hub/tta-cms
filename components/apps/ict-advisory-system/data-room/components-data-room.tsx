@@ -18,67 +18,6 @@ import 'flatpickr/dist/flatpickr.css';
 import { Korean } from "flatpickr/dist/l10n/ko.js";
 import { DEXT5Editor } from 'dext5editor-react';
 
-interface TableRecord {
-    number: string;
-    category: string;
-    title: string;
-    datePublication: string;
-    attachment: string;
-}
-
-const rowData = [
-    {
-        number: "번호",
-        category: "분류",
-        title: "제목",
-        datePublication: "발행일",
-        attachment: "첨부파일",
-    },
-    {
-        number: "번호",
-        category: "분류",
-        title: "제목",
-        datePublication: "발행일",
-        attachment: "첨부파일",
-    }, {
-        number: "번호",
-        category: "분류",
-        title: "제목",
-        datePublication: "발행일",
-        attachment: "첨부파일",
-    }, {
-        number: "번호",
-        category: "분류",
-        title: "제목",
-        datePublication: "발행일",
-        attachment: "첨부파일",
-    }, {
-        number: "번호",
-        category: "분류",
-        title: "제목",
-        datePublication: "발행일",
-        attachment: "첨부파일",
-    }, {
-        number: "번호",
-        category: "분류",
-        title: "제목",
-        datePublication: "발행일",
-        attachment: "첨부파일",
-    }, {
-        number: "번호",
-        category: "분류",
-        title: "제목",
-        datePublication: "발행일",
-        attachment: "첨부파일",
-    }, {
-        number: "번호",
-        category: "분류",
-        title: "제목",
-        datePublication: "발행일",
-        attachment: "첨부파일",
-    },
-];
-
 const menuTabs = [
     {
         label: '표준인포그래픽',
@@ -803,6 +742,11 @@ const DataRoomListTable = () => {
                                         </button>
                                         <form className="py-10">
                                             <>
+                                                {isEditing ? (
+                                                    <h1 className="mt-6 text-center text-2xl font-bold">자료실 수정</h1>
+                                                ) : (
+                                                    <h1 className="mt-6 text-center text-2xl font-bold">자료실 등록</h1>
+                                                )}
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <div className='flex gap-10'>
                                                         <div className="w-24 shrink-0 sm:w-20 flex items-center font-bold">

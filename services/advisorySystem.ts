@@ -51,6 +51,9 @@ import {
     GetUnsubscribeMembersResponse,
     GetAutoSendingMailsResponse,
     GetAutoSendingMailResponse,
+    GetPopupWindowResponse,
+    GetPopupWindowDetailResponse,
+    GetBannersResponse,
     GetSchedulesStatisticsResponse,
     GetCnsutsAppStatisticsResponse,
     GetRegionStatisticsResponse
@@ -130,6 +133,13 @@ import {
     UpdateUnsubscribeRequestDTO,
     GetAutoSendingMailsRequestDTO,
     GetAutoSendingMailRequestDTO,
+    GetPopupWindowRequestDTO,
+    UpdatePopupWindowRequestDTO,
+    CreatePopupWindowRequestDTO,
+    DeletePopupWindowRequestDTO,
+    GetPopupWindowDetailRequestDTO,
+    GetBannersRequestDTO,
+    CreateBannerRequestDTO,
     GetSchedulesStatisticsRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
@@ -635,12 +645,62 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, formData, 'multipart/form-data');
     };
 
+    // 정보관리 - 팝업창 관리
+    const postGetPopupWindow = async (request: GetPopupWindowRequestDTO, page = 0, size = 10): Promise<GetPopupWindowResponse> => {
+        const url = `/api/v1/cnsut/cms/popups/get-popups?page=${page}&size=${size}`;
+        return postData<GetPopupWindowResponse>(url, request);
+    };
+
+    const postGetPopupWindowDetail = async (request: GetPopupWindowDetailRequestDTO): Promise<GetPopupWindowDetailResponse> => {
+        const url = `/api/v1/cnsut/cms/popups/get-popup`;
+        return postData<GetPopupWindowDetailResponse>(url, request);
+    };
+    
+    const postCreatePopupWindow = async (file: File, request: CreatePopupWindowRequestDTO): Promise<any> => {
+        const formData = createFormData(file, request, 'files');
+        const url = `/api/v1/cnsut/cms/popups/create-popup`;
+        return postData<any>(url, formData, 'multipart/form-data');
+    };
+
+    const postUpdatePopupWindow = async (file: File | null, request: UpdatePopupWindowRequestDTO): Promise<any> => {
+        const formData = createFormData(file, request, 'files');
+        const url = `/api/v1/cnsut/cms/popups/update-popup`;
+        return postData<any>(url, formData, 'multipart/form-data');
+    };
+    
+    const postDeletePopupWindow = async (request: DeletePopupWindowRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/popups/delete-popup`;
+        return postData<any>(url, request);
+    };
+
+    const getPopupImage = async (fileId: number): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/popups/file/${fileId}`;
+        return getImageFile<Blob>(url);
+    };
+    
+    // 정보관리 - 서브배너 관리
+    const postGetBanners = async (request: GetBannersRequestDTO, page = 0, size = 10): Promise<GetBannersResponse> => {
+        const url = `/api/v1/cnsut/cms/banners/get-banners?page=${page}&size=${size}`;
+        return postData<GetBannersResponse>(url, request);
+    };
+    
+    const postCreateBanner = async (request: CreateBannerRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/banners/create-banner`;
+        return postData<any>(url, request);
+    };
+
+    // const postUpdateBanner = async (request: UpdateBannerRequestDTO): Promise<any> => {
+    //     const url = `/api/v1/cnsut/cms/banners/update-banner`;
+    //     return postData<any>(url, request);
+    // };
+
+    // const postDeleteBanner = async (request: DeleteBannerRequestDTO): Promise<any> => {
+    //     const url = `/api/v1/cnsut/cms/banners/delete-banner`;
+    //     return postData<any>(url, request);
+    // };
 
 
-
-
-
-    const createFormData = (file: File | File[], reqDTO: any, paramName:string = "files"): FormData => {
+    const createFormData = (file: File | File[] | null, reqDTO: any, paramName:string = "files"): FormData => {
         const formData = new FormData();
 
         // Append the file(s)
@@ -865,6 +925,16 @@ export const useApiAdvisorySystem = () => {
         postGetCodeInfos,
         postCreateRepository,
         postUpdateRepository,
+        postGetPopupWindow,
+        postGetPopupWindowDetail,
+        postCreatePopupWindow,
+        postUpdatePopupWindow,
+        postDeletePopupWindow,
+        getPopupImage,
+        postGetBanners,
+        postCreateBanner,
+        // postUpdateBanner,
+        // postDeleteBanner,
         postGetSurveys,
         postGetSurvey,
         postUpdateSurvey,

@@ -982,6 +982,58 @@ export type GetCodeInfosResponse = {
     codeNameKr: string;
 }[]
 
+
+// 정보관리 - 팝업창 관리
+export interface GetPopupWindowResponse extends PageableResponse {
+    content: PopupWindow[];
+}
+
+export interface PopupWindow {
+    popupId: number;
+    siteCodeId: number;
+    siteCodeIdName: string;
+    title: string;
+    startDate: string;
+    endDate: string;
+    url: string;
+    activeFlag: string;
+}
+
+export interface GetPopupWindowDetailResponse {
+    popupId: number;
+    siteCodeId: number;
+    siteCodeIdName: string;
+    title: string;
+    url: string;
+    positionX: number;
+    positionY: number;
+    sizeWidth: number;
+    sizeHeight: number;
+    startDate: string;
+    endDate: string;
+    notAgainFlag: string;
+    activeFlag: string;
+    content: string;
+    imageInfoList: {
+        imageApi: string;
+        imageName: string;
+    }[];
+}
+
+// 정보관리 - 서브배너 관리
+export interface GetBannersResponse extends PageableResponse {
+    content: Banners[];
+}
+
+export interface Banners {
+    bannerId: number;
+    title: string;
+    url: string;
+    activeFlag: string;
+    displayOrder: number;
+}
+
+
 // 상담/메일관리 - 메일발송
 export interface Members {
     memberId: string;
