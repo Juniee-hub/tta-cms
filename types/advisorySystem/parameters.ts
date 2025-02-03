@@ -378,10 +378,68 @@ export interface UpdateRepositoryRequestDTO {
     deleteFileIds: number[];
 }
 
+// 정보관리 - 팝업창 관리
+export interface GetPopupWindowRequestDTO {
+    siteCodeId: number;
+    title: string;
+    startDate: string;
+    endDate: string;
+    url: string;
+    activeFlag: string;
+}
 
+export interface GetPopupWindowDetailRequestDTO {
+    popupId: number;
+}
 
+export interface CreatePopupWindowRequestDTO {
+    siteCodeId: number;
+    title: string;
+    url: string;
+    positionX: number;
+    positionY: number;
+    sizeWidth: number;
+    sizeHeight: number;
+    startDate: string;
+    endDate: string;
+    notAgainFlag: string;
+    activeFlag: string;
+    content: string;
+}
 
+export interface UpdatePopupWindowRequestDTO {
+    popupId: number;
+    title: string;
+    url: string;
+    positionX: number;
+    positionY: number;
+    sizeWidth: number;
+    sizeHeight: number;
+    startDate: string;
+    endDate: string;
+    notAgainFlag: string;
+    activeFlag: string;
+    content: string;
+    deleteFileIds: number[];
+}
 
+export interface DeletePopupWindowRequestDTO {
+    popupId: number;
+}
+
+// 정보관리 - 서브배너 관리
+export interface GetBannersRequestDTO {
+    title: string;
+    url: string;
+}
+
+export interface CreateBannerRequestDTO {
+    siteCodeId: number;
+    title: string;
+    url: string;
+    activeFlag: string;
+    displayOrder: number;
+}
 
 
 // 자문관리-설문관리
