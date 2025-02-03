@@ -51,6 +51,9 @@ import {
     GetUnsubscribeMembersResponse,
     GetAutoSendingMailsResponse,
     GetAutoSendingMailResponse,
+    GetSchedulesStatisticsResponse,
+    GetCnsutsAppStatisticsResponse,
+    GetRegionStatisticsResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -127,7 +130,7 @@ import {
     UpdateUnsubscribeRequestDTO,
     GetAutoSendingMailsRequestDTO,
     GetAutoSendingMailRequestDTO,
-
+    GetSchedulesStatisticsRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -285,6 +288,11 @@ export const useApiAdvisorySystem = () => {
         return postData<GetExpertsListResponse>(url, request);
     };
 
+    const postGetSchedulesStatistics = async (request: GetSchedulesStatisticsRequestDTO): Promise<GetSchedulesStatisticsResponse> => {
+        const url = `/api/v1/cnsut/cms/schedules/get-schedules-statistics`;
+        return postData<GetSchedulesStatisticsResponse>(url, request);
+    };
+
     // 자문관리-신청자문관리
     const postDownloadCnsutUnitExcel = async (request: CnsutIdRequestDTO): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/consultations/download-cnsuts-unit-excel`;
@@ -428,6 +436,16 @@ export const useApiAdvisorySystem = () => {
     const postGetCnsutChangeManager = async (request: CnsutIdRequestDTO): Promise<GetCnsutChangeManagerResponse> => {
         const url = `/api/v1/cnsut/cms/consultations/get-change-manager`;
         return postData<GetCnsutChangeManagerResponse>(url, request);
+    };
+
+    const postGetCnsutsAppStatistics = async (request: GetCnsutAppRequestDTO): Promise<GetCnsutsAppStatisticsResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/get-cnsuts-app-statistics`;
+        return postData<GetCnsutsAppStatisticsResponse>(url, request);
+    };
+    
+    const postGetRegionStatistics = async (request: any = {}): Promise<GetRegionStatisticsResponse> => {
+        const url = `/api/v1/cnsut/cms/consultations/get-region-statistics`;
+        return postData<GetRegionStatisticsResponse>(url, request);
     };
     
     // 자문관리-중단자문관리
@@ -865,6 +883,9 @@ export const useApiAdvisorySystem = () => {
         postGetAutoSendingMails,
         postGetAutoSendingMail,
         postDeleteAutoMail,
+        postGetSchedulesStatistics,
+        postGetCnsutsAppStatistics,
+        postGetRegionStatistics,
     };
 };
 
