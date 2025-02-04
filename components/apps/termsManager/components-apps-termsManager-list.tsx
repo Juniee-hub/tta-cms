@@ -22,7 +22,7 @@ const rowData = [
 
 const defaultValue = {
     privacyPolicyId: 0,
-    siteCodeId: 1,
+    siteCodeId: 2,
     siteNameEng: '',
     title: '',
     content: '',
@@ -79,7 +79,7 @@ const TermsManagerListTable = () => {
         }
 
         const requestData: PrivacysRequest = {
-            siteCodeId: 1,
+            siteCodeId: 2,
             searchType: searchType,
             keyword: keyword,
         };
@@ -94,10 +94,14 @@ const TermsManagerListTable = () => {
         }
     };
 
+    // useEffect(() => {
+    //     setPage(1);
+    //     fetchPrivacys(searchtype, search, 1);
+    // }, [search, searchtype]);
+
     useEffect(() => {
-        setPage(1);
-        fetchPrivacys(searchtype, search, 1);
-    }, [search, searchtype]);
+        fetchPrivacys(searchtype, search, page);
+    }, [page]);
 
     useEffect(() => {
         let previousContent = '';
@@ -265,14 +269,18 @@ const TermsManagerListTable = () => {
                 <div className="datatables">
                     <DataTable<PrivacyPolicy>
                         className="table-hover whitespace-nowrap"
+                        withTableBorder={true}
+                        withColumnBorders
+                        striped
+                        highlightOnHover
                         records={privacys}
                         columns={[
                             {
-                                accessor: 'index',
+                                accessor: 'rowNum',
                                 title: '순번',
                                 sortable: false,
                                 textAlign: 'center',
-                                render: (_: PrivacyPolicy, index: number) => <span>{(page - 1) * pageSize + index + 1}</span>,
+                                // render: (_: PrivacyPolicy, index: number) => <span>{(page - 1) * pageSize + index + 1}</span>,
                             },
                             {
                                 accessor: 'title',
@@ -312,12 +320,11 @@ const TermsManagerListTable = () => {
                                 ),
                             },
                         ]}
-                        highlightOnHover
-                        minHeight={250}
                         totalRecords={totalRecords}
                         recordsPerPage={pageSize}
                         page={page}
                         onPageChange={setPage}
+                        minHeight={250}
                     />
 
                     <Transition appear show={modal3} as={Fragment}>
