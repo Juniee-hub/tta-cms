@@ -221,7 +221,7 @@ const EmployeeAccessListTable = () => {
                             {
                                 accessor: 'order',
                                 title: '순번',
-                                sortable: true,
+                                 // sortable: true,
                                 textAlign: 'center',
                             },
                             {

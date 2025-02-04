@@ -218,12 +218,12 @@ const MainManagerListTable = () => {
                                 {
                                     accessor: 'number',
                                     title: '번호',
-                                    sortable: true,
+                                     // sortable: true,
                                 },
                                 {
                                     accessor: 'title',
                                     title: '제목',
-                                    sortable: true,
+                                     // sortable: true,
                                     render: (row) => (
                                         <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
                                             {row.title}
@@ -233,22 +233,22 @@ const MainManagerListTable = () => {
                                 {
                                     accessor: 'division',
                                     title: '구분',
-                                    sortable: true,
+                                     // sortable: true,
                                 },
                                 {
                                     accessor: 'order',
                                     title: '순번',
-                                    sortable: true,
+                                     // sortable: true,
                                 },
                                 {
                                     accessor: 'processingStatus',
                                     title: '반려여부',
-                                    sortable: true,
+                                     // sortable: true,
                                 },
                                 {
                                     accessor: 'registrationDate',
                                     title: '등록일',
-                                    sortable: true,
+                                     // sortable: true,
                                 }
                             ]}
                         />

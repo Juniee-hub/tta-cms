@@ -382,7 +382,7 @@ const RoadmapStrategyMapList = () => {
                             },
                             {
                                 accessor: 'title',
-                                title: '제목',
+                                title: <div style={{ textAlign: 'center' }}>제목</div>,
                                 render: (row) => (
                                     <div 
                                         className="cursor-pointer font-bold text-primary hover:text-blue-700" 
@@ -391,7 +391,7 @@ const RoadmapStrategyMapList = () => {
                                         {row.title}
                                     </div>
                                 ),
-                                textAlign: 'center',
+                                textAlign: 'left',
                             },
                             {
                                 accessor: 'publishedDate',

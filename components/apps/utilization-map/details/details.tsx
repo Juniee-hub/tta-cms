@@ -434,9 +434,9 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                         },
                         {
                             accessor: 'title',
-                            title: '제목',
-                            textAlign: 'center',
-                            width: '50%',
+                            title: <div style={{ textAlign: 'center' }}>제목</div>,
+                            textAlign: 'left',
+                            // width: '50%',
                             render: (row: any) => (
                                 <div className="cursor-pointer text-primary hover:text-blue-600" onClick={() => openEditDialogDetail(row)}>
                                     {row.title}

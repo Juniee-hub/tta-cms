@@ -356,11 +356,13 @@ const ExpertListTable = () => {
                                         accessor: 'rowNum',
                                         title: '번호',
                                         sortable: false,
+                                        textAlign: 'center',
                                     },
                                     {
                                         accessor: 'name',
                                         title: '성명',
                                         sortable: false,
+                                        textAlign: 'center',
                                         render: (row) => (
                                             <div className="cursor-pointer text-blue-600 hover:text-blue-800"
                                                 onClick={() => handleRowClick(row)}>
@@ -372,27 +374,32 @@ const ExpertListTable = () => {
                                         accessor: 'username',
                                         title: '아이디',
                                         sortable: false,
+                                        textAlign: 'center',
                                     },
                                     {
                                         accessor: 'currentWorkplace',
                                         title: '소속',
                                         sortable: false,
+                                        textAlign: 'center',
                                     },
                                     {
                                         accessor: 'position',
                                         title: '직위',
                                         sortable: false,
+                                        textAlign: 'center',
                                     },
 
                                     {
                                         accessor: 'cateNm',
                                         title: '대분류',
                                         sortable: false,
+                                        textAlign: 'center',
                                     },
                                     {
                                         accessor: 'category',
                                         title: '휴대폰',
                                         sortable: false,
+                                        textAlign: 'center',
                                         render: (row) => (
                                             <div>
                                                 {`${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`}
@@ -403,6 +410,7 @@ const ExpertListTable = () => {
                                         accessor: 'email',
                                         title: '이메일',
                                         sortable: false,
+                                        textAlign: 'center',
                                         render: (row) => (
                                             <div>
                                                 {`${row.emailHead}@${row.emailTail}`}
@@ -413,26 +421,31 @@ const ExpertListTable = () => {
                                         accessor: 'approvalDate',
                                         title: '승인일자',
                                         sortable: false,
+                                        textAlign: 'center',
                                     },
                                     {
                                         accessor: 'publicFlag',
                                         title: '외부공개여부',
                                         sortable: false,
+                                        textAlign: 'center',
                                     },
                                     {
                                         accessor: 'expertType',
                                         title: '전문가',
                                         sortable: false,
+                                        textAlign: 'center',
                                     },
                                     {
                                         accessor: 'typeNm',
                                         title: '구분',
                                         sortable: false,
+                                        textAlign: 'center',
                                     },
                                     {
                                         accessor: 'historyManagement',
                                         title: '이력관리',
                                         sortable: false,
+                                        textAlign: 'center',
                                         render: (row) => (
                                             <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => {
                                                 handleRowClickLog(row);
@@ -445,6 +458,7 @@ const ExpertListTable = () => {
                                         accessor: 'selection',
                                         title: '선택',
                                         sortable: false,
+                                        textAlign: 'center',
                                         render: (row) => (
                                             <div className="flex items-center justify-center">
                                                 <input 

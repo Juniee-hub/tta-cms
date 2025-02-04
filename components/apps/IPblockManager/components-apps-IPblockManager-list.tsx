@@ -287,21 +287,21 @@ const IPblockManagerListTable = () => {
                             {
                                 accessor: 'name',
                                 title: '관리용 이름',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('name'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'ipAddr',
                                 title: 'IP주소',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('modificipationDate'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'permitFlag',
                                 title: '허용/차단 여부',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('permitFlag'),
                                 textAlign: 'center',
                                 render: ({ permitFlag }: any) => (permitFlag === 'Y' ? '허용' : permitFlag === 'N' ? '차단' : ''),
@@ -309,7 +309,7 @@ const IPblockManagerListTable = () => {
                             {
                                 accessor: 'edit',
                                 title: '수정',
-                                sortable: true,
+                                 // sortable: true,
                                 textAlign: 'center',
                                 render: ({ ipId }: any) => (
                                     <div className="flex justify-center">

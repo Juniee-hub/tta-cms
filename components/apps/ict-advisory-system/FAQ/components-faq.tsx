@@ -184,12 +184,12 @@ const FAQListTable = () => {
                             {
                                 accessor: 'no',
                                 title: 'No',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'title',
                                 title: '제목',
-                                sortable: true,
+                                 // sortable: true,
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
                                         {row.title as ReactNode}
@@ -199,17 +199,17 @@ const FAQListTable = () => {
                             {
                                 accessor: 'attachment',
                                 title: '첨부파일',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'createdDate',
                                 title: '작성일',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'views',
                                 title: '조회수',
-                                sortable: true,
+                                 // sortable: true,
                             },
                         ]}
                         highlightOnHover

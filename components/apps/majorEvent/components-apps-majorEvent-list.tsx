@@ -202,7 +202,7 @@ const MajorEventListTable = () => {
                         {
                             accessor: 'siteNameEng',
                             title: '사이트명',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                             render: (record) => (
                                 <div className="flex justify-center">
@@ -215,7 +215,7 @@ const MajorEventListTable = () => {
                         {
                             accessor: 'showFlag',
                             title: '표출여부',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                         },
                         {
@@ -390,13 +390,13 @@ const MajorEventListTable = () => {
                                                     {
                                                         accessor: 'siteNameEng',
                                                         title: '사이트명',
-                                                        sortable: true,
+                                                         // sortable: true,
                                                         textAlign: 'center',
                                                     },
                                                     {
                                                         accessor: 'title',
                                                         title: '표출기간',
-                                                        sortable: true,
+                                                         // sortable: true,
                                                         textAlign: 'center',
                                                         render: (record: StdSchedule) => {
                                                             const startDate = new Date(record.startDate).toLocaleDateString('ko-KR', {
@@ -415,7 +415,7 @@ const MajorEventListTable = () => {
                                                     {
                                                         accessor: 'potShowFlag',
                                                         title: '표출여부',
-                                                        sortable: true,
+                                                         // sortable: true,
                                                         textAlign: 'center',
                                                         render: (record) => <span className="font-bold">{record.potShowFlag}</span>,
                                                     },

@@ -317,13 +317,13 @@ const UtilizationMap = () => {
                             { accessor: 'version', title: '버전', textAlign: 'center', width: '10%' },
                             {
                                 accessor: 'title',
-                                title: '제목',
+                                title: <div style={{ textAlign: 'center' }}>제목</div>,
                                 render: (row) => (
                                     <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => handleTitleClick(row)}>
                                         {row.title}
                                     </div>
                                 ),
-                                textAlign: 'center',
+                                textAlign: 'left',
                                 width: '50%'
                             },
                             {

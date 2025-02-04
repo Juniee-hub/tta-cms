@@ -460,8 +460,8 @@ const PopupWindownManagerListTable = () => {
                             },
                             {
                                 accessor: 'title',
-                                title: '제목',
-                                textAlign: 'center',
+                                title: <div style={{ textAlign: 'center' }}>제목</div>,
+                                textAlign: 'left',
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleEditClick(row)}>
                                         {row.title as ReactNode}

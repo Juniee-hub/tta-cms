@@ -312,6 +312,11 @@ const ComponentsCorporateManager = () => {
                                     title: '수정일',
                                     sortable: false,
                                     textAlign: 'center',
+                                    render: (row) => (
+                                        <div>
+                                            {row.updatedDate.split("T")[0]}
+                                        </div>
+                                    ),
                                     // hidden: hideCols.includes('activate'),
                                 },
                                 {

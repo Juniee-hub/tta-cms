@@ -311,21 +311,21 @@ const PopUpsListTable = () => {
                             {
                                 accessor: 'title',
                                 title: '타이틀',
-                                sortable: true,
+                                // sortable: true,
                                 hidden: hideCols.includes('title'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'displayOrder',
                                 title: '우선순위',
-                                sortable: true,
+                                // sortable: true,
                                 hidden: hideCols.includes('displayOrder'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'dueDate',
                                 title: '표출기간',
-                                sortable: true,
+                                // sortable: true,
                                 textAlign: 'center',
                                 render: (record: PopupInfo) => {
                                     const startDate = new Date(record.createdDate).toLocaleDateString('ko-KR', {
@@ -344,14 +344,14 @@ const PopUpsListTable = () => {
                             {
                                 accessor: 'activeFlag',
                                 title: '활성화 여부',
-                                sortable: true,
+                                // sortable: true,
                                 textAlign: 'center',
                                 render: (record) => <span className="font-bold">{record.activeFlag as React.ReactNode}</span>,
                             },
                             {
                                 accessor: 'createdDate',
                                 title: '등록일',
-                                sortable: true,
+                                // sortable: true,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
                                 render: (row) => row.createdDate?.split('T')[0], // 날짜만 추출
@@ -359,7 +359,7 @@ const PopUpsListTable = () => {
                             {
                                 accessor: 'endDate',
                                 title: '마지막 수정일',
-                                sortable: true,
+                                // sortable: true,
                                 hidden: hideCols.includes('endDate'),
                                 textAlign: 'center',
                                 render: (row) => row.endDate?.split('T')[0], // 날짜만 추출

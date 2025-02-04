@@ -284,15 +284,15 @@ const TermsManagerListTable = () => {
                             },
                             {
                                 accessor: 'title',
-                                title: '제목',
-                                sortable: true,
+                                title: <div style={{ textAlign: 'center' }}>제목</div>,
+                                // sortable: true,
                                 hidden: hideCols.includes('title'),
-                                textAlign: 'center',
+                                textAlign: 'left',
                             },
                             {
                                 accessor: 'createdDate',
                                 title: '등록일',
-                                sortable: true,
+                                // sortable: true,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
                                 render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
@@ -300,7 +300,7 @@ const TermsManagerListTable = () => {
                             {
                                 accessor: 'updatedDate',
                                 title: '수정일',
-                                sortable: true,
+                                // sortable: true,
                                 hidden: hideCols.includes('updatedDate'),
                                 textAlign: 'center',
                                 render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
@@ -308,7 +308,7 @@ const TermsManagerListTable = () => {
                             {
                                 accessor: 'edit',
                                 title: '수정',
-                                sortable: true,
+                                // sortable: true,
                                 hidden: hideCols.includes('edit'),
                                 textAlign: 'center',
                                 render: (record: PrivacyPolicy) => (

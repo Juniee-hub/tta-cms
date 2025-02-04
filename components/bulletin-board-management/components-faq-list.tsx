@@ -420,9 +420,9 @@ const ComponentsFaqList = () => {
                         },
                         {
                             accessor: 'title',
-                            title: '제목',
+                            title: <div style={{ textAlign: 'center' }}>제목</div>,
                             sortable: false,
-                            textAlign: 'center',
+                            textAlign: 'left',
                             hidden: hideCols.includes('title'),
                         },
                         {

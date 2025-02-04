@@ -315,8 +315,8 @@ const SubbannerManagerListTable = () => {
                             },
                             {
                                 accessor: 'title',
-                                title: '배너명',
-                                textAlign: 'center',
+                                title: <div style={{ textAlign: 'center' }}>배너명</div>,
+                                textAlign: 'left',
                                 // sortable: true,
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>

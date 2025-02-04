@@ -288,8 +288,8 @@ const AnnouncementListTable = () => {
                             },
                             {
                                 accessor: 'title',
-                                title: '제목',
-                                textAlign: 'center',
+                                title: <div style={{ textAlign: 'center' }}>제목</div>,
+                                textAlign: 'left',
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
                                         {row.title as ReactNode}
@@ -305,6 +305,11 @@ const AnnouncementListTable = () => {
                                 accessor: 'createdDate',
                                 title: '등록일',
                                 textAlign: 'center',
+                                render: (row) => (
+                                    <div>
+                                        {row.createdDate.split('T')[0]}
+                                    </div>
+                                ),
                             },
                             {
                                 accessor: 'potShowFlag',

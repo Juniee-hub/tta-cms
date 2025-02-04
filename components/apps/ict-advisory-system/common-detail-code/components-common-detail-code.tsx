@@ -199,12 +199,12 @@ const CommonDetailCodeListTable = () => {
                             {
                                 accessor: 'number',
                                 title: '번호',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'codeId',
                                 title: '코드ID',
-                                sortable: true,
+                                 // sortable: true,
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
                                         {row.codeId as ReactNode}
@@ -214,17 +214,17 @@ const CommonDetailCodeListTable = () => {
                             {
                                 accessor: 'upCode',
                                 title: '상세코드',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'codeName',
                                 title: '코드이름',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'isActive',
                                 title: '사용여부',
-                                sortable: true,
+                                 // sortable: true,
                             },
                         ]}
                         highlightOnHover

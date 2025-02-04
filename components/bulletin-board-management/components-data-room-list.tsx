@@ -486,10 +486,10 @@ const ComponentsDataRoomList = () => {
                             },
                             {
                                 accessor: 'title',
-                                title: '제목',
+                                title: <div style={{ textAlign: 'center' }}>제목</div>,
                                 sortable: false,
-                                hidden: hideCols.includes('category'),
-                                textAlign: 'center',
+                                hidden: hideCols.includes('title'),
+                                textAlign: 'left',
                             },
                             {
                                 accessor: 'createdDate',

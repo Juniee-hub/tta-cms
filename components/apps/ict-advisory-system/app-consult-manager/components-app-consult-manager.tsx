@@ -730,9 +730,9 @@ const AppConsultManagerListTable = () => {
                                 },
                                 {
                                     accessor: 'applicationTitle',
-                                    title: '신청주제',
+                                    title: <div style={{ textAlign: 'center' }}>신청주제</div>,
                                     sortable: false,
-                                    textAlign: 'center',
+                                    textAlign: 'left',
                                 },
                                 {
                                     accessor: 'createdDate',
