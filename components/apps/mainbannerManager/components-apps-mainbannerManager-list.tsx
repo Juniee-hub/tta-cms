@@ -36,6 +36,7 @@ const MainBannerListTable = () => {
         displayOrder: 1,
         contents: ['', '', ''],
         deleteContentIds: [],
+        imageUrl: '',
     };
 
     const fetchBanners = async () => {
@@ -265,7 +266,14 @@ const MainBannerListTable = () => {
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>, index: number) => {
         const newTextValues = [...formData.contents];
-        newTextValues[index] = e.target.value;
+        if (typeof newTextValues[index] === 'string') {
+            newTextValues[index] = e.target.value;
+        } else {
+            newTextValues[index] = {
+                ...newTextValues[index],
+                contentName: e.target.value
+            };
+        }
         setFormData((prev) => ({
             ...prev,
             contents: newTextValues,
@@ -519,7 +527,13 @@ const MainBannerListTable = () => {
                                                                 텍스트{index + 1}
                                                             </label>
                                                             <div className="mb-4 flex flex-1 gap-5 sm:flex md:gap-2">
-                                                                <input type="text" placeholder="추가 텍스트 입력" className="form-input pr-10" value={value.contentName} onChange={(e) => handleChange(e, index)} />
+                                                                <input 
+                                                                    type="text" 
+                                                                    placeholder="추가 텍스트 입력" 
+                                                                    className="form-input pr-10" 
+                                                                    value={typeof value === 'string' ? value : value.contentName || ''} 
+                                                                    onChange={(e) => handleChange(e, index)} 
+                                                                />
                                                                 {index >= 3 ? (
                                                                     <button
                                                                         type="button"
@@ -572,7 +586,8 @@ const MainBannerListTable = () => {
                                                                 placeholder="선택된 파일이 없습니다."
                                                                 readOnly
                                                                 className={`form-input rounded-l-none ${file && 'rounded-none'}`}
-                                                                value={file ? file.name : ''}
+                                                                // value={file ? file.name : ''}
+                                                                value={file ? '이미지 업로드 완료' : ''}
                                                             />
                                                             {file && (
                                                                 <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>

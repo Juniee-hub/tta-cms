@@ -109,6 +109,7 @@ export interface StdScheduleSite {
     displayOrder: number;
     siteCodeId: number;
     siteNameEng: string;
+    siteNameKr: string;
     showFlag: string;
 }
 
