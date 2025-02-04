@@ -1046,6 +1046,21 @@ export interface GetMembersResponse extends PageableResponse {
     content: Members[];
 }
 
+export interface MailTemplate {
+    mailTemplateId: number;
+    title: string;
+    content: string;
+}
+
+export interface GetMailTemplatesResponse extends PageableResponse {
+    content: MailTemplate[];
+}
+
+export interface GetAdminInfoResponse {
+    email: string;
+    name: string;
+}
+
 
 // 상담/메일관리 - 수신거부 관리
 export interface GetUnsubscribeMembersResponse extends PageableResponse {

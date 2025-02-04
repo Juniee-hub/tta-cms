@@ -56,7 +56,9 @@ import {
     GetBannersResponse,
     GetSchedulesStatisticsResponse,
     GetCnsutsAppStatisticsResponse,
-    GetRegionStatisticsResponse
+    GetRegionStatisticsResponse,
+    GetMailTemplatesResponse,
+    GetAdminInfoResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -129,6 +131,7 @@ import {
     UpdateRepositoryRequestDTO,
     CreateRepositoryRequestDTO,
     GetMembersRequestDTO,
+    GetMailTemplatesRequestDTO,
     GetUnsubscribeMembersRequestDTO,
     UpdateUnsubscribeRequestDTO,
     GetAutoSendingMailsRequestDTO,
@@ -227,7 +230,7 @@ export const useApiAdvisorySystem = () => {
 
     const postUpdateExpertStatus = async (request: UpdateExpertStatusRequestDTO): Promise<any> => {
         const url = `/api/v1/cnsut/cms/experts/update-expert-status`;
-        return postData<any>(url, request);
+        return postData<any>(url, request); 
     };
 
     const postUpdateExpertAdditionalInfo = async (request: UpdateExpertAdditionalInfoRequestDTO): Promise<any> => {
@@ -809,6 +812,22 @@ export const useApiAdvisorySystem = () => {
         return postData<Blob>(url, request);
     };
 
+    const postGetMailTemplates = async (request: GetMailTemplatesRequestDTO, page = 0, size = 20): Promise<GetMailTemplatesResponse> => {
+        const url = `/api/v1/cnsut/cms/mail/get-mail-templates?page=${page}&size=${size}`;
+        return postData<GetMailTemplatesResponse>(url, request);
+    };
+
+    const getAdminInfo = async (): Promise<GetAdminInfoResponse> => {
+        const url = '/api/v1/cnsut/cms/mail/get-admin-info';
+        return postData<GetAdminInfoResponse>(url, {});
+    };
+
+    const getAdminInfos = async (): Promise<GetAdminInfoResponse> => {
+        const url = '/api/v1/cnsut/cms/mail/get-admin-infos';
+        return postData<GetAdminInfoResponse>(url, {});
+    };
+    
+
     const postUpdateUnsubscribe = async (request: UpdateUnsubscribeRequestDTO): Promise<any> => {
         const url = `/api/v1/cnsut/cms/mail/update-unsubscribe`;
         return postData<any>(url, request);
@@ -956,6 +975,9 @@ export const useApiAdvisorySystem = () => {
         postGetSchedulesStatistics,
         postGetCnsutsAppStatistics,
         postGetRegionStatistics,
+        postGetMailTemplates,
+        getAdminInfo,
+        getAdminInfos,
     };
 };
 
