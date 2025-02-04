@@ -18,6 +18,15 @@ import ComponentsFaqEdit from './components-faq-edit';
 import { FaqFormType } from '@/types/bulletin-board/schema';
 import TableEmpty from '../TableEmpty';
 import { Korean } from "flatpickr/dist/l10n/ko.js";
+
+
+const cols = [
+    { accessor: 'title', title: '제목' },
+    { accessor: 'content', title: '내용' },
+    { accessor: 'creator', title: '작성자' },
+    { accessor: 'CREATED_DATE', title: '등록일' },
+];
+
 const ComponentsFaqList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
@@ -52,36 +61,41 @@ const ComponentsFaqList = () => {
     const [checkmodal, setModalCheck] = useState(false);
     const [deletemode, setDeleteMode] = useState(false);
     const [createmode, setCreateMode] = useState(false);
-    const [startDate, setStartDate] = useState<Date | null>(new Date());
-    const [endDate, setEndDate] = useState<Date | null>(new Date());
+    const [startDate, setStartDate] = useState<Date | null>(null);
+    const [endDate, setEndDate] = useState<Date | null>(null);
     const [updateModal, setUpdateModal] = useState(false);
+
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+
+    const { toast } = useToast();
+    const { postGetAnswers, postGetBoards, postGetBoard, postDeleteBoard, postCreateFaq, postUpdateFaq, postGetFaqClass } = useApiPortals();
+    const [modeEdit, setModeEdit] = useState<boolean>(false);
+    const [faqClasses, setFaqClasses] = useState<any>([]); // FAQ Class 목록 상태
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
         setDeleteMode(false);
         setCreateMode(false);
 
-        if (keyword === null) {
-            setSearchType(null);
-            searchType = null;
-        }
-        if (searchType === "CREATED_DATE" && (!startDate || !endDate)) {
-            setSearchType(null);
-            searchType = null;
+        if (keyword === '' && searchType !== "CREATED_DATE") {
+            searchType = '';
         }
 
+        if (searchType === "CREATED_DATE" && (!startDate || !endDate)) {
+            searchType = '';
+            keyword = '';
+        }
+
+        const requestData = {
+            siteCodeId: 2,
+            boardType: 13,
+            searchType: searchType,
+            keyword: keyword,
+            startDate: startDate ? new Date(startDate.getTime() + (9 * 60 * 60 * 1000)).toISOString().split('T')[0] + 'T00:00:00' : null,
+            endDate: endDate ? new Date(endDate.getTime() + (9 * 60 * 60 * 1000)).toISOString().split('T')[0] + 'T23:59:59' : null
+        };
+
         try {
-            const response = await postGetBoards(
-                {
-                    siteCodeId: 2,
-                    boardType: 13,
-                    searchType: searchType,
-                    keyword: keyword,
-                    startDate: startDate ? new Date(startDate.getTime() + (9 * 60 * 60 * 1000)).toISOString().split('T')[0] + 'T00:00:00' : null,
-                    endDate: endDate ? new Date(endDate.getTime() + (9 * 60 * 60 * 1000)).toISOString().split('T')[0] + 'T23:59:59' : null        
-                },
-                page - 1,
-                pageSize
-            );
+            const response = await postGetBoards(requestData, page - 1, pageSize);
             const sortedResponse = response.content
                 .map((data, index) => ({
                     ...data,
@@ -93,6 +107,19 @@ const ComponentsFaqList = () => {
             console.error('Error fetching board data:', error);
         }
     };
+
+    useEffect(() => {
+        if (searchtype === 'CREATED_DATE') {
+            setStartDate(new Date());
+            setEndDate(new Date());
+            setSearch('');
+        } else {
+            setStartDate(null);
+            setEndDate(null);
+        }
+
+    }, [searchtype]);
+
     
     const handleGetBoard = async (boardId: number) => {
         try {
@@ -136,19 +163,6 @@ const ComponentsFaqList = () => {
         setParams((prevParams) => ({ ...prevParams, [id]: value }));
     };
 
-
-    const cols = [
-        { accessor: 'title', title: '제목' },
-        { accessor: 'content', title: '내용' },
-        { accessor: 'creator', title: '작성자' },
-        { accessor: 'CREATED_DATE', title: '등록일' },
-    ];
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
-
-    const { toast } = useToast();
-    const { postGetAnswers, postGetBoards, postGetBoard, postDeleteBoard, postCreateFaq, postUpdateFaq, postGetFaqClass } = useApiPortals();
-    const [modeEdit, setModeEdit] = useState<boolean>(false);
-    const [faqClasses, setFaqClasses] = useState<any>([]); // FAQ Class 목록 상태
 
     // const [answers, setAnswers] = useState<Answer[]>([]);
     // const [answersDetail, setAnswersDetail] = useState<Answer>();
@@ -272,10 +286,10 @@ const ComponentsFaqList = () => {
                             value={searchtype}
                             onChange={(e) => {
                                 setSearchType(e.target.value);
-                                if(e.target.value !== 'CREATED_DATE') {
-                                    setStartDate(null);
-                                    setEndDate(null);
-                                }
+                                // if(e.target.value !== 'CREATED_DATE') {
+                                //     setStartDate(null);
+                                //     setEndDate(null);
+                                // }
                             }}
                         >
                             {cols.map((col, i) => (
