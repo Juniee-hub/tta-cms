@@ -47,7 +47,7 @@ export const menuData = [
                             { label: '해외 ICT 표준화 동향정보', href: '/apps/periodicals-management/ict-standard-trend-information' },
                         ],
                     },
-                                        {
+                    {
                         label: '권한 관리',
                         sub2Submenu: [
                             { label: '최고관리자 관리', href: '/apps/topManager' },
@@ -145,6 +145,7 @@ export const menuData = [
             {
                 label: '정보관리',
                 subSubmenu: [
+                    { label: 'ICT 표준자문', href: '/apps/ict-advisory-system/advisory-standard' },
                     { label: '자문사례관리', href: '/apps/ict-advisory-system/advisory-case-manager' },
                     { label: '공지사항', href: '/apps/ict-advisory-system/announcement' },
                     { label: '자료실', href: '/apps/ict-advisory-system/data-room' },
