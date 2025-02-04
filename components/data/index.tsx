@@ -47,7 +47,7 @@ export const menuData = [
                             { label: '해외 ICT 표준화 동향정보', href: '/apps/periodicals-management/ict-standard-trend-information' },
                         ],
                     },
-                                        {
+                    {
                         label: '권한 관리',
                         sub2Submenu: [
                             { label: '최고관리자 관리', href: '/apps/topManager' },
@@ -156,8 +156,8 @@ export const menuData = [
             {
                 label: '상담/메일관리',
                 subSubmenu: [
-                    { label: 'FAQ', href: '/apps/ict-advisory-system/FAQ' },
-                    { label: 'Q&A 관리', href: '/apps/ict-advisory-system/QnA-manager' },
+                    { label: 'FAQ관리', href: '/apps/ict-advisory-system/FAQ' },
+                    { label: 'Q&A관리', href: '/apps/ict-advisory-system/QnA-manager' },
                     { label: '메일발송', href: '/apps/ict-advisory-system/sending-mail' },
                     { label: '수신거부관리', href: '/apps/ict-advisory-system/rejection-manager' },
                     { label: '자동발송메일내역', href: '/apps/ict-advisory-system/auto-send-email-history' },
