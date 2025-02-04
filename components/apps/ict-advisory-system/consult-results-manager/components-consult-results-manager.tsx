@@ -18,7 +18,9 @@ import {
     CnsutSchedules,
     CnsutExpertsResultResponse,
     GetAdminManagersResponse,
-    GetCnsutChangeManagerResponse
+    GetCnsutChangeManagerResponse,
+    GetCnsutsAppStatisticsResponse,
+    GetRegionStatisticsResponse
 } from '@/types/advisorySystem/types';
 import { 
     GetCnsutResultRequestDTO,
@@ -26,7 +28,8 @@ import {
     CnsutRsltRequestDTO,
     ExpertRsltIdRequestDTO,
     CorpRsltIdRequestDTO,
-    AdminOpinionRequestDTO
+    AdminOpinionRequestDTO,
+    GetCnsutAppRequestDTO
 } from '@/types/advisorySystem/parameters';
 
 const menuTabs = [
@@ -85,12 +88,13 @@ const AppConsultResultManagerListTable = () => {
         columnAccessor: 'id',
         direction: 'asc',
     });
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
+
     const [modal, setModal] = useState(false); // 자문결과 상세
     const [modal2, setModal2] = useState(false); // 자문결과 작성
     const [modal3, setModal3] = useState(false); // 설문조사
-    const [file, setFile] = useState<any>(null);
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+    const [cnsutsAppStatistics, setCnsutsAppStatistics] = useState<GetCnsutsAppStatisticsResponse | null>(null);
+    const [regionStatistics, setRegionStatistics] = useState<GetRegionStatisticsResponse | null>(null);
 
     const { 
         postGetCnsutResult,
@@ -109,7 +113,9 @@ const AppConsultResultManagerListTable = () => {
         postGetAdminManagers,
         postGetAdminOpinion,
         postUpdateAdminOpinion,
-        postGetCnsutChangeManager
+        postGetCnsutChangeManager,
+        postGetCnsutsAppStatistics,
+        postGetRegionStatistics
     } = useApiAdvisorySystem();
 
     const yearCols = [];
@@ -270,6 +276,32 @@ const AppConsultResultManagerListTable = () => {
             const response = await postGetCnsutChangeManager(reqDTO);
             setCnsutChangeManager(response.content);
             setCnsutChangeManagerTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchCnsutsAppStatistics = async () => {
+        let reqDTO: GetCnsutAppRequestDTO = {
+            cnsutId: null,
+            compName: "",
+            applicationTilte: "",
+            adminName: "",
+            cnsutDate: cnsutResultYear ? cnsutResultYear : yearCols[1].title,
+        };
+
+        try {
+            const response = await postGetCnsutsAppStatistics(reqDTO);
+            setCnsutsAppStatistics(response);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchRegionStatistics = async () => {
+        try {
+            const response = await postGetRegionStatistics();
+            setRegionStatistics(response);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -468,38 +500,17 @@ const AppConsultResultManagerListTable = () => {
         setCnsutSchedulesPage(1);
     }, [cnsutSchedulesPageSize]);
 
+    useEffect(() => {
+        if (!regionStatistics) {
+            fetchRegionStatistics();
+        }
+        fetchCnsutsAppStatistics();
+    }, [cnsutResultYear]);
+
     return (
         <>
             <div className="panel mt-6">
                 <>
-                    {/* <div className="lg:min-w-[17rem]">
-                        <table className="table-auto border-collapse border border-gray-400 bg-white">
-                            <div className="flex items-center justify-end py-2 text-base font-semibold">해당연도 자문 통계</div>
-
-                            <tbody>
-                                <tr>
-                                    <td className="border border-gray-400 px-4">총계</td>
-                                    <td className="border border-gray-400 px-4">00</td>
-                                </tr>
-                                <tr>
-                                    <td className="border border-gray-400 px-4">집중자문</td>
-                                    <td className="border border-gray-400 px-4">00</td>
-                                </tr>
-                                <tr>
-                                    <td className="border border-gray-400 px-4">표준특허자문</td>
-                                    <td className="border border-gray-400 px-4">00</td>
-                                </tr>
-                                <tr>
-                                    <td className="border border-gray-400 px-4">단기자문</td>
-                                    <td className="border border-gray-400 px-4">00</td>
-                                </tr>
-                                <tr>
-                                    <td className="border border-gray-400 px-4">기타</td>
-                                    <td className="border border-gray-400 px-4">00</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div> */}
                     <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                         <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                             <select
@@ -556,6 +567,36 @@ const AppConsultResultManagerListTable = () => {
                                 </div>
                             </div>
                         </div>
+                    </div>
+                    <div className="lg:min-w-[17rem] max-w-[200px] flex justify-end ml-auto mb-2">
+                        <table className="table-auto border-collapse border border-gray-400 bg-white ">
+                            <div className="flex items-center justify-end py-2 text-base font-semibold">
+                                {cnsutResultYear ? cnsutResultYear : yearCols[1].title} 자문 통계
+                            </div>
+
+                            <tbody>
+                                <tr>
+                                    <td className="border border-gray-400 px-4">총계</td>
+                                    <td className="border border-gray-400 px-4">{cnsutsAppStatistics?.totals}</td>
+                                </tr>
+                                <tr>
+                                    <td className="border border-gray-400 px-4">집중자문</td>
+                                    <td className="border border-gray-400 px-4">{cnsutsAppStatistics?.intensive}</td>
+                                </tr>
+                                <tr>
+                                    <td className="border border-gray-400 px-4">표준특허자문</td>
+                                    <td className="border border-gray-400 px-4">{cnsutsAppStatistics?.standard}</td>
+                                </tr>
+                                <tr>
+                                    <td className="border border-gray-400 px-4">단기자문</td>
+                                    <td className="border border-gray-400 px-4">{cnsutsAppStatistics?.shortTerm}</td>
+                                </tr>
+                                <tr>
+                                    <td className="border border-gray-400 px-4">기타</td>
+                                    <td className="border border-gray-400 px-4">{cnsutsAppStatistics?.etc}</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                     <div className="mb-4 flex items-center justify-end">
                         <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={() => downloadCnsutResultExcel()}>
@@ -685,7 +726,8 @@ const AppConsultResultManagerListTable = () => {
                         <div className="mt-4 overflow-x-auto">
                             <table className="min-w-full divide-y divide-gray-200 text-nowrap">
                                 <thead>
-                                    <tr className="text-center">
+                                    <tr className="border-l border-r text-center">
+                                        <th className="border px-4 py-2">지역</th>
                                         <th className="border px-4 py-2">서울</th>
                                         <th className="border px-4 py-2">부산</th>
                                         <th className="border px-4 py-2">대구</th>
@@ -709,23 +751,24 @@ const AppConsultResultManagerListTable = () => {
                                 <tbody>
                                     <tr className="border-l border-r text-center">
                                         <td className="border px-4 py-2">회원</td>
-                                        <td className="border px-4 py-2">20</td>
-                                        <td className="border px-4 py-2">0</td>
-                                        <td className="border px-4 py-2">2</td>
-                                        <td className="border px-4 py-2">1</td>
-                                        <td className="border px-4 py-2">1</td>
-                                        <td className="border px-4 py-2">0</td>
-                                        <td className="border px-4 py-2">1</td>
-                                        <td className="border px-4 py-2">0 </td>
-                                        <td className="border px-4 py-2">14</td>
-                                        <td className="border px-4 py-2">0</td>
-                                        <td className="border px-4 py-2">1</td>
-                                        <td className="border px-4 py-2">1</td>
-                                        <td className="border px-4 py-2">0</td>
-                                        <td className="border px-4 py-2">0 </td>
-                                        <td className="border px-4 py-2">0</td>
-                                        <td className="border px-4 py-2">1</td>
-                                        <td className="border px-4 py-2">1</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.seoul}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.busan}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.daegu}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.incheon}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.gwangju}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.daejeon}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.ulsan}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.sejong}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.gyeonggi}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.gangwon}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.chungbuk}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.chungnam}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.jeonbuk}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.jeonnam}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.gyeongbuk}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.gyeongnam}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.jeju}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.total}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -872,8 +915,8 @@ const AppConsultResultManagerListTable = () => {
                                                                                 { label: '성명', value: cnsutApplicationForm?.name || '' },
                                                                                 { label: '부서', value: cnsutApplicationForm?.department || '' },
                                                                                 { label: '직위', value: cnsutApplicationForm?.position || '' },
-                                                                                { label: '휴대폰', value: `${cnsutApplicationForm?.mobileHead || ''}-${cnsutApplicationForm?.mobileBody || ''}-${cnsutApplicationForm?.mobileTail || ''}` },
-                                                                                { label: '유선전화', value: `${cnsutApplicationForm?.phoneHead || ''}-${cnsutApplicationForm?.phoneBody || ''}-${cnsutApplicationForm?.phoneTail || ''}` },
+                                                                                { label: '휴대폰', value: `${cnsutApplicationForm?.mobileHead || ''}-${cnsutApplicationForm?.mobileMid || ''}-${cnsutApplicationForm?.mobileTail || ''}` },
+                                                                                { label: '유선전화', value: `${cnsutApplicationForm?.phoneHead || ''}-${cnsutApplicationForm?.phoneMid || ''}-${cnsutApplicationForm?.phoneTail || ''}` },
                                                                                 { label: 'E-mail', value: `${cnsutApplicationForm?.emailHead || ''}@${cnsutApplicationForm?.emailTail || ''}` },
                                                                                 { label: '제품/서비스 설명자료', value: '설명자료' }, // 수정필요. 다운로드가 필요할 듯함
                                                                                 { label: '사업자등록증', value: (

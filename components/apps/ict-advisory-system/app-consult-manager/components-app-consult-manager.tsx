@@ -24,7 +24,8 @@ import {
     CnsutSchedules,
     GetAdminManagersResponse,
     RecognizedExperts,
-    TotalExperts
+    TotalExperts,
+    GetRegionStatisticsResponse
 } from '@/types/advisorySystem/types';
 import { 
     GetCnsutAppRequestDTO, 
@@ -137,6 +138,7 @@ const AppConsultManagerListTable = () => {
     const [radioValue, setRadioValue] = useState('접수대기');
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
 
+    const [regionStatistics, setRegionStatistics] = useState<GetRegionStatisticsResponse | null>(null);
 
     const { 
         postGetCnsutApp,
@@ -153,7 +155,9 @@ const AppConsultManagerListTable = () => {
         postCreateCnsutMng,
         postCreateSchedule,
         postGetCnsutExperts,
-        postGetRecognizedExperts
+        postGetRecognizedExperts,
+        postGetRegionStatistics,
+        getDownloadCnsutExpertsRsltFile
     } = useApiAdvisorySystem();
 
     const cols = [
@@ -351,6 +355,15 @@ const AppConsultManagerListTable = () => {
         }
     }
 
+    const fetchRegionStatistics = async () => {
+        try {
+            const response = await postGetRegionStatistics();
+            setRegionStatistics(response);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
 
     const createCnsutMng = async (file: File) => {
         let reqDTO: CreateCnsutMngRequestDTO = cnsutMngRequest;
@@ -410,6 +423,22 @@ const AppConsultManagerListTable = () => {
             const response = await postDownloadCnsutCompExcel(reqDTO);
             // 수정필요. excel 다운로드 처리
         } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const downloadFile = async (fileId: number, fileName: string) => {
+        try {
+            const response = await getDownloadCnsutExpertsRsltFile(fileId);
+            const url = window.URL.createObjectURL(new Blob([response])); // Blob 객체로 변환
+            const a = document.createElement('a'); // 링크 요소 생성
+            a.href = url;
+            a.download = fileName; // 파일 이름 설정
+            document.body.appendChild(a);
+            a.click(); // 클릭하여 다운로드 시작
+            document.body.removeChild(a); // 링크 요소 제거
+        }
+         catch (error) {
             console.error('Error:', error);
         }
     }
@@ -575,17 +604,11 @@ const AppConsultManagerListTable = () => {
         setCnsutSchedulesPage(1);
     }, [cnsutSchedulesPageSize]);
 
-    // useEffect(() => {
-    //     const from = (page - 1) * pageSize;
-    //     const to = from + pageSize;
-    //     setRecordsData([...initialRecords.slice(from, to)]);
-    // }, [page, pageSize, initialRecords]);
-
-    // useEffect(() => {
-    //     const data = sortBy(initialRecords, sortStatus.columnAccessor);
-    //     setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-    //     setPage(1);
-    // }, [sortStatus]);
+    useEffect(() => {
+        if (!regionStatistics) {
+            fetchRegionStatistics();
+        }
+    }, []);
 
     return (
         <>
@@ -815,7 +838,8 @@ const AppConsultManagerListTable = () => {
                         <div className="mt-4 overflow-x-auto">
                             <table className="min-w-full divide-y divide-gray-200 text-nowrap">
                                 <thead>
-                                    <tr className="text-center">
+                                    <tr className="border-l border-r text-center">
+                                        <th className="border px-4 py-2">지역</th>
                                         <th className="border px-4 py-2">서울</th>
                                         <th className="border px-4 py-2">부산</th>
                                         <th className="border px-4 py-2">대구</th>
@@ -839,23 +863,24 @@ const AppConsultManagerListTable = () => {
                                 <tbody>
                                     <tr className="border-l border-r text-center">
                                         <td className="border px-4 py-2">회원</td>
-                                        <td className="border px-4 py-2">20</td>
-                                        <td className="border px-4 py-2">0</td>
-                                        <td className="border px-4 py-2">2</td>
-                                        <td className="border px-4 py-2">1</td>
-                                        <td className="border px-4 py-2">1</td>
-                                        <td className="border px-4 py-2">0</td>
-                                        <td className="border px-4 py-2">1</td>
-                                        <td className="border px-4 py-2">0 </td>
-                                        <td className="border px-4 py-2">14</td>
-                                        <td className="border px-4 py-2">0</td>
-                                        <td className="border px-4 py-2">1</td>
-                                        <td className="border px-4 py-2">1</td>
-                                        <td className="border px-4 py-2">0</td>
-                                        <td className="border px-4 py-2">0 </td>
-                                        <td className="border px-4 py-2">0</td>
-                                        <td className="border px-4 py-2">1</td>
-                                        <td className="border px-4 py-2">1</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.seoul}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.busan}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.daegu}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.incheon}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.gwangju}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.daejeon}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.ulsan}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.sejong}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.gyeonggi}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.gangwon}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.chungbuk}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.chungnam}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.gyeongbuk}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.gyeongnam}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.jeonbuk}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.jeonnam}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.jeju}</td>
+                                        <td className="border px-4 py-2">{regionStatistics?.total}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -1257,9 +1282,15 @@ const AppConsultManagerListTable = () => {
                                                                             <div className="flex items-center">
                                                                                 <div className="w-48 flex-shrink-0 bg-gray-100 p-2 font-medium">제품/서비스 설명자료</div>
                                                                                 <div>
-                                                                                    <button type="button" className="btn btn-primary text-nowrap text-white ml-2" disabled={true}>
-                                                                                        다운로드
-                                                                                    </button>
+                                                                                    {cnsutCompDetail?.productServiceList.length > 0 && (
+                                                                                        cnsutCompDetail?.productServiceList.map((item, index) => (
+                                                                                            <div
+                                                                                                className="p-2 cursor-pointer text-blue-600 hover:text-blue-800" 
+                                                                                                onClick={() => downloadFile(item.fileId, item.fileName)}>
+                                                                                                {item.fileName as ReactNode}
+                                                                                            </div>
+                                                                                        ))
+                                                                                    )}
                                                                                 </div>
                                                                             </div>
                                                                         </div>

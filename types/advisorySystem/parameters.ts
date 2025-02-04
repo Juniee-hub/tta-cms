@@ -146,6 +146,11 @@ export interface GetCnsutExpertsRequestDTO {
     expertName: string;
 }
 
+export interface GetSchedulesStatisticsRequestDTO {
+    year: number;
+    month: number;
+}
+
 // 자문관리-신청자문관리
 export interface CnsutIdRequestDTO {
     cnsutId: number;
