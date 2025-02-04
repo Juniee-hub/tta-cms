@@ -84,7 +84,7 @@ const ComponentsQAndAList = () => {
             setSearchType(null);
             searchType = null;
         }
-        if (searchType === "CREATED_DATE" && (!startDate || !endDate)) {
+        if (searchType === "createdDate" && (!startDate || !endDate)) {
             setSearchType(null);
             searchType = null;
         }
@@ -232,7 +232,7 @@ const ComponentsQAndAList = () => {
         { accessor: 'title', title: '제목' },
         { accessor: 'content', title: '내용' },
         { accessor: 'creator', title: '작성자' },
-        { accessor: 'CREATED_DATE', title: '등록일' },
+        { accessor: 'createdDate', title: '등록일' },
     ];
 
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
@@ -252,7 +252,7 @@ const ComponentsQAndAList = () => {
                             value={searchtype}
                             onChange={(e) => {
                                 setSearchType(e.target.value);
-                                if(e.target.value !== 'CREATED_DATE') {
+                                if(e.target.value !== 'createdDate') {
                                     setStartDate(null);
                                     setEndDate(null);
                                 }
@@ -265,7 +265,7 @@ const ComponentsQAndAList = () => {
                             ))}
                         </select>
 
-                        {searchtype === 'CREATED_DATE' ? (
+                        {searchtype === 'createdDate' ? (
                             <div className="flex w-full items-center gap-2">
                                 <Flatpickr
                                     options={{
