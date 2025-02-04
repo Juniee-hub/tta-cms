@@ -433,6 +433,10 @@ export interface GetBannersRequestDTO {
     url: string;
 }
 
+export interface GetBannerRequestDTO {
+    bannerId: number;
+}
+
 export interface CreateBannerRequestDTO {
     siteCodeId: number;
     title: string;
@@ -441,6 +445,18 @@ export interface CreateBannerRequestDTO {
     displayOrder: number;
 }
 
+export interface UpdateBannerRequestDTO {
+    bannerId: number;
+    title: string;
+    url: string;
+    activeFlag: string;
+    displayOrder: number;
+    deleteFileIds: number[];
+}
+
+export interface DeleteBannerRequestDTO {
+    bannerId: number;
+}
 
 // 자문관리-설문관리
 export interface GetSurveysRequestDTO {

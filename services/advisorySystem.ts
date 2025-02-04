@@ -54,6 +54,7 @@ import {
     GetPopupWindowResponse,
     GetPopupWindowDetailResponse,
     GetBannersResponse,
+    GetBannerResponse,
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -136,7 +137,10 @@ import {
     DeletePopupWindowRequestDTO,
     GetPopupWindowDetailRequestDTO,
     GetBannersRequestDTO,
-    CreateBannerRequestDTO, 
+    CreateBannerRequestDTO,
+    DeleteBannerRequestDTO,
+    UpdateBannerRequestDTO,
+    GetBannerRequestDTO, 
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -665,20 +669,27 @@ export const useApiAdvisorySystem = () => {
         return postData<GetBannersResponse>(url, request);
     };
     
-    const postCreateBanner = async (request: CreateBannerRequestDTO): Promise<any> => {
+    const postGetBanner = async (request: GetBannerRequestDTO): Promise<GetBannerResponse> => {
+        const url = `/api/v1/cnsut/cms/banners/get-banner`;
+        return postData<GetBannerResponse>(url, request);
+    };
+    
+    const postCreateBanner = async (file: File | null, request: CreateBannerRequestDTO): Promise<any> => {
+        const formData = createFormData(file, request, 'files');
         const url = `/api/v1/cnsut/cms/banners/create-banner`;
-        return postData<any>(url, request);
+        return postData<any>(url, formData, 'multipart/form-data');
     };
 
-    // const postUpdateBanner = async (request: UpdateBannerRequestDTO): Promise<any> => {
-    //     const url = `/api/v1/cnsut/cms/banners/update-banner`;
-    //     return postData<any>(url, request);
-    // };
+    const postUpdateBanner = async (file: File | null, request: UpdateBannerRequestDTO): Promise<any> => {
+        const formData = createFormData(file, request, 'files');
+        const url = `/api/v1/cnsut/cms/banners/update-banner`;
+        return postData<any>(url, formData, 'multipart/form-data');
+    };
 
-    // const postDeleteBanner = async (request: DeleteBannerRequestDTO): Promise<any> => {
-    //     const url = `/api/v1/cnsut/cms/banners/delete-banner`;
-    //     return postData<any>(url, request);
-    // };
+    const postDeleteBanner = async (request: DeleteBannerRequestDTO): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/banners/delete-banner`;
+        return postData<any>(url, request);
+    };
 
 
     const createFormData = (file: File | File[] | null, reqDTO: any, paramName:string = "files"): FormData => {
@@ -913,9 +924,10 @@ export const useApiAdvisorySystem = () => {
         postDeletePopupWindow,
         getPopupImage,
         postGetBanners,
+        postGetBanner,
         postCreateBanner,
-        // postUpdateBanner,
-        // postDeleteBanner,
+        postUpdateBanner,
+        postDeleteBanner,
         postGetSurveys,
         postGetSurvey,
         postUpdateSurvey,

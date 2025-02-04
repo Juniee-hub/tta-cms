@@ -994,6 +994,20 @@ export interface Banners {
     displayOrder: number;
 }
 
+export interface GetBannerResponse {
+    bannerId: number;
+    siteCodeId: number;
+    siteCodeIdName: string;
+    title: string;
+    url: string;
+    activeFlag: string;
+    displayOrder: number;
+    imageInfoList: {
+        imageApi: string;
+        imageName: string;
+    }[];
+}
+
 
 // 상담/메일관리 - 메일발송
 export interface Members {
