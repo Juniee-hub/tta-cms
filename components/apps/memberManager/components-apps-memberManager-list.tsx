@@ -69,10 +69,10 @@ const MemberManagerListTable = () => {
         setTotalRecords(response.totalElements);
     };
 
-    useEffect(() => {
-        setCurrentPage(1);
-        fetchUserData(1, searchtype, search);
-    }, [searchtype, search]);
+    // useEffect(() => {
+    //     setCurrentPage(1);
+    //     fetchUserData(1, searchtype, search);
+    // }, [searchtype, search]);
 
     useEffect(() => {
         fetchUserData(currentPage, searchtype, search);
@@ -188,11 +188,11 @@ const MemberManagerListTable = () => {
                             records={users}
                             columns={[
                                 {
-                                    accessor: 'index',
+                                    accessor: 'rowNum',
                                     title: '순번',
                                     sortable: false,
                                     textAlign: 'center',
-                                    render: (_: UserInfo, index: number) => <span>{users.length - index}</span>,
+                                    // render: (_: UserInfo, index: number) => <span>{users.length - index}</span>,
                                 },
                                 {
                                     accessor: 'loginId',

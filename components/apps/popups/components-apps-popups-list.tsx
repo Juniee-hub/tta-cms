@@ -56,6 +56,8 @@ const PopUpsListTable = () => {
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [formData, setFormData] = useState(defaultValues);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
+    const [isInitialMount, setIsInitialMount] = useState(true);
+    const mountedRef = useRef(false);
 
     // const useBase64Image = (imageUrl: string): string | null => {
     //     const [base64Image, setBase64Image] = useState<string | null>(null);
@@ -121,11 +123,6 @@ const PopUpsListTable = () => {
 
     const cols = [
         { accessor: 'title', title: '타이틀' },
-        // { accessor: 'displayOrder', title: '표출기간' },
-        // { accessor: 'activeFlag', title: '활성화 여부' },
-        // { accessor: 'startDate', title: '등록일' },
-        // { accessor: 'endDate', title: '마지막 수정일' },
-        // { accessor: 'edit', title: '수정' },
     ];
 
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
@@ -150,7 +147,12 @@ const PopUpsListTable = () => {
     };
 
     useEffect(() => {
-        fetchPopupInfos(page);
+        if (!mountedRef.current) {
+            mountedRef.current = true;
+            fetchPopupInfos(page);
+        } else if (page > 0) {
+            fetchPopupInfos(page);
+        }
     }, [page]);
 
     useEffect(() => {
@@ -244,6 +246,13 @@ const PopUpsListTable = () => {
             ...prev,
             [field]: value,
         }));
+    };
+
+    const handleResetData = () => {
+        setFormData(defaultValues);
+        setFile(null);
+        setImagePreview('');
+        setDeleteFileIds([]);
     };
 
     return (
@@ -384,7 +393,10 @@ const PopUpsListTable = () => {
                         minHeight={250}
                     />
                     <Transition appear show={modal3} as={Fragment}>
-                        <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
+                        <Dialog as="div" open={modal3} onClose={() => {
+                            setModal3(false);
+                            handleResetData();
+                        }}>
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -571,7 +583,10 @@ const PopUpsListTable = () => {
                                                     </div>
 
                                                     <div className="mt-8 flex flex-col-reverse items-center justify-end gap-2 sm:flex-row">
-                                                        <button type="button" className="btn btn-outline-dark" onClick={() => setModal3(false)}>
+                                                        <button type="button" className="btn btn-outline-dark" onClick={() => {
+                                                            setModal3(false);
+                                                            handleResetData();
+                                                        }}>
                                                             목록
                                                         </button>
                                                         {editmode ? (

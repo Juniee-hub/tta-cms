@@ -139,10 +139,11 @@ const ComponentsPromotionSystemAnalysisList = () => {
         }
     };
 
-    useEffect(() => {
-        setPage(1);
-        fetchPublications(1, searchtype, search);
-    }, [searchtype, search]);
+    // useEffect(() => {
+    //     setPage(1);
+    //     fetchPublications(1, searchtype, search);
+    // }, [searchtype, search]);
+
 
     const handlePublicationDetail = async (record: Publication) => {
         setAddContactModal(true);

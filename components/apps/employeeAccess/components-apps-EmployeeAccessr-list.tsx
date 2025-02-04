@@ -96,11 +96,11 @@ const EmployeeAccessListTable = () => {
         }
     };
 
-    useEffect(() => {
-        setPage(1);
-        fetchUserData(page);
-        fetchAuths(1, searchtype, search);
-    }, [searchtype, search]);
+    // useEffect(() => {
+    //     setPage(1);
+    //     fetchUserData(page);
+    //     fetchAuths(1, searchtype, search);
+    // }, [searchtype, search]);
 
     useEffect(() => {
         fetchUserData(currentPage);
@@ -219,7 +219,7 @@ const EmployeeAccessListTable = () => {
                         records={recordsData}
                         columns={[
                             {
-                                accessor: 'order',
+                                accessor: 'rowNum',
                                 title: '순번',
                                  // sortable: true,
                                 textAlign: 'center',

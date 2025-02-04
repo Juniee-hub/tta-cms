@@ -168,7 +168,7 @@ const InfoProcessingLogListTable = () => {
                     records={auditShowLogs}
                     columns={[
                         {
-                            accessor: 'order',
+                            accessor: 'rowNum',
                             title: '순번',
                              // sortable: true,
                             textAlign: 'center',

@@ -154,10 +154,6 @@ const ComponentsDataRoomList = () => {
         }
     };
 
-    useEffect(() => {
-        fetchBoardData(page);
-    }, [page]);
-
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
             setHideCols((col: any) => hideCols.filter((d) => d !== col));

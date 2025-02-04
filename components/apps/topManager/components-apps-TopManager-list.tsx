@@ -133,10 +133,10 @@ const TopManagerListTable = () => {
         fetchMasterInfos();
     }, []);
 
-    useEffect(() => {
-        setPage(1);
-        fetchUserData(1, searchtype, search);
-    }, [searchtype, search]);
+    // useEffect(() => {
+    //     setPage(1);
+    //     fetchUserData(1, searchtype, search);
+    // }, [searchtype, search]);
 
     useEffect(() => {
         fetchUserData(page, searchtype, search);
@@ -163,7 +163,7 @@ const TopManagerListTable = () => {
                     records={recordsData.map((record, index) => ({ ...record, number: index + 1 }))}
                     columns={[
                         {
-                            accessor: 'number',
+                            accessor: 'rowNum',
                             title: '순번',
                              // sortable: true,
                             textAlign: 'center',

@@ -127,10 +127,10 @@ const TTAStaffManagerListTable = () => {
         fetchUserData(currentPage);
     };
 
-    useEffect(() => {
-        setCurrentPage(1); // Reset về trang đầu khi search thay đổi
-        fetchUserData(1, searchtype, search);
-    }, [searchtype, search]);
+    // useEffect(() => {
+    //     setCurrentPage(1); // Reset về trang đầu khi search thay đổi
+    //     fetchUserData(1, searchtype, search);
+    // }, [searchtype, search]);
 
     useEffect(() => {
         fetchUserData(currentPage, searchtype, search);
@@ -383,8 +383,7 @@ const TTAStaffManagerListTable = () => {
                                                             {
                                                                 accessor: 'checkbox',
                                                                 title: '선택',
-                                                                 // sortable: true,
-                                                                hidden: hideCols.includes('checkbox'),
+                                                                hidden: false, // 컬럼을 UI에서 숨김 처리하지 않음
                                                                 textAlign: 'center',
                                                                 render: (record: UserInfo) => (
                                                                     <div className="flex justify-center">
@@ -397,7 +396,7 @@ const TTAStaffManagerListTable = () => {
                                                                 ),
                                                             },
                                                             {
-                                                                accessor: 'number',
+                                                                accessor: 'rowNum',
                                                                 title: '순번',
                                                                  // sortable: true,
                                                                 hidden: hideCols.includes('turn'),
@@ -471,7 +470,7 @@ const TTAStaffManagerListTable = () => {
                         records={users.map((user, i) => ({ ...user, number: i + 1 }))}
                         columns={[
                             {
-                                accessor: 'number',
+                                accessor: 'rowNum',
                                 title: '순번',
                                  // sortable: true,
                                 hidden: hideCols.includes('number'),

@@ -200,14 +200,14 @@ const MajorEventListTable = () => {
                             render: (_: StdScheduleSite, index: number) => <span>{index + 1}</span>,
                         },
                         {
-                            accessor: 'siteNameEng',
+                            accessor: 'siteNameKr',
                             title: '사이트명',
                              // sortable: true,
                             textAlign: 'center',
                             render: (record) => (
                                 <div className="flex justify-center">
                                     <button onClick={() => handleOpenSiteCode(record.siteCodeId)} className="w-full text-center text-blue-500 underline">
-                                        {(record as StdScheduleSite).siteNameEng}
+                                        {(record as StdScheduleSite).siteNameKr}
                                     </button>
                                 </div>
                             ),
