@@ -27,7 +27,7 @@ const defaultValue = {
     title: '',
     content: '',
     activeFlag: 'Y',
-    displayOrder: '',
+    displayOrder: 0,
     createdDate: '',
     updatedDate: '',
     creator: '',
@@ -357,12 +357,12 @@ const TermsManagerListTable = () => {
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출 우선순위</div>
                                                     <div className="col-span-4 bg-white p-2">
                                                         <input
-                                                            type="text"
+                                                            type="number"
                                                             name="displayOrder"
                                                             value={formData.displayOrder || ''}
                                                             className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
                                                             placeholder="표출 우선순위"
-                                                            onChange={(e) => setFormData((prev) => ({ ...prev, displayOrder: e.target.value }))}
+                                                            onChange={(e) => setFormData((prev) => ({ ...prev, displayOrder: Number(e.target.value) }))}
                                                         />
                                                     </div>
 

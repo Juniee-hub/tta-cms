@@ -285,6 +285,14 @@ export interface GetCaseRequestDTO {
     caseId: number;
 }
 
+export interface CreateCaseRequestDTO {
+    compName: string;
+    createdDate: string;
+    cnsutYear: number;
+    title: string;
+    content: string;
+    caseCateReqDTOList: number[];
+}
 
 export interface UpdateCaseRequestDTO {
     caseId: number;
@@ -292,6 +300,7 @@ export interface UpdateCaseRequestDTO {
     cnsutYear: number;
     title: string;
     content: string;
+    caseCateReqDTOList: number[];
 }
 
 export interface DeleteCaseRequestDTO {

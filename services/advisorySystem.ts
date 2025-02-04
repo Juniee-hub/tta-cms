@@ -145,6 +145,7 @@ import {
     UpdateBannerRequestDTO,
     GetBannerRequestDTO, 
     GetSchedulesStatisticsRequestDTO,
+    CreateCaseRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -571,9 +572,16 @@ export const useApiAdvisorySystem = () => {
         return postData<GetCaseResponse>(url, request);
     };
 
-    const postUpdateCase = async (request: UpdateCaseRequestDTO): Promise<any> => {
+    const postCreateCase = async (files: File[], request: CreateCaseRequestDTO): Promise<any> => {
+        const formData = createFormData(files, request, 'file');
+        const url = `/api/v1/cnsut/cms/cases/create-case`;
+        return postData<any>(url, formData, 'multipart/form-data');
+    };
+
+    const postUpdateCase = async (files: File[], request: UpdateCaseRequestDTO): Promise<any> => {
+        const formData = createFormData(files, request, 'file');
         const url = `/api/v1/cnsut/cms/cases/update-case`;
-        return postData<any>(url, request);
+        return postData<any>(url, formData, 'multipart/form-data');
     };
 
     const postDeleteCase = async (request: DeleteCaseRequestDTO): Promise<any> => {
@@ -660,7 +668,7 @@ export const useApiAdvisorySystem = () => {
         return postData<GetPopupWindowDetailResponse>(url, request);
     };
     
-    const postCreatePopupWindow = async (file: File, request: CreatePopupWindowRequestDTO): Promise<any> => {
+    const postCreatePopupWindow = async (file: File | null, request: CreatePopupWindowRequestDTO): Promise<any> => {
         const formData = createFormData(file, request, 'files');
         const url = `/api/v1/cnsut/cms/popups/create-popup`;
         return postData<any>(url, formData, 'multipart/form-data');
@@ -922,6 +930,7 @@ export const useApiAdvisorySystem = () => {
         postGetCaseManagement,
         postUpdateCaseOrder,
         postGetCase,
+        postCreateCase,
         postUpdateCase,
         postDeleteCase,
         postGetNotices,

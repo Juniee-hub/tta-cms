@@ -883,6 +883,8 @@ export interface GetCaseManagementResponse extends PageableResponse {
 }
 
 export interface GetCaseResponse {
+    caseId: number;
+    compName: string;
     title: string;
     cnsutYear: number;
     content: string;
