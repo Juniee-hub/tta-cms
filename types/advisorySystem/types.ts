@@ -400,6 +400,15 @@ export interface GetExpertsListResponse extends PageableResponse {
     content: RecognizedExperts[];
 }
 
+export interface GetSchedulesStatisticsResponse {
+    companies: number;
+    completion: number;
+    intensive: number;
+    standard: number;
+    shortTerm: number;
+    etc: number;
+}
+
 /// 자문관리-신청자문관리
 
 export interface CnsutTechMainCateReqDTOList {
@@ -643,6 +652,36 @@ export interface GetCnsutChangeManagerResponse extends PageableResponse {
         memberId: string;
         updatedDate: string;
     }[];
+}
+
+
+export interface GetCnsutsAppStatisticsResponse {
+    totals: number;
+    intensive: number;
+    standard: number;
+    shortTerm: number;
+    etc: number;
+}
+
+export interface GetRegionStatisticsResponse {
+    seoul: number;
+    busan: number;
+    daegu: number;
+    incheon: number;
+    gwangju: number;
+    daejeon: number;
+    ulsan: number;
+    sejong: number;
+    gyeonggi: number;
+    gangwon: number;
+    chungbuk: number;
+    chungnam: number;
+    jeonbuk: number;
+    jeonnam: number;
+    gyeongbuk: number;
+    gyeongnam: number;
+    jeju: number;
+    total: number;
 }
 
 // 자문관리-중단자문관리

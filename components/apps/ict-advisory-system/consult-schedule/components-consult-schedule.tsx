@@ -15,8 +15,31 @@ import { Korean } from "flatpickr/dist/l10n/ko.js";
 import { DateSelectArg } from '@fullcalendar/core';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { GetSchedulesResponse, SchedulesDetails, GetCnsutCompListResponse, GetSelectCompCnstListResponse, Schedules, CnstComps, SelectCompCnsts, GetCnsutAppResponse, CnsutApps, GetExpertsListResponse, RecognizedExperts, TotalExperts } from '@/types/advisorySystem/types';
-import { GetSchedulesRequestDTO, GetSchedulesDetailRequestDTO, GetCnsutCompListRequestDTO, GetSelectCompCnstListRequestDTO, CreateScheduleRequestDTO, GetCnsutAppRequestDTO, GetCnsutExpertsRequestDTO } from '@/types/advisorySystem/parameters';
+import {
+    GetSchedulesResponse,
+    SchedulesDetails,
+    GetCnsutCompListResponse,
+    GetSelectCompCnstListResponse,
+    Schedules,
+    CnstComps,
+    SelectCompCnsts,
+    GetCnsutAppResponse,
+    CnsutApps,
+    GetExpertsListResponse,
+    RecognizedExperts,
+    TotalExperts,
+    GetSchedulesStatisticsResponse    
+} from '@/types/advisorySystem/types';
+import {
+    GetSchedulesRequestDTO,
+    GetSchedulesDetailRequestDTO, 
+    GetCnsutCompListRequestDTO, 
+    GetSelectCompCnstListRequestDTO, 
+    CreateScheduleRequestDTO, 
+    GetCnsutAppRequestDTO, 
+    GetCnsutExpertsRequestDTO,
+    GetSchedulesStatisticsRequestDTO
+} from '@/types/advisorySystem/parameters';
 
 const ConsultScheduleListTable = () => {
     const [modal, setModal] = useState(false); // 자문일정추가
@@ -67,6 +90,8 @@ const ConsultScheduleListTable = () => {
     const [totalRecordsRecognizedExpertsList, setTotalRecordsRecognizedExpertsList] = useState(0);
     
     const [selectedExpert, setSelectedExpert] = useState<TotalExperts|RecognizedExperts|null>(null);
+
+    const [statistics, setStatistics] = useState<GetSchedulesStatisticsResponse|null>(null);
     
     const [cnsutSchedule, setCnsutSchedule] = useState<CreateScheduleRequestDTO>({
         cnsutId: 0,
@@ -106,7 +131,17 @@ const ConsultScheduleListTable = () => {
     };
 
 
-    const { postGetSchedules, postGetSchedulesDetail, postGetCnsutCompList, postGetSelectCompCnstList, postCreateSchedule, postGetCnsutApp, postGetCnsutExperts, postGetRecognizedExperts } = useApiAdvisorySystem(); 
+    const {
+        postGetSchedules,
+        postGetSchedulesDetail,
+        postGetCnsutCompList,
+        postGetSelectCompCnstList,
+        postCreateSchedule,
+        postGetCnsutApp,
+        postGetCnsutExperts,
+        postGetRecognizedExperts,
+        postGetSchedulesStatistics
+    } = useApiAdvisorySystem(); 
 
     const CompCols = [
         { accessor: 'compName', title: '기업이름' },
@@ -135,7 +170,6 @@ const ConsultScheduleListTable = () => {
             year: strYear,
             month: strMonth,
         };
-        console.log(reqDTO);
         
         try {
             const response = await postGetSchedules(reqDTO, 0, 1000);
@@ -281,6 +315,20 @@ const ConsultScheduleListTable = () => {
         }
     }
 
+    const fetchSchedulesStatisticsData = async (strYear=year, strMonth=month) => {
+        let reqDTO: GetSchedulesStatisticsRequestDTO = {
+            year: Number(strYear),
+            month: Number(strMonth),
+        };
+        
+        try {
+            const response = await postGetSchedulesStatistics(reqDTO);
+            setStatistics(response);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }  
+
     const updatePostCreateSchedule = async () => {
         let reqDTO: CreateScheduleRequestDTO = cnsutSchedule;
         reqDTO.cnsutId = selectCompCnst?.cnsutId || 0;
@@ -300,7 +348,7 @@ const ConsultScheduleListTable = () => {
     }
 
     const handleSetSelectedDate = (dateInfo: DateSelectArg) => {
-        setSelectedDate(dateInfo);
+        setSelectedDate(dateInfo.start);
         fetchSchedulesDetailData(dateInfo.startStr);
         setModal2(true);
     }   
@@ -408,8 +456,10 @@ const ConsultScheduleListTable = () => {
     useEffect(() => {
         if (viewList) {
             fetchSchedulesListData();
+            fetchSchedulesStatisticsData();
         } else {
             fetchSchedulesData();
+            fetchSchedulesStatisticsData();
         }
     }, [viewList]);
 
@@ -453,33 +503,35 @@ const ConsultScheduleListTable = () => {
                             <button className="btn btn-outline-primary px-4 py-2 rounded">월별</button>
                         </div>
                     </div>
-                    <div className="lg:min-w-[17rem]">
-                        <table className="table-auto border-collapse border border-gray-400 bg-white w-full">
-                            <div className="flex items-center justify-end py-2 text-base font-semibold">1월 자문횟수요약</div>
+                    <div className="lg:min-w-[17rem] max-w-[200px]">
+                        <table className="table-auto border-collapse border border-gray-400 bg-white">
+                            <div className="ml-2 flex items-center justify-end py-2 text-base font-semibold whitespace-nowrap">
+                                {selectedDate ? getYear(selectedDate) : year}년 {selectedDate ? getMonth(selectedDate) : month}월 자문횟수요약
+                            </div>
                             <tbody>
                                 <tr>
                                     <td className="border border-gray-400 px-4 w-1/2">업체수</td>
-                                    <td className="border border-gray-400 px-4 w-1/2 text-left">12</td>
+                                    <td className="border border-gray-400 px-4 w-1/2 text-left">{statistics?.companies}</td>
                                 </tr>
                                 <tr>
                                     <td className="border border-gray-400 px-4 w-1/2">자문완료</td>
-                                    <td className="border border-gray-400 px-4 w-1/2 text-left">2</td>
+                                    <td className="border border-gray-400 px-4 w-1/2 text-left">{statistics?.completion}</td>
                                 </tr>
                                 <tr>
-                                    <td className="border border-gray-400 px-4 w-1/2">자문완료</td>
-                                    <td className="border border-gray-400 px-4 w-1/2 text-left">3</td>
+                                    <td className="border border-gray-400 px-4 w-1/2">집중자문</td>
+                                    <td className="border border-gray-400 px-4 w-1/2 text-left">{statistics?.intensive}</td>
                                 </tr>
                                 <tr>
                                     <td className="border border-gray-400 px-4 w-1/2">표준특허자문</td>
-                                    <td className="border border-gray-400 px-4 w-1/2 text-left">4</td>
+                                    <td className="border border-gray-400 px-4 w-1/2 text-left">{statistics?.standard}</td>
                                 </tr>
                                 <tr>
                                     <td className="border border-gray-400 px-4 w-1/2">단기자문</td>
-                                    <td className="border border-gray-400 px-4 w-1/2 text-left">2</td>
+                                    <td className="border border-gray-400 px-4 w-1/2 text-left">{statistics?.shortTerm}</td>
                                 </tr>
                                 <tr>
                                     <td className="border border-gray-400 px-4 w-1/2">기타</td>
-                                    <td className="border border-gray-400 px-4 w-1/2 text-left">1</td>
+                                    <td className="border border-gray-400 px-4 w-1/2 text-left">{statistics?.etc}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -561,6 +613,7 @@ const ConsultScheduleListTable = () => {
                                 setYear(getYear(newDate)); // 년도 업데이트
                                 setMonth(getMonth(newDate)); // 월 업데이트
                                 fetchSchedulesData(getYear(newDate), getMonth(newDate)); // 새로운 데이터 가져오기
+                                fetchSchedulesStatisticsData(getYear(newDate), getMonth(newDate));
                             }}
                         />
                     </div>
