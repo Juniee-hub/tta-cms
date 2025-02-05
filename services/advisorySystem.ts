@@ -58,6 +58,7 @@ import {
     GetSchedulesStatisticsResponse,
     GetCnsutsAppStatisticsResponse,
     GetRegionStatisticsResponse,
+    GetFAQsResponse,
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -147,6 +148,8 @@ import {
     GetSchedulesStatisticsRequestDTO,
     CreateAdvContentRequestDTO,
     CreateCaseRequestDTO,
+    GetFAQsRequest,
+    GetQnAsRequest,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -863,6 +866,16 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+    const postGetFAQs = async (request: GetFAQsRequest, page = 0, size = 20): Promise<GetFAQsResponse> => {
+        const url = `/api/v1/cnsut/cms/boards/get-faqs?page=${page}&size=${size}`;
+        return postData<GetFAQsResponse>(url, request);
+    };
+
+    const postGetQnAs = async (request: GetQnAsRequest, page = 0, size = 20): Promise<GetFAQsResponse> => {
+        const url = `/api/v1/cnsut/cms/boards/get-qnas?page=${page}&size=${size}`;
+        return postData<GetFAQsResponse>(url, request);
+    };
+
     return {
         getImageFile,
         postGetComps,
@@ -988,5 +1001,7 @@ export const useApiAdvisorySystem = () => {
         postGetSchedulesStatistics,
         postGetCnsutsAppStatistics,
         postGetRegionStatistics,
+        postGetFAQs,
+        postGetQnAs,
     };
 };

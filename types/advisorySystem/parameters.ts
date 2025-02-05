@@ -588,3 +588,14 @@ export interface GetAutoSendingMailsRequestDTO {
 export interface GetAutoSendingMailRequestDTO {
     receiverId: number;
 }
+
+export interface GetFAQsRequest {
+    title: string;
+}
+
+export interface GetQnAsRequest {
+    processStatus: number;
+    qnaType: number;
+    title: string;
+    creator: string;
+}

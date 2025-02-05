@@ -23,7 +23,7 @@ const cols = [
     { accessor: 'content', title: '내용' },
 ];
 
-const defaultFormData: (GetNoticeResponse & UpdateNoticeRequestDTO & CreateNoticeRequestDTO) = {
+const defaultFormData: GetNoticeResponse & UpdateNoticeRequestDTO & CreateNoticeRequestDTO = {
     boardId: 0,
     title: '',
     content: '',
@@ -32,7 +32,7 @@ const defaultFormData: (GetNoticeResponse & UpdateNoticeRequestDTO & CreateNotic
     createdDate: new Date().toISOString(),
     updatedDate: new Date().toISOString(),
     fileInfoResDTOs: [],
-    deleteFileIds:[],
+    deleteFileIds: [],
     showFlag: '',
 };
 
@@ -63,8 +63,7 @@ const AnnouncementListTable = () => {
 
     const { postGetNotices, postGetNotice, postCreateNotice, postUpdateNotice, postDeleteNotice } = useApiAdvisorySystem();
 
-    const fetchGetNotices = async (searchType : string = searchtype, keyword : string = search) => {
-
+    const fetchGetNotices = async (searchType: string = searchtype, keyword: string = search) => {
         if (!keyword) {
             keyword = '';
             searchType = '';
@@ -76,7 +75,7 @@ const AnnouncementListTable = () => {
         };
 
         try {
-            const response = await postGetNotices(request, page-1, pageSize);
+            const response = await postGetNotices(request, page - 1, pageSize);
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
@@ -84,8 +83,6 @@ const AnnouncementListTable = () => {
         }
     };
 
-
-    
     const fetchGetNotice = async (boardId: number) => {
         try {
             const response = await postGetNotice({ boardId });
@@ -98,7 +95,6 @@ const AnnouncementListTable = () => {
     };
 
     const fetchCreateNotice = async () => {
-
         const request = {
             title: formData.title,
             content: formData.content,
@@ -113,7 +109,6 @@ const AnnouncementListTable = () => {
     };
 
     const fetchUpdateNotice = async () => {
-
         const request = {
             boardId: formData.boardId,
             title: formData.title,
@@ -140,20 +135,18 @@ const AnnouncementListTable = () => {
             console.error('Error deleting notice:', error);
         }
     };
-    
-
 
     const handleRowClick = (rowData) => {
         fetchGetNotice(rowData.boardId);
         // setIsEdit(true);
         // setModal(true);
     };
-    
+
     const handleRegisterClick = () => {
-        handleResetForm()
+        handleResetForm();
         setIsAnswerEditing(true);
     };
-    
+
     const handleCreateNotice = () => {
         fetchCreateNotice();
         setModal(false);
@@ -180,7 +173,7 @@ const AnnouncementListTable = () => {
         setFiles([]);
         setIsEdit(false);
     };
-    
+
     const handleUploadClick = () => {
         fileInputRef.current?.click();
     };
@@ -188,13 +181,9 @@ const AnnouncementListTable = () => {
     const handleFileChange = (e) => {
         const uploadedFile = e.target.files[0];
         if (uploadedFile) {
-            setFiles(prev => [...prev, uploadedFile]);
+            setFiles((prev) => [...prev, uploadedFile]);
         }
     };
-
-
-
-
 
     useEffect(() => {
         fetchGetNotices();
@@ -224,15 +213,13 @@ const AnnouncementListTable = () => {
         return () => clearInterval(interval); // Clean up on unmount
     }, []);
 
-
-
     return (
         <div className="panel mt-6">
             <>
                 <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                         <select
-                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
+                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                             value={searchtype}
                             onChange={(e) => {
                                 setSearchType(e.target.value);
@@ -247,12 +234,12 @@ const AnnouncementListTable = () => {
 
                         <div className="w-full">
                             <div className="flex">
-                                <input 
-                                    type="text" 
-                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                    placeholder="검색어 입력" 
-                                    value={search} 
-                                    onChange={(e) => setSearch(e.target.value)} 
+                                <input
+                                    type="text"
+                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                    placeholder="검색어 입력"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') {
                                             setPage(1);
@@ -260,10 +247,13 @@ const AnnouncementListTable = () => {
                                         }
                                     }}
                                 />
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
-                                    onClick={() => { setPage(1); fetchGetNotices(searchtype, search); }}
+                                    onClick={() => {
+                                        setPage(1);
+                                        fetchGetNotices(searchtype, search);
+                                    }}
                                 >
                                     검색
                                 </button>
@@ -331,7 +321,14 @@ const AnnouncementListTable = () => {
                 </div>
 
                 <Transition appear show={modal} as={Fragment}>
-                    <Dialog as="div" open={modal} onClose={() => {setModal(false); handleResetForm()}}>
+                    <Dialog
+                        as="div"
+                        open={modal}
+                        onClose={() => {
+                            setModal(false);
+                            handleResetForm();
+                        }}
+                    >
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -358,7 +355,10 @@ const AnnouncementListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 px-8 text-black dark:text-white-dark md:px-10 lg:px-20">
                                         <button
                                             type="button"
-                                            onClick={() => {setModal(false); handleResetForm()}}
+                                            onClick={() => {
+                                                setModal(false);
+                                                handleResetForm();
+                                            }}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
@@ -370,12 +370,12 @@ const AnnouncementListTable = () => {
                                                     <label htmlFor="number" className="w-24 shrink-0 sm:w-28">
                                                         제목
                                                     </label>
-                                                    <input 
-                                                        id="number" 
-                                                        type="text" 
-                                                        className="form-input w-full" 
+                                                    <input
+                                                        id="number"
+                                                        type="text"
+                                                        className="form-input w-full"
                                                         value={formData.title}
-                                                        onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                                                     />
                                                 </div>
 
@@ -394,7 +394,7 @@ const AnnouncementListTable = () => {
                                                     <label className="w-24 shrink-0 sm:w-28">게시여부</label>
                                                     <div className="flex items-center gap-4">
                                                         {/* Y 체크박스 */}
-                                                        <label className="flex items-center gap-2 cursor-pointer">
+                                                        <label className="flex cursor-pointer items-center gap-2">
                                                             <input
                                                                 type="checkbox"
                                                                 className="form-checkbox h-5 w-5 text-blue-600"
@@ -405,7 +405,7 @@ const AnnouncementListTable = () => {
                                                         </label>
 
                                                         {/* N 체크박스 */}
-                                                        <label className="flex items-center gap-2 cursor-pointer">
+                                                        <label className="flex cursor-pointer items-center gap-2">
                                                             <input
                                                                 type="checkbox"
                                                                 className="form-checkbox h-5 w-5 text-blue-600"
@@ -422,45 +422,43 @@ const AnnouncementListTable = () => {
                                                         공지사항 상세
                                                     </label>
                                                     <div className="flex-1 bg-white p-2">
-                                                        <DEXT5Editor 
-                                                            id="my-editor" 
-                                                            initData={formData.content} 
-                                                        />
+                                                        <DEXT5Editor id="my-editor" initData={formData.content} />
                                                     </div>
                                                 </div>
-
 
                                                 <div className="mb-5 gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-28">
                                                         첨부파일
                                                     </label>
                                                     <div className="flex w-full flex-col gap-4">
-                                                        {formData.fileInfoResDTOs && formData.fileInfoResDTOs.length > 0 && formData.fileInfoResDTOs.map((file, index) => (
-                                                            <div key={index} className="flex items-center gap-4 w-full">
-                                                                <input
-                                                                    type="text"
-                                                                    className="form-input w-full max-w-[85%]" // 입력 필드 너비 제한
-                                                                    value={file.fileName}
-                                                                    readOnly
-                                                                />
-                                                                <button
-                                                                    type="button"
-                                                                    className="btn btn-danger btn-sm py-1 px-3 text-sm font-semibold text-white rounded-md hover:bg-red-600 focus:outline-none w-[15%]" // 버튼 너비 제한
-                                                                    onClick={() => {
-                                                                        setFormData(prev => ({
-                                                                            ...prev,
-                                                                            deleteFileIds: [...prev.deleteFileIds, file.fileId],
-                                                                            fileInfoResDTOs: prev.fileInfoResDTOs.filter(f => f.fileId !== file.fileId),
-                                                                        }));
-                                                                        setFiles(prev => prev.filter((f, index) => index !== files.findIndex(existingFile => 
-                                                                            existingFile.fileId === file.fileId
-                                                                        )));
-                                                                    }}
-                                                                >
-                                                                    삭제
-                                                                </button>
-                                                            </div>
-                                                        ))}
+                                                        {formData.fileInfoResDTOs &&
+                                                            formData.fileInfoResDTOs.length > 0 &&
+                                                            formData.fileInfoResDTOs.map((file, index) => (
+                                                                <div key={index} className="flex w-full items-center gap-4">
+                                                                    <input
+                                                                        type="text"
+                                                                        className="form-input w-full max-w-[85%]" // 입력 필드 너비 제한
+                                                                        value={file.fileName}
+                                                                        readOnly
+                                                                    />
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-danger btn-sm w-[15%] rounded-md px-3 py-1 text-sm font-semibold text-white hover:bg-red-600 focus:outline-none" // 버튼 너비 제한
+                                                                        onClick={() => {
+                                                                            setFormData((prev) => ({
+                                                                                ...prev,
+                                                                                deleteFileIds: [...prev.deleteFileIds, file.fileId],
+                                                                                fileInfoResDTOs: prev.fileInfoResDTOs.filter((f) => f.fileId !== file.fileId),
+                                                                            }));
+                                                                            setFiles((prev) =>
+                                                                                prev.filter((f, index) => index !== files.findIndex((existingFile) => existingFile.fileId === file.fileId))
+                                                                            );
+                                                                        }}
+                                                                    >
+                                                                        삭제
+                                                                    </button>
+                                                                </div>
+                                                            ))}
 
                                                         <div className="flex items-center gap-2">
                                                             <input
@@ -473,46 +471,35 @@ const AnnouncementListTable = () => {
                                                                 onChange={(e) => {
                                                                     const files = e.target.files;
                                                                     if (files) {
-                                                                        const newFiles = Array.from(files).map(file => ({
+                                                                        const newFiles = Array.from(files).map((file) => ({
                                                                             file,
-                                                                            fileId: `${Date.now()}_${Math.random().toString(36).substring(2)}`
+                                                                            fileId: `${Date.now()}_${Math.random().toString(36).substring(2)}`,
                                                                         }));
 
-                                                                        setFormData(prev => ({
+                                                                        setFormData((prev) => ({
                                                                             ...prev,
                                                                             fileInfoResDTOs: [
                                                                                 ...(prev.fileInfoResDTOs || []),
                                                                                 ...newFiles.map(({ file, fileId }) => ({
                                                                                     fileId: Number(fileId),
-                                                                                    fileName: file.name
-                                                                                }))
-                                                                            ]
+                                                                                    fileName: file.name,
+                                                                                })),
+                                                                            ],
                                                                         }));
 
                                                                         // 새 파일들을 기존 파일 배열에 추가
-                                                                        setFiles(prev => [
-                                                                            ...prev,
-                                                                            ...newFiles.map(({ file, fileId }) => 
-                                                                                Object.assign(file, { fileId })
-                                                                            )
-                                                                        ]);
+                                                                        setFiles((prev) => [...prev, ...newFiles.map(({ file, fileId }) => Object.assign(file, { fileId }))]);
                                                                     }
                                                                     // 파일 선택 초기화하여 같은 파일 다시 선택 가능하도록 함
                                                                     e.target.value = '';
                                                                 }}
                                                             />
 
-
-                                                            <label
-                                                                htmlFor="image"
-                                                                className="btn btn-outline-primary btn-sm"
-                                                            >
+                                                            <label htmlFor="image" className="btn btn-outline-primary btn-sm">
                                                                 파일 선택
                                                             </label>
                                                             {formData.fileInfoResDTOs && formData.fileInfoResDTOs.length === 0 && (
-                                                                <span className="text-sm text-gray-500">
-                                                                    이미지 파일을 선택해주세요
-                                                                </span>
+                                                                <span className="text-sm text-gray-500">이미지 파일을 선택해주세요</span>
                                                             )}
                                                         </div>
                                                     </div>
@@ -539,7 +526,14 @@ const AnnouncementListTable = () => {
                 </Transition>
 
                 <Transition appear show={isAnswerEditing} as={Fragment}>
-                    <Dialog as="div" open={isAnswerEditing} onClose={() => {setIsAnswerEditing(false); handleResetForm()}}>
+                    <Dialog
+                        as="div"
+                        open={isAnswerEditing}
+                        onClose={() => {
+                            setIsAnswerEditing(false);
+                            handleResetForm();
+                        }}
+                    >
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -562,11 +556,14 @@ const AnnouncementListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                {/* <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark md:px-10 lg:px-20"> */}
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark md:px-10 lg:px-20">
+                                    {/* <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark md:px-10 lg:px-20"> */}
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark md:px-10 lg:px-20">
                                         <button
                                             type="button"
-                                            onClick={() => {setIsAnswerEditing(false); handleResetForm()}}
+                                            onClick={() => {
+                                                setIsAnswerEditing(false);
+                                                handleResetForm();
+                                            }}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
@@ -578,53 +575,46 @@ const AnnouncementListTable = () => {
                                                     <label htmlFor="author" className="w-24 shrink-0 sm:w-32">
                                                         제목
                                                     </label>
-                                                    <input 
-                                                        id="author" 
-                                                        type="text" 
-                                                        className="form-input w-full" 
-                                                        value={formData.title} 
-                                                        placeholder="공지사항 제목" 
-                                                        onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                                                    <input
+                                                        id="author"
+                                                        type="text"
+                                                        className="form-input w-full"
+                                                        value={formData.title}
+                                                        placeholder="공지사항 제목"
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                                                     />
                                                 </div>
 
                                                 <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32">
-                                                        게시 여부
-                                                    </label>
+                                                    <label className="w-24 shrink-0 sm:w-32">게시 여부</label>
                                                     <div className="flex items-center gap-2">
-                                                        <input 
-                                                            type="radio" 
-                                                            id="showFlagY" 
-                                                            name="showFlag" 
-                                                            value="Y" 
+                                                        <input
+                                                            type="radio"
+                                                            id="showFlagY"
+                                                            name="showFlag"
+                                                            value="Y"
                                                             checked={formData.showFlag === 'Y'}
-                                                            onChange={() => setFormData(prev => ({ ...prev, showFlag: 'Y' }))}
+                                                            onChange={() => setFormData((prev) => ({ ...prev, showFlag: 'Y' }))}
                                                         />
                                                         <label htmlFor="Y">예</label>
-                                                        <input 
-                                                            type="radio" 
-                                                            id="showFlagN" 
-                                                            name="showFlag" 
-                                                            value="N" 
+                                                        <input
+                                                            type="radio"
+                                                            id="showFlagN"
+                                                            name="showFlag"
+                                                            value="N"
                                                             checked={formData.showFlag === 'N'}
-                                                            onChange={() => setFormData(prev => ({ ...prev, showFlag: 'N' }))}
+                                                            onChange={() => setFormData((prev) => ({ ...prev, showFlag: 'N' }))}
                                                         />
                                                         <label htmlFor="N">아니오</label>
                                                     </div>
                                                 </div>
-
-
 
                                                 <div className="mb-5 gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-32">
                                                         공지사항 상세
                                                     </label>
                                                     <div className="flex-1 bg-white p-2">
-                                                        <DEXT5Editor 
-                                                            id="my-editor" 
-                                                            initData={formData.content} 
-                                                        />
+                                                        <DEXT5Editor id="my-editor" initData={formData.content} />
                                                     </div>
                                                 </div>
 
@@ -633,32 +623,34 @@ const AnnouncementListTable = () => {
                                                         첨부파일
                                                     </label>
                                                     <div className="flex w-full flex-col gap-4">
-                                                        {formData.fileInfoResDTOs && formData.fileInfoResDTOs.length > 0 && formData.fileInfoResDTOs.map((file, index) => (
-                                                            <div key={index} className="flex items-center gap-4 w-full">
-                                                                <input
-                                                                    type="text"
-                                                                    className="form-input w-full max-w-[85%]" // 입력 필드 너비 제한
-                                                                    value={file.fileName}
-                                                                    readOnly
-                                                                />
-                                                                <button
-                                                                    type="button"
-                                                                    className="btn btn-danger btn-sm py-1 px-3 text-sm font-semibold text-white rounded-md hover:bg-red-600 focus:outline-none w-[15%]" // 버튼 너비 제한
-                                                                    onClick={() => {
-                                                                        setFormData(prev => ({
-                                                                            ...prev,
-                                                                            deleteFileIds: [...prev.deleteFileIds, file.fileId],
-                                                                            fileInfoResDTOs: prev.fileInfoResDTOs.filter(f => f.fileId !== file.fileId),
-                                                                        }));
-                                                                        setFiles(prev => prev.filter((f, index) => index !== files.findIndex(existingFile => 
-                                                                            existingFile.fileId === file.fileId
-                                                                        )));
-                                                                    }}
-                                                                >
-                                                                    삭제
-                                                                </button>
-                                                            </div>
-                                                        ))}
+                                                        {formData.fileInfoResDTOs &&
+                                                            formData.fileInfoResDTOs.length > 0 &&
+                                                            formData.fileInfoResDTOs.map((file, index) => (
+                                                                <div key={index} className="flex w-full items-center gap-4">
+                                                                    <input
+                                                                        type="text"
+                                                                        className="form-input w-full max-w-[85%]" // 입력 필드 너비 제한
+                                                                        value={file.fileName}
+                                                                        readOnly
+                                                                    />
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-danger btn-sm w-[15%] rounded-md px-3 py-1 text-sm font-semibold text-white hover:bg-red-600 focus:outline-none" // 버튼 너비 제한
+                                                                        onClick={() => {
+                                                                            setFormData((prev) => ({
+                                                                                ...prev,
+                                                                                deleteFileIds: [...prev.deleteFileIds, file.fileId],
+                                                                                fileInfoResDTOs: prev.fileInfoResDTOs.filter((f) => f.fileId !== file.fileId),
+                                                                            }));
+                                                                            setFiles((prev) =>
+                                                                                prev.filter((f, index) => index !== files.findIndex((existingFile) => existingFile.fileId === file.fileId))
+                                                                            );
+                                                                        }}
+                                                                    >
+                                                                        삭제
+                                                                    </button>
+                                                                </div>
+                                                            ))}
 
                                                         <div className="flex items-center gap-2">
                                                             <input
@@ -671,46 +663,35 @@ const AnnouncementListTable = () => {
                                                                 onChange={(e) => {
                                                                     const files = e.target.files;
                                                                     if (files) {
-                                                                        const newFiles = Array.from(files).map(file => ({
+                                                                        const newFiles = Array.from(files).map((file) => ({
                                                                             file,
-                                                                            fileId: `${Date.now()}_${Math.random().toString(36).substring(2)}`
+                                                                            fileId: `${Date.now()}_${Math.random().toString(36).substring(2)}`,
                                                                         }));
 
-                                                                        setFormData(prev => ({
+                                                                        setFormData((prev) => ({
                                                                             ...prev,
                                                                             fileInfoResDTOs: [
                                                                                 ...(prev.fileInfoResDTOs || []),
                                                                                 ...newFiles.map(({ file, fileId }) => ({
                                                                                     fileId: Number(fileId),
-                                                                                    fileName: file.name
-                                                                                }))
-                                                                            ]
+                                                                                    fileName: file.name,
+                                                                                })),
+                                                                            ],
                                                                         }));
 
                                                                         // 새 파일들을 기존 파일 배열에 추가
-                                                                        setFiles(prev => [
-                                                                            ...prev,
-                                                                            ...newFiles.map(({ file, fileId }) => 
-                                                                                Object.assign(file, { fileId })
-                                                                            )
-                                                                        ]);
+                                                                        setFiles((prev) => [...prev, ...newFiles.map(({ file, fileId }) => Object.assign(file, { fileId }))]);
                                                                     }
                                                                     // 파일 선택 초기화하여 같은 파일 다시 선택 가능하도록 함
                                                                     e.target.value = '';
                                                                 }}
                                                             />
 
-
-                                                            <label
-                                                                htmlFor="image"
-                                                                className="btn btn-outline-primary btn-sm"
-                                                            >
+                                                            <label htmlFor="image" className="btn btn-outline-primary btn-sm">
                                                                 파일 선택
                                                             </label>
                                                             {formData.fileInfoResDTOs && formData.fileInfoResDTOs.length === 0 && (
-                                                                <span className="text-sm text-gray-500">
-                                                                    이미지 파일을 선택해주세요
-                                                                </span>
+                                                                <span className="text-sm text-gray-500">이미지 파일을 선택해주세요</span>
                                                             )}
                                                         </div>
                                                     </div>
