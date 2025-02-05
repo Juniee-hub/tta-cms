@@ -29,13 +29,8 @@ type SiteProp = {
 };
 
 const cols = [
-    // { accessor: 'turn', title: '순번' },
     { accessor: 'title', title: '제목' },
-    // { accessor: 'dateIssue', title: '등록일' },
-    // { accessor: 'attachment', title: '첨부파일' },
-    // { accessor: 'downloadNumber', title: '파일 다운로드 수' },
-    // { accessor: 'activate', title: '표출여부' },
-    { accessor: 'CREATED_DATE', title: '등록일' },
+    { accessor: 'createdDate', title: '등록일' },
 ];
 const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -95,11 +90,11 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         setDeleteMode(false);
         setCreateMode(false);
         
-        if (keyword === '' && searchType !== "CREATED_DATE") {
+        if (keyword === '' && searchType !== "createdDate") {
             searchType = '';
         }
 
-        if (searchType === "CREATED_DATE" && (!startDate || !endDate)) {
+        if (searchType === "createdDate" && (!startDate || !endDate)) {
             searchType = '';
             keyword = '';
         }
@@ -339,7 +334,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     }, [pageSize]);
 
     useEffect(() => {
-        if (searchtype === 'CREATED_DATE') {
+        if (searchtype === 'createdDate') {
             setStartDate(new Date());
             setEndDate(new Date());
             setSearch('');
@@ -369,7 +364,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                             ))}
                         </select>
 
-                        {searchtype === 'CREATED_DATE' ? (
+                        {searchtype === 'createdDate' ? (
                             <div className="flex w-full items-center gap-2">
                                 <Flatpickr
                                     options={{

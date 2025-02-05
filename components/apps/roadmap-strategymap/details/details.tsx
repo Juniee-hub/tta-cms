@@ -454,7 +454,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                         },
                         {
                             accessor: 'title',
-                            title: '제목',
+                            title: <div style={{ textAlign: 'center' }}>제목</div>,
                             render: (row: RoadmapsDetails) => (
                                 <div
                                     className="cursor-pointer text-primary hover:text-blue-600"
@@ -465,7 +465,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                     {row.title}
                                 </div>
                             ),
-                            textAlign: 'center',
+                            textAlign: 'left',
                         },
                         {
                             accessor: 'publishedDate',

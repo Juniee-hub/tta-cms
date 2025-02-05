@@ -187,27 +187,27 @@ const AutoSendEmailHistoryListTable = () => {
                             {
                                 accessor: 'rowNum',
                                 title: '번호',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'statusNm',
                                 title: '상태',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'sender',
                                 title: '발신자',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'receiver',
                                 title: '수신자',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'title',
                                 title: '제목',
-                                sortable: true,
+                                 // sortable: true,
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
                                         {row.title as ReactNode}
@@ -217,7 +217,7 @@ const AutoSendEmailHistoryListTable = () => {
                             {
                                 accessor: 'sendDate',
                                 title: '발송일자',
-                                sortable: true,
+                                 // sortable: true,
                                 render: (row) => (
                                     <div className="text-center">
                                         {`${row.sendDate?.split('T')[0]} ${row.sendDate?.split('T')[1].split('.')[0]}`}

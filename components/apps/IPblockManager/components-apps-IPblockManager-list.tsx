@@ -73,9 +73,9 @@ const IPblockManagerListTable = () => {
         fetchIpData(permitFlag);
     };
 
-    useEffect(() => {
-        handleApplyClick();
-    }, []);
+    // useEffect(() => {
+    //     handleApplyClick();
+    // }, []);
 
     //////
     const showHideColumns = (col: any, value: any) => {
@@ -165,10 +165,10 @@ const IPblockManagerListTable = () => {
     ];
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
-    useEffect(() => {
-        setPage(1);
-        fetchIpData(permitFlag, searchtype, search);
-    }, [searchtype, search]);
+    // useEffect(() => {
+    //     setPage(1);
+    //     fetchIpData(permitFlag, searchtype, search);
+    // }, [searchtype, search]);
 
     useEffect(() => {
         fetchIpData(permitFlag, searchtype, search);

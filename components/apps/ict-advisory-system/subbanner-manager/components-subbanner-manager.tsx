@@ -14,9 +14,21 @@ import 'flatpickr/dist/flatpickr.css';
 import { Korean } from "flatpickr/dist/l10n/ko.js";
 import { DEXT5Editor } from 'dext5editor-react';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { GetBannersRequestDTO } from '@/types/advisorySystem/parameters';
-import { Banners } from '@/types/advisorySystem/types';
+import { GetBannersRequestDTO, UpdateBannerRequestDTO } from '@/types/advisorySystem/parameters';
+import { Banners, GetBannerResponse } from '@/types/advisorySystem/types';
 
+
+const defaultFormData : (GetBannerResponse & UpdateBannerRequestDTO) =  {
+    bannerId: 0,
+    siteCodeId: 4,
+    siteCodeIdName: '',
+    title: '',
+    url: '',
+    activeFlag: 'Y',
+    displayOrder: 1,
+    imageInfoList: [],
+    deleteFileIds: [],
+}
 
 const SubbannerManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -30,28 +42,9 @@ const SubbannerManagerListTable = () => {
     const [modal, setModal] = useState(false);
     const [isEditMode, setIsEditMode] = useState(false);
 
-    const [formData, setFormData] = useState({
-        company: '',
-        position: '',
-        isActive: '',
-        type: 'fixed',
-        fixed: {
-            upload: '',
-            title: '',
-            order: '',
-            status: 'O'
-        },
-        input: {
-            bannerType: '',
-            title: '',
-            image: '',
-            registerDate: '',
-            approvalDate: '',
-            status: 'O'
-        }
-    });
+    const [formData, setFormData] = useState(defaultFormData);
 
-    const {postGetBanners, postCreateBanner} = useApiAdvisorySystem();
+    const {postGetBanners, postGetBanner, postCreateBanner, postUpdateBanner, postDeleteBanner} = useApiAdvisorySystem();
 
     // 필터 상태 추가
     const [showFilters, setShowFilters] = useState(true);
@@ -60,18 +53,20 @@ const SubbannerManagerListTable = () => {
         url: '',
     });
 
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
     const resetFilters = () => {
         setFilters({
             title: '',
             url: '',
         });
         setPage(1);
-        getBanners();
+        fetchGetBanners();
     };
 
     const handleSearch = () => {
         setPage(1);
-        getBanners();
+        fetchGetBanners();
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -80,7 +75,7 @@ const SubbannerManagerListTable = () => {
         }
     };
 
-    const getBanners = async () => {
+    const fetchGetBanners = async () => {
         const request: GetBannersRequestDTO = {
             title: filters.title,
             url: filters.url,
@@ -95,74 +90,152 @@ const SubbannerManagerListTable = () => {
         }
     };
 
-    useEffect(() => {
-        getBanners();
-    }, [page]);
+    const getBannerInfo = async (bannerId: number) => {
+        const request = {
+            bannerId: bannerId,
+        };
 
-    const cols = [
-        { accessor: 'number', title: '번호' },
-        { accessor: 'name', title: '성명' },
-        { accessor: 'id', title: '아이디' },
-        { accessor: 'department_name', title: '부서명' },
-        { accessor: 'contact', title: '연락처' },
-        { accessor: 'selected', title: '선택' },
-    ];
+        try {
+            const response = await postGetBanner(request);
+            setFormData({...response, deleteFileIds: []});
+
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+    const handleCreateBanner = async () => {
+        const request = {
+            siteCodeId: formData.siteCodeId,
+            title: formData.title,
+            url: formData.url,
+            activeFlag: formData.activeFlag,
+            displayOrder: formData.displayOrder,
+        };
+
+        try {
+            const response = await postCreateBanner(selectedFile, request);
+            setModal(false);
+            fetchGetBanners();
+            handleResetData();
+        } catch (error) {
+            console.error(error);
+        }
+    }   
+
+    const handleUpdateBanner = async () => {
+        const request = {
+            bannerId: formData.bannerId,
+            title: formData.title,
+            url: formData.url,
+            activeFlag: formData.activeFlag,
+            displayOrder: formData.displayOrder,
+            deleteFileIds: formData.deleteFileIds,
+        }
+
+        try {
+            const response = await postUpdateBanner(selectedFile, request);
+            setModal(false);
+            fetchGetBanners();
+            handleResetData();
+        } catch (error) {
+            console.error(error);
+        }
+    }   
+
+    const handleDeleteBanner = async () => {
+        const request = {
+            bannerId: formData.bannerId,
+        }
+
+        try {
+            const response = await postDeleteBanner(request);
+            setModal(false);
+            fetchGetBanners();
+            handleResetData();
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    const handleResetData = () => {
+        setFormData(defaultFormData);
+        setSelectedFile(null);
+    }
+
+    useEffect(() => {
+        fetchGetBanners();
+    }, [page]);
 
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
 
 
-    const handleRowClick = (row) => {
+    const handleRowClick = (row: Banners) => {
         setIsEditMode(true);
-        setFormData({
-            company: '(주) 한국전자',
-            position: '기술이사',
-            isActive: 'Y',
-            type: 'fixed',
-            fixed: {
-                upload: row.bannerName,
-                title: row.bannerName,
-                order: row.order,
-                status: row.status === '사용' ? 'O' : 'X'
-            },
-            input: {
-                bannerType: row.bannerType,
-                title: row.bannerName,
-                image: '',
-                registerDate: new Date().toISOString().split('T')[0],
-                approvalDate: new Date().toISOString().split('T')[0],
-                status: row.status === '사용' ? 'O' : 'X'
-            }
-        });
         setModal(true);
+        getBannerInfo(row.bannerId);
     };
 
     const handleCreate = () => {
         setIsEditMode(false);
-        setFormData({
-            company: '',
-            position: '',
-            isActive: '',
-            type: 'fixed',
-            fixed: {
-                upload: '',
-                title: '',
-                order: '',
-                status: 'O'
-            },
-            input: {
-                bannerType: '',
-                title: '',
-                image: '',
-                registerDate: '',
-                approvalDate: '',
-                status: 'O'
-            }
-        });
         setModal(true);
     };
 
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setSelectedFile(file);
+            
+            // 편집 모드이고 기존 이미지가 있는 경우
+            if (isEditMode && formData.imageInfoList?.[0]) {
+                // 기존 이미지 ID를 deleteFileIds에 추가
+                const imageId = parseInt(formData.imageInfoList[0].imageApi.split("/").pop() || '0');
+                setFormData({
+                    ...formData,
+                    deleteFileIds: [...formData.deleteFileIds, imageId],
+                    imageInfoList: [{
+                        imageName: file.name,
+                        imageApi: '',
+                    }]
+                });
+            } else {
+                // 새로운 파일 정보로 업데이트
+                setFormData({
+                    ...formData,
+                    imageInfoList: [{
+                        imageName: file.name,
+                        imageApi: '',
+                    }]
+                });
+            }
+        }
+    };
+
+    const handleDeleteImage = () => {
+        if (isEditMode && formData.imageInfoList?.[0]) {
+            // 기존 이미지를 삭제하는 경우 deleteFileIds에 추가
+            setFormData({
+                ...formData,
+                deleteFileIds: [...formData.deleteFileIds, parseInt(formData.imageInfoList[0].imageApi.split("/").pop() || '0')],
+                imageInfoList: []
+            });
+        } else {
+            // 새로 업로드한 이미지를 삭제하는 경우
+            setSelectedFile(null);
+            setFormData({
+                ...formData,
+                imageInfoList: []
+            });
+        }
+        
+        // 파일 입력창 초기화
+        const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+        if (fileInput) {
+            fileInput.value = '';
+        }
+    };
 
     return (
         <div className="panel mt-6">
@@ -242,8 +315,8 @@ const SubbannerManagerListTable = () => {
                             },
                             {
                                 accessor: 'title',
-                                title: '배너명',
-                                textAlign: 'center',
+                                title: <div style={{ textAlign: 'center' }}>배너명</div>,
+                                textAlign: 'left',
                                 // sortable: true,
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
@@ -265,7 +338,7 @@ const SubbannerManagerListTable = () => {
                             },
                             {
                                 accessor: 'displayOrder',
-                                title: '순서',
+                                title: '표출 순서',
                                 textAlign: 'center',
                                 // sortable: true,
 
@@ -291,7 +364,10 @@ const SubbannerManagerListTable = () => {
                 </div>
 
                 <Transition appear show={modal} as={Fragment}>
-                    <Dialog as="div" open={modal} onClose={() => setModal(false)}>
+                    <Dialog as="div" open={modal} onClose={() => {
+                        setModal(false);
+                        handleResetData();
+                    }}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -317,7 +393,10 @@ const SubbannerManagerListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-3xl overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark">
                                         <button
                                             type="button"
-                                            onClick={() => setModal(false)}
+                                            onClick={() => {
+                                                setModal(false);
+                                                handleResetData();
+                                            }}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
@@ -351,161 +430,140 @@ const SubbannerManagerListTable = () => {
                                                     />
                                                 </div>
 
-                                                <div className="flex flex-col gap-4">
-                                                    <div className="flex flex-col md:flex-row md:items-center">
-                                                        <label className="w-32 font-medium mb-1 md:mb-0">배너구분</label>
-                                                        <select
-                                                            className="form-select flex-1"
-                                                            value={formData.isActive}
-                                                            onChange={(e) => setFormData({ ...formData, isActive: e.target.value })}
-                                                        >
-                                                            <option value="">선택</option>
-                                                            <option value="fixed">고정 방식</option>
-                                                            <option value="input">입력 방식</option>
-                                                        </select>
-                                                    </div>
+                                                <div className="flex flex-col md:flex-row md:items-center">
+                                                    <label className="w-32 font-medium mb-1 md:mb-0">표출 순서</label>
+                                                    <input
+                                                        type="text"
+                                                        className="form-input flex-1"
+                                                        value={formData.displayOrder}
+                                                        onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) })}
+                                                        placeholder="표출 순서를 입력하세요"
+                                                    />
+                                                </div>
 
-                                                    {formData.isActive === 'fixed' && (
-                                                        <div className="flex flex-col gap-4">
-                                                            <div className="flex flex-col md:flex-row md:items-center">
-                                                                <label className="w-32 font-medium mb-1 md:mb-0">업로드</label>
+                                                <div className="flex flex-col md:flex-row md:items-center">
+                                                    <label className="w-32 font-medium mb-1 md:mb-0">표시 여부</label>
+                                                    <div className="flex gap-4 flex-1">
+                                                        <label className="inline-flex cursor-pointer">
+                                                            <input
+                                                                type="radio"
+                                                                className="form-radio"
+                                                                name="fixedStatus"
+                                                                value="Y"
+                                                                checked={formData.activeFlag === 'Y'}
+                                                                onChange={(e) => setFormData({
+                                                                    ...formData,
+                                                                    activeFlag: e.target.value
+                                                                })}
+                                                            />
+                                                            <span className="ml-2">사용</span>
+                                                        </label>
+                                                        <label className="inline-flex cursor-pointer">
+                                                            <input
+                                                                type="radio"
+                                                                className="form-radio"
+                                                                name="fixedStatus"
+                                                                value="N"
+                                                                checked={formData.activeFlag === 'N'}
+                                                                onChange={(e) => setFormData({
+                                                                    ...formData,
+                                                                    activeFlag: e.target.value
+                                                                })}
+                                                            />
+                                                            <span className="ml-2">미사용</span>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div className="flex flex-col md:flex-row md:items-center">
+                                                    <label className="w-32 font-medium mb-1 md:mb-0">이미지 첨부</label>
+                                                    <div className="flex flex-1 gap-2">
+                                                        {formData.imageInfoList?.[0] ? (
+                                                            <div className="flex flex-1 items-center gap-2">
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-primary"
+                                                                    onClick={() => (document.querySelector('input[type="file"]') as HTMLInputElement)?.click()}
+                                                                >
+                                                                    파일 변경
+                                                                </button>
                                                                 <input
                                                                     type="text"
                                                                     className="form-input flex-1"
-                                                                    value={formData.fixed.upload}
+                                                                    value={formData.imageInfoList[0].imageName}
+                                                                    readOnly
                                                                     placeholder="이미지 배너 파일 업로드 및 선택"
                                                                 />
+                                                                <input
+                                                                    type="file"
+                                                                    className="hidden"
+                                                                    accept="image/*"
+                                                                    onChange={handleFileChange}
+                                                                />
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-danger"
+                                                                    onClick={handleDeleteImage}
+                                                                >
+                                                                    삭제
+                                                                </button>
                                                             </div>
-
-                                                            <div className="flex flex-col md:flex-row md:items-center">
-                                                                <label className="w-32 font-medium mb-1 md:mb-0">순서</label>
+                                                        ) : (
+                                                            <div className="flex flex-1 items-center gap-2">
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-primary"
+                                                                    onClick={() => (document.querySelector('input[type="file"]') as HTMLInputElement)?.click()}
+                                                                >
+                                                                    파일 선택
+                                                                </button>
                                                                 <input
                                                                     type="text"
                                                                     className="form-input flex-1"
-                                                                    value={formData.fixed.order}
-                                                                    placeholder="슬라이드에서 표출순서를 입력"
+                                                                    value={selectedFile?.name || ''}
+                                                                    readOnly
+                                                                    placeholder="이미지 배너 파일 업로드 및 선택"
                                                                 />
-                                                            </div>
-
-                                                            <div className="flex flex-col md:flex-row md:items-center">
-                                                                <label className="w-32 font-medium mb-1 md:mb-0">상태</label>
-                                                                <div className="flex gap-4 flex-1">
-                                                                    <label className="inline-flex cursor-pointer">
-                                                                        <input
-                                                                            type="radio"
-                                                                            className="form-radio"
-                                                                            name="fixedStatus"
-                                                                            value="O"
-                                                                            checked={formData.fixed.status === 'O'}
-                                                                            onChange={(e) => setFormData({
-                                                                                ...formData,
-                                                                                fixed: { ...formData.fixed, status: e.target.value }
-                                                                            })}
-                                                                        />
-                                                                        <span className="ml-2">사용</span>
-                                                                    </label>
-                                                                    <label className="inline-flex cursor-pointer">
-                                                                        <input
-                                                                            type="radio"
-                                                                            className="form-radio"
-                                                                            name="fixedStatus"
-                                                                            value="X"
-                                                                            checked={formData.fixed.status === 'X'}
-                                                                            onChange={(e) => setFormData({
-                                                                                ...formData,
-                                                                                fixed: { ...formData.fixed, status: e.target.value }
-                                                                            })}
-                                                                        />
-                                                                        <span className="ml-2">미사용</span>
-                                                                    </label>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    )}
-
-                                                    {formData.isActive === 'input' && (
-                                                        <div className="flex flex-col gap-4">
-                                                            <div className="flex flex-col md:flex-row md:items-center">
-                                                                <label className="w-32 font-medium mb-1 md:mb-0">배너타입 선택</label>
-                                                                <select
-                                                                    className="form-select flex-1"
-                                                                    value={formData.input.bannerType}
-                                                                    onChange={(e) => setFormData({
-                                                                        ...formData,
-                                                                        input: { ...formData.input, bannerType: e.target.value }
-                                                                    })}
-                                                                >
-                                                                    <option value="">드랍다운</option>
-                                                                    <option value="type1">배터타입 1</option>
-                                                                    <option value="type2">배터타입 2</option>
-                                                                </select>
-                                                            </div>
-
-                                                            <div className="flex flex-col md:flex-row md:items-center">
-                                                                <label className="w-32 font-medium mb-1 md:mb-0">이미지</label>
-                                                                <textarea
-                                                                    className="form-textarea flex-1"
-                                                                    rows={6}
-                                                                    value={formData.input.image}
-                                                                    placeholder="배너타입에 따라 프리셋이 존재함"
+                                                                <input
+                                                                    type="file"
+                                                                    className="hidden"
+                                                                    accept="image/*"
+                                                                    onChange={handleFileChange}
                                                                 />
+                                                                {selectedFile && (
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-danger"
+                                                                        onClick={handleDeleteImage}
+                                                                    >
+                                                                        삭제
+                                                                    </button>
+                                                                )}
                                                             </div>
-
-                                                            <div className="flex flex-col md:flex-row md:items-center">
-                                                                <label className="w-32 font-medium mb-1 md:mb-0">상태</label>
-                                                                <div className="flex gap-4 flex-1">
-                                                                    <label className="inline-flex cursor-pointer">
-                                                                        <input
-                                                                            type="radio"
-                                                                            className="form-radio"
-                                                                            name="inputStatus"
-                                                                            value="O"
-                                                                            checked={formData.input.status === 'O'}
-                                                                            onChange={(e) => setFormData({
-                                                                                ...formData,
-                                                                                input: { ...formData.input, status: e.target.value }
-                                                                            })}
-                                                                        />
-                                                                        <span className="ml-2">사용</span>
-                                                                    </label>
-                                                                    <label className="inline-flex cursor-pointer">
-                                                                        <input
-                                                                            type="radio"
-                                                                            className="form-radio"
-                                                                            name="inputStatus"
-                                                                            value="X"
-                                                                            checked={formData.input.status === 'X'}
-                                                                            onChange={(e) => setFormData({
-                                                                                ...formData,
-                                                                                input: { ...formData.input, status: e.target.value }
-                                                                            })}
-                                                                        />
-                                                                        <span className="ml-2">미사용</span>
-                                                                    </label>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    )}
+                                                        )}
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
 
                                         <div className="mb-4 flex items-center justify-center gap-2 mt-4">
                                             {isEditMode ? (
-                                                <>
-                                                    <button type="button" className="btn btn-primary text-white">수정</button>
-                                                    <button type="button" className="btn btn-danger text-white">삭제</button>
-                                                </>
+                                                <button type="button" className="btn btn-primary text-white" onClick={handleUpdateBanner}>수정</button>
                                             ) : (
-                                                <button type="button" className="btn btn-primary text-white">등록</button>
+                                                <button type="button" className="btn btn-primary text-white" onClick={handleCreateBanner}>등록</button>
                                             )}
                                             <button
                                                 type="button"
                                                 className="btn btn-success text-white"
-                                                onClick={() => setModal(false)}
+                                                onClick={() => {
+                                                    setModal(false);
+                                                    handleResetData();
+                                                }}
                                             >
                                                 목록
                                             </button>
+                                            {isEditMode && (
+                                                <button type="button" className="btn btn-danger text-white" onClick={handleDeleteBanner}>삭제</button>
+                                            )}
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>

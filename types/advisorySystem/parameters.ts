@@ -159,7 +159,7 @@ export interface CnsutIdRequestDTO {
 export interface UpdateCnsutStatusRequestDTO {
     cnsutId: number;
     status: number;
-    rejectReason: string|null;
+    rejectReason: string | null;
 }
 export interface UpdateCnsutSchedulesRequestDTO {
     scheduleId: number;
@@ -176,11 +176,11 @@ export interface CreateCnsutMngRequestDTO {
 
 // 자문관리 - 자문결과관리
 export interface GetCnsutResultRequestDTO {
-    cnsutYear: string|null;
-    compName: string|null;
-    title: string|null;
-    expertsNm: string|null;
-    adminNm: string|null;
+    cnsutYear: string | null;
+    compName: string | null;
+    title: string | null;
+    expertsNm: string | null;
+    adminNm: string | null;
 }
 
 export interface CnsutRsltRequestDTO extends CnsutIdRequestDTO {
@@ -205,9 +205,9 @@ export interface AdminOpinionRequestDTO {
 
 // 자문관리-중단자문관리
 export interface GetInterruptionCnsutRequestDTO {
-    compName: string|null;
-    title: string|null;
-    year: string|null;
+    compName: string | null;
+    title: string | null;
+    year: string | null;
 }
 
 // 자문관리-기술분류관리
@@ -232,7 +232,7 @@ export interface CreateTechCateDetailRequestDTO {
     startDate: string;
     endDate: string;
     activeFlag: string;
-    copyTechCateId: number|null;
+    copyTechCateId: number | null;
 }
 
 export interface GetMainCatesRequestDTO {
@@ -272,7 +272,6 @@ export interface CreateSubCateRequestDTO {
     activeFlag: string;
 }
 
-
 // 정보관리 - 자문사례관리
 export interface GetCaseManagementRequestDTO {
     cnsutYear: string;
@@ -285,6 +284,14 @@ export interface GetCaseRequestDTO {
     caseId: number;
 }
 
+export interface CreateCaseRequestDTO {
+    compName: string;
+    createdDate: string;
+    cnsutYear: number;
+    title: string;
+    content: string;
+    caseCateReqDTOList: number[];
+}
 
 export interface UpdateCaseRequestDTO {
     caseId: number;
@@ -292,6 +299,7 @@ export interface UpdateCaseRequestDTO {
     cnsutYear: number;
     title: string;
     content: string;
+    caseCateReqDTOList: number[];
 }
 
 export interface DeleteCaseRequestDTO {
@@ -329,8 +337,7 @@ export interface UpdateNoticeRequestDTO {
 
 export interface DeleteNoticeRequestDTO {
     boardId: number;
-}   
-
+}
 
 // 정보관리 - 자료실
 export interface GetDataRoomRequestDTO {
@@ -438,6 +445,10 @@ export interface GetBannersRequestDTO {
     url: string;
 }
 
+export interface GetBannerRequestDTO {
+    bannerId: number;
+}
+
 export interface CreateBannerRequestDTO {
     siteCodeId: number;
     title: string;
@@ -446,6 +457,23 @@ export interface CreateBannerRequestDTO {
     displayOrder: number;
 }
 
+export interface UpdateBannerRequestDTO {
+    bannerId: number;
+    title: string;
+    url: string;
+    activeFlag: string;
+    displayOrder: number;
+    deleteFileIds: number[];
+}
+// 정보관리 - ICT 표준자문
+export interface CreateAdvContentRequestDTO {
+    cate: string;
+    content: string;
+}
+
+export interface DeleteBannerRequestDTO {
+    bannerId: number;
+}
 
 // 자문관리-설문관리
 export interface GetSurveysRequestDTO {
@@ -476,7 +504,7 @@ export interface CreateSurveyRequestDTO {
     postingStartDate: string;
     postingEndDate: string;
     activeFlag: string;
-    copiedSurveyId: number|null;
+    copiedSurveyId: number | null;
 }
 
 export interface GetSurveyItemsRequestDTO {
@@ -531,10 +559,10 @@ export interface GetMembersRequestDTO {
     sortNm: string;
     sort: string;
     mainCateInfoList: {
-            mainCateId: number;
-            subCateInfoList: {
-                    subCateId: number;
-            }[];
+        mainCateId: number;
+        subCateInfoList: {
+            subCateId: number;
+        }[];
     }[];
 }
 
@@ -555,9 +583,9 @@ export interface GetMailTemplatesRequestDTO {
 
 // 상담/메일관리 - 수신거부 관리
 export interface GetUnsubscribeMembersRequestDTO {
-    name: string|null;
-    memberId: string|null;
-    email: string|null;
+    name: string | null;
+    memberId: string | null;
+    email: string | null;
 }
 
 export interface UpdateUnsubscribeRequestDTO {
@@ -574,4 +602,15 @@ export interface GetAutoSendingMailsRequestDTO {
 
 export interface GetAutoSendingMailRequestDTO {
     receiverId: number;
+}
+
+export interface GetFAQsRequest {
+    title: string;
+}
+
+export interface GetQnAsRequest {
+    processStatus: number;
+    qnaType: number;
+    title: string;
+    creator: string;
 }

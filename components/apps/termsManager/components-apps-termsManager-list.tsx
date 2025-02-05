@@ -22,12 +22,12 @@ const rowData = [
 
 const defaultValue = {
     privacyPolicyId: 0,
-    siteCodeId: 1,
+    siteCodeId: 2,
     siteNameEng: '',
     title: '',
     content: '',
     activeFlag: 'Y',
-    displayOrder: '',
+    displayOrder: 0,
     createdDate: '',
     updatedDate: '',
     creator: '',
@@ -79,7 +79,7 @@ const TermsManagerListTable = () => {
         }
 
         const requestData: PrivacysRequest = {
-            siteCodeId: 1,
+            siteCodeId: 2,
             searchType: searchType,
             keyword: keyword,
         };
@@ -94,10 +94,14 @@ const TermsManagerListTable = () => {
         }
     };
 
+    // useEffect(() => {
+    //     setPage(1);
+    //     fetchPrivacys(searchtype, search, 1);
+    // }, [search, searchtype]);
+
     useEffect(() => {
-        setPage(1);
-        fetchPrivacys(searchtype, search, 1);
-    }, [search, searchtype]);
+        fetchPrivacys(searchtype, search, page);
+    }, [page]);
 
     useEffect(() => {
         let previousContent = '';
@@ -265,26 +269,30 @@ const TermsManagerListTable = () => {
                 <div className="datatables">
                     <DataTable<PrivacyPolicy>
                         className="table-hover whitespace-nowrap"
+                        withTableBorder={true}
+                        withColumnBorders
+                        striped
+                        highlightOnHover
                         records={privacys}
                         columns={[
                             {
-                                accessor: 'index',
+                                accessor: 'rowNum',
                                 title: '순번',
                                 sortable: false,
                                 textAlign: 'center',
-                                render: (_: PrivacyPolicy, index: number) => <span>{(page - 1) * pageSize + index + 1}</span>,
+                                // render: (_: PrivacyPolicy, index: number) => <span>{(page - 1) * pageSize + index + 1}</span>,
                             },
                             {
                                 accessor: 'title',
-                                title: '제목',
-                                sortable: true,
+                                title: <div style={{ textAlign: 'center' }}>제목</div>,
+                                // sortable: true,
                                 hidden: hideCols.includes('title'),
-                                textAlign: 'center',
+                                textAlign: 'left',
                             },
                             {
                                 accessor: 'createdDate',
                                 title: '등록일',
-                                sortable: true,
+                                // sortable: true,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
                                 render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
@@ -292,7 +300,7 @@ const TermsManagerListTable = () => {
                             {
                                 accessor: 'updatedDate',
                                 title: '수정일',
-                                sortable: true,
+                                // sortable: true,
                                 hidden: hideCols.includes('updatedDate'),
                                 textAlign: 'center',
                                 render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
@@ -300,7 +308,7 @@ const TermsManagerListTable = () => {
                             {
                                 accessor: 'edit',
                                 title: '수정',
-                                sortable: true,
+                                // sortable: true,
                                 hidden: hideCols.includes('edit'),
                                 textAlign: 'center',
                                 render: (record: PrivacyPolicy) => (
@@ -312,12 +320,11 @@ const TermsManagerListTable = () => {
                                 ),
                             },
                         ]}
-                        highlightOnHover
-                        minHeight={250}
                         totalRecords={totalRecords}
                         recordsPerPage={pageSize}
                         page={page}
                         onPageChange={setPage}
+                        minHeight={250}
                     />
 
                     <Transition appear show={modal3} as={Fragment}>
@@ -357,12 +364,12 @@ const TermsManagerListTable = () => {
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출 우선순위</div>
                                                     <div className="col-span-4 bg-white p-2">
                                                         <input
-                                                            type="text"
+                                                            type="number"
                                                             name="displayOrder"
                                                             value={formData.displayOrder || ''}
                                                             className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
                                                             placeholder="표출 우선순위"
-                                                            onChange={(e) => setFormData((prev) => ({ ...prev, displayOrder: e.target.value }))}
+                                                            onChange={(e) => setFormData((prev) => ({ ...prev, displayOrder: Number(e.target.value) }))}
                                                         />
                                                     </div>
 

@@ -69,10 +69,10 @@ const MemberManagerListTable = () => {
         setTotalRecords(response.totalElements);
     };
 
-    useEffect(() => {
-        setCurrentPage(1);
-        fetchUserData(1, searchtype, search);
-    }, [searchtype, search]);
+    // useEffect(() => {
+    //     setCurrentPage(1);
+    //     fetchUserData(1, searchtype, search);
+    // }, [searchtype, search]);
 
     useEffect(() => {
         fetchUserData(currentPage, searchtype, search);
@@ -188,23 +188,23 @@ const MemberManagerListTable = () => {
                             records={users}
                             columns={[
                                 {
-                                    accessor: 'index',
+                                    accessor: 'rowNum',
                                     title: '순번',
                                     sortable: false,
                                     textAlign: 'center',
-                                    render: (_: UserInfo, index: number) => <span>{users.length - index}</span>,
+                                    // render: (_: UserInfo, index: number) => <span>{users.length - index}</span>,
                                 },
                                 {
                                     accessor: 'loginId',
                                     title: 'ID',
-                                    sortable: true,
+                                     // sortable: true,
                                     hidden: hideCols.includes('number'),
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'name',
                                     title: '이름',
-                                    sortable: true,
+                                     // sortable: true,
                                     textAlign: 'center',
                                     render: (record: UserInfo) => (
                                         <div className="flex justify-center">
@@ -217,21 +217,21 @@ const MemberManagerListTable = () => {
                                 {
                                     accessor: 'company',
                                     title: '소속',
-                                    sortable: true,
+                                     // sortable: true,
                                     hidden: hideCols.includes('company'),
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'activeFlag',
                                     title: '활성화 여부',
-                                    sortable: true,
+                                     // sortable: true,
                                     hidden: hideCols.includes('activationStatus'),
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'createdDate',
                                     title: '포털 최초 접속일',
-                                    sortable: true,
+                                     // sortable: true,
                                     textAlign: 'center',
                                     hidden: hideCols.includes('firstLoginDate'),
                                     render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
@@ -239,7 +239,7 @@ const MemberManagerListTable = () => {
                                 {
                                     accessor: 'lastLoginDate',
                                     title: '포털 마지막 접속일',
-                                    sortable: true,
+                                     // sortable: true,
                                     hidden: hideCols.includes('lastLoginDate'),
                                     textAlign: 'center',
                                     render: (row) => row.lastLoginDate?.split('T')[0].split(' ')[0],

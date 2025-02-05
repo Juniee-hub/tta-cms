@@ -237,6 +237,7 @@ const EnterpriseListTable = () => {
                             {
                                 accessor: 'select',
                                 title: '선택',
+                                textAlign: 'center',
                                 render: (row) => (
                                     <div className="flex items-center justify-center">
                                         <input 
@@ -401,6 +402,7 @@ const EnterpriseListTable = () => {
                                                         {
                                                             accessor: 'select',
                                                             title: '선택',
+                                                            textAlign: 'center',
                                                             render: (row) => (
                                                                 <div className="flex items-center justify-center">
                                                                     <input 

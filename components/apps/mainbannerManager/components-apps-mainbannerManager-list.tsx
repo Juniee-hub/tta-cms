@@ -36,6 +36,7 @@ const MainBannerListTable = () => {
         displayOrder: 1,
         contents: ['', '', ''],
         deleteContentIds: [],
+        imageUrl: '',
     };
 
     const fetchBanners = async () => {
@@ -75,8 +76,12 @@ const MainBannerListTable = () => {
         return base64Image;
     };
 
+    const isInitialMount = useRef(true);
     useEffect(() => {
-        fetchBanners();
+        if (isInitialMount.current) {
+            isInitialMount.current = false;
+            fetchBanners();
+        }
     }, []);
 
     const addTextField = () => {
@@ -223,6 +228,13 @@ const MainBannerListTable = () => {
         }
     };
 
+    const handleResetData = () => {
+        setFormData(defaultData);
+        setFile(null);
+        setDeleteIds([]);
+        setImagePreview(null);
+    };
+
     const handleInputChange = (e: any) => {
         const { id, value } = e.target;
         setFormData((prev) => ({ ...prev, [id]: value }));
@@ -254,7 +266,14 @@ const MainBannerListTable = () => {
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>, index: number) => {
         const newTextValues = [...formData.contents];
-        newTextValues[index] = e.target.value;
+        if (typeof newTextValues[index] === 'string') {
+            newTextValues[index] = e.target.value;
+        } else {
+            newTextValues[index] = {
+                ...newTextValues[index],
+                contentName: e.target.value
+            };
+        }
         setFormData((prev) => ({
             ...prev,
             contents: newTextValues,
@@ -275,28 +294,34 @@ const MainBannerListTable = () => {
                         className="table-hover whitespace-nowrap"
                         records={banners}
                         columns={[
-                            {
-                                accessor: 'bannerId',
-                                title: '배너ID',
-                                width: 80,
-                                textAlign: 'center',
-                            },
+                            // {
+                            //     accessor: 'bannerId',
+                            //     title: '배너ID',
+                            //     width: 80,
+                            //     textAlign: 'center',
+                            // },
                             {
                                 accessor: 'displayOrder',
                                 title: '순번',
-                                width: 60,
+                                // width: 60,
+                                textAlign: 'center',
+                            },
+                            {
+                                accessor: 'type',
+                                title: '그룹',
+                                // width: 60,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
                                 title: '배너명',
-                                width: 150,
+                                // width: 150,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'url',
                                 title: '링크',
-                                width: 180,
+                                // width: 180,
                                 textAlign: 'center',
                                 render: (record) => (
                                     <a href={record.url as string} target="_blank" rel="noopener noreferrer">
@@ -308,7 +333,7 @@ const MainBannerListTable = () => {
                                 accessor: 'bannerContents',
                                 title: '텍스트',
                                 textAlign: 'center',
-                                width: 650,
+                                // width: 650,
                                 render: (row) => {
                                     const sortedContents = row.bannerContents.sort((a, b) => a.contentOrder - b.contentOrder).map((content) => content.contentName);
 
@@ -324,7 +349,7 @@ const MainBannerListTable = () => {
                             {
                                 accessor: 'updatedDate',
                                 title: '등록일',
-                                width: 250,
+                                // width: 250,
                                 textAlign: 'center',
                                 render: (row) => row.updatedDate?.split('T')[0].split(' ')[0], // 날짜만 추출
                             },
@@ -390,10 +415,7 @@ const MainBannerListTable = () => {
                             open={modal3}
                             onClose={() => {
                                 setModal3(false);
-                                setFormData(defaultData);
-                                setFile(null);
-                                setImagePreview(null);
-                                setDeleteIds([]);
+                                handleResetData();
                             }}
                         >
                             <Transition.Child
@@ -423,9 +445,7 @@ const MainBannerListTable = () => {
                                                 type="button"
                                                 onClick={() => {
                                                     setModal3(false);
-                                                    setFormData(defaultData);
-                                                    setFile(null);
-                                                    setImagePreview(null);
+                                                    handleResetData();
                                                 }}
                                                 className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                             >
@@ -507,7 +527,13 @@ const MainBannerListTable = () => {
                                                                 텍스트{index + 1}
                                                             </label>
                                                             <div className="mb-4 flex flex-1 gap-5 sm:flex md:gap-2">
-                                                                <input type="text" placeholder="추가 텍스트 입력" className="form-input pr-10" value={value.contentName} onChange={(e) => handleChange(e, index)} />
+                                                                <input 
+                                                                    type="text" 
+                                                                    placeholder="추가 텍스트 입력" 
+                                                                    className="form-input pr-10" 
+                                                                    value={typeof value === 'string' ? value : value.contentName || ''} 
+                                                                    onChange={(e) => handleChange(e, index)} 
+                                                                />
                                                                 {index >= 3 ? (
                                                                     <button
                                                                         type="button"
@@ -560,7 +586,8 @@ const MainBannerListTable = () => {
                                                                 placeholder="선택된 파일이 없습니다."
                                                                 readOnly
                                                                 className={`form-input rounded-l-none ${file && 'rounded-none'}`}
-                                                                value={file ? '1 file uploaded' : ''}
+                                                                // value={file ? file.name : ''}
+                                                                value={file ? '이미지 업로드 완료' : ''}
                                                             />
                                                             {file && (
                                                                 <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
@@ -601,7 +628,10 @@ const MainBannerListTable = () => {
                                                     </div>
 
                                                     <div className={`mt-8 flex items-center justify-end`}>
-                                                        <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
+                                                        <button type="button" className="btn btn-outline-dark gap-2" onClick={() => {
+                                                            setModal3(false);
+                                                            handleResetData();
+                                                        }}>
                                                             목록
                                                         </button>
                                                         {editmode ? (

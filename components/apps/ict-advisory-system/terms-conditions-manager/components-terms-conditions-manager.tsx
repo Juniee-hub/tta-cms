@@ -202,12 +202,12 @@ const TermsConditionsManagerListTable = () => {
                             {
                                 accessor: 'number',
                                 title: '번호',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'termsName',
                                 title: '이용약관명',
-                                sortable: true,
+                                 // sortable: true,
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
                                         {row.termsName as ReactNode}
@@ -217,12 +217,12 @@ const TermsConditionsManagerListTable = () => {
                             {
                                 accessor: 'termsContents',
                                 title: '이용약관내용',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'registrationDate',
                                 title: '등록일자',
-                                sortable: true,
+                                 // sortable: true,
                             },
                         ]}
                         highlightOnHover

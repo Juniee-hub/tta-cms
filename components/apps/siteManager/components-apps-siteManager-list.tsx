@@ -199,19 +199,19 @@ const SiteManagerListTable = () => {
                             {
                                 accessor: 'displayOrder',
                                 title: '순번',
-                                sortable: true,
+                                 // sortable: true,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'contentType',
                                 title: '사이트ID',
-                                sortable: true,
+                                 // sortable: true,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'contentTypeName',
                                 title: '사이트명',
-                                sortable: true,
+                                 // sortable: true,
                                 textAlign: 'center',
                             },
                             {
@@ -564,20 +564,20 @@ const SiteManagerListTable = () => {
                                                         {
                                                             accessor: 'createdDate',
                                                             title: '일자',
-                                                            sortable: true,
+                                                             // sortable: true,
                                                             textAlign: 'center',
                                                             render: (row) => row.createdDate?.split('T')[0], // 날짜만 추출
                                                         },
                                                         {
                                                             accessor: 'contentTypeName',
                                                             title: '사이트명',
-                                                            sortable: true,
+                                                             // sortable: true,
                                                             textAlign: 'center',
                                                         },
                                                         {
                                                             accessor: 'creator',
                                                             title: '작성자',
-                                                            sortable: true,
+                                                             // sortable: true,
                                                             textAlign: 'center',
                                                         },
                                                         {

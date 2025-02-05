@@ -168,58 +168,58 @@ const InfoProcessingLogListTable = () => {
                     records={auditShowLogs}
                     columns={[
                         {
-                            accessor: 'order',
+                            accessor: 'rowNum',
                             title: '순번',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'targetUser',
                             title: '정보주체 ID',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                         },
 
                         {
                             accessor: 'targetUserName',
                             title: '정보주체 이름',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'creator',
                             title: '취급자정보 ID',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'creatorName',
                             title: '취급자정보 이름',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'taskType',
                             title: '수행업무',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'purpose',
                             title: '목적',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'taskUserIp',
                             title: '접속지',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'createdDate',
                             title: '접속일자',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
                         },

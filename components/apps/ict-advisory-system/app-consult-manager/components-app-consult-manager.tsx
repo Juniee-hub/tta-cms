@@ -11,33 +11,33 @@ import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.css';
-import { Korean } from "flatpickr/dist/l10n/ko.js";
+import { Korean } from 'flatpickr/dist/l10n/ko.js';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { 
-    CnsutApps, 
+import {
+    CnsutApps,
     GetCnsutAppDetailResponse,
     CnsutTechMainCateReqDTOList,
-    CnsutCateReqDTOList, 
-    GetAllMainCateResponse, 
+    CnsutCateReqDTOList,
+    GetAllMainCateResponse,
     GetCnsutCompDetailResponse,
     CnsutSchedules,
     GetAdminManagersResponse,
     RecognizedExperts,
     TotalExperts,
-    GetRegionStatisticsResponse
+    GetRegionStatisticsResponse,
 } from '@/types/advisorySystem/types';
-import { 
-    GetCnsutAppRequestDTO, 
-    CnsutIdRequestDTO, 
-    UpdateCnsutStatusRequestDTO, 
+import {
+    GetCnsutAppRequestDTO,
+    CnsutIdRequestDTO,
+    UpdateCnsutStatusRequestDTO,
     GetAllMainCateRequestDTO,
     CreateCnsutMngRequestDTO,
     UpdateCnsutSchedulesRequestDTO,
     CreateScheduleRequestDTO,
     GetCnsutExpertsRequestDTO,
 } from '@/types/advisorySystem/parameters';
-
+import { useReactToPrint } from 'react-to-print';
 
 export interface TableRecord {
     id: number;
@@ -51,7 +51,6 @@ export interface TableRecord {
     classify: string;
     remarks: boolean;
 }
-
 
 const menuTabs = [
     {
@@ -75,12 +74,12 @@ const AppConsultManagerListTable = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const [checkedCnsutApps, setCheckedCnsutApps] = useState<number[]>([]);
     const [selectedCnsutApp, setSelectedCnsutApp] = useState<CnsutApps | null>(null);
-    
+
     const [cnsutAppDetail, setCnsutAppDetail] = useState<GetCnsutAppDetailResponse | null>(null);
     const [cnsutCompDetail, setCnsutCompDetail] = useState<GetCnsutCompDetailResponse | null>(null);
     const [allMainCate, setAllMainCate] = useState<GetAllMainCateResponse>();
     const [adminManagers, setAdminManagers] = useState<GetAdminManagersResponse[]>([]);
-    
+
     const [cnsutSchedulesPage, setCnsutSchedulesPage] = useState(1);
     const CNSUT_SCHEDULES_PAGE_SIZES = [10, 20, 30, 50, 100];
     const [cnsutSchedulesPageSize, setCnsutSchedulesPageSize] = useState(CNSUT_SCHEDULES_PAGE_SIZES[0]);
@@ -99,10 +98,11 @@ const AppConsultManagerListTable = () => {
     const [recognizedExpertsList, setRecognizedExpertsList] = useState<RecognizedExperts[]>([]); //추천 전문가 리스트, 수정필요.
     const [totalRecordsRecognizedExpertsList, setTotalRecordsRecognizedExpertsList] = useState(0);
 
-    const [selectedExpert, setSelectedExpert] = useState<TotalExperts|RecognizedExperts|null>(null);
+    const [selectedExpert, setSelectedExpert] = useState<TotalExperts | RecognizedExperts | null>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
+    const reactToPrintFn = useReactToPrint({ contentRef });
 
-
-    const [file, setFile] = useState<File | string |null>(null);
+    const [file, setFile] = useState<File | string | null>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const [cnsutMngCreate, setCnsutMngCreate] = useState(false);
@@ -116,15 +116,15 @@ const AppConsultManagerListTable = () => {
 
     const [cnsutScheduleRequest, setCnsutScheduleRequest] = useState<CreateScheduleRequestDTO>({
         cnsutId: 0,
-        title: "",
-        stdScheduleStart: "",
-        startTime: "00:00",
-        endTime: "00:00",
-        launchFlag: "N",
-        place: "",
-        expertId: "",
+        title: '',
+        stdScheduleStart: '',
+        startTime: '00:00',
+        endTime: '00:00',
+        launchFlag: 'N',
+        place: '',
+        expertId: '',
     });
-    
+
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
         direction: 'asc',
@@ -140,11 +140,11 @@ const AppConsultManagerListTable = () => {
 
     const [regionStatistics, setRegionStatistics] = useState<GetRegionStatisticsResponse | null>(null);
 
-    const { 
+    const {
         postGetCnsutApp,
         postGetCnsutAppDetail,
-        postUpdateCnsutStatus, 
-        postDownloadCnsutUnitExcel, 
+        postUpdateCnsutStatus,
+        postDownloadCnsutUnitExcel,
         postGetAllMainCate,
         postDownloadCnsutCompExcel,
         postGetCnsutCompDetail,
@@ -157,7 +157,7 @@ const AppConsultManagerListTable = () => {
         postGetCnsutExperts,
         postGetRecognizedExperts,
         postGetRegionStatistics,
-        getDownloadCnsutExpertsRsltFile
+        getDownloadCnsutExpertsRsltFile,
     } = useApiAdvisorySystem();
 
     const cols = [
@@ -172,12 +172,10 @@ const AppConsultManagerListTable = () => {
         yearCols.push({ accessor: 'cnsutDate', title: `${new Date().getFullYear() - i}` });
     }
 
-    const ExpertCols = [
-        { accessor: 'expertName', title: '전문가이름' },
-    ];
+    const ExpertCols = [{ accessor: 'expertName', title: '전문가이름' }];
 
     const [cnsutAppSearch, setCnsutAppSearch] = useState<string>('');
-    const [cnsutAppSearchType, setCnsutAppSearchType] = useState<string|null>(cols[0].accessor);
+    const [cnsutAppSearchType, setCnsutAppSearchType] = useState<string | null>(cols[0].accessor);
     const [cnsutAppYear, setCnsutAppYear] = useState<string>('');
 
     const [rejectReason, setRejectReason] = useState('');
@@ -187,16 +185,14 @@ const AppConsultManagerListTable = () => {
     const [expertSearch, setExpertSearch] = useState('');
     const [recognizedExpertSearchType, setRecognizedExpertSearchType] = useState<any>('');
     const [recognizedExpertSearch, setRecognizedExpertSearch] = useState('');
-    
 
     const fetchCnsutAppData = async (searchType = cnsutAppSearchType, keyword = cnsutAppSearch, year = cnsutAppYear) => {
         let reqDTO: GetCnsutAppRequestDTO = {
-            compName: "",
-            applicationTilte: "",
-            adminName: "",
+            compName: '',
+            applicationTilte: '',
+            adminName: '',
             cnsutDate: year,
         };
-
 
         if (keyword === null) {
             setCnsutAppSearchType(null);
@@ -205,13 +201,13 @@ const AppConsultManagerListTable = () => {
         }
 
         try {
-            const response = await postGetCnsutApp(reqDTO, page-1, pageSize);
+            const response = await postGetCnsutApp(reqDTO, page - 1, pageSize);
             setCnsutAppList(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchCnsutAppDataDetail = async (cnsutId: number) => {
         let reqDTO: CnsutIdRequestDTO = {
@@ -224,9 +220,9 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
-    const fetchAllMainCateData = async (codeId: number|null=null) => {
+    const fetchAllMainCateData = async (codeId: number | null = null) => {
         let reqDTO: GetAllMainCateRequestDTO = {
             codeId: codeId,
         };
@@ -237,7 +233,7 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchCnsutCompDetail = async (cnsutId: number) => {
         let reqDTO: CnsutIdRequestDTO = {
@@ -250,7 +246,7 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchCnsutSchedules = async (cnsutId: number) => {
         let reqDTO: CnsutIdRequestDTO = {
@@ -258,14 +254,14 @@ const AppConsultManagerListTable = () => {
         };
 
         try {
-            const response = await postGetCnsutScedules(reqDTO, page-1, pageSize);
+            const response = await postGetCnsutScedules(reqDTO, page - 1, pageSize);
             setCnsutSchedules(response.content);
             setCnsutSchedulesTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
-    
+    };
+
     const fetchAdminManagers = async () => {
         try {
             const response = await postGetAdminManagers();
@@ -273,7 +269,7 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchCnsutMng = async (cnsutId: number) => {
         let reqDTO: CnsutIdRequestDTO = {
@@ -305,7 +301,7 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchCnsutExpertsData = async () => {
         let reqDTO: GetCnsutExpertsRequestDTO = {
@@ -314,7 +310,7 @@ const AppConsultManagerListTable = () => {
         };
 
         if (cnsutAppDetail && cnsutAppDetail.cnsutTechMainCateReqDTOList) {
-            reqDTO.cateList = cnsutAppDetail.cnsutTechMainCateReqDTOList.map(item => ({
+            reqDTO.cateList = cnsutAppDetail.cnsutTechMainCateReqDTOList.map((item) => ({
                 mainCateId: item.mainCateId,
                 subCateId: null,
             }));
@@ -323,13 +319,13 @@ const AppConsultManagerListTable = () => {
         console.log(reqDTO);
 
         try {
-            const response = await postGetCnsutExperts(reqDTO, pageExpertsList-1, pageSizeExpertsList);
+            const response = await postGetCnsutExperts(reqDTO, pageExpertsList - 1, pageSizeExpertsList);
             setExpertsList(response.content);
             setTotalRecordsExpertsList(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchCnsutRecognizedExpertsData = async () => {
         let reqDTO: GetCnsutExpertsRequestDTO = {
@@ -338,7 +334,7 @@ const AppConsultManagerListTable = () => {
         };
 
         if (cnsutAppDetail && cnsutAppDetail.cnsutTechMainCateReqDTOList) {
-            reqDTO.cateList = cnsutAppDetail.cnsutTechMainCateReqDTOList.map(item => ({
+            reqDTO.cateList = cnsutAppDetail.cnsutTechMainCateReqDTOList.map((item) => ({
                 mainCateId: item.mainCateId,
                 subCateId: null,
             }));
@@ -347,13 +343,13 @@ const AppConsultManagerListTable = () => {
         console.log(reqDTO);
 
         try {
-            const response = await postGetRecognizedExperts(reqDTO, pageRecognizedExpertsList-1, pageSizeRecognizedExpertsList);
+            const response = await postGetRecognizedExperts(reqDTO, pageRecognizedExpertsList - 1, pageSizeRecognizedExpertsList);
             setRecognizedExpertsList(response.content);
             setTotalRecordsRecognizedExpertsList(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchRegionStatistics = async () => {
         try {
@@ -362,8 +358,7 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
-
+    };
 
     const createCnsutMng = async (file: File) => {
         let reqDTO: CreateCnsutMngRequestDTO = cnsutMngRequest;
@@ -374,7 +369,7 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const CreateSchedule = async () => {
         let reqDTO: CreateScheduleRequestDTO = cnsutScheduleRequest;
@@ -384,10 +379,9 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }   
+    };
 
-
-    const updateCnsutStatus = async (cnsutId: number, status: number, rejectReason: string|null) => {
+    const updateCnsutStatus = async (cnsutId: number, status: number, rejectReason: string | null) => {
         let reqDTO: UpdateCnsutStatusRequestDTO = {
             cnsutId: cnsutId,
             status: status,
@@ -399,7 +393,7 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const downloadCnsutUnitExcel = async (cnsutId: number) => {
         let reqDTO: CnsutIdRequestDTO = {
@@ -412,7 +406,7 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const downloadCnsutCompExcel = async (cnsutId: number) => {
         let reqDTO: CnsutIdRequestDTO = {
@@ -425,7 +419,7 @@ const AppConsultManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const downloadFile = async (fileId: number, fileName: string) => {
         try {
@@ -437,20 +431,17 @@ const AppConsultManagerListTable = () => {
             document.body.appendChild(a);
             a.click(); // 클릭하여 다운로드 시작
             document.body.removeChild(a); // 링크 요소 제거
-        }
-         catch (error) {
+        } catch (error) {
             console.error('Error:', error);
         }
-    }
-
-
+    };
 
     const handleCnsutAppSearch = () => {
         setPage(1);
         setCnsutAppSearch(cnsutAppSearch);
         fetchCnsutAppData();
         setCheckedCnsutApps([]);
-    }
+    };
 
     const handleClickAppDetail = (cnsutApp: CnsutApps) => {
         setSelectedCnsutApp(cnsutApp);
@@ -462,7 +453,7 @@ const AppConsultManagerListTable = () => {
         fetchAdminManagers();
         fetchAllMainCateData();
         setModal(true);
-    }
+    };
 
     const handleCloseAppDetail = () => {
         setModal(false);
@@ -472,9 +463,9 @@ const AppConsultManagerListTable = () => {
         setCnsutSchedulesPage(1);
         setFile(null);
         handleInitCnsutMngRequest();
-    }
+    };
 
-    const handleInitCnsutMngRequest = (cnsutId:number=0) => {
+    const handleInitCnsutMngRequest = (cnsutId: number = 0) => {
         setCnsutMngRequest({
             cate: 0,
             adminId: '',
@@ -482,9 +473,9 @@ const AppConsultManagerListTable = () => {
             cnsutId: cnsutId,
             approvalDate: '',
         });
-    }
+    };
 
-    const handleInitCnsutScheduleRequest = (cnsutId:number=0) => {
+    const handleInitCnsutScheduleRequest = (cnsutId: number = 0) => {
         setCnsutScheduleRequest({
             cnsutId: cnsutId,
             title: '',
@@ -495,32 +486,32 @@ const AppConsultManagerListTable = () => {
             place: '',
             expertId: '',
         });
-    }
+    };
 
     const handleCreateCnsutMng = async () => {
         await createCnsutMng(file);
         handleInitCnsutMngRequest(selectedCnsutApp.cnsutId);
         setFile(null);
-    }
+    };
 
-    const handleUpdateCnsutStatus = (cnsutId: number, status: number, rejectReason: string|null) => {
+    const handleUpdateCnsutStatus = (cnsutId: number, status: number, rejectReason: string | null) => {
         updateCnsutStatus(cnsutId, status, rejectReason);
         handleCloseAppDetail();
         setRejectReason('');
-    }
-    
+    };
+
     const handleClickAppReject = (cnsutApp: CnsutApps) => {
         setSelectedCnsutApp(cnsutApp);
         // 반려사유 api 추가? 있을 것 같음
         setModal4(true);
         console.log(cnsutApp);
-    }
+    };
 
     const handleCloseAppReject = () => {
         setModal4(false);
         setSelectedCnsutApp(null);
         // 반려사유 api 추가? 있을 것 같음
-    }
+    };
 
     const handleCreateSchedule = async () => {
         await CreateSchedule();
@@ -529,13 +520,13 @@ const AppConsultManagerListTable = () => {
         setModal3(false);
         handleInitCnsutScheduleRequest(selectedCnsutApp.cnsutId);
         setSelectedExpert(null);
-    }
+    };
 
     const handleCloseCreateSchedule = () => {
         setModal3(false);
         handleInitCnsutScheduleRequest(selectedCnsutApp.cnsutId);
         setSelectedExpert(null);
-    }
+    };
 
     const handleFileChange = (e) => {
         const uploadedFile = e.target.files[0];
@@ -558,38 +549,38 @@ const AppConsultManagerListTable = () => {
         setPageExpertsList(1);
         setPageRecognizedExpertsList(1);
         setModal5(true);
-    }   
+    };
 
-    const handleSelectExpert = (expert: TotalExperts|RecognizedExperts) => {
+    const handleSelectExpert = (expert: TotalExperts | RecognizedExperts) => {
         setSelectedExpert(expert);
-        setCnsutScheduleRequest(prev => ({
+        setCnsutScheduleRequest((prev) => ({
             ...prev,
-            expertId: expert.expertId
+            expertId: expert.expertId,
         }));
         setModal5(false);
-        setExpertSearch("");
+        setExpertSearch('');
         setPageExpertsList(1);
         setPageRecognizedExpertsList(1);
         setExpertSearchType(null);
         setRecognizedExpertSearchType(null);
-        setRecognizedExpertSearch("");
-    }
+        setRecognizedExpertSearch('');
+    };
 
     const handleSelectCancelExpert = () => {
         setSelectedExpert(null);
         setModal5(false);
-        setExpertSearch("");
+        setExpertSearch('');
         setPageExpertsList(1);
         setPageRecognizedExpertsList(1);
         setExpertSearchType(null);
         setRecognizedExpertSearchType(null);
-        setRecognizedExpertSearch("");
-    }
+        setRecognizedExpertSearch('');
+    };
 
     useEffect(() => {
         fetchCnsutAppData();
     }, [page]);
-    
+
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
@@ -599,7 +590,7 @@ const AppConsultManagerListTable = () => {
             fetchCnsutSchedules(selectedCnsutApp.cnsutId);
         }
     }, [cnsutSchedulesPage]);
-    
+
     useEffect(() => {
         setCnsutSchedulesPage(1);
     }, [cnsutSchedulesPageSize]);
@@ -673,12 +664,12 @@ const AppConsultManagerListTable = () => {
 
                             <div className="w-full">
                                 <div className="flex">
-                                    <input 
-                                        type="text" 
-                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                        placeholder="검색어 입력" 
-                                        value={cnsutAppSearch} 
-                                        onChange={(e) => setCnsutAppSearch(e.target.value)} 
+                                    <input
+                                        type="text"
+                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                        placeholder="검색어 입력"
+                                        value={cnsutAppSearch}
+                                        onChange={(e) => setCnsutAppSearch(e.target.value)}
                                         onKeyDown={(e) => {
                                             if (e.key === 'Enter') {
                                                 handleCnsutAppSearch();
@@ -686,8 +677,8 @@ const AppConsultManagerListTable = () => {
                                         }}
                                     />
 
-                                    <button 
-                                        type="button" 
+                                    <button
+                                        type="button"
                                         className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
                                         onClick={() => {
                                             handleCnsutAppSearch();
@@ -721,40 +712,30 @@ const AppConsultManagerListTable = () => {
                                     sortable: false,
                                     textAlign: 'center',
                                     render: (row) => (
-                                        <div 
-                                            className="cursor-pointer text-blue-600 hover:text-blue-800" 
-                                            onClick={() => handleClickAppDetail(row)}>
+                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
                                             {row.compName as ReactNode}
                                         </div>
                                     ),
                                 },
                                 {
                                     accessor: 'applicationTitle',
-                                    title: '신청주제',
+                                    title: <div style={{ textAlign: 'center' }}>신청주제</div>,
                                     sortable: false,
-                                    textAlign: 'center',
+                                    textAlign: 'left',
                                 },
                                 {
                                     accessor: 'createdDate',
                                     title: '신청일',
                                     sortable: false,
                                     textAlign: 'center',
-                                    render: (row) => (
-                                        <div className="text-center">
-                                            {new Date(row.createdDate).toISOString().split('T')[0]}
-                                        </div>
-                                    ),
+                                    render: (row) => <div className="text-center">{new Date(row.createdDate).toISOString().split('T')[0]}</div>,
                                 },
                                 {
                                     accessor: 'startDate',
                                     title: '자문일',
                                     sortable: false,
                                     textAlign: 'center',
-                                    render: (row) => (
-                                        <div className="text-center">
-                                            {new Date(row.startDate).toISOString().split('T')[0]}
-                                        </div>
-                                    ),
+                                    render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
                                 },
                                 {
                                     accessor: 'statusNm',
@@ -779,11 +760,7 @@ const AppConsultManagerListTable = () => {
                                     title: '구분',
                                     sortable: false,
                                     textAlign: 'center',
-                                    render: (row) => (
-                                        <div className="text-center">
-                                            {row.cnsutCateResDTOList.length > 0 ? row.cnsutCateResDTOList.map(cate => cate.cateNm).join(", ") : ""}
-                                        </div>
-                                    ),
+                                    render: (row) => <div className="text-center">{row.cnsutCateResDTOList.length > 0 ? row.cnsutCateResDTOList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
                                 },
                                 {
                                     accessor: 'etc',
@@ -792,11 +769,12 @@ const AppConsultManagerListTable = () => {
                                     textAlign: 'center',
                                     render: (row) => (
                                         <div
-                                            className={row.status === 390 ? "cursor-pointer text-blue-600 hover:text-blue-800" : ""}
+                                            className={row.status === 390 ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''}
                                             onClick={() => {
                                                 handleClickAppReject(row);
-                                            }}>
-                                            {row.status === 390 ? "비고" as ReactNode: ""}
+                                            }}
+                                        >
+                                            {row.status === 390 ? ('비고' as ReactNode) : ''}
                                         </div>
                                     ),
                                 },
@@ -807,13 +785,13 @@ const AppConsultManagerListTable = () => {
                                     textAlign: 'center',
                                     render: (row) => (
                                         <div className="flex items-center justify-center">
-                                            <input 
-                                                type="checkbox" 
-                                                className="h-4 w-4 cursor-pointer" 
+                                            <input
+                                                type="checkbox"
+                                                className="h-4 w-4 cursor-pointer"
                                                 checked={checkedCnsutApps.includes(row.cnsutId)}
                                                 onChange={() => {
                                                     if (checkedCnsutApps.includes(row.cnsutId)) {
-                                                        setCheckedCnsutApps(checkedCnsutApps.filter(cnsutId => cnsutId !== row.cnsutId));
+                                                        setCheckedCnsutApps(checkedCnsutApps.filter((cnsutId) => cnsutId !== row.cnsutId));
                                                     } else {
                                                         setCheckedCnsutApps([...checkedCnsutApps, row.cnsutId]);
                                                     }
@@ -935,10 +913,10 @@ const AppConsultManagerListTable = () => {
                                             <TabPanel>
                                                 <>
                                                     <div className="p-6">
-                                                        <div className="rounded border">
+                                                        <div className="rounded border" ref={contentRef}>
                                                             <div className="grid grid-cols-1 divide-y">
                                                                 <div className="flex">
-                                                                    <div className="flex w-28 items-center border-r bg-gray-100 p-2">신청내용</div>
+                                                                    <div className="flex w-28 items-center whitespace-nowrap border-r bg-gray-100 p-2">신청내용</div>
                                                                     <div>
                                                                         <div className="grid grid-cols-5 divide-x">
                                                                             <div className="bg-gray-100 p-2">문서번호</div>
@@ -955,18 +933,24 @@ const AppConsultManagerListTable = () => {
                                                                             <div className="col-span-4 p-2">
                                                                                 <div className="flex flex-wrap gap-4">
                                                                                     {[
-                                                                                        { label: '자문내용구분', options: ['표준적용', '표준개발', '동향파악'], codes: [347, 348, 349], name: 'cnsutCate', value: cnsutAppDetail?.cnsutCateReqDTOList || []},
+                                                                                        {
+                                                                                            label: '자문내용구분',
+                                                                                            options: ['표준적용', '표준개발', '동향파악'],
+                                                                                            codes: [347, 348, 349],
+                                                                                            name: 'cnsutCate',
+                                                                                            value: cnsutAppDetail?.cnsutCateReqDTOList || [],
+                                                                                        },
                                                                                     ].map((item, idx) => (
                                                                                         <div className="flex flex-col md:flex-row md:items-center" key={`cnsutCate-${idx}`}>
                                                                                             <div className="flex flex-wrap gap-4">
                                                                                                 {item.options.map((option, index) => {
                                                                                                     return (
-                                                                                                        <label key={index} className="flex items-center gap-2 min-w-[100px]">
+                                                                                                        <label key={index} className="flex min-w-[100px] items-center gap-2">
                                                                                                             <input
                                                                                                                 type="checkbox"
                                                                                                                 name={item.name}
                                                                                                                 className="form-checkbox cursor-default"
-                                                                                                                checked={item.value.some(v => v.cate === item.codes[index])}
+                                                                                                                checked={item.value.some((v) => v.cate === item.codes[index])}
                                                                                                             />
                                                                                                             <span className="ml-2">{option}</span>
                                                                                                         </label>
@@ -984,22 +968,24 @@ const AppConsultManagerListTable = () => {
                                                                             <div className="col-span-4 p-2">
                                                                                 <div className="flex flex-wrap gap-4">
                                                                                     {[
-                                                                                        { label: '기술구분', 
-                                                                                            options: allMainCate?.map(item => item.mainCateNm) || [],
-                                                                                            codes: allMainCate?.map(item => item.mainCateCd) || [], 
-                                                                                            name: 'mainCate', 
-                                                                                            value: cnsutAppDetail?.cnsutTechMainCateReqDTOList || [],},
+                                                                                        {
+                                                                                            label: '기술구분',
+                                                                                            options: allMainCate?.map((item) => item.mainCateNm) || [],
+                                                                                            codes: allMainCate?.map((item) => item.mainCateCd) || [],
+                                                                                            name: 'mainCate',
+                                                                                            value: cnsutAppDetail?.cnsutTechMainCateReqDTOList || [],
+                                                                                        },
                                                                                     ].map((item, idx) => (
                                                                                         <div className="flex flex-col md:flex-row md:items-center" key={`mainCate-${idx}`}>
                                                                                             <div className="flex flex-wrap gap-4">
                                                                                                 {item.options.map((option, index) => {
                                                                                                     return (
-                                                                                                        <label key={index} className="flex items-center gap-2 min-w-[100px]">
+                                                                                                        <label key={index} className="flex min-w-[100px] items-center gap-2">
                                                                                                             <input
                                                                                                                 type="checkbox"
                                                                                                                 name={item.name}
                                                                                                                 className="form-checkbox cursor-default"
-                                                                                                                checked={item.value.some(v => v.mainCateNm === item.options[index])}
+                                                                                                                checked={item.value.some((v) => v.mainCateNm === item.options[index])}
                                                                                                             />
                                                                                                             <span className="ml-2">{option}</span>
                                                                                                         </label>
@@ -1014,45 +1000,46 @@ const AppConsultManagerListTable = () => {
                                                                             <div className="col-span-4 p-2">
                                                                                 <div className="flex flex-wrap gap-4">
                                                                                     {[
-                                                                                        { label: '세부기술구분', 
-                                                                                            options: allMainCate?.map(item => item.mainCateNm) || [],
-                                                                                            codes: allMainCate?.map(item => item.mainCateCd) || [], 
-                                                                                            name: 'mainCate', 
-                                                                                            value: cnsutAppDetail?.cnsutTechMainCateReqDTOList.flatMap(item => item.cnsutTechSubCateReqDTOS) || []
+                                                                                        {
+                                                                                            label: '세부기술구분',
+                                                                                            options: allMainCate?.map((item) => item.mainCateNm) || [],
+                                                                                            codes: allMainCate?.map((item) => item.mainCateCd) || [],
+                                                                                            name: 'mainCate',
+                                                                                            value: cnsutAppDetail?.cnsutTechMainCateReqDTOList.flatMap((item) => item.cnsutTechSubCateReqDTOS) || [],
                                                                                         },
                                                                                     ].map((item, idx) => (
                                                                                         <div className="flex flex-col md:flex-row md:items-center" key={`mainCate-${idx}`}>
                                                                                             <div className="flex flex-wrap gap-4">
-                                                                                                {item.value.filter(v => v.subCateNm !== "기타").map((subCate, index) => {
-                                                                                                    return (
-                                                                                                        <label key={index} className="flex items-center gap-2 min-w-[100px]">
-                                                                                                            <input
-                                                                                                                type="checkbox"
-                                                                                                                name={item.name}
-                                                                                                                className="form-checkbox cursor-default"
-                                                                                                                checked={true}
-                                                                                                            />
-                                                                                                            <span className="ml-2">
-                                                                                                                {subCate.subCateNm}
-                                                                                                            </span>
-                                                                                                        </label>
-                                                                                                    );
-                                                                                                })}
-                                                                                                {item.value.filter(v => v.subCateNm === "기타").map((subCate, index) => {
-                                                                                                    return (
-                                                                                                        <label key={index} className="flex items-center gap-2 min-w-[100px]">
-                                                                                                            <input
-                                                                                                                type="checkbox"
-                                                                                                                name={item.name}
-                                                                                                                className="form-checkbox cursor-default"
-                                                                                                                checked={true}
-                                                                                                            />
-                                                                                                            <span className="ml-2">
-                                                                                                                {`${subCate.subCateNm}: ${subCate.etcName}`}
-                                                                                                            </span>
-                                                                                                        </label>
-                                                                                                    );
-                                                                                                })}
+                                                                                                {item.value
+                                                                                                    .filter((v) => v.subCateNm !== '기타')
+                                                                                                    .map((subCate, index) => {
+                                                                                                        return (
+                                                                                                            <label key={index} className="flex min-w-[100px] items-center gap-2">
+                                                                                                                <input
+                                                                                                                    type="checkbox"
+                                                                                                                    name={item.name}
+                                                                                                                    className="form-checkbox cursor-default"
+                                                                                                                    checked={true}
+                                                                                                                />
+                                                                                                                <span className="ml-2">{subCate.subCateNm}</span>
+                                                                                                            </label>
+                                                                                                        );
+                                                                                                    })}
+                                                                                                {item.value
+                                                                                                    .filter((v) => v.subCateNm === '기타')
+                                                                                                    .map((subCate, index) => {
+                                                                                                        return (
+                                                                                                            <label key={index} className="flex min-w-[100px] items-center gap-2">
+                                                                                                                <input
+                                                                                                                    type="checkbox"
+                                                                                                                    name={item.name}
+                                                                                                                    className="form-checkbox cursor-default"
+                                                                                                                    checked={true}
+                                                                                                                />
+                                                                                                                <span className="ml-2">{`${subCate.subCateNm}: ${subCate.etcName}`}</span>
+                                                                                                            </label>
+                                                                                                        );
+                                                                                                    })}
                                                                                             </div>
                                                                                         </div>
                                                                                     ))}
@@ -1066,40 +1053,75 @@ const AppConsultManagerListTable = () => {
                                                                                 <div className="grid grid-cols-2 divide-x">
                                                                                     <div className="p-2">
                                                                                         <div className="mb-2 font-semibold">자문희망일</div>
-                                                                                        <input 
-                                                                                            type="text" 
-                                                                                            className="form-input w-full" 
-                                                                                            value={cnsutAppDetail?.desiredDateFirst && cnsutAppDetail?.desiredDateSecond 
-                                                                                                ? `${new Date(cnsutAppDetail.desiredDateFirst).toISOString().split('T')[0]} ~ ${new Date(cnsutAppDetail.desiredDateSecond).toISOString().split('T')[0]}`
-                                                                                                : ''} 
-                                                                                            disabled={true} 
+                                                                                        <input
+                                                                                            type="text"
+                                                                                            className="form-input w-full"
+                                                                                            value={
+                                                                                                cnsutAppDetail?.desiredDateFirst && cnsutAppDetail?.desiredDateSecond
+                                                                                                    ? `${new Date(cnsutAppDetail.desiredDateFirst).toISOString().split('T')[0]} ~ ${
+                                                                                                          new Date(cnsutAppDetail.desiredDateSecond).toISOString().split('T')[0]
+                                                                                                      }`
+                                                                                                    : ''
+                                                                                            }
+                                                                                            disabled={true}
                                                                                         />
                                                                                     </div>
                                                                                 </div>
                                                                                 <div className="p-2">
                                                                                     <div className="mb-2 font-semibold">참석 예정인원</div>
-                                                                                    <input type="text" className="form-input w-full" placeholder="" value={cnsutAppDetail?.expectedParticipantsCnt} disabled={true} />
+                                                                                    <input
+                                                                                        type="text"
+                                                                                        className="form-input w-full"
+                                                                                        placeholder=""
+                                                                                        value={cnsutAppDetail?.expectedParticipantsCnt}
+                                                                                        disabled={true}
+                                                                                    />
                                                                                 </div>
                                                                                 <div className="p-2">
                                                                                     <div className="mb-2 font-semibold">자문 신청 배경 및 목적</div>
-                                                                                    <input type="text" className="form-input w-full" placeholder="" value={cnsutAppDetail?.applicationBackground} disabled={true} />
+                                                                                    <input
+                                                                                        type="text"
+                                                                                        className="form-input w-full"
+                                                                                        placeholder=""
+                                                                                        value={cnsutAppDetail?.applicationBackground}
+                                                                                        disabled={true}
+                                                                                    />
                                                                                 </div>
                                                                                 <div className="grid grid-cols-1">
                                                                                     <div className="p-2">
                                                                                         <div className="mb-2 font-semibold">자문요청사항</div>
-                                                                                        <textarea className="form-textarea w-full" rows={4} placeholder="" value={cnsutAppDetail?.requestDetails} disabled={true}></textarea>
+                                                                                        <textarea
+                                                                                            className="form-textarea w-full"
+                                                                                            rows={4}
+                                                                                            placeholder=""
+                                                                                            value={cnsutAppDetail?.requestDetails}
+                                                                                            disabled={true}
+                                                                                        ></textarea>
                                                                                     </div>
                                                                                 </div>
                                                                                 <div className="grid grid-cols-1">
                                                                                     <div className="p-2">
                                                                                         <div className="mb-2 font-semibold">자문으로 기획 도는 구현하고자 하는 기술/제품/서비스 및 관련 표준</div>
-                                                                                        <textarea className="form-textarea w-full" rows={4} placeholder="" value={cnsutAppDetail?.targetTechStd} disabled={true}></textarea>
+                                                                                        <textarea
+                                                                                            className="form-textarea w-full"
+                                                                                            rows={4}
+                                                                                            placeholder=""
+                                                                                            value={cnsutAppDetail?.targetTechStd}
+                                                                                            disabled={true}
+                                                                                        ></textarea>
                                                                                     </div>
                                                                                 </div>
                                                                                 <div className="grid grid-cols-1">
                                                                                     <div className="p-2">
                                                                                         <div className="mb-2 font-semibold">관련하여 추진중인 정부사업</div>
-                                                                                        <input type="text" className="form-input w-full" placeholder="" value={cnsutAppDetail?.ongoingGovProjects} disabled={true} />                                                                                    </div>
+                                                                                        <input
+                                                                                            type="text"
+                                                                                            className="form-input w-full"
+                                                                                            placeholder=""
+                                                                                            value={cnsutAppDetail?.ongoingGovProjects}
+                                                                                            disabled={true}
+                                                                                        />{' '}
+                                                                                    </div>
                                                                                 </div>
                                                                             </div>
                                                                         </div>
@@ -1115,25 +1137,33 @@ const AppConsultManagerListTable = () => {
                                                             <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => downloadCnsutUnitExcel(cnsutAppDetail?.cnsutId)}>
                                                                 다운로드
                                                             </button>
-                                                            <button type="button" className="btn btn-outline-dark text-nowrap">
+                                                            <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => reactToPrintFn()}>
                                                                 인쇄
                                                             </button>
-                                                            <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => handleUpdateCnsutStatus(cnsutAppDetail?.cnsutId, 387, null)}>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-outline-dark text-nowrap"
+                                                                onClick={() => handleUpdateCnsutStatus(cnsutAppDetail?.cnsutId, 387, null)}
+                                                            >
                                                                 자문승인
                                                             </button>
-                                                            <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => {
-                                                                setRejectType(0);
-                                                                setModal2(true);
-                                                            }}>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-outline-dark text-nowrap"
+                                                                onClick={() => {
+                                                                    setRejectType(0);
+                                                                    setModal2(true);
+                                                                }}
+                                                            >
                                                                 자문반려
                                                             </button>
-                                                            <button 
-                                                                type="button" 
-                                                                className="btn btn-outline-dark text-nowrap" 
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-outline-dark text-nowrap"
                                                                 onClick={() => {
                                                                     setRejectType(1);
                                                                     setModal2(true);
-                                                                }} 
+                                                                }}
                                                                 disabled={selectedCnsutApp?.progressStatus !== 822}
                                                             >
                                                                 자문중단
@@ -1180,19 +1210,21 @@ const AppConsultManagerListTable = () => {
                                                                                         <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 입력</h1>
 
                                                                                         <textarea
-                                                                                            className="border rounded flex flex-col gap-3 sm:gap-4 py-6 sm:py-12 md:py-32 px-3 sm:px-4 text-sm sm:text-base form-input"
+                                                                                            className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
                                                                                             placeholder="반려사유를 입력하세요."
                                                                                             value={rejectReason}
                                                                                             onChange={(e) => setRejectReason(e.target.value)}
                                                                                         />
 
                                                                                         <div className="mt-4 flex justify-center sm:mt-6">
-                                                                                            <button type="button"
+                                                                                            <button
+                                                                                                type="button"
                                                                                                 className="btn btn-success px-6 py-2 text-white"
                                                                                                 onClick={() => {
                                                                                                     handleUpdateCnsutStatus(cnsutAppDetail?.cnsutId, 389, rejectReason);
                                                                                                     setModal2(false);
-                                                                                                }}>
+                                                                                                }}
+                                                                                            >
                                                                                                 저장
                                                                                             </button>
                                                                                         </div>
@@ -1202,19 +1234,21 @@ const AppConsultManagerListTable = () => {
                                                                                         <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">중단사유 입력</h1>
 
                                                                                         <textarea
-                                                                                            className="border rounded flex flex-col gap-3 sm:gap-4 py-6 sm:py-12 md:py-32 px-3 sm:px-4 text-sm sm:text-base form-input"
+                                                                                            className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
                                                                                             placeholder="중단사유를 입력하세요."
                                                                                             value={rejectReason}
                                                                                             onChange={(e) => setRejectReason(e.target.value)}
                                                                                         />
 
                                                                                         <div className="mt-4 flex justify-center sm:mt-6">
-                                                                                            <button type="button"
+                                                                                            <button
+                                                                                                type="button"
                                                                                                 className="btn btn-success px-6 py-2 text-white"
                                                                                                 onClick={() => {
                                                                                                     handleUpdateCnsutStatus(cnsutAppDetail?.cnsutId, 390, rejectReason);
                                                                                                     setModal2(false);
-                                                                                                }}>
+                                                                                                }}
+                                                                                            >
                                                                                                 저장
                                                                                             </button>
                                                                                         </div>
@@ -1233,7 +1267,7 @@ const AppConsultManagerListTable = () => {
                                             </TabPanel>
                                             <TabPanel>
                                                 <div className="p-6">
-                                                    <div className="rounded border">
+                                                    <div className="rounded border" ref={contentRef}>
                                                         <div className="grid grid-cols-1 divide-y">
                                                             <div className="flex">
                                                                 <div className="flex w-28 items-center border-r bg-gray-100 p-2">기업정보</div>
@@ -1263,13 +1297,19 @@ const AppConsultManagerListTable = () => {
                                                                         <div className="col-span-4 divide-y">
                                                                             <div className="flex divide-x border-t">
                                                                                 <div className="w-24 flex-shrink-0 bg-gray-100 p-2 text-center font-medium">인적사항</div>
-                                                                                <div className="col-span-4 divide-y w-full flex-grow">
+                                                                                <div className="col-span-4 w-full flex-grow divide-y">
                                                                                     {[
                                                                                         { label: '성명', value: cnsutCompDetail?.name || '' },
                                                                                         { label: '부서', value: cnsutCompDetail?.department || '' },
                                                                                         { label: '직위', value: cnsutCompDetail?.position || '' },
-                                                                                        { label: '휴대폰', value: `${cnsutCompDetail?.mobileHead}-${cnsutCompDetail?.mobileMid}-${cnsutCompDetail?.mobileTail}` || '' },
-                                                                                        { label: '유선전화', value: `${cnsutCompDetail?.phoneHead}-${cnsutCompDetail?.phoneMid}-${cnsutCompDetail?.phoneTail}` || '' },
+                                                                                        {
+                                                                                            label: '휴대폰',
+                                                                                            value: `${cnsutCompDetail?.mobileHead}-${cnsutCompDetail?.mobileMid}-${cnsutCompDetail?.mobileTail}` || '',
+                                                                                        },
+                                                                                        {
+                                                                                            label: '유선전화',
+                                                                                            value: `${cnsutCompDetail?.phoneHead}-${cnsutCompDetail?.phoneMid}-${cnsutCompDetail?.phoneTail}` || '',
+                                                                                        },
                                                                                         { label: 'E-mail', value: `${cnsutCompDetail?.emailHead}@${cnsutCompDetail?.emailTail}` || '' },
                                                                                     ].map(({ label, value }, index) => (
                                                                                         <div key={index} className="flex items-center">
@@ -1282,15 +1322,15 @@ const AppConsultManagerListTable = () => {
                                                                             <div className="flex items-center">
                                                                                 <div className="w-48 flex-shrink-0 bg-gray-100 p-2 font-medium">제품/서비스 설명자료</div>
                                                                                 <div>
-                                                                                    {cnsutCompDetail?.productServiceList.length > 0 && (
+                                                                                    {cnsutCompDetail?.productServiceList.length > 0 &&
                                                                                         cnsutCompDetail?.productServiceList.map((item, index) => (
                                                                                             <div
-                                                                                                className="p-2 cursor-pointer text-blue-600 hover:text-blue-800" 
-                                                                                                onClick={() => downloadFile(item.fileId, item.fileName)}>
+                                                                                                className="cursor-pointer p-2 text-blue-600 hover:text-blue-800"
+                                                                                                onClick={() => downloadFile(item.fileId, item.fileName)}
+                                                                                            >
                                                                                                 {item.fileName as ReactNode}
                                                                                             </div>
-                                                                                        ))
-                                                                                    )}
+                                                                                        ))}
                                                                                 </div>
                                                                             </div>
                                                                         </div>
@@ -1304,7 +1344,7 @@ const AppConsultManagerListTable = () => {
                                                         <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => downloadCnsutCompExcel(cnsutAppDetail?.cnsutId)}>
                                                             다운로드
                                                         </button>
-                                                        <button type="button" className="btn btn-outline-dark text-nowrap">
+                                                        <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => reactToPrintFn()}>
                                                             인쇄
                                                         </button>
                                                         {/* <button type="button" className="btn btn-outline-dark text-nowrap">
@@ -1335,25 +1375,25 @@ const AppConsultManagerListTable = () => {
                                                                         자문구분
                                                                     </label>
                                                                     {[
-                                                                        { 
-                                                                            label: '자문구분', 
-                                                                            options: ["집중자문", "표준특허자문", "단기자문", "기타"],
-                                                                            codes: [788, 789, 790, 791], 
-                                                                            name: 'cate', 
-                                                                            value: cnsutMngRequest
+                                                                        {
+                                                                            label: '자문구분',
+                                                                            options: ['집중자문', '표준특허자문', '단기자문', '기타'],
+                                                                            codes: [788, 789, 790, 791],
+                                                                            name: 'cate',
+                                                                            value: cnsutMngRequest,
                                                                         },
                                                                     ].map((item, idx) => (
                                                                         <div className="flex flex-col md:flex-row md:items-center" key={`cate-${idx}`}>
                                                                             <div className="flex flex-wrap gap-4">
                                                                                 {item.options.map((option, index) => {
                                                                                     return (
-                                                                                        <label key={index} className="flex items-center gap-2 min-w-[100px]">
+                                                                                        <label key={index} className="flex min-w-[100px] items-center gap-2">
                                                                                             <input
                                                                                                 type="radio"
                                                                                                 name={item.name}
                                                                                                 className="form-radio"
                                                                                                 checked={item.value?.cate === item.codes[index]}
-                                                                                                onChange={() => setCnsutMngRequest({...cnsutMngRequest, cate: item.codes[index]})}
+                                                                                                onChange={() => setCnsutMngRequest({ ...cnsutMngRequest, cate: item.codes[index] })}
                                                                                             />
                                                                                             <span className="ml-2">{option}</span>
                                                                                         </label>
@@ -1367,9 +1407,14 @@ const AppConsultManagerListTable = () => {
                                                                     <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
                                                                         관리자 기술사항
                                                                     </label>
-                                                                    <input id="policyName" type="text" className="form-input" placeholder="관리자 기술사항 입력" 
-                                                                        value={cnsutMngRequest.adminNotes} 
-                                                                        onChange={(e) => setCnsutMngRequest({ ...cnsutMngRequest, adminNotes: e.target.value })} />
+                                                                    <input
+                                                                        id="policyName"
+                                                                        type="text"
+                                                                        className="form-input"
+                                                                        placeholder="관리자 기술사항 입력"
+                                                                        value={cnsutMngRequest.adminNotes}
+                                                                        onChange={(e) => setCnsutMngRequest({ ...cnsutMngRequest, adminNotes: e.target.value })}
+                                                                    />
                                                                 </div>
                                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                                     <label htmlFor="version" className="w-24 shrink-0 sm:w-32">
@@ -1394,26 +1439,26 @@ const AppConsultManagerListTable = () => {
                                                                     </label>
                                                                     <Flatpickr
                                                                         value={selectedDate}
-                                                                        options={{ 
-                                                                            dateFormat: 'Y-m-d', 
+                                                                        options={{
+                                                                            dateFormat: 'Y-m-d',
                                                                             position: 'auto left',
                                                                             defaultDate: new Date(),
                                                                             locale: Korean,
                                                                             disableMobile: true,
-                                                                            onReady: function(selectedDates, dateStr, instance) {
-                                                                                instance.monthElements.forEach(month => {
+                                                                            onReady: function (selectedDates, dateStr, instance) {
+                                                                                instance.monthElements.forEach((month) => {
                                                                                     month.style.order = '2';
                                                                                 });
-                                                                                instance.yearElements.forEach(year => {
+                                                                                instance.yearElements.forEach((year) => {
                                                                                     year.style.order = '1';
                                                                                 });
                                                                             },
                                                                         }}
                                                                         className="form-input w-40"
                                                                         onChange={(date) => {
-                                                                            setCnsutMngRequest(prev => ({
+                                                                            setCnsutMngRequest((prev) => ({
                                                                                 ...prev,
-                                                                                approvalDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+                                                                                approvalDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
                                                                             }));
                                                                         }}
                                                                         placeholder="자문일정 선택"
@@ -1435,7 +1480,7 @@ const AppConsultManagerListTable = () => {
                                                                             value={file ? file.name : ''}
                                                                             readOnly
                                                                             className={`form-input rounded-l-none ${file && 'rounded-none'}`}
-                                                                            />
+                                                                        />
                                                                         {file && (
                                                                             <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
                                                                                 파일삭제
@@ -1444,8 +1489,8 @@ const AppConsultManagerListTable = () => {
                                                                     </div>
                                                                 </div>
                                                                 <div className="mb-4 mt-4 flex items-center justify-end gap-1">
-                                                                <button 
-                                                                        type="button" 
+                                                                    <button
+                                                                        type="button"
                                                                         className="btn btn-outline-dark text-nowrap"
                                                                         onClick={() => {
                                                                             handleCreateCnsutMng();
@@ -1462,19 +1507,19 @@ const AppConsultManagerListTable = () => {
                                                                         자문구분
                                                                     </label>
                                                                     {[
-                                                                        { 
-                                                                            label: '자문구분', 
-                                                                            options: ["집중자문", "표준특허자문", "단기자문", "기타"],
-                                                                            codes: [788, 789, 790, 791], 
-                                                                            name: 'cate', 
-                                                                            value: cnsutMngRequest
+                                                                        {
+                                                                            label: '자문구분',
+                                                                            options: ['집중자문', '표준특허자문', '단기자문', '기타'],
+                                                                            codes: [788, 789, 790, 791],
+                                                                            name: 'cate',
+                                                                            value: cnsutMngRequest,
                                                                         },
                                                                     ].map((item, idx) => (
                                                                         <div className="flex flex-col md:flex-row md:items-center" key={`cate-${idx}`}>
                                                                             <div className="flex flex-wrap gap-4">
                                                                                 {item.options.map((option, index) => {
                                                                                     return (
-                                                                                        <label key={index} className="flex items-center gap-2 min-w-[100px]">
+                                                                                        <label key={index} className="flex min-w-[100px] items-center gap-2">
                                                                                             <input
                                                                                                 type="radio"
                                                                                                 name={item.name}
@@ -1493,8 +1538,12 @@ const AppConsultManagerListTable = () => {
                                                                     <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
                                                                         관리자 기술사항
                                                                     </label>
-                                                                    <input id="policyName" type="text" className="form-input" placeholder="관리자 기술사항 입력" 
-                                                                        value={cnsutMngRequest.adminNotes} 
+                                                                    <input
+                                                                        id="policyName"
+                                                                        type="text"
+                                                                        className="form-input"
+                                                                        placeholder="관리자 기술사항 입력"
+                                                                        value={cnsutMngRequest.adminNotes}
                                                                         disabled={true}
                                                                     />
                                                                 </div>
@@ -1502,32 +1551,23 @@ const AppConsultManagerListTable = () => {
                                                                     <label htmlFor="version" className="w-24 shrink-0 sm:w-32">
                                                                         담당관리자
                                                                     </label>
-                                                                    <input id="adminName" type="text" className="form-input" placeholder="" 
-                                                                        value={cnsutMngRequest.adminName} 
-                                                                        disabled={true}
-                                                                    />
+                                                                    <input id="adminName" type="text" className="form-input" placeholder="" value={cnsutMngRequest.adminName} disabled={true} />
                                                                 </div>
                                                                 <div className="mb-4 items-center justify-start gap-5 sm:flex md:gap-10">
                                                                     <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
                                                                         신청접수 승인일
                                                                     </label>
-                                                                    <input id="approvalDate" type="text" className="form-input" placeholder="" 
-                                                                        value={cnsutMngRequest.approvalDate} 
-                                                                        disabled={true}
-                                                                    />
+                                                                    <input id="approvalDate" type="text" className="form-input" placeholder="" value={cnsutMngRequest.approvalDate} disabled={true} />
                                                                 </div>
                                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                                     <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
                                                                         파일첨부
                                                                     </label>
-                                                                    <input id="approvalDate" type="text" className="form-input" placeholder="" 
-                                                                        value={file ? file : ''} 
-                                                                        disabled={true}
-                                                                    />
+                                                                    <input id="approvalDate" type="text" className="form-input" placeholder="" value={file ? file : ''} disabled={true} />
                                                                 </div>
                                                                 <div className="mb-4 mt-4 flex items-center justify-end gap-1">
-                                                                <button 
-                                                                        type="button" 
+                                                                    <button
+                                                                        type="button"
                                                                         className="btn btn-outline-dark text-nowrap"
                                                                         onClick={() => {
                                                                             handleCreateCnsutMng();
@@ -1681,11 +1721,13 @@ const AppConsultManagerListTable = () => {
                                                                                     <>
                                                                                         <div className="space-y-4 p-4">
                                                                                             <div className="flex items-center">
-                                                                                                <label className="w-24 shrink-0 font-medium sm:w-32">
-                                                                                                    자문주제
-                                                                                                </label>
-                                                                                                <input id="title" type="text" className="form-input" placeholder="주제를 입력하세요" 
-                                                                                                    value={cnsutScheduleRequest.title} 
+                                                                                                <label className="w-24 shrink-0 font-medium sm:w-32">자문주제</label>
+                                                                                                <input
+                                                                                                    id="title"
+                                                                                                    type="text"
+                                                                                                    className="form-input"
+                                                                                                    placeholder="주제를 입력하세요"
+                                                                                                    value={cnsutScheduleRequest.title}
                                                                                                     onChange={(e) => setCnsutScheduleRequest({ ...cnsutScheduleRequest, title: e.target.value })}
                                                                                                 />
                                                                                             </div>
@@ -1696,26 +1738,28 @@ const AppConsultManagerListTable = () => {
                                                                                                 <div className="flex gap-2">
                                                                                                     <Flatpickr
                                                                                                         value={selectedDate}
-                                                                                                        options={{ 
-                                                                                                            dateFormat: 'Y-m-d', 
+                                                                                                        options={{
+                                                                                                            dateFormat: 'Y-m-d',
                                                                                                             position: 'auto left',
                                                                                                             defaultDate: new Date(),
                                                                                                             locale: Korean,
                                                                                                             disableMobile: true,
-                                                                                                            onReady: function(selectedDates, dateStr, instance) {
-                                                                                                                instance.monthElements.forEach(month => {
+                                                                                                            onReady: function (selectedDates, dateStr, instance) {
+                                                                                                                instance.monthElements.forEach((month) => {
                                                                                                                     month.style.order = '2';
                                                                                                                 });
-                                                                                                                instance.yearElements.forEach(year => {
+                                                                                                                instance.yearElements.forEach((year) => {
                                                                                                                     year.style.order = '1';
                                                                                                                 });
                                                                                                             },
                                                                                                         }}
                                                                                                         className="form-input w-40"
                                                                                                         onChange={(date) => {
-                                                                                                            setCnsutScheduleRequest(prev => ({
+                                                                                                            setCnsutScheduleRequest((prev) => ({
                                                                                                                 ...prev,
-                                                                                                                stdScheduleStart: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+                                                                                                                stdScheduleStart: new Date(date[0].getTime() + 24 * 60 * 60 * 1000)
+                                                                                                                    .toISOString()
+                                                                                                                    .split('T')[0],
                                                                                                             }));
                                                                                                         }}
                                                                                                         placeholder="자문일정 선택"
@@ -1724,32 +1768,38 @@ const AppConsultManagerListTable = () => {
                                                                                             </div>
 
                                                                                             <div className="mb-4 items-center justify-start sm:flex">
-                                                                                                <label className="w-24 shrink-0 font-medium sm:w-32">
-                                                                                                    자문시간
-                                                                                                </label>
+                                                                                                <label className="w-24 shrink-0 font-medium sm:w-32">자문시간</label>
                                                                                                 <div className="flex flex-col">
                                                                                                     <div className="flex items-center space-x-2">
                                                                                                         {/* Start Time */}
                                                                                                         <div className="flex items-center space-x-1">
-                                                                                                            <select className="rounded border p-2" onChange={(e) => {
-                                                                                                                const selectedHour = e.target.value;
-                                                                                                                setCnsutScheduleRequest(prev => ({
-                                                                                                                    ...prev,
-                                                                                                                    startTime: `${selectedHour}:${prev.startTime.split(':')[1]}` // 시간 설정
-                                                                                                                }));
-                                                                                                            }}>
+                                                                                                            <select
+                                                                                                                className="rounded border p-2"
+                                                                                                                onChange={(e) => {
+                                                                                                                    const selectedHour = e.target.value;
+                                                                                                                    setCnsutScheduleRequest((prev) => ({
+                                                                                                                        ...prev,
+                                                                                                                        startTime: `${selectedHour}:${prev.startTime.split(':')[1]}`, // 시간 설정
+                                                                                                                    }));
+                                                                                                                }}
+                                                                                                            >
                                                                                                                 {[...Array(24)].map((_, i) => (
-                                                                                                                    <option key={i} value={i.toString().padStart(2, '0')}>{i.toString().padStart(2, '0')}</option>
+                                                                                                                    <option key={i} value={i.toString().padStart(2, '0')}>
+                                                                                                                        {i.toString().padStart(2, '0')}
+                                                                                                                    </option>
                                                                                                                 ))}
                                                                                                             </select>
                                                                                                             <span>시</span>
-                                                                                                            <select className="rounded border p-2" onChange={(e) => {
-                                                                                                                const selectedMinute = e.target.value;
-                                                                                                                setCnsutScheduleRequest(prev => ({
-                                                                                                                    ...prev,
-                                                                                                                    startTime: `${prev.startTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}` // 분도 두 자리로 포맷팅
-                                                                                                                }));
-                                                                                                            }}>
+                                                                                                            <select
+                                                                                                                className="rounded border p-2"
+                                                                                                                onChange={(e) => {
+                                                                                                                    const selectedMinute = e.target.value;
+                                                                                                                    setCnsutScheduleRequest((prev) => ({
+                                                                                                                        ...prev,
+                                                                                                                        startTime: `${prev.startTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`, // 분도 두 자리로 포맷팅
+                                                                                                                    }));
+                                                                                                                }}
+                                                                                                            >
                                                                                                                 {[0, 10, 20, 30, 40, 50].map((v) => (
                                                                                                                     <option key={v}>{v.toString().padStart(2, '0')}</option> // 두 자리로 포맷팅
                                                                                                                 ))}
@@ -1759,25 +1809,33 @@ const AppConsultManagerListTable = () => {
                                                                                                         <span>~</span>
                                                                                                         {/* End Time */}
                                                                                                         <div className="flex items-center space-x-1">
-                                                                                                            <select className="rounded border p-2" onChange={(e) => {
-                                                                                                                const selectedHour = e.target.value;
-                                                                                                                setCnsutScheduleRequest(prev => ({
-                                                                                                                    ...prev,
-                                                                                                                    endTime: `${selectedHour}:${prev.endTime.split(':')[1]}` // 시간 설정
-                                                                                                                }));
-                                                                                                            }}>
+                                                                                                            <select
+                                                                                                                className="rounded border p-2"
+                                                                                                                onChange={(e) => {
+                                                                                                                    const selectedHour = e.target.value;
+                                                                                                                    setCnsutScheduleRequest((prev) => ({
+                                                                                                                        ...prev,
+                                                                                                                        endTime: `${selectedHour}:${prev.endTime.split(':')[1]}`, // 시간 설정
+                                                                                                                    }));
+                                                                                                                }}
+                                                                                                            >
                                                                                                                 {[...Array(24)].map((_, i) => (
-                                                                                                                    <option key={i} value={i.toString().padStart(2, '0')}>{i.toString().padStart(2, '0')}</option>
+                                                                                                                    <option key={i} value={i.toString().padStart(2, '0')}>
+                                                                                                                        {i.toString().padStart(2, '0')}
+                                                                                                                    </option>
                                                                                                                 ))}
                                                                                                             </select>
                                                                                                             <span>시</span>
-                                                                                                            <select className="rounded border p-2" onChange={(e) => {
-                                                                                                                const selectedMinute = e.target.value;
-                                                                                                                setCnsutScheduleRequest(prev => ({
-                                                                                                                    ...prev,
-                                                                                                                    endTime: `${prev.endTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}` // 분도 두 자리로 포맷팅
-                                                                                                                }));
-                                                                                                            }}>
+                                                                                                            <select
+                                                                                                                className="rounded border p-2"
+                                                                                                                onChange={(e) => {
+                                                                                                                    const selectedMinute = e.target.value;
+                                                                                                                    setCnsutScheduleRequest((prev) => ({
+                                                                                                                        ...prev,
+                                                                                                                        endTime: `${prev.endTime.split(':')[0]}:${selectedMinute.padStart(2, '0')}`, // 분도 두 자리로 포맷팅
+                                                                                                                    }));
+                                                                                                                }}
+                                                                                                            >
                                                                                                                 {[0, 10, 20, 30, 40, 50].map((v) => (
                                                                                                                     <option key={v}>{v.toString().padStart(2, '0')}</option> // 두 자리로 포맷팅
                                                                                                                 ))}
@@ -1786,30 +1844,35 @@ const AppConsultManagerListTable = () => {
                                                                                                         </div>
                                                                                                     </div>
                                                                                                     <div className="mt-2 flex cursor-pointer items-center space-x-2">
-                                                                                                        <input 
-                                                                                                            type="checkbox" 
-                                                                                                            id="include-lunch" 
-                                                                                                            className="cursor-pointer" 
-                                                                                                            checked={cnsutScheduleRequest.launchFlag === "Y"} // 체크박스 상태 설정
-                                                                                                            onChange={(e) => setCnsutScheduleRequest({ ...cnsutScheduleRequest, launchFlag: e.target.checked ? "Y" : "N" })}
+                                                                                                        <input
+                                                                                                            type="checkbox"
+                                                                                                            id="include-lunch"
+                                                                                                            className="cursor-pointer"
+                                                                                                            checked={cnsutScheduleRequest.launchFlag === 'Y'} // 체크박스 상태 설정
+                                                                                                            onChange={(e) =>
+                                                                                                                setCnsutScheduleRequest({
+                                                                                                                    ...cnsutScheduleRequest,
+                                                                                                                    launchFlag: e.target.checked ? 'Y' : 'N',
+                                                                                                                })
+                                                                                                            }
                                                                                                         />
                                                                                                         <div className="flex items-center text-sm text-red-500">점심시간(1시간) 포함 시 체크</div>
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
                                                                                             <div className="flex items-center">
-                                                                                                <label className="w-24 shrink-0 font-medium sm:w-32">
-                                                                                                    자문장소
-                                                                                                </label>
-                                                                                                <input id="place" type="text" className="form-input" placeholder="자문장소를 입력하세요" 
-                                                                                                    value={cnsutScheduleRequest.place} 
+                                                                                                <label className="w-24 shrink-0 font-medium sm:w-32">자문장소</label>
+                                                                                                <input
+                                                                                                    id="place"
+                                                                                                    type="text"
+                                                                                                    className="form-input"
+                                                                                                    placeholder="자문장소를 입력하세요"
+                                                                                                    value={cnsutScheduleRequest.place}
                                                                                                     onChange={(e) => setCnsutScheduleRequest({ ...cnsutScheduleRequest, place: e.target.value })}
                                                                                                 />
                                                                                             </div>
                                                                                             <div className="flex items-center">
-                                                                                                <label className="w-24 shrink-0 font-medium sm:w-32">
-                                                                                                    전문가
-                                                                                                </label>
+                                                                                                <label className="w-24 shrink-0 font-medium sm:w-32">전문가</label>
                                                                                                 <div className="flex flex-grow items-center space-x-2">
                                                                                                     <input
                                                                                                         type="text"
@@ -1818,7 +1881,11 @@ const AppConsultManagerListTable = () => {
                                                                                                         value={selectedExpert?.expertName || ''}
                                                                                                         disabled={true}
                                                                                                     />
-                                                                                                    <button type="button" className="btn btn-primary text-nowrap" onClick={() => handleSearchExpertsList()}>
+                                                                                                    <button
+                                                                                                        type="button"
+                                                                                                        className="btn btn-primary text-nowrap"
+                                                                                                        onClick={() => handleSearchExpertsList()}
+                                                                                                    >
                                                                                                         찾아보기
                                                                                                     </button>
                                                                                                 </div>
@@ -1829,7 +1896,11 @@ const AppConsultManagerListTable = () => {
                                                                                             <button type="button" className="btn btn-primary text-nowrap" onClick={() => handleCreateSchedule()}>
                                                                                                 추가
                                                                                             </button>
-                                                                                            <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => handleCloseCreateSchedule()}>
+                                                                                            <button
+                                                                                                type="button"
+                                                                                                className="btn btn-outline-dark text-nowrap"
+                                                                                                onClick={() => handleCloseCreateSchedule()}
+                                                                                            >
                                                                                                 취소
                                                                                             </button>
                                                                                         </div>
@@ -1854,15 +1925,7 @@ const AppConsultManagerListTable = () => {
             </Transition>
             <Transition appear show={modal5} as={Fragment}>
                 <Dialog as="div" open={modal5} onClose={() => handleSelectCancelExpert()}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
@@ -1889,8 +1952,8 @@ const AppConsultManagerListTable = () => {
                                     <>
                                         <div className="space-y-6 py-10">
                                             <div>
-                                                <h3 className="font-bold mb-2">1. 추천 전문가 목록에서 선택하기</h3>
-                                                <div className="flex justify-end mb-2">
+                                                <h3 className="mb-2 font-bold">1. 추천 전문가 목록에서 선택하기</h3>
+                                                <div className="mb-2 flex justify-end">
                                                     <select
                                                         className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                                                         value={recognizedExpertSearchType}
@@ -1902,12 +1965,12 @@ const AppConsultManagerListTable = () => {
                                                             </option>
                                                         ))}
                                                     </select>
-                                                    <input 
-                                                        type="text" 
-                                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                                        placeholder="검색어 입력" 
-                                                        value={recognizedExpertSearch} 
-                                                        onChange={(e) => setRecognizedExpertSearch(e.target.value)} 
+                                                    <input
+                                                        type="text"
+                                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                                        placeholder="검색어 입력"
+                                                        value={recognizedExpertSearch}
+                                                        onChange={(e) => setRecognizedExpertSearch(e.target.value)}
                                                         onKeyDown={(e) => {
                                                             if (e.key === 'Enter') {
                                                                 setPageRecognizedExpertsList(1);
@@ -1917,8 +1980,8 @@ const AppConsultManagerListTable = () => {
                                                         }}
                                                     />
 
-                                                    <button 
-                                                        type="button" 
+                                                    <button
+                                                        type="button"
                                                         className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
                                                         onClick={() => {
                                                             setPageRecognizedExpertsList(1);
@@ -1960,7 +2023,9 @@ const AppConsultManagerListTable = () => {
                                                                 textAlign: 'center',
                                                                 render: (row) => (
                                                                     <div className="flex justify-center">
-                                                                        <button className="btn btn-sm btn-outline-primary" onClick={() => handleSelectExpert(row)}>선택</button>
+                                                                        <button className="btn btn-sm btn-outline-primary" onClick={() => handleSelectExpert(row)}>
+                                                                            선택
+                                                                        </button>
                                                                     </div>
                                                                 ),
                                                             },
@@ -1979,8 +2044,8 @@ const AppConsultManagerListTable = () => {
                                             </div>
 
                                             <div>
-                                                <h3 className="font-bold mb-2">2. 전체 전문가 목록에서 선택하기</h3>
-                                                <div className="flex justify-end mb-2">
+                                                <h3 className="mb-2 font-bold">2. 전체 전문가 목록에서 선택하기</h3>
+                                                <div className="mb-2 flex justify-end">
                                                     <select
                                                         className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                                                         value={expertSearchType}
@@ -1992,12 +2057,12 @@ const AppConsultManagerListTable = () => {
                                                             </option>
                                                         ))}
                                                     </select>
-                                                    <input 
-                                                        type="text" 
-                                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                                        placeholder="검색어 입력" 
-                                                        value={expertSearch} 
-                                                        onChange={(e) => setExpertSearch(e.target.value)} 
+                                                    <input
+                                                        type="text"
+                                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                                        placeholder="검색어 입력"
+                                                        value={expertSearch}
+                                                        onChange={(e) => setExpertSearch(e.target.value)}
                                                         onKeyDown={(e) => {
                                                             if (e.key === 'Enter') {
                                                                 setPageExpertsList(1);
@@ -2007,8 +2072,8 @@ const AppConsultManagerListTable = () => {
                                                         }}
                                                     />
 
-                                                    <button 
-                                                        type="button" 
+                                                    <button
+                                                        type="button"
                                                         className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
                                                         onClick={() => {
                                                             setPageExpertsList(1);
@@ -2037,10 +2102,13 @@ const AppConsultManagerListTable = () => {
                                                                 textAlign: 'center',
                                                                 render: (row) => (
                                                                     <div className="flex justify-center">
-                                                                        {row.mainCateList.map((item, index) => (
-                                                                            index === row.mainCateList.length - 1 ?
-                                                                                <span key={index}>{item.mainCateNm}</span> : <span key={index}>{item.mainCateNm}, </span>
-                                                                        ))}
+                                                                        {row.mainCateList.map((item, index) =>
+                                                                            index === row.mainCateList.length - 1 ? (
+                                                                                <span key={index}>{item.mainCateNm}</span>
+                                                                            ) : (
+                                                                                <span key={index}>{item.mainCateNm}, </span>
+                                                                            )
+                                                                        )}
                                                                     </div>
                                                                 ),
                                                             },
@@ -2051,7 +2119,9 @@ const AppConsultManagerListTable = () => {
                                                                 textAlign: 'center',
                                                                 render: (row) => (
                                                                     <div className="flex justify-center">
-                                                                        <button className="btn btn-sm btn-outline-primary" onClick={() => handleSelectExpert(row)}>선택</button>
+                                                                        <button className="btn btn-sm btn-outline-primary" onClick={() => handleSelectExpert(row)}>
+                                                                            선택
+                                                                        </button>
                                                                     </div>
                                                                 ),
                                                             },
@@ -2070,9 +2140,12 @@ const AppConsultManagerListTable = () => {
                                             </div>
 
                                             <div className="flex justify-center">
-                                                <button className="btn btn-primary" onClick={() => {
-                                                    handleSelectCancelExpert();
-                                                }}>
+                                                <button
+                                                    className="btn btn-primary"
+                                                    onClick={() => {
+                                                        handleSelectCancelExpert();
+                                                    }}
+                                                >
                                                     취소
                                                 </button>
                                             </div>
@@ -2086,15 +2159,7 @@ const AppConsultManagerListTable = () => {
             </Transition>
             <Transition appear show={modal4} as={Fragment}>
                 <Dialog as="div" open={modal4} onClose={() => handleCloseAppReject()}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
@@ -2108,19 +2173,23 @@ const AppConsultManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-4 md:px-10 lg:px-36 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark md:px-10 lg:px-36">
                                     <div className="p-4 sm:p-6">
-                                        <h1 className="text-base sm:text-lg text-center mb-4 sm:mb-6">반려사유 조회</h1>
+                                        <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 조회</h1>
                                         <textarea
-                                            className="border rounded flex flex-col gap-3 sm:gap-4 py-6 sm:py-12 md:py-32 px-3 sm:px-4 text-sm sm:text-base form-input"
+                                            className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
                                             placeholder=""
                                             value={selectedCnsutApp?.rejctReason || ''}
                                             disabled={true}
                                         />
-                                        <div className="flex justify-center mt-4 sm:mt-6">
-                                            <button type="button" className="btn btn-success text-white px-6 py-2" onClick={() => {
-                                                handleCloseAppReject();
-                                            }}>
+                                        <div className="mt-4 flex justify-center sm:mt-6">
+                                            <button
+                                                type="button"
+                                                className="btn btn-success px-6 py-2 text-white"
+                                                onClick={() => {
+                                                    handleCloseAppReject();
+                                                }}
+                                            >
                                                 닫기
                                             </button>
                                         </div>
@@ -2138,11 +2207,11 @@ const AppConsultManagerListTable = () => {
                     align-items: center !important;
                     gap: 8px !important;
                 }
-                
+
                 :global(.flatpickr-current-month .cur-month) {
                     order: 2 !important;
                 }
-                
+
                 :global(.flatpickr-current-month .numInputWrapper) {
                     order: 1 !important;
                 }

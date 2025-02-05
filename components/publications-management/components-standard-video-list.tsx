@@ -257,21 +257,21 @@ const ComponentsStandardVideoList = () => {
                         {
                             accessor: 'order',
                             title: '순번',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'videoType',
                             title: '분류',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                             hidden: hideCols.includes('videoType'),
                         },
                         {
                             accessor: 'title',
-                            title: '제목',
-                            sortable: true,
-                            textAlign: 'center',
+                            title: <div style={{ textAlign: 'center' }}>제목</div>,
+                            // sortable: true,
+                            textAlign: 'left',
                             render: (video: Video) => (
                                 <button className="text-primary underline" onClick={() => handleTitleClick(video)}>
                                     {video.title}
@@ -281,14 +281,14 @@ const ComponentsStandardVideoList = () => {
                         {
                             accessor: 'activeFlag',
                             title: '활성화 여부',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                             hidden: hideCols.includes('activeFlag'),
                         },
                         {
                             accessor: 'url',
                             title: '동영상 보기',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                             render: (video: Video) => {
                                 // YouTube 동영상 ID 추출 함수

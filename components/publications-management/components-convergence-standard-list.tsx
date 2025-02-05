@@ -138,10 +138,11 @@ const ComponentsConvergenceStandardList = () => {
         }
     };
 
-    useEffect(() => {
-        setPage(1);
-        fetchPublications(1, searchtype, search);
-    }, [searchtype, search]);
+    // useEffect(() => {
+    //     setPage(1);
+    //     fetchPublications(1, searchtype, search);
+    // }, [searchtype, search]);
+
 
     const handlePublicationDetail = async (record: Publication) => {
         setAddContactModal(true);
@@ -322,22 +323,22 @@ const ComponentsConvergenceStandardList = () => {
                             {
                                 accessor: 'order',
                                 title: '순번',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('order'),
                                 textAlign: 'center',
                             },
                             // {
                             //     accessor: 'year',
                             //     title: '구분(연도)',
-                            //     sortable: true,
+                            //      // sortable: true,
                             //     hidden: hideCols.includes('year'),
                             //     textAlign: 'center',
                             // },
                             {
                                 accessor: 'title',
-                                title: '제목',
-                                sortable: true,
-                                textAlign: 'center',
+                                title: <div style={{ textAlign: 'center' }}>제목</div>,
+                                 // sortable: true,
+                                textAlign: 'left',
                                 render: (record: Publication) => (
                                     <button
                                         className="text-primary underline"
@@ -352,7 +353,7 @@ const ComponentsConvergenceStandardList = () => {
                             {
                                 accessor: 'publishedDate',
                                 title: '발행일',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('publishedDate'),
                                 textAlign: 'center',
                                 render: (row) => row.publishedDate?.split('T')[0].split(' ')[0],
@@ -360,21 +361,21 @@ const ComponentsConvergenceStandardList = () => {
                             {
                                 accessor: 'writer',
                                 title: '저자',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('writer'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'summary',
                                 title: '첨부파일',
-                                sortable: true,
+                                 // sortable: true,
                                 render: () => <IconPdf className="!mx-auto" />,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'downloadCount',
                                 title: 'PDF 다운로드 수',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('downloadCount'),
                                 textAlign: 'center',
                             },

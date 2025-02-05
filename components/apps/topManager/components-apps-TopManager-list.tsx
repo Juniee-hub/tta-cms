@@ -133,10 +133,10 @@ const TopManagerListTable = () => {
         fetchMasterInfos();
     }, []);
 
-    useEffect(() => {
-        setPage(1);
-        fetchUserData(1, searchtype, search);
-    }, [searchtype, search]);
+    // useEffect(() => {
+    //     setPage(1);
+    //     fetchUserData(1, searchtype, search);
+    // }, [searchtype, search]);
 
     useEffect(() => {
         fetchUserData(page, searchtype, search);
@@ -163,27 +163,27 @@ const TopManagerListTable = () => {
                     records={recordsData.map((record, index) => ({ ...record, number: index + 1 }))}
                     columns={[
                         {
-                            accessor: 'number',
+                            accessor: 'rowNum',
                             title: '순번',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'name',
                             title: '최고관리자',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'loginId',
                             title: '아이디',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'change',
                             title: '최고관리자 변경',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                             render: (record: MasterInfo) => (
                                 <div className="flex justify-center">
@@ -288,7 +288,7 @@ const TopManagerListTable = () => {
                                                     {
                                                         accessor: 'checkbox',
                                                         title: '선택',
-                                                        sortable: true,
+                                                         // sortable: true,
                                                         hidden: hideCols.includes('checkbox'),
                                                         textAlign: 'center',
                                                         render: (record: UserInfo) => (
@@ -304,28 +304,28 @@ const TopManagerListTable = () => {
                                                     {
                                                         accessor: 'order',
                                                         title: '순번',
-                                                        sortable: true,
+                                                         // sortable: true,
                                                         hidden: hideCols.includes('order'),
                                                         textAlign: 'center',
                                                     },
                                                     {
                                                         accessor: 'name',
                                                         title: '이름',
-                                                        sortable: true,
+                                                         // sortable: true,
                                                         hidden: hideCols.includes('name'),
                                                         textAlign: 'center',
                                                     },
                                                     {
                                                         accessor: 'department',
                                                         title: '부서',
-                                                        sortable: true,
+                                                         // sortable: true,
                                                         hidden: hideCols.includes('department'),
                                                         textAlign: 'center',
                                                     },
                                                     {
                                                         accessor: 'position',
                                                         title: '직위',
-                                                        sortable: true,
+                                                         // sortable: true,
                                                         hidden: hideCols.includes('point'),
                                                         textAlign: 'center',
                                                     },

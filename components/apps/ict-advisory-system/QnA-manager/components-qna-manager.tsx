@@ -286,22 +286,22 @@ const QnAManagerListTable = () => {
                             {
                                 accessor: 'number',
                                 title: '번호',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'processingStatus',
                                 title: '처리상태',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'field',
                                 title: '분야',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'title',
                                 title: '제목',
-                                sortable: true,
+                                 // sortable: true,
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
                                         {row.title as ReactNode}
@@ -311,12 +311,12 @@ const QnAManagerListTable = () => {
                             {
                                 accessor: 'author',
                                 title: '작성자',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'registrationDate',
                                 title: '등록일',
-                                sortable: true,
+                                 // sortable: true,
                             },
                         ]}
                         highlightOnHover

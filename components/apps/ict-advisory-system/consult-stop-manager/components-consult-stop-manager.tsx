@@ -286,9 +286,9 @@ const CompanyListTable = () => {
                             },
                             {
                                 accessor: 'title',
-                                title: '자문주제',
+                                title: <div style={{ textAlign: 'center' }}>자문주제</div>,
                                 sortable: false,
-                                textAlign: 'center',
+                                textAlign: 'left',
                             },
                             {
                                 accessor: 'createdDate',

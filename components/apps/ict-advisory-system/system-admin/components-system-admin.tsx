@@ -199,17 +199,17 @@ const SystemAdminListTable = () => {
                             {
                                 accessor: 'number',
                                 title: '번호',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'classification',
                                 title: '성명',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'codeId',
                                 title: '아이디',
-                                sortable: true,
+                                 // sortable: true,
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
                                         {row.codeId as ReactNode}
@@ -219,12 +219,12 @@ const SystemAdminListTable = () => {
                             {
                                 accessor: 'codeName',
                                 title: '부서명',
-                                sortable: true,
+                                 // sortable: true,
                             },
                             {
                                 accessor: 'isActive',
                                 title: '연락처',
-                                sortable: true,
+                                 // sortable: true,
                             },
                         ]}
                         highlightOnHover

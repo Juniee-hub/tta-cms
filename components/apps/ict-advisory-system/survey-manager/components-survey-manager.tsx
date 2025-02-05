@@ -441,11 +441,13 @@ const ServeyManagerListTable = () => {
                                 accessor: 'rowNum',
                                 title: '번호',
                                 sortable: false,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
-                                title: '설문제목',
+                                title: <div style={{ textAlign: 'center' }}>설문제목</div>,
                                 sortable: false,
+                                textAlign: 'left',
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyDetail(row)}>
                                         {row.title as ReactNode}
@@ -456,6 +458,7 @@ const ServeyManagerListTable = () => {
                                 accessor: 'postingStartDate',
                                 title: '시작일',
                                 sortable: false,
+                                textAlign: 'center',
                                 render: (row) => (
                                     <div className="text-center">
                                         {row.postingStartDate.split('T')[0]}
@@ -466,6 +469,7 @@ const ServeyManagerListTable = () => {
                                 accessor: 'postingEndDate',
                                 title: '종료일',
                                 sortable: false,
+                                textAlign: 'center',
                                 render: (row) => (
                                     <div className="text-center">
                                         {row.postingEndDate.split('T')[0]}
@@ -476,11 +480,13 @@ const ServeyManagerListTable = () => {
                                 accessor: 'activeFlag',
                                 title: '상태',
                                 sortable: false,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: '관리(항목)',
                                 title: '선택',
                                 sortable: false,
+                                textAlign: 'center',
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyManage(row)}>
                                         {'관리' as ReactNode}

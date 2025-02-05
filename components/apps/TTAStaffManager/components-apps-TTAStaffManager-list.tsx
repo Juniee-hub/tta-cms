@@ -127,10 +127,10 @@ const TTAStaffManagerListTable = () => {
         fetchUserData(currentPage);
     };
 
-    useEffect(() => {
-        setCurrentPage(1); // Reset về trang đầu khi search thay đổi
-        fetchUserData(1, searchtype, search);
-    }, [searchtype, search]);
+    // useEffect(() => {
+    //     setCurrentPage(1); // Reset về trang đầu khi search thay đổi
+    //     fetchUserData(1, searchtype, search);
+    // }, [searchtype, search]);
 
     useEffect(() => {
         fetchUserData(currentPage, searchtype, search);
@@ -383,8 +383,7 @@ const TTAStaffManagerListTable = () => {
                                                             {
                                                                 accessor: 'checkbox',
                                                                 title: '선택',
-                                                                sortable: true,
-                                                                hidden: hideCols.includes('checkbox'),
+                                                                hidden: false, // 컬럼을 UI에서 숨김 처리하지 않음
                                                                 textAlign: 'center',
                                                                 render: (record: UserInfo) => (
                                                                     <div className="flex justify-center">
@@ -397,37 +396,37 @@ const TTAStaffManagerListTable = () => {
                                                                 ),
                                                             },
                                                             {
-                                                                accessor: 'number',
+                                                                accessor: 'rowNum',
                                                                 title: '순번',
-                                                                sortable: true,
+                                                                 // sortable: true,
                                                                 hidden: hideCols.includes('turn'),
                                                                 textAlign: 'center',
                                                             },
                                                             {
                                                                 accessor: 'loginId',
                                                                 title: 'ID',
-                                                                sortable: true,
+                                                                 // sortable: true,
                                                                 hidden: hideCols.includes('id'),
                                                                 textAlign: 'center',
                                                             },
                                                             {
                                                                 accessor: 'name',
                                                                 title: '이름',
-                                                                sortable: true,
+                                                                 // sortable: true,
                                                                 hidden: hideCols.includes('name'),
                                                                 textAlign: 'center',
                                                             },
                                                             {
                                                                 accessor: 'department',
                                                                 title: '부서',
-                                                                sortable: true,
+                                                                 // sortable: true,
                                                                 hidden: hideCols.includes('department'),
                                                                 textAlign: 'center',
                                                             },
                                                             {
                                                                 accessor: 'position',
                                                                 title: '직위',
-                                                                sortable: true,
+                                                                 // sortable: true,
                                                                 hidden: hideCols.includes('point'),
                                                                 textAlign: 'center',
                                                             },
@@ -471,23 +470,23 @@ const TTAStaffManagerListTable = () => {
                         records={users.map((user, i) => ({ ...user, number: i + 1 }))}
                         columns={[
                             {
-                                accessor: 'number',
+                                accessor: 'rowNum',
                                 title: '순번',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('number'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'loginId',
                                 title: 'ID',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('id'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'name',
                                 title: '이름',
-                                sortable: true,
+                                 // sortable: true,
                                 textAlign: 'center',
                                 render: (record: UserInfo) => (
                                     <div className="flex justify-center">
@@ -500,35 +499,35 @@ const TTAStaffManagerListTable = () => {
                             {
                                 accessor: 'company',
                                 title: '소속',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('company'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'department',
                                 title: '부서',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('department'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'position',
                                 title: '직위',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('position'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'activeFlag',
                                 title: '활성화 여부',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('activationStatus'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'lastLoginDate',
                                 title: '포털 마지막 접속일',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('lastLoginDate'),
                                 textAlign: 'center',
                                 render: (row) => row.lastLoginDate?.split('T')[0].split(' ')[0],
@@ -536,7 +535,7 @@ const TTAStaffManagerListTable = () => {
                             {
                                 accessor: 'delete',
                                 title: '삭제',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('delete'),
                                 textAlign: 'center',
                                 render: (record: UserInfo) => (

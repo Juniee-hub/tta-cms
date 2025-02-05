@@ -24,7 +24,7 @@ const cols = [
     { accessor: 'title', title: '제목' },
     { accessor: 'content', title: '내용' },
     { accessor: 'creator', title: '작성자' },
-    { accessor: 'CREATED_DATE', title: '등록일' },
+    { accessor: 'createdDate', title: '등록일' },
 ];
 
 const ComponentsFaqList = () => {
@@ -76,11 +76,11 @@ const ComponentsFaqList = () => {
         setDeleteMode(false);
         setCreateMode(false);
 
-        if (keyword === '' && searchType !== "CREATED_DATE") {
+        if (keyword === '' && searchType !== "createdDate") {
             searchType = '';
         }
 
-        if (searchType === "CREATED_DATE" && (!startDate || !endDate)) {
+        if (searchType === "createdDate" && (!startDate || !endDate)) {
             searchType = '';
             keyword = '';
         }
@@ -109,7 +109,7 @@ const ComponentsFaqList = () => {
     };
 
     useEffect(() => {
-        if (searchtype === 'CREATED_DATE') {
+        if (searchtype === 'createdDate') {
             setStartDate(new Date());
             setEndDate(new Date());
             setSearch('');
@@ -269,7 +269,7 @@ const ComponentsFaqList = () => {
     };
 
     useEffect(() => {
-        fetchFaqClasses(); // 컴포넌트가 마운트될 때 데이터 가져오기
+        fetchFaqClasses();
     }, []);
 
     useEffect(() => {
@@ -286,7 +286,7 @@ const ComponentsFaqList = () => {
                             value={searchtype}
                             onChange={(e) => {
                                 setSearchType(e.target.value);
-                                // if(e.target.value !== 'CREATED_DATE') {
+                                // if(e.target.value !== 'createdDate') {
                                 //     setStartDate(null);
                                 //     setEndDate(null);
                                 // }
@@ -299,7 +299,7 @@ const ComponentsFaqList = () => {
                             ))}
                         </select>
 
-                        {searchtype === 'CREATED_DATE' ? (
+                        {searchtype === 'createdDate' ? (
                             <div className="flex w-full items-center gap-2">
                                 <Flatpickr
                                     options={{
@@ -420,9 +420,9 @@ const ComponentsFaqList = () => {
                         },
                         {
                             accessor: 'title',
-                            title: '제목',
+                            title: <div style={{ textAlign: 'center' }}>제목</div>,
                             sortable: false,
-                            textAlign: 'center',
+                            textAlign: 'left',
                             hidden: hideCols.includes('title'),
                         },
                         {

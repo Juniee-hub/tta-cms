@@ -460,8 +460,8 @@ const PopupWindownManagerListTable = () => {
                             },
                             {
                                 accessor: 'title',
-                                title: '제목',
-                                textAlign: 'center',
+                                title: <div style={{ textAlign: 'center' }}>제목</div>,
+                                textAlign: 'left',
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleEditClick(row)}>
                                         {row.title as ReactNode}
@@ -494,7 +494,7 @@ const PopupWindownManagerListTable = () => {
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className='flex justify-center'>
-                                        <button type="button" className="btn btn-primary text-nowrap text-center text-white" onClick={() => handlePreviewClick(row)}>미리보기</button>
+                                        <button type="button" className="btn bg-sky-500 text-center text-white" onClick={() => handlePreviewClick(row)}>미리보기</button>
                                     </div>
                                 ),
                             },

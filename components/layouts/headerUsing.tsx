@@ -208,10 +208,10 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
                     </div>
 
                     <div className="flex items-center space-x-1.5 dark:text-[#d0d2d6] sm:flex-1 lg:space-x-2 ltr:ml-auto ltr:sm:ml-0 rtl:mr-auto rtl:space-x-reverse sm:rtl:mr-0">
-                        <div className="ml-auto mr-4 flex gap-4">
-                            <p className="text-base">사용자: {user?.username}</p>
-                            <p className="text-base">접속시간: {formatTime(timeSpent)}</p>
-                            <button className="text-base cursor-pointer" onClick={handleSignOut}>로그아웃</button>
+                        <div className="ml-auto mr-4 flex gap-4 items-center">
+                            <p className="text-base mr-4"><strong>사용자:</strong> {user?.username}</p>
+                            <p className="text-base mr-4"><strong>접속시간:</strong> {formatTime(timeSpent)}</p>
+                            <button className="text-base cursor-pointer border p-2 rounded-full mr-4" onClick={handleSignOut}>로그아웃</button>
                         </div>
                     </div>
                 </div>

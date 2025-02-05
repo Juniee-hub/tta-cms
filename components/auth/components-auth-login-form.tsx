@@ -44,13 +44,13 @@ const ComponentsAuthLoginForm = () => {
     return (
         <form className="space-y-5 dark:text-white" onSubmit={handleSubmit}>
             <div>
-                <label htmlFor="username">ID</label>
+                <label htmlFor="username">아이디</label>
                 <div className="relative text-white-dark">
                     <input
                         id="username"
                         name="username"
                         type="text"
-                        placeholder="Enter ID"
+                        placeholder="아이디를 입력해주세요."
                         value={credentials.username}
                         onChange={handleChange}
                         className="form-input ps-10 placeholder:text-white-dark"
@@ -61,7 +61,7 @@ const ComponentsAuthLoginForm = () => {
                 </div>
             </div>
             <div>
-                <label htmlFor="Password">PW</label>
+                <label htmlFor="Password">비밀번호</label>
                 <div className="relative text-white-dark">
                     <input
                         id="Password"
@@ -69,7 +69,7 @@ const ComponentsAuthLoginForm = () => {
                         value={credentials.password}
                         onChange={handleChange}
                         type="password"
-                        placeholder="Enter Password"
+                        placeholder="비밀번호를 입력해주세요."
                         className="form-input ps-10 placeholder:text-white-dark"
                     />
                     <span className="absolute start-4 top-1/2 -translate-y-1/2">
@@ -80,14 +80,14 @@ const ComponentsAuthLoginForm = () => {
             <button type="submit" className="btn btn-gradient !mt-6 w-full border-0 uppercase shadow-[0_10px_20px_-10px_rgba(67,97,238,0.44)]">
                 로그인
             </button>
-            <div className="text-center">
+            {/* <div className="text-center">
                 <p className="inline-flex gap-2">
                     비밀번호를 잊으셨나요?
                     <Link href="/auth/reset-password" className="text-red-600 hover:underline">
                         비밀번호 초기화
                     </Link>
                 </p>
-            </div>
+            </div> */}
         </form>
     );
 };

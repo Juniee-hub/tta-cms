@@ -84,7 +84,7 @@ const ComponentsQAndAList = () => {
             setSearchType(null);
             searchType = null;
         }
-        if (searchType === "CREATED_DATE" && (!startDate || !endDate)) {
+        if (searchType === "createdDate" && (!startDate || !endDate)) {
             setSearchType(null);
             searchType = null;
         }
@@ -232,7 +232,7 @@ const ComponentsQAndAList = () => {
         { accessor: 'title', title: '제목' },
         { accessor: 'content', title: '내용' },
         { accessor: 'creator', title: '작성자' },
-        { accessor: 'CREATED_DATE', title: '등록일' },
+        { accessor: 'createdDate', title: '등록일' },
     ];
 
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
@@ -252,7 +252,7 @@ const ComponentsQAndAList = () => {
                             value={searchtype}
                             onChange={(e) => {
                                 setSearchType(e.target.value);
-                                if(e.target.value !== 'CREATED_DATE') {
+                                if(e.target.value !== 'createdDate') {
                                     setStartDate(null);
                                     setEndDate(null);
                                 }
@@ -265,7 +265,7 @@ const ComponentsQAndAList = () => {
                             ))}
                         </select>
 
-                        {searchtype === 'CREATED_DATE' ? (
+                        {searchtype === 'createdDate' ? (
                             <div className="flex w-full items-center gap-2">
                                 <Flatpickr
                                     options={{
@@ -363,35 +363,35 @@ const ComponentsQAndAList = () => {
                             {
                                 accessor: 'order',
                                 title: '순번',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('order'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'processStatus',
                                 title: '처리상태',
-                                sortable: true,
+                                 // sortable: true,
                                 render: ({ processStatus }: any) => <span className={`${processStatus === '답변완료' ? 'text-blue-600' : 'text-red-600'}`}>{processStatus}</span>,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
-                                title: '제목',
-                                sortable: true,
-                                textAlign: 'center',
+                                title: <div style={{ textAlign: 'center' }}>제목</div>,
+                                 // sortable: true,
+                                textAlign: 'left',
                                 hidden: hideCols.includes('title'),
                             },
                             {
                                 accessor: 'creator',
                                 title: '작성자',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('creator'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'createdDate',
                                 title: '등록일',
-                                sortable: true,
+                                 // sortable: true,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
                                 render: ({ createdDate }: any) => {
@@ -411,7 +411,7 @@ const ComponentsQAndAList = () => {
                             {
                                 accessor: 'action',
                                 title: '답변달기',
-                                sortable: true,
+                                 // sortable: true,
                                 render: ({ boardId }: any) => (
                                     <button onClick={() => handleTitleClick(boardId)} className="btn btn-success mx-auto">
                                         답변달기
@@ -422,7 +422,7 @@ const ComponentsQAndAList = () => {
                             {
                                 accessor: 'action1',
                                 title: '삭제',
-                                sortable: true,
+                                 // sortable: true,
                                 render: ({ boardId }: any) => (
                                     <button onClick={() => { setDeleteMode(true); setModalCheck(true); setDelBoardId(boardId); } } className="btn btn-danger mx-auto">
                                         삭제

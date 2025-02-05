@@ -253,14 +253,14 @@ const ComponentsAnnouncementsList = () => {
                         {
                             accessor: 'showFlagId',
                             title: '순번',
-                            sortable: true,
+                             // sortable: true,
                             // hidden: hideCols.includes('turn'),
                             textAlign: 'center',
                         },
                         {
                             accessor: 'siteNameEng',
                             title: '사이트명',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                             render: (row: NoticeSiteShow) => {
                                 const matchingRow = rowData.find((item) => item.title === row.siteNameEng);
@@ -277,14 +277,14 @@ const ComponentsAnnouncementsList = () => {
                         {
                             accessor: 'showFlag',
                             title: '표출여부',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                             // hidden: hideCols.includes('activate'),
                         },
                         {
                             accessor: 'detail',
                             title: '상세',
-                            sortable: true,
+                             // sortable: true,
                             textAlign: 'center',
                             render: (row: NoticeSiteShow) => (
                                 <button className="btn btn-success mx-auto" onClick={() => handleTitleClick(row.showFlagId)}>

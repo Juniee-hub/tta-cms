@@ -1,4 +1,4 @@
-import { number } from "yup";
+import { number } from 'yup';
 
 export interface PageableResponse {
     pageable: Pageable;
@@ -136,7 +136,6 @@ export interface GetChangeManagerResponse extends GetCompManagerResponse {
     changeStatusNm: string;
 }
 
-
 /// 회원관리 - 전문가
 export interface GetExpertsResponse extends PageableResponse {
     content: Experts[];
@@ -163,7 +162,7 @@ export interface Experts {
     cateCd: number | null;
 }
 
-export interface ExpertLogCateList{
+export interface ExpertLogCateList {
     cnsutCateId: number;
     cateId: number;
     cateNm: string;
@@ -242,7 +241,6 @@ export interface GetExpertAppResponse {
     expertAppTechMainCateReqDTOList: ExpertAppTechMainCateReqDTOList[];
     expertAppTechSubCateReqDTOList: ExpertAppTechSubCateReqDTOList[];
 }
-
 
 export interface GetAllMainCateResponse {
     codeId: number;
@@ -356,7 +354,6 @@ export interface CnsutApps {
     rejctReason: null;
 }
 
-
 export interface GetCnsutAppResponse extends PageableResponse {
     content: CnsutApps[];
 }
@@ -387,7 +384,6 @@ export interface TotalExperts extends PageableResponse {
 export interface GetTotalExpertsListResponse extends PageableResponse {
     content: TotalExperts[];
 }
-
 
 export interface RecognizedExperts extends PageableResponse {
     expertId: string;
@@ -435,7 +431,7 @@ export interface GetCnsutAppDetailResponse {
     desiredDateFirst: string;
     desiredDateSecond: string;
     expectedParticipantsCnt: number;
-    applicationBackground: string;  
+    applicationBackground: string;
     requestDetails: string;
     targetTechStd: string;
     ongoingGovProjects: string;
@@ -538,10 +534,10 @@ export interface CnsutResult {
     progressStatus: number;
     progressStatusNm: string;
     startDate: string;
-    endDate: string,
-    cateList: CnsutResultCateList[],
-    corpStatusList: CorpStatusList[],
-    expertStatusList: ExpertStatusList[],
+    endDate: string;
+    cateList: CnsutResultCateList[];
+    corpStatusList: CorpStatusList[];
+    expertStatusList: ExpertStatusList[];
 }
 
 export interface GetCnsutApplicationForm {
@@ -636,11 +632,11 @@ export interface CnsutExpertsResultResponse {
     mainIssue: string;
     content: string;
     expertFileList: {
-            expertRsltFileId: number;
-            type: number;
-            typeNm: string;
-            fileName: string;
-        }[];
+        expertRsltFileId: number;
+        type: number;
+        typeNm: string;
+        fileName: string;
+    }[];
     etcRslt: string | null;
     cnsutFee: string;
     expertRsltId: number;
@@ -653,7 +649,6 @@ export interface GetCnsutChangeManagerResponse extends PageableResponse {
         updatedDate: string;
     }[];
 }
-
 
 export interface GetCnsutsAppStatisticsResponse {
     totals: number;
@@ -798,7 +793,6 @@ export interface GetsubCatesResponse extends PageableResponse {
     content: SubCates[];
 }
 
-
 export interface GetSubCateDetailResponse {
     codeId: string;
     codeNameKr: string;
@@ -883,6 +877,8 @@ export interface GetCaseManagementResponse extends PageableResponse {
 }
 
 export interface GetCaseResponse {
+    caseId: number;
+    compName: string;
     title: string;
     cnsutYear: number;
     content: string;
@@ -980,8 +976,7 @@ export interface GetRepositoryLinkResponse {
 export type GetCodeInfosResponse = {
     codeId: number;
     codeNameKr: string;
-}[]
-
+}[];
 
 // 정보관리 - 팝업창 관리
 export interface GetPopupWindowResponse extends PageableResponse {
@@ -1033,6 +1028,20 @@ export interface Banners {
     displayOrder: number;
 }
 
+export interface GetBannerResponse {
+    bannerId: number;
+    siteCodeId: number;
+    siteCodeIdName: string;
+    title: string;
+    url: string;
+    activeFlag: string;
+    displayOrder: number;
+    imageInfoList: {
+        imageApi: string;
+        imageName: string;
+    }[];
+}
+
 
 // 상담/메일관리 - 메일발송
 export interface Members {
@@ -1072,7 +1081,7 @@ export interface UnsubscribeMembers {
     memberId: string;
     memberType: string;
     email: string;
-    unsubscribeDate: string|null;
+    unsubscribeDate: string | null;
 }
 
 // 상담/메일관리 - 자동발송메일내역
@@ -1104,4 +1113,16 @@ export interface GetAutoSendingMailResponse {
         mailId: number;
         fileName: string;
     }[];
+}
+
+export interface GetFAQsResponse extends PageableResponse {
+    content: FAQs[];
+}
+
+export interface FAQs {
+    rowNum: number;
+    boardId: number;
+    title: string;
+    viewCount: number;
+    createdDate: string;
 }
