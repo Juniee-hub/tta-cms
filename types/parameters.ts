@@ -672,29 +672,38 @@ export interface GetSurveyCategoryRequest {
 }
 
 export interface UpdateSurveyDetailRequest {
+    updateList: UpdateSurveyDetails;
+    deletedOptionIdList: number[];
+    deletedQuestionIdList: number[];
+}
+
+export interface UpdateSurveyDetails {
     surveyId: number;
-    surveyUpdateDetails: SurveyUpdateDetail[];
-    deletedOptionIds: number[];
-    deletedQuestionIds: number[];
+    questions: SurveyUpdateDetail[];
+}
+
+export interface SurveyUpdateDetail {
+    questionId: number | null;
+    questionNum: number;
+    type: number;
+    content: string;
+    options: OptionUpdateDetail[] | null;
+    etcYn: string | null;
+    requiredYn: string | null;
+    multiYn: string | null;
+    satisfactionLv: number | null;
+}
+
+export interface OptionUpdateDetail {
+    optionId: number | null;
+    optionNum: number;
+    content: string;
 }
 
 export interface GetSurveyDetailRequest {
     surveyId: number;
 }
 
-interface SurveyUpdateDetail {
-    questionId: number | null;
-    num: number;
-    type: number;
-    content: string;
-    optionUpdateDetails: OptionUpdateDetail[] | null;
-}
-
-interface OptionUpdateDetail {
-    optionId: number | null;
-    num: number;
-    content: string;
-}
 
 export interface CreateSurveyDetailRequest {
     surveyId: number;
@@ -702,15 +711,15 @@ export interface CreateSurveyDetailRequest {
 }
 
 interface SurveyDetail {
-    questionId: number | null;
+    // questionId: number | null;
     num: number;
     type: number;
     content: string;
     optionDetails: OptionDetail[] | null;
-    multipleChoiceFlag: string | null;
-    requiredFlag: string | null;
-    otherAnswerFlag: string | null;
     satisfactionLv: number | null;
+    etcYn: string | null;
+    requiredYn: string | null;
+    multiYn: string | null;
 }
 
 interface OptionDetail {

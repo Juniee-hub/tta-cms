@@ -1,105 +1,37 @@
 'use client';
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
 import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
-import { IRootState } from '@/store';
 import { SurveysItem } from '@/types/icts/types';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
-import { set } from 'lodash';
-import { Calendar } from 'lucide-react';
 import { DataTable } from 'mantine-datatable';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import Flatpickr from 'react-flatpickr';
-import { useSelector } from 'react-redux';
+import { SurveyDetail, SurveyDetailOptions } from '@/types/icts/types';
 
-interface SurveyDetail {
-    questionId: number | null;
-    num: number;
-    type: number;
-    content: string;
-    surveyOptionList: SurveyOptionList[] | null;
-    isMultipleChoice?: boolean | null;
-    isRequired?: boolean | null;
-    isOtherEnabled?: boolean | null;
-    satisfactionLv?: number | null;
+const defaultFormData = {
+    surveyId: 0,
+    title: '',
+    activeFlag: 'N',
+    guideText: '',
+    category: 0,
+    categoryName: '',
 }
 
-interface SurveyOptionList {
-    optionId: number | null;
-    num: number;
-    content: string;
-}
-
-// Interface cho update survey detail
-interface SurveyUpdateDetail {
-    questionId: number;
-    num: number;
-    type: number;
-    content: string;
-    optionUpdateDetails: OptionUpdateDetail[] | null;
-}
-
-interface OptionUpdateDetail {
-    optionId: number | null;
-    num: number;
-    content: string;
-}
-
-interface SurveyQuestion {
-    num: number;
-    content: string;
-    type: 1 | 2 | 3;
-    surveyOptionList: surveyOptionList[];
-    satisfactionLevel: number;
-    answers?: string[] | null;
-    isMultipleChoice?: boolean | null;
-    isRequired?: boolean | null;
-    isOtherEnabled?: boolean | null;
-    textAnswer?: string | null;
-    satisfactionLv?: number | null;
-    selectedRating?: number | null;
-}
-
-interface surveyOptionList {
-    optionId: number;
-    num: number;
-    content: string;
+const defaultSurveyDetail : SurveyDetail  = {
+    surveyId: 0,
+    questions: [],
 }
 
 const SurveyManager = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [recordsData, setRecordsData] = useState<SurveysItem[]>([]);
     const [showDialog, setShowDialog] = useState(false);
-    const [download, setDownload] = useState(false);
     const [viewer, setViewer] = useState(false);
-    const [review, setReview] = useState(false);
-    const [finalapply, setFinalapply] = useState(false);
-    // const [selectedRow, setSelectedRow] = useState<SurveysItem | null>(null);
-    // const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-    // const [file, setFile] = useState<any>(null);
-    // const [selectedStatus, setSelectedStatus] = useState<string>('사용');
     const [isEdit, setIsEdit] = useState(false);
-    const [isChecked, setIsChecked] = useState(false);
-    const [organizationType, setOrganizationType] = useState('');
-    const [customOrganization, setCustomOrganization] = useState('');
-    const [usagePurpose, setUsagePurpose] = useState<string[]>([]);
-    const [customPurpose, setCustomPurpose] = useState('');
-    const [improvementSuggestions, setImprovementSuggestions] = useState('');
-    const [satisfaction, setSatisfaction] = useState(5);
-    const [selectedStartDate, setSelectedStartDate] = useState<Date | undefined>(undefined);
-    const [selectedEndDate, setSelectedEndDate] = useState<Date | undefined>(undefined);
-    const startPickrRef = useRef(null);
-    const endPickrRef = useRef(null);
-    const [checkboxes, setCheckboxes] = useState({
-        '로드맵/전략맵': false,
-        활용맵: false,
-    });
+    const [download, setDownload] = useState(false);
     const [category, setCategory] = useState<number>(1);
     const { getSurveys, getSurvey, postDeleteSurvey, postUpdateSurvey, postCreateSurvey, getSurveyCategory,
                 postCreateSurveyDetail, postUpdateSurveyDetail, getSurveyQuestionOptions, getSurveyDetail} = useApiPortals();
@@ -110,11 +42,16 @@ const SurveyManager = () => {
         { accessor: 'N', title: '비활성' },
     ];
 
+    const [formData, setFormData] = useState(defaultFormData);
     const [categoryType, setCategoryType] = useState<any>(null);
     const [activeFlagType, setActiveFlagType] = useState<any>(null);
     const [searchType, setSearchType] = useState<any>('');
     const [surveyId, setSurveyId] = useState<number>(0);
-    const [surveyDetail, setSurveyDetail] = useState<SurveyDetail[]>([]);
+    const [surveyDetail, setSurveyDetail] = useState<SurveyDetail>(defaultSurveyDetail);
+    const [deletedQuestionIdList, setDeletedQuestionIdList] = useState<number[]>([]);
+    const [deletedOptionIdList, setDeletedOptionIdList] = useState<number[]>([]);
+
+    const [guideTextForPreview, setGuideTextForPreview] = useState('');
     const [surveypreviewModal, setSurveyPreviewModal] = useState(false);
     const [surveyCategory, setSurveyCategory] = useState<any>([]);
     const [surveyQuestionOptions, setSurveyQuestionOptions] = useState<any>([]);
@@ -157,10 +94,6 @@ const SurveyManager = () => {
         }
     }
 
-    useEffect(() => {
-        getSurveryCategory();
-    }, []);
-
     const getSurveryQuestionOptions = async () => {
 
         const request = {
@@ -175,11 +108,6 @@ const SurveyManager = () => {
         }
     }
 
-    useEffect(() => {
-        getSurveryQuestionOptions();
-    }, []);
-
-
     const getSurveyInfo = async (surveyId: number) => {
 
         setSurveyId(surveyId);
@@ -188,12 +116,6 @@ const SurveyManager = () => {
             const response = await getSurvey({
                 surveyId: surveyId,
             });
-
-            // if (Array.isArray(response) && response.length > 0) {
-            //     setIsEdit(true);
-            // } else {
-            //     setIsEdit(false);
-            // }
 
             let categoryId = 0;
             if (response.categoryName) {
@@ -217,33 +139,6 @@ const SurveyManager = () => {
             console.error('Error delete board details:', error);
         }
     };
-
-    const getSurveyDetailInfo = async (surveyId: number) => {
-        try {
-            setSurveyDetail([]);
-            setSurveyId(surveyId);
-            const response = await getSurveyDetail({ surveyId });
-            if (response) {
-                setIsEdit(true);
-                const formattedResponse = response.map(item => ({
-                    ...item,
-                    surveyOptionList: item.surveyOptionList || [],  // optionDetails를 surveyOptionList로 변환
-                    questionId: item.questionId,
-                    num: item.num,
-                    type: item.type,
-                    content: item.content,
-                    satisfactionLv: item.satisfactionLv
-                }));
-                setSurveyDetail(formattedResponse);
-            } else {
-                setIsEdit(false);
-                setSurveyDetail([])
-            }
-        } catch (error) {
-            console.error('Error fetching survey details:', error);
-        }
-    };
-
 
     const handleCreateSurvey = async () => {
         setShowDialog(false);
@@ -287,7 +182,6 @@ const SurveyManager = () => {
         setFormData(defaultFormData);
     };
 
-
     const handleDeleteSurvey = async (surveyId: number) => {
         setShowDialog(false);
         try {
@@ -301,132 +195,12 @@ const SurveyManager = () => {
         setFormData(defaultFormData);
     };
     
-    
     const handleCancelSurvey = async () => {
         setShowDialog(false);
         setFormData(defaultFormData);
         setIsEdit(false);
         fetchSurveyData(page, categoryType, activeFlagType, searchType);
     };
-
-    const handleTitleClick = async (surveyId: number) => {
-        getSurveyInfo(surveyId);
-    };
-
-    const handleViewClick = async (row: SurveysItem) => {
-        getSurveyDetailInfo(row.surveyId);
-        // setFormData({
-        //     ...formData,
-        //     title: row.surveyName,
-        //     surveyId: row.surveyId,
-        //     activeFlag: row.activeFlag,
-        // });
-        setViewer(true);
-    };
-    const handleCreateDetailSurvey = async () => {
-
-        const transformedSurveyDetails = surveyDetail.map(detail => ({
-            questionId: detail.questionId,
-            num: detail.num,
-            type: detail.type,
-            content: detail.content,
-            optionDetails: detail.surveyOptionList ? detail.surveyOptionList.map(option => ({
-                optionId: option.optionId,
-                num: option.num,
-                content: option.content,
-            })) : null,
-            // isMultipleChoice: detail.isMultipleChoice,
-            // isRequired: detail.isRequired,
-            // isOtherEnabled: detail.isOtherEnabled,
-            satisfactionLv: detail.satisfactionLv,
-        }));
-
-        try {
-            const response = await postCreateSurveyDetail({
-                surveyId: surveyId,
-                surveyDetails: transformedSurveyDetails
-            });
-
-            setViewer(false);
-            setIsEdit(false);
-            setSurveyDetail([]);
-
-            return response;
-        } catch (error) {
-            console.error('Error creating survey details:', error);
-        }
-    };
-
-    const handleUpdateDetailSurvey = async () => {
-        try {
-            const surveyUpdateDetails = surveyDetail.map(detail => ({
-                questionId: detail.questionId,
-                num: detail.num,
-                type: detail.type,
-                content: detail.content,
-                optionUpdateDetails: detail.surveyOptionList ? detail.surveyOptionList.map(option => ({
-                    optionId: option.optionId,
-                    num: option.num,
-                    content: option.content,
-                })) : null,
-            }));
-
-            const response = await postUpdateSurveyDetail({
-                surveyId: surveyId,
-                surveyUpdateDetails: surveyUpdateDetails,
-            });
-
-        } catch (error) {
-            console.error('Error delete survey details:', error);
-        }
-
-        setViewer(false);
-        setIsEdit(false);
-        setSurveyDetail([]);
-    };
-
-    useEffect(() => {
-        fetchSurveyData(page, categoryType, activeFlagType);
-    }, [page, categoryType, activeFlagType]);
-
-    const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const value = e.target.value;
-        const categoryValue = value === '로드맵/전략맵' ? 1 : 2;
-        setCategory(categoryValue);
-    };
-
-    const [formDataQuestion, setFormDataQuestion] = useState({
-        question3: '',
-        question4: '',
-        questionType: '객관식',
-        satisfactionLevel: 10,
-        isRequired: false,
-        guideMessage: '본 설문조사 결과는 로드맵/전략맵/표준구조모델 활용도 파악을 위한 기초자료로만 활용할 예정이오니, 번거로우시더라도 응답해 주시면 감사하겠습니다.',
-    });
-
-    const handleChangeQuestion = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-        const { name, value, type } = e.target;
-
-        setFormDataQuestion((prev) => ({
-            ...prev,
-            [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value,
-        }));
-    };
-
-    const handleCalendarClick = (pickerRef) => {
-        pickerRef.current?.flatpickr.open();
-    };
-
-    const defaultFormData = {
-        surveyId: 0,
-        title: '',
-        activeFlag: 'N',
-        guideText: '',
-        category: 0,
-        categoryName: '',
-    }
-
-    const [formData, setFormData] = useState(defaultFormData);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { id, value } = e.target;
@@ -436,10 +210,23 @@ const SurveyManager = () => {
         }));
     };
 
-    const handleUsagePurposeChange = (value) => {
-        setUsagePurpose((prev) => (prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]));
+    const openEditDialog = (row: SurveysItem) => {
+        setIsEdit(true);
+        getSurveyInfo(row.surveyId);
+        setFormData({
+            ...formData,
+            title: row.surveyName,
+            surveyId: row.surveyId,
+            activeFlag: row.activeFlag,
+            guideText: row.guideText || '',
+        });
+        setShowDialog(true);
     };
 
+    const openAddDialog = () => {
+        setIsEdit(false);
+        setShowDialog(true);
+    };
     const handleChangeActiveFlag = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { value } = e.target;
         setFormData((prev) => ({
@@ -448,160 +235,233 @@ const SurveyManager = () => {
         }));
     };
 
-    // useEffect(() => {
-    //     setPage(1);
-    // }, [pageSize, search]);
+    useEffect(() => {
+        getSurveryCategory();
+    }, []);
 
-    const handleCheckboxChangeDropdown = (option) => {
-        setCheckboxes((prev) => ({
-            ...prev,
-            [option]: !prev[option],
-        }));
+
+    useEffect(() => {
+        getSurveryQuestionOptions();
+    }, []);
+
+
+    const getSurveyDetailInfo = async (surveyId: number) => {
+        const request = {
+            surveyId: surveyId,
+        }
+
+        try {
+            setSurveyDetail(defaultSurveyDetail);
+            setSurveyId(surveyId);
+            const response = await getSurveyDetail(request);
+            if (response) {
+                setIsEdit(true);
+                const formattedResponse: SurveyDetail = {
+                    surveyId: response.surveyId,
+                    questions: response.questions.map(q => ({
+                        questionId: q.questionId,
+                        questionNum: q.questionNum,
+                        type: q.type,
+                        content: q.content,
+                        options: q.options || [],
+                        etcYn: q.etcYn || 'N',
+                        requiredYn: q.requiredYn || 'N',
+                        multiYn: q.multiYn || 'N',
+                        satisfactionLv: q.satisfactionLv || 0
+                    }))
+                };
+                setSurveyDetail(formattedResponse);
+            } else {
+                setIsEdit(false);
+                setSurveyDetail(defaultSurveyDetail);
+            }
+        } catch (error) {
+            console.error('Error fetching survey details:', error);
+            setSurveyDetail(defaultSurveyDetail);
+        }
     };
 
-    // useEffect(() => {
-    //     const filteredData = rowData.filter((item) => item.title.toLowerCase().includes(search.toLowerCase()));
-    //     const from = (page - 1) * pageSize;
-    //     const to = from + pageSize;
-    //     setRecordsData(filteredData.slice(from, to));
-    // }, [page, pageSize, search]);
-
-    const openEditDialog = (row: SurveysItem) => {
-        // setSele ctedDate(new Date(row.createdDate));
-        setIsEdit(true);
-        handleTitleClick(row.surveyId);
-        setFormData({
-            ...formData,
-            title: row.surveyName,
-            surveyId: row.surveyId,
-            activeFlag: row.activeFlag,
-            guideText: row.guideText || null,
-        });
-        setShowDialog(true);
+    const handleViewClick = async (row: SurveysItem) => {
+        try {
+            await getSurveyDetailInfo(row.surveyId);
+            setViewer(true);
+        } catch (error) {
+            console.error('Error loading survey details:', error);
+        }
     };
 
-    const openAddDialog = () => {
-        // setSelectedDate(undefined);
-        // setFile(null);
+    const handleCloseView = () => {
+        setViewer(false);
+        setSurveyDetail(defaultSurveyDetail);
+        setDeletedQuestionIdList([]);
+        setDeletedOptionIdList([]);
         setIsEdit(false);
-        setShowDialog(true);
+        setSurveyId(0);
+        setRefreshKey(0);
     };
 
+    const handleUpdateDetailSurvey = async () => {
+        try {
+            const surveyUpdateDetails = surveyDetail.questions.map(detail => ({
+                questionId: detail.questionId ? detail.questionId : null,
+                questionNum: detail.questionNum,
+                type: detail.type,
+                content: detail.content,
+                options: detail.options ? detail.options.map(option => ({
+                    optionId: option.optionId,
+                    optionNum: option.optionNum,
+                    content: option.content,
+                })) : null,
+                satisfactionLv: detail.satisfactionLv,
+                etcYn: detail.etcYn,
+                requiredYn: detail.requiredYn,
+                multiYn: detail.multiYn,
+            }));
+
+            const updateList = {
+                surveyId: surveyId,
+                questions: surveyUpdateDetails,
+            }
+
+            const response = await postUpdateSurveyDetail({
+                updateList: updateList,
+                deletedOptionIdList: deletedOptionIdList,
+                deletedQuestionIdList: deletedQuestionIdList,
+            });
+
+        } catch (error) {
+            console.error('Error delete survey details:', error);
+        }
+
+        setViewer(false);
+        setIsEdit(false);
+        setSurveyDetail(defaultSurveyDetail);
+    };
 
     const handleAnswerChange = (questionNum: number, answerIndex: number, value: string) => {
-        setSurveyDetail(
-            surveyDetail.map((q) => {
-                if (q.num === questionNum && q.surveyOptionList) {
-                    const newSurveyOptionList = [...q.surveyOptionList];
-                    newSurveyOptionList[answerIndex].content = value;
-                    return { ...q, surveyOptionList: newSurveyOptionList };
+        setSurveyDetail(prevSurveyDetail => ({
+            ...prevSurveyDetail,
+            questions: prevSurveyDetail.questions.map(q => {
+                if (q.questionNum === questionNum && q.options) {
+                    const newSurveyOptionList = [...q.options];
+                    newSurveyOptionList[answerIndex] = {
+                        ...newSurveyOptionList[answerIndex],
+                        content: value
+                    };
+                    return { ...q, options: newSurveyOptionList };
                 }
                 return q;
             })
-        );
+        }));
     };
 
     const addAnswer = (questionNum: number) => {
-        setSurveyDetail(prevSurveyDetail => {
-            return prevSurveyDetail.map(q => {
-                // 선택된 질문에만 답변 추가
-                if (q.num === questionNum) {
-                    const currentOptions = q.surveyOptionList || [];
-                    const newOption = {
-                        optionId: null,
-                        num: (currentOptions.length || 0) + 1,
-                        content: ''
-                    };
-
+        setSurveyDetail(prevSurveyDetail => ({
+            ...prevSurveyDetail,
+            questions: prevSurveyDetail.questions.map(q => {
+                if (q.questionNum === questionNum) {
+                    const currentOptions = q.options || [];
                     return {
                         ...q,
-                        surveyOptionList: [...currentOptions, newOption]
+                        options: [...currentOptions, {
+                            optionId: null,
+                            optionNum: (currentOptions.length || 0) + 1,
+                            content: ''
+                        }]
                     };
                 }
                 return q;
-            });
-        });
-        
-        // 리렌더링 트리거
-        setRefreshKey(prev => prev + 1);
+            })
+        }));
     };
     
     const deleteAnswer = (questionNum: number, answerIndex: number) => {
         setSurveyDetail(prevSurveyDetail => {
-            const updatedSurveyDetail = prevSurveyDetail.map(q => {
-                if (q.num === questionNum && q.surveyOptionList) {
-                    const filteredOptions = q.surveyOptionList.filter((_, idx) => idx !== answerIndex);
-                    const reorderedOptions = filteredOptions.map((option, idx) => ({
-                        ...option,
-                        num: idx + 1,
-                        content: option.content
-                    }));
+            const updatedSurveyDetail = {
+                ...prevSurveyDetail,
+                questions: prevSurveyDetail.questions.map(q => {
+                    if (q.questionNum !== questionNum || !q.options) return q;
+
+                    const reorderedOptions = q.options
+                        .filter((_, idx) => idx !== answerIndex)
+                        .map((option, idx) => ({
+                            ...option,
+                            optionNum: idx + 1
+                        }));
 
                     return {
                         ...q,
-                        surveyOptionList: reorderedOptions,
-                        optionCount: reorderedOptions.length
+                        options: reorderedOptions
                     };
-                }
-                return q;
+                })
+            };
+
+            const deletedOptionIdList = prevSurveyDetail.questions
+                .find(q => q.questionNum === questionNum)?.options
+                ?.filter((_, idx) => idx === answerIndex)
+                .map(option => option.optionId)
+                .filter(optionId => optionId !== null) || [];
+
+            setDeletedOptionIdList(prev => {
+                const newSet = new Set([...prev, ...deletedOptionIdList]);
+                return Array.from(newSet);
             });
 
-            // 상태 업데이트 후 리렌더링 트리거
             setRefreshKey(prev => prev + 1);
+
             return updatedSurveyDetail;
         });
     };
-                        
+                            
     const addQuestion = () => {
-        const currentDetails = Array.isArray(surveyDetail) ? surveyDetail : [];
-        const num = (currentDetails.length || 0) + 1;
-        
-        // 객관식 질문 타입의 codeId 찾기
-        const defaultTypeId = surveyQuestionOptions.find(opt => opt.codeKrName === "객관식")?.codeId || null;
-    
-        setSurveyDetail([
-            ...currentDetails,
-            {
-                questionId: null,
-                num: num,
-                type: defaultTypeId, // 기본값을 객관식으로 설정
-                content: '',
-                surveyOptionList: [],
-                isMultipleChoice: false,
-                isRequired: false,
-                isOtherEnabled: false,
-                satisfactionLv: null
-            }
-        ]);
+        setSurveyDetail(prevSurveyDetail => {
+            const currentQuestions = prevSurveyDetail.questions || [];
+            const num = currentQuestions.length + 1;
+            const defaultTypeId = surveyQuestionOptions.find(opt => opt.codeKrName === "객관식")?.codeId || null;
+
+            return {
+                ...prevSurveyDetail,
+                questions: [
+                    ...currentQuestions,
+                    {
+                        questionId: 0,
+                        questionNum: num,
+                        type: defaultTypeId,
+                        content: '',
+                        options: [],
+                        etcYn: 'N',
+                        requiredYn: 'N',
+                        multiYn: 'N',
+                        satisfactionLv: 0
+                    } as SurveyDetailOptions
+                ]
+            };
+        });
     };
 
     const handleQuestionChange = (questionNum: number, field: string, value: any) => {
-        setSurveyDetail(
-            surveyDetail.map((question) => {
-                if (question.num === questionNum) {
+        setSurveyDetail(prevSurveyDetail => ({
+            ...prevSurveyDetail,
+            questions: prevSurveyDetail.questions.map(question => {
+                if (question.questionNum === questionNum) {
                     const updatedQuestion = { ...question, [field]: value };
-                    
-                    // 질문 유형이 변경될 때 관련 필드 초기화
                     if (field === 'type') {
-                        // 객관식인 경우
                         if (surveyQuestionOptions.find(opt => opt.codeId === value)?.codeKrName === "객관식") {
-                            updatedQuestion.surveyOptionList = [];
-                            updatedQuestion.isMultipleChoice = false;
-                            updatedQuestion.isOtherEnabled = false;
+                            updatedQuestion.options = [];
+                            updatedQuestion.multiYn = 'N';
+                            updatedQuestion.etcYn = 'N';
                             updatedQuestion.satisfactionLv = null;
                         }
-                        // 주관식인 경우
                         else if (surveyQuestionOptions.find(opt => opt.codeId === value)?.codeKrName === "주관식") {
-                            updatedQuestion.surveyOptionList = null;
-                            updatedQuestion.isMultipleChoice = null;
-                            updatedQuestion.isOtherEnabled = null;
+                            updatedQuestion.options = [];
+                            updatedQuestion.multiYn = 'N';
+                            updatedQuestion.etcYn = 'N';
                             updatedQuestion.satisfactionLv = null;
                         }
-                        // 만족도인 경우
                         else if (surveyQuestionOptions.find(opt => opt.codeId === value)?.codeKrName === "만족도") {
-                            updatedQuestion.surveyOptionList = null;
-                            updatedQuestion.isMultipleChoice = null;
-                            updatedQuestion.isOtherEnabled = null;
+                            updatedQuestion.options = null;
+                            updatedQuestion.multiYn = 'N';
+                            updatedQuestion.etcYn = 'N';
                             updatedQuestion.satisfactionLv = 5;
                         }
                     }
@@ -610,30 +470,37 @@ const SurveyManager = () => {
                 }
                 return question;
             })
-        );
+        }));
     };
-
 
     const deleteQuestion = (questionNum: number) => {
-        setSurveyDetail(
-            surveyDetail
-                .filter((q) => q.num !== questionNum) // 해당 질문 번호 제외
+        setSurveyDetail(prevSurveyDetail => {
+            
+            const questionToDelete = prevSurveyDetail.questions.find(q => q.questionNum === questionNum);
+            
+            const updatedQuestions = prevSurveyDetail.questions
+                .filter(q => q.questionNum !== questionNum)
                 .map((q, index) => ({
                     ...q,
-                    num: index + 1 // num 값을 1부터 순차적으로 재부여
-                }))
-        );
-    };
+                    questionNum: index + 1
+                }));
+
+            if (questionToDelete && questionToDelete.questionId != null) {
+                setDeletedQuestionIdList(prev => {
+                    const newSet = new Set([...prev, questionToDelete.questionId as number]);
+                    return Array.from(newSet);
+                });
+            }
+
+            return {
+                ...prevSurveyDetail,
+                questions: updatedQuestions
+            };
+        });
         
-    const handleCancelDownload = () => {
-        setDownload(false);
-        setSelectedStartDate(undefined);
-        setSelectedEndDate(undefined);
-    }
+        setRefreshKey(prev => prev + 1);
+    };
 
-
-
-    const [guideTextForPreview, setGuideTextForPreview] = useState('');
     const handleGuideText = async () => {
 
         try {
@@ -648,18 +515,11 @@ const SurveyManager = () => {
         }
     };
 
-
-
-
-    
     useEffect(() => {
-        console.log(surveyDetail);
-        // console.log(isEdit);
-    }, [surveyDetail]);
+        fetchSurveyData(page, categoryType, activeFlagType);
+    }, [page, categoryType, activeFlagType]);
 
-    // surveyDetail이나 refreshKey가 변경될 때마다 리렌더링
     useEffect(() => {
-        // 강제 리렌더링을 위한 빈 useEffect
     }, [surveyDetail, refreshKey]);
 
     return (
@@ -703,7 +563,7 @@ const SurveyManager = () => {
                                 <input 
                                     type="text" 
                                     className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
-                                    placeholder="검색어 입력" 
+                                    placeholder="설문명 검색어 입력" 
                                     value={searchType} 
                                     onChange={(e) => {
                                         setSearchType(e.target.value)}
@@ -748,32 +608,14 @@ const SurveyManager = () => {
                             { accessor: 'activeFlag', title: '활성 여부', width: 150, textAlign: 'center' },
                             {
                                 accessor: 'surveyName',
-                                title: '설문명',
+                                title: <div style={{ textAlign: 'center' }}>설문명</div>,
                                 render: (row: SurveysItem) => (
                                     <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
                                         {row.surveyName}
                                     </div>
                                 ),
-                                textAlign: 'center',
+                                textAlign: 'left',
                             },
-                            // {
-                            //     accessor: 'createdDate',
-                            //     title: '생성일',
-                            //     textAlign: 'center',
-                            //     render: ({ createdDate }: any) => {
-                            //         const date = new Date(createdDate);
-                            //         return date
-                            //             .toLocaleDateString('ko-KR', {
-                            //                 year: 'numeric',
-                            //                 month: '2-digit',
-                            //                 day: '2-digit',
-                            //             })
-                            //             .split('.')
-                            //             .slice(0, 3)
-                            //             .join('-')
-                            //             .trim();
-                            //     },
-                            // },
                             {
                                 accessor: 'view',
                                 title: '설문문항 입력/수정',
@@ -803,6 +645,16 @@ const SurveyManager = () => {
                         onPageChange={setPage}
                         minHeight={250}
                         paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
+                        paginationWithEdges
+                        paginationActiveBackgroundColor="blue"
+                        getPaginationControlProps={(control) => ({
+                            onClick: () => {
+                                if (control === 'first') setPage(1);
+                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
+                                else if (control === 'previous') setPage(page - 1);
+                                else if (control === 'next') setPage(page + 1);
+                            }
+                        })}
                     />
                     <div className="absolute bottom-8 right-5 items-center justify-end">
                         <button type="button" className=" btn btn-primary text-nowrap" onClick={openAddDialog}>
@@ -942,7 +794,7 @@ const SurveyManager = () => {
                 </Transition>
 
                 <Transition appear show={viewer} as={Fragment}>
-                    <Dialog as="div" open={viewer} onClose={() => setViewer(false)} className="relative z-50">
+                    <Dialog as="div" open={viewer} onClose={handleCloseView} className="relative z-50">
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -977,26 +829,26 @@ const SurveyManager = () => {
                                         <div className="py-4 text-center text-2xl font-bold ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">2024년도 로드맵/전략맵 설문조사</div>
                                         <div className="flex flex-col h-[calc(100vh-200px)]">
                                             <div className="flex-1 overflow-y-auto p-5">
-                                                {Array.isArray(surveyDetail) && surveyDetail
-                                                    .sort((a, b) => a.num - b.num)
+                                                {Array.isArray(surveyDetail.questions) && surveyDetail.questions
+                                                    .sort((a, b) => a.questionNum - b.questionNum)
                                                     .map((question) => (
                                                         <form
-                                                            key={`${question.num}-${refreshKey}`}
+                                                            key={`${question.questionNum}-${refreshKey}`}
                                                             className="overflow-x-auto text-nowrap border border-gray-300 rounded-md p-4 mb-6 shadow-sm"
                                                         >
                                                             <div className="mb-6 flex items-center justify-between gap-5 sm:flex md:gap-10">
-                                                                <label className="overflow-x-auto w-24 shrink-0 sm:w-32">질문 {question.num}</label>
+                                                                <label className="overflow-x-auto w-24 shrink-0 sm:w-32">질문 {question.questionNum}</label>
                                                                 <input
                                                                     type="text"
                                                                     className="form-input"
                                                                     value={question.content}
-                                                                    onChange={(e) => handleQuestionChange(question.num, 'content', e.target.value)}
+                                                                    onChange={(e) => handleQuestionChange(question.questionNum, 'content', e.target.value)}
                                                                     placeholder={(surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName || '') + " 질문을 입력하세요"}
                                                                 />
                                                                 <button
                                                                     type="button"
                                                                     className="text-red-500 hover:underline"
-                                                                    onClick={() => deleteQuestion(question.num)}
+                                                                    onClick={() => deleteQuestion(question.questionNum)}
                                                                 >
                                                                     X
                                                                 </button>
@@ -1009,11 +861,11 @@ const SurveyManager = () => {
                                                                         <input
                                                                             type="radio"
                                                                             className="form-radio"
-                                                                            name={`questionType-${question.num}`}
+                                                                            name={`questionType-${question.questionNum}`}
                                                                             // checked={question.type === 1}
                                                                             checked={surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "객관식"}
                                                                             // onChange={() => handleQuestionChange(question.num, 'type', 1)}
-                                                                            onChange={() => handleQuestionChange(question.num, 'type', surveyQuestionOptions.find(option => option.codeKrName == "객관식")?.codeId)}
+                                                                            onChange={() => handleQuestionChange(question.questionNum, 'type', surveyQuestionOptions.find(option => option.codeKrName == "객관식")?.codeId)}
                                                                         />
                                                                         <span>객관식</span>
                                                                     </label>
@@ -1021,11 +873,11 @@ const SurveyManager = () => {
                                                                         <input
                                                                             type="radio"
                                                                             className="form-radio"
-                                                                            name={`questionType-${question.num}`}
+                                                                            name={`questionType-${question.questionNum}`}
                                                                             // checked={question.type === 2}
                                                                             checked={surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "주관식"}
                                                                             // onChange={() => handleQuestionChange(question.num, 'type', 2)}
-                                                                            onChange={() => handleQuestionChange(question.num, 'type', surveyQuestionOptions.find(option => option.codeKrName == "주관식")?.codeId)}
+                                                                            onChange={() => handleQuestionChange(question.questionNum, 'type', surveyQuestionOptions.find(option => option.codeKrName == "주관식")?.codeId)}
                                                                         />
                                                                         <span>주관식</span>
                                                                     </label>
@@ -1033,11 +885,11 @@ const SurveyManager = () => {
                                                                         <input
                                                                             type="radio"
                                                                             className="form-radio"
-                                                                            name={`questionType-${question.num}`}
+                                                                            name={`questionType-${question.questionNum}`}
                                                                             // checked={question.type === 3}
                                                                             checked={surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "만족도"}
                                                                             // onChange={() => handleQuestionChange(question.num, 'type', 3)}
-                                                                            onChange={() => handleQuestionChange(question.num, 'type', surveyQuestionOptions.find(option => option.codeKrName == "만족도")?.codeId)}
+                                                                            onChange={() => handleQuestionChange(question.questionNum, 'type', surveyQuestionOptions.find(option => option.codeKrName == "만족도")?.codeId)}
                                                                         />
                                                                         <span>만족도</span>
                                                                         {/* {question.type === 3 && ( */}
@@ -1046,8 +898,8 @@ const SurveyManager = () => {
                                                                                 <span className="text-gray-600 text-sm">만족도 수준:</span>
                                                                                 <select
                                                                                     className="form-select ml-2 w-20"
-                                                                                    value={question.satisfactionLv}
-                                                                                    onChange={(e) => handleQuestionChange(question.num, 'satisfactionLv', e.target.value)}
+                                                                                    value={question.satisfactionLv ?? 5}
+                                                                                    onChange={(e) => handleQuestionChange(question.questionNum, 'satisfactionLv', e.target.value)}
                                                                                 >
                                                                                     <option value={5}>5</option>
                                                                                     <option value={10}>10</option>
@@ -1065,19 +917,19 @@ const SurveyManager = () => {
                                                                     <div className="mb-6 flex items-center justify-between gap-5 sm:flex md:gap-10">
                                                                         <label className="w-24 shrink-0 sm:w-32">답변 선택지</label>
                                                                         <div className="flex w-full flex-col gap-4">
-                                                                            {question.surveyOptionList && question.surveyOptionList.map((option, index) => (
+                                                                            {question.options && question.options.map((option, index) => (
                                                                                 <div key={`${option.optionId}-${refreshKey}`} className="flex items-center gap-2">
                                                                                     <input
                                                                                         type="text"
                                                                                         className="form-input"
                                                                                         value={option.content}
-                                                                                        onChange={(e) => handleAnswerChange(question.num, index, e.target.value)}
+                                                                                        onChange={(e) => handleAnswerChange(question.questionNum, index, e.target.value)}
                                                                                         placeholder={`선택지 ${index + 1}`}
                                                                                     />
                                                                                     <button
                                                                                         type="button"
                                                                                         className="text-red-500 hover:underline"
-                                                                                        onClick={() => deleteAnswer(question.num, index)}
+                                                                                        onClick={() => deleteAnswer(question.questionNum, index)}
                                                                                     >
                                                                                         X
                                                                                     </button>
@@ -1086,7 +938,7 @@ const SurveyManager = () => {
                                                                             <button
                                                                                 type="button"
                                                                                 className="flex h-8 w-24 items-center justify-center rounded-md bg-primary text-l text-white"
-                                                                                onClick={() => addAnswer(question.num)}
+                                                                                onClick={() => addAnswer(question.questionNum)}
                                                                             >
                                                                                 + 답변 추가
                                                                             </button>
@@ -1095,45 +947,58 @@ const SurveyManager = () => {
                                                                                     <input
                                                                                         type="checkbox"
                                                                                         className="form-checkbox"
-                                                                                        checked={question.isOtherEnabled || false}
-                                                                                        onChange={(e) => handleQuestionChange(question.num, 'isOtherEnabled', e.target.checked)}
+                                                                                        checked={question.etcYn === 'Y'}
+                                                                                        onChange={(e) => handleQuestionChange(question.questionNum, 'etcYn', e.target.checked ? 'Y' : 'N')}
                                                                                     />
                                                                                     <span>기타 답변 (텍스트 자유 입력) 추가</span>
                                                                                 </label>
                                                                             </div>
                                                                         </div>
                                                                     </div>
-                                                                    <div className="mb-4 flex items-center justify-start gap-5 sm:flex md:gap-10">
-                                                                        <label className="w-24 shrink-0 sm:w-32">기타 옵션</label>
-                                                                        <div className="flex items-center gap-5">
-                                                                            <label className="flex items-start gap-2">
-                                                                                <input
-                                                                                    type="checkbox"
-                                                                                    className="form-checkbox"
-                                                                                    checked={question.isMultipleChoice || false}
-                                                                                    onChange={(e) => handleQuestionChange(question.num, 'isMultipleChoice', e.target.checked)}
-                                                                                />
-                                                                                <span>복수 선택 허용</span>
-                                                                            </label>
-                                                                        </div>
-                                                                    </div>
                                                                 </>
                                                             )}
 
-                                                            {surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "주관식" && (
+                                                            <div className="mb-4 gap-5 sm:flex md:gap-10">
+                                                                <label className="w-24 shrink-0 sm:w-32">기타 옵션</label>
+                                                                <div className="flex items-center gap-5">
+                                                                    <div className="flex flex-col gap-2">
+                                                                        {surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "객관식" && (
+                                                                                <label className="flex items-start gap-2">
+                                                                                    <input
+                                                                                        type="checkbox"
+                                                                                    className="form-checkbox"
+                                                                                    checked={question.multiYn === 'Y'}
+                                                                                    onChange={(e) => handleQuestionChange(question.questionNum, 'multiYn', e.target.checked ? 'Y' : 'N')}
+                                                                                />
+                                                                                <span>복수 선택 허용</span>
+                                                                            </label>
+                                                                        )}
+                                                                        <label className="flex items-start gap-2">
+                                                                            <input
+                                                                                type="checkbox"
+                                                                                className="form-checkbox"
+                                                                                checked={question.requiredYn === 'Y'}
+                                                                                onChange={(e) => handleQuestionChange(question.questionNum, 'requiredYn', e.target.checked ? 'Y' : 'N')}
+                                                                            />
+                                                                            <span>필수 응답</span>
+                                                                        </label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            {/* {surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "주관식" && (
                                                                 <div className="mb-4 gap-5 sm:flex md:gap-10">
                                                                     <label className="w-24 shrink-0 sm:w-32">기타 옵션</label>
                                                                     <label className="flex items-start gap-2">
                                                                         <input
                                                                             type="checkbox"
                                                                             className="form-checkbox"
-                                                                            checked={question.isRequired || false}
-                                                                            onChange={(e) => handleQuestionChange(question.num, 'isRequired', e.target.checked)}
+                                                                            checked={question.requiredFlag === 'Y'}
+                                                                            onChange={(e) => handleQuestionChange(question.num, 'requiredFlag', e.target.checked ? 'Y' : 'N')}
                                                                         />
                                                                         <span>필수 응답</span>
                                                                     </label>
                                                                 </div>
-                                                            )}
+                                                            )} */}
                                                         </form>
                                                     ))}
                                             </div>
@@ -1149,7 +1014,8 @@ const SurveyManager = () => {
                                                         </button>
                                                     )}
                                                     {!isEdit && (
-                                                        <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={handleCreateDetailSurvey}>
+                                                        // <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={handleCreateDetailSurvey}>
+                                                        <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={handleUpdateDetailSurvey}>
                                                             등록
                                                         </button>
                                                     )}
@@ -1202,37 +1068,38 @@ const SurveyManager = () => {
                                         <div className="py-4 text-center text-2xl font-bold ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">미리보기</div>
                                         <div className="flex flex-col h-[calc(100vh-200px)]">
                                             <div className="flex-1 overflow-y-auto p-5">
-                                                {Array.isArray(surveyDetail) && surveyDetail
-                                                    .sort((a, b) => a.num - b.num)
+                                                {Array.isArray(surveyDetail.questions) && surveyDetail.questions
+                                                    .sort((a, b) => a.questionNum - b.questionNum)
                                                     .map((question) => (
                                                         <form
-                                                            key={`${question.num}-${refreshKey}`}
+                                                            key={`${question.questionNum}-${refreshKey}`}
                                                             className="overflow-x-auto text-nowrap border border-gray-300 rounded-md p-4 mb-6 shadow-sm"
                                                         >
                                                             <div className="mb-6 flex items-center justify-between gap-5 sm:flex md:gap-10">
-                                                                <label className="flex w-full">{question.num}. {question.content}</label>
+                                                                <label className="flex w-full">{question.questionNum}. {question.content}</label>
                                                             </div>
 
                                                             {surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "객관식" && (
                                                                 <div className="mb-6 flex items-center justify-between gap-5 sm:flex md:gap-10">
                                                                     <div className="flex flex-col gap-2 w-full">
-                                                                        {question.surveyOptionList && question.surveyOptionList.map((option) => (
+                                                                        {question.options && question.options.map((option) => (
                                                                             <label key={`${option.optionId}-${refreshKey}`} className="flex items-center gap-2">
                                                                                 <input
                                                                                     type="radio"
                                                                                     className="form-radio"
-                                                                                    name={`questionType-${question.num}`}
+                                                                                    name={`questionType-${question.questionNum}`}
                                                                                     disabled
                                                                                 />
-                                                                                <span>{option.num}. {option.content}</span>
+                                                                                {/* <span>{option.num}. {option.content}</span> */}
+                                                                                <span>{option.content}</span>
                                                                             </label>                                                                    
                                                                         ))}
-                                                                        {question.isOtherEnabled && (
+                                                                        {question.etcYn === "Y" && (
                                                                             <label className="flex items-center gap-2">
                                                                                 <input
                                                                                     type="radio"
                                                                                     className="form-radio"
-                                                                                    name={`questionType-${question.num}`}
+                                                                                    name={`questionType-${question.questionNum}`}
                                                                                     disabled
                                                                                 />
                                                                                 <input
@@ -1274,7 +1141,7 @@ const SurveyManager = () => {
                                                                                     <input
                                                                                         type="radio"
                                                                                         className="form-radio mt-1"
-                                                                                        name={`rating-${question.num}`}
+                                                                                        name={`rating-${question.questionNum}`}
                                                                                         value={i + 1}
                                                                                         disabled
                                                                                     />
@@ -1286,7 +1153,19 @@ const SurveyManager = () => {
                                                                     </div>
                                                                 </div>
                                                             )}
-
+                                                            
+                                                            <div className="flex flex-col">
+                                                                {question.multiYn === "Y" && (
+                                                                    <span className="text-xs text-gray-500 mt-1">
+                                                                        * 중복허용
+                                                                    </span>
+                                                                )}
+                                                                {question.requiredYn === "Y" && (
+                                                                    <span className="text-xs text-gray-500 mt-2">
+                                                                        * 필수 응답
+                                                                    </span>
+                                                                )}
+                                                            </div>
 
                                                         </form>
                                                     ))}

@@ -443,20 +443,25 @@ export type SurveyQuestionOptions = {
     codeKrName: string;
 }[]
 
-export type SurveyDetail = {
+export interface SurveyDetail {
+    surveyId: number;
+    questions: SurveyDetailOptions[];
+}
+
+export interface SurveyDetailOptions {
     questionId: number;
-    num: number;
+    questionNum: number;
     type: number;
     content: string;
-    surveyOptionList: OptionDetail[] | null;
+    options: OptionDetail[] | null;
+    etcYn: string | null;
+    requiredYn: string | null;
+    multiYn: string | null;
     satisfactionLv: number | null;
-    multipleChoiceFlag: string | null;
-    requiredFlag: string | null;
-    otherAnswerFlag: string | null;
-}[]
+}
 
 export interface OptionDetail {
     optionId: number | null;
-    num: number;
+    optionNum: number;
     content: string;
 }
