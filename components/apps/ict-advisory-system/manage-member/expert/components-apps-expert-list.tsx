@@ -14,6 +14,7 @@ import { useSelector } from 'react-redux';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { Experts, GetExpertsResponse, GetExpertLogResponse, ExpertLog, GetExpertAppResponse, GetAllMainCateResponse } from '@/types/advisorySystem/types';
 import { GetExpertsRequestDTO, GetExpertIdRequestDTO, UpdateExpertStatusRequestDTO, GetAllMainCateRequestDTO, UpdateExpertAdditionalInfoRequestDTO, DownloadExcelExpertRequestDTO } from '@/types/advisorySystem/parameters';
+import { DEXT5Editor } from 'dext5editor-react';
 
 
 const ExpertListTable = () => {
@@ -280,6 +281,26 @@ const ExpertListTable = () => {
             handleInitExpertAdditionalInfo();
         }
     }, [expertApp]);
+
+    useEffect(() => {
+        let previousContent = '';
+        // Function to capture value on changes
+        const handleValueChange = () => {
+            const content = (window as any).DEXT5?.getBodyValue('expertsAdditionalInfoEditor');
+            if (content !== previousContent) {
+                previousContent = content; // Update the previous content
+                setExpertsAdditionalInfo((prev) => ({ ...prev, additionalInfo: content }));
+            }
+        };
+    
+        // Add a periodic check to simulate `onChange`
+        const interval = setInterval(() => {
+            handleValueChange();
+        }, 800);
+    
+        return () => clearInterval(interval); // Clean up on unmount
+    }, []);
+    
 
     return (
         <>
@@ -836,13 +857,9 @@ const ExpertListTable = () => {
 
                                         <div className="flex flex-col md:flex-row md:items-center mt-4">
                                             <label className="w-full md:w-40 font-medium mb-1 md:mb-0">추가정보</label>
-                                            <ReactQuill
-                                                value={expertsAdditionalInfo.additionalInfo || ''}
-                                                onChange={(value) => setExpertsAdditionalInfo(prev => ({ ...prev, additionalInfo: value }))}
-                                                modules={quillModules}
-                                                formats={quillFormats}
-                                                placeholder="내용을 입력하세요."
-                                                style={{ height: '80%', borderRadius: '8px' }}
+                                            <DEXT5Editor 
+                                                id="expertsAdditionalInfoEditor" 
+                                                initData={expertApp?.additionalInfo} 
                                             />
 
                                         </div>

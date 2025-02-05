@@ -18,7 +18,8 @@ import {
 } from '@/types/advisorySystem/types';
 import { 
     GetMembersRequestDTO,
-    GetAllMainCateRequestDTO
+    GetAllMainCateRequestDTO,
+    GetMailTemplatesRequestDTO
 } from '@/types/advisorySystem/parameters';
 
 
@@ -37,12 +38,21 @@ const SendingMailTable = () => {
     const [allMainCateList, setAllMainCateList] = useState<GetAllMainCateResponse[]|null>(null);
 
     const [modal, setModal] = useState(false);
+    const [mailTemplates, setMailTemplates] = useState<any>([]);
+    const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
+    const [sendType, setSendType] = useState<any>(null);
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
 
+    const [adminInfo, setAdminInfo] = useState<any>(null);
+    const [adminInfos, setAdminInfos] = useState<any>([]);
+    const [selectedEmail, setSelectedEmail] = useState("");
 
     const { 
         postGetMembers,
         postGetAllMainCate,
+        postGetMailTemplates,
+        getAdminInfo,
+        getAdminInfos,
     } = useApiAdvisorySystem();
 
     const colsSortNm = [
@@ -148,10 +158,45 @@ const SendingMailTable = () => {
         });
     }
 
-    const handleClickSendMail = () => {
-        // console.log(mainCateList);
+    const handleClickSendMail = async () => {
+        try {
+            const request: GetMailTemplatesRequestDTO = {
+                isCompany: "",
+                memberId: "",
+                name: "",
+                email: "",
+                sortNm: "",
+                sort: "",
+                mainCateInfoList: []
+            };
+            const response = await postGetMailTemplates(request);
+            setMailTemplates(response.content);
+
+            if (response.content && response.content.length > 0) {
+                setSelectedTemplate(response.content[0]);
+            }
+
+            const adminInfoResponse = await getAdminInfo();
+            setAdminInfo(adminInfoResponse);
+            //console.log("Admin Info:", adminInfoResponse);
+            const adminInfoResponses = await getAdminInfos();
+            setAdminInfos(adminInfoResponses);
+            //console.log("Admin Infosss:", adminInfoResponses);
+            setSelectedEmail(adminInfoResponse.name);
+        } catch (error) {
+            console.error("Error fetching mail templates", error);
+        }
         setModal(true);
     }
+
+    const handleTemplateChange = (event) => {
+        const selectedTemplateId = event.target.value;
+        const selected = mailTemplates.find(template => template.mailTemplateId === Number(selectedTemplateId));
+        setSelectedTemplate(selected);
+    };
+    const handleChange = (e) => {
+        setSelectedEmail(e.target.value);
+    };
 
     const handleCloseSendMail = () => {
         setModal(false);
@@ -432,15 +477,28 @@ const SendingMailTable = () => {
                                         <div className="mb-5">
                                             <label className="mb-2 flex flex-col sm:flex-row sm:items-center">
                                                 <span className="whitespace-nowrap w-full sm:w-32 mb-2 sm:mb-0">보낸 메일:</span>
-                                                <input type="text" className="form-input w-full flex-1" placeholder="" />
+                                            <select className="form-select w-full flex-1" value={selectedEmail} onChange={handleChange}>
+                                                <option value={adminInfo?.email}>
+                                                    {adminInfo?.name} ({adminInfo?.email})
+                                                </option>
+                                                {adminInfos.map((admin, index) => (
+                                                    <option key={index} value={admin.email}>
+                                                        {admin.name} ({admin.email})
+                                                    </option>
+                                                ))}
+                                            </select>
                                             </label>
                                         </div>
 
                                         <div className="mb-5">
                                             <label className="mb-2 flex flex-col sm:flex-row sm:items-center">
                                                 <span className="whitespace-nowrap w-full sm:w-32 mb-2 sm:mb-0">발송 폼:</span>
-                                                <select className="form-select w-full flex-1">
-                                                    <option>선택</option>
+                                                <select className="form-select w-full flex-1" onChange={handleTemplateChange}>
+                                                    {mailTemplates.map(template => (
+                                                        <option key={template.mailTemplateId} value={template.mailTemplateId}>
+                                                            {template.title}
+                                                        </option>
+                                                    ))}
                                                 </select>
                                             </label>
                                         </div>
@@ -448,9 +506,11 @@ const SendingMailTable = () => {
                                         <div className="mb-5">
                                             <label className="mb-2 flex flex-col sm:flex-row sm:items-center">
                                                 <span className="whitespace-nowrap w-full sm:w-32 mb-2 sm:mb-0">폼 제목:</span>
-                                                <select className="form-select w-full flex-1">
-                                                    <option>선택</option>
-                                                </select>
+                                                <textarea
+                                                    className="form-input w-full flex-1 h-[2.3rem]"
+                                                    value={selectedTemplate ? selectedTemplate.content : ""}
+                                                    readOnly
+                                                />
                                             </label>
                                         </div>
 

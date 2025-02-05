@@ -566,6 +566,21 @@ export interface GetMembersRequestDTO {
     }[];
 }
 
+export interface GetMailTemplatesRequestDTO {
+    isCompany: string;
+    memberId: string;
+    name: string;
+    email: string;
+    sortNm: string;
+    sort: string;
+    mainCateInfoList: {
+        mainCateId: number;
+        subCateInfoList: {
+            subCateId: number;
+        }[];
+    }[];
+}
+
 // 상담/메일관리 - 수신거부 관리
 export interface GetUnsubscribeMembersRequestDTO {
     name: string | null;
