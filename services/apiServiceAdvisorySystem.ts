@@ -70,6 +70,29 @@ export const useApi = () => {
     }
   };
 
+  // Generic POST Request
+  const postDataBlob = async <T>(
+    url: string,
+    data: Record<string, any> | FormData,
+    contentType: "application/json" | "multipart/form-data" = "application/json"
+  ): Promise<T> => {
+    try {
+      const headers = { "Content-Type": contentType };
+      const response = await axiosInstance.post<ApiResponse<T>>(url, data, {
+        headers,
+        responseType: "blob",
+      });
+      if (response.status === 200) {
+        return response.data as T;
+      } else {
+        throw new Error(response.data.message || "Failed to post blob data");
+      }
+    } catch (error: any) {
+      handleApiError(error);
+      throw error;
+    }
+  };
+
   // Generic PUT Request
   const putData = async <T>(
     url: string,
@@ -138,5 +161,6 @@ export const useApi = () => {
     postData,
     putData,
     deleteData,
+    postDataBlob
   };
 };

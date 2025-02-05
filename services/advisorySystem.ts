@@ -160,7 +160,7 @@ import {
 import { useApi } from './apiServiceAdvisorySystem';
 
 export const useApiAdvisorySystem = () => {
-    const { postData, getData, getImageFile } = useApi();
+    const { postData, getData, getImageFile, postDataBlob } = useApi();
 
     // 회원관리-기업
     const postGetComps = async (request: GetCompsRequestDTO, page = 0, size = 20): Promise<GetCompsResponse> => {
@@ -170,7 +170,7 @@ export const useApiAdvisorySystem = () => {
 
     const postCompDownloadExcel = async (request: DownloadExcelRequestDTO): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/companies/download-excel`;
-        return postData<Blob>(url, request);
+        return postDataBlob<Blob>(url, request);
     };
 
     const postGetCompLog = async (request: GetCompIdRequestDTO, page = 0, size = 10): Promise<GetCompLogResponse> => {
