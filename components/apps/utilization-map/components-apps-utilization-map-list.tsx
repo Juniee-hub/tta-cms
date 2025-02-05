@@ -362,6 +362,16 @@ const UtilizationMap = () => {
                         onPageChange={(p) => setPage(p)}
                         minHeight={250}
                         paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
+                        paginationWithEdges
+                        paginationActiveBackgroundColor="blue"
+                        getPaginationControlProps={(control) => ({
+                            onClick: () => {
+                                if (control === 'first') setPage(1);
+                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
+                                else if (control === 'previous') setPage(page - 1);
+                                else if (control === 'next') setPage(page + 1);
+                            }
+                        })}            
                     />
                 </div>
                 <Transition appear show={showDialog} as={Fragment}>

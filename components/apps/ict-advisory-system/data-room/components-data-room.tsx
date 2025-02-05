@@ -525,7 +525,17 @@ const DataRoomListTable = () => {
                                         recordsPerPage={pageSize}
                                         page={page}
                                         onPageChange={setPage}
-                                        minHeight={250}                
+                                        minHeight={250}
+                                        paginationWithEdges
+                                        paginationActiveBackgroundColor="blue"
+                                        getPaginationControlProps={(control) => ({
+                                            onClick: () => {
+                                                if (control === 'first') setPage(1);
+                                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
+                                                else if (control === 'previous') setPage(page - 1);
+                                                else if (control === 'next') setPage(page + 1);
+                                            }
+                                        })}
                                     />
                                 </div>
                                 <div className="mb-4 flex items-center justify-end gap-2 mt-6">
@@ -595,7 +605,17 @@ const DataRoomListTable = () => {
                                         recordsPerPage={pageSize}
                                         page={page}
                                         onPageChange={setPage}
-                                        minHeight={250}                
+                                        minHeight={250}
+                                        paginationWithEdges
+                                        paginationActiveBackgroundColor="blue"
+                                        getPaginationControlProps={(control) => ({
+                                            onClick: () => {
+                                                if (control === 'first') setPage(1);
+                                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
+                                                else if (control === 'previous') setPage(page - 1);
+                                                else if (control === 'next') setPage(page + 1);
+                                            }
+                                        })}
                                     />
                                 </div>
                                 <div className="mb-4 flex items-center justify-end gap-2 mt-6">

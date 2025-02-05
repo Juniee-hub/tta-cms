@@ -318,6 +318,16 @@ const ComponentsStandardVideoList = () => {
                     page={page}
                     onPageChange={setPage}
                     minHeight={250}
+                    paginationWithEdges
+                    paginationActiveBackgroundColor="blue"
+                    getPaginationControlProps={(control) => ({
+                        onClick: () => {
+                            if (control === 'first') setPage(1);
+                            else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
+                            else if (control === 'previous') setPage(page - 1);
+                            else if (control === 'next') setPage(page + 1);
+                        }
+                    })}        
                 />
             </div>
 

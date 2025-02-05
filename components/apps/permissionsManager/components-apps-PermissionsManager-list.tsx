@@ -432,6 +432,16 @@ const PermissionsManagerListTable = () => {
                         onSortStatusChange={setSortStatus}
                         minHeight={250}
                         withTableBorder={true}
+                        paginationWithEdges
+                        paginationActiveBackgroundColor="blue"
+                        getPaginationControlProps={(control) => ({
+                            onClick: () => {
+                                if (control === 'first') setCurrentPage(1);
+                                else if (control === 'last') setCurrentPage(Math.ceil(totalRecords / pageSize));
+                                else if (control === 'previous') setCurrentPage(currentPage - 1);
+                                else if (control === 'next') setCurrentPage(currentPage + 1);
+                            }
+                        })}
                     />
 
                     <Transition appear show={checkmodal} as={Fragment}>

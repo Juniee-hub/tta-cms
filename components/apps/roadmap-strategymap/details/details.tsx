@@ -517,7 +517,18 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                     onPageChange={setPageDetail}
                     minHeight={250}
                     paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 [${pageDetail}/${totalpage}]`}
+                    paginationWithEdges
+                    paginationActiveBackgroundColor="blue"
+                    getPaginationControlProps={(control) => ({
+                        onClick: () => {
+                            if (control === 'first') setPageDetail(1);
+                            else if (control === 'last') setPageDetail(Math.ceil(totalRecords / pageSizeDetail));
+                            else if (control === 'previous') setPageDetail(pageDetail - 1);
+                            else if (control === 'next') setPageDetail(pageDetail + 1);
+                        }
+                    })}
                 />
+                
                 <div className="absolute bottom-7 right-5 items-center justify-end">
                     <button
                         type="button"

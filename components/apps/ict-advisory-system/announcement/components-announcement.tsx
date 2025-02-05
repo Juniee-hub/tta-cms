@@ -312,6 +312,16 @@ const AnnouncementListTable = () => {
                         page={page}
                         onPageChange={setPage}
                         minHeight={250}
+                        paginationWithEdges
+                        paginationActiveBackgroundColor="blue"
+                        getPaginationControlProps={(control) => ({
+                            onClick: () => {
+                                if (control === 'first') setPage(1);
+                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
+                                else if (control === 'previous') setPage(page - 1);
+                                else if (control === 'next') setPage(page + 1);
+                            }
+                        })}
                     />
                     <div className="mb-5 flex items-center justify-end gap-2">
                         <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleRegisterClick}>

@@ -258,6 +258,16 @@ const EmployeeAccessListTable = () => {
                         onPageChange={setCurrentPage}
                         minHeight={250}
                         paginationText={({ from, to, totalRecords }) => `Showing  ${from} to ${to} of ${totalRecords} entries`}
+                        paginationWithEdges
+                        paginationActiveBackgroundColor="blue"
+                        getPaginationControlProps={(control) => ({
+                            onClick: () => {
+                                if (control === 'first') setCurrentPage(1);
+                                else if (control === 'last') setCurrentPage(Math.ceil(totalRecords / pageSize));
+                                else if (control === 'previous') setCurrentPage(currentPage - 1);
+                                else if (control === 'next') setCurrentPage(currentPage + 1);
+                            }
+                        })}
                     />
                     <Transition appear show={modal3} as={Fragment}>
                         <Dialog
