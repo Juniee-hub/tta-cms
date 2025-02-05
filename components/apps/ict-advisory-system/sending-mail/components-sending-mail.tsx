@@ -474,9 +474,10 @@ const SendingMailTable = () => {
                                         <IconX />
                                     </button>
                                     <form className="py-4 sm:py-6">
-                                    <div className="mb-5">
-                                        <label className="mb-2 flex flex-col sm:flex-row sm:items-center">
-                                            <span className="whitespace-nowrap w-full sm:w-32 mb-2 sm:mb-0">보낸 메일:</span>
+                                        {/* Form Groups */}
+                                        <div className="mb-5">
+                                            <label className="mb-2 flex flex-col sm:flex-row sm:items-center">
+                                                <span className="whitespace-nowrap w-full sm:w-32 mb-2 sm:mb-0">보낸 메일:</span>
                                             <select className="form-select w-full flex-1" value={selectedEmail} onChange={handleChange}>
                                                 <option value={adminInfo?.email}>
                                                     {adminInfo?.name} ({adminInfo?.email})
@@ -487,8 +488,8 @@ const SendingMailTable = () => {
                                                     </option>
                                                 ))}
                                             </select>
-                                        </label>
-                                    </div>
+                                            </label>
+                                        </div>
 
                                         <div className="mb-5">
                                             <label className="mb-2 flex flex-col sm:flex-row sm:items-center">

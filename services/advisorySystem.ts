@@ -62,6 +62,8 @@ import {
     GetMailTemplatesResponse,
     GetAdminInfoResponse
     GetFAQsResponse,
+    GetMailTemplatesResponse,
+    GetAdminInfoResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -1021,6 +1023,8 @@ export const useApiAdvisorySystem = () => {
         postGetSchedulesStatistics,
         postGetCnsutsAppStatistics,
         postGetRegionStatistics,
+        postGetFAQs,
+        postGetQnAs,
         postGetMailTemplates,
         getAdminInfo,
         getAdminInfos,
