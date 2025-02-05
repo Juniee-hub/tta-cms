@@ -57,10 +57,9 @@ import {
     GetBannerResponse,
     GetSchedulesStatisticsResponse,
     GetCnsutsAppStatisticsResponse,
-    GetAdminInfoResponse
+    GetAdminInfoResponse,
     GetRegionStatisticsResponse,
     GetMailTemplatesResponse,
-    GetAdminInfoResponse
     GetFAQsResponse,
 } from '@/types/advisorySystem/types';
 import {
