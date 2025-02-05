@@ -608,6 +608,23 @@ export interface GetFAQsRequest {
     title: string;
 }
 
+export interface CreateFAQsRequest {
+    title: string;
+    content: string;
+}
+
+export interface UpdateFAQsRequest {
+    boardId: number;
+    title: string;
+    content: string;
+}
+
+export interface DeleteFAQsRequest {
+    boardId: number;
+    title: string;
+    content: string;
+}
+
 export interface GetQnAsRequest {
     processStatus: number;
     qnaType: number;

@@ -147,12 +147,15 @@ import {
     CreateBannerRequestDTO,
     DeleteBannerRequestDTO,
     UpdateBannerRequestDTO,
-    GetBannerRequestDTO, 
+    GetBannerRequestDTO,
     GetSchedulesStatisticsRequestDTO,
     CreateAdvContentRequestDTO,
     CreateCaseRequestDTO,
     GetFAQsRequest,
     GetQnAsRequest,
+    CreateFAQsRequest,
+    DeleteFAQsRequest,
+    UpdateFAQsRequest,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -666,7 +669,7 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/popups/get-popup`;
         return postData<GetPopupWindowDetailResponse>(url, request);
     };
-    
+
     const postCreatePopupWindow = async (file: File | null, request: CreatePopupWindowRequestDTO): Promise<any> => {
         const formData = createFormData(file, request, 'files');
         const url = `/api/v1/cnsut/cms/popups/create-popup`;
@@ -694,12 +697,12 @@ export const useApiAdvisorySystem = () => {
         const url = `/api/v1/cnsut/cms/banners/get-banners?page=${page}&size=${size}`;
         return postData<GetBannersResponse>(url, request);
     };
-    
+
     const postGetBanner = async (request: GetBannerRequestDTO): Promise<GetBannerResponse> => {
         const url = `/api/v1/cnsut/cms/banners/get-banner`;
         return postData<GetBannerResponse>(url, request);
     };
-    
+
     const postCreateBanner = async (file: File | null, request: CreateBannerRequestDTO): Promise<any> => {
         const formData = createFormData(file, request, 'files');
         const url = `/api/v1/cnsut/cms/banners/create-banner`;
@@ -890,6 +893,21 @@ export const useApiAdvisorySystem = () => {
         return postData<GetFAQsResponse>(url, request);
     };
 
+    const postCreateFAQs = async (request: CreateFAQsRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/boards/create-faq`;
+        return postData<any>(url, request);
+    };
+
+    const postUpdateFAQs = async (request: UpdateFAQsRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/boards/update-faq`;
+        return postData<any>(url, request);
+    };
+
+    const postDeleteFAQs = async (request: DeleteFAQsRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/boards/delete-faq`;
+        return postData<any>(url, request);
+    };
+
     const postGetQnAs = async (request: GetQnAsRequest, page = 0, size = 20): Promise<GetFAQsResponse> => {
         const url = `/api/v1/cnsut/cms/boards/get-qnas?page=${page}&size=${size}`;
         return postData<GetFAQsResponse>(url, request);
@@ -1021,6 +1039,9 @@ export const useApiAdvisorySystem = () => {
         postGetCnsutsAppStatistics,
         postGetRegionStatistics,
         postGetFAQs,
+        postCreateFAQs,
+        postUpdateFAQs,
+        postDeleteFAQs,
         postGetQnAs,
         postGetMailTemplates,
         getAdminInfo,
