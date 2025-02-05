@@ -1042,7 +1042,6 @@ export interface GetBannerResponse {
     }[];
 }
 
-
 // 상담/메일관리 - 메일발송
 export interface Members {
     memberId: string;
@@ -1109,4 +1108,5 @@ export interface FAQs {
     title: string;
     viewCount: number;
     createdDate: string;
+    content?: string;
 }

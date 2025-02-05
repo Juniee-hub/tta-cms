@@ -1,109 +1,25 @@
 'use client';
 
 import IconX from '@/components/icon/icon-x';
+import { toast, useToast } from '@/hooks/use-toast';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { IRootState } from '@/store';
-import { GetQnAsRequest } from '@/types/advisorySystem/parameters';
 import { FAQs } from '@/types/advisorySystem/types';
+import { bo } from '@fullcalendar/core/internal-common';
 import { Dialog, Transition } from '@headlessui/react';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import 'flatpickr/dist/flatpickr.css';
+import { DataTable } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
+import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 
-interface TableRecord {
-    no: string;
-    title: string;
-    attachment: string;
-    createdDate: string;
-    views: string;
-}
-
-// const rowData = [
-//     {
-//         no: 'No',
-//         title: '제목',
-//         attachment: '첨부파일',
-//         createdDate: '작성일',
-//         views: '조회수',
-//     },
-//     {
-//         no: 'No',
-//         title: '제목',
-//         attachment: '첨부파일',
-//         createdDate: '작성일',
-//         views: '조회수',
-//     },
-//     {
-//         no: 'No',
-//         title: '제목',
-//         attachment: '첨부파일',
-//         createdDate: '작성일',
-//         views: '조회수',
-//     },
-//     {
-//         no: 'No',
-//         title: '제목',
-//         attachment: '첨부파일',
-//         createdDate: '작성일',
-//         views: '조회수',
-//     },
-//     {
-//         no: 'No',
-//         title: '제목',
-//         attachment: '첨부파일',
-//         createdDate: '작성일',
-//         views: '조회수',
-//     },
-//     {
-//         no: 'No',
-//         title: '제목',
-//         attachment: '첨부파일',
-//         createdDate: '작성일',
-//         views: '조회수',
-//     },
-//     {
-//         no: 'No',
-//         title: '제목',
-//         attachment: '첨부파일',
-//         createdDate: '작성일',
-//         views: '조회수',
-//     },
-//     {
-//         no: 'No',
-//         title: '제목',
-//         attachment: '첨부파일',
-//         createdDate: '작성일',
-//         views: '조회수',
-//     },
-//     {
-//         no: 'No',
-//         title: '제목',
-//         attachment: '첨부파일',
-//         createdDate: '작성일',
-//         views: '조회수',
-//     },
-//     {
-//         no: 'No',
-//         title: '제목',
-//         attachment: '첨부파일',
-//         createdDate: '작성일',
-//         views: '조회수',
-//     },
-// ];
-
-const cols = [
-    { accessor: 'title', title: '제목' },
-    { accessor: 'name', title: '성명' },
-    { accessor: 'id', title: '아이디' },
-    { accessor: 'department_name', title: '부서명' },
-    { accessor: 'contact', title: '연락처' },
-    { accessor: 'selected', title: '선택' },
-];
+const cols = [{ accessor: 'title', title: '제목' }];
 
 const FAQListTable = () => {
+    const { toast } = useToast();
+    const { postGetFAQs, postCreateFAQs, postUpdateFAQs, postDeleteFAQs } = useApiAdvisorySystem();
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
-    // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
@@ -111,11 +27,15 @@ const FAQListTable = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const [search, setSearch] = useState('');
     const [modal, setModal] = useState(false);
-    const [selectedCompany, setSelectedCompany] = useState<FAQs | null>(null);
-    const [isReadOnly, setIsReadOnly] = useState(true);
-    const { postGetFAQs } = useApiAdvisorySystem();
     const [isEditMode, setIsEditMode] = useState(false);
-
+    const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+    const [formData, setFormData] = useState({
+        boardId: 0,
+        title: '',
+        writer: '',
+        createdDate: '',
+        content: '',
+    });
     const fetchFAQsdata = async (searchType: string = searchtype, keyword: string = search) => {
         let reqDTO = {
             title: '',
@@ -141,32 +61,87 @@ const FAQListTable = () => {
     }, [page, pageSize]);
 
     const handleRegisterClick = () => {
-        setSelectedCompany(null);
-        setIsReadOnly(false);
+        setIsEditMode(false);
         setModal(true);
+        setFormData({ boardId: 0, title: '', writer: 'TTA', createdDate: '', content: '' });
+        setSelectedDate(new Date());
     };
 
     const handleRowClick = (rowData: FAQs) => {
-        setSelectedCompany(rowData);
-        setIsEditMode(false);
+        setIsEditMode(true);
         setModal(true);
+        setFormData({ boardId: rowData.boardId, title: rowData.title, writer: 'TTA', createdDate: rowData.createdDate, content: rowData.content || '' });
+        setSelectedDate(new Date(rowData.createdDate));
+    };
+
+    const handleCreateFAQs = async () => {
+        const request = {
+            title: formData.title,
+            content: formData.content,
+        };
+
+        try {
+            await postCreateFAQs(request);
+            fetchFAQsdata();
+            setModal(false);
+            toast({
+                title: 'FAQs 등록이 완료되었습니다.',
+            });
+        } catch (error) {
+            toast({
+                title: '등록 중 오류가 발생했습니다.',
+            });
+            console.error(error);
+        }
+    };
+
+    const handleUpdateFAQs = async () => {
+        const request = {
+            boardId: formData.boardId,
+            title: formData.title,
+            content: formData.content,
+        };
+
+        try {
+            await postUpdateFAQs(request);
+            fetchFAQsdata();
+            setModal(false);
+            toast({
+                title: 'FAQs 수정이 완료되었습니다.',
+            });
+        } catch (error) {
+            toast({
+                title: '수정 중 오류가 발생했습니다.',
+            });
+            console.error(error);
+        }
+    };
+
+    const handleDeleteFAQs = async () => {
+        const request = {
+            boardId: formData.boardId,
+            title: formData.title,
+            content: formData.content,
+        };
+
+        try {
+            await postDeleteFAQs(request);
+            fetchFAQsdata();
+            setModal(false);
+            toast({
+                title: 'FAQs 삭제가 완료되었습니다.',
+            });
+        } catch (error) {
+            toast({
+                title: '삭제 중 오류가 발생했습니다.',
+            });
+            console.error(error);
+        }
     };
 
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
-
-    // useEffect(() => {
-    //     const from = (page - 1) * pageSize;
-    //     const to = from + pageSize;
-    //     setRecordsData([...initialRecords.slice(from, to)]);
-    // }, [page, pageSize, initialRecords]);
-
-    // useEffect(() => {
-    //     const data = sortBy(initialRecords, sortStatus.columnAccessor);
-    //     setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-    //     setPage(1);
-    // }, [sortStatus]);
 
     return (
         <div className="panel mt-6">
@@ -219,7 +194,6 @@ const FAQListTable = () => {
                             {
                                 accessor: 'title',
                                 title: '제목',
-                                 // sortable: true,
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
                                         {row.title as ReactNode}
@@ -247,8 +221,6 @@ const FAQListTable = () => {
                         onPageChange={(p) => setPage(p)}
                         onRecordsPerPageChange={setPageSize}
                         recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                        // sortStatus={sortStatus}
-                        // onSortStatusChange={setSortStatus}
                         minHeight={200}
                         withTableBorder={true}
                     />
@@ -292,110 +264,73 @@ const FAQListTable = () => {
                                             <IconX />
                                         </button>
                                         <>
-                                            <> {isReadOnly ? <h1 className="mt-6 text-center text-2xl font-bold">세부 사항</h1> : <h1 className="mt-6 text-center text-2xl font-bold">추가하다</h1>}</>
+                                            <>
+                                                <h1 className="mt-6 text-center text-2xl font-bold">{isEditMode ? `세부 사항` : '추가하다'}</h1>
+                                            </>
                                             <form className="py-10">
-                                                {isReadOnly && (
-                                                    <>
-                                                        <div className="mb-4 items-center gap-2 sm:flex md:gap-10">
-                                                            <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                                제목
-                                                            </label>
-                                                            <input
-                                                                id="programCode"
-                                                                type="text"
-                                                                className="form-input"
-                                                                value={selectedCompany?.title}
-                                                                placeholder="FAQ 질문 입력 (입력폼)"
-                                                                readOnly={true}
-                                                            />
-                                                        </div>
-                                                        <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                                작성자
-                                                            </label>
-                                                            <input id="programCode" type="text" className="form-input" value={selectedCompany?.createdDate} placeholder="관리자" readOnly={true} />
-                                                        </div>
-                                                        <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                                등록일
-                                                            </label>
-                                                            <input id="programCode" type="text" className="form-input" value={'등록일자 표출'} placeholder="등록일자 표출" readOnly={true} />
-                                                        </div>
-                                                        <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-32">
-                                                                내용
-                                                            </label>
-                                                            <textarea id="codeDesc" className="form-textarea " rows={20} placeholder="공지 직접입력 시 사용, 웹 에디터" readOnly={isReadOnly} />
-                                                        </div>
-                                                        <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                                            <button type="button" className="btn btn-primary text-nowrap text-white">
-                                                                첨부파일 업로드
-                                                            </button>
-                                                        </div>
-                                                        <div className="mb-4 mt-6 flex items-center justify-center gap-2">
-                                                            <button type="button" className="btn btn-primary text-nowrap text-white">
-                                                                목록
-                                                            </button>
-                                                            <button type="button" className="btn btn-danger text-nowrap text-white" onClick={() => setModal(false)}>
-                                                                취소
-                                                            </button>
-                                                            <button type="button" className="btn btn-outline-dark text-nowrap">
-                                                                등록
-                                                            </button>
-                                                        </div>
-                                                    </>
-                                                )}
-                                                {!isReadOnly && (
-                                                    <>
-                                                        <div className="mb-4 items-center gap-2 sm:flex md:gap-10">
-                                                            <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                                제목
-                                                            </label>
-                                                            <input
-                                                                id="programCode"
-                                                                type="text"
-                                                                className="form-input"
-                                                                value={selectedCompany?.title}
-                                                                placeholder="FAQ 질문 입력 (입력폼)"
-                                                                readOnly={true}
-                                                            />
-                                                        </div>
-                                                        <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                                작성자
-                                                            </label>
-                                                            <input id="programCode" type="text" className="form-input" value={selectedCompany?.createdDate} placeholder="관리자" readOnly={true} />
-                                                        </div>
-                                                        <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                                등록일
-                                                            </label>
-                                                            <input id="programCode" type="text" className="form-input" placeholder="등록일자 표출" readOnly={true} />
-                                                        </div>
-                                                        <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-32">
-                                                                내용
-                                                            </label>
-                                                            <textarea id="codeDesc" className="form-textarea " rows={20} placeholder="공지 직접입력 시 사용, 웹 에디터" readOnly={isReadOnly} />
-                                                        </div>
-                                                        <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                                            <button type="button" className="btn btn-primary text-nowrap text-white">
-                                                                첨부파일 업로드
-                                                            </button>
-                                                        </div>
-                                                        <div className="mb-4 mt-6 flex items-center justify-center gap-2">
-                                                            <button type="button" className="btn btn-primary text-nowrap text-white">
-                                                                목록
-                                                            </button>
-                                                            <button type="button" className="btn btn-danger text-nowrap text-white" onClick={() => setModal(false)}>
-                                                                취소
-                                                            </button>
-                                                            <button type="button" className="btn btn-outline-dark text-nowrap">
-                                                                수정
-                                                            </button>
-                                                        </div>
-                                                    </>
-                                                )}
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                    <label className="w-24 shrink-0 sm:w-32">제목</label>
+                                                    <input
+                                                        type="text"
+                                                        name="title"
+                                                        className="form-input"
+                                                        value={formData.title}
+                                                        placeholder="FAQ 질문 입력 (입력폼)"
+                                                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                                    />
+                                                </div>
+
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                    <label className="w-24 shrink-0 sm:w-32">작성자</label>
+                                                    <input
+                                                        type="text"
+                                                        name="writer"
+                                                        className="form-input"
+                                                        value={formData.writer}
+                                                        placeholder="관리자"
+                                                        onChange={(e) => setFormData({ ...formData, writer: e.target.value })}
+                                                    />
+                                                </div>
+
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                    <label className="w-24 shrink-0 sm:w-32">등록일</label>
+                                                    <Flatpickr
+                                                        value={selectedDate}
+                                                        options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                        className="form-input w-40"
+                                                        onChange={(date) => setSelectedDate(date[0])}
+                                                        placeholder="시작일"
+                                                    />
+                                                </div>
+
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                    <label className="w-24 shrink-0 sm:w-32">내용</label>
+                                                    <textarea
+                                                        name="content"
+                                                        className="form-textarea"
+                                                        rows={10}
+                                                        placeholder="공지 직접입력 시 사용, 웹 에디터"
+                                                        value={formData.content || ''}
+                                                        onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                                                    />
+                                                </div>
+
+                                                <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                                    <button type="button" className="btn btn-primary text-nowrap text-white">
+                                                        첨부파일 업로드
+                                                    </button>
+                                                </div>
+                                                <div className="mb-4 mt-6 flex items-center justify-center gap-2">
+                                                    <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal(false)}>
+                                                        목록
+                                                    </button>
+                                                    <button type="button" className="btn btn-danger text-nowrap text-white" onClick={handleDeleteFAQs}>
+                                                        취소
+                                                    </button>
+                                                    <button type="button" className="btn btn-primary text-nowrap" onClick={isEditMode ? handleUpdateFAQs : handleCreateFAQs}>
+                                                        {isEditMode ? `수정` : '등록'}
+                                                    </button>
+                                                </div>
                                             </form>
                                         </>
                                     </Dialog.Panel>
