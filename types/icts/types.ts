@@ -229,6 +229,41 @@ export interface UpdateDatasResponse {
     levelList: number[];
 }
 
+export interface GetAiNavigatorResponse {
+    currList: GetAiNavigatorCurrentList[];
+    updatedList: GetAiNavigatorUpdatedList[];
+}
+
+export interface GetAiNavigatorUpdatedList {
+    rowNum: number;
+    stdOrg: string;
+    stdNum: string;
+    stdName: string;
+    stdDesc: string;
+    url: string;
+    acceptedYear: string;
+    flag: string;
+}
+
+export interface GetAiNavigatorCurrentList {
+    rowNum: number;
+    levelInfos: GetAiNavigatorCurrentLevelInfo[];
+    stdOrg: string;
+    stdNum: string;
+    stdName: string;
+    stdDesc: string;
+    url: string;
+    acceptedYear: string;
+    fusionService: string;
+}
+
+export interface GetAiNavigatorCurrentLevelInfo {
+    levelId: number;
+    lv: number;
+    name: string;
+    flag: string;
+}
+
 export type GetViewModelsResponse = {
     codeId: number;
     name: string;

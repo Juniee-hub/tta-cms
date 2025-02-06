@@ -419,6 +419,11 @@ export interface UpdateCSVFileRequest {
     modelId: number;
 }
 
+export interface GetAiNavigatorRequest {
+    modelId: number;
+    stdOrg: string;
+}
+
 export interface GetViewModelsRequest {
     upCodeId: number;
 }

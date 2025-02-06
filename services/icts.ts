@@ -33,6 +33,7 @@ import {
     CodeIdResponse,
     CodeIdFusionResponse,
     SurveyQuestionOptions,
+    GetAiNavigatorResponse,
 } from '@/types/icts/types';
 import {
     CreateEntryRequest,
@@ -95,6 +96,7 @@ import {
     UtilizationmapsRequestUpdateDTO,
     GetSurveyQuestionOptionsRequest,
     UpdateLevelEntrysDisplayOrderRequest,
+    GetAiNavigatorRequest,
 } from '@/types/parameters';
 import { useApi } from './apiService';
 
@@ -285,6 +287,15 @@ export const useApiPortals = () => {
         const url = `/api/v1/strategy/cms/models/file/download/${modelId}`;
         return getData<any>(url);
     };
+
+    const getAiNavigator = async (request: GetAiNavigatorRequest): Promise<GetAiNavigatorResponse> => {
+        return postData<GetAiNavigatorResponse>('/api/v1/strategy/cms/models/get-ai-navi', request);
+    };
+
+    const getAiNavigatorOrgDropDown = async (request: any): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/models/get-ai-navi-org-drop-down', request);
+    };
+
 
     const getViewModels = async (request: GetViewModelsRequest): Promise<GetViewModelsResponse> => {
         return postData<GetViewModelsResponse>('/api/v1/strategy/cms/models/get-view-models', request  );
@@ -522,6 +533,8 @@ export const useApiPortals = () => {
         updateActiveFlag,
         updateDisplayOrder,
         DownloadCSVFile,
+        getAiNavigator,
+        getAiNavigatorOrgDropDown,
         getViewModels,
         // updateModel,
         updateViewModel,

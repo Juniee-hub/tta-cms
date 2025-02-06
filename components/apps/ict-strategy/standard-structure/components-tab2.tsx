@@ -599,7 +599,7 @@ const ComponentsTab2 = () => {
                                         <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={() => {handleDownloadClick(row)}}>
                                             다운로드
                                         </Button>
-                                        <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={() => setShowTaleAI(true)}>
+                                        <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={() => { setModelId(row.original.modelId); setShowTaleAI(true)}}>
                                             AI업데이트
                                         </Button>
                                     </Box>
@@ -1221,7 +1221,7 @@ const ComponentsTab2 = () => {
                 removeStandardItem={removeStandardItem}
                 labelStyle={labelStyle}
             />
-            <TableAIUpdate showTaleAI={showTaleAI} setShowTaleAI={setShowTaleAI} />
+            <TableAIUpdate showTaleAI={showTaleAI} setShowTaleAI={setShowTaleAI} modelId={modelId}/>
         </>
     );
 };

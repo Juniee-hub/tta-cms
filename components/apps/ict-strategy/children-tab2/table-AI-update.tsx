@@ -3,264 +3,75 @@ import { Dialog, Transition } from '@headlessui/react';
 import IconX from '@/components/icon/icon-x';
 import ClassifyDialog from './classify-dialog';
 import { useApiPortals } from '@/services/icts';
+import { GetAiNavigatorCurrentList, GetAiNavigatorUpdatedList } from '@/types/icts/types';
+import { GetAiNavigatorRequest } from '@/types/parameters';
+import Tippy from '@tippyjs/react';
+import 'tippy.js/dist/tippy.css';
 
 interface AIUPdateTablelogProps {
     showTaleAI: boolean;
     setShowTaleAI: (show: boolean) => void;
+    modelId: number;
 }
 
-const TableAIUpdate = ({ showTaleAI, setShowTaleAI }: AIUPdateTablelogProps) => {
+const TableAIUpdate = ({ showTaleAI, setShowTaleAI, modelId }: AIUPdateTablelogProps) => {
     const [openClassify, setOpenClassify] = useState(false);
     const [selectedRows, setSelectedRows] = useState<number[]>([]);
     const [selectAll, setSelectAll] = useState(false);
-    const { getLevel } = useApiPortals();
+    const { getAiNavigator, getAiNavigatorOrgDropDown } = useApiPortals();
     const [levels, setLevels] = useState<any>([]);
-    const upperTableData = [
-        {
-            no: 1,
-            bun1: '-',
-            bun2: '-',
-            bun3: '-',
-            bun4: '-',
-            pyo: '-',
-            pyojun: 'TTA PG413',
-            pyoVersion: 'TTAS.KO-10.0268',
-            pyoName: 'A',
-            content: 'A1',
-            url: 'A3',
-            year: '2007',
-            service: '-',
-            status: '신규',
-        },
-        {
-            no: 2,
-            bun1: '-',
-            bun2: '-',
-            bun3: '-',
-            bun4: '-',
-            pyo: '-',
-            pyojun: 'TTA PG413',
-            pyoVersion: 'TTAS.KO-10.0269',
-            pyoName: 'B',
-            content: 'B2',
-            url: 'B3',
-            year: '2016',
-            service: '-',
-            status: '신규',
-        },
-        {
-            no: 3,
-            bun1: '인공지능 기반',
-            bun2: '인지',
-            bun3: '시각지능',
-            bun4: '영상분석',
-            pyo: '참조구조/기능도출',
-            pyojun: 'TTA PG413',
-            pyoVersion: 'TTAS.KO-10.0267',
-            pyoName: 'C',
-            content: 'C2',
-            url: 'C3',
-            year: '2018',
-            service: '-',
-            status: '수정',
-        },
-        {
-            no: 4,
-            bun1: '인공지능 기반',
-            bun2: '인지',
-            bun3: '시각지능',
-            bun4: '영상분석',
-            pyo: '참조구조/기능도출',
-            pyojun: 'TTA PG413',
-            pyoVersion: 'TTAS.KO-10.0267',
-            pyoName: 'D',
-            content: 'D2',
-            url: 'D3',
-            year: '2024',
-            service: '-',
-            status: '수정',
-        },
-        {
-            no: 5,
-            bun1: '인공지능 기반',
-            bun2: '인지',
-            bun3: '시각지능',
-            bun4: '영상분석',
-            pyo: '참조구조/기능도출',
-            pyojun: 'TTA PG413',
-            pyoVersion: 'TTAS.KO-10.0267',
-            pyoName: 'D',
-            content: 'D2',
-            url: 'D3',
-            year: '2024',
-            service: '-',
-            status: '수정',
-        },
-        {
-            no: 6,
-            bun1: '인공지능 기반',
-            bun2: '인지',
-            bun3: '시각지능',
-            bun4: '영상분석',
-            pyo: '참조구조/기능도출',
-            pyojun: 'TTA PG413',
-            pyoVersion: 'TTAS.KO-10.0267',
-            pyoName: 'D',
-            content: 'D2',
-            url: 'D3',
-            year: '2024',
-            service: '-',
-            status: '수정',
-        },
-        {
-            no: 7,
-            bun1: '인공지능 기반',
-            bun2: '인지',
-            bun3: '시각지능',
-            bun4: '영상분석',
-            pyo: '참조구조/기능도출',
-            pyojun: 'TTA PG413',
-            pyoVersion: 'TTAS.KO-10.0267',
-            pyoName: 'D',
-            content: 'D2',
-            url: 'D3',
-            year: '2024',
-            service: '-',
-            status: '수정',
-        },
-        {
-            no: 8,
-            bun1: '인공지능 기반',
-            bun2: '인지',
-            bun3: '시각지능',
-            bun4: '영상분석',
-            pyo: '참조구조/기능도출',
-            pyojun: 'TTA PG413',
-            pyoVersion: 'TTAS.KO-10.0267',
-            pyoName: 'D',
-            content: 'D2',
-            url: 'D3',
-            year: '2024',
-            service: '-',
-            status: '수정',
-        },
-        {
-            no: 9,
-            bun1: '인공지능 기반',
-            bun2: '인지',
-            bun3: '시각지능',
-            bun4: '영상분석',
-            pyo: '참조구조/기능도출',
-            pyojun: 'TTA PG413',
-            pyoVersion: 'TTAS.KO-10.0267',
-            pyoName: 'D',
-            content: 'D2',
-            url: 'D3',
-            year: '2024',
-            service: '-',
-            status: '수정',
-        },
-    ];
 
-    const lowerTableData = [
-        {
-            no: 1,
-            bun1: '인공지능 기반',
-            bun2: '인지',
-            bun3: '시각지능',
-            bun4: '사물인식',
-            pyo: '개념/정의',
-            pyojun: 'TTA PG413',
-            pyoVersion: 'TTAS.KO-10.0267',
-            pyoName: 'A',
-            content: 'A1',
-            url: 'A3',
-            year: '2007',
-            service: '-',
-        },
-        {
-            no: 2,
-            bun1: '인공지능 기반',
-            bun2: '인지',
-            bun3: '시각지능',
-            bun4: '행동인식',
-            pyo: '유즈케이스/요구사항',
-            pyojun: 'TTA PG413',
-            pyoVersion: 'TTAS.KO-10.0267',
-            pyoName: 'B',
-            content: 'B2',
-            url: 'B3',
-            year: '2016',
-            service: '-',
-        },
-        {
-            no: 3,
-            bun1: '인공지능 기반',
-            bun2: '인지',
-            bun3: '시각지능',
-            bun4: '영상분석',
-            pyo: '참조구조/기능도출',
-            pyojun: 'TTA PG413',
-            pyoVersion: 'TTAS.KO-10.0267',
-            pyoName: 'C',
-            content: 'C2',
-            url: 'C3',
-            year: '2018',
-            service: '-',
-        },
-        {
-            no: 4,
-            bun1: '인공지능 기반',
-            bun2: '인지',
-            bun3: '시각지능',
-            bun4: '영상분석',
-            pyo: '참조구조/기능도출',
-            pyojun: 'TTA PG413',
-            pyoVersion: 'TTAS.KO-10.0267',
-            pyoName: 'D',
-            content: 'D2',
-            url: 'D3',
-            year: '2024',
-            service: '-',
-        },
-    ];
+    const [orgList, setOrgList] = useState<any>([]);
 
-    const handleApply = async () => {
+    const [strOrg, setStrOrg] = useState<string>('');
+    const [currentList, setCurrentList] = useState<GetAiNavigatorCurrentList[]>([]);
+    const [updateList, setUpdateList] = useState<GetAiNavigatorUpdatedList[]>([]);
+    const [maxLvValues, setMaxLvValues] = useState<number>(0);
+
+    const getOrgList = async () => {
         try {
-            const response = await getLevel({
-                levelId: 1,
-                modelId: 1
-
-            });
-
-            if (response) {
-                setLevels(response);
-                setOpenClassify(true);
-            }
+            const response = await getAiNavigatorOrgDropDown({});
+            setOrgList(response);
+            setStrOrg(response[0]);
         } catch (error) {
-            console.error('Failed to get levels:', error);
+            console.error('Failed to get org list:', error);
         }
-    };
+    }
 
-    const handleSelectAll = (checked: boolean) => {
-        setSelectAll(checked);
-        if (checked) {
-            setSelectedRows(upperTableData.map((item) => item.no));
-        } else {
-            setSelectedRows([]);
+    const fetchUpdateList = async () => {
+        
+        const request: GetAiNavigatorRequest = {
+            modelId: modelId,
+            stdOrg: strOrg
         }
-    };
 
-    const handleSelectRow = (checked: boolean, rowNo: number) => {
-        if (checked) {
-            setSelectedRows([...selectedRows, rowNo]);
-        } else {
-            setSelectedRows(selectedRows.filter((no) => no !== rowNo));
+        try {
+            const response = await getAiNavigator(request);
+            setUpdateList(response.updatedList);
+            setCurrentList(response.currList);
+            const maxLvValues = Math.max(...response.currList.map(item => 
+                Math.max(...item.levelInfos.map(levelInfo => levelInfo.lv))
+            ));
+            setMaxLvValues(maxLvValues);
+
+        } catch (error) {
+            console.error('Failed to get update list:', error);
         }
-    };
+    }
+
+    
+    useEffect(() => {
+        getOrgList();
+    }, []);
+    
+    useEffect(() => {
+        if (modelId && strOrg) {    
+            fetchUpdateList();
+        }
+    }, [modelId, strOrg]);
 
     useEffect(() => {
-        if (selectedRows.length === upperTableData.length) {
+        if (selectedRows.length === updateList.length) {
             setSelectAll(true);
         } else {
             setSelectAll(false);
@@ -295,142 +106,243 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI }: AIUPdateTablelogProps) => 
                                     </button>
                                     <div className="space-y-8">
                                         <h1 className="text-center text-2xl font-bold">AI 업데이트</h1>
+                                        <div className="flex items-center space-x-4">
+                                            <h3 className="text-lg font-semibold">표준화기구</h3>
+                                            <select
+                                                id="orgList"
+                                                className="p-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                onChange={(e) => setStrOrg(e.target.value)}
+                                            >
+                                                {orgList.map((org, index) => (
+                                                    <option key={index} value={org}>
+                                                        {org}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+
                                         <div>
                                             <h2 className="mb-4 text-lg font-semibold">업데이트 목록</h2>
-                                            <div className="table-responsive max-h-[230px] overflow-y-auto">
-                                                <table className="w-full border-collapse">
+                                            <div className="table-responsive max-h-[350px] overflow-y-auto border">
+                                                <table className="w-full table-fixed border-collapse">
                                                     <thead>
                                                         <tr className="bg-gray-100">
-                                                            <th className="text-nowrap border  p-2">번호</th>
-                                                            <th className="text-nowrap border p-2">분류1</th>
-                                                            <th className="text-nowrap border p-2">분류2</th>
-                                                            <th className="text-nowrap border p-2">분류3</th>
-                                                            <th className="text-nowrap border p-2">분류4</th>
-                                                            <th className="text-nowrap border p-2">표준분류</th>
-                                                            <th className="text-nowrap border p-2">표준화기구</th>
-                                                            <th className="text-nowrap border p-2">표준번호</th>
-                                                            <th className="text-nowrap border p-2">표준명</th>
-                                                            <th className="text-nowrap border p-2">주요내용</th>
-                                                            <th className="text-nowrap border p-2">표준URL</th>
-                                                            <th className="text-nowrap border p-2">채택연도</th>
-                                                            <th className="text-nowrap border p-2">응합서비스</th>
-                                                            <th className="text-nowrap border p-2">신규/수정</th>
-                                                            <th className="w-10 text-nowrap border p-2">
-                                                                <input type="checkbox" className="form-checkbox" checked={selectAll} onChange={(e) => handleSelectAll(e.target.checked)} />
+                                                            <th className="text-nowrap border p-2 w-[5%]">
+                                                                <Tippy content="번호">
+                                                                    <div className="truncate">번호</div>
+                                                                </Tippy>
+                                                            </th>
+                                                            <th className="text-nowrap border p-2 w-[10%]">
+                                                                <Tippy content="표준화기구">
+                                                                    <div className="truncate">표준화기구</div>
+                                                                </Tippy>
+                                                            </th>
+                                                            <th className="text-nowrap border p-2">
+                                                                <Tippy content="표준번호">
+                                                                    <div className="truncate">표준번호</div>
+                                                                </Tippy>
+                                                            </th>
+                                                            <th className="text-nowrap border p-2">
+                                                                <Tippy content="표준명">
+                                                                    <div className="truncate">표준명</div>
+                                                                </Tippy>
+                                                            </th>
+                                                            <th className="text-nowrap border p-2">
+                                                                <Tippy content="주요내용">
+                                                                    <div className="truncate">주요내용</div>
+                                                                </Tippy>
+                                                            </th>
+                                                            <th className="text-nowrap border p-2 w-[10%]">
+                                                                <Tippy content="표준URL">
+                                                                    <div className="truncate">표준URL</div>
+                                                                </Tippy>
+                                                            </th>
+                                                            <th className="text-nowrap border p-2 w-[10%]">
+                                                                <Tippy content="채택연도">
+                                                                    <div className="truncate">채택연도</div>
+                                                                </Tippy>
+                                                            </th>
+                                                            <th className="text-nowrap border p-2 w-[10%]">
+                                                                <Tippy content="신규/수정">
+                                                                    <div className="truncate">신규/수정</div>
+                                                                </Tippy>
                                                             </th>
                                                         </tr>
                                                     </thead>
+
                                                     <tbody>
-                                                        {upperTableData.map((item, idx) => (
+                                                        {updateList.map((item, idx) => (
                                                             <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                                                                <td className="text-nowrap border p-2 text-center">{item.no}</td>
-                                                                <td className="text-nowrap border p-2">{item.bun1}</td>
-                                                                <td className="text-nowrap border p-2">{item.bun2}</td>
-                                                                <td className="text-nowrap border p-2">{item.bun3}</td>
-                                                                <td className="text-nowrap border p-2">{item.bun4}</td>
-                                                                <td className="text-nowrap border p-2">{item.pyo}</td>
-                                                                <td className="text-nowrap border p-2">{item.pyojun}</td>
-                                                                <td
-                                                                    className="text-nowrap border p-2"
-                                                                    style={{
-                                                                        backgroundColor: item.status === '신규' ? '#fff9c2' : 'transparent',
-                                                                    }}
-                                                                >
-                                                                    {item.pyoVersion}
+                                                                <td className="text-nowrap border p-2 text-center">
+                                                                    <Tippy content={item.rowNum}>
+                                                                        <div className="truncate">{item.rowNum}</div>
+                                                                    </Tippy>
                                                                 </td>
-                                                                <td
-                                                                    className="border p-2"
-                                                                    style={{
-                                                                        backgroundColor: item.status === '신규' ? '#fff9c2' : 'transparent',
-                                                                    }}
-                                                                >
-                                                                    {item.pyoName}
+                                                                <td className="text-nowrap border p-2 text-center" style={{backgroundColor: item.flag === '신규' ? '#fff9c2' : '#e5eef7'}}>
+                                                                    <Tippy content={item.stdOrg}>
+                                                                        <div className="truncate">{item.stdOrg}</div>
+                                                                    </Tippy>
+
                                                                 </td>
-                                                                <td className="text-nowrap border p-2">{item.content}</td>
-                                                                <td className="text-nowrap border p-2">{item.url}</td>
-                                                                <td className="text-nowrap border p-2">{item.year}</td>
-                                                                <td className="text-nowrap border p-2">{item.service}</td>
-                                                                <td
-                                                                    className="text-nowrap border p-2"
-                                                                    style={{
-                                                                        backgroundColor: item.status === '신규' ? '#fff9c2' : '#e5eef7',
-                                                                    }}
-                                                                >
-                                                                    {item.status}
+                                                                <td className="text-nowrap border p-2 text-center" style={{backgroundColor: item.flag === '신규' ? '#fff9c2' : '#e5eef7'}}>
+                                                                    <Tippy content={item.stdNum}>
+                                                                        <div className="truncate">{item.stdNum}</div>
+                                                                    </Tippy>
                                                                 </td>
-                                                                <td className="text-nowrap border p-2">
-                                                                    <div className="flex items-center justify-center">
-                                                                        <input
-                                                                            type="checkbox"
-                                                                            className="form-checkbox"
-                                                                            checked={selectedRows.includes(item.no)}
-                                                                            onChange={(e) => handleSelectRow(e.target.checked, item.no)}
-                                                                        />
-                                                                    </div>
+                                                                <td className="text-nowrap border p-2 text-center">
+                                                                    <Tippy content={item.stdName}>
+                                                                        <div className="truncate">{item.stdName}</div>
+                                                                    </Tippy>
+                                                                </td>
+                                                                <td className="text-nowrap border p-2 text-center">
+                                                                    <Tippy content={item.stdDesc}>
+                                                                        <div className="truncate">{item.stdDesc}</div>
+                                                                    </Tippy>
+                                                                </td>
+                                                                <td className="text-nowrap border p-2 text-center">
+                                                                    <Tippy content={item.url}>
+                                                                        <div className="truncate">{item.url}</div>
+                                                                    </Tippy>
+                                                                </td>
+                                                                <td className="text-nowrap border p-2 text-center">
+                                                                    <Tippy content={item.acceptedYear}>
+                                                                        <div className="truncate">{item.acceptedYear}</div>
+                                                                    </Tippy>
+                                                                </td>
+                                                                <td className="text-nowrap border p-2 text-center" style={{backgroundColor: item.flag === '신규' ? '#fff9c2' : '#e5eef7'}}>
+                                                                    <Tippy content={item.flag}>
+                                                                        <div className="truncate">{item.flag}</div>
+                                                                    </Tippy>
                                                                 </td>
                                                             </tr>
                                                         ))}
                                                     </tbody>
                                                 </table>
-                                            </div>
-                                            <div className="mt-4 flex justify-end space-x-2">
-                                                <button
-                                                    className="btn btn-success"
-                                                    onClick={handleApply}
-                                                >
-                                                    반영 마치기
-                                                </button>
-                                                <button className="btn btn-primary">반영</button>
                                             </div>
                                         </div>
 
                                         <div>
                                             <h2 className="mb-4 text-lg font-semibold">현재 목록</h2>
-                                            <div className="table-responsive max-h-[230px] overflow-y-auto">
-                                                <table className="w-full border-collapse">
+                                            <div className="table-responsive max-h-[350px] overflow-y-auto border">
+                                                <table className="w-full table-fixed border-collapse">
                                                     <thead>
                                                         <tr className="bg-gray-100">
-                                                            <th className="text-nowrap border p-2">번호</th>
-                                                            <th className="text-nowrap border p-2">분류1</th>
-                                                            <th className="text-nowrap border p-2">분류2</th>
-                                                            <th className="text-nowrap border p-2">분류3</th>
-                                                            <th className="text-nowrap border p-2">분류4</th>
-                                                            <th className="text-nowrap border p-2">표준분류</th>
-                                                            <th className="text-nowrap border p-2">표준화기구</th>
-                                                            <th className="text-nowrap border p-2">표준번호</th>
-                                                            <th className="text-nowrap border p-2">표준명</th>
-                                                            <th className="text-nowrap border p-2">주요내용</th>
-                                                            <th className="text-nowrap border p-2">표준URL</th>
-                                                            <th className="text-nowrap border p-2">채택연도</th>
-                                                            <th className="text-nowrap border p-2">응합서비스</th>
+                                                            <th className="text-nowrap border p-2 w-[5%]">
+                                                                <Tippy content="번호">
+                                                                    <div className="truncate">번호</div>
+                                                                </Tippy>
+                                                            </th>
+                                                            {Array.from({ length: maxLvValues-1 }, (_, index) => (
+                                                                <th key={index} className="text-nowrap border p-2">
+                                                                    <Tippy content={`분류${index + 1}`}>
+                                                                        <div className="truncate">분류{index + 1}</div>
+                                                                    </Tippy>
+                                                                </th>
+                                                            ))}
+                                                            <th className="text-nowrap border p-2">
+                                                                <Tippy content="표준분류">
+                                                                    <div className="truncate">표준분류</div>
+                                                                </Tippy>
+                                                            </th>
+                                                            <th className="text-nowrap border p-2">
+                                                                <Tippy content="표준화기구">
+                                                                    <div className="truncate">표준화기구</div>
+                                                                </Tippy>
+                                                            </th>
+                                                            <th className="text-nowrap border p-2">
+                                                                <Tippy content="표준번호">
+                                                                    <div className="truncate">표준번호</div>
+                                                                </Tippy>
+                                                            </th>
+                                                            <th className="text-nowrap border p-2">
+                                                                <Tippy content="표준명">
+                                                                    <div className="truncate">표준명</div>
+                                                                </Tippy>
+                                                            </th>
+                                                            <th className="text-nowrap border p-2">
+                                                                <Tippy content="주요내용">
+                                                                    <div className="truncate">주요내용</div>
+                                                                </Tippy>
+                                                            </th>
+                                                            <th className="text-nowrap border p-2">
+                                                                <Tippy content="표준URL">
+                                                                    <div className="truncate">표준URL</div>
+                                                                </Tippy>
+                                                            </th>
+                                                            <th className="text-nowrap border p-2 w-[10%]">
+                                                                <Tippy content="채택연도">
+                                                                    <div className="truncate">채택연도</div>
+                                                                </Tippy>
+                                                            </th>
+                                                            <th className="text-nowrap border p-2 w-[10%]">
+                                                                <Tippy content="응합서비스">
+                                                                    <div className="truncate">응합서비스</div>
+                                                                </Tippy>
+                                                            </th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        {lowerTableData.map((item, idx) => (
+                                                        {currentList.map((item, idx) => (
                                                             <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                                                                <td className="text-nowrap border p-2 text-center">{item.no}</td>
-                                                                <td className="text-nowrap border p-2">{item.bun1}</td>
-                                                                <td className="text-nowrap border p-2">{item.bun2}</td>
-                                                                <td className="text-nowrap border p-2">{item.bun3}</td>
-                                                                <td className="text-nowrap border p-2">{item.bun4}</td>
-                                                                <td className="text-nowrap border p-2">{item.pyo}</td>
-                                                                <td className="text-nowrap border p-2">{item.pyojun}</td>
-                                                                <td className="text-nowrap border p-2">{item.pyoVersion}</td>
-                                                                <td className="text-nowrap border p-2">{item.pyoName}</td>
-                                                                <td className="text-nowrap border p-2">{item.content}</td>
-                                                                <td className="text-nowrap border p-2">{item.url}</td>
-                                                                <td className="text-nowrap border p-2">{item.year}</td>
-                                                                <td className="text-nowrap border p-2">{item.service}</td>
+                                                                <td className="text-nowrap border p-2 text-center">
+                                                                    <Tippy content={item.rowNum}>
+                                                                        <div className="truncate">{item.rowNum}</div>
+                                                                    </Tippy>
+                                                                </td>
+                                                                {Array.from({ length: maxLvValues-1 }, (_, index) => (
+                                                                    <td key={index} className="text-nowrap border p-2 text-center">
+                                                                        <Tippy content={item.levelInfos[index]?.name}>
+                                                                            <div className="truncate">{item.levelInfos[index]?.name}</div>
+                                                                        </Tippy>
+                                                                    </td>
+                                                                ))}
+                                                                <td className="text-nowrap border p-2 text-center">
+                                                                    <Tippy content={item.levelInfos[maxLvValues-1]?.name}>
+                                                                        <div className="truncate">{item.levelInfos[maxLvValues-1]?.name}</div>
+                                                                    </Tippy>
+                                                                </td>
+                                                                <td className="text-nowrap border p-2 text-center">
+                                                                    <Tippy content={item.stdOrg}>
+                                                                        <div className="truncate">{item.stdOrg}</div>
+                                                                    </Tippy>
+                                                                </td>
+                                                                <td className="text-nowrap border p-2 text-center">
+                                                                    <Tippy content={item.stdNum}>
+                                                                        <div className="truncate">{item.stdNum}</div>
+                                                                    </Tippy>
+                                                                </td>
+                                                                <td className="text-nowrap border p-2 text-center">
+                                                                    <Tippy content={item.stdName}>
+                                                                        <div className="truncate">{item.stdName}</div>
+                                                                    </Tippy>
+                                                                </td>
+                                                                <td className="text-nowrap border p-2 text-center">
+                                                                    <Tippy content={item.stdDesc}>
+                                                                        <div className="truncate">{item.stdDesc}</div>
+                                                                    </Tippy>
+                                                                </td>
+                                                                <td className="text-nowrap border p-2 text-center">
+                                                                    <Tippy content={item.url}>
+                                                                        <div className="truncate">{item.url}</div>
+                                                                    </Tippy>
+                                                                </td>
+                                                                <td className="text-nowrap border p-2 text-center">
+                                                                    <Tippy content={item.acceptedYear}>
+                                                                        <div className="truncate">{item.acceptedYear}</div>
+                                                                    </Tippy>
+                                                                </td>
+                                                                <td className="text-nowrap border p-2 text-center">
+                                                                    <Tippy content={item.fusionService}>
+                                                                        <div className="truncate">{item.fusionService}</div>
+                                                                    </Tippy>
+                                                                </td>
                                                             </tr>
                                                         ))}
                                                     </tbody>
                                                 </table>
                                             </div>
-                                            <div className="mt-4 flex justify-end space-x-2">
-                                                <button className="btn btn-primary" onClick={() => setShowTaleAI(false)}>
-                                                    최종 적용
-                                                </button>
-                                                <button className="btn btn-outline-dark" onClick={() => setShowTaleAI(false)}>
+                                            <div className="mt-4 flex justify-center space-x-2">
+                                                <button className="btn btn-danger" onClick={() => setShowTaleAI(false)}>
                                                     닫기
                                                 </button>
                                             </div>
