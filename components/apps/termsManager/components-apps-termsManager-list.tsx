@@ -103,25 +103,25 @@ const TermsManagerListTable = () => {
         fetchPrivacys(searchtype, search, page);
     }, [page]);
 
-    useEffect(() => {
-        let previousContent = '';
-        // Function to capture value on changes
-        const handleValueChange = () => {
-            const content = (window as any).DEXT5?.getBodyValue('my-editor');
-            if (content !== previousContent) {
-                previousContent = content; // Update the previous content
-                // console.log({ content });
-                setFormData((prev) => ({ ...prev, content }));
-            }
-        };
+    // useEffect(() => {
+    //     let previousContent = '';
+    //     // Function to capture value on changes
+    //     const handleValueChange = () => {
+    //         const content = (window as any).DEXT5?.getBodyValue('content');
+    //         if (content !== previousContent) {
+    //             previousContent = content; // Update the previous content
+    //             // console.log({ content });
+    //             setFormData((prev) => ({ ...prev, content }));
+    //         }
+    //     };
 
-        // Add a periodic check to simulate `onChange`
-        const interval = setInterval(() => {
-            handleValueChange();
-        }, 500);
+    //     // Add a periodic check to simulate `onChange`
+    //     const interval = setInterval(() => {
+    //         handleValueChange();
+    //     }, 500);
 
-        return () => clearInterval(interval); // Clean up on unmount
-    }, []);
+    //     return () => clearInterval(interval); // Clean up on unmount
+    // }, []);
 
     const handleRowClick = async (privacyPolicyId: number) => {
         const requestData: PrivacyRequest = {
@@ -146,6 +146,9 @@ const TermsManagerListTable = () => {
     };
 
     const handleCreatePrivacy = async () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+
         const requestData = {
             siteCodeId: formData.siteCodeId,
             title: formData.title,
@@ -166,6 +169,9 @@ const TermsManagerListTable = () => {
     };
 
     const handleUpdatePrivacy = async () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+
         const requestData = {
             privacyPolicyId: formData.privacyPolicyId,
             title: formData.title,
@@ -484,7 +490,14 @@ const TermsManagerListTable = () => {
                                                     </div>
                                                     <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
                                                     <div className="col-span-4 bg-white p-2">
-                                                        <DEXT5Editor id="my-editor" initData={formData.content} />
+                                                        <DEXT5Editor 
+                                                            id="content" 
+                                                            initData={formData.content} 
+                                                            onEditorLoaded={(editor) => {
+                                                                if (formData.content) {
+                                                                    editor.setBodyValue(formData.content);
+                                                                }
+                                                            }} />
                                                     </div>
                                                 </div>
 

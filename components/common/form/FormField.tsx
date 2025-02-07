@@ -152,28 +152,38 @@ export const FormField = {
         };
     
         const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-            const newFiles = e.target.files;
-            if (newFiles?.length) {
-                const fileInfos = Array.from(newFiles).map(file => ({
+            const selectedFiles = e.target.files;
+            if (selectedFiles && selectedFiles.length > 0) {
+                const filesArray = Array.from(selectedFiles);
+                const fileInfos = filesArray.map(file => ({
                     fileName: file.name,
                     file: file
                 }));
-                e.currentTarget.setAttribute('data-files', JSON.stringify(fileInfos));
-                
-                const displayValue = Array.from(newFiles)
-                    .map(file => file.name)
-                    .join(', ');
                 
                 if (fileDisplayRef?.current) {
-                    fileDisplayRef.current.value = displayValue;
+                    fileDisplayRef.current.value = `${files.length + filesArray.length}개의 파일이 선택됨`;
+                    fileDisplayRef.current.setAttribute('data-files', JSON.stringify([...files, ...fileInfos]));
                 }
                 
                 if (onChange) {
+                    e.currentTarget.files = selectedFiles;
                     onChange(e);
                 }
             }
         };
-    
+
+        const handleRemoveFile = (index: number) => {
+            if (onFileRemove) {
+                onFileRemove(index);
+                
+                const updatedFiles = files.filter((_, i) => i !== index);
+                if (fileDisplayRef?.current) {
+                    fileDisplayRef.current.value = `${updatedFiles.length}개의 파일이 선택됨`;
+                    fileDisplayRef.current.setAttribute('data-files', JSON.stringify(updatedFiles));
+                }
+            }
+        };
+
         return (
             <div className={`mb-4 items-start justify-between gap-5 sm:flex md:gap-10 ${className}`}>
                 <label className="w-24 shrink-0">
@@ -205,7 +215,7 @@ export const FormField = {
                             defaultValue={value}
                             readOnly
                             data-files={dataFiles}
-                            className={`form-input rounded-l-none ${value && 'rounded-none'} ${error ? 'border-red-500' : ''}`}
+                            className={`form-input rounded-l-none ${error ? 'border-red-500' : ''}`}
                         />
                     </div>
                     <ErrorMessage message={error} />
@@ -216,15 +226,13 @@ export const FormField = {
                                 <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
                                     <IconPdf className="h-5 w-5" />
                                     <span>{file?.fileName || file?.name}</span>
-                                    {onFileRemove && (
-                                        <button 
-                                            type="button" 
-                                            onClick={() => onFileRemove(index)}
-                                            className="text-gray-500 hover:text-gray-700"
-                                        >
-                                            <IconX className="h-4 w-4" />
-                                        </button>
-                                    )}
+                                    <button 
+                                        type="button" 
+                                        onClick={() => handleRemoveFile(index)}
+                                        className="text-gray-500 hover:text-gray-700"
+                                    >
+                                        <IconX className="h-4 w-4" />
+                                    </button>
                                 </div>
                             ))}
                         </div>

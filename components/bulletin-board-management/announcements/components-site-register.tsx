@@ -1,11 +1,12 @@
 import { Dialog, Transition } from '@headlessui/react';
-import { Fragment, useState, useRef } from 'react';
+import { Fragment, useState, useRef, useEffect } from 'react';
 import IconX from '@/components/icon/icon-x';
 import { useSelector } from 'react-redux';
 import { IRootState } from '@/store';
 import { BaseForm } from '@/components/common/form/BaseForm';
 import { AnnouncementFormSchema, AnnouncementFormType } from '@/types/bulletin-board/schema';
 import { useZodForm } from '@/hooks/useZodForm';
+import { DEXT5Editor } from 'dext5editor-react';
 
 interface RegisterProps {
     isOpen: boolean;
@@ -77,27 +78,38 @@ const ComponentsSiteRegister = ({
     };
 
     const handleFileRemove = (index: number) => {
-        setFiles([]);
-        setSelectedFileName('');
+        // 기존 파일 배열을 복사하여 특정 인덱스의 파일만 제거
+        const updatedFiles = [...files];
+        updatedFiles.splice(index, 1);
+        
+        setFiles(updatedFiles);
+        setSelectedFileName(updatedFiles.map(file => file.name).join(', '));
+        
+        // formData 업데이트
         setFormData(prev => ({
             ...prev,
-            files: undefined,
-            binaryFiles: []
+            files: updatedFiles.length > 0 ? updatedFiles.map(file => ({
+                fileName: file.name,
+                fileSize: file.size,
+                file: file
+            })) : undefined,
+            binaryFiles: updatedFiles
         }));
-        // 파일 input 초기화
-        if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-        }
-        // 파일 표시 input 초기화
+
+        // 파일 표시 input 업데이트
         if (fileDisplayRef.current) {
-            fileDisplayRef.current.value = '';
-            fileDisplayRef.current.setAttribute('data-files', '[]');
+            fileDisplayRef.current.value = updatedFiles.length > 0 
+                ? `${updatedFiles.length}개의 파일이 선택됨` 
+                : '';
+            fileDisplayRef.current.setAttribute('data-files', JSON.stringify(updatedFiles.length > 0 
+                ? updatedFiles.map(file => ({
+                    fileName: file.name,
+                    fileSize: file.size,
+                    file: file
+                })) 
+                : []
+            ));
         }
-        // 파일이 삭제되면 에러 메시지는 표시하지 않음 (optional 필드이므로)
-        setErrors(prev => {
-            const { files: _, ...rest } = prev;
-            return rest;
-        });
     };
 
     const fieldConfigs = getFieldConfigs({
@@ -122,8 +134,12 @@ const ComponentsSiteRegister = ({
 
     const handleSubmit = async (data: AnnouncementFormType) => {
         try {
+            // DEXT5 에디터의 내용을 가져오기
+            const editorContent = (window as any).DEXT5.getBodyValue('content');
+
             const submitData = {
                 ...data,
+                content: editorContent,
                 binaryFiles: files
             };
             await onSubmit(submitData);
@@ -154,11 +170,58 @@ const ComponentsSiteRegister = ({
         return Object.entries(fieldConfigs).map(([fieldName, config]) => {
             const key = fieldName as keyof AnnouncementFormType;
             
+            if (key === 'content') {
+                return (
+                    <div key={key} className="mb-4 items-start justify-between gap-5 sm:flex md:gap-10">
+                        <label className="w-24 shrink-0 pt-2">
+                            내용
+                            <span className="text-red-500 ml-1">*</span>
+                        </label>
+                        <div className="flex grow flex-col max-w-[calc(100%-136px)]">
+                            <DEXT5Editor
+                                id="content"
+                                name="content"
+                                initData={formData.content || ''}
+                                onEditorLoaded={(editor) => {
+                                    if (formData.content) {
+                                        editor.setBodyValue(formData.content);
+                                    }
+                                }}
+                                onEditorChange={(editor) => {
+                                    const content = editor.getBodyValue();
+                                    // formData 업데이트
+                                    setFormData(prev => ({
+                                        ...prev,
+                                        content: content
+                                    }));
+
+                                    // hidden input 업데이트
+                                    const contentInput = document.querySelector('input[name="content"]') as HTMLInputElement;
+                                    if (contentInput) {
+                                        contentInput.value = content;
+                                    }
+                                }}
+                            />
+                            {/* hidden input for form validation */}
+                            <input 
+                                type="hidden" 
+                                name="content" 
+                                defaultValue={formData.content || ''}
+                            />
+                            {errors.content && (
+                                <span className="text-red-500 text-sm mt-1">{errors.content}</span>
+                            )}
+                        </div>
+                    </div>
+                );
+            }
+            
             return (
                 <div key={key}>
                     {generateFormField(
                         fieldName,
                         config,
+                        // key === 'files' ? selectedFileName : (formData[key] || ''),
                         key === 'files' ? selectedFileName : (formData[key] || ''),
                         key === 'files' 
                             ? handleFileChange 
@@ -199,7 +262,7 @@ const ComponentsSiteRegister = ({
                             leaveFrom="opacity-100 scale-100"
                             leaveTo="opacity-0 scale-95"
                         >
-                            <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                            <Dialog.Panel className="panel w-full max-w-6xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                 <button
                                     type="button"
                                     onClick={handleReset}

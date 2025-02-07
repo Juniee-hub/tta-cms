@@ -6,6 +6,7 @@ import { IRootState } from '@/store';
 import { BaseForm } from '@/components/common/form/BaseForm';
 import { DataRoomFormSchema, DataRoomFormType } from '@/types/bulletin-board/schema';
 import { useZodForm } from '@/hooks/useZodForm';
+import { DEXT5Editor } from 'dext5editor-react';
 
 interface RegisterProps {
     isOpen: boolean;
@@ -117,8 +118,11 @@ const ComponentsDataRoomRegister = ({
 
     const handleSubmit = async (data: DataRoomFormType) => {
         try {
+            const editorContent = (window as any).DEXT5.getBodyValue('content');
+            
             const submitData = {
                 ...data,
+                content: editorContent,
                 binaryFiles: files
             };
             await onSubmit(submitData);
@@ -146,6 +150,48 @@ const ComponentsDataRoomRegister = ({
     const renderFormFields = () => {
         return Object.entries(fieldConfigs).map(([fieldName, config]) => {
             const key = fieldName as keyof DataRoomFormType;
+            
+            if (key === 'content') {
+                return (
+                    <div key={key} className="mb-4 items-start justify-between gap-5 sm:flex md:gap-10">
+                        <label className="w-24 shrink-0 pt-2">
+                            내용
+                            <span className="text-red-500 ml-1">*</span>
+                        </label>
+                        <div className="flex grow flex-col max-w-[calc(100%-136px)]">
+                            <DEXT5Editor
+                                id="content"
+                                name="content"
+                                initData={formData.content || ''}
+                                onEditorLoaded={(editor) => {
+                                    if (formData.content) {
+                                        editor.setBodyValue(formData.content);
+                                    }
+                                }}
+                                onEditorChange={(editor) => {
+                                    const content = editor.getBodyValue();
+                                    setFormData(prev => ({
+                                        ...prev,
+                                        content: content
+                                    }));
+                                    const contentInput = document.querySelector('input[name="content"]') as HTMLInputElement;
+                                    if (contentInput) {
+                                        contentInput.value = content;
+                                    }
+                                }}
+                            />
+                            <input 
+                                type="hidden" 
+                                name="content" 
+                                defaultValue={formData.content || ''} 
+                            />
+                            {errors.content && (
+                                <span className="text-red-500 text-sm mt-1">{errors.content}</span>
+                            )}
+                        </div>
+                    </div>
+                );
+            }
             
             return (
                 <div key={key}>
@@ -192,7 +238,7 @@ const ComponentsDataRoomRegister = ({
                             leaveFrom="opacity-100 scale-100"
                             leaveTo="opacity-0 scale-95"
                         >
-                            <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                            <Dialog.Panel className="panel w-full max-w-6xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                 <button
                                     type="button"
                                     onClick={handleReset}

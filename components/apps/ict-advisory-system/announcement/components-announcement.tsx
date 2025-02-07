@@ -33,7 +33,7 @@ const defaultFormData: GetNoticeResponse & UpdateNoticeRequestDTO & CreateNotice
     updatedDate: new Date().toISOString(),
     fileInfoResDTOs: [],
     deleteFileIds: [],
-    showFlag: '',
+    showFlag: 'Y',
 };
 
 const AnnouncementListTable = () => {
@@ -95,6 +95,9 @@ const AnnouncementListTable = () => {
     };
 
     const fetchCreateNotice = async () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+
         const request = {
             title: formData.title,
             content: formData.content,
@@ -103,12 +106,17 @@ const AnnouncementListTable = () => {
 
         try {
             const response = await postCreateNotice(files, request);
+            fetchGetNotices();
+
         } catch (error) {
             console.error('Error updating notice:', error);
         }
     };
 
     const fetchUpdateNotice = async () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+
         const request = {
             boardId: formData.boardId,
             title: formData.title,
@@ -119,6 +127,8 @@ const AnnouncementListTable = () => {
 
         try {
             const response = await postUpdateNotice(files, request);
+            fetchGetNotices();
+
         } catch (error) {
             console.error('Error updating notice:', error);
         }
@@ -151,14 +161,12 @@ const AnnouncementListTable = () => {
         fetchCreateNotice();
         setModal(false);
         handleResetForm();
-        fetchGetNotices();
     };
 
     const handleEditNotice = () => {
         fetchUpdateNotice();
         setModal(false);
         handleResetForm();
-        fetchGetNotices();
     };
 
     const handleDeleteNotice = () => {
@@ -193,25 +201,25 @@ const AnnouncementListTable = () => {
         console.log(files);
     }, [files]);
 
-    useEffect(() => {
-        let previousContent = '';
-        // Function to capture value on changes
-        const handleValueChange = () => {
-            const content = (window as any).DEXT5?.getBodyValue('my-editor');
-            if (content !== previousContent) {
-                previousContent = content; // Update the previous content
-                // console.log({ content });
-                setFormData((prev) => ({ ...prev, content }));
-            }
-        };
+    // useEffect(() => {
+    //     let previousContent = '';
+    //     // Function to capture value on changes
+    //     const handleValueChange = () => {
+    //         const content = (window as any).DEXT5?.getBodyValue('content');
+    //         if (content !== previousContent) {
+    //             previousContent = content; // Update the previous content
+    //             // console.log({ content });
+    //             setFormData((prev) => ({ ...prev, content }));
+    //         }
+    //     };
 
-        // Add a periodic check to simulate `onChange`
-        const interval = setInterval(() => {
-            handleValueChange();
-        }, 500);
+    //     // Add a periodic check to simulate `onChange`
+    //     const interval = setInterval(() => {
+    //         handleValueChange();
+    //     }, 500);
 
-        return () => clearInterval(interval); // Clean up on unmount
-    }, []);
+    //     return () => clearInterval(interval); // Clean up on unmount
+    // }, []);
 
     return (
         <div className="panel mt-6">
@@ -401,7 +409,7 @@ const AnnouncementListTable = () => {
                                                 </div>
 
                                                 <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-28">게시여부</label>
+                                                    <label className="w-24 shrink-0 sm:w-28">게시 여부</label>
                                                     <div className="flex items-center gap-4">
                                                         {/* Y 체크박스 */}
                                                         <label className="flex cursor-pointer items-center gap-2">
@@ -432,7 +440,10 @@ const AnnouncementListTable = () => {
                                                         공지사항 상세
                                                     </label>
                                                     <div className="flex-1 bg-white p-2">
-                                                        <DEXT5Editor id="my-editor" initData={formData.content} />
+                                                        <DEXT5Editor 
+                                                            id="content" 
+                                                            initData={formData.content}
+                                                        />
                                                     </div>
                                                 </div>
 
@@ -595,9 +606,9 @@ const AnnouncementListTable = () => {
                                                     />
                                                 </div>
 
-                                                <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
+                                                {/* <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0 sm:w-32">게시 여부</label>
-                                                    <div className="flex items-center gap-2">
+                                                    <div className="flex items-center gap-4">
                                                         <input
                                                             type="radio"
                                                             id="showFlagY"
@@ -617,6 +628,33 @@ const AnnouncementListTable = () => {
                                                         />
                                                         <label htmlFor="N">아니오</label>
                                                     </div>
+                                                </div> */}
+
+                                                <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
+                                                    <label className="w-24 shrink-0 sm:w-32">게시 여부</label>
+                                                    <div className="flex items-center gap-4">
+                                                        {/* Y 체크박스 */}
+                                                        <label className="flex cursor-pointer items-center gap-2">
+                                                            <input
+                                                                type="checkbox"
+                                                                className="form-checkbox"
+                                                                checked={formData.showFlag === 'Y'}
+                                                                onChange={() => setFormData({ ...formData, showFlag: 'Y' })}
+                                                            />
+                                                            <span>예</span>
+                                                        </label>
+
+                                                        {/* N 체크박스 */}
+                                                        <label className="flex cursor-pointer items-center gap-2">
+                                                            <input
+                                                                type="checkbox"
+                                                                className="form-checkbox"
+                                                                checked={formData.showFlag === 'N'}
+                                                                onChange={() => setFormData({ ...formData, showFlag: 'N' })}
+                                                            />
+                                                            <span>아니오</span>
+                                                        </label>
+                                                    </div>
                                                 </div>
 
                                                 <div className="mb-5 gap-5 sm:flex md:gap-10">
@@ -624,7 +662,10 @@ const AnnouncementListTable = () => {
                                                         공지사항 상세
                                                     </label>
                                                     <div className="flex-1 bg-white p-2">
-                                                        <DEXT5Editor id="my-editor" initData={formData.content} />
+                                                        <DEXT5Editor 
+                                                            id="content"
+                                                            initData={formData.content} 
+                                                        />
                                                     </div>
                                                 </div>
 

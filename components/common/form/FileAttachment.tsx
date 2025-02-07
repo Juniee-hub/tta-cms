@@ -12,6 +12,7 @@ interface FileAttachmentProps {
     onFileRemove: (file: FileType | File) => void;
     onDeleteIdChange: (deleteFileIds: string) => void;
     accept?: string;
+    selectedFilesCount: number;
 }
 
 const FileAttachment = ({
@@ -21,7 +22,8 @@ const FileAttachment = ({
     onFileAdd,
     onFileRemove,
     onDeleteIdChange,
-    accept = '.pdf, .docx'
+    accept = '.pdf, .docx',
+    selectedFilesCount = 0
 }: FileAttachmentProps) => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -88,7 +90,7 @@ const FileAttachment = ({
                         type="text"
                         id="attachment"
                         placeholder="현재 등록된 파일이 없습니다."
-                        value={displayValue}
+                        value={`${selectedFilesCount}개의 파일이 등록되었습니다.`}
                         readOnly
                         className="form-input rounded-l-none"
                     />

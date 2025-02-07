@@ -57,7 +57,11 @@ export function BaseForm<T extends z.ZodType>({
             const processedData = Object.entries(data).reduce((acc, [key, value]) => {
                 const fieldConfig = fieldConfigs[key];
 
-                if(fieldConfig?.type === 'date') {
+                if (key === 'content') {
+                    // DEXT5 에디터의 내용을 직접 가져옴
+                    const editorContent = (window as any).DEXT5.getBodyValue('content');
+                    acc[key] = editorContent || '';
+                } else if(fieldConfig?.type === 'date') {
                     acc[key] = value;
                 } else if (fieldConfig?.type === 'file') {
                     const fileInput = e.currentTarget.querySelector(`[name="${key}"]`) as HTMLInputElement;
@@ -80,8 +84,6 @@ export function BaseForm<T extends z.ZodType>({
                 return acc;
             }, {} as Record<string, any>);
 
-            // console.log(processedData);
-
             const validatedData = schema.parse(processedData);
             setErrors({});
             await onSubmit(validatedData);
@@ -91,7 +93,6 @@ export function BaseForm<T extends z.ZodType>({
                 error.errors.forEach((err) => {
                     if (err.path.length > 0) {
                         const fieldName = err.path[0].toString();
-                        // const fieldConfig = fieldConfigs[fieldName];
                         formattedErrors[fieldName] = err.message;
                     }
                 });

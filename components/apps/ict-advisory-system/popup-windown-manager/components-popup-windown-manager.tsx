@@ -124,6 +124,9 @@ const PopupWindownManagerListTable = () => {
     }
 
     const createPopupWindow = async () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+
         const request: CreatePopupWindowRequestDTO = {
             siteCodeId: formData.siteCodeId,
             title: formData.title,
@@ -150,6 +153,9 @@ const PopupWindownManagerListTable = () => {
     }   
 
     const updatePopupWindow = async () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+
         const request: UpdatePopupWindowRequestDTO = {
             popupId: formData.popupId,
             title: formData.title,
@@ -238,24 +244,24 @@ const PopupWindownManagerListTable = () => {
         }
     };
     
-    useEffect(() => {
-        let previousContent = '';
-        // Function to capture value on changes
-        const handleValueChange = () => {
-            const content = (window as any).DEXT5?.getBodyValue('my-editor');
-            if (content !== previousContent) {
-                previousContent = content; // Update the previous content
-                setFormData((prev) => ({ ...prev, content }));
-            }
-        };
+    // useEffect(() => {
+    //     let previousContent = '';
+    //     // Function to capture value on changes
+    //     const handleValueChange = () => {
+    //         const content = (window as any).DEXT5?.getBodyValue('content');
+    //         if (content !== previousContent) {
+    //             previousContent = content; // Update the previous content
+    //             setFormData((prev) => ({ ...prev, content }));
+    //         }
+    //     };
 
-        // Add a periodic check to simulate `onChange`
-        const interval = setInterval(() => {
-            handleValueChange();
-        }, 500);
+    //     // Add a periodic check to simulate `onChange`
+    //     const interval = setInterval(() => {
+    //         handleValueChange();
+    //     }, 500);
 
-        return () => clearInterval(interval); // Clean up on unmount
-    }, []);
+    //     return () => clearInterval(interval); // Clean up on unmount
+    // }, []);
 
     useEffect(() => {
         const loadImage = async () => {
@@ -729,7 +735,7 @@ const PopupWindownManagerListTable = () => {
                                             <label className="w-full md:w-32 font-medium mb-1 md:mb-0 text-center">내용</label>
                                             <div className='flex gap-4 md:flex-1'>
                                                 <DEXT5Editor
-                                                    id="my-editor" 
+                                                    id="content" 
                                                     initData={formData.content} 
                                                 />
                                             </div>

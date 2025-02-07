@@ -208,6 +208,9 @@ const DataRoomListTable = () => {
 
     // 등록 및 수정
     const fetchCreateRepository = async () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+
         const request = {
             siteCodeId: 4,
             boardType: 15,
@@ -229,6 +232,9 @@ const DataRoomListTable = () => {
 
     
     const fetchUpdateRepository = async () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+
         const request = {
             boardId: formData.boardId,
             mainCate: formData.mainCate,
@@ -276,22 +282,6 @@ const DataRoomListTable = () => {
         setMainCateId(Number(menuTabs[0].mainCate));
         setSubCateId(0);
     };
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     useEffect(() => {
@@ -359,24 +349,24 @@ const DataRoomListTable = () => {
     
 
 
-    useEffect(() => {
-        let previousContent = '';
-        // Function to capture value on changes
-        const handleValueChange = () => {
-            const content = (window as any).DEXT5?.getBodyValue('my-editor');
-            if (content !== previousContent) {
-                previousContent = content; // Update the previous content
-                setFormData((prev) => ({ ...prev, content }));
-            }
-        };
+    // useEffect(() => {
+    //     let previousContent = '';
+    //     // Function to capture value on changes
+    //     const handleValueChange = () => {
+    //         const content = (window as any).DEXT5?.getBodyValue('content');
+    //         if (content !== previousContent) {
+    //             previousContent = content; // Update the previous content
+    //             setFormData((prev) => ({ ...prev, content }));
+    //         }
+    //     };
 
-        // Add a periodic check to simulate `onChange`
-        const interval = setInterval(() => {
-            handleValueChange();
-        }, 500);
+    //     // Add a periodic check to simulate `onChange`
+    //     const interval = setInterval(() => {
+    //         handleValueChange();
+    //     }, 500);
 
-        return () => clearInterval(interval); // Clean up on unmount
-    }, []);
+    //     return () => clearInterval(interval); // Clean up on unmount
+    // }, []);
 
 
 
@@ -861,7 +851,7 @@ const DataRoomListTable = () => {
                                                         내용
                                                     </label>
                                                     <DEXT5Editor 
-                                                        id="my-editor" 
+                                                        id="content" 
                                                         initData={formData.content} 
                                                     />
                                                 </div>

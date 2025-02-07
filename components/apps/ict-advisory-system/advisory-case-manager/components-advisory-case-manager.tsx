@@ -144,6 +144,9 @@ const AdvisoryCaseManagerListTable = () => {
     };
 
     const createCase = async () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+
         const request = {
             compName: formData.compName,
             createdDate: formData.createdDate,
@@ -161,6 +164,8 @@ const AdvisoryCaseManagerListTable = () => {
     };
 
     const updateCase = async () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
 
         const request = {
             caseId: formData.caseId,
@@ -285,24 +290,24 @@ const AdvisoryCaseManagerListTable = () => {
         return pages;
     };
 
-    useEffect(() => {
-        let previousContent = '';
-        // Function to capture value on changes
-        const handleValueChange = () => {
-            const content = (window as any).DEXT5?.getBodyValue('my-editor');
-            if (content !== previousContent) {
-                previousContent = content; // Update the previous content
-                setFormData((prev) => ({ ...prev, content }));
-            }
-        };
+    // useEffect(() => {
+    //     let previousContent = '';
+    //     // Function to capture value on changes
+    //     const handleValueChange = () => {
+    //         const content = (window as any).DEXT5?.getBodyValue('content');
+    //         if (content !== previousContent) {
+    //             previousContent = content; // Update the previous content
+    //             setFormData((prev) => ({ ...prev, content }));
+    //         }
+    //     };
 
-        // Add a periodic check to simulate `onChange`
-        const interval = setInterval(() => {
-            handleValueChange();
-        }, 500);
+    //     // Add a periodic check to simulate `onChange`
+    //     const interval = setInterval(() => {
+    //         handleValueChange();
+    //     }, 500);
 
-        return () => clearInterval(interval); // Clean up on unmount
-    }, []);
+    //     return () => clearInterval(interval); // Clean up on unmount
+    // }, []);
 
     return (
         <div className="panel mt-6">
@@ -907,7 +912,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                 </label>
                                                 <div className="flex-1 bg-white p-2">
                                                     <DEXT5Editor 
-                                                        id="my-editor" 
+                                                        id="content" 
                                                         initData={formData.content} 
                                                     />
                                                     {!formData.content && (
