@@ -57,9 +57,9 @@ const ComponentsFaqList = () => {
     //     columnAccessor: 'id',
     //     direction: 'asc',
     // });
-    const [delBoardId, setDelBoardId] = useState<number>(0);
-    const [checkmodal, setModalCheck] = useState(false);
-    const [deletemode, setDeleteMode] = useState(false);
+    // const [delBoardId, setDelBoardId] = useState<number>(0);
+    // const [checkmodal, setModalCheck] = useState(false);
+    // const [deletemode, setDeleteMode] = useState(false);
     const [createmode, setCreateMode] = useState(false);
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
@@ -73,7 +73,7 @@ const ComponentsFaqList = () => {
     const [faqClasses, setFaqClasses] = useState<any>([]); // FAQ Class 목록 상태
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
-        setDeleteMode(false);
+        // setDeleteMode(false);
         setCreateMode(false);
 
         if (keyword === '' && searchType !== "createdDate") {
@@ -135,8 +135,8 @@ const ComponentsFaqList = () => {
         }
     };
     const handleDeleteBoard = async (boardId: number) => {
-        setModalCheck(false);
-        setDelBoardId(0);
+        // setModalCheck(false);
+        // setDelBoardId(0);
         try {
             await postDeleteBoard({
                 boardId: boardId,
@@ -200,7 +200,7 @@ const ComponentsFaqList = () => {
     }, [faqClasses, handleGetBoard, postGetAnswers]);
 
     const openAddBoard = () => {
-        setModalCheck(false);
+        // setModalCheck(false);
         setAddContactModal(!addContactModal);
         setParams(JSON.parse(JSON.stringify(defaultParams)));
     };
@@ -211,9 +211,9 @@ const ComponentsFaqList = () => {
     };
 
     const handleAdd = async (data: FaqFormType) => {
-        setModalCheck(false);
+        // setModalCheck(false);
         setAddContactModal(!addContactModal);
-        setDeleteMode(false);
+        // setDeleteMode(false);
         setCreateMode(false);
 
         try {
@@ -234,8 +234,8 @@ const ComponentsFaqList = () => {
     };
 
     const handleEdit = async (data: FaqFormType) => {
-        setModalCheck(false);
-        setDeleteMode(false);
+        // setModalCheck(false);
+        // setDeleteMode(false);
         setCreateMode(false);
 
         try {
@@ -441,7 +441,8 @@ const ComponentsFaqList = () => {
                             title: '삭제',
                             sortable: false,
                             render: ({ boardId }: any) => (
-                                <button onClick={() => { setDeleteMode(true); setModalCheck(true); setDelBoardId(boardId); } } className="btn btn-danger mx-auto">
+                                // <button onClick={() => { setDeleteMode(true); setModalCheck(true); setDelBoardId(boardId); handleDeleteBoard(boardId); } } className="btn btn-danger mx-auto">
+                                <button onClick={() => { handleDeleteBoard(boardId); } } className="btn btn-danger mx-auto">
                                     삭제
                                 </button>
                             ),

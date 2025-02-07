@@ -68,6 +68,9 @@ const ComponentsFaqRegister = ({
     const handleSubmit = async (data: FaqFormType) => {
         try {
             await onSubmit(data);
+            setFormData({});
+            setErrors({});
+            onClose();
         } catch (error) {
             console.error('Form submission error:', error);
         }
@@ -100,7 +103,7 @@ const ComponentsFaqRegister = ({
 
     return (
         <Transition appear show={isOpen} as={Fragment}>
-            <Dialog as="div" open={isOpen} onClose={onClose} className="relative z-50">
+            <Dialog as="div" open={isOpen} onClose={() => { onClose(); setFormData({}); setErrors({}); }} className="relative z-50">
                 <Transition.Child
                     as={Fragment}
                     enter="ease-out duration-300"
