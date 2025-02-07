@@ -337,16 +337,8 @@ const PopUpsListTable = () => {
                                 // sortable: true,
                                 textAlign: 'center',
                                 render: (record: PopupInfo) => {
-                                    const startDate = new Date(record.createdDate).toLocaleDateString('ko-KR', {
-                                        year: 'numeric',
-                                        month: '2-digit',
-                                        day: '2-digit',
-                                    });
-                                    const endDate = new Date(record.endDate).toLocaleDateString('ko-KR', {
-                                        year: 'numeric',
-                                        month: '2-digit',
-                                        day: '2-digit',
-                                    });
+                                    const startDate = new Date(record.createdDate).toISOString().split('T')[0];
+                                    const endDate = new Date(record.endDate).toISOString().split('T')[0];
                                     return <span>{`${startDate} ~ ${endDate}`}</span>;
                                 },
                             },

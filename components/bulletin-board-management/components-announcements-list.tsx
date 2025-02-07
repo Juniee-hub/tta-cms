@@ -296,16 +296,16 @@ const ComponentsAnnouncementsList = () => {
                     highlightOnHover
                     minHeight={250}
                     withTableBorder={true}
-                    paginationWithEdges
-                    paginationActiveBackgroundColor="blue"
-                    getPaginationControlProps={(control) => ({
-                        onClick: () => {
-                            if (control === 'first') setPage(1);
-                            else if (control === 'last') setPage(Math.ceil(noticeSiteShows.length / pageSize));
-                            else if (control === 'previous') setPage(page - 1);
-                            else if (control === 'next') setPage(page + 1);
-                        }
-                    })}        
+                    // paginationWithEdges
+                    // paginationActiveBackgroundColor="blue"
+                    // getPaginationControlProps={(control) => ({
+                    //     onClick: () => {
+                    //         if (control === 'first') setPage(1);
+                    //         else if (control === 'last') setPage(Math.ceil(noticeSiteShows.length / pageSize));
+                    //         else if (control === 'previous') setPage(page - 1);
+                    //         else if (control === 'next') setPage(page + 1);
+                    //     }
+                    // })}        
                 />
             </div>
 

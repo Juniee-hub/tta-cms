@@ -62,7 +62,8 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
 
     // Refs
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const masterId = parseInt(params.id);
+    const masterId = parseInt(params.id.split('-')[0]);
+
     // Form Data
     const defaultFormDataDetails: RoadmapsDetailsDTO = {
         masterId: masterId,
@@ -208,6 +209,10 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     const handleRegisterClickDetail = () => {
+        setFormDataDetails((prev) => ({
+            ...prev,
+            version: Number(params.id.split('-')[1]) || 0,
+        }));
         setSelectedRowDetail(null);
         setSelectedDate(undefined);
         setIsEditDetail(false);
@@ -445,19 +450,22 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                         {
                             accessor: 'rowNum',
                             title: 'NO',
+                            width: 120,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'version',
-                            title: 'Ver.',
+                            title: '버전',
+                            width: 120,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'title',
                             title: <div style={{ textAlign: 'center' }}>제목</div>,
+                            width: 400,
                             render: (row: RoadmapsDetails) => (
                                 <div
-                                    className="cursor-pointer text-primary hover:text-blue-600"
+                                    className="cursor-pointer text-primary hover:text-blue-600 break-words whitespace-normal"
                                     onClick={() => {
                                         handleEditClickDetail(row);
                                     }}
@@ -470,27 +478,28 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                         {
                             accessor: 'publishedDate',
                             title: '발행일',
+                            width: 120,
                             textAlign: 'center',
                             render: ({ publishedDate }) =>
-                                new Date(publishedDate).toLocaleDateString('ko-KR', {
-                                    year: 'numeric',
-                                    month: '2-digit',
-                                }),
+                                new Date(publishedDate).toISOString().slice(0, 7), // 'YYYY-MM' 형식
                         },
                         {
                             accessor: 'writer',
                             title: '저자',
+                            width: 120,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'downloadCount',
                             title: '다운수',
+                            width: 120,
                             textAlign: 'center',
                             render: ({ downloadCount }) => (downloadCount || 0).toLocaleString(),
                         },
                         {
                             accessor: 'detailId',
                             title: 'PDF보기',
+                            width: 120,
                             render: ({ detailId }) => (
                                 <div className="flex justify-center">
                                     <button onClick={() => handlePDFView(detailId)}>
@@ -503,6 +512,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                         {
                             accessor: 'detailId',
                             title: '파일',
+                            width: 120,
                             render: ({ detailId }) => (
                                 <div className="flex cursor-pointer justify-center" onClick={() => handleDownloadClick(detailId)}>
                                     <IconPdf />
@@ -640,14 +650,14 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                             <form>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                        Ver.
+                                                        버전
                                                     </label>
                                                     <input
                                                         id="version"
                                                         type="text"
                                                         className="form-input"
                                                         placeholder={`${new Date().getFullYear() + 1}`}
-                                                        value={isEditDetail ? formDataDetails.version : new Date().getFullYear() + 1}
+                                                        value={formDataDetails.version || new Date().getFullYear() + 1}
                                                         disabled
                                                     />
                                                 </div>
@@ -658,11 +668,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                     <input
                                                         type="text"
                                                         className="form-input"
-                                                        value={new Date(formDataDetails.publishedDate).toLocaleDateString('ko-KR', {
-                                                            year: 'numeric',
-                                                            month: '2-digit', 
-                                                            day: '2-digit'
-                                                        })}
+                                                        value={new Date(formDataDetails.publishedDate).toISOString().split('T')[0]}
                                                         readOnly
                                                     />
                                                 </div>

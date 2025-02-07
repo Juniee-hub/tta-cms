@@ -396,16 +396,7 @@ const ComponentsQAndAList = () => {
                                 textAlign: 'center',
                                 render: ({ createdDate }: any) => {
                                     const date = new Date(createdDate);
-                                    return date
-                                        .toLocaleDateString('ko-KR', {
-                                            year: 'numeric',
-                                            month: '2-digit',
-                                            day: '2-digit',
-                                        })
-                                        .split('.')
-                                        .slice(0, 3)
-                                        .join('-')
-                                        .trim();
+                                    return date.toISOString().split('T')[0];
                                 },
                             },
                             {

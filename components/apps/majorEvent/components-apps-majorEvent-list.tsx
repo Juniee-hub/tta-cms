@@ -399,16 +399,8 @@ const MajorEventListTable = () => {
                                                          // sortable: true,
                                                         textAlign: 'center',
                                                         render: (record: StdSchedule) => {
-                                                            const startDate = new Date(record.startDate).toLocaleDateString('ko-KR', {
-                                                                year: 'numeric',
-                                                                month: '2-digit',
-                                                                day: '2-digit',
-                                                            });
-                                                            const endDate = new Date(record.endDate).toLocaleDateString('ko-KR', {
-                                                                year: 'numeric',
-                                                                month: '2-digit',
-                                                                day: '2-digit',
-                                                            });
+                                                            const startDate = new Date(record.startDate).toISOString().split('T')[0];
+                                                            const endDate = new Date(record.endDate).toISOString().split('T')[0];
                                                             return <span>{`${startDate} ~ ${endDate}`}</span>;
                                                         },
                                                     },

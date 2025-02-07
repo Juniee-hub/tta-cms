@@ -2,8 +2,7 @@
 import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
-import { Roadmaps, Roadmap, RoadmapsDetails, CodeIdResponse } from '@/types/icts/types';
-import { RoadmapRequestCreateDTO } from '@/types/parameters';
+import { Roadmaps, Roadmap, CodeIdResponse } from '@/types/icts/types';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { DataTable } from 'mantine-datatable';
@@ -262,7 +261,7 @@ const RoadmapStrategyMapList = () => {
     };
 
     const handleRowClick = (row: Roadmaps) => {
-        window.location.href = `/apps/roadmap-strategymap/${row.masterId}`;
+        window.location.href = `/apps/roadmap-strategymap/${row.masterId}-${row.version}`;
     };
 
     const resetFormData = () => {
@@ -356,8 +355,8 @@ const RoadmapStrategyMapList = () => {
                         columns={[
                             {
                                 accessor: 'fileApi',
-                                width: 120,
                                 title: '이미지',
+                                width: 120,
                                 textAlign: 'center',
                                 render: ({ fileApi, title }: Roadmaps) => {
                                     const base64Image = useBase64Image(fileApi); // custom hook?
@@ -375,44 +374,53 @@ const RoadmapStrategyMapList = () => {
                             },
                             {
                                 accessor: 'version',
-                                title: 'Ver.',
+                                title: '버전',
                                 width: 120,
                                 textAlign: 'center',
-                                render: ({ version }) => `Ver. ${version}`,
+                                render: ({ version }) => `${version}`,
                             },
                             {
                                 accessor: 'title',
                                 title: <div style={{ textAlign: 'center' }}>제목</div>,
+                                width: 400,
+                                textAlign: 'left',
                                 render: (row) => (
                                     <div 
-                                        className="cursor-pointer font-bold text-primary hover:text-blue-700" 
+                                        className="cursor-pointer font-bold text-primary hover:text-blue-700 break-words whitespace-normal" 
                                         onClick={() => handleRowClick(row)}
                                     >
                                         {row.title}
                                     </div>
                                 ),
-                                textAlign: 'left',
                             },
                             {
                                 accessor: 'publishedDate',
                                 title: '발행일',
-                                render: ({ publishedDate }) =>
-                                    new Date(publishedDate).toLocaleDateString('ko-KR', {
-                                        year: 'numeric',
-                                        month: '2-digit',
-                                        day: '2-digit',
-                                    }),
+                                width: 120,
                                 textAlign: 'center',
+                                render: ({ publishedDate }) => 
+                                    new Date(publishedDate).toISOString().split('T')[0], // 'YYYY-MM-DD' 형식으로 변환
+                            },
+                            {
+                                accessor: 'activeFlag',
+                                title: '발행여부',
+                                width: 120,
+                                textAlign: 'center',
+                                render: (row: Roadmaps) => 
+                                    <div className="text-center">
+                                        {row.activeFlag === 'Y' ? '발행' : '미발행'}
+                                    </div>,
                             },
                             {
                                 accessor: 'edit',
                                 title: '수정',
+                                width: 120,
+                                textAlign: 'center',
                                 render: (record: Roadmaps) => (
                                     <button type="button" className="btn btn-success mx-auto" onClick={() => { HandleRoadmap(record.masterId); handleEditClick(); }}>
                                         수정
                                     </button>
                                 ),
-                                textAlign: 'center',
                             },
                         ]}
                         totalRecords={totalRecords}
@@ -474,7 +482,7 @@ const RoadmapStrategyMapList = () => {
                                             <form>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0" htmlFor="version">
-                                                        Ver.
+                                                        버전
                                                     </label>
                                                     <input 
                                                         id="version" 

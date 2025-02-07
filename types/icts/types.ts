@@ -6,6 +6,7 @@ export interface Roadmaps {
     title: string;
     publishedDate: string;
     fileApi: string;
+    activeFlag: string;
 }
 
 export interface Roadmap {
@@ -104,6 +105,7 @@ export interface Utilizationmaps {
     version: number;
     title: string;
     publishedDate: string;
+    activeFlag: string;
 }
 
 export interface UtilizationmapsResponse {
@@ -165,6 +167,8 @@ export interface UtilizationmapDetailResponse {
     writer: string;
     department: string;
     fileName: string | null;
+    fileViewerApi: string;
+    fileDownloadApi: string;
 }
 
 export interface DataModelsResponse {

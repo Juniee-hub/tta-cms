@@ -37,7 +37,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     const [isEditDetail, setIsEditDetail] = useState(false);
     const [file, setFile] = useState<any>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const masterId = parseInt(params.id);
+    const masterId = parseInt(params.id.split('-')[0]);
 
     const [utilizationmapsData, setUtilizationmapsData] = useState({
         masterId: 0,
@@ -174,7 +174,10 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             const data = await getDetailUtilizationmaps({
                 detailId: detailId,
             });
-            setDetailFormData(data);
+            setDetailFormData({
+                ...data,
+                masterId: masterId
+            });
         } catch (error) {
             console.error('Error fetching details:', error);
         }
@@ -219,8 +222,12 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     const openAddDialogDetail = () => {
-        setCreateMode(true);
         setDetailFormData(defaultDetailFormData);
+        setDetailFormData((prev) => ({
+            ...prev,
+            version: Number(params.id.split('-')[1]) || 0,
+        }));
+        setCreateMode(true);
         setFile(null);
         setIsEditDetail(false);
         setShowDialogDetail(true);
@@ -421,24 +428,27 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                         {
                             accessor: 'rowNum',
                             title: 'NO',
-                            width: '5%',
+                            width: 120,
                             textAlign: 'center',
                             render: ({ rowNum }) => <div className="text-center">{rowNum}</div>,
                         },
                         {
                             accessor: 'version',
-                            title: 'Ver.',
-                            width: '10%',
+                            title: '버전',
+                            width: 120,
                             textAlign: 'center',
-                            render: ({ version }) => <div className="text-center">{version}</div>,
+                            render: ({ version }) => `${version}`,
                         },
                         {
                             accessor: 'title',
                             title: <div style={{ textAlign: 'center' }}>제목</div>,
                             textAlign: 'left',
-                            // width: '50%',
+                            width: 400,
                             render: (row: any) => (
-                                <div className="cursor-pointer text-primary hover:text-blue-600" onClick={() => openEditDialogDetail(row)}>
+                                <div
+                                    className="cursor-pointer text-primary hover:text-blue-600 break-words whitespace-normal"
+                                    onClick={() => openEditDialogDetail(row)}
+                                >
                                     {row.title}
                                 </div>
                             ),
@@ -446,36 +456,32 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                         {
                             accessor: 'publishedDate',
                             title: '발행일',
-                            width: '20%',
+                            width: 120,
                             textAlign: 'center',
                             render: ({ publishedDate }) => (
                                 <div className="text-center">
-                                    {new Date(publishedDate).toLocaleDateString('ko-KR', {
-                                        year: 'numeric',
-                                        month: '2-digit',
-                                        day: '2-digit',
-                                    })}
+                                    {new Date(publishedDate).toISOString().split('T')[0]}
                                 </div>
                             ),
                         },
                         {
                             accessor: 'writer',
                             title: '저자',
-                            width: '10%',
+                            width: 120,
                             textAlign: 'center',
                             render: ({ writer }) => <div className="text-center">{writer}</div>,
                         },
                         {
                             accessor: 'downloadCount',
                             title: '다운수',
-                            width: '10%',
+                            width: 120,
                             textAlign: 'center',
                             render: ({ downloadCount }) => <div className="text-center">{downloadCount}</div>,
                         },
                         {
                             accessor: 'pdf',
                             title: 'PDF보기',
-                            width: 100,
+                            width: 120,
                             textAlign: 'center',
                             render: (row) => (
                                 <div className="flex justify-center">
@@ -490,7 +496,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                         {
                             accessor: 'file',
                             title: '파일',
-                            width: 100,
+                            width: 120,
                             textAlign: 'center',
                             render: (row) => (
                                 <div className="flex cursor-pointer justify-center">

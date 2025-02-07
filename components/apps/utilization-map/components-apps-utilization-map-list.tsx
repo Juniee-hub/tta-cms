@@ -251,7 +251,7 @@ const UtilizationMap = () => {
             masterId: row.masterId
         }));
 
-        router.push(`/apps/utilization-map/${row.masterId}`); // 새로운 페이지로 이동
+        router.push(`/apps/utilization-map/${row.masterId}-${row.version}`); // 새로운 페이지로 이동
 
     };
 
@@ -313,34 +313,52 @@ const UtilizationMap = () => {
                         className="table-hover whitespace-nowrap"
                         records={utilizationmaps}
                         columns={[
-                            { accessor: 'rowNum', title: 'No.', textAlign: 'center', width: '5%' },
-                            { accessor: 'version', title: '버전', textAlign: 'center', width: '10%' },
+                            { 
+                                accessor: 'rowNum', 
+                                title: 'No.', 
+                                width: 120,
+                                textAlign: 'center', 
+                            },
+                            { 
+                                accessor: 'version', 
+                                title: '버전', 
+                                width: 120,
+                                textAlign: 'center', 
+                            },
                             {
                                 accessor: 'title',
                                 title: <div style={{ textAlign: 'center' }}>제목</div>,
+                                width: 400,
                                 render: (row) => (
-                                    <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => handleTitleClick(row)}>
+                                    <div className="cursor-pointer font-bold text-primary hover:text-blue-700 break-words whitespace-normal" onClick={() => handleTitleClick(row)}>
                                         {row.title}
                                     </div>
                                 ),
                                 textAlign: 'left',
-                                width: '50%'
                             },
                             {
                                 accessor: 'publishedDate', 
                                 title: '발행일',
+                                width: 120,
                                 textAlign: 'center',
-                                width: '20%',
                                 render: ({ publishedDate }) =>
-                                    new Date(publishedDate).toLocaleDateString('ko-KR', {
-                                        year: 'numeric',
-                                        month: '2-digit',
-                                        day: '2-digit',
-                                    }),
+                                    new Date(publishedDate).toISOString().split('T')[0], // 'YYYY-MM-DD' 형식으로 변환
+                            },
+                            {
+                                accessor: 'activeFlag',
+                                title: '발행여부',
+                                width: 120,
+                                textAlign: 'center',
+                                render: (row: Utilizationmaps) => 
+                                    <div className="text-center">
+                                        {row.activeFlag === 'Y' ? '발행' : '미발행'}
+                                    </div>,
                             },
                             {
                                 accessor: 'edit',
                                 title: '수정',
+                                width: 120,
+                                textAlign: 'center',
                                 render: (record: Utilizationmaps) => (
                                     <button
                                         type="button"
@@ -352,8 +370,6 @@ const UtilizationMap = () => {
                                         수정
                                     </button>
                                 ),
-                                textAlign: 'center',
-                                width: '15%'
                             },
                         ]}
                         totalRecords={totalRecords}
@@ -448,11 +464,7 @@ const UtilizationMap = () => {
                                                                 }));
                                                             }
                                                         }}
-                                                        placeholder={new Date().toLocaleDateString('ko-KR', {
-                                                            year: 'numeric',
-                                                            month: '2-digit',
-                                                            day: '2-digit'
-                                                        })}
+                                                        placeholder={new Date().toISOString().split('T')[0]}
                                                     />
                                                 </div>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
