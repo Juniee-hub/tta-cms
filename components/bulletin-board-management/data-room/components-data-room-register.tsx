@@ -45,21 +45,16 @@ const ComponentsDataRoomRegister = ({
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const fileList = e.target.files;
         if (fileList && fileList.length > 0) {
-            const newFile = fileList[0];
-            setFiles(prevFiles => [...prevFiles, newFile]);
-            setSelectedFileNames(prevNames => [...prevNames, newFile.name]);
+            const newFiles = Array.from(fileList);
+            const updatedFiles = [...files, ...newFiles];
+            setFiles(updatedFiles);
+            setSelectedFileNames(prevNames => [...prevNames, ...newFiles.map(file => file.name)]);
             
-            const fileData = files.map(file => ({
+            const fileData = updatedFiles.map(file => ({
                 fileName: file.name,
                 fileSize: file.size,
                 file: file
             }));
-            
-            fileData.push({
-                fileName: newFile.name,
-                fileSize: newFile.size,
-                file: newFile
-            });
 
             setFormData(prev => ({
                 ...prev,
@@ -108,7 +103,7 @@ const ComponentsDataRoomRegister = ({
             files: {
                 type: 'file',
                 accept: '.pdf',
-                multiple: false,
+                multiple: true,
                 label: '첨부파일',
                 files: formData.files,
                 'data-files': JSON.stringify(formData.files),

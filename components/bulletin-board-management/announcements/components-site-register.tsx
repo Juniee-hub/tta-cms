@@ -48,24 +48,27 @@ const ComponentsSiteRegister = ({
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const fileList = e.target.files;
         if (fileList && fileList.length > 0) {
-            // 새로운 파일로 대체 (최대 1개)
-            const newFiles = Array.from(fileList).slice(0, 1);
+            // 여러 파일을 배열로 변환
+            const newFiles = Array.from(fileList);
             setFiles(newFiles);
-            setSelectedFileName(newFiles[0].name);
-            const fileData = [{
-                fileName: newFiles[0].name,
-                fileSize: newFiles[0].size,
-                file: newFiles[0]
-            }] 
+            // 파일 이름들을 콤마로 구분하여 표시
+            setSelectedFileName(newFiles.map(file => file.name).join(', '));
+            
+            const fileData = newFiles.map(file => ({
+                fileName: file.name,
+                fileSize: file.size,
+                file: file
+            }));
+
             setFormData(prev => ({
                 ...prev,
                 files: fileData
             }));
-            // Zod 검증을 위해 files 필드의 값을 설정
+
             if (fileDisplayRef.current) {
                 fileDisplayRef.current.setAttribute('data-files', JSON.stringify(fileData));
             }
-            // 에러 메시지 제거
+
             setErrors(prev => {
                 const { files: _, ...rest } = prev;
                 return rest;
@@ -105,7 +108,7 @@ const ComponentsSiteRegister = ({
             files: {
                 type: 'file',
                 accept: '.pdf',
-                multiple: false,
+                multiple: true,
                 label: '첨부파일',
                 files: formData.files,
                 'data-files': JSON.stringify(formData.files),

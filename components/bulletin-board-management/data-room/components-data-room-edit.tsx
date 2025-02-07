@@ -40,8 +40,8 @@ const ComponentsDataRoomEdit = ({
         }));
     };
 
-    const handleFileAdd = (file: File) => {
-        setNewFiles(prev => [...prev, file]);
+    const handleFileAdd = (files: File[]) => {
+        setNewFiles(prev => [...prev, ...files]);
     };
 
     const handleFileRemove = (file: any) => {

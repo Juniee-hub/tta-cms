@@ -40,10 +40,11 @@ const ComponentsAnnouncementsEdit = ({
         }));
     };
 
-    const handleFileAdd = (file: File) => {
-        setNewFiles(prev => [...prev, file]);
+    const handleFileAdd = (files: FileList | File[]) => {
+        const fileArray = Array.from(files); // FileList를 배열로 변환
+        setNewFiles(prev => [...prev, ...fileArray]);
     };
-
+    
     const handleFileRemove = (file: any) => {
         if (file instanceof File) {
             setNewFiles(prev => prev.filter(f => f !== file));
