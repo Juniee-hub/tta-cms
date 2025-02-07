@@ -8,7 +8,7 @@ interface FileAttachmentProps {
     files: FileType[];
     newFiles: File[];
     deleteFileIds: string;
-    onFileAdd: (file: File) => void;
+    onFileAdd: (files: File[]) => void;
     onFileRemove: (file: FileType | File) => void;
     onDeleteIdChange: (deleteFileIds: string) => void;
     accept?: string;
@@ -32,9 +32,10 @@ const FileAttachment = ({
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const selectedFile = e.target.files?.[0];
-        if (selectedFile) {
-            onFileAdd(selectedFile);
+        const selectedFiles = e.target.files;
+        if (selectedFiles && selectedFiles.length > 0) {
+            const filesArray = Array.from(selectedFiles);
+            onFileAdd(filesArray);
             if (fileInputRef.current) {
                 fileInputRef.current.value = '';
             }
@@ -78,6 +79,7 @@ const FileAttachment = ({
                     <input 
                         ref={fileInputRef} 
                         type="file" 
+                        multiple
                         accept={accept} 
                         onChange={handleFileChange} 
                         className="hidden" 
