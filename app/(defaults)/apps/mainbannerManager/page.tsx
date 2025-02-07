@@ -3,7 +3,7 @@ import MainBannerListTable from '@/components/apps/mainbannerManager/components-
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Top Manager List',
+    title: 'TTA CMS',
 };
 
 const MainBannerManagerList = () => {

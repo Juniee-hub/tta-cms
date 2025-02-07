@@ -9,8 +9,8 @@ import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
     title: {
-        template: '%s | TTA PORTAL & STRATEGY',
-        default: 'TTA PORTAL & STRATEGY',
+        template: '%s',
+        default: '',
     },
 };
 // const nunito = Nunito({

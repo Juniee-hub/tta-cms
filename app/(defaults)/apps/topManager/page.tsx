@@ -2,7 +2,7 @@ import TopManagerListTable from '@/components/apps/topManager/components-apps-To
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Top Manager List',
+    title: 'TTA CMS',
 };
 
 const TopManagerList = () => {

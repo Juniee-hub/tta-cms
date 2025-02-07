@@ -2,7 +2,7 @@ import TreeMenu from '@/components/apps/menuManager/components-apps-MenuManager-
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Top Manager List',
+    title: 'TTA CMS',
 };
 
 const MenuManagerList = () => {
