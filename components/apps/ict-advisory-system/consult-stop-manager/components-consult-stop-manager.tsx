@@ -271,13 +271,13 @@ const CompanyListTable = () => {
                             {
                                 accessor: 'rowNum',
                                 title: '번호',
-                                sortable: false,
+                                width: 50,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'compName',
                                 title: '업체명',
-                                sortable: false,
+                                width: 150,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
@@ -288,13 +288,13 @@ const CompanyListTable = () => {
                             {
                                 accessor: 'title',
                                 title: <div style={{ textAlign: 'center' }}>자문주제</div>,
-                                sortable: false,
+                                width: 200,
                                 textAlign: 'left',
                             },
                             {
                                 accessor: 'createdDate',
                                 title: '신청일',
-                                sortable: false,
+                                width: 100,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="text-center">
@@ -305,19 +305,19 @@ const CompanyListTable = () => {
                             {
                                 accessor: 'beforeProgressStatusNm',
                                 title: '중단 전 진행상태',
-                                sortable: false,
+                                width: 100,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'expertNm',
                                 title: '전문가',
-                                sortable: false,
+                                width: 100,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'cateNm',
                                 title: '구분',
-                                sortable: false,
+                                width: 100,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="text-center">
@@ -328,7 +328,7 @@ const CompanyListTable = () => {
                             {
                                 accessor: 'activate',
                                 title: '선택',
-                                sortable: false,
+                                width: 50,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="flex items-center justify-center">

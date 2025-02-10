@@ -599,17 +599,28 @@ const SurveyManager = () => {
                         records={recordsData}
                         noRecordsText="등록된 데이터가 없습니다."
                         columns={[
-                            { accessor: 'rowNum', title: '번호', width: 100, textAlign: 'center' },
+                            { 
+                                accessor: 'rowNum', 
+                                title: '번호', 
+                                width: 100, 
+                                textAlign: 'center' 
+                            },
                             { 
                                 accessor: 'categoryName', 
                                 title: '구분', 
-                                width: 150, 
+                                width: 200, 
                                 textAlign: 'center'
                             },
-                            { accessor: 'activeFlag', title: '활성 여부', width: 150, textAlign: 'center' },
+                            { 
+                                accessor: 'activeFlag', 
+                                title: '활성 여부', 
+                                width: 150, 
+                                textAlign: 'center' 
+                            },
                             {
                                 accessor: 'surveyName',
                                 title: <div style={{ textAlign: 'center' }}>설문명</div>,
+                                width: 350,
                                 render: (row: SurveysItem) => (
                                     <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
                                         {row.surveyName}
@@ -623,7 +634,7 @@ const SurveyManager = () => {
                                 width: 200,
                                 render: (row: SurveysItem) => (
                                     <button type="button" className="btn btn-success mx-auto" onClick={() => handleViewClick(row)}>
-                                        보기
+                                        수정
                                     </button>
                                 ),
                                 textAlign: 'center',

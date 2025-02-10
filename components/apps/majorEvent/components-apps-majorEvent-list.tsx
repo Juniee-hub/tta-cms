@@ -196,14 +196,14 @@ const MajorEventListTable = () => {
                         {
                             accessor: 'index',
                             title: '순번',
-                            sortable: false,
+                            width: 100,
                             textAlign: 'center',
                             render: (_: StdScheduleSite, index: number) => <span>{index + 1}</span>,
                         },
                         {
                             accessor: 'siteNameKr',
                             title: '사이트명',
-                             // sortable: true,
+                            width: 150,
                             textAlign: 'center',
                             render: (record) => (
                                 <div className="flex justify-center">
@@ -216,12 +216,13 @@ const MajorEventListTable = () => {
                         {
                             accessor: 'showFlag',
                             title: '표출여부',
-                             // sortable: true,
+                            width: 100,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'details',
                             title: '상세',
+                            width: 100,
                             textAlign: 'center',
                             render: (record: StdScheduleSite) => (
                                 <div className="flex justify-center">
@@ -383,22 +384,21 @@ const MajorEventListTable = () => {
                                                 noRecordsText="등록된 데이터가 없습니다."
                                                 columns={[
                                                     {
-                                                        accessor: 'index',
+                                                        accessor: 'rowNum',
                                                         title: '순번',
-                                                        sortable: false,
+                                                        width: 100,
                                                         textAlign: 'center',
-                                                        render: (_: StdSchedule, index: number) => <span>{(page - 1) * pageSize + index + 1}</span>,
                                                     },
                                                     {
                                                         accessor: 'siteNameEng',
                                                         title: '사이트명',
-                                                         // sortable: true,
+                                                        width: 150,
                                                         textAlign: 'center',
                                                     },
                                                     {
                                                         accessor: 'title',
                                                         title: '표출기간',
-                                                         // sortable: true,
+                                                        width: 300,
                                                         textAlign: 'center',
                                                         render: (record: StdSchedule) => {
                                                             const startDate = new Date(record.startDate).toISOString().split('T')[0];
@@ -409,13 +409,14 @@ const MajorEventListTable = () => {
                                                     {
                                                         accessor: 'potShowFlag',
                                                         title: '표출여부',
-                                                         // sortable: true,
+                                                        width: 150,
                                                         textAlign: 'center',
                                                         render: (record) => <span className="font-bold">{record.potShowFlag}</span>,
                                                     },
                                                     {
                                                         accessor: 'details',
                                                         title: '상세',
+                                                        width: 150,
                                                         textAlign: 'center',
                                                         render: (record: StdSchedule) => (
                                                             <div className="flex justify-center">

@@ -285,21 +285,25 @@ const TermsManagerListTable = () => {
                             {
                                 accessor: 'rowNum',
                                 title: '순번',
-                                sortable: false,
+                                width: 150,
                                 textAlign: 'center',
-                                // render: (_: PrivacyPolicy, index: number) => <span>{(page - 1) * pageSize + index + 1}</span>,
                             },
                             {
                                 accessor: 'title',
                                 title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                // sortable: true,
+                                width: 250,
                                 hidden: hideCols.includes('title'),
                                 textAlign: 'left',
+                                render: (record: PrivacyPolicy) => (
+                                    <div className="break-words whitespace-normal text-left">
+                                        {record.title}
+                                    </div>
+                                ),
                             },
                             {
                                 accessor: 'createdDate',
                                 title: '등록일',
-                                // sortable: true,
+                                width: 150,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
                                 render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
@@ -307,7 +311,7 @@ const TermsManagerListTable = () => {
                             {
                                 accessor: 'updatedDate',
                                 title: '수정일',
-                                // sortable: true,
+                                width: 150,
                                 hidden: hideCols.includes('updatedDate'),
                                 textAlign: 'center',
                                 render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
@@ -315,7 +319,7 @@ const TermsManagerListTable = () => {
                             {
                                 accessor: 'edit',
                                 title: '수정',
-                                // sortable: true,
+                                width: 150,
                                 hidden: hideCols.includes('edit'),
                                 textAlign: 'center',
                                 render: (record: PrivacyPolicy) => (

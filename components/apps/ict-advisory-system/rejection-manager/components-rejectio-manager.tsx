@@ -199,43 +199,43 @@ const RejectionManagerListTable = () => {
                             {
                                 accessor: 'rowNum',
                                 title: '번호',
-                                sortable: false,
+                                width: 50,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'name',
                                 title: '성명',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'memberId',
                                 title: '아이디',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'memberType',
                                 title: '회원구분',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'email',
                                 title: '이메일',
-                                sortable: false,
+                                width: 125,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'unsubscribeDate',
                                 title: '수신거부일',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'select',
                                 title: '선택',
-                                sortable: false,
+                                width: 50,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="flex items-center justify-center">

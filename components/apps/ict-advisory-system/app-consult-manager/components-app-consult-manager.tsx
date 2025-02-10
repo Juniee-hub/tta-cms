@@ -696,7 +696,7 @@ const AppConsultManagerListTable = () => {
                         </button>
                     </div>
                     <div className="datatables">
-                        <DataTable
+                        <DataTable<CnsutApps>
                             className="table-hover whitespace-nowrap"
                             records={cnsutAppList}
                             noRecordsText="등록된 데이터가 없습니다."
@@ -704,13 +704,13 @@ const AppConsultManagerListTable = () => {
                                 {
                                     accessor: 'rowNum',
                                     title: '번호',
-                                    sortable: false,
+                                    width: 50,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'compName',
                                     title: '기업명',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                     render: (row) => (
                                         <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
@@ -721,52 +721,52 @@ const AppConsultManagerListTable = () => {
                                 {
                                     accessor: 'applicationTitle',
                                     title: <div style={{ textAlign: 'center' }}>신청주제</div>,
-                                    sortable: false,
+                                    width: 150,
                                     textAlign: 'left',
                                 },
                                 {
                                     accessor: 'createdDate',
                                     title: '신청일',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                     render: (row) => <div className="text-center">{new Date(row.createdDate).toISOString().split('T')[0]}</div>,
                                 },
                                 {
                                     accessor: 'startDate',
                                     title: '자문일',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                     render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
                                 },
                                 {
                                     accessor: 'statusNm',
                                     title: '신청상태',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'progressStatusNm',
                                     title: '진행상태',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'scheduleCnt',
                                     title: '자문횟수',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'cateNm',
                                     title: '구분',
-                                    sortable: false,
+                                    width: 100,
                                     textAlign: 'center',
                                     render: (row) => <div className="text-center">{row.cnsutCateResDTOList.length > 0 ? row.cnsutCateResDTOList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
                                 },
                                 {
                                     accessor: 'etc',
                                     title: '비고',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                     render: (row) => (
                                         <div
@@ -782,7 +782,7 @@ const AppConsultManagerListTable = () => {
                                 {
                                     accessor: 'activate',
                                     title: '선택',
-                                    sortable: false,
+                                    width: 50,
                                     textAlign: 'center',
                                     render: (row) => (
                                         <div className="flex items-center justify-center">

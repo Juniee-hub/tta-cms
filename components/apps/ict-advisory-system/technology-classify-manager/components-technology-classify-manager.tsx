@@ -574,13 +574,13 @@ const TechnologyClassifyManagerListTable = () => {
                             {
                                 accessor: 'rowNum',
                                 title: '번호',
-                                sortable: false,
+                                width: 50,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'codeNameKr',
                                 title: '기술분류명',
-                                sortable: false,
+                                width: 200,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
@@ -591,7 +591,7 @@ const TechnologyClassifyManagerListTable = () => {
                             {
                                 accessor: 'startDate',
                                 title: '시작일',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="text-center">
@@ -602,7 +602,7 @@ const TechnologyClassifyManagerListTable = () => {
                             {
                                 accessor: 'endDate',
                                 title: '종료일',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="text-center">
@@ -613,13 +613,13 @@ const TechnologyClassifyManagerListTable = () => {
                             {
                                 accessor: 'activeFlag',
                                 title: '표출여부',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'manager',
                                 title: '관리(대분류)',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickCodeCateManage(row)}>
@@ -836,17 +836,20 @@ const TechnologyClassifyManagerListTable = () => {
                                                                             {
                                                                                 accessor: 'rowNum',
                                                                                 title: '순번',
-                                                                                sortable: false,
+                                                                                width: 50,
+                                                                                textAlign: 'center',
                                                                             },
                                                                             {
                                                                                 accessor: 'codeNameKr',
                                                                                 title: '기술분류명',
-                                                                                sortable: false,
+                                                                                width: 150,
+                                                                                textAlign: 'center',
                                                                             },
                                                                             {
                                                                                 accessor: 'startDate',
                                                                                 title: '시작일',
-                                                                                sortable: false,
+                                                                                width: 75,
+                                                                                textAlign: 'center',
                                                                                 render: (row) => (
                                                                                     <div className="text-center">
                                                                                         {new Date(row.startDate).toISOString().split('T')[0]}
@@ -856,7 +859,8 @@ const TechnologyClassifyManagerListTable = () => {
                                                                             {
                                                                                 accessor: 'endDate',
                                                                                 title: '종료일',
-                                                                                sortable: false,
+                                                                                width: 75,
+                                                                                textAlign: 'center',
                                                                                 render: (row) => (
                                                                                     <div className="text-center">
                                                                                         {new Date(row.endDate).toISOString().split('T')[0]}
@@ -865,8 +869,9 @@ const TechnologyClassifyManagerListTable = () => {
                                                                             },
                                                                             {
                                                                                 accessor: 'activeFlag',
-                                                                                title: 'Copy 적용',
-                                                                                sortable: false,
+                                                                                title: '복사 적용',
+                                                                                width: 50,
+                                                                                textAlign: 'center',
                                                                                 render: (row) => (
                                                                                     <div className="text-center">
                                                                                         <input 

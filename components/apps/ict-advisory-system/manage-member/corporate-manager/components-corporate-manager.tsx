@@ -266,7 +266,7 @@ const ComponentsCorporateManager = () => {
                     </div>
 
                     <div className="datatables">
-                        <DataTable<RowData>
+                        <DataTable<CompManagers>
                             className="table-hover whitespace-nowrap"
                             records={compManagers}
                             noRecordsText="등록된 데이터가 없습니다."
@@ -274,13 +274,13 @@ const ComponentsCorporateManager = () => {
                                 {
                                     accessor: 'rowNum',
                                     title: '번호',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'name',
                                     title: '담당자 성명',
-                                    sortable: false,
+                                    width: 150,
                                     textAlign: 'center',
                                     render: (row) => (
                                         <div className={`${row.statusNm === '담당자변경신청' ? '' : 'cursor-pointer text-blue-600 hover:text-blue-800'}`}
@@ -292,13 +292,13 @@ const ComponentsCorporateManager = () => {
                                 {
                                     accessor: 'department',
                                     title: '소속부서',
-                                    sortable: false,
+                                    width: 150,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'statusNm',
                                     title: '활동상태',
-                                    sortable: false,
+                                    width: 100,
                                     textAlign: 'center',
                                     render: (row) => (
                                         <div className={`${row.statusNm === '담당자변경신청' ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''}`}
@@ -311,7 +311,7 @@ const ComponentsCorporateManager = () => {
                                 {
                                     accessor: 'updatedDate',
                                     title: '수정일',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                     render: (row) => (
                                         <div>
@@ -323,7 +323,7 @@ const ComponentsCorporateManager = () => {
                                 {
                                     accessor: 'activate',
                                     title: '선택',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                     // hidden: hideCols.includes('activate'),
                                     render: (row) => (

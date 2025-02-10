@@ -458,16 +458,19 @@ const PopupWindownManagerListTable = () => {
                             {
                                 accessor: 'rowNum',
                                 title: '순번',
+                                width: 50,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'siteCodeName',
                                 title: '분류',
+                                width: 100,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
                                 title: <div style={{ textAlign: 'center' }}>제목</div>,
+                                width: 250,
                                 textAlign: 'left',
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleEditClick(row)}>
@@ -478,6 +481,7 @@ const PopupWindownManagerListTable = () => {
                             {
                                 accessor: 'startDate',
                                 title: '게시기간',
+                                width: 150,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div>
@@ -488,16 +492,24 @@ const PopupWindownManagerListTable = () => {
                             {
                                 accessor: 'url',
                                 title: '링크URL',
+                                width: 75,
                                 textAlign: 'center',
+                                render: (row) => (
+                                    <div className="text-center break-words">
+                                        {row.url}
+                                    </div>
+                                ),
                             },
                             {
                                 accessor: 'activeFlag',
                                 title: '게시상태',
+                                width: 75,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'preview',
                                 title: '미리보기',
+                                width: 75,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className='flex justify-center'>

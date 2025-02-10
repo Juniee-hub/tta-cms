@@ -197,7 +197,7 @@ const EnterpriseListTable = () => {
                 </div>
 
                 <div className="datatables">
-                    <DataTable
+                    <DataTable<Admins>
                         className="table-hover whitespace-nowrap"
                         records={admins}
                         noRecordsText="등록된 데이터가 없습니다."
@@ -205,31 +205,31 @@ const EnterpriseListTable = () => {
                             {
                                 accessor: 'rowNum',
                                 title: '번호',
-                                sortable: false,
+                                width: 50,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'name',
                                 title: '성명',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'adminId',
                                 title: '아이디',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'department',
                                 title: '부서명',
-                                sortable: false,
+                                width: 100,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'mobile',
                                 title: '연락처',
-                                sortable: false,
+                                width: 100,
                                 textAlign: 'center',
                                 render: (row) => {
                                     return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
@@ -238,6 +238,7 @@ const EnterpriseListTable = () => {
                             {
                                 accessor: 'select',
                                 title: '선택',
+                                width: 75,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="flex items-center justify-center">
@@ -363,7 +364,7 @@ const EnterpriseListTable = () => {
                                                 </div>
                                             </div>
                                             <div className="datatables">
-                                                <DataTable
+                                                <DataTable<Admins>
                                                     className="table-hover whitespace-nowrap"
                                                     records={targetAdmins}
                                                     noRecordsText="등록된 데이터가 없습니다."
@@ -371,31 +372,31 @@ const EnterpriseListTable = () => {
                                                         {
                                                             accessor: 'rowNum',
                                                             title: '번호',
-                                                            sortable: false,
+                                                            width: 50,
                                                             textAlign: 'center',
                                                         },
                                                         {
                                                             accessor: 'name',
                                                             title: '성명',
-                                                            sortable: false,
+                                                            width: 75,
                                                             textAlign: 'center',
                                                         },
                                                         {
                                                             accessor: 'adminId',
                                                             title: '아이디',
-                                                            sortable: false,
+                                                            width: 75,
                                                             textAlign: 'center',
                                                         },
                                                         {
                                                             accessor: 'department',
                                                             title: '부서명',
-                                                            sortable: false,
+                                                            width: 75,
                                                             textAlign: 'center',
                                                         },
                                                         {
                                                             accessor: 'mobile',
                                                             title: '연락처',
-                                                            sortable: false,
+                                                            width: 125,
                                                             textAlign: 'center',
                                                             render: (row) => {
                                                                 return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
@@ -404,6 +405,7 @@ const EnterpriseListTable = () => {
                                                         {
                                                             accessor: 'select',
                                                             title: '선택',
+                                                            width: 50,
                                                             textAlign: 'center',
                                                             render: (row) => (
                                                                 <div className="flex items-center justify-center">

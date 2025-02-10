@@ -312,13 +312,13 @@ const SubbannerManagerListTable = () => {
                                 accessor: 'rowNum',
                                 title: '번호',
                                 textAlign: 'center',
-                                // sortable: true,
+                                width: 50,
                             },
                             {
                                 accessor: 'title',
                                 title: <div style={{ textAlign: 'center' }}>배너명</div>,
                                 textAlign: 'left',
-                                // sortable: true,
+                                width: 200,
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
                                         {row.title as ReactNode}
@@ -329,26 +329,31 @@ const SubbannerManagerListTable = () => {
                             //     accessor: 'bannerType',
                             //     title: '배너타입',
                             //     textAlign: 'center',
-                            //     // sortable: true,
+                            // width: 75,
                             // },
                             {
                                 accessor: 'url',
                                 title: 'URL',
                                 textAlign: 'center',
-                                // sortable: true,
+                                width: 75,
+                                render: (row) => (
+                                    <div className="text-center break-words">
+                                        {row.url}
+                                    </div>
+                                ),
                             },
                             {
                                 accessor: 'displayOrder',
                                 title: '표출 순서',
                                 textAlign: 'center',
-                                // sortable: true,
+                                width: 75,
 
                             },
                             {
                                 accessor: 'activeFlag',
                                 title: '표시 여부',
                                 textAlign: 'center',
-                                // sortable: true,
+                                width: 75,
                             },
                         ]}
                         totalRecords={totalRecords}

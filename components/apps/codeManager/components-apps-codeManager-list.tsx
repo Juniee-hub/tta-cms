@@ -243,14 +243,14 @@ const CodeManagerListTable = () => {
                             {
                                 accessor: 'id',
                                 title: '번호',
-                                 // sortable: true,
+                                width: 100,
                                 hidden: hideCols.includes('id'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'classifycode',
                                 title: '분류코드',
-                                 // sortable: true,
+                                width: 100,
                                 textAlign: 'center',
                                 hidden: hideCols.includes('classifycode'),
                             },
@@ -258,9 +258,9 @@ const CodeManagerListTable = () => {
                                 accessor: 'classifycode_name',
                                 title: '분류코드명',
                                 textAlign: 'center',
-                                 // sortable: true,
+                                width: 200,
                                 render: (record) => (
-                                    <div className="flex justify-center">
+                                    <div className="flex justify-center break-words whitespace-normal text-left">
                                         <button
                                             onClick={() => {
                                                 setModal2(true);
@@ -276,14 +276,19 @@ const CodeManagerListTable = () => {
                             {
                                 accessor: 'classifycode_desc',
                                 title: '분류코드설명',
-                                 // sortable: true,
+                                width: 200,
                                 textAlign: 'center',
                                 hidden: hideCols.includes('classifycode_desc'),
+                                render: (record) => (
+                                    <div className="break-words whitespace-normal text-left">
+                                        {record.classifycode_desc}
+                                    </div>
+                                ),
                             },
                             {
                                 accessor: 'edit',
                                 title: '수정',
-                                 // sortable: true,
+                                width: 150,
                                 textAlign: 'center',
                                 hidden: hideCols.includes('edit'),
                                 render: (record) => (
@@ -297,7 +302,7 @@ const CodeManagerListTable = () => {
                             {
                                 accessor: 'delete',
                                 title: '삭제',
-                                 // sortable: true,
+                                width: 150,
                                 textAlign: 'center',
                                 hidden: hideCols.includes('delete'),
                                 render: () => (
@@ -509,35 +514,35 @@ const CodeManagerListTable = () => {
                                                             {
                                                                 accessor: 'id',
                                                                 title: '순번',
-                                                                 // sortable: true,
+                                                                width: 150,
                                                                 textAlign: 'center',
                                                                 hidden: hideCols.includes('id'),
                                                             },
                                                             {
                                                                 accessor: 'code',
                                                                 title: '코드',
-                                                                 // sortable: true,
+                                                                width: 150,
                                                                 textAlign: 'center',
                                                                 hidden: hideCols.includes('classifycode'),
                                                             },
                                                             {
                                                                 accessor: 'codeName',
                                                                 title: '코드명',
-                                                                 // sortable: true,
+                                                                width: 150,
                                                                 textAlign: 'center',
                                                                 hidden: hideCols.includes('codeName'),
                                                             },
                                                             {
                                                                 accessor: 'codeDesc',
                                                                 title: '코드설명',
-                                                                 // sortable: true,
+                                                                width: 150,
                                                                 textAlign: 'center',
                                                                 hidden: hideCols.includes('codeDesc'),
                                                             },
                                                             {
                                                                 accessor: 'edit',
                                                                 title: '수정',
-                                                                 // sortable: true,
+                                                                width: 150,
                                                                 hidden: hideCols.includes('edit'),
                                                                 textAlign: 'center',
                                                                 render: (record) => (
@@ -551,7 +556,7 @@ const CodeManagerListTable = () => {
                                                             {
                                                                 accessor: 'delete',
                                                                 title: '삭제',
-                                                                 // sortable: true,
+                                                                width: 150,
                                                                 hidden: hideCols.includes('delete'),
                                                                 textAlign: 'center',
                                                                 render: () => (

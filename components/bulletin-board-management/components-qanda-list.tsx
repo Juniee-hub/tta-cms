@@ -362,37 +362,37 @@ const ComponentsQAndAList = () => {
                         noRecordsText="등록된 데이터가 없습니다."
                         columns={[
                             {
-                                accessor: 'order',
+                                accessor: 'rowNum',
                                 title: '순번',
-                                 // sortable: true,
-                                hidden: hideCols.includes('order'),
+                                width: 75,
+                                hidden: hideCols.includes('rowNum'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'processStatus',
                                 title: '처리상태',
-                                 // sortable: true,
+                                width: 75,
                                 render: ({ processStatus }: any) => <span className={`${processStatus === '답변완료' ? 'text-blue-600' : 'text-red-600'}`}>{processStatus}</span>,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
                                 title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                 // sortable: true,
+                                width: 250,
                                 textAlign: 'left',
                                 hidden: hideCols.includes('title'),
                             },
                             {
                                 accessor: 'creator',
                                 title: '작성자',
-                                 // sortable: true,
+                                width: 75,
                                 hidden: hideCols.includes('creator'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'createdDate',
                                 title: '등록일',
-                                 // sortable: true,
+                                width: 75,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
                                 render: ({ createdDate }: any) => {
@@ -403,7 +403,7 @@ const ComponentsQAndAList = () => {
                             {
                                 accessor: 'action',
                                 title: '답변달기',
-                                 // sortable: true,
+                                width: 75,
                                 render: ({ boardId }: any) => (
                                     <button onClick={() => handleTitleClick(boardId)} className="btn btn-success mx-auto">
                                         답변달기
@@ -414,7 +414,7 @@ const ComponentsQAndAList = () => {
                             {
                                 accessor: 'action1',
                                 title: '삭제',
-                                 // sortable: true,
+                                width: 75,
                                 render: ({ boardId }: any) => (
                                     <button onClick={() => { setDeleteMode(true); setModalCheck(true); setDelBoardId(boardId); } } className="btn btn-danger mx-auto">
                                         삭제

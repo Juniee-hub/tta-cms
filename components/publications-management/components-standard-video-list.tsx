@@ -256,22 +256,22 @@ const ComponentsStandardVideoList = () => {
                     noRecordsText="등록된 데이터가 없습니다."
                     columns={[
                         {
-                            accessor: 'order',
+                            accessor: 'rowNum',
                             title: '순번',
-                             // sortable: true,
+                            width: 75,
                             textAlign: 'center',
                         },
                         {
                             accessor: 'videoType',
                             title: '분류',
-                             // sortable: true,
+                            width: 200,
                             textAlign: 'center',
                             hidden: hideCols.includes('videoType'),
                         },
                         {
                             accessor: 'title',
                             title: <div style={{ textAlign: 'center' }}>제목</div>,
-                            // sortable: true,
+                            width: 250,
                             textAlign: 'left',
                             render: (video: Video) => (
                                 <button className="text-primary underline" onClick={() => handleTitleClick(video)}>
@@ -282,14 +282,14 @@ const ComponentsStandardVideoList = () => {
                         {
                             accessor: 'activeFlag',
                             title: '활성화 여부',
-                             // sortable: true,
+                            width: 75,
                             textAlign: 'center',
                             hidden: hideCols.includes('activeFlag'),
                         },
                         {
                             accessor: 'url',
                             title: '동영상 보기',
-                             // sortable: true,
+                            width: 75,
                             textAlign: 'center',
                             render: (video: Video) => {
                                 // YouTube 동영상 ID 추출 함수

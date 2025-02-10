@@ -344,8 +344,8 @@ const PermissionsManagerListTable = () => {
                         columns={[
                             {
                                 accessor: 'authName',
-                                title: '권한 명',
-                                 // sortable: true,
+                                title: '권한명',
+                                width: 100,
                                 textAlign: 'center',
                                 render: (record: AuthInfo) => (
                                     <div className="flex justify-center">
@@ -362,21 +362,21 @@ const PermissionsManagerListTable = () => {
                             {
                                 accessor: 'createdDate',
                                 title: '등록일',
-                                 // sortable: true,
+                                width: 50,
                                 textAlign: 'center',
                                 render: (row) => row.createdDate?.split('T')[0].split(' ')[0]
                             },
                             {
                                 accessor: 'updatedDate',
                                 title: '수정일',
-                                 // sortable: true,
+                                width: 50,
                                 textAlign: 'center',
                                 render: (row) => row.updatedDate?.split('T')[0].split(' ')[0]
                             },
                             {
                                 accessor: 'delete',
                                 title: '삭제',
-                                 // sortable: true,
+                                width: 50,
                                 textAlign: 'center',
                                 render: (record: AuthInfo) => (
                                     <div className="flex item-center justify-center">

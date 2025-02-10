@@ -1,5 +1,6 @@
 'use client';
 
+import IconPdf from '@/components/icon/icon-pdf';
 import IconX from '@/components/icon/icon-x';
 import { toast, useToast } from '@/hooks/use-toast';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
@@ -187,32 +188,45 @@ const FAQListTable = () => {
                         noRecordsText="등록된 데이터가 없습니다."
                         columns={[
                             {
-                                accessor: 'boardId',
-                                title: 'No',
-                                sortable: true,
+                                accessor: 'rowNum',
+                                title: '순번',
+                                width: 75,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
                                 title: '제목',
+                                width: 200,
+                                textAlign: 'center',
                                 render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                                    <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
                                         {row.title as ReactNode}
                                     </div>
                                 ),
                             },
-                            {
-                                accessor: 'attachment',
-                                title: '첨부파일',
-                                sortable: true,
+                            { 
+                                accessor: 'createdDate', 
+                                title: '작성일', 
+                                width: 75,
                                 textAlign: 'center',
+                                render: (row) => row.createdDate?.split('T')[0].split(' ')[0]
                             },
-                            { accessor: 'createdDate', title: '작성일', textAlign: 'center', render: (row) => row.createdDate?.split('T')[0].split(' ')[0] },
                             {
                                 accessor: 'viewCount',
                                 title: '조회수',
-                                sortable: true,
+                                width: 75,
                                 textAlign: 'center',
+                            },
+                            {
+                                accessor: 'attachment',
+                                title: '첨부파일',
+                                width: 75,
+                                textAlign: 'center',
+                                render: (row) => {
+                                    return row.files && row.files.length > 0 ? (
+                                        <IconPdf className="!mx-auto" />
+                                    ) : null;
+                                },
                             },
                         ]}
                         highlightOnHover

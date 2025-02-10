@@ -369,21 +369,21 @@ const ExpertListTable = () => {
                             </button>
                         </div>
                         <div className="datatables">
-                            <DataTable
+                            <DataTable<Experts>
                                 className="table-hover whitespace-nowrap"
                                 records={experts}
                                 noRecordsText="등록된 데이터가 없습니다."
-                            columns={[
+                                columns={[
                                     {
                                         accessor: 'rowNum',
                                         title: '번호',
-                                        sortable: false,
+                                        width: 50,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'name',
                                         title: '성명',
-                                        sortable: false,
+                                        width: 100,
                                         textAlign: 'center',
                                         render: (row) => (
                                             <div className="cursor-pointer text-blue-600 hover:text-blue-800"
@@ -395,35 +395,35 @@ const ExpertListTable = () => {
                                     {
                                         accessor: 'username',
                                         title: '아이디',
-                                        sortable: false,
+                                        width: 75,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'currentWorkplace',
                                         title: '소속',
-                                        sortable: false,
+                                        width: 75,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'position',
                                         title: '직위',
-                                        sortable: false,
+                                        width: 75,
                                         textAlign: 'center',
                                     },
 
                                     {
                                         accessor: 'cateNm',
                                         title: '대분류',
-                                        sortable: false,
+                                        width: 75,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'category',
                                         title: '휴대폰',
-                                        sortable: false,
+                                        width: 75,
                                         textAlign: 'center',
                                         render: (row) => (
-                                            <div>
+                                            <div className="text-center break-words">
                                                 {`${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`}
                                             </div>
                                         )
@@ -431,10 +431,10 @@ const ExpertListTable = () => {
                                     {
                                         accessor: 'email',
                                         title: '이메일',
-                                        sortable: false,
+                                        width: 100,
                                         textAlign: 'center',
                                         render: (row) => (
-                                            <div>
+                                            <div className="text-left break-words">
                                                 {`${row.emailHead}@${row.emailTail}`}
                                             </div>
                                         )
@@ -442,31 +442,31 @@ const ExpertListTable = () => {
                                     {
                                         accessor: 'approvalDate',
                                         title: '승인일자',
-                                        sortable: false,
+                                        width: 75,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'publicFlag',
                                         title: '외부공개여부',
-                                        sortable: false,
+                                        width: 75,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'expertType',
                                         title: '전문가',
-                                        sortable: false,
+                                        width: 75,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'typeNm',
                                         title: '구분',
-                                        sortable: false,
+                                        width: 75,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'historyManagement',
                                         title: '이력관리',
-                                        sortable: false,
+                                        width: 75,
                                         textAlign: 'center',
                                         render: (row) => (
                                             <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => {
@@ -479,7 +479,7 @@ const ExpertListTable = () => {
                                     {
                                         accessor: 'selection',
                                         title: '선택',
-                                        sortable: false,
+                                        width: 75,
                                         textAlign: 'center',
                                         render: (row) => (
                                             <div className="flex items-center justify-center">

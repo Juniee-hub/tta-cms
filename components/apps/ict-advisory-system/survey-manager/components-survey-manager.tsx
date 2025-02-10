@@ -441,13 +441,13 @@ const ServeyManagerListTable = () => {
                             {
                                 accessor: 'rowNum',
                                 title: '번호',
-                                sortable: false,
+                                width: 50,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
                                 title: <div style={{ textAlign: 'center' }}>설문제목</div>,
-                                sortable: false,
+                                width: 200,
                                 textAlign: 'left',
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyDetail(row)}>
@@ -458,7 +458,7 @@ const ServeyManagerListTable = () => {
                             {
                                 accessor: 'postingStartDate',
                                 title: '시작일',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="text-center">
@@ -469,7 +469,7 @@ const ServeyManagerListTable = () => {
                             {
                                 accessor: 'postingEndDate',
                                 title: '종료일',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="text-center">
@@ -480,13 +480,13 @@ const ServeyManagerListTable = () => {
                             {
                                 accessor: 'activeFlag',
                                 title: '상태',
-                                sortable: false,
+                                width: 50,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: '관리(항목)',
                                 title: '선택',
-                                sortable: false,
+                                width: 50,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyManage(row)}>

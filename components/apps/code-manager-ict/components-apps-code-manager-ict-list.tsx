@@ -236,11 +236,22 @@ const CodeManagerICT = () => {
                         records={recordsData}
                         noRecordsText="등록된 데이터가 없습니다."
                         columns={[
-                            { accessor: 'id', title: '번호', textAlign: 'center' },
-                            { accessor: 'category', title: '버전', textAlign: 'center' },
+                            { 
+                                accessor: 'id', 
+                                title: '번호',
+                                width: 75,
+                                textAlign: 'center' 
+                            },
+                            { 
+                                accessor: 'category', 
+                                title: '버전',
+                                width: 100,
+                                textAlign: 'center' 
+                            },
                             {
                                 accessor: '정책명',
                                 title: '정책명',
+                                width: 250,
                                 render: (row) => (
                                     <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
                                         {row.policyName}
@@ -248,7 +259,12 @@ const CodeManagerICT = () => {
                                 ),
                                 textAlign: 'center',
                             },
-                            { accessor: 'createdDate', title: '생성일', textAlign: 'center' },
+                            { 
+                                accessor: 'createdDate', 
+                                title: '생성일',
+                                width: 75,
+                                textAlign: 'center' 
+                            },
                         ]}
                         totalRecords={rowData.length}
                         recordsPerPage={pageSize}

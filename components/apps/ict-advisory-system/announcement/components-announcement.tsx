@@ -283,11 +283,13 @@ const AnnouncementListTable = () => {
                             {
                                 accessor: 'rowNum',
                                 title: '번호',
+                                width: 50,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
                                 title: <div style={{ textAlign: 'center' }}>제목</div>,
+                                width: 200,
                                 textAlign: 'left',
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
@@ -298,11 +300,13 @@ const AnnouncementListTable = () => {
                             {
                                 accessor: 'creator',
                                 title: '작성자',
+                                width: 75,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'createdDate',
                                 title: '등록일',
+                                width: 75,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div>
@@ -313,6 +317,7 @@ const AnnouncementListTable = () => {
                             {
                                 accessor: 'potShowFlag',
                                 title: '게시여부',
+                                width: 75,
                                 textAlign: 'center',
                             },
                         ]}

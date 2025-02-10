@@ -188,29 +188,34 @@ const AutoSendEmailHistoryListTable = () => {
                             {
                                 accessor: 'rowNum',
                                 title: '번호',
-                                 // sortable: true,
+                                width: 50,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'statusNm',
                                 title: '상태',
-                                 // sortable: true,
+                                width: 75,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'sender',
                                 title: '발신자',
-                                 // sortable: true,
+                                width: 100,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'receiver',
                                 title: '수신자',
-                                 // sortable: true,
+                                width: 100,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
                                 title: '제목',
-                                 // sortable: true,
+                                width: 200,
+                                textAlign: 'center',
                                 render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
+                                    <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
                                         {row.title as ReactNode}
                                     </div>
                                 ),
@@ -218,10 +223,12 @@ const AutoSendEmailHistoryListTable = () => {
                             {
                                 accessor: 'sendDate',
                                 title: '발송일자',
-                                 // sortable: true,
+                                width: 75,
+                                textAlign: 'center',
                                 render: (row) => (
                                     <div className="text-center">
-                                        {`${row.sendDate?.split('T')[0]} ${row.sendDate?.split('T')[1].split('.')[0]}`}
+                                        {/* {`${row.sendDate?.split('T')[0]} ${row.sendDate?.split('T')[1].split('.')[0]}`} */}
+                                        {`${row.sendDate?.split('T')[0]}`}
                                     </div>
                                 ),
                             },

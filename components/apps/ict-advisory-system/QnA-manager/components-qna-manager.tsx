@@ -285,26 +285,30 @@ const QnAManagerListTable = () => {
                         noRecordsText="등록된 데이터가 없습니다."
                         columns={[
                             {
-                                accessor: 'number',
+                                accessor: 'rowNum',
                                 title: '번호',
-                                 // sortable: true,
+                                width: 50,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'processingStatus',
                                 title: '처리상태',
-                                 // sortable: true,
+                                width: 75,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'field',
                                 title: '분야',
-                                 // sortable: true,
+                                width: 100,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
                                 title: '제목',
-                                 // sortable: true,
+                                width: 250,
+                                textAlign: 'center',
                                 render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                                    <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
                                         {row.title as ReactNode}
                                     </div>
                                 ),
@@ -312,12 +316,14 @@ const QnAManagerListTable = () => {
                             {
                                 accessor: 'author',
                                 title: '작성자',
-                                 // sortable: true,
+                                width: 75,
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'registrationDate',
                                 title: '등록일',
-                                 // sortable: true,
+                                width: 75,
+                                textAlign: 'center',
                             },
                         ]}
                         highlightOnHover

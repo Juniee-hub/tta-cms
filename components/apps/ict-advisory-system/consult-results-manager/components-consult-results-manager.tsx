@@ -602,7 +602,7 @@ const AppConsultResultManagerListTable = () => {
                         </button>
                     </div>
                     <div className="datatables">
-                        <DataTable
+                        <DataTable<CnsutResult>
                             className="table-hover whitespace-nowrap"
                             records={cnsutResultList}
                             noRecordsText="등록된 데이터가 없습니다."
@@ -610,13 +610,13 @@ const AppConsultResultManagerListTable = () => {
                                 {
                                     accessor: 'rowNum',
                                     title: '순번',
-                                    sortable: false,
+                                    width: 50,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'compName',
                                     title: '업체명',
-                                    sortable: false,
+                                    width: 100,
                                     textAlign: 'center',
                                     render: (row) => (
                                         <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
@@ -627,53 +627,53 @@ const AppConsultResultManagerListTable = () => {
                                 {
                                     accessor: 'title',
                                     title: <div style={{ textAlign: 'center' }}>자문주제</div>,
-                                    sortable: false,
+                                    width: 150,
                                     textAlign: 'left',
                                 },
                                 {
                                     accessor: 'name',
                                     title: '전문가',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'progressStatusNm',
                                     title: '진행상태',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'startDate',
                                     title: '자문일',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                     render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
                                 },
                                 {
                                     accessor: 'cateNm',
                                     title: '자문구분',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                     render: (row) => <div className="text-center">{row.cateList.length > 0 ? row.cateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
                                 },
                                 {
                                     accessor: 'corpStatusNm',
                                     title: '결과작성 (기업)',
-                                    sortable: false,
+                                    width: 100,
                                     textAlign: 'center',
                                     render: (row) => <div className="text-center">{row.corpStatusList.length > 0 ? row.corpStatusList[0].corpStatusNm : ''}</div>,
                                 },
                                 {
                                     accessor: 'expertStatusNm',
                                     title: '결과작성 (전문가)',
-                                    sortable: false,
+                                    width: 100,
                                     textAlign: 'center',
                                     render: (row) => <div className="text-center">{row.expertStatusList.length > 0 ? row.expertStatusList[0].expertStatusNm : ''}</div>,
                                 },
                                 {
                                     accessor: 'activate',
                                     title: '선택',
-                                    sortable: false,
+                                    width: 50,
                                     textAlign: 'center',
                                     render: (row) => (
                                         <div className="flex items-center justify-center">

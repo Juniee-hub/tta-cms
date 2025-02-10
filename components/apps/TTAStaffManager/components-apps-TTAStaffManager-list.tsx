@@ -384,7 +384,7 @@ const TTAStaffManagerListTable = () => {
                                                             {
                                                                 accessor: 'checkbox',
                                                                 title: '선택',
-                                                                hidden: false, // 컬럼을 UI에서 숨김 처리하지 않음
+                                                                width: 70,
                                                                 textAlign: 'center',
                                                                 render: (record: UserInfo) => (
                                                                     <div className="flex justify-center">
@@ -399,35 +399,35 @@ const TTAStaffManagerListTable = () => {
                                                             {
                                                                 accessor: 'rowNum',
                                                                 title: '순번',
-                                                                 // sortable: true,
+                                                                width: 100,
                                                                 hidden: hideCols.includes('turn'),
                                                                 textAlign: 'center',
                                                             },
                                                             {
                                                                 accessor: 'loginId',
                                                                 title: 'ID',
-                                                                 // sortable: true,
+                                                                width: 150,
                                                                 hidden: hideCols.includes('id'),
                                                                 textAlign: 'center',
                                                             },
                                                             {
                                                                 accessor: 'name',
                                                                 title: '이름',
-                                                                 // sortable: true,
+                                                                width: 120,
                                                                 hidden: hideCols.includes('name'),
                                                                 textAlign: 'center',
                                                             },
                                                             {
                                                                 accessor: 'department',
                                                                 title: '부서',
-                                                                 // sortable: true,
+                                                                width: 120,
                                                                 hidden: hideCols.includes('department'),
                                                                 textAlign: 'center',
                                                             },
                                                             {
                                                                 accessor: 'position',
                                                                 title: '직위',
-                                                                 // sortable: true,
+                                                                width: 120,
                                                                 hidden: hideCols.includes('point'),
                                                                 textAlign: 'center',
                                                             },
@@ -474,21 +474,21 @@ const TTAStaffManagerListTable = () => {
                             {
                                 accessor: 'rowNum',
                                 title: '순번',
-                                 // sortable: true,
+                                width: 100,
                                 hidden: hideCols.includes('number'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'loginId',
                                 title: 'ID',
-                                 // sortable: true,
+                                width: 150,
                                 hidden: hideCols.includes('id'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'name',
                                 title: '이름',
-                                 // sortable: true,
+                                width: 100,
                                 textAlign: 'center',
                                 render: (record: UserInfo) => (
                                     <div className="flex justify-center">
@@ -501,35 +501,35 @@ const TTAStaffManagerListTable = () => {
                             {
                                 accessor: 'company',
                                 title: '소속',
-                                 // sortable: true,
+                                width: 200,
                                 hidden: hideCols.includes('company'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'department',
                                 title: '부서',
-                                 // sortable: true,
+                                width: 150,
                                 hidden: hideCols.includes('department'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'position',
                                 title: '직위',
-                                 // sortable: true,
+                                width: 150,
                                 hidden: hideCols.includes('position'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'activeFlag',
                                 title: '활성화 여부',
-                                 // sortable: true,
+                                width: 100,
                                 hidden: hideCols.includes('activationStatus'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'lastLoginDate',
                                 title: '포털 마지막 접속일',
-                                 // sortable: true,
+                                width: 200,
                                 hidden: hideCols.includes('lastLoginDate'),
                                 textAlign: 'center',
                                 render: (row) => row.lastLoginDate?.split('T')[0].split(' ')[0],
@@ -537,20 +537,20 @@ const TTAStaffManagerListTable = () => {
                             {
                                 accessor: 'delete',
                                 title: '삭제',
-                                 // sortable: true,
+                                width: 150,
                                 hidden: hideCols.includes('delete'),
                                 textAlign: 'center',
                                 render: (record: UserInfo) => (
-                                    <div className="flex h-8 w-12 items-center justify-center transition-colors duration-200">
-                                        <div
-                                            className=" cursor-pointer"
+                                    <div className="flex justify-center">
+                                        <button
+                                            className="btn btn-danger "
                                             onClick={() => {
                                                 setModalDel(true);
                                                 setLoginId(record.loginId);
                                             }}
                                         >
-                                            <IconTrashLines />
-                                        </div>
+                                            삭제
+                                        </button>
                                     </div>
                                 ),
                             },

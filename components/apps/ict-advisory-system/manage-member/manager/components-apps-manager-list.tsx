@@ -278,7 +278,7 @@ const ManagerListTable = () => {
                             </button>
                         </div>
                         <div className="datatables">
-                            <DataTable
+                            <DataTable<Comps>
                                 className="table-hover whitespace-nowrap"
                                 records={comps}
                                 noRecordsText="등록된 데이터가 없습니다."
@@ -286,13 +286,13 @@ const ManagerListTable = () => {
                                     {
                                         accessor: 'rowNum',
                                         title: '번호',
-                                        sortable: false,
+                                        width: 50,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'compName',
                                         title: '기업명',
-                                        sortable: false,
+                                        width: 150,
                                         textAlign: 'center',
                                         render: (row) => (
                                             <div className="cursor-pointer text-blue-600 hover:text-blue-800"
@@ -304,25 +304,25 @@ const ManagerListTable = () => {
                                     {
                                         accessor: 'compNum',
                                         title: '사업자등록번호',
-                                        sortable: false,
+                                        width: 100,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'cnsutCnt',
                                         title: '자문받은횟수',
-                                        sortable: false,
+                                        width: 75,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'createDate',
                                         title: '등록일',
-                                        sortable: false,
+                                        width: 75,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'historyManagement',
                                         title: '이력관리',
-                                        sortable: false,
+                                        width: 75,
                                         textAlign: 'center',
                                         render: (row) => (
                                             <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => {
@@ -335,12 +335,13 @@ const ManagerListTable = () => {
                                     {
                                         accessor: 'statusNm',
                                         title: '승인여부',
-                                        sortable: false,
+                                        width: 75,
                                         textAlign: 'center',
                                     },
                                     {
                                         accessor: 'select',
                                         title: '선택',
+                                        width: 50,
                                         textAlign: 'center',
                                         render: (row) => (
                                             <div className="flex items-center justify-center">

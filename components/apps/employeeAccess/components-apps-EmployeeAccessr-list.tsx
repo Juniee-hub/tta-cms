@@ -96,18 +96,11 @@ const EmployeeAccessListTable = () => {
         }
     };
 
-    // useEffect(() => {
-    //     setPage(1);
-    //     fetchUserData(page);
-    //     fetchAuths(1, searchtype, search);
-    // }, [searchtype, search]);
-
     useEffect(() => {
         fetchUserData(currentPage);
     }, [currentPage]);
 
-    const handleOpenDetail = async (loginId: string) => {
-        setModal3(true);
+    const fetchDetail = async (loginId: string) => {
         try {
             const response = await postUserInfoDetail({ loginId });
             setUserDetail(response);
@@ -123,29 +116,17 @@ const EmployeeAccessListTable = () => {
         }
     };
 
-    const { toast } = useToast();
-    const [formData, setFormData] = useState(defaultAuthValue);
-
-    const handleAddPermissions = async () => {
-        try {
-            if (!userDetail?.loginId) return;
-            await postCreateManagerAuths({ targetLoginId: userDetail?.loginId, authIds: [1] });
-            toast({
-                title: 'Create Success',
-            });
-        } catch (err) {
-            console.error(err);
-        }
+    const handleOpenDetail = async (loginId: string) => {
+        console.log('loginId', loginId);
+        await fetchDetail(loginId);
+        await fetchAuths(1, '', '');
+        setModal3(true);
     };
 
     const handleRemoveControl = (authId: number) => {
         setDeleteAuths((prev) => [...prev, authId]);
-        setManageAuths2((prev) => prev.filter((auth) => auth.authId !== authId)); // UI에서도 해당 데이터 삭제
-        setManageAuths((prev) => prev.filter((auth) => auth.authId !== authId)); // UI에서도 해당 데이터 삭제
-    };
-
-    const handleCreateControl = (authId: number) => {
-        setCreateAuths((prev) => [...prev, authId]);
+        setManageAuths2((prev) => prev.filter((auth) => auth.authId !== authId));
+        setManageAuths((prev) => prev.filter((auth) => auth.authId !== authId));
     };
 
     const handleEditPermission = async () => {
@@ -221,34 +202,51 @@ const EmployeeAccessListTable = () => {
                             {
                                 accessor: 'rowNum',
                                 title: '순번',
-                                 // sortable: true,
+                                width: 50,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'loginId',
                                 title: 'ID',
+                                width: 100,
                                 textAlign: 'center',
                             },
-                            { accessor: 'name', title: '이름', textAlign: 'center' },
-                            { accessor: 'department', title: '소속', textAlign: 'center' },
+                            { 
+                                accessor: 'name', 
+                                title: '이름', 
+                                width: 100,
+                                textAlign: 'center'
+                            },
+                            { 
+                                accessor: 'department', 
+                                title: '소속', 
+                                width: 100,
+                                textAlign: 'center'
+                            },
                             {
                                 accessor: 'position',
                                 title: '부여된 권한명',
+                                width: 100,
                                 textAlign: 'center',
                                 render: (record: UserInfo) => (
-                                    <div className="flex justify-center space-x-2">
-                                        <Tippy
-                                            content={<TooltipContent managerAuths={tooltipAuthNames[record.loginId] || []} />}
-                                            placement="bottom"
-                                            theme="custom-white"
-                                            interactive
-                                            onShow={() => FetchTooltipContent(record.loginId)}
-                                        >
-                                            <button onClick={() => handleOpenDetail(record.loginId)} className="w-full text-center text-blue-500 underline">
+                                    <Tippy
+                                        content={<TooltipContent managerAuths={tooltipAuthNames[record.loginId] || []} />}
+                                        placement="bottom"
+                                        theme="custom-white"
+                                        interactive
+                                        onShow={(instance) => {
+                                            FetchTooltipContent(record.loginId);
+                                        }}
+                                    >
+                                        <span>
+                                            <button
+                                                onClick={() => handleOpenDetail(record.loginId)}
+                                                className="block mx-auto text-blue-500 underline"
+                                            >
                                                 {record.position}
                                             </button>
-                                        </Tippy>
-                                    </div>
+                                        </span>
+                                    </Tippy>
                                 ),
                             },
                         ]}

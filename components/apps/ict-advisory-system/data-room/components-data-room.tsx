@@ -470,19 +470,19 @@ const DataRoomListTable = () => {
                                             {
                                                 accessor: 'rowNum',
                                                 title: '번호',
-                                                // sortable: true,
+                                                width: 50,
                                                 textAlign: 'center',
                                             },
                                             {
                                                 accessor: 'mainCateName',
                                                 title: '분류',
-                                                // sortable: true,
+                                                width: 100,
                                                 textAlign: 'center',
                                             },
                                             {
                                                 accessor: 'title',
                                                 title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                                // sortable: true,
+                                                width: 200,
                                                 textAlign: 'left',
                                                 render: (row) => (
                                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
@@ -493,7 +493,7 @@ const DataRoomListTable = () => {
                                             {
                                                 accessor: 'publishedDate',
                                                 title: '발행일',
-                                                // sortable: true,
+                                                width: 75,
                                                 textAlign: 'center',
                                                 render: (row) => {
                                                     return row.publishedDate ? new Date(row.publishedDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '';
@@ -502,14 +502,14 @@ const DataRoomListTable = () => {
                                             {
                                                 accessor: 'files',
                                                 title: '첨부파일',
-                                                sortable: false,
+                                                width: 75,
+                                                textAlign: 'center',
                                                 render: (row) => {
                                                     // return !hideCols.includes('files') && row.files && row.files.length > 0 ? (
                                                     return row.files && row.files.length > 0 ? (
                                                         <IconPdf className="!mx-auto" />
                                                     ) : null;
                                                 },
-                                                textAlign: 'center',
                                             },
                                         ]}
                                         totalRecords={totalRecords}
@@ -551,19 +551,19 @@ const DataRoomListTable = () => {
                                             {
                                                 accessor: 'rowNum',
                                                 title: '번호',
-                                                // sortable: true,
+                                                width: 50,
                                                 textAlign: 'center',
                                             },
                                             {
                                                 accessor: 'mainCateName',
                                                 title: '분류',
-                                                // sortable: true,
+                                                width: 100,
                                                 textAlign: 'center',
                                             },
                                             {
                                                 accessor: 'title',
                                                 title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                                // sortable: true,
+                                                width: 200,
                                                 textAlign: 'left',
                                                 render: (row) => (
                                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
@@ -574,7 +574,7 @@ const DataRoomListTable = () => {
                                             {
                                                 accessor: 'publishedDate',
                                                 title: '발행일',
-                                                // sortable: true,
+                                                width: 75,
                                                 textAlign: 'center',
                                                 render: (row) => {
                                                     return row.publishedDate ? new Date(row.publishedDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '';
@@ -583,7 +583,7 @@ const DataRoomListTable = () => {
                                             {
                                                 accessor: 'files',
                                                 title: '첨부파일',
-                                                sortable: false,
+                                                width: 75,
                                                 render: (row) => {
                                                     // return !hideCols.includes('files') && row.files && row.files.length > 0 ? (
                                                     return row.files && row.files.length > 0 ? (

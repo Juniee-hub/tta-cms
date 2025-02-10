@@ -406,15 +406,17 @@ const ComponentsFaqList = () => {
                     noRecordsText="등록된 데이터가 없습니다."
                     columns={[
                         {
-                            accessor: 'order',
+                            accessor: 'rowNum',
                             title: '순번',
+                            width: 75,
                             sortable: false,
-                            hidden: hideCols.includes('order'),
+                            hidden: hideCols.includes('rowNum'),
                             textAlign: 'center',
                         },
                         {
                             accessor: 'faqClass',
                             title: '구분',
+                            width: 150,
                             sortable: false,
                             hidden: hideCols.includes('faqClass'),
                             textAlign: 'center',
@@ -422,6 +424,7 @@ const ComponentsFaqList = () => {
                         {
                             accessor: 'title',
                             title: <div style={{ textAlign: 'center' }}>제목</div>,
+                            width: 250,
                             sortable: false,
                             textAlign: 'left',
                             hidden: hideCols.includes('title'),
@@ -429,6 +432,7 @@ const ComponentsFaqList = () => {
                         {
                             accessor: 'action1',
                             title: '수정',
+                            width: 75,
                             sortable: false,
                             render: ({ boardId }: any) => (
                                 <button onClick={() => handleTitleClick(boardId)} className="btn btn-success mx-auto">
@@ -440,6 +444,7 @@ const ComponentsFaqList = () => {
                         {
                             accessor: 'action2',
                             title: '삭제',
+                            width: 75,
                             sortable: false,
                             render: ({ boardId }: any) => (
                                 // <button onClick={() => { setDeleteMode(true); setModalCheck(true); setDelBoardId(boardId); handleDeleteBoard(boardId); } } className="btn btn-danger mx-auto">

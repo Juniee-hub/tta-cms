@@ -322,23 +322,16 @@ const ComponentsConvergenceStandardList = () => {
                         noRecordsText="등록된 데이터가 없습니다."
                         columns={[
                             {
-                                accessor: 'order',
+                                accessor: 'rowNum',
                                 title: '순번',
-                                 // sortable: true,
-                                hidden: hideCols.includes('order'),
+                                width: 75,
+                                hidden: hideCols.includes('rowNum'),
                                 textAlign: 'center',
                             },
-                            // {
-                            //     accessor: 'year',
-                            //     title: '구분(연도)',
-                            //      // sortable: true,
-                            //     hidden: hideCols.includes('year'),
-                            //     textAlign: 'center',
-                            // },
                             {
                                 accessor: 'title',
                                 title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                 // sortable: true,
+                                width: 250,
                                 textAlign: 'left',
                                 render: (record: Publication) => (
                                     <button
@@ -354,7 +347,7 @@ const ComponentsConvergenceStandardList = () => {
                             {
                                 accessor: 'publishedDate',
                                 title: '발행일',
-                                 // sortable: true,
+                                width: 100,
                                 hidden: hideCols.includes('publishedDate'),
                                 textAlign: 'center',
                                 render: (row) => row.publishedDate?.split('T')[0].split(' ')[0],
@@ -362,21 +355,21 @@ const ComponentsConvergenceStandardList = () => {
                             {
                                 accessor: 'writer',
                                 title: '저자',
-                                 // sortable: true,
+                                width: 75,
                                 hidden: hideCols.includes('writer'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'summary',
                                 title: '첨부파일',
-                                 // sortable: true,
+                                width: 75,
                                 render: () => <IconPdf className="!mx-auto" />,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'downloadCount',
                                 title: 'PDF 다운로드 수',
-                                 // sortable: true,
+                                width: 100,
                                 hidden: hideCols.includes('downloadCount'),
                                 textAlign: 'center',
                             },

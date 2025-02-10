@@ -375,25 +375,25 @@ const SendingMailTable = () => {
                             {
                                 accessor: 'memberId',
                                 title: '아이디',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'name',
                                 title: '이름',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'email',
                                 title: '이메일',
-                                sortable: false,
+                                width: 125,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'createdDate',
                                 title: '상태',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="text-center">
@@ -404,7 +404,7 @@ const SendingMailTable = () => {
                             {
                                 accessor: 'activate',
                                 title: '선택',
-                                sortable: false,
+                                width: 50,
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="flex items-center justify-center">

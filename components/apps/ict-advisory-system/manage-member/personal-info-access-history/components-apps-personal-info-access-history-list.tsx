@@ -148,7 +148,7 @@ const PersonalInfoAccessHistoryTable = () => {
                         </div>
                     </div>
                     <div className="datatables">
-                        <DataTable
+                        <DataTable<UserInfoAuditLogs>
                             className="table-hover whitespace-nowrap"
                             records={userInfoAuditLogs}
                             noRecordsText="등록된 데이터가 없습니다."
@@ -156,57 +156,61 @@ const PersonalInfoAccessHistoryTable = () => {
                                 {
                                     accessor: 'rowNum',
                                     title: '번호',
-                                    sortable: false,
+                                    width: 50,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'targetUserId',
                                     title: '정보주체',
-                                    sortable: false,
+                                    width: 100,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'targetUserName',
                                     title: '정보주체 이름',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'creatorId',
                                     title: '취급자 ID',
-                                    sortable: false,
+                                    width: 100,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'creatorName',
                                     title: '취급자 이름',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'taskType',
                                     title: '수행업무',
-                                    sortable: false,
+                                    width: 150,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'purpose',
                                     title: '목적',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'taskUserIp',
                                     title: '접속지',
-                                    sortable: false,
+                                    width: 75,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'createdDate',
                                     title: '접속일시',
-                                    sortable: false,
+                                    width: 150,
                                     textAlign: 'center',
-
+                                    render: (row) => {
+                                        const date = row.createdDate.split(' ')[0];
+                                        const time = row.createdDate.split(' ')[1].split('.')[0];
+                                        return `${date} ${time}`;
+                                    },
                                 },
                             ]}
                             highlightOnHover

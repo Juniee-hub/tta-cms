@@ -476,22 +476,22 @@ const ComponentsDataRoomList = () => {
                         noRecordsText="등록된 데이터가 없습니다."
                         columns={[
                             {
-                                accessor: 'order',
+                                accessor: 'rowNum',
                                 title: '순번',
-                                sortable: false,
+                                width: 75,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
                                 title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                sortable: false,
+                                width: 250,
                                 hidden: hideCols.includes('title'),
                                 textAlign: 'left',
                             },
                             {
                                 accessor: 'createdDate',
                                 title: '등록일',
-                                sortable: false,
+                                width: 75,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
                                 render: ({ createdDate }: any) => {
@@ -502,7 +502,7 @@ const ComponentsDataRoomList = () => {
                             {
                                 accessor: 'editAction',
                                 title: '수정',
-                                sortable: false,
+                                width: 75,
                                 render: ({ boardId }: any) => (
                                     <button onClick={() => handleTitleClick(boardId)} className="btn btn-success mx-auto">
                                         수정
@@ -513,7 +513,7 @@ const ComponentsDataRoomList = () => {
                             {
                                 accessor: 'DeleteAction',
                                 title: '삭제',
-                                sortable: false,
+                                width: 75,
                                 render: ({ boardId }: any) => (
                                     <button onClick={() => { setDeleteMode(true); setModalCheck(true); setDelBoardId(boardId); } } className="btn btn-danger mx-auto">
                                         삭제

@@ -471,14 +471,16 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                         noRecordsText="등록된 데이터가 없습니다."
                         columns={[
                             {
-                                accessor: 'order',
+                                accessor: 'rowNum',
                                 title: '순번',
+                                width: 75,
                                 sortable: false,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
                                 title: '제목',
+                                width: 250,
                                 sortable: false,
                                 textAlign: 'center', // 헤더는 가운데 정렬
                                 hidden: hideCols.includes('title'),
@@ -489,6 +491,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                             {
                                 accessor: 'createdDate',
                                 title: '등록일',
+                                width: 75,
                                 sortable: false,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
@@ -497,6 +500,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                             {
                                 accessor: 'fileId',
                                 title: '첨부파일',
+                                width: 75,
                                 sortable: false,
                                 render: (row) => {
                                     // 'fileId'가 hideCols에 포함되지 않은 경우에만 아이콘을 생성
@@ -509,6 +513,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                             {
                                 accessor: 'downloadCount',
                                 title: '파일 다운로드 수',
+                                width: 75,
                                 sortable: false,
                                 hidden: hideCols.includes('downloadCount'),
                                 textAlign: 'center',
@@ -516,6 +521,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                             {
                                 accessor: 'potShowFlag',
                                 title: '표출여부',
+                                width: 75,
                                 sortable: false,
                                 hidden: hideCols.includes('potShowFlag'),
                                 textAlign: 'center',
@@ -523,6 +529,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                             {
                                 accessor: 'action',
                                 title: '상세',
+                                width: 75,
                                 sortable: false,
                                 hidden: hideCols.includes('action'),
                                 textAlign: 'center',

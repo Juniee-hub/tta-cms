@@ -329,54 +329,64 @@ const PopUpsListTable = () => {
                             {
                                 accessor: 'title',
                                 title: '타이틀',
-                                // sortable: true,
+                                width: 300,
                                 hidden: hideCols.includes('title'),
                                 textAlign: 'center',
+                                render: (record: PopupInfo) => (
+                                    <div className="break-words whitespace-normal text-left">
+                                        {record.title}
+                                    </div>
+                                ),
                             },
                             {
                                 accessor: 'displayOrder',
                                 title: '우선순위',
-                                // sortable: true,
+                                width: 100,
                                 hidden: hideCols.includes('displayOrder'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'dueDate',
                                 title: '표출기간',
-                                // sortable: true,
+                                width: 300,
                                 textAlign: 'center',
                                 render: (record: PopupInfo) => {
                                     const startDate = new Date(record.createdDate).toISOString().split('T')[0];
                                     const endDate = new Date(record.endDate).toISOString().split('T')[0];
-                                    return <span>{`${startDate} ~ ${endDate}`}</span>;
+                                    return (
+                                        <div className="break-words whitespace-normal text-center">
+                                            {`${startDate} ~ ${endDate}`}
+                                        </div>
+                                    );
                                 },
                             },
                             {
                                 accessor: 'activeFlag',
                                 title: '활성화 여부',
-                                // sortable: true,
+                                width: 150,
                                 textAlign: 'center',
                                 render: (record) => <span className="font-bold">{record.activeFlag as React.ReactNode}</span>,
                             },
                             {
                                 accessor: 'createdDate',
                                 title: '등록일',
-                                // sortable: true,
+                                width: 200,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
-                                render: (row) => row.createdDate?.split('T')[0], // 날짜만 추출
+                                render: (row) => row.createdDate?.split('T')[0],
                             },
                             {
                                 accessor: 'endDate',
                                 title: '마지막 수정일',
-                                // sortable: true,
+                                width: 200,
                                 hidden: hideCols.includes('endDate'),
                                 textAlign: 'center',
-                                render: (row) => row.endDate?.split('T')[0], // 날짜만 추출
+                                render: (row) => row.endDate?.split('T')[0],
                             },
                             {
                                 accessor: 'edit',
                                 title: '수정',
+                                width: 150,
                                 textAlign: 'center',
                                 render: (record) => (
                                     <div className="flex justify-center">
