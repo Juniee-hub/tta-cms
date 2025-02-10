@@ -258,12 +258,12 @@ const ComponentsDataRoomRegister = ({
                                         fieldConfigs={fieldConfigs}
                                     >
                                         {renderFormFields()}
-                                        <div className="mt-8 flex items-center justify-end">
+                                        <div className="mt-8 flex items-center justify-end gap-2">
+                                            <button type="submit" className="btn btn-primary">
+                                                등록
+                                            </button>
                                             <button type="button" className="btn btn-outline-dark" onClick={handleReset}>
                                                 목록
-                                            </button>
-                                            <button type="submit" className="btn btn-primary ltr:ml-3 rtl:mr-3">
-                                                등록
                                             </button>
                                         </div>
                                     </BaseForm>

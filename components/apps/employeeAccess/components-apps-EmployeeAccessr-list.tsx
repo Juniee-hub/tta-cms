@@ -198,8 +198,8 @@ const EmployeeAccessListTable = () => {
                 .filter(([authId, { checked }]) => checked)
                 .map(([authId, { name }]) => ({
                     authId: parseInt(authId),
-                    authName: name,
-                    checked: true, // 체크된 상태 유지
+                    authName: name || '', // name이 undefined일 경우 빈 문자열로 처리
+                    checked: true
                 }));
             setManageAuths2(updatedManageAuths2);
         }
@@ -213,7 +213,6 @@ const EmployeeAccessListTable = () => {
                 </h5>
                 <div className="datatables">
                     <DataTable<UserInfo>
-                        noRecordsText="No results match your search query"
                         highlightOnHover
                         className="table-hover whitespace-nowrap"
                         records={recordsData}
@@ -382,7 +381,6 @@ const EmployeeAccessListTable = () => {
                                                     </div>
                                                     <div className="datatables">
                                                         <DataTable<AuthInfo>
-                                                            noRecordsText="No results match your search query"
                                                             highlightOnHover
                                                             className="table-hover whitespace-nowrap"
                                                             records={auths}
@@ -428,7 +426,10 @@ const EmployeeAccessListTable = () => {
                                                         />
                                                     </div>
                                                 </div>
-                                                <div className={`mt-4 flex items-center justify-end`}>
+                                                <div className={`mt-4 flex items-center justify-end gap-2`}>
+                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleEditPermission()}>
+                                                        수정
+                                                    </button>
                                                     <button
                                                         type="button"
                                                         className="btn btn-outline-dark gap-2"
@@ -438,9 +439,6 @@ const EmployeeAccessListTable = () => {
                                                         }}
                                                     >
                                                         목록
-                                                    </button>
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleEditPermission()}>
-                                                        수정
                                                     </button>
                                                 </div>
                                             </>

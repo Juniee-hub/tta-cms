@@ -6,7 +6,7 @@ import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { PopupRequestDTO, PopupRequestEditDTO } from '@/types/parameters';
-import { PopupInfo, UserDetails } from '@/types/portals/types';
+import { PopupGetInfo, PopupInfo, UserDetails } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import Image from 'next/image';
@@ -16,21 +16,31 @@ import 'flatpickr/dist/flatpickr.css';
 import { useSelector } from 'react-redux';
 import { useToast } from '@/hooks/use-toast';
 import { Korean } from "flatpickr/dist/l10n/ko.js";
+import { commonToolbarStyles } from 'mantine-react-table';
 
-const defaultValues = {
+const defaultFormData : PopupGetInfo = {
     popupId: 0,
+    siteCodeId: 2,
     displayOrder: 1,
     title: '',
     startDate: new Date().toISOString(),
     endDate: new Date().toISOString(),
     notAgainFlag: 'Y',
-    imageUrl: '',
+    activeFlag: 'Y',
+    createdDate: new Date().toISOString(),
+    updatedDate: new Date().toISOString(),
+    creator: '',
+    creatorNm: '',
+    updater: '',
+    updaterNm: '',
+    imageUrl: ''
+
 };
 
 const PopUpsListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [popups, setPopups] = useState<PopupInfo[]>([]);
-    const { postGetPopups, postCreatePopup, postUpdatePopup, getBannerImage } = useApiPortals();
+    const { postGetPopups, postGetPopup, postCreatePopup, postUpdatePopup, getBannerImage } = useApiPortals();
 
     // show/hide
     const { toast } = useToast();
@@ -54,7 +64,7 @@ const PopUpsListTable = () => {
     const [editmode, setEditmode] = useState(false);
     const [Checkmode, setModalCheck] = useState(false);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
-    const [formData, setFormData] = useState(defaultValues);
+    const [formData, setFormData] = useState(defaultFormData);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
     const [isInitialMount, setIsInitialMount] = useState(true);
     const mountedRef = useRef(false);
@@ -167,7 +177,7 @@ const PopUpsListTable = () => {
     const handleRegisterClick = () => {
         setModal3(true);
         setEditmode(false);
-        setFormData(defaultValues);
+        setFormData(defaultFormData);
         setFile(null);
         setImagePreview('');
         setImagePreview('');
@@ -221,24 +231,22 @@ const PopUpsListTable = () => {
     };
 
     const handleEditClick = async (record) => {
-        const response = await getBannerImage(record.imageUrl);
-        if (!response) {
-            setModal3(true);
-            setEditmode(true);
-            setFormData({ ...record, notAgainFlag: record.activeFlag });
-            setFile(null);
+        const popupInfo = await postGetPopup(record.popupId);
+        setEditmode(true);
+        setFormData(popupInfo);
+
+        const previewImage = await getBannerImage(popupInfo.imageUrl);
+        if (previewImage) {
+            const blobFile = URL.createObjectURL(previewImage);
+            setImagePreview(blobFile);
+            setFile(previewImage);
+        } else {
             setImagePreview('');
-            return;
+            setFile(null);
         }
 
-        const blobFile = URL.createObjectURL(response);
-        setImagePreview(blobFile);
-        setFile(response);
-
-        setFormData({ ...record, notAgainFlag: record.activeFlag });
         setPopupId(record.popupId);
         setModal3(true);
-        setEditmode(true);
     };
 
     const handleDateChange = (value, field) => {
@@ -249,7 +257,7 @@ const PopUpsListTable = () => {
     };
 
     const handleResetData = () => {
-        setFormData(defaultValues);
+        setFormData(defaultFormData);
         setFile(null);
         setImagePreview('');
         setDeleteFileIds([]);
@@ -467,8 +475,8 @@ const PopUpsListTable = () => {
                                                                     <Image src={imagePreview} alt="Preview" fill className="object-contain" sizes="(max-width: 768px) 100vw, 700px" priority />
                                                                 </div>
                                                             ) : (
-                                                                <div className="flex h-full w-full items-center justify-center bg-blue-800 p-4 text-center font-bold text-white sm:h-64 sm:w-64">
-                                                                    이미지 리뷰
+                                                                <div className="flex h-full w-full items-center justify-center bg-gray-200 text-gray-500 font-bold">
+                                                                    이미지 없음
                                                                 </div>
                                                             )}
                                                         </div>
@@ -487,7 +495,7 @@ const PopUpsListTable = () => {
                                                                 type="text"
                                                                 id="attachment"
                                                                 placeholder="선택된 파일이 없습니다."
-                                                                value={file ? '1 file uploaded' : ''}
+                                                                value={file ? '이미지 업로드 완료' : ''}
                                                                 readOnly
                                                                 className="form-input w-full"
                                                             />
@@ -586,12 +594,6 @@ const PopUpsListTable = () => {
                                                     </div>
 
                                                     <div className="mt-8 flex flex-col-reverse items-center justify-end gap-2 sm:flex-row">
-                                                        <button type="button" className="btn btn-outline-dark" onClick={() => {
-                                                            setModal3(false);
-                                                            handleResetData();
-                                                        }}>
-                                                            목록
-                                                        </button>
                                                         {editmode ? (
                                                             <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
                                                                 수정
@@ -601,6 +603,12 @@ const PopUpsListTable = () => {
                                                                 등록
                                                             </button>
                                                         )}
+                                                        <button type="button" className="btn btn-outline-dark" onClick={() => {
+                                                            setModal3(false);
+                                                            handleResetData();
+                                                        }}>
+                                                            목록
+                                                        </button>
                                                     </div>
                                                 </form>
                                             </div>
@@ -648,11 +656,11 @@ const PopUpsListTable = () => {
                                             </div>
                                             <div className="p-5">
                                                 <p>{editmode ? '수정을 진행하시겠습니까?' : '등록을 진행하시겠습니까?'}</p>
-                                                <div className="mt-8 flex items-center justify-end">
-                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => (editmode ? handleEdit(page) : handleCreate(page))}>
+                                                <div className="mt-8 flex items-center justify-end gap-2">
+                                                    <button type="button" className="btn btn-primary px-5 py-2" onClick={() => (editmode ? handleEdit(page) : handleCreate(page))}>
                                                         확인
                                                     </button>
-                                                    <button type="button" className="btn btn-outline-danger" onClick={() => setModalCheck(false)}>
+                                                    <button type="button" className="btn btn-danger px-5 py-2" onClick={() => setModalCheck(false)}>
                                                         취소
                                                     </button>
                                                 </div>

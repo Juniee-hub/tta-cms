@@ -585,44 +585,37 @@ const ComponentsPublicationList = () => {
                                                         onChange={(e) => setParams((prev) => ({ ...prev, summary: e.target.value }))}
                                                     ></textarea>
                                                 </div>
-                                                <div className={`mt-8 flex items-center ${editmode ? 'justify-between' : 'justify-end'}`}>
-                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setAddContactModal(false)}>
-                                                        목록
-                                                    </button>
+                                                <div className={`flex items-center justify-end mt-8 gap-2`}>
                                                     {editmode ? (
-                                                        <div className={`mt-8 flex items-center justify-end`}>
-                                                            <button type="button" className="btn btn-outline-dark" onClick={() => setAddContactModal(false)}>
-                                                                목록
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                className="btn btn-outline-danger ltr:ml-3 rtl:mr-3"
-                                                                onClick={() => {
-                                                                    setDeleteMode(true);
-                                                                    setModalCheck(true);
-                                                                }}
-                                                            >
-                                                                삭제
-                                                            </button>
-                                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
+                                                        <div className="flex items-center gap-2">
+                                                            <button type="button" className="btn btn-primary" onClick={() => setModalCheck(true)}>
                                                                 수정
+                                                            </button>
+                                                            <button type="button" className="btn btn-danger" onClick={() => {
+                                                                setDeleteMode(true);
+                                                                setModalCheck(true);
+                                                            }}>
+                                                                삭제
                                                             </button>
                                                         </div>
                                                     ) : (
-                                                        <button
-                                                            type="button"
-                                                            className={`${
-                                                                loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''
-                                                            } btn btn-primary inline-flex items-center gap-1 ltr:ml-3 rtl:mr-3`}
-                                                            onClick={() => {
-                                                                setModalCheck(true);
-                                                                setEditmode(false);
-                                                            }}
-                                                        >
-                                                            {loading && <IconLoader />}
-                                                            {loading ? '등록중...' : '등록'}
-                                                        </button>
+                                                        <div className="flex items-center gap-2">
+                                                            <button
+                                                                type="button"
+                                                                className={`btn btn-primary ${loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''}`}
+                                                                onClick={() => {
+                                                                    setModalCheck(true);
+                                                                    setEditmode(false);
+                                                                }}
+                                                            >
+                                                                {loading && <IconLoader />}
+                                                                {loading ? '등록중...' : '등록'}
+                                                            </button>
+                                                        </div>
                                                     )}
+                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setAddContactModal(false)}>
+                                                        목록
+                                                    </button>
                                                 </div>
                                             </form>
                                         </div>

@@ -391,13 +391,12 @@ const ComponentsAnnouncementsList = () => {
                                                         </label>
                                                     </div>
                                                 </div>
-                                                <div className={`mt-8 flex items-center justify-end`}>
-                                                    <button type="button" className="btn btn-outline-dark" onClick={openAddPublication}>
-                                                        목록
-                                                    </button>
-
+                                                <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                     <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
                                                         수정
+                                                    </button>
+                                                    <button type="button" className="btn btn-outline-dark" onClick={openAddPublication}>
+                                                        목록
                                                     </button>
                                                 </div>
                                             </form>

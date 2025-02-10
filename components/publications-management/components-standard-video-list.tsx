@@ -483,24 +483,24 @@ const ComponentsStandardVideoList = () => {
                                                     onChange={(e) => changeValue(e)}
                                                 />
                                             </div>
-                                            <div className={`mt-8 flex items-center justify-end`}>
-                                                <button type="button" className="btn btn-outline-dark" onClick={() => setAddContactModal(false)}>
-                                                    목록
-                                                </button>
-                                                {modeEdit && (
-                                                    <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => { setDelete(true); setModalCheck(true); } }>
-                                                        삭제
-                                                    </button>
-                                                )}
+                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 {modeEdit ? (
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true) }>
+                                                    <button type="button" className="btn btn-primary" onClick={() => setModalCheck(true) }>
                                                         수정
                                                     </button>
                                                 ) : (
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true) }>
+                                                    <button type="button" className="btn btn-primary" onClick={() => setModalCheck(true) }>
                                                         등록
                                                     </button>
                                                 )}
+                                                {modeEdit && (
+                                                    <button type="button" className="btn btn-danger" onClick={() => { setDelete(true); setModalCheck(true); } }>
+                                                        삭제
+                                                    </button>
+                                                )}
+                                                <button type="button" className="btn btn-outline-dark" onClick={() => setAddContactModal(false)}>
+                                                    목록
+                                                </button>
                                             </div>
                                         </form>
                                     </div>

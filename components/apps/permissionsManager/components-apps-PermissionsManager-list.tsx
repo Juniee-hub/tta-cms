@@ -12,34 +12,6 @@ import { AuthInfo, AuthInfoResponse, GetAuthResponse, MenuItem } from '@/types/p
 import { useToast } from '@/hooks/use-toast';
 import { includes } from 'lodash';
 
-const rowData = [
-    {
-        permissionName: '권한 명 00',
-        registrationDate: '2024.10.28',
-        modificationDate: '2024.10.28',
-    },
-    {
-        permissionName: '권한 명 00',
-        registrationDate: '2024.10.28',
-        modificationDate: '2024.10.28',
-    },
-    {
-        permissionName: '권한 명 00',
-        registrationDate: '2024.10.28',
-        modificationDate: '2024.10.28',
-    },
-    {
-        permissionName: '권한 명 00',
-        registrationDate: '2024.10.28',
-        modificationDate: '2024.10.28',
-    },
-    {
-        permissionName: '권한 명 00',
-        registrationDate: '2024.10.28',
-        modificationDate: '2024.10.28',
-    },
-];
-
 const defaultValue = {
     authId: 0,
     authName: '',
@@ -650,9 +622,6 @@ const PermissionsManagerListTable = () => {
                                                     </div>
                                                 </div>
                                                 <div className="flex items-center justify-end gap-2">
-                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
-                                                        목록
-                                                    </button>
                                                     {modeEdit ? (
                                                         <button type="button" className="btn btn-primary gap-2" onClick={() => setModalCheck(true)}>
                                                             수정
@@ -662,6 +631,9 @@ const PermissionsManagerListTable = () => {
                                                             생성
                                                         </button>
                                                     )}
+                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
+                                                        목록
+                                                    </button>
                                                 </div>
                                             </>
                                         </Dialog.Panel>

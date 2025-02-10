@@ -55,6 +55,7 @@ import {
     UserInfoAuditLogRequest,
     VideoRequest,
     VideosRequest,
+    PopupGetRequest,
 } from '@/types/parameters';
 import {
     Answer,
@@ -97,6 +98,7 @@ import {
     UserInfoDetail,
     VideoResponse,
     VideosResponse,
+    PopupGetInfo,
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
@@ -180,6 +182,10 @@ export const useApiPortals = () => {
     const postGetPopups = async (data: PopupSearchRequest, page = 0, size = 20): Promise<PopupInfoResponse> => {
         const url = `/api/v1/portal/cms/popups/get-popups?page=${page}&size=${size}`;
         return postData<PopupInfoResponse>(url, data);
+    };
+
+    const postGetPopup = async (data: PopupGetRequest): Promise<PopupGetInfo> => {
+        return postData<PopupGetInfo>('/api/v1/portal/cms/popups/get-popup', data);
     };
 
     //create-popup
@@ -592,6 +598,7 @@ export const useApiPortals = () => {
         postUpdateBanner,
         postDeleteBanner,
         postGetPopups,
+        postGetPopup,
         postCreatePopup,
         postUpdatePopup,
         postCreatePublication,

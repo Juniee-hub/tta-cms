@@ -297,12 +297,12 @@ const MajorEventListTable = () => {
                                                         </label>
                                                     </div>
                                                 </div>
-                                                <div className={`mt-8 flex items-center justify-end`}>
-                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
-                                                        목록
-                                                    </button>
+                                                <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                     <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleUpdateFlag}>
                                                         수정
+                                                    </button>
+                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
+                                                        목록
                                                     </button>
                                                 </div>
                                             </div>
@@ -606,7 +606,10 @@ const MajorEventListTable = () => {
                                                 ></textarea>
                                             </div>
                                         </div>
-                                        <div className={`mt-8 flex items-center justify-end`}>
+                                        <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={updateStdSchedule}>
+                                                수정
+                                            </button>
                                             <button
                                                 type="button"
                                                 className="btn btn-outline-dark gap-2"
@@ -616,9 +619,6 @@ const MajorEventListTable = () => {
                                                 }}
                                             >
                                                 목록
-                                            </button>
-                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={updateStdSchedule}>
-                                                수정
                                             </button>
                                         </div>
                                     </Dialog.Panel>

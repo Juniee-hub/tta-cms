@@ -279,15 +279,15 @@ const SiteManagerListTable = () => {
                                                     )}
                                                 </div>
                                                 <div className="flex flex-wrap justify-end gap-2">
-                                                    <div className={`mt-8 flex items-center justify-end`}>
-                                                        <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal1(false)}>
-                                                            목록
-                                                        </button>
-                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={onOpenPreviewContentVersion}>
+                                                    <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                        <button type="button" className="btn btn-success" onClick={onOpenPreviewContentVersion}>
                                                             미리보기
                                                         </button>
-                                                        <button type="button" className="btn btn-success ltr:ml-3 rtl:mr-3" onClick={handleUpdateContent}>
+                                                        <button type="button" className="btn btn-primary" onClick={handleUpdateContent}>
                                                             수정
+                                                        </button>
+                                                        <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal1(false)}>
+                                                            목록
                                                         </button>
                                                     </div>
                                                 </div>

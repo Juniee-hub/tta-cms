@@ -64,6 +64,10 @@ export interface PopupSearchRequest {
     keyword: string; // The search keyword (e.g., "테스")
 }
 
+export interface PopupGetRequest {
+    popupId: number;
+}
+
 export interface PopupRequestDTO {
     displayOrder: number;
     title: string;

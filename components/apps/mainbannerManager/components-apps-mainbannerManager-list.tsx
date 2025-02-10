@@ -627,13 +627,7 @@ const MainBannerListTable = () => {
                                                         </div>
                                                     </div>
 
-                                                    <div className={`mt-8 flex items-center justify-end`}>
-                                                        <button type="button" className="btn btn-outline-dark gap-2" onClick={() => {
-                                                            setModal3(false);
-                                                            handleResetData();
-                                                        }}>
-                                                            목록
-                                                        </button>
+                                                    <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                         {editmode ? (
                                                             <button 
                                                                 type="button" 
@@ -672,6 +666,12 @@ const MainBannerListTable = () => {
                                                                 등록
                                                             </button>
                                                         )}
+                                                        <button type="button" className="btn btn-outline-dark gap-2" onClick={() => {
+                                                            setModal3(false);
+                                                            handleResetData();
+                                                        }}>
+                                                            목록
+                                                        </button>
                                                     </div>
                                                 </form>
                                             </div>
@@ -717,11 +717,11 @@ const MainBannerListTable = () => {
                                             <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">삭제 요청 확인</div>
                                             <div className="p-5">
                                                 <p>삭제를 진행하시겠습니까?</p>
-                                                <div className="mt-8 flex items-center justify-end">
-                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={handleDeleteBanner}>
+                                                <div className="mt-8 flex justify-end gap-2">
+                                                    <button type="button" className="btn btn-primary px-5 py-2" onClick={handleDeleteBanner}>
                                                         확인
                                                     </button>
-                                                    <button type="button" className="btn btn-outline-danger" onClick={() => setModalDel(false)}>
+                                                    <button type="button" className="btn btn-danger px-5 py-2" onClick={() => setModalDel(false)}>
                                                         취소
                                                     </button>
                                                 </div>
@@ -768,11 +768,11 @@ const MainBannerListTable = () => {
                                             <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">수정 요청 확인</div>
                                             <div className="p-5">
                                                 <p>수정을 진행하시겠습니까?</p>
-                                                <div className="mt-8 flex items-center justify-end">
-                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={handleEditBanner}>
+                                                <div className="mt-8 flex justify-end gap-2">
+                                                    <button type="button" className="btn btn-primary px-5 py-2"  onClick={handleEditBanner}>
                                                         확인
                                                     </button>
-                                                    <button type="button" className="btn btn-outline-danger" onClick={() => setModalEdit(false)}>
+                                                    <button type="button" className="btn btn-danger px-5 py-2" onClick={() => setModalEdit(false)}>
                                                         취소
                                                     </button>
                                                 </div>
@@ -819,11 +819,11 @@ const MainBannerListTable = () => {
                                             <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">등록 요청 확인</div>
                                             <div className="p-5">
                                                 <p>등록을 진행하시겠습니까?</p>
-                                                <div className="mt-8 flex items-center justify-end">
-                                                    <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={handleCreate}>
+                                                <div className="mt-8 flex justify-end gap-2">
+                                                    <button type="button" className="btn btn-primary px-5 py-2" onClick={handleCreate}>
                                                         확인
                                                     </button>
-                                                    <button type="button" className="btn btn-outline-danger" onClick={() => setModalRegister(false)}>
+                                                    <button type="button" className="btn btn-danger px-5 py-2" onClick={() => setModalRegister(false)}>
                                                         취소
                                                     </button>
                                                 </div>

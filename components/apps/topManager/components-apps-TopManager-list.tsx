@@ -365,9 +365,6 @@ const TopManagerListTable = () => {
                                         </div>
                                     </>
                                     <div className="my-4 flex items-center justify-center gap-2">
-                                        <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal2(false)}>
-                                            목록
-                                        </button>
                                         <button
                                             type="button"
                                             className="btn btn-primary ltr:ml-3 rtl:mr-3"
@@ -381,6 +378,9 @@ const TopManagerListTable = () => {
                                             }}
                                         >
                                             저장
+                                        </button>
+                                        <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal2(false)}>
+                                            목록
                                         </button>
                                     </div>
                                 </Dialog.Panel>

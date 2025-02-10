@@ -104,6 +104,24 @@ export interface PopupInfo {
     imageUrl: string;
 }
 
+export interface PopupGetInfo {
+    popupId: number;
+    siteCodeId: number;
+    displayOrder: number;
+    title: string;
+    startDate: string;
+    endDate: string;
+    notAgainFlag: string;
+    activeFlag: string;
+    createdDate: string;
+    updatedDate: string;
+    creator: string;
+    creatorNm: string;
+    updater: string;
+    updaterNm: string;
+    imageUrl: string;
+}
+
 export interface StdScheduleSite {
     showFlagId: string;
     displayOrder: number;

@@ -263,15 +263,15 @@ const ComponentsAnnouncementsEdit = ({
                                     >
                                         {renderFormFields()}
 
-                                        <div className="mt-8 flex items-center justify-end gap-4">
-                                            <button type="button" className="btn btn-outline-dark" onClick={handleCancel}>
-                                                취소
+                                        <div className="mt-8 flex items-center justify-end gap-2">
+                                            <button type="submit" className="btn btn-primary">
+                                                수정
                                             </button>
                                             <button type="button" className="btn btn-danger" onClick={handleDelete}>
                                                 삭제
                                             </button>
-                                            <button type="submit" className="btn btn-primary">
-                                                수정
+                                            <button type="button" className="btn btn-outline-dark" onClick={handleCancel}>
+                                                취소
                                             </button>
                                         </div>
                                     </BaseForm>
