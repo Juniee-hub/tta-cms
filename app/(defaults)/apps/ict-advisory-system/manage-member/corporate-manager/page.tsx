@@ -2,7 +2,7 @@ import ComponentsCorporateManager from '@/components/apps/ict-advisory-system/ma
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'TTA CMS',
+    title: 'TTA 컨텐츠 관리 시스템',
 };
 
 const CorporateManager = () => {

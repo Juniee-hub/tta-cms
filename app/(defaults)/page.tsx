@@ -2,7 +2,7 @@ import ComponentsDashboardSales from '@/components/dashboard/components-dashboar
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'TTA CMS',
+    title: 'TTA 컨텐츠 관리 시스템',
 };
 
 const SalesPage = async () => {
