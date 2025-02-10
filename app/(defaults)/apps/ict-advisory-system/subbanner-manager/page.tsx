@@ -2,7 +2,7 @@ import SubbannerManagerListTable from '@/components/apps/ict-advisory-system/sub
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Statistical Manager List',
+    title: 'ICT자문 - 서브배너관리',
 };
 
 const SubbannerManagerList = () => {

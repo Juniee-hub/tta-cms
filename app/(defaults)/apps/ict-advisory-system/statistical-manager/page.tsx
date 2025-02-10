@@ -2,7 +2,7 @@ import StatisticalManagerListTable from '@/components/apps/ict-advisory-system/s
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Statistical Manager List',
+    title: 'ICT자문 - 통계관리',
 };
 
 const StatisticalManagerList = () => {

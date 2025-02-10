@@ -3,7 +3,7 @@ import LanguageDropdown from '@/components/language-dropdown';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Recover Id Cover',
+    title: '비밀번호 관리',
 };
 
 const CoverPasswordReset = () => {

@@ -2,7 +2,7 @@ import SystemAdminListTable from '@/components/apps/ict-advisory-system/system-a
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'System Admin List',
+    title: 'ICT자문 - 공통코드관리',
 };
 
 const SystemAdminList = () => {

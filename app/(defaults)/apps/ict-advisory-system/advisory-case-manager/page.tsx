@@ -2,7 +2,7 @@ import AdvisoryCaseManagerListTable from '@/components/apps/ict-advisory-system/
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Announcement List',
+    title: 'ICT자문 - 자문사례관리',
 };
 
 const AdvisoryCaseManagerList = () => {

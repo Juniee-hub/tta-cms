@@ -2,7 +2,7 @@ import RejectionManagerListTable from '@/components/apps/ict-advisory-system/rej
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Rejection Manager List',
+    title: 'ICT자문 - 수신거부관리',
 };
 
 const RejectionManagerList = () => {

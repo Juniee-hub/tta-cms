@@ -2,7 +2,7 @@ import CompanyListTable from '@/components/apps/ict-advisory-system/consult-stop
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Company List',
+    title: 'ICT자문 - 중단자문관리',
 };
 
 const CompanyList = () => {

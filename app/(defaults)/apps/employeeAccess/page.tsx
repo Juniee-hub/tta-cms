@@ -2,7 +2,7 @@ import EmployeeAccessListTable from '@/components/apps/employeeAccess/components
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Employee Access List',
+    title: '포탈 - 직원 권한 관리',
 };
 
 const EmployeeAccessList = () => {

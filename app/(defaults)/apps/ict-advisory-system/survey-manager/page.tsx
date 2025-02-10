@@ -2,7 +2,7 @@ import ServeyManagerListTable from '@/components/apps/ict-advisory-system/survey
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Survey Manager List',
+    title: 'ICT자문 - 설문관리',
 };
 
 const SurveyManagementList = () => {

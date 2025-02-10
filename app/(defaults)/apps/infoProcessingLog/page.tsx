@@ -2,7 +2,7 @@ import InfoProcessingLogListTable from '@/components/apps/InfoProcessingLog/comp
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Info Processing Log List',
+    title: '포탈 - 개인정보처리이력 관리',
 };
 
 const InfoProcessingLog = () => {

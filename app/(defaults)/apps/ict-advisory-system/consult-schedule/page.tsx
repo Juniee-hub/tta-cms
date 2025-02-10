@@ -2,7 +2,7 @@ import ConsultScheduleListTable from '@/components/apps/ict-advisory-system/cons
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Consult Schedule List',
+    title: 'ICT자문 - 자문일정',
 };
 
 const ConsultScheduleList = () => {

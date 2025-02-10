@@ -2,7 +2,7 @@ import IPblockManagerListTable from '@/components/apps/IPblockManager/components
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'IP Block Manager List',
+    title: '포탈 - IP 관리',
 };
 
 const IPblockManagerList = () => {

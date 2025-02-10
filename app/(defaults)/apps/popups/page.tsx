@@ -2,7 +2,7 @@ import PopUpsListTable from '@/components/apps/popups/components-apps-popups-lis
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Popups List',
+    title: '포탈 - 팝업 관리',
 };
 
 const PopUpsList = () => {

@@ -2,7 +2,7 @@ import TermsManagerListTable from '@/components/apps/termsManager/components-app
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Terms Manager List',
+    title: '포탈 - 약관 관리',
 };
 
 const TermsManagerList = () => {

@@ -2,7 +2,7 @@ import DataRoomListTable from '@/components/apps/ict-advisory-system/data-room/c
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Data Room List',
+    title: 'ICT자문 - 자료실',
 };
 
 const DataRoomList = () => {

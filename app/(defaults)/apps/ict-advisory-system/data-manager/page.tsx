@@ -2,7 +2,7 @@ import DataManagerListTable from '@/components/apps/ict-advisory-system/data-man
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Data Manager List',
+    title: 'ICT자문 - 데이터관리',
 };
 
 const DataManagerList = () => {

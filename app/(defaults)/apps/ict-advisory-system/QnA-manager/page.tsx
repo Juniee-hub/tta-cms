@@ -2,7 +2,7 @@ import QnAManagerListTable from '@/components/apps/ict-advisory-system/QnA-manag
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'FAQ List',
+    title: 'ICT자문 - Q&A관리',
 };
 
 const QnAManagerList = () => {

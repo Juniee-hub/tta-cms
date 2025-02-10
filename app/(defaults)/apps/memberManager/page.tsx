@@ -2,7 +2,7 @@ import MemberManagerListTable from '@/components/apps/memberManager/components-a
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Menber Manager List',
+    title: '포탈 - 회원 관리',
 };
 
 const MemberManagerList = () => {

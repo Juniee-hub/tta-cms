@@ -2,7 +2,7 @@ import AdvisoryStandard from '@/components/apps/ict-advisory-system/advisory-sta
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'ICT Advisory Standard',
+    title: 'ICT자문 - ICT 표준자문',
 };
 
 const AdvisoryStandardTab = () => {

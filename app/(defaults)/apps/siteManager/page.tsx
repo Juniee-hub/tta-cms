@@ -2,7 +2,7 @@ import SiteManagerListTable from '@/components/apps/siteManager/components-apps-
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Site Manager List',
+    title: '포탈 - 사이트 관리',
 };
 
 const SiteManagerList = () => {

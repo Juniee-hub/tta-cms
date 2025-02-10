@@ -2,7 +2,7 @@ import PopupWindownManagerListTable from '@/components/apps/ict-advisory-system/
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'FAQ List',
+    title: 'ICT자문 - 팝업창관리',
 };
 
 const PopupWindownManagerList = () => {

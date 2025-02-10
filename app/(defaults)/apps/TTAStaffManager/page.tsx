@@ -2,7 +2,7 @@ import TTAStaffManagerListTable from '@/components/apps/TTAStaffManager/componen
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'TTA Staff Manager List',
+    title: '포탈 - TTA 직원 관리',
 };
 
 const TTAStaffManagerList = () => {

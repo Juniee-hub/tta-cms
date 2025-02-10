@@ -2,7 +2,7 @@ import CodeManagerICT from '@/components/apps/code-manager-ict/components-apps-c
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Code Manager ICT List',
+    title: 'ICT전략 - 코드 관리',
 };
 
 const CodeManagerICTList = () => {

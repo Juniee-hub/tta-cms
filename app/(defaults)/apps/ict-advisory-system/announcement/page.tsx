@@ -2,7 +2,7 @@ import AnnouncementListTable from '@/components/apps/ict-advisory-system/announc
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Announcement List',
+    title: 'ICT자문 - 공지사항',
 };
 
 const AnnouncementList = () => {

@@ -2,7 +2,7 @@ import PermissionsManagerListTable from '@/components/apps/permissionsManager/co
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Permissions Manager List',
+    title: '포탈 - 권한 관리',
 };
 
 const PermissionsManagerList = () => {

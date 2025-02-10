@@ -2,7 +2,7 @@ import UtilizationMapDetail from '@/components/apps/utilization-map/details/deta
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Utilization Map List',
+    title: 'ICT전략 - 활용맵 관리',
 };
 
 const UtilizationMapDetailPage = ({ params }: { params: { id: string } }) => {

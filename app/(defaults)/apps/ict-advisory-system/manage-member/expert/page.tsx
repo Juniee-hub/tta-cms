@@ -2,7 +2,7 @@ import ExpertListTable from '@/components/apps/ict-advisory-system/manage-member
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Expert List',
+    title: 'ICT자문 - 전문가',
 };
 
 const ExpertList = () => {

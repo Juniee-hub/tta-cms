@@ -2,7 +2,7 @@ import SurveyManager from '@/components/apps/survey-manager/components-apps-surv
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Survey Manager List',
+    title: 'ICT전략 - 설문 조사 관리',
 };
 
 const SurveyManagerList = () => {

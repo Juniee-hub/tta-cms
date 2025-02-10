@@ -2,7 +2,7 @@ import PersonalInfoAccessHistoryTable from '@/components/apps/ict-advisory-syste
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Personal Info Access History List',
+    title: 'ICT자문 - 개인정보열람이력관리',
 };
 
 const PersonalInfoAccessHistoryList = () => {

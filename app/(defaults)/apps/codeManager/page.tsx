@@ -2,7 +2,7 @@ import CodeManagerListTable from '@/components/apps/codeManager/components-apps-
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Code Manager List',
+    title: '포탈 - 코드 관리',
 };
 
 const CodeManagerList = () => {

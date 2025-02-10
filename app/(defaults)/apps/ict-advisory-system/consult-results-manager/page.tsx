@@ -2,7 +2,7 @@ import AppConsultResultManagerListTable from '@/components/apps/ict-advisory-sys
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'App Consult Result Manager List',
+    title: 'ICT자문 - 자문결과관리',
 };
 
 const AppConsultResultManagerList = () => {

@@ -2,7 +2,7 @@ import AutoSendEmailHistoryListTable from '@/components/apps/ict-advisory-system
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Auto Send Email History List',
+    title: 'ICT자문 - 자동발송메일내역',
 };
 
 const AutoSendEmailHistoryList = () => {
