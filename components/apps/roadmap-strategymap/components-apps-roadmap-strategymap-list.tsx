@@ -315,7 +315,7 @@ const RoadmapStrategyMapList = () => {
                             <div className="flex">
                                 <input 
                                     type="text" 
-                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                    className="form-input rounded-md" 
                                     placeholder="검색어 입력" 
                                     value={search} 
                                     onChange={(e) => setSearch(e.target.value)} 
@@ -329,7 +329,7 @@ const RoadmapStrategyMapList = () => {
 
                                 <button 
                                     type="button" 
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
                                     onClick={() => { setPage(1); fetchRoadmaps(page, searchtype, search); }}
                                 >
                                     검색
@@ -542,7 +542,7 @@ const RoadmapStrategyMapList = () => {
                                                     </label>
                                                     <div className="flex grow flex-col">
                                                         <div className="mb-2 flex">
-                                                            <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
+                                                            <button type="button" className="btn btn-info shrink-0 rounded-md" onClick={handleUploadClick}>
                                                                 파일선택
                                                             </button>
                                                             <input ref={fileInputRef} id="fileInput" type="file" accept=".png, .jpeg, .jpg" onChange={(e) => {
@@ -560,9 +560,9 @@ const RoadmapStrategyMapList = () => {
                                                                 placeholder="선택된 파일이 없습니다."
                                                                 value={file ? file.name : (formData?.imageName || '선택된 파일이 없습니다.')}
                                                                 readOnly
-                                                                className={`form-input rounded-l-none ${file && 'rounded-none'}`}
+                                                                className={`form-input rounded-md ${file && 'rounded-none'}`}
                                                             />
-                                                            <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={() => {
+                                                            <button type="button" className="btn btn-danger shrink-0 rounded-md" onClick={() => {
                                                                 handleRemoveFile();
                                                                 if (fileInputRef.current) {
                                                                     fileInputRef.current.value = '';

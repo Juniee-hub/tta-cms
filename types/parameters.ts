@@ -815,3 +815,9 @@ export interface UtilizationmapsDetailUpdateDTORequest {
     writer: string;
     department: string;
 }
+
+export interface CreateMaintenanceRequest {
+    startDate: string;
+    endDate: string;
+    content: string;
+}

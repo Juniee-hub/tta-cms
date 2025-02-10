@@ -282,7 +282,7 @@ const UtilizationMap = () => {
                         <div className="flex w-full">
                             <input 
                                 type="text" 
-                                className="form-input ltr:rounded-r-none rtl:rounded-l-none w-full" 
+                                className="form-input rounded-md w-full" 
                                 placeholder="검색어 입력" 
                                 value={search} 
                                 onChange={(e) => setSearch(e.target.value)} 
@@ -295,7 +295,7 @@ const UtilizationMap = () => {
                             />
                             <button 
                                 type="button" 
-                                className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
                                 onClick={() => { setPage(1); fetchUtilizationmaps(page, searchtype, search); }}
                             >
                                 검색

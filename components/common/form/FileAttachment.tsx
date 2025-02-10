@@ -73,7 +73,7 @@ const FileAttachment = ({
                 <div className="flex grow">
                     <button 
                         type="button" 
-                        className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" 
+                        className="btn btn-info shrink-0 rounded-md" 
                         onClick={handleUploadClick}
                     >
                         파일선택
@@ -92,7 +92,7 @@ const FileAttachment = ({
                         placeholder="현재 등록된 파일이 없습니다."
                         value={`${selectedFilesCount}개의 파일이 등록되었습니다.`}
                         readOnly
-                        className="form-input rounded-l-none"
+                        className="form-input rounded-md"
                     />
                 </div>
             </div>

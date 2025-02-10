@@ -194,7 +194,7 @@ export const FormField = {
                     <div className="flex">
                         <button 
                             type="button" 
-                            className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none"
+                            className="btn btn-info shrink-0 rounded-md"
                             onClick={handleUploadClick}
                         >
                             파일선택
@@ -215,7 +215,7 @@ export const FormField = {
                             defaultValue={value}
                             readOnly
                             data-files={dataFiles}
-                            className={`form-input rounded-l-none ${error ? 'border-red-500' : ''}`}
+                            className={`form-input rounded-md ${error ? 'border-red-500' : ''}`}
                         />
                     </div>
                     <ErrorMessage message={error} />
@@ -274,7 +274,7 @@ export const FormField = {
                                 type="text" 
                                 readOnly 
                                 value={option.label}
-                                className={`form-input ltr:rounded-l-none rtl:rounded-r-none bg-white dark:bg-[#1b2e4b] ${error ? 'border-red-500' : ''}`}
+                                className={`form-input rounded-md bg-white dark:bg-[#1b2e4b] ${error ? 'border-red-500' : ''}`}
                             />
                         </div>
                     ))}

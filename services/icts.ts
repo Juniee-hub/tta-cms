@@ -97,6 +97,7 @@ import {
     GetSurveyQuestionOptionsRequest,
     UpdateLevelEntrysDisplayOrderRequest,
     GetAiNavigatorRequest,
+    CreateMaintenanceRequest,
 } from '@/types/parameters';
 import { useApi } from './apiService';
 
@@ -359,8 +360,8 @@ export const useApiPortals = () => {
         return postData<UpdateKeywordLinkResponse>('/api/v1/strategy/cms/models/datas/keywords/update-strategy-link', request);
     };
 
-    const getFusionService = async (): Promise<FusionServiceResponse> => {
-        return postData<FusionServiceResponse>('/api/v1/strategy/cms/fusions/get-fusions', {});
+    const getFusionService = async (): Promise<FusionServiceResponse[]> => {
+        return postData<FusionServiceResponse[]>('/api/v1/strategy/cms/fusions/get-fusions', {});
     };
 
     const getFusionServiceEntry = async (request: FusionServiceEntryRequest): Promise<FusionServiceEntryResponse> => {
@@ -425,6 +426,11 @@ export const useApiPortals = () => {
         const formData = createFormData(file, reqDTO, "file");
         return postData<any>('/api/v1/strategy/cms/utilizationmaps/details/update-detail', formData, 'multipart/form-data');
     };
+
+    const postCreateMaintenance = async (request: CreateMaintenanceRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/models/create-maintenance', request);
+    };
+
 
     const createFormData = (file: File | File[], reqDTO: any, paramName:string = "files"): FormData => {
         const formData = new FormData();
@@ -536,7 +542,6 @@ export const useApiPortals = () => {
         getAiNavigator,
         getAiNavigatorOrgDropDown,
         getViewModels,
-        // updateModel,
         updateViewModel,
         getModelDropDown,
         getLevelDropDown,
@@ -575,5 +580,6 @@ export const useApiPortals = () => {
         deleteDetailsUtilizationmaps,
         postCreateDetailUtilizationmaps,
         postUpdateDetailUtilizationmaps,
+        postCreateMaintenance,
     };
 };

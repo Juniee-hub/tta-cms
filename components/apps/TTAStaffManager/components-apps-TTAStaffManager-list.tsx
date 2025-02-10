@@ -260,7 +260,7 @@ const TTAStaffManagerListTable = () => {
                             <div className="flex">
                                 <input
                                     type="text"
-                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                    className="form-input rounded-md"
                                     placeholder="검색어 입력"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
@@ -274,7 +274,7 @@ const TTAStaffManagerListTable = () => {
 
                                 <button
                                     type="button"
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
                                     onClick={() => {
                                         setCurrentPage(1);
                                         fetchUserData(currentPage, searchtype, search);
@@ -349,7 +349,7 @@ const TTAStaffManagerListTable = () => {
                                                             <div className="flex">
                                                                 <input
                                                                     type="text"
-                                                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                                                    className="form-input rounded-md"
                                                                     placeholder="검색어 입력"
                                                                     value={search2}
                                                                     onChange={(e) => setSearch2(e.target.value)}
@@ -363,7 +363,7 @@ const TTAStaffManagerListTable = () => {
 
                                                                 <button
                                                                     type="button"
-                                                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
                                                                     // onClick={() => { setCurrentPage(1); handleOpenListNone(searchtype, search); }}
                                                                     onClick={() => {
                                                                         handleOpenListNone(searchtype2, search2);

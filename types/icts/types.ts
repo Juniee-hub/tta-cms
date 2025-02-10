@@ -399,8 +399,13 @@ export interface UpdateKeywordLinkResponse {
 }
 
 export interface FusionServiceResponse {
+    fusionService: number;
+    fusionServiceName: string;
+    techInfos: FusionServiceTechInfo[];
+}
+
+export interface FusionServiceTechInfo {
     techDivName: string;
-    fusionService: string;
     count: string;
 }
 

@@ -186,7 +186,7 @@ const ComponentsPublicationCreate = ({ isOpen, onClose, onSuccess }) => {
                                                     첨부파일
                                                 </label>
                                                 <div className="flex grow">
-                                                    <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
+                                                    <button type="button" className="btn btn-info shrink-0 rounded-md" onClick={handleUploadClick}>
                                                         파일선택
                                                     </button>
                                                     <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
@@ -196,10 +196,10 @@ const ComponentsPublicationCreate = ({ isOpen, onClose, onSuccess }) => {
                                                         placeholder="선택된 파일이 없습니다."
                                                         value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
                                                         readOnly
-                                                        className={`form-input rounded-l-none ${files.length > 0 && 'rounded-none'}`}
+                                                        className={`form-input rounded-md ${files.length > 0 && 'rounded-none'}`}
                                                     />
                                                     {activeDeleteFile && (
-                                                        <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
+                                                        <button type="button" className="btn btn-danger shrink-0 rounded-md" onClick={handleRemoveFile}>
                                                             파일삭제
                                                         </button>
                                                     )}

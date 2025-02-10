@@ -165,7 +165,7 @@ const EnterpriseListTable = () => {
                             <div className="flex">
                                 <input 
                                     type="text" 
-                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                    className="form-input rounded-md" 
                                     placeholder="검색어 입력" 
                                     value={search} 
                                     onChange={(e) => setSearch(e.target.value)} 
@@ -181,7 +181,7 @@ const EnterpriseListTable = () => {
 
                                 <button 
                                     type="button" 
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
                                     onClick={() => {
                                         setPage(1);
                                         setSearch(search);
@@ -333,7 +333,7 @@ const EnterpriseListTable = () => {
                                                     <div className="flex">
                                                         <input 
                                                             type="text" 
-                                                            className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                                            className="form-input rounded-md" 
                                                             placeholder="검색어 입력" 
                                                             value={targetSearch} 
                                                             onChange={(e) => setTargetSearch(e.target.value)} 
@@ -349,7 +349,7 @@ const EnterpriseListTable = () => {
 
                                                         <button 
                                                             type="button" 
-                                                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
                                                             onClick={() => {
                                                                 setTargetPage(1);
                                                                 setTargetSearch(search);

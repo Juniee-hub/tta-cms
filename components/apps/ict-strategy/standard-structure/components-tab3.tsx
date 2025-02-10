@@ -3,7 +3,7 @@ import Dropdown from '@/components/dropdown';
 import IconCaretDown from '@/components/icon/icon-caret-down';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
-import { FusionServiceEntryResponse, FusionServiceResponse } from '@/types/icts/types';
+import { FusionServiceEntryResponse, FusionServiceResponse, ModelDropDownResponse } from '@/types/icts/types';
 import { FusionServiceEntryRequest } from '@/types/parameters';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
@@ -244,8 +244,9 @@ const ComponentsTab3 = () => {
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [pageSizeDetail, setPageSizeDetail] = useState(PAGE_SIZES[0]);
-    const [recordsData, setRecordsData] = useState(rowData.slice(0, pageSize));
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'keyword'));
+    const [recordsData, setRecordsData] = useState<FusionServiceResponse[]>([]);
+    const [modelDropDownData, setModelDropDownData] = useState<ModelDropDownResponse>([]);
+    
     const [showDialog, setShowDialog] = useState(false);
     const [checkboxes, setCheckboxes] = useState({
         '로드맵/전략맵': false,
@@ -253,7 +254,7 @@ const ComponentsTab3 = () => {
     });
     
     const [loading, setLoading] = useState(true);
-    const { getFusionService, getFusionServiceEntry } = useApiPortals();
+    const { getFusionService, getFusionServiceEntry, getModelDropDown } = useApiPortals();
     
     const cols = [
         { accessor: 'std_num', title: '표준번호' },
@@ -263,74 +264,49 @@ const ComponentsTab3 = () => {
     const [search, setSearch] = useState('');
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
     const [fusionentry, setFusionEntry] = useState<FusionServiceEntryResponse>([]);
+    const [fusionService, setFusionService] = useState<number>(0);
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                setLoading(true);
-                const response = (await getFusionService()) as unknown as FusionServiceResponse[];
-                console.log('API Response:', response); // Debug log
+    const fetchData = async () => {
+        try {
+            setLoading(true);
+            const response = (await getFusionService()) as unknown as FusionServiceResponse[];
+            console.log('API Response:', response); // Debug log
+            setRecordsData(response);
 
-                // Group by fusionService
-                const groupedData = Object.values(
-                    response.reduce((acc: Record<string, any>, item) => {
-                        // Initialize if not exists
-                        if (!acc[item.fusionService]) {
-                            acc[item.fusionService] = {
-                                keywords: item.fusionService,
-                                인공지능: '-',
-                                데이터: '-',
-                                이동통신: '-',
-                                차세대보안: '-',
-                                디지털콘텐츠: '-',
-                                양자정보통신: '-',
-                                total_standard_information: '0',
-                            };
-                        }
+        } catch (error) {
+            console.error('Failed to fetch fusion service data:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
-                        // Update count for the specific tech field
-                        if (item.count && item.techDivName) {
-                            acc[item.fusionService][item.techDivName] = `${item.count}건`;
-
-                            // Update total
-                            const currentTotal = parseInt(acc[item.fusionService].total_standard_information) || 0;
-                            const itemCount = parseInt(item.count) || 0;
-                            acc[item.fusionService].total_standard_information = `${currentTotal + itemCount}건`;
-                        }
-
-                        return acc;
-                    }, {})
-                );
-
-                console.log('Transformed Data:', groupedData); // Debug log
-
-                const sortedData = sortBy(groupedData, 'keywords');
-                setInitialRecords(sortedData);
-
-                const from = (page - 1) * pageSize;
-                const to = from + pageSize;
-                setRecordsData(sortedData.slice(from, to));
-            } catch (error) {
-                console.error('Failed to fetch fusion service data:', error);
-            } finally {
-                setLoading(false);
-            }
+    const getModelDropDownData = async () => {
+        const request = {
+            upCodeId: 112,
         };
 
+        try {
+            const response = await getModelDropDown(request);
+            console.log('API Response:', response);
+            setModelDropDownData(response);
+        } catch (error) {
+            console.error('Failed to fetch model drop down data:', error);
+        }
+    };
+
+    useEffect(() => {
         fetchData();
     }, [page, pageSize]);
 
-    const handleCheckboxChangeDropdown = (option) => {
-        setCheckboxes((prev) => ({
-            ...prev,
-            [option]: !prev[option],
-        }));
-    };
+    useEffect(() => {
+        getModelDropDownData();
+    }, []);
 
-    const handleGetFusionServiceEntry = async (searchType: string, keyWord: string) => {
+
+    const handleGetFusionServiceEntry = async (searchType: string, keyWord: string, fusionService: number) => {
 
         const request: FusionServiceEntryRequest = {
-            fusionService: 120,
+            fusionService: Number(fusionService),
             searchType: searchType,
             keyword: keyWord,
         };
@@ -340,24 +316,6 @@ const ComponentsTab3 = () => {
 
         console.log('API Response:', response); // Debug log
     };
-
-    const getTechField = (techDivName: string): string | null => {
-        const mapping = {
-            인공지능: 'artificial_intelligence',
-            데이터: 'data',
-            이동통신: 'mobile_communications',
-            차세대보안: 'next_generation_security',
-            디지털콘텐츠: 'digital_contents',
-            양자정보통신: 'quantum_information_communications',
-        };
-        return mapping[techDivName] || null;
-    };
-
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
 
     const handleDownloadClick = () => {
         const link = document.createElement('a');
@@ -378,46 +336,55 @@ const ComponentsTab3 = () => {
                             <span className="text-primary">Loading...</span>
                         </div>
                     ) : (
-                        <DataTable
+                        <DataTable<FusionServiceResponse>
                             className="table-hover whitespace-nowrap"
                             records={recordsData}
                             noRecordsText="등록된 데이터가 없습니다."
                             columns={[
-                                { accessor: 'keywords', title: '키워드', textAlign: 'center' },
-                                { accessor: '인공지능', title: '인공지능', textAlign: 'center' },
-                                { accessor: '데이터', title: '데이터', textAlign: 'center' },
-                                { accessor: '이동통신', title: '이동통신', textAlign: 'center' },
-                                { accessor: '차세대보안', title: '차세대보안', textAlign: 'center' },
-                                { accessor: '디지털콘텐츠', title: '디지털콘텐츠', textAlign: 'center' },
-                                { accessor: '양자정보통신', title: '양자정보통신', textAlign: 'center' },
-                                { accessor: 'total_standard_information', title: '총 해당 표준정보', textAlign: 'center' },
+                                { 
+                                    accessor: 'fusionServiceName', 
+                                    title: '키워드', 
+                                    textAlign: 'center' 
+                                },
+                                ...(modelDropDownData?.length > 0 
+                                    ? modelDropDownData.map((item) => ({
+                                        accessor: 'count',
+                                        title: item.techDivName,
+                                        textAlign: 'center' as const,
+                                        render: (record) => {
+                                            const techInfo = record.techInfos.find(tech => tech.techDivName === item.techDivName);
+                                            return <div>{techInfo ? techInfo.count : '-'}</div>
+                                        }
+                                    }))
+                                    : []
+                                ),
+                                { 
+                                    accessor: 'total_standard_information', 
+                                    title: '총 해당 표준정보', 
+                                    textAlign: 'center',
+                                    render: (record) => {
+                                        const totalCount = record.techInfos.reduce((sum, techInfo) => sum + Number(techInfo.count), 0);
+                                        return <div>{totalCount}</div>
+                                    }
+                                },
                                 {
                                     accessor: 'details',
                                     title: '상세목록',
-                                    render: () => (
-                                        <button type="button" className="btn btn-success mx-auto" onClick={() => { handleGetFusionServiceEntry('', ''); setShowDialog(true); }}>
+                                    render: (record) => (
+                                        <button type="button" className="btn btn-success mx-auto" onClick={() => { setFusionService(Number(record.fusionService)); handleGetFusionServiceEntry('', '', record.fusionService); setShowDialog(true); }}>
                                             확인
                                         </button>
                                     ),
                                     textAlign: 'center',
                                 },
                             ]}
-                            totalRecords={initialRecords.length}
-                            recordsPerPage={pageSize}
-                            page={page}
-                            onPageChange={(p) => setPage(p)}
-                            paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
+                            // recordsPerPage={pageSize}
+                            // page={page}
+                            // onPageChange={(p) => setPage(p)}
+                            // paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
                             minHeight={250}
                             paginationWithEdges
-                            paginationActiveBackgroundColor="blue"
-                            getPaginationControlProps={(control) => ({
-                                onClick: () => {
-                                    if (control === 'first') setPage(1);
-                                    else if (control === 'last') setPage(Math.ceil(initialRecords.length / pageSize));
-                                    else if (control === 'previous') setPage(page - 1);
-                                    else if (control === 'next') setPage(page + 1);
-                                }
-                            })}                
+                            // paginationActiveBackgroundColor="blue"
                         />
                     )}
                 </div>
@@ -446,7 +413,7 @@ const ComponentsTab3 = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                    <Dialog.Panel className="panel w-full max-w-6xl overflow-hidden rounded-lg border-0 p-10 text-black dark:text-white-dark">
                                         <h1 className="py-6 text-lg font-bold sm:text-xl">키워드 별 상세 표준 정보 목록</h1>
 
                                         {/* Filter and Search Section */}
@@ -504,21 +471,21 @@ const ComponentsTab3 = () => {
                                                     <div className="flex">
                                                         <input 
                                                             type="text" 
-                                                            className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                                            className="form-input rounded-md" 
                                                             placeholder="검색어 입력" 
                                                             value={search} 
                                                             onChange={(e) => setSearch(e.target.value)} 
                                                             onKeyDown={(e) => {
                                                                 if (e.key === 'Enter') {
                                                                     setPage(1);
-                                                                    handleGetFusionServiceEntry(searchtype, search);
+                                                                    handleGetFusionServiceEntry(searchtype, search, fusionService);
                                                                 }
                                                             }}
                                                         />
                                                         <button 
                                                             type="button" 
-                                                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
-                                                            onClick={() => { setPage(1); handleGetFusionServiceEntry(searchtype, search); }}
+                                                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
+                                                            onClick={() => { setPage(1); handleGetFusionServiceEntry(searchtype, search, fusionService); }}
                                                         >
                                                             검색
                                                         </button>
@@ -528,7 +495,7 @@ const ComponentsTab3 = () => {
                                         </div>
 
                                         {/* Data Table */}
-                                        <div className="datatables overflow-x-auto" style={{ maxHeight: '420px', overflowY: 'auto' }}>
+                                        <div className="datatables overflow-x-auto" style={{ maxHeight: '520px', overflowY: 'auto' }}>
                                             <DataTable
                                                 className="table-hover whitespace-nowrap"
                                                 records={fusionentry}

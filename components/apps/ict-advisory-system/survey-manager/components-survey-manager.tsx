@@ -407,7 +407,7 @@ const ServeyManagerListTable = () => {
                             <div className="flex">
                                 <input 
                                     type="text" 
-                                    className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                    className="form-input rounded-md" 
                                     placeholder="검색어 입력" 
                                     value={surveySearch} 
                                     onChange={(e) => setSurveySearch(e.target.value)} 
@@ -420,7 +420,7 @@ const ServeyManagerListTable = () => {
 
                                 <button 
                                     type="button" 
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
                                     onClick={() => {
                                         handleSurveySearch();
                                     }}
@@ -1422,7 +1422,7 @@ const ServeyManagerListTable = () => {
                                                                     </select>
                                                                     <input 
                                                                         type="text" 
-                                                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none" 
+                                                                        className="form-input rounded-md" 
                                                                         placeholder="검색어 입력" 
                                                                         value={surveySearchCopy} 
                                                                         onChange={(e) => setSurveySearchCopy(e.target.value)} 
@@ -1435,7 +1435,7 @@ const ServeyManagerListTable = () => {
 
                                                                     <button 
                                                                         type="button" 
-                                                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
                                                                         onClick={() => {
                                                                             handleSurveySearchCopy();
                                                                         }}

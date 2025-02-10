@@ -666,7 +666,7 @@ const AppConsultManagerListTable = () => {
                                 <div className="flex">
                                     <input
                                         type="text"
-                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                        className="form-input rounded-md"
                                         placeholder="검색어 입력"
                                         value={cnsutAppSearch}
                                         onChange={(e) => setCnsutAppSearch(e.target.value)}
@@ -679,7 +679,7 @@ const AppConsultManagerListTable = () => {
 
                                     <button
                                         type="button"
-                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
                                         onClick={() => {
                                             handleCnsutAppSearch();
                                         }}
@@ -1470,7 +1470,7 @@ const AppConsultManagerListTable = () => {
                                                                         파일첨부
                                                                     </label>
                                                                     <div className="flex grow">
-                                                                        <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
+                                                                        <button type="button" className="btn btn-info shrink-0 rounded-md" onClick={handleUploadClick}>
                                                                             파일선택
                                                                         </button>
                                                                         <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
@@ -1480,10 +1480,10 @@ const AppConsultManagerListTable = () => {
                                                                             placeholder="No file selected"
                                                                             value={file ? file.name : ''}
                                                                             readOnly
-                                                                            className={`form-input rounded-l-none ${file && 'rounded-none'}`}
+                                                                            className={`form-input rounded-md ${file && 'rounded-none'}`}
                                                                         />
                                                                         {file && (
-                                                                            <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
+                                                                            <button type="button" className="btn btn-danger shrink-0 rounded-md" onClick={handleRemoveFile}>
                                                                                 파일삭제
                                                                             </button>
                                                                         )}
@@ -1969,7 +1969,7 @@ const AppConsultManagerListTable = () => {
                                                     </select>
                                                     <input
                                                         type="text"
-                                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                                        className="form-input rounded-md"
                                                         placeholder="검색어 입력"
                                                         value={recognizedExpertSearch}
                                                         onChange={(e) => setRecognizedExpertSearch(e.target.value)}
@@ -1984,7 +1984,7 @@ const AppConsultManagerListTable = () => {
 
                                                     <button
                                                         type="button"
-                                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
                                                         onClick={() => {
                                                             setPageRecognizedExpertsList(1);
                                                             setRecognizedExpertSearch(recognizedExpertSearch);
@@ -2062,7 +2062,7 @@ const AppConsultManagerListTable = () => {
                                                     </select>
                                                     <input
                                                         type="text"
-                                                        className="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                                                        className="form-input rounded-md"
                                                         placeholder="검색어 입력"
                                                         value={expertSearch}
                                                         onChange={(e) => setExpertSearch(e.target.value)}
@@ -2077,7 +2077,7 @@ const AppConsultManagerListTable = () => {
 
                                                     <button
                                                         type="button"
-                                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white ltr:rounded-l-none rtl:rounded-r-none"
+                                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
                                                         onClick={() => {
                                                             setPageExpertsList(1);
                                                             setExpertSearch(expertSearch);
