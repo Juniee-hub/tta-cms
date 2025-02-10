@@ -293,6 +293,7 @@ const MainBannerListTable = () => {
                     <DataTable<Banner>
                         className="table-hover whitespace-nowrap"
                         records={banners}
+                        noRecordsText="등록된 데이터가 없습니다."
                         columns={[
                             // {
                             //     accessor: 'bannerId',
@@ -564,8 +565,8 @@ const MainBannerListTable = () => {
                                                                     <Image src={imagePreview} alt="Preview" fill className="object-contain" sizes="(max-width: 768px) 100vw, 700px" priority />
                                                                 </div>
                                                             ) : (
-                                                                <div className="flex h-full w-full items-center justify-center bg-blue-800 p-4 text-center font-bold text-white sm:h-64 sm:w-64">
-                                                                    이미지 리뷰
+                                                                <div className="flex h-full w-full items-center justify-center bg-gray-200 text-gray-500 font-bold">
+                                                                    이미지 없음
                                                                 </div>
                                                             )}
                                                         </div>
@@ -576,7 +577,7 @@ const MainBannerListTable = () => {
                                                             첨부파일
                                                         </label>
                                                         <div className="flex grow">
-                                                            <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
+                                                            <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-md rtl:rounded-l-md" onClick={handleUploadClick}>
                                                                 파일선택
                                                             </button>
                                                             <input ref={fileInputRef} id="fileInput" type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
@@ -585,12 +586,11 @@ const MainBannerListTable = () => {
                                                                 id="attachment"
                                                                 placeholder="선택된 파일이 없습니다."
                                                                 readOnly
-                                                                className={`form-input rounded-l-none ${file && 'rounded-none'}`}
-                                                                // value={file ? file.name : ''}
+                                                                className={`form-input rounded-l-md ${file && 'rounded-l-md'}`}
                                                                 value={file ? '이미지 업로드 완료' : ''}
                                                             />
                                                             {file && (
-                                                                <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none" onClick={handleRemoveFile}>
+                                                                <button type="button" className="btn btn-danger shrink-0 ltr:rounded-l-md rtl:rounded-r-md" onClick={handleRemoveFile}>
                                                                     파일삭제
                                                                 </button>
                                                             )}
