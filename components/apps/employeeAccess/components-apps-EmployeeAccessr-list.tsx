@@ -217,6 +217,7 @@ const EmployeeAccessListTable = () => {
                         highlightOnHover
                         className="table-hover whitespace-nowrap"
                         records={recordsData}
+                        noRecordsText="등록된 데이터가 없습니다."
                         columns={[
                             {
                                 accessor: 'rowNum',
@@ -385,6 +386,7 @@ const EmployeeAccessListTable = () => {
                                                             highlightOnHover
                                                             className="table-hover whitespace-nowrap"
                                                             records={auths}
+                                                            noRecordsText="등록된 데이터가 없습니다."
                                                             columns={[
                                                                 { accessor: 'authName', title: '권한 명', textAlign: 'center' },
                                                                 { accessor: 'createdDate', title: '등록일', textAlign: 'center', render: (row) => row.createdDate?.split('T')[0].split(' ')[0] },

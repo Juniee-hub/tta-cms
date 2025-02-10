@@ -569,6 +569,7 @@ const TechnologyClassifyManagerListTable = () => {
                     <DataTable
                         className="table-hover whitespace-nowrap"
                         records={techCatesList}
+                        noRecordsText="등록된 데이터가 없습니다."
                         columns={[
                             {
                                 accessor: 'rowNum',
@@ -830,6 +831,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                                     <DataTable
                                                                         className="table-hover whitespace-nowrap"
                                                                         records={techCatesListCopy}
+                                                                        noRecordsText="등록된 데이터가 없습니다."
                                                                         columns={[
                                                                             {
                                                                                 accessor: 'rowNum',
@@ -988,6 +990,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                     <DataTable
                                                         className="table-hover whitespace-nowrap"
                                                         records={mainCateList}
+                                                        noRecordsText="등록된 데이터가 없습니다."
                                                         columns={[
                                                             {
                                                                 accessor: 'displayOrder',
@@ -1121,6 +1124,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                     <DataTable
                                                         className="table-hover whitespace-nowrap"
                                                         records={subCateList}
+                                                        noRecordsText="등록된 데이터가 없습니다."
                                                         columns={[
                                                             {
                                                                 accessor: 'displayOrder',

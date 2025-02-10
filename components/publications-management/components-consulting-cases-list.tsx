@@ -319,6 +319,7 @@ const ComponentsConsultingCasesList = () => {
                         striped
                         highlightOnHover
                         records={publications}
+                        noRecordsText="등록된 데이터가 없습니다."
                         columns={[
                             {
                                 accessor: 'order',

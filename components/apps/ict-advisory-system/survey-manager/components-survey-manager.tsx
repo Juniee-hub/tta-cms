@@ -436,6 +436,7 @@ const ServeyManagerListTable = () => {
                     <DataTable
                         className="table-hover whitespace-nowrap"
                         records={surveysList}
+                        noRecordsText="등록된 데이터가 없습니다."
                         columns={[
                             {
                                 accessor: 'rowNum',
@@ -576,6 +577,7 @@ const ServeyManagerListTable = () => {
                                                     <DataTable
                                                         className="table-hover whitespace-nowrap"
                                                         records={surveyItemsList}
+                                                        noRecordsText="등록된 데이터가 없습니다."
                                                         columns={[
                                                             {
                                                                 accessor: 'displayOrder',
@@ -1445,6 +1447,7 @@ const ServeyManagerListTable = () => {
                                                                     <DataTable
                                                                         className="table-hover whitespace-nowrap"
                                                                         records={surveysListCopy}
+                                                                        noRecordsText="등록된 데이터가 없습니다."
                                                                         columns={[
                                                                             {
                                                                                 accessor: 'rowNum',

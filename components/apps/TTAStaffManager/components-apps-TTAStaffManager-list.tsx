@@ -379,6 +379,7 @@ const TTAStaffManagerListTable = () => {
                                                     <DataTable<UserInfo>
                                                         className="table-hover whitespace-nowrap"
                                                         records={usersFlagN.map((user, i) => ({ ...user, number: i + 1 }))}
+                                                        noRecordsText="등록된 데이터가 없습니다."
                                                         columns={[
                                                             {
                                                                 accessor: 'checkbox',
@@ -468,6 +469,7 @@ const TTAStaffManagerListTable = () => {
                         striped
                         highlightOnHover
                         records={users.map((user, i) => ({ ...user, number: i + 1 }))}
+                        noRecordsText="등록된 데이터가 없습니다."
                         columns={[
                             {
                                 accessor: 'rowNum',

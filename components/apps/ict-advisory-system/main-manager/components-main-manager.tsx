@@ -214,6 +214,7 @@ const MainManagerListTable = () => {
                         <DataTable
                             className="table-hover whitespace-nowrap"
                             records={recordsData}
+                            noRecordsText="등록된 데이터가 없습니다."
                             columns={[
                                 {
                                     accessor: 'number',

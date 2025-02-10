@@ -170,6 +170,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                             className="table-hover whitespace-nowrap"
                             withTableBorder
                             records={recordsData}
+                            noRecordsText="등록된 데이터가 없습니다."
                             columns={[
                                 {
                                     accessor: 'entryId',

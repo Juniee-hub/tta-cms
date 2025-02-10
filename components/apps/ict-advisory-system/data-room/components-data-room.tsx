@@ -465,6 +465,7 @@ const DataRoomListTable = () => {
                                         striped
                                         highlightOnHover
                                         records={recordsData}
+                                        noRecordsText="등록된 데이터가 없습니다."
                                         columns={[
                                             {
                                                 accessor: 'rowNum',
@@ -545,6 +546,7 @@ const DataRoomListTable = () => {
                                         striped
                                         highlightOnHover
                                         records={recordsData}
+                                        noRecordsText="등록된 데이터가 없습니다."
                                         columns={[
                                             {
                                                 accessor: 'rowNum',

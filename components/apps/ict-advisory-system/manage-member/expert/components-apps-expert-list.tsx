@@ -372,7 +372,8 @@ const ExpertListTable = () => {
                             <DataTable
                                 className="table-hover whitespace-nowrap"
                                 records={experts}
-                                columns={[
+                                noRecordsText="등록된 데이터가 없습니다."
+                            columns={[
                                     {
                                         accessor: 'rowNum',
                                         title: '번호',
@@ -545,6 +546,7 @@ const ExpertListTable = () => {
                                                         <DataTable
                                                             className="table-hover whitespace-nowrap"
                                                             records={expertLog}
+                                                            noRecordsText="등록된 데이터가 없습니다."
                                                             columns={[
                                                                 {
                                                                     accessor: 'rowNum',

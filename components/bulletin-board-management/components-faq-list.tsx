@@ -403,6 +403,7 @@ const ComponentsFaqList = () => {
                     highlightOnHover
                     records={recordsData as any[]}
                     emptyState={<TableEmpty />}
+                    noRecordsText="등록된 데이터가 없습니다."
                     columns={[
                         {
                             accessor: 'order',

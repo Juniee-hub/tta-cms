@@ -151,6 +151,7 @@ const PersonalInfoAccessHistoryTable = () => {
                         <DataTable
                             className="table-hover whitespace-nowrap"
                             records={userInfoAuditLogs}
+                            noRecordsText="등록된 데이터가 없습니다."
                             columns={[
                                 {
                                     accessor: 'rowNum',

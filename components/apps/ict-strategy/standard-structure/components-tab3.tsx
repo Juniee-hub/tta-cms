@@ -381,6 +381,7 @@ const ComponentsTab3 = () => {
                         <DataTable
                             className="table-hover whitespace-nowrap"
                             records={recordsData}
+                            noRecordsText="등록된 데이터가 없습니다."
                             columns={[
                                 { accessor: 'keywords', title: '키워드', textAlign: 'center' },
                                 { accessor: '인공지능', title: '인공지능', textAlign: 'center' },
@@ -531,6 +532,7 @@ const ComponentsTab3 = () => {
                                             <DataTable
                                                 className="table-hover whitespace-nowrap"
                                                 records={fusionentry}
+                                                noRecordsText="등록된 데이터가 없습니다."
                                                 columns={[
                                                     { accessor: 'fusionServiceName', title: '키워드', textAlign: 'center' },
                                                     { accessor: 'techDivIdName', title: '기술분야', textAlign: 'center' },

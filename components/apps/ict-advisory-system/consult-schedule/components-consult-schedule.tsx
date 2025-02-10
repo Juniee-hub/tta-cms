@@ -548,6 +548,7 @@ const ConsultScheduleListTable = () => {
                         <DataTable
                             className="table-hover whitespace-nowrap"
                             records={schedules}
+                            noRecordsText="등록된 데이터가 없습니다."
                             columns={[
                                 {
                                     accessor: 'rowNum',
@@ -1017,6 +1018,7 @@ const ConsultScheduleListTable = () => {
                                                     <DataTable
                                                         className="table-hover whitespace-nowrap"
                                                         records={recognizedExpertsList}
+                                                        noRecordsText="등록된 데이터가 없습니다."
                                                         columns={[
                                                             {
                                                                 accessor: 'expertName',
@@ -1107,6 +1109,7 @@ const ConsultScheduleListTable = () => {
                                                     <DataTable
                                                         className="table-hover whitespace-nowrap"
                                                         records={expertsList}
+                                                        noRecordsText="등록된 데이터가 없습니다."
                                                         columns={[
                                                             {
                                                                 accessor: 'expertName',
@@ -1250,6 +1253,7 @@ const ConsultScheduleListTable = () => {
                                                     <DataTable
                                                         className="table-hover whitespace-nowrap"
                                                         records={cnsutCompList}
+                                                        noRecordsText="등록된 데이터가 없습니다."
                                                         columns={[
                                                             {
                                                                 accessor: 'rowNum',
@@ -1342,6 +1346,7 @@ const ConsultScheduleListTable = () => {
                                                     <DataTable
                                                         className="table-hover whitespace-nowrap"
                                                         records={selectCompCnstList}
+                                                        noRecordsText="등록된 데이터가 없습니다."
                                                         columns={[
                                                             {
                                                                 accessor: 'rowNum',

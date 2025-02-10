@@ -699,6 +699,7 @@ const AppConsultManagerListTable = () => {
                         <DataTable
                             className="table-hover whitespace-nowrap"
                             records={cnsutAppList}
+                            noRecordsText="등록된 데이터가 없습니다."
                             columns={[
                                 {
                                     accessor: 'rowNum',
@@ -1589,6 +1590,7 @@ const AppConsultManagerListTable = () => {
                                                             <DataTable
                                                                 className="table-hover whitespace-nowrap"
                                                                 records={cnsutSchedules}
+                                                                noRecordsText="등록된 데이터가 없습니다."
                                                                 columns={[
                                                                     {
                                                                         accessor: 'rowNum',
@@ -1996,6 +1998,7 @@ const AppConsultManagerListTable = () => {
                                                     <DataTable
                                                         className="table-hover whitespace-nowrap"
                                                         records={recognizedExpertsList}
+                                                        noRecordsText="등록된 데이터가 없습니다."
                                                         columns={[
                                                             {
                                                                 accessor: 'expertName',
@@ -2088,6 +2091,7 @@ const AppConsultManagerListTable = () => {
                                                     <DataTable
                                                         className="table-hover whitespace-nowrap"
                                                         records={expertsList}
+                                                        noRecordsText="등록된 데이터가 없습니다."
                                                         columns={[
                                                             {
                                                                 accessor: 'expertName',

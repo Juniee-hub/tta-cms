@@ -174,6 +174,7 @@ const SiteManagerListTable = () => {
                     <DataTable<ContentCode>
                         className="table-hover whitespace-nowrap"
                         records={contentCodes.map((record) => ({ ...record, key: `table-content-${record.contentType}` }))}
+                        noRecordsText="등록된 데이터가 없습니다."
                         columns={[
                             {
                                 accessor: 'displayOrder',
@@ -300,6 +301,7 @@ const SiteManagerListTable = () => {
                                                         key: `table-version-${record.contentType}`,
                                                         reverseIndex: contentVersions.length - index, // 역순 계산
                                                     }))}
+                                                    noRecordsText="등록된 데이터가 없습니다."
                                                     columns={[
                                                         {
                                                             accessor: 'reverseIndex',

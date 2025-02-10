@@ -191,6 +191,7 @@ const MajorEventListTable = () => {
                 <DataTable<StdScheduleSite>
                     className="table-hover whitespace-nowrap"
                     records={stdScheduleSites}
+                    noRecordsText="등록된 데이터가 없습니다."
                     columns={[
                         {
                             accessor: 'index',
@@ -379,6 +380,7 @@ const MajorEventListTable = () => {
                                             <DataTable<StdSchedule>
                                                 className="table-hover whitespace-nowrap"
                                                 records={stdSchedules}
+                                                noRecordsText="등록된 데이터가 없습니다."
                                                 columns={[
                                                     {
                                                         accessor: 'index',

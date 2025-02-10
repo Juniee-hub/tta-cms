@@ -281,6 +281,7 @@ const ManagerListTable = () => {
                             <DataTable
                                 className="table-hover whitespace-nowrap"
                                 records={comps}
+                                noRecordsText="등록된 데이터가 없습니다."
                                 columns={[
                                     {
                                         accessor: 'rowNum',
@@ -461,6 +462,7 @@ const ManagerListTable = () => {
                                                         <DataTable
                                                             className="table-hover whitespace-nowrap"
                                                             records={compLog}
+                                                            noRecordsText="등록된 데이터가 없습니다."
                                                             columns={[
                                                                 {
                                                                     accessor: 'rowNum',

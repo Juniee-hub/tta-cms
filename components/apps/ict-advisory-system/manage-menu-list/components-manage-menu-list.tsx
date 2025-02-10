@@ -230,6 +230,7 @@ const ManageMenuListTable = () => {
                                                         <DataTable
                                                             className="table-hover whitespace-nowrap"
                                                             records={rowData}
+                                                            noRecordsText="등록된 데이터가 없습니다."
                                                             columns={[
                                                                 { accessor: 'number', title: '번호', sortable: true, textAlign: 'center' },
                                                                 { accessor: 'registrationDate', title: '등록일시', sortable: true, textAlign: 'center' },
