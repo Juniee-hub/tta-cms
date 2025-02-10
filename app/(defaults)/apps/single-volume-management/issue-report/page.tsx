@@ -1,6 +1,11 @@
 import ComponentsChartsList from '@/components/publications-management/components-charts-list';
 import ComponentsIssueReportList from '@/components/publications-management/components-issue-report-list';
 import Link from 'next/link';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: '포탈 - 이슈리포트',
+};
 
 const PromotionSystemAnalysisReportPage = async () => {
     return (
