@@ -3,7 +3,7 @@ import LanguageDropdown from '@/components/language-dropdown';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Login Boxed',
+    title: 'TTA 표준화 포털 통합 CMS',
 };
 
 const BoxedSignIn = async () => {
