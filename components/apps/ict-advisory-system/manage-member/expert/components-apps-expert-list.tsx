@@ -286,7 +286,7 @@ const ExpertListTable = () => {
         let previousContent = '';
         // Function to capture value on changes
         const handleValueChange = () => {
-            const content = (window as any).DEXT5?.getBodyValue('expertsAdditionalInfoEditor');
+            const content = (window as any).DEXT5?.getBodyValue('content');
             if (content !== previousContent) {
                 previousContent = content; // Update the previous content
                 setExpertsAdditionalInfo((prev) => ({ ...prev, additionalInfo: content }));
@@ -860,7 +860,7 @@ const ExpertListTable = () => {
                                         <div className="flex flex-col md:flex-row md:items-center mt-4">
                                             <label className="w-full md:w-40 font-medium mb-1 md:mb-0">추가정보</label>
                                             <DEXT5Editor 
-                                                id="expertsAdditionalInfoEditor" 
+                                                id="content" 
                                                 initData={expertApp?.additionalInfo} 
                                             />
 
