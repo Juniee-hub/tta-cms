@@ -1,199 +1,369 @@
 'use client';
 
-import { useToast } from '@/hooks/use-toast';
-import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { IRootState } from '@/store';
-import { Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react';
+import { Dialog, TabGroup, Tab, Transition, TabPanel, TabPanels, TabList } from '@headlessui/react';
 import { DEXT5Editor } from 'dext5editor-react';
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { DataTable } from 'mantine-datatable';
+import { Fragment, useEffect, useState } from 'react';
+import 'react-quill/dist/quill.snow.css';
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import IconX from '@/components/icon/icon-x';
+import { GetContentsResponse } from '@/types/advisorySystem/types';
+import { IconSearch } from '@tabler/icons-react';
+
+const defaultValue = {
+    cateId: 0,
+    cateNm: '',
+    content: '',
+    updatedDate: '',
+    updater: '',
+};
 
 const menuTabs = [
-    {
-        label: '개요',
-    },
-    {
-        label: '자문구분 및 유형',
-    },
-    {
-        label: '표준활용가이드',
-    },
+    { label: '개요', value: '개요' },
+    { label: '자문구분 및 유형', value: '자문구분 및 유형' },
+    { label: '표준활용가이드', value: '표준활용가이드' },
 ];
 
 const AdvisoryStandard = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-    const { toast } = useToast();
-    const [content, setContent] = useState<string>('');
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const [file, setFile] = useState<any>(null);
-    const [imageUrl, setImageUrl] = useState<string>('');
+    const [page, setPage] = useState(1);
+    const PAGE_SIZES = [10, 20, 30, 50, 100];
+    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
 
-    const { postUploadImageContent, postCreateContent } = useApiAdvisorySystem();
+    const [modal1, setModal1] = useState(false);
+    const [modal2, setModal2] = useState(false);
+    const [modal3, setModal3] = useState(false);
+    const [contentCodes, setContentCodes] = useState<GetContentsResponse[]>([]);
+    const [formData, setFormData] = useState(defaultValue);
+    const [modalKey, setModalKey] = useState(0);
 
-    const handleFileChange = (e) => {
-        const uploadedFile = e.target.files[0];
-        if (uploadedFile) {
-            setFile(uploadedFile);
-        }
-    };
+    const { postCreateContent, postGetContents, postGetContent } = useApiAdvisorySystem();
 
-    const handleUploadClick = () => {
-        fileInputRef.current?.click();
-    };
-
-    const handleRemoveFile = () => {
-        setFile(null);
-        setImageUrl('');
-    };
-
-    const handleGetUrlUpload = async () => {
+    const fetchContentCodes = async () => {
         try {
-            const response = await postUploadImageContent(file);
-            const url = response.imageUrl;
-            console.log({ url });
-            setImageUrl(url);
-        } catch (error) {
-            console.error('이미지 로딩 실패:', error);
+            const data = await postGetContents();
+            setContentCodes(data);
+        } catch (err) {
+            console.log({ err });
         }
     };
 
     useEffect(() => {
-        let previousContent = '';
-        // Function to capture value on changes
-        const handleValueChange = () => {
-            const content = (window as any).DEXT5?.getBodyValue('my-editor');
-            if (content !== previousContent) {
-                previousContent = content; // Update the previous content
-                // console.log({ content });
-                setContent(content);
-            }
-        };
-
-        // Add a periodic check to simulate `onChange`
-        const interval = setInterval(() => {
-            handleValueChange();
-        }, 500);
-
-        return () => clearInterval(interval); // Clean up on unmount
+        fetchContentCodes();
     }, []);
 
-    const handleCreateContent = async (cate: string) => {
+    useEffect(() => {
+        setPage(1);
+    }, [pageSize]);
+
+    const onOpenDetailContent = async (cateId: number) => {
+        setModal1(true);
+        setModal2(false);
+
+        const request = {
+            cate: cateId,
+        };
+
         try {
-            const dataReq = {
-                cate,
-                content,
-            };
-            await postCreateContent(dataReq);
-            setContent('');
-            setFile(null);
-            setImageUrl('');
-            (window as any).DEXT5?.setBodyValue('my-editor', '');
-            toast({
-                title: 'Create Success',
-            });
-        } catch (err) {
-            console.error(err);
+            const response = await postGetContent(request);
+            setFormData(response);
+        } catch (error) {
+            console.error('Error GetContent:', error);
         }
     };
 
-    const renderTabContent = (cate: string) => {
-        return (
-            <div className="pt-5 text-center text-gray-600">
-                <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
-                    <label htmlFor="attachment" className="w-24 shrink-0">
-                        대표이미지
-                    </label>
-                    <div className="flex grow flex-col">
-                        <div className="mb-2 flex">
-                            <button type="button" className="btn btn-info shrink-0 ltr:rounded-r-none rtl:rounded-none" onClick={handleUploadClick}>
-                                파일선택
-                            </button>
-                            <input
-                                ref={fileInputRef}
-                                id="fileInput"
-                                type="file"
-                                accept=".png, .jpeg, .jpg"
-                                onChange={(e) => {
-                                    handleFileChange(e);
-                                }}
-                                className="hidden"
-                            />
-                            <input
-                                type="text"
-                                id="attachment"
-                                placeholder="선택된 파일이 없습니다."
-                                value={file ? file.name : '선택된 파일이 없습니다.'}
-                                readOnly
-                                className={`form-input rounded-l-none ${file && 'rounded-none'}`}
-                            />
-                            {file && (
-                                <button
-                                    type="button"
-                                    className="btn btn-danger shrink-0 ltr:rounded-l-none rtl:rounded-none"
-                                    onClick={() => {
-                                        handleRemoveFile();
-                                        if (fileInputRef.current) {
-                                            fileInputRef.current.value = '';
-                                        }
-                                    }}
-                                >
-                                    파일삭제
-                                </button>
-                            )}
-                        </div>
-                        <div className="items-center justify-between gap-5 text-xs text-red-600 sm:flex md:gap-10">* 첨부파일을 다시 올릴 경우, 신규 파일로 대체됩니다</div>
-                        {file && (
-                            <div className="mt-3 flex items-center gap-2">
-                                <button type="button" className="btn btn-success text-xs" onClick={handleGetUrlUpload}>
-                                    Get URL upload
-                                </button>
-                                <p>{imageUrl}</p>
-                            </div>
-                        )}
-                    </div>
-                </div>
+    const onOpenPreviewContentVersion = async () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+        setModal2(true);
+    };
 
-                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                    <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-20">
-                        내용
-                    </label>
-                    <DEXT5Editor id="my-editor" initData={content || ''} />
-                </div>
-                <div className="flex justify-end">
-                    <button type="button" className="btn btn-primary" onClick={() => handleCreateContent(cate)}>
-                        수정
-                    </button>
-                </div>
-            </div>
-        );
+    const handleUpdateContent = async () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+
+        const request = {
+            cate: formData.cateId,
+            content: formData.content,
+        };
+
+        try {
+            await postCreateContent(request);
+            setModal1(false);
+            setFormData(defaultValue);
+            fetchContentCodes();
+        } catch (error) {
+            console.error('Error UpdateContent:', error);
+        }
     };
 
     return (
-        <div className="panel mt-6">
-            <TabGroup className="panel">
-                <div className="overflow-x-auto">
-                    <TabList className="mt-3 flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
-                        {menuTabs.map((item, i) => (
-                            <Tab as={Fragment} key={`tab-ict-${i}`}>
-                                {({ selected }) => (
-                                    <button
-                                        className={`${selected ? '!border-white-light !border-b-white text-primary !outline-none dark:!border-[#191e3a] dark:!border-b-black' : ''} 
-                                        -mb-[1px] block whitespace-nowrap border border-transparent p-2 text-sm hover:text-primary dark:hover:border-b-black sm:p-3 sm:text-base`}
+        <>
+            <div className="panel mt-6">
+                <div className="datatables mt-6">
+                    <DataTable<GetContentsResponse>
+                        className="table-hover whitespace-nowrap"
+                        records={contentCodes}
+                        noRecordsText="등록된 데이터가 없습니다."
+                        columns={[
+                            {
+                                accessor: 'rowNum',
+                                title: '순번',
+                                textAlign: 'center',
+                            },
+                            {
+                                accessor: 'cateNm',
+                                title: '카테고리명',
+                                textAlign: 'center',
+                            },
+                            {
+                                accessor: 'edit',
+                                title: '수정',
+                                textAlign: 'center',
+                                render: (record: GetContentsResponse) => (
+                                    <div className="flex h-full items-center justify-center">
+                                        <button onClick={() => onOpenDetailContent(record.cateId)} type="button" className="btn btn-success">
+                                            수정
+                                        </button>
+                                    </div>
+                                ),
+                            },
+                        ]}
+                        highlightOnHover
+                        minHeight={250}
+                        withTableBorder={true}
+                    />
+                    
+                    <Transition appear show={modal1} as={Fragment}>
+                        <Dialog
+                            as="div"
+                            open={modal1}
+                            onClose={() => {
+                                setModal1(false);
+                                setFormData(defaultValue);
+                            }}
+                        >
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0"
+                                enterTo="opacity-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100"
+                                leaveTo="opacity-0"
+                            >
+                                <div className="fixed inset-0" />
+                            </Transition.Child>
+                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                <div className="flex min-h-screen items-center justify-center px-4">
+                                    <Transition.Child
+                                        as={Fragment}
+                                        enter="ease-out duration-300"
+                                        enterFrom="opacity-0 scale-95"
+                                        enterTo="opacity-100 scale-100"
+                                        leave="ease-in duration-200"
+                                        leaveFrom="opacity-100 scale-100"
+                                        leaveTo="opacity-0 scale-95"
                                     >
-                                        {item.label}
-                                    </button>
-                                )}
-                            </Tab>
-                        ))}
-                    </TabList>
+                                        <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                            <>
+                                                <h2 className="mb-4 text-xl font-bold">사이트 수정</h2>
+                                                <div className="mt-6 rounded border border-gray-300 bg-white p-4">
+                                                    {formData.cateId > 0 && (
+                                                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">카테고리ID</div>
+                                                            <input
+                                                                type="text"
+                                                                defaultValue={formData.cateId}
+                                                                className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none"
+                                                                readOnly
+                                                            />
+
+                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold ">카테고리명</div>
+                                                            <input
+                                                                type="text"
+                                                                defaultValue={formData.cateNm}
+                                                                className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none"
+                                                                readOnly
+                                                            />
+
+                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">수정자</div>
+                                                            <input type="text" defaultValue={formData.updater} className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none" readOnly />
+
+                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
+                                                            <div className="col-span-5 w-full rounded border border-gray-300 p-2">
+                                                                <DEXT5Editor
+                                                                    id="content"
+                                                                    initData={formData.content}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <div className="flex flex-wrap justify-end gap-2">
+                                                    <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                        <button type="button" className="btn btn-primary border-green-500 bg-green-500 w-full text-nowrap text-white sm:w-auto" onClick={onOpenPreviewContentVersion}>
+                                                            미리보기
+                                                        </button>
+                                                        <button type="button" className="btn btn-primary" onClick={handleUpdateContent}>
+                                                            수정
+                                                        </button>
+                                                        <button type="button" className="btn btn-outline-dark" onClick={() => setModal1(false)}>
+                                                            목록
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </>
+                                        </Dialog.Panel>
+                                    </Transition.Child>
+                                </div>
+                            </div>
+                        </Dialog>
+                    </Transition>
+
+                    <Transition appear show={modal2} as={Fragment}>
+                        <Dialog
+                            as="div"
+                            open={modal2}
+                            onClose={() => {
+                                setModal2(false);
+                            }}
+                        >
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0"
+                                enterTo="opacity-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100"
+                                leaveTo="opacity-0"
+                            >
+                                <div className="fixed inset-0" />
+                            </Transition.Child>
+                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                <div className="flex min-h-screen items-center justify-center px-4">
+                                    <Transition.Child
+                                        as={Fragment}
+                                        enter="ease-out duration-300"
+                                        enterFrom="opacity-0 scale-95"
+                                        enterTo="opacity-100 scale-100"
+                                        leave="ease-in duration-200"
+                                        leaveFrom="opacity-100 scale-100"
+                                        leaveTo="opacity-0 scale-95"
+                                    >
+                                        <Dialog.Panel
+                                            as="div"
+                                            className="panel my-8 w-full max-w-screen-2xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark "
+                                        >
+                                            <div className="w-full">
+                                                <div className="flex h-8 w-full items-center bg-gray-200 px-4 text-sm">
+                                                    <span>https://www.tta.co.kr/미리보기</span>
+                                                    <div className="ml-auto cursor-pointer text-orange-500">
+                                                        <button onClick={() => setModal2(false)} className="mt-2">
+                                                            <IconX />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div className="mx-auto flex w-full max-w-screen-2xl items-center justify-end bg-gray-400 p-2">
+                                                    <div className="flex items-center space-x-4">
+                                                        <button className="rounded-md bg-black px-3 py-1 text-sm text-white">로그인</button>
+                                                        {/* <button className="rounded-md bg-white px-3 py-1 text-sm text-black">회원가입</button> */}
+                                                    </div>
+                                                </div>
+
+                                                <div className="w-full">
+                                                    <div className="mx-auto flex w-full max-w-screen-2xl items-center p-2">
+                                                        <div className="flex items-center">
+                                                            <img src="/assets/logo.svg" alt="Logo" className="h-8" />
+                                                        </div>
+
+                                                        <div className="mx-auto flex items-center space-x-2">
+                                                            <button className="border bg-black px-4 py-1 text-sm text-white hover:bg-slate-600 hover:text-white">
+                                                                ICT 표준화
+                                                            </button>
+                                                            <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
+                                                                표준화 활동
+                                                            </button>
+                                                            <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
+                                                                표준화 지원
+                                                            </button>
+                                                            <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
+                                                                지식 플랫폼
+                                                            </button>
+                                                            <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
+                                                                고객센터
+                                                            </button>
+                                                        </div>
+
+                                                        <div className="ml-auto">
+                                                            <IconSearch />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {(formData.cateNm === "개요" || formData.cateNm === "자문구분 및 유형" || formData.cateNm === "표준활용가이드") && (
+                                                    <TabGroup className="panel" defaultIndex={menuTabs.findIndex((item) => item.label.replace(" ", '') === formData.cateNm.replace(" ", ''))}>
+                                                        <div className="overflow-x-auto">
+                                                            <TabList className="mt-3 flex flex-nowrap">
+                                                                {menuTabs.map((item, i) => (
+                                                                    <Tab as={Fragment} key={`tab-ict-${i}`}>
+                                                                        {({ selected }) => (
+                                                                            <button
+                                                                                className={`
+                                                                                    ${selected ? 'bg-[#014693] text-white' : 'border border-[#e0e6ed] bg-white text-black'}
+                                                                                    ${i === 0 ? 'rounded-l-lg' : ''} 
+                                                                                    ${i === menuTabs.length - 1 ? 'rounded-r-lg' : ''}
+                                                                                    w-full p-2 text-center text-sm font-medium
+                                                                                `}
+                                                                                onClick={(e) => {
+                                                                                    if (item.label.replace(" ", '') !== formData.cateNm.replace(" ", '')) {
+                                                                                        e.preventDefault();
+                                                                                    }
+                                                                                }}
+                                                                            >
+                                                                                {item.label}
+                                                                            </button>
+                                                                        )}
+                                                                    </Tab>
+                                                                ))}
+                                                            </TabList>
+                                                        </div>
+                                                        <TabPanels>
+                                                            {menuTabs.map((item, i) => (
+                                                                <TabPanel key={`panel-${i}`}>
+                                                                    <div className="mt-4 flex">
+                                                                        <div className="ml-4 h-[40rem] flex-1 border border-gray-300 p-4 overflow-y-auto">
+                                                                            <h2 className="mb-2 font-semibold text-gray-700">{item.label}</h2>
+                                                                            <div
+                                                                                className="text-sm leading-relaxed text-gray-600"
+                                                                                dangerouslySetInnerHTML={{ __html: formData?.content || '' }}
+                                                                            />
+                                                                        </div>
+                                                                    </div>
+                                                                </TabPanel>
+                                                            ))}
+                                                        </TabPanels>
+                                                    </TabGroup>
+                                                )}
+                                                {(formData.cateNm !== "개요" && formData.cateNm !== "자문구분 및 유형" && formData.cateNm !== "표준활용가이드") && (
+                                                    <div className="mt-4 flex">
+                                                        <div className="ml-4 h-[40rem] flex-1 border border-gray-300 p-4 overflow-y-auto">
+                                                            <h2 className="mb-2 font-semibold text-gray-700">{formData?.cateNm}</h2>
+                                                            <div
+                                                                className="text-sm leading-relaxed text-gray-600"
+                                                                dangerouslySetInnerHTML={{ __html: formData?.content || '' }}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </Dialog.Panel>
+                                    </Transition.Child>
+                                </div>
+                            </div>
+                        </Dialog>
+                    </Transition>
                 </div>
-                <TabPanels>
-                    <TabPanel>{renderTabContent('328')}</TabPanel>
-                    <TabPanel>{renderTabContent('329')}</TabPanel>
-                    <TabPanel>{renderTabContent('330')}</TabPanel>
-                </TabPanels>
-            </TabGroup>
-        </div>
+            </div>
+        </>
     );
 };
 

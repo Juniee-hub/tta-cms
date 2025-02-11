@@ -467,8 +467,12 @@ export interface UpdateBannerRequestDTO {
 }
 // 정보관리 - ICT 표준자문
 export interface CreateAdvContentRequestDTO {
-    cate: string;
+    cate: number;
     content: string;
+}
+
+export interface GetContentRequestDTO {
+    cate: number;
 }
 
 export interface DeleteBannerRequestDTO {

@@ -855,6 +855,21 @@ export interface GetSurveyItemResponse {
     }[];
 }
 
+//정보관리 - ICT 표준자문
+export interface GetContentsResponse {
+    rowNum: number;
+    cateId: number;
+    cateNm: string;
+}
+
+export interface GetContentResponse {
+    cateId: number;
+    cateNm: string;
+    content: string;
+    updatedDate: string;
+    updater: string;
+}
+
 // 정보관리 - 자문사례관리
 export interface CaseManagement extends PageableResponse {
     caseId: number;

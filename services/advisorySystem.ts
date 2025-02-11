@@ -60,7 +60,9 @@ import {
     GetRegionStatisticsResponse,
     GetFAQsResponse,
     GetMailTemplatesResponse,
-    GetAdminInfoResponse
+    GetAdminInfoResponse,
+    GetContentsResponse,
+    GetContentResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -156,6 +158,7 @@ import {
     CreateFAQsRequest,
     DeleteFAQsRequest,
     UpdateFAQsRequest,
+    GetContentRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -726,6 +729,16 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+    const postGetContents = async (): Promise<GetContentsResponse[]> => {
+        const url = `/api/v1/cnsut/cms/contents/get-contents`;
+        return postData<GetContentsResponse[]>(url, {});
+    };
+
+    const postGetContent = async (request: GetContentRequestDTO): Promise<GetContentResponse> => {
+        const url = `/api/v1/cnsut/cms/contents/get-content`;
+        return postData<GetContentResponse>(url, request);
+    };
+
     const postUploadImageContent = async (file: File): Promise<any> => {
         const formData = new FormData();
         if (file) {
@@ -1016,6 +1029,8 @@ export const useApiAdvisorySystem = () => {
         postUpdateBanner,
         postDeleteBanner,
         postCreateContent,
+        postGetContents,
+        postGetContent,
         postUploadImageContent,
         postGetSurveys,
         postGetSurvey,
