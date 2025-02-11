@@ -34,6 +34,7 @@ import {
     CodeIdFusionResponse,
     SurveyQuestionOptions,
     GetAiNavigatorResponse,
+    ClassificationLevelsResponse,
 } from '@/types/icts/types';
 import {
     CreateEntryRequest,
@@ -98,6 +99,8 @@ import {
     UpdateLevelEntrysDisplayOrderRequest,
     GetAiNavigatorRequest,
     CreateMaintenanceRequest,
+    getClassificationLevelsRequest,
+    updateClassificationRequest,
 } from '@/types/parameters';
 import { useApi } from './apiService';
 
@@ -265,6 +268,14 @@ export const useApiPortals = () => {
     
     const getLevelDropDown = async (request: getLevelDropDownRequest): Promise<LevelDropDownResponse> => {
         return postData<LevelDropDownResponse>('/api/v1/strategy/cms/models/get-levels-drop-down', request);
+    };
+    
+    const updateClassification = async (request: updateClassificationRequest): Promise<any> => {
+        return postData<any>('/api/v1/strategy/cms/models/update-classification', request);
+    };
+    
+    const getClassificationLevels = async (request: getClassificationLevelsRequest): Promise<ClassificationLevelsResponse[]> => {
+        return postData<ClassificationLevelsResponse[]>('/api/v1/strategy/cms/models/get-all-levels', request);
     };
     
     const getLevelEntrys = async (request: getLevelEntrysRequest): Promise<LevelEntrysResponse> => {
@@ -545,6 +556,8 @@ export const useApiPortals = () => {
         updateViewModel,
         getModelDropDown,
         getLevelDropDown,
+        updateClassification,
+        getClassificationLevels,
         getLevelEntrys,
         updateLevelEntrysDisplayOrder,
         updateDatas,

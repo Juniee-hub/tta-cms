@@ -198,6 +198,16 @@ export type LevelDropDownResponse = {
     displayOrder: number;
 }[]
 
+export interface ClassificationLevelsResponse {
+    modelId: number;
+    upLevelId: number | null;
+    levelId: number;
+    lv: number;
+    name: string;
+    displayOrder: number;
+    isClassification: "Y" | "N";
+}
+
 export type LevelEntrysResponse = {
     entryId: number;
     levelId: number;

@@ -406,6 +406,26 @@ export interface getLevelDropDownRequest {
     upLevelId: number | null;
 }
 
+export interface updateClassificationRequest {
+    updateList: Level[];
+    deleteLevelList: number[];
+}
+
+export interface Level {
+    modelId: number;
+    upLevelId: number | null;
+    levelId: number | null;
+    lv: number;
+    name: string;
+    displayOrder: number;
+    isClassification: "Y" | "N";
+    children: Level[];
+}
+
+export interface getClassificationLevelsRequest {
+    modelId: number;
+}
+
 export interface getLevelEntrysRequest {
     levelId: number;
 }

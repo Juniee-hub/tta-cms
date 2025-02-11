@@ -4,8 +4,9 @@ import IconX from '@/components/icon/icon-x';
 import IconPlus from '@/components/icon/icon-plus';
 import IconMinus from '@/components/icon/icon-minus';
 import { Dialog, Transition } from '@headlessui/react';
-import { ReactSortable } from 'react-sortablejs';
 import { useApiPortals } from '@/services/icts';
+import { ClassificationLevelsResponse } from '@/types/icts/types';
+import { getClassificationLevelsRequest, updateClassificationRequest } from '@/types/parameters';
 
 type HierarchyLevelsProps = {
     setOpenCalssify: (value: boolean) => void;
@@ -14,606 +15,774 @@ type HierarchyLevelsProps = {
     techDivName: string;
 };
 
-interface classifyUpdate {
-    updateList: updateList[];
-    deleteLevelIdList: number[];
+interface ClassificationLevelsResponseWithChildren extends ClassificationLevelsResponse {
+    children: ClassificationLevelsResponseWithChildren[];
 }
 
-interface updateList {
-    modelId: number;
-    upLevelId: number;
-    levelId: number;
-    tempUpLevelId: number | null;
-    tempLevelId: number | null;
-    lv: number;
-    name: string;
-    displayOrder: number;
-    isClassification: string;
-    children: updateList[];
-}
-
-interface LevelDropDownResponse {
-    id: number;
-    title: string;
-    displayOrder: number;
-}
-
-type LevelList = {
-    [key in '분류' | 'Lv.1' | 'Lv.2' | 'Lv.3' | 'Lv.4' | 'Lv.5']: LevelDropDownResponse[];
+const DefaultCell = {
+    modelId: 0,
+    upLevelId: 0,
+    levelId: 0,
+    lv: 0,
+    name: '',
+    displayOrder: 0,
+    isClassification: "N",
+    haveChildren: false
 }
 
 const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, techDivId, onBack, techDivName }) => {
-    const [isAddBoxModal, setIsAddBoxModal] = useState(false);
-    const [selectedLevel, setSelectedLevel] = useState('');
-    const [newBoxTitle, setNewBoxTitle] = useState('');
-    const { getLevelDropDown } = useApiPortals();
+    const { getClassificationLevels, updateClassification } = useApiPortals();
     
-    const defaultLevelList: LevelList = {
-        '분류': [{'id': techDivId, 'title': techDivName, 'displayOrder': 0}],
-        'Lv.1': [],
-        'Lv.2': [],
-        'Lv.3': [],
-        'Lv.4': [],
-        'Lv.5': [],
-    };
-    const [levelResult, setLevelResult] = useState<any>({});
-    const [levels, setLevels] = useState<LevelList>(defaultLevelList);
-    const [deletedLevelIdList, setDeletedLevelIdList] = useState<number[]>([]);
+    const MAX_LEVELS = 7;
+    const [classificationLevels, setClassificationLevels] = useState<ClassificationLevelsResponse[]>([]);
+    const [classificationLevelsWithChildren, setClassificationLevelsWithChildren] = useState<ClassificationLevelsResponseWithChildren[]>([]);
+    const [expandedNodes, setExpandedNodes] = useState<Set<number>>(new Set());
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedCell, setSelectedCell] = useState(DefaultCell);
+    const [totalLevels, setTotalLevels] = useState(0);
+    const [isAddItemModal, setIsAddItemModal] = useState(false);
+    const [selectedAddLevel, setSelectedAddLevel] = useState<number | null>(null);
+    const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
+    const [newItemName, setNewItemName] = useState('');
+    const [newItemIsClassification, setNewItemIsClassification] = useState<'Y' | 'N'>('N');
+    const [lastDisplayOrder, setLastDisplayOrder] = useState(0);
+    const [deleteList, setDeleteList] = useState<number[]>([]);
 
-    const [openLevels, setOpenLevels] = useState<Map<number, LevelDropDownResponse[]>>(new Map());
-    const [levelSpaces, setLevelSpaces] = useState<Map<number, number>>(new Map());  // 각 부모 항목별 공간 관리
-
-    const [selectedParentId, setSelectedParentId] = useState<number | ''>('');
-    
-    // 이전 레벨의 아이템들을 가져오는 함수
-    const getPreviousLevelItems = () => {
-        const currentLevelNum = parseInt(selectedLevel.replace('Lv.', ''));
-        const previousLevel = `Lv.${currentLevelNum - 1}`;
-        
-        if (currentLevelNum === 1) {
-            return levels['분류'];
+    const getClassificationLevelsData = async () => {
+        const request: getClassificationLevelsRequest = {
+            modelId: techDivId,
         }
-        
-        return levels[previousLevel as keyof LevelList] || [];
-    };
 
-    const buildHierarchyData = async (modelId: number, level: number, upLevelId: number | null) => {
         try {
-            const response = await getLevelDropDown({
-                modelId: modelId,
-                lv: level,
-                upLevelId: upLevelId,
-            });
+            const response = await getClassificationLevels(request);
+            buildHierarchy(response);
+            setClassificationLevels(response);
 
-            let result: updateList[] = [];
+            const maxLevel = findMaxLevel(response);
+            setTotalLevels(maxLevel);
+            
+        } catch (error) {
+            console.error(error);
+        }
+    }
 
-            for (const item of response) {
-                const newNode: updateList = {
-                    modelId: modelId,
-                    upLevelId: upLevelId || 0,
-                    levelId: item.levelId,
-                    tempUpLevelId: null,
-                    tempLevelId: null,
-                    lv: level + 1,
-                    name: item.name,
-                    displayOrder: item.displayOrder,
-                    isClassification: 'N',
-                    children: []
-                };
+    const findMaxLevel = (response: ClassificationLevelsResponse[]) => {
+        let maxLevel = 0;
+        response.forEach(item => {
+            if (item && item.lv > 0) {
+                maxLevel = Math.max(maxLevel, item.lv);
+            }
+        });
+        return maxLevel;
+    }
 
-                if (level <= 5) {
-                    const childrenData = await buildHierarchyData(modelId, level + 1, item.levelId);
-                    if (childrenData.length > 0) {
-                        newNode.children = childrenData;
-                    } else {
-                        newNode.isClassification = 'Y';
-                    }
-                } else {
-                    newNode.isClassification = 'Y';
+    const handleUpdateClassification = async () => {
+        // 하위 항목이 있는 경우 isClassification을 'N'으로 설정하고
+        // 임시 ID를 null로 변경하는 함수
+        const processItems = (items: ClassificationLevelsResponseWithChildren[]) => {
+            return items.map(item => {
+                const processedItem = { ...item };
+                
+                // 임시 ID 체크 (Date.now()로 생성된 ID인 경우)
+                if (String(item.levelId).length === 13) { // Date.now()는 13자리 숫자
+                    processedItem.levelId = null;
                 }
                 
-                result.push(newNode);
-            }
-            
-            return result;
-        } catch (error) {
-            console.error('Failed to build hierarchy:', error);
-            return [];
+                // 상위 레벨 ID도 같은 방식으로 체크
+                if (item.upLevelId && String(item.upLevelId).length === 13) {
+                    processedItem.upLevelId = null;
+                }
+
+                // 하위 항목이 있으면 isClassification을 'N'으로 설정
+                if (item.children.length > 0) {
+                    processedItem.isClassification = 'N';
+                    processedItem.children = processItems(item.children);
+                }
+
+                return processedItem;
+            });
+        };
+
+        const processedList = processItems(classificationLevelsWithChildren);
+
+        const request: updateClassificationRequest = {
+            updateList: processedList,
+            deleteLevelList: deleteList
         }
+
+        try {
+            const response = await updateClassification(request);
+        } catch (error) {
+            console.error(error);
+        }
+
+        setOpenCalssify(false);
+        setDeleteList([]);
+        setClassificationLevelsWithChildren([]);
+        setClassificationLevels([]);
+        setSelectedCell(DefaultCell);
+    }
+
+    const handleDeleteItem = (item: ClassificationLevelsResponseWithChildren) => {
+        const collectDeleteIds = (item: ClassificationLevelsResponseWithChildren): number[] => {
+            let ids = [item.levelId];
+            item.children.forEach(child => {
+                ids = [...ids, ...collectDeleteIds(child)];
+            });
+            return ids;
+        };
+
+        const idsToDelete = collectDeleteIds(item);
+        setDeleteList(prev => [...prev, ...idsToDelete]);
+
+        setClassificationLevels(prev => 
+            prev.filter(level => !idsToDelete.includes(level.levelId))
+        );
+
+        setClassificationLevelsWithChildren(prev => {
+            const removeItem = (items: ClassificationLevelsResponseWithChildren[]): ClassificationLevelsResponseWithChildren[] => {
+                return items.filter(level => {
+                    if (level.levelId === item.levelId) return false;
+                    level.children = removeItem(level.children);
+                    return true;
+                });
+            };
+            return removeItem(prev);
+        });
     };
 
     useEffect(() => {
-        const initializeHierarchy = async () => {
-            if (techDivId) {
-                const hierarchyData = await buildHierarchyData(techDivId, 1, null);
-                setLevelResult({
-                    [techDivId]: hierarchyData
-                });
+        getClassificationLevelsData();
+    }, []);
 
-                // Lv.1 데이터를 초기에 설정
-                if (hierarchyData && hierarchyData.length > 0) {
-                    const level1Data = hierarchyData.map(item => ({
-                        id: item.levelId,
-                        title: item.name,
-                        displayOrder: item.displayOrder
-                    }));
-                    
-                    setLevels(prev => ({
-                        ...prev,
-                        'Lv.1': level1Data
-                    }));
+    const buildHierarchy = (levels: ClassificationLevelsResponse[]) => {
+        const levelMap = new Map<number, ClassificationLevelsResponseWithChildren>();
+        const rootLevels: ClassificationLevelsResponseWithChildren[] = [];
+    
+        levels.forEach(level => {
+            levelMap.set(level.levelId!, { ...level, children: [] });
+        });
+    
+        levels.forEach(level => {
+            if (level.upLevelId !== null) {
+                const parent = levelMap.get(level.upLevelId);
+                if (parent) {
+                    parent.children.push(levelMap.get(level.levelId!)!);
                 }
-                
-            }
-        };
-        
-        initializeHierarchy();
-    }, [techDivId]);
-
-
-    const addBox = () => {
-        if (!selectedParentId || !newBoxTitle.trim()) {
-            return;
-        }
-
-        const currentLv = parseInt(selectedLevel.replace('Lv.', ''));
-
-        const findMaxDisplayOrder = (data: updateList[], parentId: number | null): number => {
-            for (const item of data) {
-                if (item.levelId === parentId || item.tempLevelId === parentId) {
-                    return item.children.length > 0
-                        ? Math.max(...item.children.map(child => child.displayOrder)) + 1
-                        : 1;
-                }
-                if (item.children.length > 0) {
-                    const result = findMaxDisplayOrder(item.children, parentId);
-                    if (result !== -1) return result;
-                }
-            }
-            return -1;
-        };
-
-        const displayOrder = findMaxDisplayOrder(levelResult[techDivId], selectedParentId);
-
-        // 상위 부모 찾기
-        const findParent = (data: updateList[]): updateList | null => {
-            for (const item of data) {
-                if (item.levelId === selectedParentId || item.tempLevelId === selectedParentId) {
-                    return item;
-                }
-                if (item.children.length > 0) {
-                    const found = findParent(item.children);
-                    if (found) return found;
-                }
-            }
-            return null;
-        };
-
-        let newBox: updateList;
-        const parentItem = findParent(levelResult[techDivId]);
-        const isParentTemp = parentItem?.tempLevelId === selectedParentId;
-
-        if (currentLv === 1) {
-            newBox = {
-                modelId: techDivId,
-                upLevelId: selectedParentId,
-                levelId: 0,
-                tempUpLevelId: null,
-                tempLevelId: Math.floor(Math.random() * 1000000),
-                lv: currentLv,
-                name: newBoxTitle,
-                displayOrder: displayOrder !== -1 ? displayOrder : 1,
-                isClassification: 'Y',
-                children: []
-            };
-        } else {
-            newBox = {
-                modelId: techDivId,
-                upLevelId: isParentTemp ? null : selectedParentId,
-                levelId: 0,
-                tempUpLevelId: isParentTemp ? selectedParentId : null,
-                tempLevelId: isParentTemp ? Math.floor(Math.random() * 1000000) : null,
-                lv: currentLv,
-                name: newBoxTitle,
-                displayOrder: displayOrder !== -1 ? displayOrder : 1,
-                isClassification: 'Y',
-                children: []
-            }
-        };
-
-        // levels 상태 업데이트
-        setLevels((prev) => ({
-            ...prev,
-            [selectedLevel]: [...prev[selectedLevel as keyof LevelList], {
-                id: newBox.tempLevelId!,
-                title: newBox.name,
-                displayOrder: newBox.displayOrder
-            }],
-        }));
-
-        // levelResult 업데이트
-        const updateLevelResult = (data: updateList[]): updateList[] => {
-            return data.map(item => {
-                // 임시 ID와 실제 ID 모두 확인
-                if (item.levelId === selectedParentId || item.tempLevelId === selectedParentId) {
-                    // Lv.1인 경우를 제외하고, selectedParentId가 부모 항목의 tempLevelId와 일치하면 upLevelId = 0으로 설정
-                    const updatedUpLevelId = (currentLv !== 1 && item.tempLevelId === selectedParentId) ? 0 : selectedParentId;
-                    return {
-                        ...item,
-                        upLevelId: updatedUpLevelId,
-                        children: [...item.children, newBox],
-                        isClassification: 'N'
-                    };
-                }
-                if (item.children && item.children.length > 0) {
-                    return {
-                        ...item,
-                        children: updateLevelResult(item.children)
-                    };
-                }
-                return item;
-            });
-        };
-
-        setLevelResult(prev => {
-            const updatedResult = { ...prev };
-
-            if (currentLv === 1) {
-                // Lv.1인 경우 최상위 레벨에 직접 추가
-                updatedResult[techDivId] = [...updatedResult[techDivId], newBox];
             } else {
-                // Lv.2 이상인 경우 부모를 찾아서 자식으로 추가
-                updatedResult[techDivId] = updateLevelResult(updatedResult[techDivId]);
+                rootLevels.push(levelMap.get(level.levelId!)!);
             }
-
-            return updatedResult;
         });
 
-        setNewBoxTitle('');
-        setSelectedParentId('');
-        setIsAddBoxModal(false);
+        console.log('rootLevels', rootLevels);
+        setClassificationLevelsWithChildren(rootLevels);
+    };
+    
+    const toggleNode = (levelId: number) => {
+        const newExpanded = new Set(expandedNodes);
+        
+        if (newExpanded.has(levelId)) {
+            // 닫을 때: 현재 노드와 모든 하위 노드를 제거
+            const removeDescendants = (currentId: number) => {
+                newExpanded.delete(currentId);
+                const childNodes = classificationLevels.filter(item => item.upLevelId === currentId);
+                childNodes.forEach(child => {
+                    removeDescendants(child.levelId);
+                });
+            };
+            removeDescendants(levelId);
+        } else {
+            // 열 때: 현재 노드만 추가하고 이전에 열려있던 하위 노드들은 모두 제거
+            const removeAllDescendants = (currentId: number) => {
+                const descendants = classificationLevels.filter(item => {
+                    let parent = item;
+                    while (parent.upLevelId !== null) {
+                        if (parent.upLevelId === currentId) return true;
+                        parent = classificationLevels.find(p => p.levelId === parent.upLevelId)!;
+                    }
+                    return false;
+                });
+                descendants.forEach(desc => newExpanded.delete(desc.levelId));
+            };
+            
+            removeAllDescendants(levelId);
+            newExpanded.add(levelId);
+        }
+        
+        setExpandedNodes(newExpanded);
+    };
+
+    const handleCellClick = (item: ClassificationLevelsResponseWithChildren, level: number) => {
+        const hasChildren = classificationLevels.some(level => level.upLevelId === item.levelId);
+        setSelectedCell({
+            modelId: item.modelId,
+            upLevelId: item.upLevelId ?? 0,
+            levelId: item.levelId,
+            lv: item.lv,
+            name: item.name,
+            displayOrder: item.displayOrder,
+            isClassification: hasChildren ? "N" : "Y",
+            haveChildren: hasChildren
+        });
+        setIsModalOpen(true);
+    };
+
+    const handleAddLevel = () => {
+        if (totalLevels < MAX_LEVELS) {
+            setTotalLevels(prev => prev + 1);
+        }
+    };
+
+    const handleAddItem = (level: number) => {
+        setSelectedAddLevel(level);
+        setIsAddItemModal(true);
+    };
+
+    const getPreviousLevelItems = () => {
+        if (selectedAddLevel === null) {
+            return [];
+        }
+        
+        if (selectedAddLevel === 1) {
+            return [{'id': techDivId, 'title': techDivName}];
+        } else {
+            const previousLevel = selectedAddLevel - 1;
+
+            // // 모든 레벨
+            // return classificationLevels.filter(item => item.lv === previousLevel).map(item => ({id: item.levelId, title: item.name}));
+
+            // 모든 레벨 중 현재 보여지는 레벨만
+            return classificationLevels
+            .filter(item => {
+                if (item.lv !== previousLevel) return false;
+                
+                if (item.upLevelId === null) return true;
+                
+                let currentParent = item;
+                while (currentParent.upLevelId !== null) {
+                    const parent = classificationLevels.find(p => p.levelId === currentParent.upLevelId);
+                    if (!parent || !expandedNodes.has(parent.levelId)) {
+                        return false;
+                    }
+                    currentParent = parent;
+                }
+                return true;
+            })
+            .map(item => ({id: item.levelId, title: item.name}));
+
+        }
     };
 
     useEffect(() => {
-        console.log(12313123, levelResult);
-    }, [levelResult]);
+        if (selectedAddLevel === 1) {
+            const lastdisplayOrder = classificationLevels
+                .filter(item => item.lv === 1)
+                .sort((a, b) => a.displayOrder - b.displayOrder)
+                .pop()?.displayOrder;
+            
+            if (lastdisplayOrder) {
+                setLastDisplayOrder(lastdisplayOrder + 1);
+            }
+        }
+    }, [selectedAddLevel, classificationLevels]);
 
-    
-    const deleteBox = (level: string, boxId: number) => {
-        // levels 상태 업데이트
-        setLevels((prev) => ({
-            ...prev,
-            [level]: prev[level].filter((box) => box.id !== boxId),
-        }));
+    const handleRemoveLevel = (levelId: number) => {
+        console.log('levelId', levelId);
+        setClassificationLevelsWithChildren(prevLevels => {
+            const removeChildren = (levels: ClassificationLevelsResponseWithChildren[], id: number): ClassificationLevelsResponseWithChildren[] => {
+                return levels.filter(level => {
+                    if (level.lv === id) {
+                        return false;
+                    }
+                    level.children = removeChildren(level.children, id);
+                    return true;
+                });
+            };
+            return removeChildren(prevLevels, levelId);
+        });
+        setTotalLevels(prev => prev - 1);
+    };
 
-        // levelResult에서 해당 항목 삭제
-        const deleteLevelFromResult = (data: updateList[]): updateList[] => {
-            return data.filter(item => {
-                if (item.levelId === boxId) {
-                    // 삭제된 ID를 리스트에 추가
-                    setDeletedLevelIdList(prev => [...prev, boxId]);
-                    return false;
-                }
-                if (item.children.length > 0) {
-                    item.children = deleteLevelFromResult(item.children);
-                }
-                return true;
-            });
+    const addNewItem = async () => {
+        if (!newItemName.trim() || selectedAddLevel === null) return;
+
+        const newItem: ClassificationLevelsResponseWithChildren = {
+            modelId: techDivId,
+            levelId: Date.now(), // 임시 ID, API 응답으로 실제 ID를 받아야 함
+            name: newItemName,
+            lv: selectedAddLevel,
+            upLevelId: selectedParentId,
+            children: [],
+            displayOrder: lastDisplayOrder,
+            isClassification: 'N'
         };
 
-        // levelResult 업데이트
-        setLevelResult(prev => ({
-            ...prev,
-            [techDivId]: deleteLevelFromResult(prev[techDivId])
-        }));
-    };
+        const newItemWithId: ClassificationLevelsResponse = {
+            modelId: techDivId,
+            levelId: newItem.levelId,
+            name: newItem.name,
+            lv: newItem.lv,
+            upLevelId: newItem.upLevelId,
+            displayOrder: newItem.displayOrder,
+            isClassification: "N" as "Y" | "N"
+        };
 
-    const toggleLevel = (level: string, id: number) => {
-        const currentLevelNum = parseInt(level.replace('Lv.', ''));
-        const isCurrentlyOpen = openLevels.has(id);
-        
-        if (isCurrentlyOpen) {
-            // 닫을 때
-            setOpenLevels(prev => {
-                const newMap = new Map(prev);
-                newMap.delete(id);
-                return newMap;
-            });
-
-            // 해당 레벨의 공간 제거
-            setLevelSpaces(prev => {
-                const newSpaces = new Map(prev);
-                newSpaces.delete(id);
-                return newSpaces;
-            });
-
-            // 하위 레벨 데이터 정리
-            switch(currentLevelNum) {
-                case 1:
-                    setLevels(prev => ({
-                        ...prev,
-                        'Lv.2': prev['Lv.2'].filter(item => 
-                            Array.from(openLevels.keys())
-                                .filter(key => key !== id)
-                                .some(key => openLevels.get(key)?.some(child => child.id === item.id))
-                        ),
-                    }));
-                    break;
-                case 2:
-                    setLevels(prev => ({
-                        ...prev,
-                        'Lv.3': prev['Lv.3'].filter(item => 
-                            Array.from(openLevels.keys())
-                                .filter(key => key !== id)
-                                .some(key => openLevels.get(key)?.some(child => child.id === item.id))
-                        ),
-                    }));
-                    break;
-                case 3:
-                    setLevels(prev => ({
-                        ...prev,
-                        'Lv.4': prev['Lv.4'].filter(item => 
-                            Array.from(openLevels.keys())
-                                .filter(key => key !== id)
-                                .some(key => openLevels.get(key)?.some(child => child.id === item.id))
-                        ),
-                    }));
-                    break;
-                case 4:
-                    setLevels(prev => ({
-                        ...prev,
-                        'Lv.5': prev['Lv.5'].filter(item => 
-                            Array.from(openLevels.keys())
-                                .filter(key => key !== id)
-                                .some(key => openLevels.get(key)?.some(child => child.id === item.id))
-                        )
-                    }));
-                    break;
-            }
+        if (selectedAddLevel === 1) {
+            // Level 1인 경우 최상위 레벨에 추가
+            setClassificationLevelsWithChildren(prev => [...prev, newItem]);
+            setClassificationLevels(prev => [...prev, newItemWithId]);
         } else {
-            // 열 때
-            const children = findChildrenRecursively(levelResult[techDivId], id);
-            const childrenData = children.map(child => ({
-                id: child.levelId,
-                title: child.name,
-                displayOrder: child.displayOrder
-            }));
+            // 상위 레벨의 children으로 추가
+            setClassificationLevels(prev => [...prev, newItemWithId]);
+            setClassificationLevelsWithChildren(prev => {
+                const addToChildren = (items: ClassificationLevelsResponseWithChildren[]): ClassificationLevelsResponseWithChildren[] => {
+                    return items.map(item => {
+                        if (item.levelId === selectedParentId) {
+                            return {
+                                ...item,
+                                children: [...item.children, newItem]
+                            };
+                        }
+                        if (item.children.length > 0) {
+                            return {
+                                ...item,
+                                children: addToChildren(item.children)
+                            };
+                        }
+                        return item;
+                    });
+                };
+                return addToChildren(prev);
+            });
+        }
 
-            // 현재 레벨에서 이미 열려있는 다른 항목들의 위치 확인
-            const currentLevelOpenItems = Array.from(levelSpaces.entries())
-                .filter(([key]) => {
-                    const item = levels[level as keyof LevelList].find(i => i.id === key);
-                    return item !== undefined;
+        setNewItemName('');
+        setNewItemIsClassification('N');
+        setIsAddItemModal(false);
+        setSelectedParentId(null);
+    };
+
+    const handleUpdateCell = () => {
+        setClassificationLevelsWithChildren(prev => {
+            const updateInChildren = (items: ClassificationLevelsResponseWithChildren[]): ClassificationLevelsResponseWithChildren[] => {
+                return items.map(item => {
+                    if (item.levelId === selectedCell.levelId) {
+                        return {
+                            ...item,
+                            name: selectedCell.name,
+                            isClassification: selectedCell.isClassification as "Y" | "N"
+                        };
+                    }
+                    if (item.children.length > 0) {
+                        return {
+                            ...item,
+                            children: updateInChildren(item.children)
+                        };
+                    }
+                    return item;
                 });
+            };
+            return updateInChildren(prev);
+        });
 
-            // 새로운 공간의 위치 계산
-            const spacePosition = currentLevelOpenItems.length;
+        setClassificationLevels(prev => 
+            prev.map(item => 
+                item.levelId === selectedCell.levelId 
+                    ? { ...item, name: selectedCell.name, isClassification: selectedCell.isClassification as "Y" | "N" }
+                    : item
+            )
+        );
+
+        setIsModalOpen(false);
+    };
+
+    const renderTreeTable = () => {
+        const renderRow = (item: ClassificationLevelsResponseWithChildren, level: number = 0, parentExpanded: boolean = true) => {
+            const rows: JSX.Element[] = [];
             
-            setLevelSpaces(prev => {
-                const newSpaces = new Map(prev);
-                newSpaces.set(id, spacePosition);
-                return newSpaces;
-            });
+            if (parentExpanded) {
+                const currentRow = (
+                    <tr key={item.levelId} className="border-b">
+                        {Array.from({ length: totalLevels }, (_, index) => (
+                            <td 
+                                key={index} 
+                                className={`p-2 w-[${100/totalLevels}%] text-center ${index === level ? 'bg-gray-50' : ''}`}
+                            >
+                                {index === level && (
+                                    <div className="flex items-center justify-center px-3 py-1 mx-2 rounded-full bg-white border">
+                                        <div className="flex-1 px-2 py-1 cursor-pointer">
+                                            <span 
+                                                className="truncate cursor-pointer hover:bg-gray-200"
+                                                onClick={() => handleCellClick(item, level)}
+                                            >
+                                                {item.name}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <button
+                                                onClick={() => handleDeleteItem(item)}
+                                                className="ml-2 p-1 hover:bg-red-100 rounded text-red-500"
+                                                title="항목 삭제"
+                                            >
+                                                <IconX className="w-4 h-4" />
+                                            </button>
+                                            {item.children.length > 0 && (
+                                                <button
+                                                    onClick={() => toggleNode(item.levelId!)}
+                                                    className="ml-2 p-1 hover:bg-gray-100 rounded"
+                                                >
+                                                    {expandedNodes.has(item.levelId!) ? <IconMinus /> : <IconPlus />}
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                            </td>
+                        ))}
+                    </tr>
+                );
+                
+                rows.push(currentRow);
 
-            setOpenLevels(prev => {
-                const newMap = new Map(prev);
-                newMap.set(id, childrenData);
-                return newMap;
-            });
-
-            // 자식 데이터 설정
-            const nextLevel = `Lv.${currentLevelNum + 1}`;
-            setLevels(prev => ({
-                ...prev,
-                [nextLevel]: [...prev[nextLevel as keyof LevelList], ...childrenData]
-            }));
-        }
-    };
-
-    const isLevelOpen = (id: number) => {
-        return openLevels.has(id);
-    };
-
-    const findChildrenRecursively = (data: updateList[], targetId: number): updateList[] => {
-        for (const item of data) {
-            if (item.levelId === targetId) {
-                return item.children;
+                if (expandedNodes.has(item.levelId!) && item.children.length > 0) {
+                    item.children.forEach(child => {
+                        rows.push(...renderRow(child, level + 1, true));
+                    });
+                }
             }
-            if (item.children.length > 0) {
-                const found = findChildrenRecursively(item.children, targetId);
-                if (found.length > 0) return found;
-            }
-        }
-        return [];
+
+            return rows;
+        };
+
+        return (
+            <div className="overflow-x-auto">
+                <div className="mb-4 flex justify-end items-center">
+                    <div className="flex gap-2">
+                        <button
+                            onClick={handleAddLevel}
+                            className={`px-4 py-2 text-white rounded-md flex items-center ${
+                                totalLevels >= MAX_LEVELS 
+                                ? 'bg-blue-300 cursor-not-allowed' 
+                                : 'bg-blue-500 hover:bg-blue-600'
+                            }`}
+                            disabled={totalLevels >= MAX_LEVELS}
+                        >
+                            <IconPlus className="w-4 h-4 mr-1" />
+                            레벨 추가 (현재: {totalLevels})
+                        </button>
+                        <button
+                            onClick={() => handleRemoveLevel(totalLevels)}
+                            className={`px-4 py-2 text-white rounded-md flex items-center ${
+                                totalLevels <= 1 
+                                ? 'bg-red-300 cursor-not-allowed' 
+                                : 'bg-red-500 hover:bg-red-600'
+                            }`}
+                            disabled={totalLevels <= 1}
+                        >
+                            <IconMinus className="w-4 h-4 mr-1" />
+                            레벨 제거 (현재: {totalLevels})
+                        </button>
+                    </div>
+                </div>
+                <table className="w-full border-collapse">
+                    <thead>
+                        <tr className="bg-gray-100">
+                            {Array.from({ length: totalLevels }, (_, index) => (
+                                <th 
+                                    key={index} 
+                                    className={`p-2 text-center border-b relative`}
+                                    style={{ width: `${100/totalLevels}%` }}
+                                >
+                                    Level {index + 1}
+                                    {/* {index + 1 > 1 && (
+                                        <button
+                                            onClick={() => handleRemoveLevel(index + 1)}
+                                            className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600"
+                                            title="이 레벨 제거"
+                                        >
+                                            <IconX className="w-3 h-3" />
+                                        </button>
+                                    )} */}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {classificationLevelsWithChildren.map(item => renderRow(item, 0, true))}
+                        <tr>
+                            {Array.from({ length: totalLevels }, (_, index) => (
+                                <td 
+                                    key={index} 
+                                    className="p-2 text-center"
+                                    style={{ width: `${100/totalLevels}%` }}
+                                >
+                                    <button
+                                        onClick={() => handleAddItem(index + 1)}
+                                        className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center mx-auto"
+                                    >
+                                        <IconPlus className="w-4 h-4 mr-1" />
+                                        항목 추가
+                                    </button>
+                                </td>
+                            ))}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        );
     };
 
     return (
         <div className="p-4">
-            <div className="flex flex-col">
-                {/* 분류 및 레벨들 */}
-                <div className="flex items-start space-x-4">
-                    <div className="w-[200px]">
-                        <div className="mb-2 font-medium text-center">분류</div>
-                        <div className="flex flex-col space-y-4">
-                            {levels['분류'].map((box) => (
-                                <div key={box.id} className="relative">
-                                    <div className="border-2 border-gray-300 bg-white px-4 py-2 text-center">
-                                        <span className="text-sm truncate block" title={box.title}>
-                                            {box.title}
-                                        </span>
+            {renderTreeTable()}
+
+            <div className="mt-6 flex justify-center gap-4">
+                <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={handleUpdateClassification}
+                >
+                    수정
+                </button>
+                <button
+                    type="button"
+                    className="btn btn-outline-primary"
+                    onClick={onBack}
+                >
+                    목록
+                </button>
+            </div>
+
+            <Transition appear show={isModalOpen} as={Fragment}>
+                <Dialog as="div" className="relative z-50" onClose={() => setIsModalOpen(false)}>
+                    <Transition.Child
+                        as={Fragment}
+                        enter="ease-out duration-300"
+                        enterFrom="opacity-0"
+                        enterTo="opacity-100"
+                        leave="ease-in duration-200"
+                        leaveFrom="opacity-100"
+                        leaveTo="opacity-0"
+                    >
+                        <div className="fixed inset-0 bg-black bg-opacity-25" />
+                    </Transition.Child>
+
+                    <div className="fixed inset-0 overflow-y-auto">
+                        <div className="flex min-h-full items-center justify-center p-4 text-center">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
+                            >
+                                <Dialog.Panel className="panel w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsModalOpen(false)}
+                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                    >
+                                        <IconX />
+                                    </button>
+                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
+                                        항목 수정 : {selectedCell.name}
                                     </div>
-                                </div>
-                            ))}
+                                    <div className="p-5 sm:p-8">
+                                        <form>
+                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
+                                                <label className="w-24 shrink-0 sm:w-32">
+                                                    항목 이름
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    className="form-input"
+                                                    value={selectedCell.name}
+                                                    onChange={(e) => setSelectedCell({ ...selectedCell, name: e.target.value })}
+                                                />
+                                            </div>
+                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
+                                                <label className="w-24 shrink-0 sm:w-32">
+                                                    분류 항목 여부
+                                                </label>
+                                                <div>
+                                                    <div className="flex gap-5">
+                                                        <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
+                                                            <input
+                                                                type="radio"
+                                                                name="classification"
+                                                                value="Y"
+                                                                checked={selectedCell.isClassification === 'Y'}
+                                                                onChange={(e) => setSelectedCell({ ...selectedCell, isClassification: e.target.value as "Y" | "N" })}
+                                                                className="mr-2"
+                                                                disabled={selectedCell.haveChildren}
+                                                            />
+                                                            예
+                                                        </label>
+                                                        <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
+                                                            <input
+                                                                type="radio"
+                                                                name="classification"
+                                                                value="N"
+                                                                checked={selectedCell.isClassification === 'N' || selectedCell.haveChildren}
+                                                                onChange={(e) => setSelectedCell({ ...selectedCell, isClassification: e.target.value as "Y" | "N" })}
+                                                                className="mr-2"
+                                                                disabled={selectedCell.haveChildren}
+                                                                />
+                                                            아니오
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {selectedCell.haveChildren ? (
+                                                <div className="text-red-500 text-sm text-center">* 하위 항목이 있는 경우는 분류 항목으로 설정될 수 없습니다.</div>
+                                            ) : null}
+                                            <div className="mt-8 flex justify-end gap-4">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-primary"
+                                                    onClick={handleUpdateCell}
+                                                >
+                                                    수정
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-outline-danger"
+                                                    onClick={() => setIsModalOpen(false)}
+                                                >
+                                                    취소
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </Dialog.Panel>
+                            </Transition.Child>
                         </div>
                     </div>
+                </Dialog>
+            </Transition>
 
-                    {/* Lv.1 ~ Lv.5 레벨들 */}
-                    {['Lv.1', 'Lv.2', 'Lv.3', 'Lv.4', 'Lv.5'].map((level) => (
-                        <div key={level} className="w-[200px]">
-                            <div className="mb-2 font-medium text-center">{level}</div>
-                            <div className="flex flex-col">
-                                <div className="min-h-[300px]">
-                                    <ReactSortable
-                                        list={levels[level as keyof LevelList]}
-                                        setList={(newState) => {
-                                            setLevels((prev) => ({
-                                                ...prev,
-                                                [level]: newState,
-                                            }));
-                                        }}
-                                        group={{ 
-                                            name: level,
-                                            pull: false,
-                                            put: false
-                                        }}
-                                        animation={200}
-                                        className="flex flex-col space-y-4"
-                                    >
-                                        {levels[level as keyof LevelList].map((box) => {
-                                            const spacePosition = levelSpaces.get(box.id);
-                                            const hasChildren = openLevels.has(box.id);
-                                            
-                                            return (
-                                                <div key={box.id} 
-                                                    className="flex flex-col space-y-2"
-                                                    style={{
-                                                        order: spacePosition !== undefined ? spacePosition : undefined
-                                                    }}
-                                                >
-                                                    <div className="relative border-2 border-gray-300 bg-white px-4 py-2 text-center group">
-                                                        <span className="text-sm truncate block px-2" title={box.title}>
-                                                            {box.title}
-                                                        </span>
-                                                        {/* 툴팁 */}
-                                                        <div className="absolute z-10 invisible group-hover:visible 
-                                                                    bg-gray-800 text-white text-xs rounded py-1 px-2 
-                                                                    bottom-full left-1/2 transform -translate-x-1/2 mb-1
-                                                                    whitespace-nowrap">
-                                                            {box.title}
-                                                            {/* 툴팁 화살표 */}
-                                                            <div className="absolute top-full left-1/2 transform -translate-x-1/2 
-                                                                        border-4 border-transparent border-t-gray-800"></div>
-                                                        </div>
-                                                        <button
-                                                            onClick={() => deleteBox(level, box.id)}
-                                                            className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 
-                                                                    bg-red-500 rounded-full flex items-center justify-center"
-                                                        >
-                                                            <IconX className="h-2.5 w-2.5 text-white" />
-                                                        </button>
-                                                        <button
-                                                            onClick={() => toggleLevel(level, box.id)}
-                                                            className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 
-                                                                    bg-blue-500 rounded-full flex items-center justify-center"
-                                                        >
-                                                            {isLevelOpen(box.id) ? (
-                                                                <IconMinus className="h-2.5 w-2.5 text-white" />
-                                                            ) : (
-                                                                <IconPlus className="h-2.5 w-2.5 text-white" />
-                                                            )}
-                                                        </button>
-                                                    </div>
-                                                    {hasChildren && (
-                                                        <div className="flex flex-col space-y-2">
-                                                            {Array.from({ length: openLevels.get(box.id)?.length || 0 }).map((_, index) => (
-                                                                <div key={index} className="h-[40px]"></div>
-                                                            ))}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            );
-                                        })}
-                                    </ReactSortable>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-
-                {/* 새 항목 추가 버튼들을 하단에 고정 */}
-                <div className="mt-4 flex space-x-4">
-                    <div className="w-[200px]"></div>
-                    {['Lv.1', 'Lv.2', 'Lv.3', 'Lv.4', 'Lv.5'].map((level) => (
-                        <div key={`add-${level}`} className="w-[200px]">
-                            <div
-                                onClick={() => {
-                                    setSelectedLevel(level);
-                                    setIsAddBoxModal(true);
-                                }}
-                                className="flex h-[40px] cursor-pointer items-center justify-center 
-                                        border-2 border-dashed border-gray-300 transition-colors 
-                                        hover:border-blue-300"
-                            >
-                                <span className="text-lg font-light text-blue-500 hover:text-blue-700">+</span>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            <div className="mt-12 flex justify-center gap-4">
-                <button className="btn btn-success" onClick={() => setOpenCalssify(false)}>
-                    미리보기
-                </button>
-                <button className="btn btn-primary" onClick={() => onBack()}>
-                    최종 적용
-                </button>
-                <button className="btn btn-dark" onClick={() => onBack()}>
-                    이전
-                </button>
-            </div>
-
-            <Transition appear show={isAddBoxModal} as={Fragment}>
-                <Dialog as="div" open={isAddBoxModal} onClose={() => setIsAddBoxModal(false)} className="relative z-50">
-                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
-                        <div className="fixed inset-0 bg-black/60" />
+            <Transition appear show={isAddItemModal} as={Fragment}>
+                <Dialog as="div" className="relative z-50" onClose={() => setIsAddItemModal(false)}>
+                    <Transition.Child
+                        as={Fragment}
+                        enter="ease-out duration-300"
+                        enterFrom="opacity-0"
+                        enterTo="opacity-100"
+                        leave="ease-in duration-200"
+                        leaveFrom="opacity-100"
+                        leaveTo="opacity-0"
+                    >
+                        <div className="fixed inset-0 bg-black bg-opacity-25" />
                     </Transition.Child>
-                    <div className="fixed inset-0 z-[999] overflow-y-auto">
-                        <div className="flex min-h-screen items-center justify-center px-4">
-                            <Dialog.Panel className="panel w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsAddBoxModal(false)}
-                                    className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                >
-                                    <IconX />
-                                </button>
-                                <div className="bg-[#fbfbfb] py-3 text-lg font-medium dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">{selectedLevel}에 새로운 상자 추가</div>
-                                <div className="p-5">
-                                    <div className="mb-5">
-                                        <label htmlFor="parentLevel" className="mb-1 block font-semibold">
-                                            상위 레벨
-                                        </label>
-                                        <select 
-                                            id="parentLevel" 
-                                            className="form-select"
-                                            value={selectedParentId}
-                                            onChange={(e) => setSelectedParentId(Number(e.target.value))}
-                                        >
-                                            <option value="" hidden={true}>상위 레벨을 선택하세요</option>
-                                            {getPreviousLevelItems().map((item) => (
-                                                <option key={item.id} value={item.id}>
-                                                    {item.title}
-                                                </option>
-                                            ))}
-                                        </select>
+
+                    <div className="fixed inset-0 overflow-y-auto">
+                        <div className="flex min-h-full items-center justify-center p-4 text-center">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
+                            >
+                                <Dialog.Panel className="panel w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsAddItemModal(false)}
+                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                    >
+                                        <IconX />
+                                    </button>
+                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
+                                        Level {selectedAddLevel !== null ? selectedAddLevel : ''} 항목 추가
                                     </div>
-                                    <div className="mb-5">
-                                        <label htmlFor="title" className="mb-1 block font-semibold">
-                                            제목
-                                        </label>
-                                        <input id="title" type="text" className="form-input" value={newBoxTitle} onChange={(e) => setNewBoxTitle(e.target.value)} placeholder="제목을 입력하세요" />
+                                    <div className="p-5 sm:p-8">
+                                        <form>
+                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
+                                                <label htmlFor="parentLevel" className="w-24 shrink-0 sm:w-32">
+                                                    상위 레벨
+                                                </label>
+                                                <select 
+                                                    id="parentLevel" 
+                                                    className="form-select"
+                                                    value={selectedParentId ?? ''}
+                                                    onChange={(e) => setSelectedParentId(Number(e.target.value))}
+                                                >
+                                                    <option value="" hidden={true}>상위 레벨을 선택하세요</option>
+                                                    {getPreviousLevelItems().map((item) => (
+                                                        <option key={item.id} value={item.id}>
+                                                            {item.title}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+
+                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
+                                                <label className="w-24 shrink-0 sm:w-32">항목 이름</label>
+                                                <input
+                                                    type="text"
+                                                    className="form-input"
+                                                    placeholder="새 항목 이름 입력"
+                                                    value={newItemName}
+                                                    onChange={(e) => setNewItemName(e.target.value)}
+                                                />
+                                            </div>
+
+                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
+                                                <label className="w-24 shrink-0 sm:w-32">
+                                                    분류 항목 여부
+                                                </label>
+                                                <div>
+                                                    <div className="flex gap-5">
+                                                        <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
+                                                            <input
+                                                                type="radio"
+                                                                name="classification"
+                                                                value="Y"
+                                                                checked={newItemIsClassification === 'Y'}
+                                                                onChange={(e) => setNewItemIsClassification(e.target.value as "Y" | "N")}
+                                                                className="mr-2"
+                                                            />
+                                                            예
+                                                        </label>
+                                                        <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
+                                                            <input
+                                                                type="radio"
+                                                                name="classification"
+                                                                value="N"
+                                                                checked={newItemIsClassification === 'N'}
+                                                                onChange={(e) => setNewItemIsClassification(e.target.value as "Y" | "N")}
+                                                                className="mr-2"
+                                                                />
+                                                            아니오
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="mt-8 flex justify-end gap-4">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-primary"
+                                                    onClick={addNewItem}
+                                                >
+                                                    저장
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-outline-danger"
+                                                    onClick={() => setIsAddItemModal(false)}
+                                                >
+                                                    취소
+                                                </button>
+                                            </div>
+                                        </form>
                                     </div>
-                                    <div className="flex justify-end">
-                                        <button type="button" className="btn btn-outline-danger ltr:mr-2 rtl:ml-2" onClick={() => setIsAddBoxModal(false)}>
-                                            취소
-                                        </button>
-                                        <button type="button" className="btn btn-primary" onClick={addBox}>
-                                            추가
-                                        </button>
-                                    </div>
-                                </div>
-                            </Dialog.Panel>
+                                </Dialog.Panel>
+                            </Transition.Child>
                         </div>
                     </div>
                 </Dialog>
@@ -623,3 +792,4 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, tech
 };
 
 export default HierarchyLevels;
+
