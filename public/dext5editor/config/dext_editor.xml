@@ -107,6 +107,7 @@
     <status>text</status>
   </status_bar>
   <remove_item>
+    <item>insert_file</item>
     <!--
 		<item>underline</item>
 		<item>flash_create</item>
@@ -218,7 +219,7 @@
 		<default_view>0</default_view>
 	</width_fix>
     <use_horizontal_line url="horizontal_line.png">0</use_horizontal_line>
-    <image_base_url desc="문서의 모든 상대 URL에 대한 기본 URL / 대상을 지정합니다 (http://localhost/dext5/)"></image_base_url>
+    <image_base_url desc="문서의 모든 상대 URL에 대한 기본 URL / 대상을 지정합니다 (http://localhost/dext5/)">http://211.253.241.175:8090</image_base_url>
     <context_menu_disable>0</context_menu_disable>
     <enter_tag></enter_tag>
     <img_default_size desc="이미지 삽입창의 Width, Height 기본 값을 지정합니다." width="" height=""></img_default_size>
@@ -252,10 +253,10 @@
     <use_htmlprocess_worker use_set_api="0">1</use_htmlprocess_worker>
   </setting>
   <uploader_setting use_html5mode="1" upload_image_file_object="1">
-    <develop_language desc="NET(C# 또는 ASP 환경인 경우), JAVA(JAVA 환경인 경우)">NET</develop_language>
-    <handler_url></handler_url>
+    <develop_language desc="NET(C# 또는 ASP 환경인 경우), JAVA(JAVA 환경인 경우)">JAVA</develop_language>
+    <handler_url>http://211.253.241.175:8090/api/v1/portal/web-editor</handler_url>
     <handler_url_save_for_notes desc="http://를 포함한 전체 경로"></handler_url_save_for_notes>
-    <server_domain url="http://14.34.53.218">http://14.34.53.218</server_domain>
+    <server_domain url=""></server_domain>
     <to_save_path_url></to_save_path_url>
     <to_save_file_path_url></to_save_file_path_url>
     <save_foldername_rule allow_custom_folder="1" desc="/, YYYY/, YYYY/MM/, YYYY/MM/DD/">YYYY/MM/</save_foldername_rule>
