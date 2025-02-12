@@ -17,9 +17,10 @@ const defaultFormData = {
     categoryName: '',
 }
 
-const defaultSurveyDetail : SurveyDetail  = {
+const defaultSurveyDetail : SurveyDetail & { etcYnId: number | null } = {
     surveyId: 0,
     questions: [],
+    etcYnId: null
 }
 
 const SurveyManager = () => {
@@ -246,6 +247,7 @@ const SurveyManager = () => {
 
 
     const getSurveyDetailInfo = async (surveyId: number) => {
+
         const request = {
             surveyId: surveyId,
         }
@@ -256,19 +258,20 @@ const SurveyManager = () => {
             const response = await getSurveyDetail(request);
             if (response) {
                 setIsEdit(true);
-                const formattedResponse: SurveyDetail = {
+                const formattedResponse = {
                     surveyId: response.surveyId,
                     questions: response.questions.map(q => ({
                         questionId: q.questionId,
                         questionNum: q.questionNum,
                         type: q.type,
                         content: q.content,
-                        options: q.options || [],
+                        options: q.options?.filter(o => o.content !== "기타 답변") || [],
                         etcYn: q.etcYn || 'N',
                         requiredYn: q.requiredYn || 'N',
                         multiYn: q.multiYn || 'N',
-                        satisfactionLv: q.satisfactionLv || 0
-                    }))
+                        satisfactionLv: q.satisfactionLv || 0,
+                        etcYnId: q.options?.find(o => o.content === "기타 답변")?.optionId || null
+                    })),
                 };
                 setSurveyDetail(formattedResponse);
             } else {
@@ -302,22 +305,45 @@ const SurveyManager = () => {
 
     const handleUpdateDetailSurvey = async () => {
         try {
-            const surveyUpdateDetails = surveyDetail.questions.map(detail => ({
-                questionId: detail.questionId ? detail.questionId : null,
-                questionNum: detail.questionNum,
-                type: detail.type,
-                content: detail.content,
-                options: detail.options ? detail.options.map(option => ({
-                    optionId: option.optionId,
-                    optionNum: option.optionNum,
-                    content: option.content,
-                })) : null,
-                satisfactionLv: detail.satisfactionLv,
-                etcYn: detail.etcYn,
-                requiredYn: detail.requiredYn,
-                multiYn: detail.multiYn,
-            }));
+            let currentDeletedOptionIds = [...deletedOptionIdList];
+            
+            const surveyUpdateDetails = surveyDetail.questions.map(detail => {
+                let updatedOptions = detail.options;
+                
+                if (detail.etcYn === 'N' && detail.etcYnId) {
+                    currentDeletedOptionIds.push(detail.etcYnId);
+                    detail.etcYnId = null;
+                }
 
+                if (detail.etcYn === 'Y' && detail.options) {
+                    const lastOptionNum = Math.max(...detail.options.map(opt => opt.optionNum), 0);
+                    updatedOptions = [
+                        ...detail.options,
+                        {
+                            optionId: detail.etcYnId,
+                            optionNum: lastOptionNum + 1,
+                            content: "기타 답변",
+                        }
+                    ];
+                }
+
+                return {
+                    questionId: detail.questionId ? detail.questionId : null,
+                    questionNum: detail.questionNum,
+                    type: detail.type,
+                    content: detail.content,
+                    options: updatedOptions ? updatedOptions.map(option => ({
+                        optionId: option.optionId,
+                        optionNum: option.optionNum,
+                        content: option.content,
+                    })) : null,
+                    satisfactionLv: detail.satisfactionLv,
+                    etcYn: detail.etcYn,
+                    requiredYn: detail.requiredYn,
+                    multiYn: detail.multiYn,
+                };
+            });
+            
             const updateList = {
                 surveyId: surveyId,
                 questions: surveyUpdateDetails,
@@ -325,7 +351,7 @@ const SurveyManager = () => {
 
             const response = await postUpdateSurveyDetail({
                 updateList: updateList,
-                deletedOptionIdList: deletedOptionIdList,
+                deletedOptionIdList: currentDeletedOptionIds,
                 deletedQuestionIdList: deletedQuestionIdList,
             });
 
@@ -336,7 +362,10 @@ const SurveyManager = () => {
         setViewer(false);
         setIsEdit(false);
         setSurveyDetail(defaultSurveyDetail);
+        setDeletedOptionIdList([]);
+        setDeletedQuestionIdList([]);
     };
+
 
     const handleAnswerChange = (questionNum: number, answerIndex: number, value: string) => {
         setSurveyDetail(prevSurveyDetail => ({
@@ -432,7 +461,8 @@ const SurveyManager = () => {
                         etcYn: 'N',
                         requiredYn: 'N',
                         multiYn: 'N',
-                        satisfactionLv: 0
+                        satisfactionLv: 0,
+                        etcYnId: null
                     } as SurveyDetailOptions
                 ]
             };
@@ -853,7 +883,7 @@ const SurveyManager = () => {
                                                                 <input
                                                                     type="text"
                                                                     className="form-input"
-                                                                    value={question.content}
+                                                                    value={question.content || ''}
                                                                     onChange={(e) => handleQuestionChange(question.questionNum, 'content', e.target.value)}
                                                                     placeholder={(surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName || '') + " 질문을 입력하세요"}
                                                                 />
@@ -934,7 +964,7 @@ const SurveyManager = () => {
                                                                                     <input
                                                                                         type="text"
                                                                                         className="form-input"
-                                                                                        value={option.content}
+                                                                                        value={option.content || ''}
                                                                                         onChange={(e) => handleAnswerChange(question.questionNum, index, e.target.value)}
                                                                                         placeholder={`선택지 ${index + 1}`}
                                                                                     />
@@ -947,6 +977,26 @@ const SurveyManager = () => {
                                                                                     </button>
                                                                                 </div>
                                                                             ))}
+                                                                            {question.etcYn === 'Y' && (
+                                                                                <div className="flex items-center gap-2">
+                                                                                    <input
+                                                                                        type="text"
+                                                                                        className="form-input bg-gray-100"
+                                                                                        value={"기타 답변 (직접 입력)"}
+                                                                                        onChange={(e) => handleQuestionChange(question.questionNum, 'etcYnContent', e.target.value)}
+                                                                                        placeholder={`기타 답변`}
+                                                                                        disabled
+                                                                                    />
+                                                                                    <button
+                                                                                        type="button"
+                                                                                        className="text-red-500 hover:underline"
+                                                                                        onClick={() => handleQuestionChange(question.questionNum, 'etcYn', 'N')}
+                                                                                    >
+                                                                                        X
+                                                                                    </button>
+
+                                                                                </div>
+                                                                            )}
                                                                             <button
                                                                                 type="button"
                                                                                 className="flex h-8 w-24 items-center justify-center rounded-md bg-primary text-l text-white"
@@ -962,7 +1012,7 @@ const SurveyManager = () => {
                                                                                         checked={question.etcYn === 'Y'}
                                                                                         onChange={(e) => handleQuestionChange(question.questionNum, 'etcYn', e.target.checked ? 'Y' : 'N')}
                                                                                     />
-                                                                                    <span>기타 답변 (텍스트 자유 입력) 추가</span>
+                                                                                    <span>기타 답변 (직접 입력) 추가</span>
                                                                                 </label>
                                                                             </div>
                                                                         </div>

@@ -829,7 +829,10 @@ const PopupWindownManagerListTable = () => {
                 </Transition>
                 
                 <Transition appear show={previewmodal} as={Fragment}>
-                    <Dialog as="div" open={previewmodal} onClose={() => setPreviewModal(false)}>
+                    <Dialog as="div" open={previewmodal} onClose={() => {
+                        setPreviewModal(false);
+                        handleResetData();
+                    }}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -855,7 +858,10 @@ const PopupWindownManagerListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-2xl overflow-hidden rounded-lg border-0 p-0 px-20 text-black dark:text-white-dark">
                                         <button
                                             type="button"
-                                            onClick={() => setPreviewModal(false)}
+                                            onClick={() => {
+                                                setPreviewModal(false);
+                                                handleResetData();
+                                            }}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
