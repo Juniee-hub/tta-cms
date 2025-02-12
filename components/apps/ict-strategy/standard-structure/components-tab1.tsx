@@ -6,42 +6,106 @@ import Select from 'react-select';
 import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from "flatpickr/dist/l10n/ko.js";
+import { GetStandardStructureDataDashboardResponse } from '@/types/icts/types';
+import { useApiPortals } from '@/services/icts';
 
 const ComponentsTab1 = () => {
     const isDark = useSelector((state: IRootState) => state.themeConfig.theme === 'dark' || state.themeConfig.isDarkMode);
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [date1, setDate1] = useState<any>('2024-11-15');
+    const [data, setData] = useState<GetStandardStructureDataDashboardResponse[]>([]);
+
+    const [startYear, setStartYear] = useState<number>(new Date().getFullYear());
+    const [endYear, setEndYear] = useState<number>(new Date().getFullYear());
+
+    const { getStandardStructureDataDashboard } = useApiPortals();
+
+    const fetchStandardStructureDashboardData = async () => {
+        const response = await getStandardStructureDataDashboard({
+            upCodeId: 112,
+            startYear: startYear,
+            endYear: endYear,
+        });
+        setData(response);
+    };
+
+    useEffect(() => {
+        fetchStandardStructureDashboardData();
+    }, [startYear, endYear]);
 
     const yearOptions = [
+        { value: '2018', label: '2018' },
+        { value: '2019', label: '2019' },
         { value: '2020', label: '2020' },
         { value: '2021', label: '2021' },
         { value: '2022', label: '2022' },
         { value: '2023', label: '2023' },
         { value: '2024', label: '2024' },
+        { value: '2025', label: '2025' },
     ];
 
-    // columnChartOptions
-    const columnChart: any = {
+    const processChartData = (data: GetStandardStructureDataDashboardResponse[]) => {
+        const years = Array.from(new Set(data.map(item => item.acceptedYear))).sort();
+        const techTypes = ['인공지능', '데이터', '양자정보통신'];
+        
+        const totalByYear = years.map(year => {
+            return data.filter(item => item.acceptedYear === year)
+                .reduce((sum, item) => sum + item.count, 0);
+        });
+
+        const seriesData = [
+            {
+                name: '전체',
+                type: 'column',
+                data: totalByYear
+            },
+            ...techTypes.map(tech => ({
+                name: tech,
+                type: 'line',
+                data: years.map(year => {
+                    const item = data.find(d => d.acceptedYear === year && d.techDivName === tech);
+                    return item ? item.count : 0;
+                })
+            }))
+        ];
+
+        setColumnChart(prev => ({
+            ...prev,
+            series: seriesData,
+            options: {
+                ...prev.options,
+                labels: years
+            }
+        }));
+    };
+
+    useEffect(() => {
+        if (data.length > 0) {
+            processChartData(data);
+        }
+    }, [data]);
+
+    const [columnChart, setColumnChart] = useState<any>({
         series: [
             {
                 name: '전체',
                 type: 'column',
-                data: [440, 505, 414, 671, 227, 413, 201, 352, 752, 320],
+                data: [],
             },
             {
                 name: '인공지능',
                 type: 'line',
-                data: [23, 42, 35, 27, 43, 22, 17, 31, 22, 22],
+                data: [],
             },
             {
                 name: '데이터',
                 type: 'line',
-                data: [21, 10, 35, 18, 29, 42, 17, 71, 22, 82],
+                data: [],
             },
             {
                 name: '양자정보통신',
                 type: 'line',
-                data: [44, 10, 85, 18, 33, 42, 10, 71, 22, 95],
+                data: [],
             },
         ],
         options: {
@@ -58,7 +122,7 @@ const ComponentsTab1 = () => {
             dataLabels: {
                 enabled: false,
             },
-            labels: ['2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023'],
+            labels: [],
             yaxis: [
                 { show: false },
                 {
@@ -69,7 +133,7 @@ const ComponentsTab1 = () => {
                 },
             ],
         },
-    };
+    });
 
     const columnChart1: any = {
         series: [
@@ -210,9 +274,19 @@ const ComponentsTab1 = () => {
                     <div className="flex items-center justify-between">
                         <h2 className="font-bold">ICT 표준데이터 증감 추이</h2>
                         <div className="flex items-center gap-2">
-                            <Select defaultValue={yearOptions[0]} options={yearOptions} isSearchable={false} />
-                            <span>-</span>
-                            <Select defaultValue={yearOptions[4]} options={yearOptions} isSearchable={false} />
+                            <Select 
+                                defaultValue={yearOptions.find(option => option.value === startYear.toString())}
+                                options={yearOptions} 
+                                isSearchable={false}
+                                onChange={(option) => setStartYear(Number(option?.value))}
+                            />
+                            <span>~</span>
+                            <Select 
+                                defaultValue={yearOptions.find(option => option.value === endYear.toString())}
+                                options={yearOptions} 
+                                isSearchable={false}
+                                onChange={(option) => setEndYear(Number(option?.value))}
+                            />
                         </div>
                     </div>
                     {isMounted && <ReactApexChart series={columnChart.series} options={columnChart.options} className="rounded-lg bg-white dark:bg-black" type="line" height={300} width={'100%'} />}

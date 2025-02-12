@@ -841,3 +841,16 @@ export interface CreateMaintenanceRequest {
     endDate: string;
     content: string;
 }
+
+export interface GetStandardStructureDataDashboardRequest {
+    upCodeId: number;
+    startYear: number;
+    endYear: number;
+}
+
+export interface GetStandardVariationTrendRequest {
+    upCodeId: number;
+    startYear: number;
+    endYear: number;
+}
+

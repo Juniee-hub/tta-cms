@@ -1,8 +1,10 @@
-import React, { useState, Fragment } from 'react';
+import React, { useState, Fragment, useEffect } from 'react';
 import Chart from 'react-apexcharts';
 import { ApexOptions } from 'apexcharts';
 import { DataTable } from 'mantine-datatable';
 import { Dialog, Transition } from '@headlessui/react';
+import { useApiPortals } from '@/services/icts';
+import { GetStandardVariationTrendResponse } from '@/types/icts/types';
 
 interface ProgressTableRow {
     no: number;
@@ -41,11 +43,44 @@ interface StandardRecord {
     details: StandardDetails;
 }
 
+const yearOptions = [
+    { value: '2018', label: '2018' },
+    { value: '2019', label: '2019' },
+    { value: '2020', label: '2020' },
+    { value: '2021', label: '2021' },
+    { value: '2022', label: '2022' },
+    { value: '2023', label: '2023' },
+    { value: '2024', label: '2024' },
+    { value: '2025', label: '2025' },
+];
+
 const ComponentsTab4: React.FC = () => {
-    const [startYear, setStartYear] = useState(2014);
-    const [endYear, setEndYear] = useState(2023);
     const [showDialog, setShowDialog] = useState(false);
     const [selectedStandard, setSelectedStandard] = useState<StandardRecord | null>(null);
+
+    const [startYear, setStartYear] = useState<number>(new Date().getFullYear() - 1);
+    const [endYear, setEndYear] = useState<number>(new Date().getFullYear());
+    const [data, setData] = useState<GetStandardVariationTrendResponse[]>([]);
+
+    const { getStandardVariationTrend } = useApiPortals();
+
+    const fetchStandardVariationTrendData = async () => {
+        try {
+            const response = await getStandardVariationTrend({
+                upCodeId: 112,
+                startYear: startYear,
+                endYear: endYear,
+            });
+            console.log('API Response:', response); // 디버깅용
+            setData(response);
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchStandardVariationTrendData();
+    }, []); // 초기 로딩시 한번만 실행
 
     const handleShowDetails = (record: StandardRecord) => {
         setSelectedStandard(record);
@@ -175,6 +210,51 @@ const ComponentsTab4: React.FC = () => {
         },
     ];
 
+    const processChartData = (data: GetStandardVariationTrendResponse[]) => {
+        if (!data || data.length === 0) return { series: [], categories: [], maxValue: 0 };
+
+        // 고유한 연도 추출 및 정렬
+        const years = Array.from(new Set(data.map(item => item.acceptedYear))).sort();
+        
+        // 고유한 기술 분야 추출
+        const techDivs = Array.from(new Set(data.map(item => item.techDivName)));
+
+        // 연도별 총합 계산
+        const yearlyTotals = years.map(year => {
+            const yearData = data.filter(d => d.acceptedYear === year);
+            return yearData.reduce((sum, item) => sum + item.count, 0);
+        });
+
+        // 연도별 총합의 최대값 계산
+        const maxYearlyTotal = Math.max(...yearlyTotals);
+
+        // 연도별 총합을 위한 컬럼 시리즈
+        const columnSeries = {
+            name: '연도별 총합',
+            type: 'column' as const,
+            data: yearlyTotals
+        };
+
+        // 각 기술 분야별 라인 시리즈
+        const lineSeries = techDivs.map(tech => ({
+            name: tech,
+            type: 'line' as const,
+            data: years.map(year => {
+                const item = data.find(d => d.acceptedYear === year && d.techDivName === tech);
+                return item ? item.count : 0;
+            })
+        }));
+
+        return {
+            series: [columnSeries, ...lineSeries],
+            categories: years,
+            maxValue: maxYearlyTotal + 200 // 최대값 + 200 반환
+        };
+    };
+
+    const chartData = processChartData(data);
+    const series = chartData.series;
+
     const options: ApexOptions = {
         chart: {
             height: 350,
@@ -184,110 +264,92 @@ const ComponentsTab4: React.FC = () => {
                 show: false,
             },
         },
-        colors: ['#3b82f6', '#1e3a8a', '#15803d', '#eab308', '#665191', '#dc2626', '#2563eb'],
+        colors: ['#3b82f6', '#1e3a8a', '#15803d', '#eab308', '#665191', '#dc2626', '#2563eb', 
+                 '#9333ea', '#db2777', '#0891b2', '#4f46e5', '#84cc16', '#f97316'],
         stroke: {
-            width: [0, 2, 2, 2, 2, 2, 2],
+            width: [0, ...Array(12).fill(2)], // 첫 번째는 컬럼(0), 나머지는 라인(2)
             curve: 'smooth',
         },
         plotOptions: {
             bar: {
-                columnWidth: '100%',
-                dataLabels: {
-                    position: 'top',
-                },
+                columnWidth: '50%',
+                distributed: false,
             },
         },
-        fill: {
-            opacity: [1, 1, 1, 1, 1, 1, 1],
-            gradient: {
-                inverseColors: false,
-                shade: 'light',
-                type: 'vertical',
-                opacityFrom: 0.85,
-                opacityTo: 0.55,
-                stops: [0, 100],
-            },
+        grid: {
+            xaxis: {
+                lines: {
+                    show: true
+                }
+            }
         },
         xaxis: {
-            categories: [2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023],
+            categories: chartData.categories,
             labels: {
                 rotate: -45,
+                style: {
+                    fontSize: '12px',
+                },
+                show: true,
             },
+            axisBorder: {
+                show: true
+            },
+            axisTicks: {
+                show: true
+            },
+            tickPlacement: 'on',
+            title: {
+                text: '연도',
+                offsetY: 10,
+            },
+            type: 'category',
+            tickAmount: undefined,
         },
         yaxis: {
             min: 0,
-            max: 1000,
+            max: chartData.maxValue, // 최대값 설정
             tickAmount: 5,
-        },
-        tooltip: {
-            shared: true,
-            intersect: false,
-            y: {
-                formatter: function (y) {
-                    if (typeof y !== 'undefined') {
-                        return y.toFixed(0);
-                    }
-                    return y;
-                },
+            labels: {
+                formatter: function(val) {
+                    return Math.round(val).toString();
+                }
+            },
+            title: {
+                text: '건수'
+            },
+            axisBorder: {
+                show: true
+            },
+            axisTicks: {
+                show: true
             },
         },
         dataLabels: {
             enabled: true,
             enabledOnSeries: [0],
+            formatter: function(val) {
+                return Math.round(val).toString();
+            },
+            style: {
+                fontSize: '12px',
+            }
         },
         legend: {
             show: true,
             position: 'top',
             horizontalAlign: 'left',
-            floating: false,
-            offsetY: 0,
-            offsetX: 0,
         },
-        markers: {
-            size: 4,
-            hover: {
-                size: 6,
-            },
-        },
+        tooltip: {
+            shared: true,
+            intersect: false,
+            y: {
+                formatter: function(val) {
+                    return Math.round(Number(val)).toString() + ' 건';
+                }
+            }
+        }
     };
-
-    const series = [
-        {
-            name: '전체',
-            type: 'column',
-            data: [20.4, 30.5, 50.3, 56, 70.4, 90.3, 150.6, 250.8, 707.7, 250.8],
-        },
-        {
-            name: '인강지원',
-            type: 'line',
-            data: [0.0, 0.2, 1.1, 9.1, 32.9, 56.9, 35.4, 49.9, 28.8, 30.5],
-        },
-        {
-            name: '대화형',
-            type: 'line',
-            data: [0.0, 0.2, 0.7, 1.2, 1.2, 2.0, 2.7, 1.0, 0.5, 0.8],
-        },
-        {
-            name: '자율출석',
-            type: 'line',
-            data: [0.0, 0.2, 1.1, 9.1, 32.9, 56.9, 80.9, 150.5, 550.1, 150.9],
-        },
-        {
-            name: '과제제출',
-            type: 'line',
-            data: [0.0, 0.2, 1.1, 9.1, 12.9, 22.9, 35.4, 11.9, 28.8, 17.5],
-        },
-        {
-            name: '중간활동',
-            type: 'line',
-            data: [0.0, 0.2, 0.7, 1.2, 1.2, 2.0, 2.7, 1.0, 0.5, 0.8],
-        },
-        {
-            name: '기말형성평가',
-            type: 'line',
-            data: [0.0, 0.2, 1.1, 9.1, 32.9, 56.9, 35.4, 49.9, 28.8, 30.5],
-        },
-    ];
 
     const handleDownloadClick = () => {
         const link = document.createElement('a');
@@ -301,33 +363,45 @@ const ComponentsTab4: React.FC = () => {
     return (
         <>
             <div className="pt-5">
-                <div className="flex items-end justify-end gap-4">
+                <div className="flex items-center justify-end gap-4">
                     <div>
-                        <select value={startYear} onChange={(e) => setStartYear(Number(e.target.value))} className="form-select rounded-md border border-gray-300 px-6">
-                            {[2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023].map((year) => (
-                                <option key={year} value={year}>
-                                    {year}
+                        <select 
+                            value={startYear} 
+                            onChange={(e) => setStartYear(Number(e.target.value))} 
+                            className="form-select rounded-md border border-gray-300 pl-3 pr-8 w-full"
+                        >
+                            {yearOptions.map((year) => (
+                                <option key={year.value} value={year.value}>
+                                    {year.label}
                                 </option>
                             ))}
                         </select>
                     </div>
                     <div className="flex items-center justify-center text-2xl">~</div>
                     <div>
-                        <select value={endYear} onChange={(e) => setEndYear(Number(e.target.value))} className="form-select rounded-md border border-gray-300 px-6">
-                            {[2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023].map((year) => (
-                                <option key={year} value={year}>
-                                    {year}
+                        <select 
+                            value={endYear} 
+                            onChange={(e) => setEndYear(Number(e.target.value))} 
+                            className="form-select rounded-md border border-gray-300 pl-3 pr-8 w-full"
+                        >
+                            {yearOptions.map((year) => (
+                                <option key={year.value} value={year.value}>
+                                    {year.label}
                                 </option>
                             ))}
                         </select>
                     </div>
                     <div>
-                        <button type="button" className="btn btn-primary">
+                        <button 
+                            type="button" 
+                            className="btn btn-primary"
+                            onClick={fetchStandardVariationTrendData}
+                        >
                             확인
                         </button>
                     </div>
                 </div>
-                <Chart options={options} series={series} height={350} />
+                {data.length > 0 && <Chart options={options} series={series} height={350} />}
             </div>
             <div className="mt-4 flex justify-center">
                 <button type="button" className="btn btn-primary ltr:mr-2 rtl:ml-2">

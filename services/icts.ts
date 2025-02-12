@@ -35,6 +35,8 @@ import {
     SurveyQuestionOptions,
     GetAiNavigatorResponse,
     ClassificationLevelsResponse,
+    GetStandardStructureDataDashboardResponse,
+    GetStandardVariationTrendResponse,
 } from '@/types/icts/types';
 import {
     CreateEntryRequest,
@@ -101,6 +103,8 @@ import {
     CreateMaintenanceRequest,
     getClassificationLevelsRequest,
     updateClassificationRequest,
+    GetStandardStructureDataDashboardRequest,
+    GetStandardVariationTrendRequest,
 } from '@/types/parameters';
 import { useApi } from './apiService';
 
@@ -223,6 +227,11 @@ export const useApiPortals = () => {
 
     const deleteDetailsUtilizationmaps = async (request: DeleteDetailsUtilizationmapsRequest): Promise<any> => {
         return postData<any>('/api/v1/strategy/cms/utilizationmaps/details/delete-detail', request);
+    };
+
+    // ICT 표준화 전략 > 표준구조모델 > 데이터 대시보드
+    const getStandardStructureDataDashboard = async (request: GetStandardStructureDataDashboardRequest): Promise<GetStandardStructureDataDashboardResponse[]> => {
+        return postData<GetStandardStructureDataDashboardResponse[]>('/api/v1/strategy/cms/statistics/get-std-variation-trend', request);
     };
 
     const getModels = async (request: GetModelRequest): Promise<DataModelsResponse> => {
@@ -385,6 +394,11 @@ export const useApiPortals = () => {
 
     const getUpdateDataLevels = async (request: UpdateDataLevelsRequest): Promise<UpdateDataLevelsResponse> => {
         return postData<UpdateDataLevelsResponse>('api/v1/strategy/cms/models/datas/get-update-data-levels', request);
+    };
+
+    // ICT 표준화 전략 > 표준구조모델 > 데이터 이용 현황
+    const getStandardVariationTrend = async (request: GetStandardVariationTrendRequest): Promise<GetStandardVariationTrendResponse[]> => {
+        return postData<GetStandardVariationTrendResponse[]>('/api/v1/strategy/cms/statistics/get-std-variation-trend', request);
     };
 
     const getSurveys = async (request: SurveysRequest, page = 0, size = 10): Promise<SurveysResponse> => {
@@ -594,5 +608,7 @@ export const useApiPortals = () => {
         postCreateDetailUtilizationmaps,
         postUpdateDetailUtilizationmaps,
         postCreateMaintenance,
+        getStandardStructureDataDashboard,
+        getStandardVariationTrend,
     };
 };

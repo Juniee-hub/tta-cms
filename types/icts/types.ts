@@ -171,6 +171,18 @@ export interface UtilizationmapDetailResponse {
     fileDownloadApi: string;
 }
 
+export interface GetStandardStructureDataDashboardResponse {
+    acceptedYear: number;
+    techDivName: string;
+    count: number;
+}
+
+export interface GetStandardVariationTrendResponse {
+    acceptedYear: number;
+    techDivName: string;
+    count: number;
+}
+
 export interface DataModelsResponse {
     modelId: number;
     techDivId: number;
