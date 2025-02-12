@@ -4,7 +4,7 @@ export interface GetCompsRequestDTO {
     compNum: null;
     name: null;
     username: null;
-    notApproveFlag: null;
+    notApproveFlag: string | null;
 }
 
 export interface DownloadExcelRequestDTO extends GetCompsRequestDTO {

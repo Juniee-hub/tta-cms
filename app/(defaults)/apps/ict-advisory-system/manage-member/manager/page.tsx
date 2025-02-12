@@ -2,7 +2,7 @@ import ManagerListTable from '@/components/apps/ict-advisory-system/manage-membe
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'ICT자문 - 기업',
+    title: 'ICT자문 - 관리자',
 };
 
 const ManagerList = () => {

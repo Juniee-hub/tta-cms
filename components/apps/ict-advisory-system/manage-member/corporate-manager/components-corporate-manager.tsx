@@ -108,11 +108,17 @@ const ComponentsCorporateManager = () => {
             reqDTO[searchType] = keyword;
         }
 
-        console.log("reqDTO", reqDTO);
-
         try {
             const response = await postCompManagerDownloadExcel(reqDTO);
-            // 수정필요. excel 다운로드 처리
+            const blob = new Blob([response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '기업담당자.xlsx'; // 다운로드할 파일 이름
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -135,7 +141,7 @@ const ComponentsCorporateManager = () => {
             // 다운로드 링크 생성
             const link = document.createElement('a');
             link.href = window.URL.createObjectURL(blob);
-            link.download = '다운로드.xlsx'; // 파일 이름을 엑셀 파일에 맞게 수정
+            link.download = 'corporate_manager.xlsx'; // 파일 이름을 엑셀 파일에 맞게 수정
 
             // 링크 클릭
             document.body.appendChild(link);

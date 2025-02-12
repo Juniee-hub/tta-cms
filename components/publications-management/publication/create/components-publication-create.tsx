@@ -27,7 +27,7 @@ const ComponentsPublicationCreate = ({ isOpen, onClose, onSuccess }) => {
     const defaultParams = {
         mainSection: 34,
         subSection: 39,
-        category: 47,
+        category: null,
         year: new Date().toISOString().slice(0, 4),
         publishedDate: new Date().toISOString().slice(0, 7),
         title: '',

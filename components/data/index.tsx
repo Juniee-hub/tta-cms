@@ -123,10 +123,10 @@ export const menuData = [
             {
                 label: '회원관리',
                 subSubmenu: [
-                    { label: '기업', href: '/apps/ict-advisory-system/manage-member/manager' },
+                    { label: '기업', href: '/apps/ict-advisory-system/manage-member/enterprise' },
                     { label: '기업담당자', href: '/apps/ict-advisory-system/manage-member/corporate-manager' },
                     { label: '전문가', href: '/apps/ict-advisory-system/manage-member/expert' },
-                    { label: '관리자', href: '/apps/ict-advisory-system/manage-member/enterprise' },
+                    { label: '관리자', href: '/apps/ict-advisory-system/manage-member/manager' },
                     { label: '개인정보열람이력관리', href: '/apps/ict-advisory-system/manage-member/personal-info-access-history' },
                 ],
             },

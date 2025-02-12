@@ -2,7 +2,7 @@ import EnterpriseListTable from '@/components/apps/ict-advisory-system/manage-me
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'ICT자문 - 관리자',
+    title: 'ICT자문 - 기업',
 };
 
 const EnterpriseList = () => {

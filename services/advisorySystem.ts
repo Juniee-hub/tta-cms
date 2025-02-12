@@ -219,7 +219,7 @@ export const useApiAdvisorySystem = () => {
 
     const postCompManagerDownloadExcel = async (request: DownloadExcelCompManagerRequestDTO): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/companies/download-units-excel`;
-        return postData<Blob>(url, request);
+        return postDataBlob<Blob>(url, request);
     };
 
     // 회원관리-전문가
@@ -255,7 +255,7 @@ export const useApiAdvisorySystem = () => {
 
     const postExpertDownloadExcel = async (request: DownloadExcelExpertRequestDTO): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/experts/download-excel`;
-        return postData<Blob>(url, request);
+        return postDataBlob<Blob>(url, request);
     };
 
     // 회원관리-관리자
@@ -319,6 +319,16 @@ export const useApiAdvisorySystem = () => {
     const postGetSchedulesStatistics = async (request: GetSchedulesStatisticsRequestDTO): Promise<GetSchedulesStatisticsResponse> => {
         const url = `/api/v1/cnsut/cms/schedules/get-schedules-statistics`;
         return postData<GetSchedulesStatisticsResponse>(url, request);
+    };
+
+    const postSchedulesDownloadPDF = async (request: GetSchedulesStatisticsRequestDTO): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/schedules/download-pdf`;
+        return postDataBlob<Blob>(url, request);
+    };
+
+    const postSchedulesDownloadExcel = async (request: GetSchedulesStatisticsRequestDTO): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/schedules/download-excel`;
+        return postDataBlob<Blob>(url, request);
     };
 
     // 자문관리-신청자문관리
@@ -1051,6 +1061,8 @@ export const useApiAdvisorySystem = () => {
         postGetAutoSendingMail,
         postDeleteAutoMail,
         postGetSchedulesStatistics,
+        postSchedulesDownloadPDF,
+        postSchedulesDownloadExcel,
         postGetCnsutsAppStatistics,
         postGetRegionStatistics,
         postGetFAQs,

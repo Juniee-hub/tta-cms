@@ -177,7 +177,7 @@ const ComponentsConvergenceStandardList = () => {
 
         const requestData: PublicationUpdateRequestDTO = {
             publicationId: params.publicationId,
-            category: 47,
+            category: null,
             year: params.year,
             publishedDate: params.publishedDate,
             title: params.title,

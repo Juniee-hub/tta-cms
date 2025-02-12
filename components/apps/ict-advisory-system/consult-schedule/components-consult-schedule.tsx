@@ -140,7 +140,9 @@ const ConsultScheduleListTable = () => {
         postGetCnsutApp,
         postGetCnsutExperts,
         postGetRecognizedExperts,
-        postGetSchedulesStatistics
+        postGetSchedulesStatistics,
+        postSchedulesDownloadPDF,
+        postSchedulesDownloadExcel,
     } = useApiAdvisorySystem(); 
 
     const CompCols = [
@@ -453,6 +455,48 @@ const ConsultScheduleListTable = () => {
         setRecognizedExpertSearch("");
     }
 
+    const handleDownloadPDF = async () => {
+        let reqDTO: GetSchedulesStatisticsRequestDTO = {
+            year: Number(year),
+            month: Number(month),
+        };
+
+        try {
+            const response = await postSchedulesDownloadPDF(reqDTO);
+            const blob = new Blob([response], { type: 'application/pdf' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${year}-${month} 자문일정.pdf`;
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const handleDownloadExcel = async () => {
+        let reqDTO: GetSchedulesStatisticsRequestDTO = {
+            year: Number(year),
+            month: Number(month),
+        };
+
+        try {
+            const response = await postSchedulesDownloadExcel(reqDTO);
+            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${year}-${month} 자문일정.xlsx`;
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
     useEffect(() => {
         if (viewList) {
             fetchSchedulesListData();
@@ -547,6 +591,10 @@ const ConsultScheduleListTable = () => {
                     <div className="datatables">
                         <DataTable
                             className="table-hover whitespace-nowrap"
+                            withTableBorder={true}
+                            withColumnBorders
+                            striped
+                            highlightOnHover
                             records={schedules}
                             noRecordsText="등록된 데이터가 없습니다."
                             columns={[
@@ -578,15 +626,24 @@ const ConsultScheduleListTable = () => {
                                     textAlign: 'center',
                                 },
                             ]}
-                            highlightOnHover
                             totalRecords={totalRecords}
                             recordsPerPage={pageSize}
                             page={page}
-                            onPageChange={(p) => setPage(p)}
+                            onPageChange={setPage}
                             onRecordsPerPageChange={setPageSize}
                             recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                            minHeight={200}
-                            withTableBorder={true}
+                            minHeight={250}
+                            paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
+                            paginationWithEdges
+                            paginationActiveBackgroundColor="blue"
+                            getPaginationControlProps={(control) => ({
+                                onClick: () => {
+                                    if (control === 'first') setPage(1);
+                                    else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
+                                    else if (control === 'previous') setPage(page - 1);
+                                    else if (control === 'next') setPage(page + 1);
+                                }
+                            })}
                         />
                     </div>
                 ) : (                        
@@ -624,7 +681,9 @@ const ConsultScheduleListTable = () => {
                         setModal(true);
                         handleInitCnsutSchedule();
                     }}>자문일정추가</button>
-                    <button className="btn btn-primary px-4 py-2 rounded">다운로드</button>
+                    <button className="btn btn-primary px-4 py-2 rounded" onClick={viewList ? handleDownloadExcel : handleDownloadPDF}>
+                        다운로드
+                    </button>
                 </div>
             </div>
             <Transition appear show={modal2} as={Fragment}>

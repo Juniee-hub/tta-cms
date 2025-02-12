@@ -24,7 +24,7 @@ const ComponentsPublicationList = () => {
     const defaultParams = {
         mainSection: 34,
         subSection: 39,
-        category: 47,
+        category: null,
         year: new Date().toISOString().slice(0, 4),
         publishedDate: new Date().toISOString().slice(0, 7),
         title: '',
@@ -117,7 +117,7 @@ const ComponentsPublicationList = () => {
             keyword: keyword,
             mainSection: 34,
             subSection: 39,
-            category: 47,
+            category: null,
         };
 
         try {
@@ -171,7 +171,7 @@ const ComponentsPublicationList = () => {
 
         const requestData: PublicationUpdateRequestDTO = {
             publicationId: params.publicationId,
-            category: 47,
+            category: null,
             year: params.year,
             publishedDate: params.publishedDate,
             title: params.title,

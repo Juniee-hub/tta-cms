@@ -164,7 +164,15 @@ const ExpertListTable = () => {
 
         try {
             const response = await postExpertDownloadExcel(reqDTO);
-            // 수정필요. excel 다운로드 처리
+            const blob = new Blob([response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '전문가.xlsx'; // 다운로드할 파일 이름
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
         } catch (error) {
             console.error('Error:', error);
         }
