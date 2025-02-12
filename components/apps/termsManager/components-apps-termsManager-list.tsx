@@ -502,7 +502,12 @@ const TermsManagerListTable = () => {
                                                                 if (formData.content) {
                                                                     editor.setBodyValue(formData.content);
                                                                 }
-                                                            }} />
+                                                            }}
+                                                            config={{
+                                                                HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/cnsut/web-editor',
+                                                                ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+                                                            }}
+                                                        />
                                                     </div>
                                                 </div>
 

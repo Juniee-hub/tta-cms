@@ -913,7 +913,11 @@ const AdvisoryCaseManagerListTable = () => {
                                                 <div className="flex-1 bg-white p-2">
                                                     <DEXT5Editor 
                                                         id="content" 
-                                                        initData={formData.content} 
+                                                        initData={formData.content}
+                                                        config={{
+                                                            HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
+                                                            ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
+                                                        }}
                                                     />
                                                     {!formData.content && (
                                                         <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>

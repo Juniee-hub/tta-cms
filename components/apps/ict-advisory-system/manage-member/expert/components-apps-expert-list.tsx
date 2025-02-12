@@ -861,9 +861,12 @@ const ExpertListTable = () => {
                                             <label className="w-full md:w-40 font-medium mb-1 md:mb-0">추가정보</label>
                                             <DEXT5Editor 
                                                 id="content" 
-                                                initData={expertApp?.additionalInfo} 
+                                                initData={expertApp?.additionalInfo}
+                                                config={{
+                                                    HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
+                                                    ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
+                                                }}
                                             />
-
                                         </div>
 
                                         <div className="space-y-3 md:space-y-4 mt-3 md:mt-4">

@@ -749,7 +749,11 @@ const PopupWindownManagerListTable = () => {
                                             <div className='flex gap-4 md:flex-1'>
                                                 <DEXT5Editor
                                                     id="content" 
-                                                    initData={formData.content} 
+                                                    initData={formData.content}
+                                                    config={{
+                                                        HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
+                                                        ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
+                                                    }}
                                                 />
                                             </div>
                                         </div>

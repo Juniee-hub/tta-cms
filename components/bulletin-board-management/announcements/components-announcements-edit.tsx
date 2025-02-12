@@ -158,6 +158,10 @@ const ComponentsAnnouncementsEdit = ({
                                                 contentInput.value = content;
                                             }
                                         }}
+                                        config={{
+                                            HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/cnsut/web-editor',
+                                            ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+                                        }}
                                     />
                                     {/* hidden input for form validation */}
                                     <input 
