@@ -645,9 +645,9 @@ export interface UpdateBoardRequest {
 }
 
 export interface GetIpsRequest {
-    searchType: string;
-    keyword: string;
-    permitFlag: string;
+    searchType: string | null;
+    keyword: string | null;
+    permitFlag: string | null;
 }
 
 export interface GetIpRequest {

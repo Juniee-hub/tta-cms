@@ -32,7 +32,7 @@ const IPblockManagerListTable = () => {
     const [recordsData, setRecordsData] = useState<GetIpsItem[]>([]);
     const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
     const [isEdit, setIsEdit] = useState(false);
-    const [isAllowed, setIsAllowed] = useState<boolean>(true);
+    const [isAllowed, setIsAllowed] = useState<boolean | null>(null);
     const [search, setSearch] = useState('');
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
@@ -41,22 +41,24 @@ const IPblockManagerListTable = () => {
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [modal3, setModal3] = useState(false);
-    const [permitFlag, setPermitFlag] = useState<'Y' | 'N'>('Y');
+    const [permitFlag, setPermitFlag] = useState<null | 'Y' | 'N'>(null);
     const [idIPs, setIdIPs] = useState<number>(0);
 
     const { postGetIps, postGetIp, postUpdateIpInfo, postCreateIpInfo } = useApiPortals();
 
-    const fetchIpData = async (permitFlag: string, searchType = searchtype, keyword = search) => {
+    const fetchIpData = async (permitFlag: string | null, searchType = searchtype, keyword = search) => {
         if (keyword === null) {
             setSearchType(null);
         }
 
+        const request = {
+            searchType: searchType,
+            keyword: keyword,
+            permitFlag: permitFlag,
+        }
+
         try {
-            const response = await postGetIps({
-                searchType: searchType,
-                keyword: keyword,
-                permitFlag: permitFlag,
-            });
+            const response = await postGetIps(request, page-1, pageSize);
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
@@ -64,26 +66,10 @@ const IPblockManagerListTable = () => {
         }
     };
 
-    const handlePermitFlagClick = (isAllowed: boolean) => {
+    const handleApplyClick = (isAllowed: boolean | null) => {
         setIsAllowed(isAllowed);
-        setPermitFlag(isAllowed ? 'Y' : 'N');
-    };
-
-    const handleApplyClick = () => {
-        fetchIpData(permitFlag);
-    };
-
-    // useEffect(() => {
-    //     handleApplyClick();
-    // }, []);
-
-    //////
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
+        setPermitFlag(isAllowed === null ? null : isAllowed ? 'Y' : 'N');
+        fetchIpData(isAllowed === null ? null : isAllowed ? 'Y' : 'N');
     };
 
     const [formData, setFormData] = useState({
@@ -165,43 +151,10 @@ const IPblockManagerListTable = () => {
     ];
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
-    // useEffect(() => {
-    //     setPage(1);
-    //     fetchIpData(permitFlag, searchtype, search);
-    // }, [searchtype, search]);
 
     useEffect(() => {
         fetchIpData(permitFlag, searchtype, search);
     }, [page]);
-
-    // useEffect(() => {
-    //     const from = (page - 1) * pageSize;
-    //     const to = from + pageSize;
-    //     setRecordsData([...initialRecords.slice(from, to)]);
-    // }, [page, pageSize, initialRecords]);
-
-    // useEffect(() => {
-    //     setInitialRecords(() => {
-    //         return rowData.filter((item) => {
-    //             return (
-    //                 item.turn.toString().includes(search.toLowerCase()) ||
-    //                 item.name.toLowerCase().includes(search.toLowerCase()) ||
-    //                 item.ip.toLowerCase().includes(search.toLowerCase()) ||
-    //                 item.status.toLowerCase().includes(search.toLowerCase())
-    //             );
-    //         });
-    //     });
-    // }, [search]);
-
-    // useEffect(() => {
-    //     const data = sortBy(initialRecords, sortStatus.columnAccessor);
-    //     setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-    //     setPage(1);
-    // }, [sortStatus]);
-
-    // const handleButtonClick = (isAllowed: boolean) => {
-    //     setIsAllowed(isAllowed);
-    // };
 
     return (
         <div className="panel mt-6">
@@ -250,28 +203,37 @@ const IPblockManagerListTable = () => {
                         </div>
                     </div>
                 </div>
-                <div className="mb-4 flex flex-col items-center space-y-2 rounded-md border-2 border-gray-300 p-2 sm:flex-row sm:space-y-0">
-                    <span className="px-2 text-sm text-gray-600 sm:px-6 sm:text-base">허용/차단여부</span>
+                {/* <div className="mb-4 flex flex-col items-center space-y-2 rounded-md border-2 border-gray-300 p-2 sm:flex-row sm:space-y-0">
                     <div className="flex space-x-2 sm:space-x-4">
-                        <button onClick={() => handlePermitFlagClick(true)} className={`btn btn-outline shadow-none ${isAllowed === true ? 'bg-blue-500 text-white' : ''}`}>
+                        <button onClick={() => handleApplyClick(true)} className={`btn btn-outline shadow-none ${isAllowed === true ? 'bg-blue-500 text-white' : ''}`}>
                             허용
                         </button>
-                        <button onClick={() => handlePermitFlagClick(false)} className={`btn btn-outline shadow-none ${isAllowed === false ? 'bg-blue-500 text-white' : ''}`}>
+                        <button onClick={() => handleApplyClick(false)} className={`btn btn-outline shadow-none ${isAllowed === false ? 'bg-blue-500 text-white' : ''}`}>
                             차단
                         </button>
                     </div>
                     <div className="flex-grow"></div>
                     <button className="btn btn-primary" onClick={handleApplyClick}>
-                        적용
+                    적용
                     </button>
-                </div>
+                </div> */}
 
-                <div className="mb-4 flex items-center justify-end gap-2">
-                    <button className="btn btn-primary gap-2" onClick={handleOpen}>
+                <div className="mb-4 flex items-center justify-start gap-2">
+                    <button onClick={() => handleApplyClick(null)} className={`btn btn-outline shadow-none ${isAllowed === null ? 'bg-blue-500 text-white' : ''}`}>
+                        전체
+                    </button>
+                    <button onClick={() => handleApplyClick(true)} className={`btn btn-outline shadow-none ${isAllowed === true ? 'bg-blue-500 text-white' : ''}`}>
+                        허용
+                    </button>
+                    <button onClick={() => handleApplyClick(false)} className={`btn btn-outline shadow-none ${isAllowed === false ? 'bg-blue-500 text-white' : ''}`}>
+                        차단
+                    </button>
+                    <button className="btn btn-primary gap-2 ml-auto" onClick={handleOpen}>
                         <IconPlus />
                         등록
                     </button>
                 </div>
+
                 <div className="datatables">
                     <DataTable<GetIpsResponse>
                         className="table-hover whitespace-nowrap"
