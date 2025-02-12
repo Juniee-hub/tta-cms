@@ -499,6 +499,7 @@ export type SurveyQuestionOptions = {
 
 export interface SurveyDetail {
     surveyId: number;
+    updatableFlag: string;
     questions: SurveyDetailOptions[];
 }
 
