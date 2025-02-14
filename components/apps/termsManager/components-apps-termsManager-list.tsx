@@ -34,6 +34,13 @@ const defaultValue = {
     updater: '',
 };
 
+const defaultFilters = {
+    title: '',
+}
+
+// 필터에 검색어 입력만하고, 페이지 변경 시 문제가 생김 --> 고정 필터 추가
+let fixedFilters = defaultFilters;
+
 const TermsManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const cols = [
@@ -73,6 +80,33 @@ const TermsManagerListTable = () => {
 
     const { postGetPrivacys, postGetPrivacy, postUpdatePrivacy, postCreatePrivacy } = useApiPortals();
 
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+
+    const handleSearch = () => {
+        fixedFilters = {
+            title: filters.title,
+        };
+
+        setPage(1);
+        fetchPrivacys(searchtype, filters.title);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    // 필터 초기화
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        setPage(1);
+    };
+
     const fetchPrivacys = async (searchType = searchtype, keyword = search, currentPage = page) => {
         if (keyword === null) {
             setSearchType(null);
@@ -94,34 +128,14 @@ const TermsManagerListTable = () => {
         }
     };
 
-    // useEffect(() => {
-    //     setPage(1);
-    //     fetchPrivacys(searchtype, search, 1);
-    // }, [search, searchtype]);
-
     useEffect(() => {
-        fetchPrivacys(searchtype, search, page);
-    }, [page]);
-
-    // useEffect(() => {
-    //     let previousContent = '';
-    //     // Function to capture value on changes
-    //     const handleValueChange = () => {
-    //         const content = (window as any).DEXT5?.getBodyValue('content');
-    //         if (content !== previousContent) {
-    //             previousContent = content; // Update the previous content
-    //             // console.log({ content });
-    //             setFormData((prev) => ({ ...prev, content }));
-    //         }
-    //     };
-
-    //     // Add a periodic check to simulate `onChange`
-    //     const interval = setInterval(() => {
-    //         handleValueChange();
-    //     }, 500);
-
-    //     return () => clearInterval(interval); // Clean up on unmount
-    // }, []);
+        if (resetfilters) {
+            fetchPrivacys(searchtype, search, page);
+            setResetfilters(false);
+        } else {
+            fetchPrivacys(searchtype, search, page);
+        }
+    }, [page, resetfilters]);
 
     const handleRowClick = async (privacyPolicyId: number) => {
         const requestData: PrivacyRequest = {
@@ -223,47 +237,58 @@ const TermsManagerListTable = () => {
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        <select
-                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 
-            dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                            value={searchtype}
-                            onChange={(e) => setSearchType(e.target.value)}
-                        >
-                            {cols.map((col, i) => (
-                                <option key={i} value={col.accessor}>
-                                    {col.title}
-                                </option>
-                            ))}
-                        </select>
+                <div className="mb-4 flex flex-wrap gap-4">
+                    <button
+                        type="button"
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                    </button>
 
-                        <div className="flex w-full">
-                            <input
-                                type="text"
-                                className="form-input rounded-md"
-                                placeholder="검색어 입력"
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        setPage(1);
-                                        fetchPrivacys(searchtype, search);
-                                    }
-                                }}
-                            />
-                            <button
-                                type="button"
-                                className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                onClick={() => {
-                                    setPage(1);
-                                    fetchPrivacys(searchtype, search);
-                                }}
-                            >
-                                검색
-                            </button>
+                    {showFilters && (
+                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">타이틀</label>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1"
+                                        value={filters.title}
+                                        onChange={(e) => setFilters({ ...filters, title: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="타이틀 검색어 입력"
+                                    />
+                                </div>
+
+                                <div className="flex justify-end gap-2 mt-4">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-danger"
+                                        onClick={resetFilters}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleSearch}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
+                                    </button>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                    )}
                 </div>
 
                 <div className="mb-4 flex items-center justify-end gap-2">
@@ -285,13 +310,13 @@ const TermsManagerListTable = () => {
                             {
                                 accessor: 'rowNum',
                                 title: '순번',
-                                width: 150,
+                                width: 100,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
                                 title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                width: 250,
+                                width: 300,
                                 hidden: hideCols.includes('title'),
                                 textAlign: 'left',
                                 render: (record: PrivacyPolicy) => (
@@ -303,7 +328,7 @@ const TermsManagerListTable = () => {
                             {
                                 accessor: 'createdDate',
                                 title: '등록일',
-                                width: 150,
+                                width: 100,
                                 hidden: hideCols.includes('createdDate'),
                                 textAlign: 'center',
                                 render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
@@ -311,7 +336,7 @@ const TermsManagerListTable = () => {
                             {
                                 accessor: 'updatedDate',
                                 title: '수정일',
-                                width: 150,
+                                width: 100,
                                 hidden: hideCols.includes('updatedDate'),
                                 textAlign: 'center',
                                 render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
@@ -319,7 +344,7 @@ const TermsManagerListTable = () => {
                             {
                                 accessor: 'edit',
                                 title: '수정',
-                                width: 150,
+                                width: 100,
                                 hidden: hideCols.includes('edit'),
                                 textAlign: 'center',
                                 render: (record: PrivacyPolicy) => (
@@ -413,8 +438,8 @@ const TermsManagerListTable = () => {
                                                                 <input
                                                                     type="text"
                                                                     name="displayPeriod"
-                                                                    defaultValue={formData.createdDate}
-                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                                    defaultValue={formData.createdDate?.split('T')[0].split(' ')[0]}
+                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
                                                                     placeholder="2024. 07. 21 (단순표출)"
                                                                     readOnly
                                                                 />
@@ -430,7 +455,7 @@ const TermsManagerListTable = () => {
                                                                     type="text"
                                                                     name="displayPeriod"
                                                                     defaultValue={formData.creator}
-                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
                                                                     placeholder="김표준 (단순표출)"
                                                                     readOnly
                                                                 />
@@ -445,8 +470,8 @@ const TermsManagerListTable = () => {
                                                                 <input
                                                                     type="text"
                                                                     name="displayPeriod"
-                                                                    defaultValue={formData.updatedDate}
-                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                                    defaultValue={formData.updatedDate?.split('T')[0].split(' ')[0]}
+                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
                                                                     placeholder="2024. 10. 10 (단순표출)"
                                                                     readOnly
                                                                 />
@@ -462,7 +487,7 @@ const TermsManagerListTable = () => {
                                                                     type="text"
                                                                     name="displayPeriod"
                                                                     defaultValue={formData.updater}
-                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none"
+                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
                                                                     placeholder="김표준 (단순표출)"
                                                                     readOnly
                                                                 />

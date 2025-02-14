@@ -6,7 +6,7 @@ import { StdSchedule, StdScheduleResponse, StdScheduleSite, StdScheduleSiteRespo
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, use, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { Korean } from "flatpickr/dist/l10n/ko.js";
 
@@ -29,6 +29,13 @@ const defaultValueSchedule = {
     summary: '',
 };
 
+const defaultFilters = {
+    title: '',
+}
+
+// 필터에 검색어 입력만하고, 페이지 변경 시 문제가 생김 --> 고정 필터 추가
+let fixedFilters = defaultFilters;
+
 const MajorEventListTable = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
@@ -43,17 +50,17 @@ const MajorEventListTable = () => {
 
     const [stdScheduleSites, setStdScheduleSites] = useState<StdScheduleSite[]>([]);
     const [stdSchedules, setStdSchedules] = useState<StdSchedule[]>([]);
-    // const [stdSchedule, setStdSchedule] = useState<StdScheduleResponse>();
+    
     const { postGetStdScheduleSites, postGetStdScheduleSite, postUpdateStdScheduleSite, postGetStdSchedules, postGetStdSchedule, postUpdateStdSchedule } = useApiPortals();
 
     const [search, setSearch] = useState('');
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
 
     const [formData, setFormData] = useState<StdScheduleSiteResponse>(defaultValue);
     const [formDataSchedule, setFormDataSchedule] = useState<StdScheduleResponse>(defaultValueSchedule);
+
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
 
     const fetchStdScheduleSites = async () => {
         try {
@@ -63,14 +70,6 @@ const MajorEventListTable = () => {
             console.log({ err });
         }
     };
-
-    useEffect(() => {
-        fetchStdScheduleSites();
-    }, []);
-
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
 
     const handleDateChange = (value, field) => {
         setFormDataSchedule((prev) => ({
@@ -110,19 +109,42 @@ const MajorEventListTable = () => {
     };
     
 
-    const handleOpenSiteCode = async (siteCodeId: number, searchSite = '', currentPage = page) => {
+    const handleSearch = () => {
+        fixedFilters = {
+            title: filters.title,
+        };
+
+        setPage(1);
+        setSearch(search);
+        handleOpenSiteCode(siteCodeIdItem);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    // 필터 초기화
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        setPage(1);
+    };
+
+    const handleOpenSiteCode = async (siteCodeId: number) => {
         setSiteCodeIdItem(siteCodeId);
         setModal2(true);
 
         const requestData: StdSchedulesRequest = {
-            siteCodeId,
+            siteCodeId: siteCodeId,
             searchType: 'title',
-            keyword: searchSite,
+            keyword: fixedFilters.title || '',
         };
 
         try {
-            const response = await postGetStdSchedules(requestData, currentPage - 1, pageSize);
-
+            const response = await postGetStdSchedules(requestData, page - 1, pageSize);
             setStdSchedules(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
@@ -131,10 +153,26 @@ const MajorEventListTable = () => {
     };
 
     useEffect(() => {
+        fetchStdScheduleSites();
+    }, []);
+
+    useEffect(() => {
+        setPage(1);
+    }, [pageSize]);
+
+    useEffect(() => {
         if (siteCodeIdItem > 0) {
-            handleOpenSiteCode(siteCodeIdItem, search, page);
+            handleOpenSiteCode(siteCodeIdItem);
         }
     }, [page]);
+    
+    useEffect(() => {
+        if (resetfilters) {
+            handleOpenSiteCode(siteCodeIdItem);
+            setResetfilters(false);
+        }
+    }, [resetfilters]);
+    
 
     useEffect(() => {
         setPage(1);
@@ -176,7 +214,7 @@ const MajorEventListTable = () => {
             const response = await postUpdateStdSchedule(requestData);
             console.log('Standard Schedule updated successfully:', response);
             
-            handleOpenSiteCode(siteCodeIdItem, search, page);
+            handleOpenSiteCode(siteCodeIdItem);
     
             setModal1(false);
         } catch (error) {
@@ -320,7 +358,6 @@ const MajorEventListTable = () => {
                         open={modal2}
                         onClose={() => {
                             setModal2(false);
-                            setSearch('');
                         }}
                     >
                         <Transition.Child
@@ -348,41 +385,70 @@ const MajorEventListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
                                         <div className="datatables">
                                             <button onClick={() => setModal2(false)} type="button" className="btn btn-primary">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" className="bi bi-arrow-left-short" viewBox="0 0 16 16">
-                                                    <path
-                                                        fillRule="evenodd"
-                                                        d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5"
-                                                    />
-                                                </svg>
+                                                <IconArrowBackward />
                                                 <span>이전으로</span>
                                             </button>
                                             <h2 className="mb-8 text-2xl font-bold">{selectedTitle}</h2>
-                                            <div className="mb-4 w-full">
-                                                <div className="flex">
-                                                    <input
-                                                        type="text"
-                                                        className="form-input rounded-md"
-                                                        placeholder="검색어 입력"
-                                                        value={search}
-                                                        onChange={(e) => {
-                                                            setSearch(e.target.value);
-                                                            handleOpenSiteCode(siteCodeIdItem, e.target.value);
-                                                        }}
-                                                    />
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                                        onClick={() => handleOpenSiteCode(siteCodeIdItem, search)}
-                                                    >
-                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                                        </svg>
-                                                        검색
-                                                    </button>
-                                                </div>
+                                            
+                                            <div className="mb-4 flex flex-wrap gap-4">
+                                                <button
+                                                    type="button"
+                                                    className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                                                    onClick={() => setShowFilters(!showFilters)}
+                                                >
+                                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                                    </svg>
+                                                    {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                                                </button>
+
+                                                {showFilters && (
+                                                    <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                                                        <div className="flex flex-col gap-4">
+                                                            <div className="flex items-center">
+                                                                <label className="w-32 text-sm font-medium">타이틀</label>
+                                                                <input
+                                                                    type="text"
+                                                                    className="form-input flex-1"
+                                                                    value={filters.title}
+                                                                    onChange={(e) => setFilters({ ...filters, title: e.target.value })}
+                                                                    onKeyPress={handleKeyPress}
+                                                                    placeholder="타이틀 검색어 입력"
+                                                                />
+                                                            </div>
+
+                                                            <div className="flex justify-end gap-2 mt-4">
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-outline-danger"
+                                                                    onClick={resetFilters}
+                                                                >
+                                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                                                    </svg>
+                                                                    초기화
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-primary"
+                                                                    onClick={handleSearch}
+                                                                >
+                                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                                                    </svg>
+                                                                    검색
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )}
                                             </div>
                                             <DataTable<StdSchedule>
                                                 className="table-hover whitespace-nowrap"
+                                                withTableBorder={true}
+                                                withColumnBorders
+                                                striped
+                                                highlightOnHover
                                                 records={stdSchedules}
                                                 noRecordsText="등록된 데이터가 없습니다."
                                                 columns={[
@@ -395,13 +461,19 @@ const MajorEventListTable = () => {
                                                     {
                                                         accessor: 'siteNameEng',
                                                         title: '사이트명',
-                                                        width: 150,
+                                                        width: 100,
                                                         textAlign: 'center',
                                                     },
                                                     {
                                                         accessor: 'title',
-                                                        title: '표출기간',
+                                                        title: '행사명',
                                                         width: 300,
+                                                        textAlign: 'center',
+                                                    },
+                                                    {
+                                                        accessor: 'title',
+                                                        title: '행사기간',
+                                                        width: 250,
                                                         textAlign: 'center',
                                                         render: (record: StdSchedule) => {
                                                             const startDate = new Date(record.startDate).toISOString().split('T')[0];
@@ -412,14 +484,14 @@ const MajorEventListTable = () => {
                                                     {
                                                         accessor: 'potShowFlag',
                                                         title: '표출여부',
-                                                        width: 150,
+                                                        width: 100,
                                                         textAlign: 'center',
                                                         render: (record) => <span className="font-bold">{record.potShowFlag}</span>,
                                                     },
                                                     {
                                                         accessor: 'details',
                                                         title: '상세',
-                                                        width: 150,
+                                                        width: 100,
                                                         textAlign: 'center',
                                                         render: (record: StdSchedule) => (
                                                             <div className="flex justify-center">
@@ -430,12 +502,11 @@ const MajorEventListTable = () => {
                                                         ),
                                                     },
                                                 ]}
-                                                highlightOnHover
-                                                minHeight={250}
                                                 totalRecords={totalRecords}
                                                 recordsPerPage={pageSize}
                                                 page={page}
                                                 onPageChange={setPage}
+                                                minHeight={250}
                                                 paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
                                                 paginationWithEdges
                                                 paginationActiveBackgroundColor="blue"

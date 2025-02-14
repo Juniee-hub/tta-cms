@@ -15,6 +15,15 @@ const defaultValue = {
     purpose: '',
 };
 
+const defaultFilters = {
+    keyword: '',
+    searchType: '',
+    ttaStaffFlag: 'N',
+};
+
+// 고정 필터 추가
+let fixedFilters = defaultFilters;
+
 const MemberManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [modal2, setModal2] = useState(false);
@@ -22,6 +31,9 @@ const MemberManagerListTable = () => {
     const [search, setSearch] = useState('');
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [editmode, setEditmode] = useState(false);
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
@@ -53,15 +65,11 @@ const MemberManagerListTable = () => {
 
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
-    const fetchUserData = async (page: number, searchType = searchtype, keyword = search) => {
-        if (search === null) {
-            setSearchType(null);
-        }
-
+    const fetchUserData = async (page: number) => {
         const requestData = {
-            searchType: searchType,
-            keyword: keyword,
-            ttaStaffFlag: 'N',
+            searchType: fixedFilters.searchType,
+            keyword: fixedFilters.keyword,
+            ttaStaffFlag: fixedFilters.ttaStaffFlag,
         };
 
         const response = await postUserInfos(requestData, page - 1, pageSize); // Adjust API to be 0-indexed
@@ -69,14 +77,6 @@ const MemberManagerListTable = () => {
         setTotalRecords(response.totalElements);
     };
 
-    // useEffect(() => {
-    //     setCurrentPage(1);
-    //     fetchUserData(1, searchtype, search);
-    // }, [searchtype, search]);
-
-    useEffect(() => {
-        fetchUserData(currentPage, searchtype, search);
-    }, [currentPage]);
 
     const handleOpenUserDetail = async (loginId: string | undefined) => {
         try {
@@ -129,56 +129,108 @@ const MemberManagerListTable = () => {
         setEditmode(false);
     };
 
+    const handleSearch = () => {
+        fixedFilters = {
+            keyword: filters.keyword,
+            searchType: filters.searchType,
+            ttaStaffFlag: filters.ttaStaffFlag,
+        };
+
+        setCurrentPage(1);
+        fetchUserData(1);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    // 필터 초기화
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        setCurrentPage(1);
+        fetchUserData(1);
+    };
+
+    useEffect(() => {
+        if (resetfilters) {
+            fetchUserData(currentPage);
+            setResetfilters(false);
+        } else {
+            fetchUserData(currentPage);
+        }
+    }, [currentPage, resetfilters]);
+
     return (
         <div className="panel mt-6">
             {!showDetailTable ? (
                 <>
-                    <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                        <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                            <select
-                                className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                value={searchtype}
-                                onChange={(e) => setSearchType(e.target.value)}
-                            >
-                                {cols.map((col, i) => (
-                                    <option key={i} value={col.accessor}>
-                                        {col.title}
-                                    </option>
-                                ))}
-                            </select>
+                    <div className="mb-4 flex flex-wrap gap-4">
+                        <button
+                            type="button"
+                            className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                            onClick={() => setShowFilters(!showFilters)}
+                        >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                            </svg>
+                            {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                        </button>
 
-                            <div className="w-full">
-                                <div className="flex">
-                                    <input
-                                        type="text"
-                                        className="form-input rounded-md"
-                                        placeholder="검색어 입력"
-                                        value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter') {
-                                                setCurrentPage(1);
-                                                fetchUserData(currentPage, searchtype, search);
-                                            }
-                                        }}
-                                    />
+                        {showFilters && (
+                            <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                                <div className="flex flex-col gap-4">
+                                    <div className="flex items-center">
+                                        <label className="w-32 text-sm font-medium">검색 조건</label>
+                                        <select
+                                            className="form-select h-10 w-[150px] rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark"
+                                            value={filters.searchType}
+                                            onChange={(e) => setFilters({ ...filters, searchType: e.target.value })}
+                                        >
+                                            {cols.map((col, i) => (
+                                                <option key={i} value={col.accessor}>
+                                                    {col.title}
+                                                </option>
+                                            ))}
+                                        </select>
+                                        <input
+                                            type="text"
+                                            className="form-input flex-1 h-10"
+                                            value={filters.keyword}
+                                            onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                                            onKeyPress={handleKeyPress}
+                                            placeholder="검색어 입력"
+                                        />
+                                    </div>
 
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                        onClick={() => {
-                                            setCurrentPage(1);
-                                            fetchUserData(currentPage, searchtype, search);
-                                        }}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                        검색
-                                    </button>
+                                    <div className="flex justify-end gap-2 mt-4">
+                                        <button
+                                            type="button"
+                                            className="btn btn-outline-danger"
+                                            onClick={resetFilters}
+                                        >
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
+                                            초기화
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="btn btn-primary"
+                                            onClick={handleSearch}
+                                        >
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                            </svg>
+                                            검색
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        )}
                     </div>
 
                     <div className="detail-table">

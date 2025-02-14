@@ -20,6 +20,19 @@ type RowData = {
     status: boolean;
 };
 
+const cols = [
+    { accessor: 'name', title: '관리용 이름' },
+    { accessor: 'ip_addr', title: 'IP주소' },
+];
+
+const defaultFilters = {
+    permitFlag: '',
+    searchType: '',
+    keyword: '',
+}
+
+let fixedFilters = defaultFilters;
+
 const IPblockManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
@@ -27,17 +40,12 @@ const IPblockManagerListTable = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    // const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
+    
     const [totalRecords, setTotalRecords] = useState(0);
     const [recordsData, setRecordsData] = useState<GetIpsItem[]>([]);
     const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
     const [isEdit, setIsEdit] = useState(false);
     const [isAllowed, setIsAllowed] = useState<boolean | null>(null);
-    const [search, setSearch] = useState('');
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [modal3, setModal3] = useState(false);
@@ -46,14 +54,15 @@ const IPblockManagerListTable = () => {
 
     const { postGetIps, postGetIp, postUpdateIpInfo, postCreateIpInfo } = useApiPortals();
 
-    const fetchIpData = async (permitFlag: string | null, searchType = searchtype, keyword = search) => {
-        if (keyword === null) {
-            setSearchType(null);
-        }
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+
+    const fetchIpData = async (permitFlag: string | null) => {
 
         const request = {
-            searchType: searchType,
-            keyword: keyword,
+            searchType: fixedFilters.searchType,
+            keyword: fixedFilters.keyword,
             permitFlag: permitFlag,
         }
 
@@ -143,92 +152,144 @@ const IPblockManagerListTable = () => {
         }
     };
 
-    const cols = [
-        // { accessor: 'turn', title: '순번' },
-        { accessor: 'name', title: '관리용 이름' },
-        { accessor: 'ip_addr', title: 'IP주소' },
-        // { accessor: 'status', title: '허용/차단 여부' },
-    ];
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+    const handleSearch = () => {
+        fixedFilters = {
+            permitFlag: filters.permitFlag,
+            searchType: filters.searchType,
+            keyword: filters.keyword,
+        };
 
+        setPage(1);
+        fetchIpData(permitFlag);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    const resetFilters = () => {
+        setPermitFlag(null);
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        setPage(1);
+        fetchIpData(permitFlag);
+    };
 
     useEffect(() => {
-        fetchIpData(permitFlag, searchtype, search);
-    }, [page]);
+        if (resetfilters) {
+            fetchIpData(permitFlag);
+            setResetfilters(false);
+        } else {
+            fetchIpData(permitFlag);
+        }
+    }, [page, resetfilters]);
 
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        <select
-                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                            value={searchtype}
-                            onChange={(e) => setSearchType(e.target.value)}
-                        >
-                            {cols.map((col, i) => (
-                                <option key={i} value={col.accessor}>
-                                    {col.title}
-                                </option>
-                            ))}
-                        </select>
+                <div className="mb-4 flex flex-wrap gap-4">
+                    <button
+                        type="button"
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                    </button>
 
-                        <div className="w-full">
-                            <div className="flex">
-                                <input
-                                    type="text"
-                                    className="form-input rounded-md"
-                                    placeholder="검색어 입력"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                            setPage(1);
-                                            fetchIpData(permitFlag, searchtype, search);
-                                        }
-                                    }}
-                                />
+                    {showFilters && (
+                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center mb-4">
+                                    <label className="w-32 text-sm font-medium">허용/차단 여부</label>
+                                    <div className="flex gap-2">
+                                        <button 
+                                            onClick={() => {
+                                                setFilters({ ...filters, permitFlag: '' });
+                                                handleApplyClick(null);
+                                            }} 
+                                            className={`btn btn-outline shadow-none ${isAllowed === null ? 'bg-blue-500 text-white' : ''}`}
+                                        >
+                                            전체
+                                        </button>
+                                        <button 
+                                            onClick={() => {
+                                                setFilters({ ...filters, permitFlag: 'Y' });
+                                                handleApplyClick(true);
+                                            }} 
+                                            className={`btn btn-outline shadow-none ${isAllowed === true ? 'bg-blue-500 text-white' : ''}`}
+                                        >
+                                            허용
+                                        </button>
+                                        <button 
+                                            onClick={() => {
+                                                setFilters({ ...filters, permitFlag: 'N' });
+                                                handleApplyClick(false);
+                                            }} 
+                                            className={`btn btn-outline shadow-none ${isAllowed === false ? 'bg-blue-500 text-white' : ''}`}
+                                        >
+                                            차단
+                                        </button>
+                                    </div>
+                                </div>
 
-                                <button
-                                    type="button"
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                    onClick={() => {
-                                        setPage(1);
-                                        fetchIpData(permitFlag, searchtype, search);
-                                    }}
-                                >
-                                    검색
-                                </button>
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">검색 조건</label>
+                                    <select
+                                        className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                        value={filters.searchType}
+                                        onChange={(e) => setFilters({ ...filters, searchType: e.target.value })}
+                                    >
+                                        {cols.map((col, i) => (
+                                            <option key={i} value={col.accessor}>
+                                                {col.title}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1 h-10"
+                                        value={filters.keyword}
+                                        onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="검색어 입력"
+                                    />
+                                </div>
+
+                                <div className="flex justify-end gap-2 mt-4">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-danger"
+                                        onClick={resetFilters}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleSearch}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    )}
                 </div>
-                {/* <div className="mb-4 flex flex-col items-center space-y-2 rounded-md border-2 border-gray-300 p-2 sm:flex-row sm:space-y-0">
-                    <div className="flex space-x-2 sm:space-x-4">
-                        <button onClick={() => handleApplyClick(true)} className={`btn btn-outline shadow-none ${isAllowed === true ? 'bg-blue-500 text-white' : ''}`}>
-                            허용
-                        </button>
-                        <button onClick={() => handleApplyClick(false)} className={`btn btn-outline shadow-none ${isAllowed === false ? 'bg-blue-500 text-white' : ''}`}>
-                            차단
-                        </button>
-                    </div>
-                    <div className="flex-grow"></div>
-                    <button className="btn btn-primary" onClick={handleApplyClick}>
-                    적용
-                    </button>
-                </div> */}
 
-                <div className="mb-4 flex items-center justify-start gap-2">
-                    <button onClick={() => handleApplyClick(null)} className={`btn btn-outline shadow-none ${isAllowed === null ? 'bg-blue-500 text-white' : ''}`}>
-                        전체
-                    </button>
-                    <button onClick={() => handleApplyClick(true)} className={`btn btn-outline shadow-none ${isAllowed === true ? 'bg-blue-500 text-white' : ''}`}>
-                        허용
-                    </button>
-                    <button onClick={() => handleApplyClick(false)} className={`btn btn-outline shadow-none ${isAllowed === false ? 'bg-blue-500 text-white' : ''}`}>
-                        차단
-                    </button>
-                    <button className="btn btn-primary gap-2 ml-auto" onClick={handleOpen}>
+                <div className="mb-4 flex items-center justify-end gap-2">
+                    <button className="btn btn-primary gap-2" onClick={handleOpen}>
                         <IconPlus />
                         등록
                     </button>
@@ -237,6 +298,10 @@ const IPblockManagerListTable = () => {
                 <div className="datatables">
                     <DataTable<GetIpsResponse>
                         className="table-hover whitespace-nowrap"
+                        withTableBorder={true}
+                        withColumnBorders
+                        striped
+                        highlightOnHover
                         records={recordsData as any[]}
                         noRecordsText="등록된 데이터가 없습니다."
                         columns={[
@@ -291,9 +356,18 @@ const IPblockManagerListTable = () => {
                         totalRecords={totalRecords}
                         recordsPerPage={pageSize}
                         page={page}
-                        onPageChange={(p) => setPage(p)}
-                        onRecordsPerPageChange={setPageSize}
-                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
+                        onPageChange={setPage}
+                        minHeight={250}
+                        paginationWithEdges
+                        paginationActiveBackgroundColor="blue"
+                        getPaginationControlProps={(control) => ({
+                            onClick: () => {
+                                if (control === 'first') setPage(1);
+                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
+                                else if (control === 'previous') setPage(page - 1);
+                                else if (control === 'next') setPage(page + 1);
+                            }
+                        })}
                     />
                     <Transition appear show={modal3} as={Fragment}>
                         <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>

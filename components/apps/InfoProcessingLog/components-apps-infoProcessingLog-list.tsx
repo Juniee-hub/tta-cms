@@ -10,33 +10,27 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { UserInfoAuditLogRequest } from '@/types/parameters';
 
+const cols = [
+    { accessor: 'targetUserName', title: '정보주체 이름' },
+    { accessor: 'creatorName', title: '취급자 이름' },
+    { accessor: 'taskType', title: '수행업무' },
+];
+
+const defaultFilters = {
+    searchType: cols[0].accessor,
+    keyword: '',
+    taskType: '',
+};
+
+let fixedFilters = defaultFilters;
+
 const InfoProcessingLogListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [search, setSearch] = useState('');
 
-    const [checkboxes, setCheckboxes] = useState({
-        수행업무: false,
-        '정보주체 이름': false,
-        취급자정보: false,
-    });
-
-    const cols = [
-        { accessor: 'targetUserName', title: '정보주체 이름' },
-        { accessor: 'creatorName', title: '취급자 이름' },
-        { accessor: 'taskType', title: '수행업무' },
-    ];
+    const [selectedTaskType, setSelectedTaskType] = useState<string>('');
 
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
-
-    const handleCheckboxChange = (option) => {
-        setCheckboxes((prev) => ({
-            ...prev,
-            [option]: !prev[option],
-        }));
-        const selectedTasks = Object.keys(checkboxes).filter((key) => checkboxes[key]);
-        const filteredLogs = selectedTasks.length > 0 ? auditLogs.filter((log) => selectedTasks.includes(log.taskType)) : auditLogs;
-        setShowAuditLogs(filteredLogs);
-    };
 
     const { postUserInfoAuditLogs } = useApiPortals();
     const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
@@ -45,16 +39,17 @@ const InfoProcessingLogListTable = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const pageSize = 20; // Number of rows per page
 
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+
     const fetchUserInfoAuditLogs = async (currentPage: number, searchType = searchtype, keyword = search) => {
-        if (keyword === null) {
-            setSearchType(null);
-        }
 
         const request: UserInfoAuditLogRequest = {
             siteCodeId: 2,
-            taskType: '',
-            searchType: searchType,
-            keyword: keyword,
+            taskType: fixedFilters.taskType,
+            searchType: fixedFilters.searchType,
+            keyword: fixedFilters.keyword,
         };
 
         const response = await postUserInfoAuditLogs(request, currentPage - 1, pageSize);
@@ -67,95 +62,156 @@ const InfoProcessingLogListTable = () => {
         setShowAuditLogs(sortedResponse);
         setTotalRecords(response.totalElements);
     };
+    const handleSearch = () => {
+        fixedFilters = {
+            taskType: filters.taskType,
+            searchType: filters.searchType,
+            keyword: filters.keyword,
+        };
 
-    useEffect(() => {
         setCurrentPage(1);
         fetchUserInfoAuditLogs(1, searchtype, search);
-    }, [searchtype, search]);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    // 필터 초기화
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        setCurrentPage(1);
+        setSearch('');
+        setSearchType(cols[0].accessor);
+        setSelectedTaskType('');
+        fetchUserInfoAuditLogs(1, cols[0].accessor, '');
+    };
 
     useEffect(() => {
         fetchUserInfoAuditLogs(currentPage, searchtype, search);
     }, [currentPage]);
 
-    useEffect(() => {
-        const selectedTasks = Object.keys(checkboxes).filter((key) => checkboxes[key]);
-        const filteredLogs = selectedTasks.length > 0 ? auditLogs.filter((log) => selectedTasks.includes(log.taskType)) : auditLogs;
-        setShowAuditLogs(filteredLogs);
-    }, [checkboxes]);
+    const handleTaskTypeClick = (taskType: string) => {
+        if (selectedTaskType === taskType) {
+            setSelectedTaskType('');
+            const request: UserInfoAuditLogRequest = {
+                siteCodeId: 2,
+                taskType: '',
+                searchType: fixedFilters.searchType,
+                keyword: fixedFilters.keyword,
+            };
+            postUserInfoAuditLogs(request, currentPage - 1, pageSize);
+        } else {
+            setSelectedTaskType(taskType);
+            const request: UserInfoAuditLogRequest = {
+                siteCodeId: 2,
+                taskType: taskType,
+                searchType: fixedFilters.searchType,
+                keyword: fixedFilters.keyword,
+            };
+            postUserInfoAuditLogs(request, currentPage - 1, pageSize);
+        }
+    };
 
     return (
         <div className="panel mt-6">
-            <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                <div className="flex w-full flex-col items-center gap-2 sm:flex-row sm:gap-4 ltr:ml-auto rtl:mr-auto">
-                    {/* Dropdown 1 */}
-                    <div className="dropdown w-full sm:w-auto">
-                        <Dropdown
-                            placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                            btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                            button={
-                                <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                    <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">수행업무</span>
-                                    <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
+            <div className="mb-4 flex flex-wrap gap-4">
+                <button
+                    type="button"
+                    className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                    onClick={() => setShowFilters(!showFilters)}
+                >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
+                    {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                </button>
+
+                {showFilters && (
+                    <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                        <div className="flex flex-col gap-4">
+                            <div className="flex items-center gap-4">
+                                {/* 수행업무 버튼 그룹 */}
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">수행업무</label>
+                                    <div className="flex gap-2">
+                                        {['조회', '저장', '삭제'].map((taskType) => (
+                                            <button
+                                                key={taskType}
+                                                type="button"
+                                                className={`btn ${
+                                                    selectedTaskType === taskType 
+                                                    ? 'btn-primary' 
+                                                    : 'btn-outline-primary'
+                                                }`}
+                                                onClick={() => {
+                                                    setFilters({ ...filters, taskType: taskType });
+                                                    handleTaskTypeClick(taskType);
+                                                }}
+                                            >
+                                                {taskType}
+                                            </button>
+                                        ))}
+                                    </div>
                                 </div>
-                            }
-                        >
-                            <ul className="!min-w-[140px]">
-                                {['조회', '저장', '삭제'].map((option, index) => (
-                                    <li key={index} className="flex flex-col" onClick={(e) => e.stopPropagation()}>
-                                        <div className="flex items-center px-4 py-1">
-                                            <label className="mb-0 cursor-pointer">
-                                                <input type="checkbox" checked={checkboxes[option]} onChange={() => handleCheckboxChange(option)} className="form-checkbox" defaultValue={option} />
-                                                <span>{option}</span>
-                                            </label>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        </Dropdown>
-                    </div>
+                            </div>
 
-                    {/* Dropdown 2 */}
-                    <div className="dropdown w-full sm:w-auto">
-                        <select
-                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                            value={searchtype}
-                            onChange={(e) => setSearchType(e.target.value)}
-                        >
-                            {cols.map((col, i) => (
-                                <option key={i} value={col.accessor}>
-                                    {col.title}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                            {/* 검색 조건 선택 */}
+                            <div className="flex items-center">
+                                <label className="w-32 text-sm font-medium">검색 조건</label>
+                                <select
+                                        className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                        value={filters.searchType}
+                                        onChange={(e) => setFilters({ ...filters, searchType: e.target.value })}
+                                    >
+                                        {cols.map((col, i) => (
+                                            <option key={i} value={col.accessor}>
+                                                {col.title}
+                                            </option>
+                                        ))}
+                                </select>
+                                <input
+                                    type="text"
+                                    className="form-input flex-1 h-10"
+                                    value={filters.keyword}
+                                    onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                                    onKeyPress={handleKeyPress}
+                                    placeholder="검색어 입력"
+                                />
+                            </div>
 
-                    {/* Search Input and Button */}
-                    <div className="flex w-full items-center">
-                        <input
-                            type="text"
-                            className="form-input rounded-md"
-                            placeholder="검색어 입력"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                    setCurrentPage(1);
-                                    fetchUserInfoAuditLogs(currentPage, searchtype, search);
-                                }
-                            }}
-                        />
-                        <button
-                            type="button"
-                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                            onClick={() => {
-                                setCurrentPage(1);
-                                fetchUserInfoAuditLogs(currentPage, searchtype, search);
-                            }}
-                        >
-                            검색
-                        </button>
+                            <div className="flex justify-end gap-2 mt-4">
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-danger"
+                                    onClick={() => {
+                                        resetFilters();
+                                        setSelectedTaskType('');
+                                    }}
+                                >
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                    초기화
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn btn-primary"
+                                    onClick={handleSearch}
+                                >
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                    검색
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                )}
             </div>
 
             <div className="datatables">
@@ -171,7 +227,7 @@ const InfoProcessingLogListTable = () => {
                         {
                             accessor: 'rowNum',
                             title: '순번',
-                            width: 80,
+                            width: 50,
                             textAlign: 'center',
                         },
                         {
@@ -183,7 +239,7 @@ const InfoProcessingLogListTable = () => {
                         {
                             accessor: 'targetUserName',
                             title: '정보주체 이름',
-                            width: 150,
+                            width: 100,
                             textAlign: 'center',
                         },
                         {

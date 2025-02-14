@@ -37,6 +37,13 @@ const defaultFormData : PopupGetInfo = {
 
 };
 
+const defaultFilters = {
+    title: '',
+}
+
+// 필터에 검색어 입력만하고, 페이지 변경 시 문제가 생김 --> 고정 필터 추가
+let fixedFilters = defaultFilters;
+
 const PopUpsListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [popups, setPopups] = useState<PopupInfo[]>([]);
@@ -47,17 +54,12 @@ const PopUpsListTable = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState();
-    // const [recordsData, setRecordsData] = useState(initialRecords);
+
     const [file, setFile] = useState<any>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [search, setSearch] = useState('');
     const [popupId, setPopupId] = useState<number>(0);
     const [totalRecords, setTotalRecords] = useState(0);
-    // const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-    //     columnAccessor: 'id',
-    //     direction: 'asc',
-    // });
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [modal3, setModal3] = useState(false);
@@ -66,36 +68,26 @@ const PopUpsListTable = () => {
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [formData, setFormData] = useState(defaultFormData);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
-    const [isInitialMount, setIsInitialMount] = useState(true);
+
     const mountedRef = useRef(false);
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
 
-    // const useBase64Image = (imageUrl: string): string | null => {
-    //     const [base64Image, setBase64Image] = useState<string | null>(null);
-
-    //     const fetchBase64Image = async (url: string) => {
-    //         try {
-    //             const response = await getBannerImage(url); // Call API (url) and return Blob (binary)
-    //             const blobUrlData = URL.createObjectURL(response); // Blob to Base64
-    //             setBase64Image(blobUrlData);
-    //         } catch (error) {
-    //             console.error('Error converting image to Base64:', error);
-    //         }
-    //     };
-
-    //     useEffect(() => {
-    //         if (imageUrl) {
-    //             fetchBase64Image(imageUrl); // imageUrl to Base64
-    //         }
-    //     }, [imageUrl]);
-
-    //     return base64Image;
-    // };
-
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
+    const fetchPopupInfos = async (page: number) => {
+        const requestData = {
+            siteCodeId: 2,
+            searchType: 'title',
+            keyword: fixedFilters.title || '',
+        };
+        try {
+            const data = await postGetPopups(requestData, page - 1, pageSize);
+            setPopups(data.content);
+            setTotalRecords(data.totalElements);
+        } catch (err) {
+            setPopups([]);
+            setTotalRecords(0);
+            console.log({ err });
         }
     };
 
@@ -114,7 +106,6 @@ const PopUpsListTable = () => {
     };
 
     const handleRemoveFile = () => {
-        console.log(formData);
         // imageUrl에서 fileId 추출
         const parts = formData.imageUrl.split('/');
         const lastPart = parts[parts.length - 1];
@@ -131,48 +122,29 @@ const PopUpsListTable = () => {
         setFile(null);
     };
 
-    const cols = [
-        { accessor: 'title', title: '타이틀' },
-    ];
-
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
-
-    const fetchPopupInfos = async (page: number, searchType = searchtype, keyword = search) => {
-        if (keyword === null) {
-            setSearchType(null);
-        }
-
-        const requestData = {
-            siteCodeId: 2,
-            searchType: searchType,
-            keyword: keyword,
+    const handleSearch = () => {
+        fixedFilters = {
+            title: filters.title,
         };
-        try {
-            const data = await postGetPopups(requestData, page - 1, pageSize);
-            setPopups(data.content);
-            setTotalRecords(data.totalElements);
-        } catch (err) {
-            console.log({ err });
+
+        setPage(1);
+        setSearch(search);
+        fetchPopupInfos(page);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
         }
     };
 
-    useEffect(() => {
-        if (!mountedRef.current) {
-            mountedRef.current = true;
-            fetchPopupInfos(page);
-        } else if (page > 0) {
-            fetchPopupInfos(page);
-        }
-    }, [page]);
-
-    useEffect(() => {
+    // 필터 초기화
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
         setPage(1);
-    }, [pageSize]);
-
-    // const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    //     const { name, value } = e.target;
-    //     setFormData((prevData) => ({ ...prevData, [name]: value }));
-    // };
+    };
 
     const handleRegisterClick = () => {
         setModal3(true);
@@ -180,7 +152,7 @@ const PopUpsListTable = () => {
         setFormData(defaultFormData);
         setFile(null);
         setImagePreview('');
-        setImagePreview('');
+        setDeleteFileIds([]);
     };
 
     const handleCreate = async (page: number) => {
@@ -239,7 +211,7 @@ const PopUpsListTable = () => {
         if (previewImage) {
             const blobFile = URL.createObjectURL(previewImage);
             setImagePreview(blobFile);
-            setFile(previewImage);
+            setFile(null);
         } else {
             setImagePreview('');
             setFile(null);
@@ -250,9 +222,13 @@ const PopUpsListTable = () => {
     };
 
     const handleDateChange = (value, field) => {
+        // 날짜를 한국 시간대로 설정
+        const date = new Date(value);
+        date.setHours(9, 0, 0, 0); // 한국 시간 09:00 (UTC 00:00)으로 설정
+        
         setFormData((prev) => ({
             ...prev,
-            [field]: value,
+            [field]: date.toISOString(),
         }));
     };
 
@@ -263,52 +239,77 @@ const PopUpsListTable = () => {
         setDeleteFileIds([]);
     };
 
+    useEffect(() => {
+        if (!mountedRef.current) {
+            mountedRef.current = true;
+            fetchPopupInfos(page);
+        } else if (resetfilters) {
+            fetchPopupInfos(page);
+            setResetfilters(false);
+        } else if (page > 0) {
+            fetchPopupInfos(page);
+        }
+    }, [page, resetfilters]);
+
+    useEffect(() => {
+        setPage(1);
+    }, [pageSize]);
+
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        <select
-                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                            value={searchtype}
-                            onChange={(e) => setSearchType(e.target.value)}
-                        >
-                            {cols.map((col, i) => (
-                                <option key={i} value={col.accessor}>
-                                    {col.title}
-                                </option>
-                            ))}
-                        </select>
+                <div className="mb-4 flex flex-wrap gap-4">
+                    <button
+                        type="button"
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                    </button>
 
-                        <div className="w-full">
-                            <div className="flex">
-                                <input
-                                    type="text"
-                                    className="form-input rounded-md"
-                                    placeholder="검색어 입력"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                            setPage(1);
-                                            fetchPopupInfos(page, searchtype, search);
-                                        }
-                                    }}
-                                />
+                    {showFilters && (
+                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">타이틀</label>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1"
+                                        value={filters.title}
+                                        onChange={(e) => setFilters({ ...filters, title: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="타이틀 검색어 입력"
+                                    />
+                                </div>
 
-                                <button
-                                    type="button"
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                    onClick={() => {
-                                        setPage(1);
-                                        fetchPopupInfos(page, searchtype, search);
-                                    }}
-                                >
-                                    검색
-                                </button>
+                                <div className="flex justify-end gap-2 mt-4">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-danger"
+                                        onClick={resetFilters}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleSearch}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    )}
                 </div>
                 <div className="mb-4 flex items-center justify-end">
                     <button onClick={handleRegisterClick} className="mt-4 flex gap-2 rounded-md border bg-blue-600 px-4 py-2 text-white">
@@ -351,7 +352,7 @@ const PopUpsListTable = () => {
                                 width: 300,
                                 textAlign: 'center',
                                 render: (record: PopupInfo) => {
-                                    const startDate = new Date(record.createdDate).toISOString().split('T')[0];
+                                    const startDate = new Date(record.startDate).toISOString().split('T')[0];
                                     const endDate = new Date(record.endDate).toISOString().split('T')[0];
                                     return (
                                         <div className="break-words whitespace-normal text-center">
@@ -440,7 +441,7 @@ const PopUpsListTable = () => {
                                         leaveFrom="opacity-100 scale-100"
                                         leaveTo="opacity-0 scale-95"
                                     >
-                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-7xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                             <div className="p-5">
                                                 <form>
                                                     <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
@@ -505,11 +506,11 @@ const PopUpsListTable = () => {
                                                                 type="text"
                                                                 id="attachment"
                                                                 placeholder="선택된 파일이 없습니다."
-                                                                value={file ? '이미지 업로드 완료' : ''}
+                                                                value={file ? '이미지 업로드 완료' : imagePreview ? '이미지 업로드 완료' : ''}
                                                                 readOnly
                                                                 className="form-input w-full"
                                                             />
-                                                            {file && (
+                                                            {(file || imagePreview) && (
                                                                 <button type="button" className="btn btn-danger shrink-0" onClick={handleRemoveFile}>
                                                                     파일삭제
                                                                 </button>
@@ -526,11 +527,12 @@ const PopUpsListTable = () => {
                                                                 <Flatpickr
                                                                     value={formData.startDate}
                                                                     options={{ 
-                                                                        dateFormat: 'Y-m-d', 
+                                                                        dateFormat: 'Y-m-d',
                                                                         position: isRtl ? 'auto right' : 'auto left',
                                                                         defaultDate: new Date(),
                                                                         locale: Korean,
                                                                         disableMobile: true,
+                                                                        enableTime: false, // 시간 선택 비활성화
                                                                         onReady: function(selectedDates, dateStr, instance) {
                                                                             instance.monthElements.forEach(month => {
                                                                                 month.style.order = '2';
@@ -540,7 +542,6 @@ const PopUpsListTable = () => {
                                                                             });
                                                                         },
                                                                     }}
-                                                                
                                                                     onChange={(date) => handleDateChange(date[0], 'startDate')}
                                                                     className="form-input w-full pr-10"
                                                                     placeholder="2024.10.10"
@@ -551,11 +552,12 @@ const PopUpsListTable = () => {
                                                                 <Flatpickr
                                                                     value={formData.endDate}
                                                                     options={{ 
-                                                                        dateFormat: 'Y-m-d', 
+                                                                        dateFormat: 'Y-m-d',
                                                                         position: isRtl ? 'auto right' : 'auto left',
                                                                         defaultDate: new Date(),
                                                                         locale: Korean,
                                                                         disableMobile: true,
+                                                                        enableTime: false, // 시간 선택 비활성화
                                                                         onReady: function(selectedDates, dateStr, instance) {
                                                                             instance.monthElements.forEach(month => {
                                                                                 month.style.order = '2';
@@ -564,7 +566,7 @@ const PopUpsListTable = () => {
                                                                                 year.style.order = '1';
                                                                             });
                                                                         },
-                                                                    }}                                                                
+                                                                    }}
                                                                     onChange={(date) => handleDateChange(date[0], 'endDate')}
                                                                     className="form-input w-full pr-10"
                                                                     placeholder="2024.10.25"

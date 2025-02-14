@@ -45,6 +45,13 @@ const defaultValue = {
     company: undefined,
 };
 
+const defaultFilters = {
+    keyword: '',
+};
+
+// 고정 필터 추가
+let fixedFilters = defaultFilters;
+
 const TTAStaffManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
@@ -96,6 +103,12 @@ const TTAStaffManagerListTable = () => {
         // { accessor: 'turn', title: '순번' },
     ];
     const [searchtype2, setSearchType2] = useState<any>(cols2[0].accessor);
+
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+
+    const [showModalFilters, setShowModalFilters] = useState(true);  // 모달용 필터 상태 추가
 
     const fetchUserData = async (page: number, searchType = searchtype, keyword = search) => {
         setSelectedUsers([]); // 초기화
@@ -239,56 +252,100 @@ const TTAStaffManagerListTable = () => {
         setModal2(false); // 모달 닫기
     };
 
+    const handleSearch = () => {
+        fixedFilters = {
+            keyword: filters.keyword,
+        };
+
+        setCurrentPage(1);
+        fetchUserData(1, searchtype, filters.keyword);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    // 필터 초기화
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        setCurrentPage(1);
+        fetchUserData(1, searchtype, '');
+    };
+
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        <select
-                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                            value={searchtype}
-                            onChange={(e) => setSearchType(e.target.value)}
-                        >
-                            {cols.map((col, i) => (
-                                <option key={i} value={col.accessor}>
-                                    {col.title}
-                                </option>
-                            ))}
-                        </select>
+                <div className="mb-4 flex flex-wrap gap-4">
+                    <button
+                        type="button"
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                    </button>
 
-                        <div className="w-full">
-                            <div className="flex">
-                                <input
-                                    type="text"
-                                    className="form-input rounded-md"
-                                    placeholder="검색어 입력"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                            setCurrentPage(1);
-                                            fetchUserData(currentPage, searchtype, search);
-                                        }
-                                    }}
-                                />
+                    {showFilters && (
+                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">검색 조건</label>
+                                    <select
+                                        className="form-select h-10 w-[150px] rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark"
+                                        value={searchtype}
+                                        onChange={(e) => setSearchType(e.target.value)}
+                                    >
+                                        {cols.map((col, i) => (
+                                            <option key={i} value={col.accessor}>
+                                                {col.title}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1 ml-2"
+                                        value={filters.keyword}
+                                        onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="검색어 입력"
+                                    />
+                                </div>
 
-                                <button
-                                    type="button"
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                    onClick={() => {
-                                        setCurrentPage(1);
-                                        fetchUserData(currentPage, searchtype, search);
-                                    }}
-                                >
-                                    검색
-                                </button>
+                                <div className="flex justify-end gap-2 mt-4">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-danger"
+                                        onClick={resetFilters}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleSearch}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    )}
                 </div>
 
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white hover:bg-blue-600" onClick={() => handleOpenListNone(searchtype, search)}>
+                    <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white hover:bg-blue-600" onClick={() => handleOpenListNone(searchtype, filters.keyword)}>
                         등록
                     </button>
                     <Transition appear show={modal2} as={Fragment}>
@@ -330,44 +387,67 @@ const TTAStaffManagerListTable = () => {
                                                     (통합홈페이지 계정 검색)
                                                 </h5>
                                             </div>
-                                            <>
-                                                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                                                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                                        <select
-                                                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                                            value={searchtype2}
-                                                            onChange={(e) => setSearchType2(e.target.value)}
-                                                        >
-                                                            {cols2.map((col, i) => (
-                                                                <option key={i} value={col.accessor}>
-                                                                    {col.title}
-                                                                </option>
-                                                            ))}
-                                                        </select>
+                                            <div className="mb-4 flex flex-wrap gap-4">
+                                                <button
+                                                    type="button"
+                                                    className={`btn ${showModalFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                                                    onClick={() => setShowModalFilters(!showModalFilters)}
+                                                >
+                                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                                    </svg>
+                                                    {showModalFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                                                </button>
 
-                                                        <div className="w-full">
-                                                            <div className="flex">
+                                                {showModalFilters && (
+                                                    <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                                                        <div className="flex flex-col gap-4">
+                                                            <div className="flex items-center">
+                                                                <label className="w-32 text-sm font-medium">검색 조건</label>
+                                                                <select
+                                                                    className="form-select h-10 w-[150px] rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark"
+                                                                    value={searchtype2}
+                                                                    onChange={(e) => setSearchType2(e.target.value)}
+                                                                >
+                                                                    {cols2.map((col, i) => (
+                                                                        <option key={i} value={col.accessor}>
+                                                                            {col.title}
+                                                                        </option>
+                                                                    ))}
+                                                                </select>
                                                                 <input
                                                                     type="text"
-                                                                    className="form-input rounded-md"
+                                                                    className="form-input flex-1 ml-2"
                                                                     placeholder="검색어 입력"
                                                                     value={search2}
                                                                     onChange={(e) => setSearch2(e.target.value)}
-                                                                    onKeyDown={(e) => {
+                                                                    onKeyPress={(e) => {
                                                                         if (e.key === 'Enter') {
-                                                                            // setCurrentPage(1);
                                                                             handleOpenListNone(searchtype2, search2);
                                                                         }
                                                                     }}
                                                                 />
+                                                            </div>
 
+                                                            <div className="flex justify-end gap-2">
                                                                 <button
                                                                     type="button"
-                                                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                                                    // onClick={() => { setCurrentPage(1); handleOpenListNone(searchtype, search); }}
+                                                                    className="btn btn-outline-danger"
                                                                     onClick={() => {
-                                                                        handleOpenListNone(searchtype2, search2);
+                                                                        setSearch2('');
+                                                                        setSearchType2(cols2[0].accessor);
+                                                                        handleOpenListNone(cols2[0].accessor, '');
                                                                     }}
+                                                                >
+                                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                                                    </svg>
+                                                                    초기화
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-primary"
+                                                                    onClick={() => handleOpenListNone(searchtype2, search2)}
                                                                 >
                                                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -377,71 +457,70 @@ const TTAStaffManagerListTable = () => {
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                                <div className="datatables">
-                                                    <DataTable<UserInfo>
-                                                        className="table-hover whitespace-nowrap"
-                                                        records={usersFlagN.map((user, i) => ({ ...user, number: i + 1 }))}
-                                                        noRecordsText="등록된 데이터가 없습니다."
-                                                        columns={[
-                                                            {
-                                                                accessor: 'checkbox',
-                                                                title: '선택',
-                                                                width: 70,
-                                                                textAlign: 'center',
-                                                                render: (record: UserInfo) => (
-                                                                    <div className="flex justify-center">
-                                                                        <input
-                                                                            type="checkbox"
-                                                                            checked={selectedUsers.some((item) => item.loginId === record.loginId)}
-                                                                            onChange={() => handleCheckboxChange(record)}
-                                                                        />
-                                                                    </div>
-                                                                ),
-                                                            },
-                                                            {
-                                                                accessor: 'rowNum',
-                                                                title: '순번',
-                                                                width: 100,
-                                                                hidden: hideCols.includes('turn'),
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'loginId',
-                                                                title: 'ID',
-                                                                width: 150,
-                                                                hidden: hideCols.includes('id'),
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'name',
-                                                                title: '이름',
-                                                                width: 120,
-                                                                hidden: hideCols.includes('name'),
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'department',
-                                                                title: '부서',
-                                                                width: 120,
-                                                                hidden: hideCols.includes('department'),
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'position',
-                                                                title: '직위',
-                                                                width: 120,
-                                                                hidden: hideCols.includes('point'),
-                                                                textAlign: 'center',
-                                                            },
-                                                        ]}
-                                                        highlightOnHover
-                                                        minHeight={250}
-                                                        withTableBorder={true}
-                                                    />
-                                                </div>
-                                            </>
-
+                                                )}
+                                            </div>
+                                            <div className="datatables">
+                                                <DataTable<UserInfo>
+                                                    className="table-hover whitespace-nowrap"
+                                                    records={usersFlagN.map((user, i) => ({ ...user, number: i + 1 }))}
+                                                    noRecordsText="등록된 데이터가 없습니다."
+                                                    columns={[
+                                                        {
+                                                            accessor: 'checkbox',
+                                                            title: '선택',
+                                                            width: 70,
+                                                            textAlign: 'center',
+                                                            render: (record: UserInfo) => (
+                                                                <div className="flex justify-center">
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        checked={selectedUsers.some((item) => item.loginId === record.loginId)}
+                                                                        onChange={() => handleCheckboxChange(record)}
+                                                                    />
+                                                                </div>
+                                                            ),
+                                                        },
+                                                        {
+                                                            accessor: 'rowNum',
+                                                            title: '순번',
+                                                            width: 100,
+                                                            hidden: hideCols.includes('turn'),
+                                                            textAlign: 'center',
+                                                        },
+                                                        {
+                                                            accessor: 'loginId',
+                                                            title: 'ID',
+                                                            width: 150,
+                                                            hidden: hideCols.includes('id'),
+                                                            textAlign: 'center',
+                                                        },
+                                                        {
+                                                            accessor: 'name',
+                                                            title: '이름',
+                                                            width: 120,
+                                                            hidden: hideCols.includes('name'),
+                                                            textAlign: 'center',
+                                                        },
+                                                        {
+                                                            accessor: 'department',
+                                                            title: '부서',
+                                                            width: 120,
+                                                            hidden: hideCols.includes('department'),
+                                                            textAlign: 'center',
+                                                        },
+                                                        {
+                                                            accessor: 'position',
+                                                            title: '직위',
+                                                            width: 120,
+                                                            hidden: hideCols.includes('point'),
+                                                            textAlign: 'center',
+                                                        },
+                                                    ]}
+                                                    highlightOnHover
+                                                    minHeight={250}
+                                                    withTableBorder={true}
+                                                />
+                                            </div>
                                             <div className="my-4 flex items-center justify-center gap-2">
                                                 <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleUpdateUser_To_ttaStaffFlag_Y(selectedUsers)}>
                                                     등록
@@ -606,9 +685,9 @@ const TTAStaffManagerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                            <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">Confirm Delete</div>
+                                            <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">TTA 직원 삭제</div>
                                             <div className="p-5">
-                                                <p>Do you want delete user {loginId}?</p>
+                                                <p>해당 '{loginId}'의 아이디를 직원에서 삭제하시겠습니까?</p>
                                                 <div className="mt-8 flex items-center justify-end">
                                                     <button type="button" className="btn btn-outline-danger" onClick={() => setModalDel(false)}>
                                                         Cancel
