@@ -98,6 +98,7 @@ const SendingMailTable = () => {
     const [mainCateList, setMainCateList] = useState<any[]>([]);
     const [checkedMainCateList, setCheckedMainCateList] = useState<[]>([]);
     const [checkedSubCateList, setCheckedSubCateList] = useState<any[]>([]);
+    
 
     const [showFilters, setShowFilters] = useState(true);
     const [filters, setFilters] = useState(defaultFilters);
