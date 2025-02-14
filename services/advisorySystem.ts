@@ -57,7 +57,9 @@ import {
     GetBannerResponse,
     GetSchedulesStatisticsResponse,
     GetCnsutsAppStatisticsResponse,
+    GetAdminInfoResponse,
     GetRegionStatisticsResponse,
+    GetMailTemplatesResponse,
     GetFAQsResponse,
     GetMailTemplatesResponse,
     GetAdminInfoResponse,
@@ -259,7 +261,7 @@ export const useApiAdvisorySystem = () => {
 
     const postUpdateExpertStatus = async (request: UpdateExpertStatusRequestDTO): Promise<any> => {
         const url = `/api/v1/cnsut/cms/experts/update-expert-status`;
-        return postData<any>(url, request);
+        return postData<any>(url, request); 
     };
 
     const postUpdateExpertAdditionalInfo = async (request: UpdateExpertAdditionalInfoRequestDTO): Promise<any> => {
