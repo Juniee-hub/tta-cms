@@ -132,6 +132,8 @@ export interface GetCompManagerResponse {
 }
 
 export interface GetChangeManagerResponse extends GetCompManagerResponse {
+    activeStatus: number;
+    activeStatusNm: string;
     changeStatus: number;
     changeStatusNm: string;
 }
@@ -351,7 +353,17 @@ export interface CnsutApps {
     progressStatusNm: string;
     scheduleCnt: number;
     cnsutCateResDTOList: CateList[];
+    mainTechInfoList: MainTechInfoList[];
     rejctReason: null;
+}
+
+export interface MainTechInfoList {
+    mainCateCd: number;
+    subTechInfoList: SubTechInfoList[];
+}
+
+export interface SubTechInfoList {
+    subCateCd: number;
 }
 
 export interface GetCnsutAppResponse extends PageableResponse {
@@ -1140,4 +1152,49 @@ export interface FAQs {
     viewCount: number;
     createdDate: string;
     content?: string;
+}
+
+export interface GetFAQResponse {
+    boardId: number;
+    title: string;
+    content: string;
+    createdDate: string;
+    updatedDate: string;
+    creator: string;
+    updater: string;
+}
+
+export interface GetQnAsResponse extends PageableResponse {
+    content: QnAs[];
+}
+
+export interface QnAs {
+    rowNum: number;
+    boardId: number;
+    processStatus: number;
+    processStatusName: string;
+    qnaType: number;
+    qnaTypeName: string;
+    title: string;
+    creator: string;
+    creatorName: string;
+    createdDate: string;
+}
+
+export interface GetQnAResponse {
+    boardId: number;
+    typeCd: number;
+    typeNm: string;
+    title: string;
+    content: string;
+    creator: string;
+    createdDate: string;
+    answerList: {
+        answerId: number;
+        answer: string;
+    }[];
+    files: {
+        fileId: number;
+        fileName: string;
+    }[];
 }

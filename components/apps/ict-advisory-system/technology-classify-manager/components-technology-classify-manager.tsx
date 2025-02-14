@@ -35,7 +35,13 @@ import {
     UpdateSubCateRequestDTO,
     CreateSubCateRequestDTO
 } from '@/types/advisorySystem/parameters';
+import { Korean } from "flatpickr/dist/l10n/ko.js";
 
+const defaultFilters = {
+    keyword: '',
+}
+
+let fixedFilters = defaultFilters;
 
 const TechnologyClassifyManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -43,7 +49,7 @@ const TechnologyClassifyManagerListTable = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [techCatesList, setTechCatesList] = useState<GetTechCatesResponse>([]);
+    const [techCatesList, setTechCatesList] = useState<TechCates[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [selectedCode, setSelectedCode] = useState<TechCates | null>(null);
     const [selectedCodeDetail, setSelectedCodeDetail] = useState<GetTechCateDetailResponse | null>(null);
@@ -53,13 +59,13 @@ const TechnologyClassifyManagerListTable = () => {
     const [pageCopy, setPageCopy] = useState(1);
     const PAGE_SIZES_COPY = [10, 20, 30, 50, 100];
     const [pageSizeCopy, setPageSizeCopy] = useState(PAGE_SIZES_COPY[0]);
-    const [techCatesListCopy, setTechCatesListCopy] = useState<GetTechCatesResponse>([]);
+    const [techCatesListCopy, setTechCatesListCopy] = useState<TechCates[]>([]);
     const [totalRecordsCopy, setTotalRecordsCopy] = useState(0);
 
     const [pageMainCate, setPageMainCate] = useState(1);
     const PAGE_SIZES_MAIN_CATE = [10, 20, 30, 50, 100];
     const [pageSizeMainCate, setPageSizeMainCate] = useState(PAGE_SIZES_MAIN_CATE[0]);
-    const [mainCateList, setMainCateList] = useState<GetMainCatesResponse>([]);
+    const [mainCateList, setMainCateList] = useState<MainCates[]>([]);
     const [totalRecordsMainCate, setTotalRecordsMainCate] = useState(0);
     const [selectedCodeMainCate, setSelectedCodeMainCate] = useState<MainCates | null>(null);
     const [selectedCodeDetailMainCate, setSelectedCodeDetailMainCate] = useState<GetMainCateDetailResponse | null>(null);
@@ -69,7 +75,7 @@ const TechnologyClassifyManagerListTable = () => {
     const [pageSubCate, setPageSubCate] = useState(1);
     const PAGE_SIZES_SUB_CATE = [10, 20, 30, 50, 100];
     const [pageSizeSubCate, setPageSizeSubCate] = useState(PAGE_SIZES_SUB_CATE[0]);
-    const [subCateList, setSubCateList] = useState<GetsubCatesResponse>([]);
+    const [subCateList, setSubCateList] = useState<SubCates[]>([]);
     const [totalRecordsSubCate, setTotalRecordsSubCate] = useState(0);
     const [selectedCodeSubCate, setSelectedCodeSubCate] = useState<SubCates | null>(null);
     const [selectedCodeDetailSubCate, setSelectedCodeDetailSubCate] = useState<GetSubCateDetailResponse | null>(null);
@@ -86,6 +92,10 @@ const TechnologyClassifyManagerListTable = () => {
     const [popup, setPopup] = useState(false); // 기술분류 등록
     const [popup1, setPopup1] = useState(false); // 대분류 등록
     const [isEdit, setIsEdit] = useState(false);
+
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
 
     const { 
         postGetTechCates,
@@ -112,10 +122,11 @@ const TechnologyClassifyManagerListTable = () => {
     const [techCatesSearchCopy, setTechCatesSearchCopy] = useState<string>('');
     const [techCatesSearchTypeCopy, setTechCatesSearchTypeCopy] = useState<string|null>(cols[0].accessor);
 
-    const fetchTechCatesData = async (searchType = techCatesSearchType, keyword = techCatesSearch) => {
+    const fetchTechCatesData = async () => {
+
         let reqDTO: GetTechCatesRequestDTO = {
-            searchType: searchType || '',
-            keyword: keyword || '',
+            searchType: fixedFilters.keyword ? "CODE_NAME_KR" : '',
+            keyword: fixedFilters.keyword ? fixedFilters.keyword : '',
         };
 
         try {
@@ -481,6 +492,36 @@ const TechnologyClassifyManagerListTable = () => {
         handleCloseCreateSubCate();
     };
 
+    const handleSearch = () => {
+        fixedFilters = {
+            keyword: filters.keyword,
+        };
+
+        setPage(1);
+        fetchTechCatesData();
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+    
+    // 필터 초기화
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        setPage(1);
+    };
+    
+    useEffect(() => {
+        fetchTechCatesData();
+        if (resetfilters) {
+            setResetfilters(false);
+        }
+    }, [page, resetfilters]);
+
 
     useEffect(() => {
         fetchTechCatesData();
@@ -522,47 +563,58 @@ const TechnologyClassifyManagerListTable = () => {
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        <select
-                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                            value={techCatesSearchType}
-                            onChange={(e) => setTechCatesSearchType(e.target.value)}
-                        >
-                            {cols.map((col, i) => (
-                                <option key={i} value={col.accessor}>
-                                    {col.title}
-                                </option>
-                            ))}
-                        </select>
+                <div className="mb-4 flex flex-wrap gap-4">
+                    <button
+                        type="button"
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                    </button>
 
-                        <div className="w-full">
-                            <div className="flex">
-                                <input 
-                                    type="text" 
-                                    className="form-input rounded-md" 
-                                    placeholder="검색어 입력" 
-                                    value={techCatesSearch} 
-                                    onChange={(e) => setTechCatesSearch(e.target.value)} 
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                            handleTechCatesSearch();
-                                        }
-                                    }}
-                                />
+                    {showFilters && (
+                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">기술분류명</label>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1"
+                                        value={filters.keyword}
+                                        onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="기술분류명 검색어 입력"
+                                    />
+                                </div>
 
-                                <button 
-                                    type="button" 
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                    onClick={() => {
-                                        handleTechCatesSearch();
-                                    }}
-                                >
-                                    검색
-                                </button>
+                                <div className="flex justify-end gap-2 mt-4">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-danger"
+                                        onClick={resetFilters}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleSearch}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    )}
                 </div>
 
                 <div className="datatables">
@@ -693,6 +745,7 @@ const TechnologyClassifyManagerListTable = () => {
                                         </button>
                                         <>
                                             <div className="p-5 sm:p-8">
+                                                <h1 className="text-2xl text-center font-bold py-6">기술분류 관리</h1>
                                                 <form>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
@@ -721,7 +774,22 @@ const TechnologyClassifyManagerListTable = () => {
                                                         <div className="flex gap-2">
                                                             <Flatpickr
                                                                 value={isEdit ? updateCodeRequest?.startDate : createCodeRequest?.startDate}
-                                                                options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                                options={{ 
+                                                                    dateFormat: 'Y-m-d', 
+                                                                    position: isRtl ? 'auto right' : 'auto left',
+                                                                    defaultDate: new Date(),
+                                                                    locale: Korean,
+                                                                    disableMobile: true,
+                                                                    onReady: function(selectedDates, dateStr, instance) {
+                                                                        instance.monthElements.forEach(month => {
+                                                                            month.style.order = '2';
+                                                                        });
+                                                                        instance.yearElements.forEach(year => {
+                                                                            year.style.order = '1';
+                                                                        });
+                                                                    },
+                                                                }}
+        
                                                                 className="form-input w-40"
                                                                 onChange={isEdit ? (date) => setUpdateCodeRequest({
                                                                     ...updateCodeRequest,
@@ -734,7 +802,21 @@ const TechnologyClassifyManagerListTable = () => {
                                                             />
                                                             <Flatpickr
                                                                 value={isEdit ? updateCodeRequest?.endDate : createCodeRequest?.endDate}
-                                                                options={{ dateFormat: 'Y-m-d', position: isRtl ? 'auto right' : 'auto left' }}
+                                                                options={{ 
+                                                                    dateFormat: 'Y-m-d', 
+                                                                    position: isRtl ? 'auto right' : 'auto left',
+                                                                    defaultDate: new Date(),
+                                                                    locale: Korean,
+                                                                    disableMobile: true,
+                                                                    onReady: function(selectedDates, dateStr, instance) {
+                                                                        instance.monthElements.forEach(month => {
+                                                                            month.style.order = '2';
+                                                                        });
+                                                                        instance.yearElements.forEach(year => {
+                                                                            year.style.order = '1';
+                                                                        });
+                                                                    },
+                                                                }}
                                                                 className="form-input w-40"
                                                                 onChange={isEdit ? (date) => setUpdateCodeRequest({
                                                                     ...updateCodeRequest,
@@ -824,7 +906,10 @@ const TechnologyClassifyManagerListTable = () => {
                                                                             handleTechCatesSearchCopy();
                                                                         }}
                                                                     >
-                                                                        검색
+                                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
                                                                     </button>
                                                                 </div>
                                                                 <div className="datatables w-full">
@@ -903,20 +988,20 @@ const TechnologyClassifyManagerListTable = () => {
                                                         </div>
                                                     )}
                                                     {isEdit ? (
-                                                        <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                                        <div className="mb-4 mt-6 flex items-center justify-center gap-2">
                                                             <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => handleUpdateTechCate()}>
                                                                 수정
                                                             </button>
-                                                            <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => handleCloseDetail()}>
+                                                            <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => handleCloseDetail()}>
                                                                 목록
                                                             </button>
                                                         </div>
                                                     ) : (
-                                                        <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                                        <div className="mb-4 mt-6 flex items-center justify-center gap-2">
                                                             <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => handleCreateTechCate()}>
                                                                 등록
                                                             </button>
-                                                            <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => handleCloseCreate()}>
+                                                            <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => handleCloseCreate()}>
                                                                 목록
                                                             </button>
                                                         </div>
@@ -965,6 +1050,7 @@ const TechnologyClassifyManagerListTable = () => {
                                         </button>
                                         <>
                                             <div className="panel mt-6">
+                                                <h1 className="text-2xl text-center font-bold py-6">기술분류 관리</h1>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
                                                         기술분류명
@@ -1442,6 +1528,22 @@ const TechnologyClassifyManagerListTable = () => {
                     </Dialog>
                 </Transition>
             </>
+            <style jsx>{`
+                :global(.flatpickr-current-month) {
+                    display: flex !important;
+                    flex-direction: row !important;
+                    align-items: center !important;
+                    gap: 8px !important;
+                }
+                
+                :global(.flatpickr-current-month .cur-month) {
+                    order: 2 !important;
+                }
+                
+                :global(.flatpickr-current-month .numInputWrapper) {
+                    order: 1 !important;
+                }
+            `}</style>
         </div>
     );
 };

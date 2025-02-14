@@ -40,6 +40,7 @@ import {
     GetCnsutExpertsRequestDTO,
     GetSchedulesStatisticsRequestDTO
 } from '@/types/advisorySystem/parameters';
+import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react';
 
 const ConsultScheduleListTable = () => {
     const [modal, setModal] = useState(false); // 자문일정추가
@@ -162,15 +163,15 @@ const ConsultScheduleListTable = () => {
 
 
     const [adminId, setAdminId] = useState<string>('');
-    const [year, setYear] = useState<string>(getYear(now));
-    const [month, setMonth] = useState<string>(getMonth(now));
+    const [year, setYear] = useState<string | number>(getYear(now));
+    const [month, setMonth] = useState<string | number>(getMonth(now));
     const [date, setDate] = useState<string>(getDate(now));
 
     const fetchSchedulesData = async (strYear=year, strMonth=month) => {
         let reqDTO: GetSchedulesRequestDTO = {
             adminId: adminId,
-            year: strYear,
-            month: strMonth,
+            year: Number(strYear),
+            month: Number(strMonth),
         };
         
         try {
@@ -202,8 +203,8 @@ const ConsultScheduleListTable = () => {
     const fetchSchedulesListData = async () => {
         let reqDTO: GetSchedulesRequestDTO = {
             adminId: adminId,
-            year: year,
-            month: month,
+            year: Number(year),
+            month: Number(month),
         };
         
         try {
@@ -256,9 +257,9 @@ const ConsultScheduleListTable = () => {
         }
     }   
 
-    const fetchCnsutAppData = async () => {
+    const fetchCnsutAppData = async (cnsutId: number) => {
         let reqDTO: GetCnsutAppRequestDTO = {
-            cnsutId: selectCompCnst?.cnsutId || 0,
+            cnsutId: cnsutId,
         };
 
         try {
@@ -271,15 +272,21 @@ const ConsultScheduleListTable = () => {
 
     const fetchCnsutExpertsData = async () => {
         let reqDTO: GetCnsutExpertsRequestDTO = {
-            cateList: [],
+            cateList: [
+                {
+                    mainCateId: 1,
+                    subCateId: 1,
+                },
+            ],
             expertName: expertSearch,
         };
 
         if (cnsutApp && cnsutApp.cnsutCateResDTOList) {
-            reqDTO.cateList = cnsutApp.cnsutCateResDTOList.map(item => ({
-                mainCateId: item.cate,
-                subCateId: null,
-            }));
+            // reqDTO.cateList = cnsutApp.cnsutCateResDTOList.map(item => ({
+            //     mainCateId: item.cate,
+            //     subCateId: null,
+            // }));
+            reqDTO.cateList = []
         }
 
         console.log(reqDTO);
@@ -299,14 +306,12 @@ const ConsultScheduleListTable = () => {
             expertName: recognizedExpertSearch,
         };
 
-        if (cnsutApp && cnsutApp.cnsutCateResDTOList) {
-            reqDTO.cateList = cnsutApp.cnsutCateResDTOList.map(item => ({
-                mainCateId: item.cate,
-                subCateId: null,
+        if (cnsutApp && cnsutApp.mainTechInfoList && cnsutApp.mainTechInfoList.length > 0) {
+            reqDTO.cateList = cnsutApp.mainTechInfoList.map(item => ({
+                mainCateId: item.mainCateCd,
+                subCateId: item.subTechInfoList[0].subCateCd,
             }));
         }
-
-        console.log(reqDTO);
 
         try {
             const response = await postGetRecognizedExperts(reqDTO, pageRecognizedExpertsList-1, pageSizeRecognizedExpertsList);
@@ -335,6 +340,7 @@ const ConsultScheduleListTable = () => {
         let reqDTO: CreateScheduleRequestDTO = cnsutSchedule;
         reqDTO.cnsutId = selectCompCnst?.cnsutId || 0;
         reqDTO.expertId = selectedExpert?.expertId || '';
+        reqDTO.stdScheduleStart = selectedDate?.toISOString().split('T')[0] || '';
 
         try {
             const response = await postCreateSchedule(reqDTO);
@@ -360,6 +366,9 @@ const ConsultScheduleListTable = () => {
         setPageCnsutCompList(1);
         fetchCnsutCompListData();
         setModal4(true);
+        setSelectedCnsutComp(null);
+        setSelectCompCnst(null);
+        setSelectedExpert(null);
     }   
     
     const handleSelectCnstComp = (comp: CnstComps) => {
@@ -384,7 +393,7 @@ const ConsultScheduleListTable = () => {
     
     const handleSelectCompCnst = (compCnst: SelectCompCnsts) => {
         setSelectCompCnst(compCnst);
-        fetchCnsutAppData();
+        fetchCnsutAppData(compCnst.cnsutId);
         setPageCnsutCompList(1);
         setModal5(false);
     }   
@@ -395,6 +404,11 @@ const ConsultScheduleListTable = () => {
         setSelectCompCnst(null);
         setSelectedExpert(null);
         setModal(false);
+        if (viewList) {
+            fetchSchedulesListData();
+        } else {
+            fetchSchedulesData();
+        }
     }
 
     const handleCreateCancelSchedule = () => {
@@ -403,6 +417,11 @@ const ConsultScheduleListTable = () => {
         setSelectedExpert(null);
         setModal(false);
         handleInitCnsutSchedule();
+        if (viewList) {
+            fetchSchedulesListData();
+        } else {
+            fetchSchedulesData();
+        }
     }
 
     const handleChangeCnsutSchedule = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -505,7 +524,14 @@ const ConsultScheduleListTable = () => {
             fetchSchedulesData();
             fetchSchedulesStatisticsData();
         }
-    }, [viewList]);
+    }, [viewList, page]);
+
+    useEffect(() => {
+        if (viewList) {
+            fetchSchedulesListData();
+            fetchSchedulesStatisticsData();
+        }
+    }, [year, month]);
 
     useEffect(() => {
         fetchCnsutCompListData();
@@ -587,6 +613,71 @@ const ConsultScheduleListTable = () => {
                     </button>
                 </div>
                 
+                {viewList && 
+                    <div>
+                        <div className="flex justify-center items-center gap-4 mb-4">
+                            <button 
+                                onClick={() => {
+                                    const newDate = new Date(Number(year), Number(month) - 2, 1);
+                                    const newYear = newDate.getFullYear();
+                                    const newMonth = newDate.getMonth() + 1;
+                                    
+                                    // 년도 범위 체크 (2010년 ~ 현재년도)
+                                    if (newYear >= 2010 && newYear <= new Date().getFullYear()) {
+                                        setYear(newYear);
+                                        setMonth(newMonth);
+                                    }
+                                }}
+                                className="p-2 rounded hover:bg-gray-100"
+                            >
+                                <span><IconArrowLeft /></span>
+                            </button>
+                            
+                            <div className="flex items-center gap-2">
+                                <select 
+                                    value={year}
+                                    onChange={(e) => setYear(e.target.value)}
+                                    className="p-2 border rounded text-lg"
+                                >
+                                    {Array.from(
+                                        {length: new Date().getFullYear() - 2010 + 1}, 
+                                        (_, i) => new Date().getFullYear() - i
+                                    ).map(y => (
+                                        <option key={y} value={y}>{y}년</option>
+                                    ))}
+                                </select>
+                                
+                                <select 
+                                    value={month}
+                                    onChange={(e) => setMonth(Number(e.target.value))}
+                                    className="p-2 border rounded text-lg"
+                                >
+                                    {Array.from({length: 12}, (_, i) => i + 1).map(m => (
+                                        <option key={m} value={m}>{m}월</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <button 
+                                onClick={() => {
+                                    const newDate = new Date(Number(year), Number(month), 1);
+                                    const newYear = newDate.getFullYear();
+                                    const newMonth = newDate.getMonth() + 1;
+                                    
+                                    // 년도 범위 체크 (2010년 ~ 현재년도)
+                                    if (newYear >= 2010 && newYear <= new Date().getFullYear()) {
+                                        setYear(newYear);
+                                        setMonth(newMonth);
+                                    }
+                                }}
+                                className="p-2 rounded hover:bg-gray-100"
+                            >
+                                <span><IconArrowRight /></span>
+                            </button>
+                        </div>
+                    </div>
+                }
+                
                 {viewList ? (
                     <div className="datatables">
                         <DataTable
@@ -601,28 +692,28 @@ const ConsultScheduleListTable = () => {
                                 {
                                     accessor: 'rowNum',
                                     title: '번호',
-                                    sortable: false,
+                                    width: 50,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'title',
                                     title: '자문명',
-                                    sortable: false,
+                                    width: 200,
                                     textAlign: 'center',
                                 },
                                 {
                                     accessor: 'status',
                                     title: '자문기간',
-                                    sortable: false,
+                                    width: 100,
                                     textAlign: 'center',
                                     render: (record: any) => {
-                                        return `${record.startDate} ~ ${record.endDate}`;
+                                        return `${record.startDate.split('T')[0]} ~ ${record.endDate.split('T')[0]}`;
                                     },
                                 },
                                 {
                                     accessor: 'place',
                                     title: '자문장소',
-                                    sortable: false,
+                                    width: 100,
                                     textAlign: 'center',
                                 },
                             ]}
@@ -660,6 +751,7 @@ const ConsultScheduleListTable = () => {
                             select={(info) => {
                                 handleSetSelectedDate(info);
                             }}
+                            showNonCurrentDates={true}
                             eventBackgroundColor="#808080"
                             eventBorderColor="#e5e7eb"
                             eventTextColor="#000000"
@@ -673,6 +765,12 @@ const ConsultScheduleListTable = () => {
                                 fetchSchedulesData(getYear(newDate), getMonth(newDate)); // 새로운 데이터 가져오기
                                 fetchSchedulesStatisticsData(getYear(newDate), getMonth(newDate));
                             }}
+                            headerToolbar={{
+                                start: "",
+                                center: "title",
+                                right: "prev,next"
+                            }}
+                            
                         />
                     </div>
                 )}
@@ -680,14 +778,15 @@ const ConsultScheduleListTable = () => {
                     <button className="btn btn-primary px-4 py-2 rounded" onClick={() => {
                         setModal(true);
                         handleInitCnsutSchedule();
-                    }}>자문일정추가</button>
+                    }}>자문 일정 추가</button>
                     <button className="btn btn-primary px-4 py-2 rounded" onClick={viewList ? handleDownloadExcel : handleDownloadPDF}>
                         다운로드
                     </button>
                 </div>
             </div>
+            
             <Transition appear show={modal2} as={Fragment}>
-                <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
+                <Dialog as="div" open={modal2} onClose={() => { setModal2(false); setSchedulesDetail([]); }}>
                     <Transition.Child
                         as={Fragment}
                         enter="ease-out duration-300"
@@ -713,28 +812,37 @@ const ConsultScheduleListTable = () => {
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                     <button
                                         type="button"
-                                        onClick={() => setModal2(false)}
+                                        onClick={() => {
+                                            setModal2(false);
+                                            setSchedulesDetail([]);
+                                        }}
                                         className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                     >
                                         <IconX />
                                     </button>
                                     <>
-                                        {' '}
-                                        <div className="py-20">
-                                            <div className="flex items-center justify-center py-2 text-2xl font-semibold">자문일정정보 요약</div>
-                                            <h1>{selectedDate ? formatDate(new Date(selectedDate.startStr)) : '날짜를 선택하세요'}</h1>
-                                            <table className="table-auto border-collapse border border-gray-400 bg-white">
+                                        {/* {' '} */}
+                                        <div className="py-10">
+                                            <div className="flex items-center justify-center py-4 text-2xl font-semibold">자문 일정 정보 요약</div>
+                                            <h1>{selectedDate ? formatDate(selectedDate) : '날짜를 선택하세요'}</h1>
+                                            <table className="table-auto border-collapse border border-gray-400 bg-white w-full">
+                                                <thead>
+                                                    <tr className="bg-gray-200">
+                                                        <th className="border border-gray-600 bg-gray-200 px-4 py-2">기업명</th>
+                                                        <th className="border border-gray-600 bg-gray-200 px-4 py-2">내용 요약</th>
+                                                    </tr>
+                                                </thead>
                                                 <tbody>
                                                     {schedulesDetail.length > 0 ? (
                                                         schedulesDetail.map((schedule, index) => (
                                                             <tr key={index}>
-                                                                <td className="border border-gray-400 px-4">{schedule.compNm}</td>
-                                                                <td className="border border-gray-400 px-4">{schedule.summary}</td>
+                                                                <td className="border border-gray-400 px-4 py-2 text-center">{schedule.compNm}</td>
+                                                                <td className="border border-gray-400 px-4 py-2 text-left">{schedule.summary}</td>
                                                             </tr>
                                                         ))
                                                     ) : (
                                                         <tr>
-                                                            <td colSpan={2} className="border border-gray-400 px-4 text-center">자문일정이 없습니다.</td>
+                                                            <td colSpan={2} className="border border-gray-400 px-4 py-2 text-center">자문일정이 없습니다.</td>
                                                         </tr>
                                                     )}
                                                 </tbody>
@@ -748,7 +856,7 @@ const ConsultScheduleListTable = () => {
                 </Dialog>
             </Transition>
             <Transition appear show={modal} as={Fragment}>
-                <Dialog as="div" open={modal} onClose={() => setModal(false)}>
+                <Dialog as="div" open={modal} onClose={() => { setModal(false); setSelectedCnsutComp(null); setSelectCompCnst(null); setSelectedExpert(null); }}>
                     <Transition.Child
                         as={Fragment}
                         enter="ease-out duration-300"
@@ -774,14 +882,14 @@ const ConsultScheduleListTable = () => {
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                     <button
                                         type="button"
-                                        onClick={() => setModal(false)}
+                                        onClick={() => { setModal(false); setSelectedCnsutComp(null); setSelectCompCnst(null); setSelectedExpert(null); }}
                                         className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                     >
                                         <IconX />
                                     </button>
                                     <>
                                         <div className="py-20">
-                                            <h1 className="mb-6 text-center text-2xl font-bold">자문일정추가</h1>
+                                            <h1 className="mb-6 text-center text-2xl font-bold">자문 일정 추가</h1>
                                             <form>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
@@ -1070,12 +1178,19 @@ const ConsultScheduleListTable = () => {
                                                             fetchCnsutRecognizedExpertsData();
                                                         }}
                                                     >
-                                                        검색
+                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
                                                     </button>
                                                 </div>
                                                 <div className="datatables">
                                                     <DataTable
                                                         className="table-hover whitespace-nowrap"
+                                                        withTableBorder={true}
+                                                        withColumnBorders
+                                                        striped
+                                                        highlightOnHover
                                                         records={recognizedExpertsList}
                                                         noRecordsText="등록된 데이터가 없습니다."
                                                         columns={[
@@ -1110,15 +1225,20 @@ const ConsultScheduleListTable = () => {
                                                                 ),
                                                             },
                                                         ]}
-                                                        highlightOnHover
                                                         totalRecords={totalRecordsRecognizedExpertsList}
                                                         recordsPerPage={pageSizeRecognizedExpertsList}
                                                         page={pageRecognizedExpertsList}
                                                         onPageChange={(p) => setPageRecognizedExpertsList(p)}
-                                                        onRecordsPerPageChange={setPageSizeRecognizedExpertsList}
-                                                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                        minHeight={200}
-                                                        withTableBorder={true}
+                                                        minHeight={250}
+                                                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
+                                                        paginationWithEdges
+                                                        paginationActiveBackgroundColor="blue"
+                                                        getPaginationControlProps={(control) => ({
+                                                            onClick: () => {
+                                                                if (control === 'first') setPageRecognizedExpertsList(1);
+                                                                else if (control === 'last') setPageRecognizedExpertsList(Math.ceil(totalRecordsRecognizedExpertsList / pageSizeRecognizedExpertsList));
+                                                            }
+                                                        })}
                                                     />
                                                 </div>
                                             </div>
@@ -1161,12 +1281,19 @@ const ConsultScheduleListTable = () => {
                                                             fetchCnsutExpertsData();
                                                         }}
                                                     >
-                                                        검색
+                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
                                                     </button>
                                                 </div>
                                                 <div className="datatables">
                                                     <DataTable
                                                         className="table-hover whitespace-nowrap"
+                                                        withTableBorder={true}
+                                                        withColumnBorders
+                                                        striped
+                                                        highlightOnHover
                                                         records={expertsList}
                                                         noRecordsText="등록된 데이터가 없습니다."
                                                         columns={[
@@ -1202,15 +1329,20 @@ const ConsultScheduleListTable = () => {
                                                                 ),
                                                             },
                                                         ]}
-                                                        highlightOnHover
                                                         totalRecords={totalRecordsExpertsList}
                                                         recordsPerPage={pageSizeExpertsList}
                                                         page={pageExpertsList}
                                                         onPageChange={(p) => setPageExpertsList(p)}
-                                                        onRecordsPerPageChange={setPageSizeExpertsList}
-                                                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                        minHeight={200}
-                                                        withTableBorder={true}
+                                                        minHeight={250}
+                                                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
+                                                        paginationWithEdges
+                                                        paginationActiveBackgroundColor="blue"
+                                                        getPaginationControlProps={(control) => ({
+                                                            onClick: () => {
+                                                                if (control === 'first') setPageExpertsList(1);
+                                                                else if (control === 'last') setPageExpertsList(Math.ceil(totalRecordsExpertsList / pageSizeExpertsList));
+                                                            }
+                                                        })}
                                                     />
                                                 </div>
                                             </div>
@@ -1304,13 +1436,20 @@ const ConsultScheduleListTable = () => {
                                                             fetchCnsutCompListData();
                                                         }}
                                                     >
-                                                        검색
+                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
                                                     </button>
                                                 </div>
                                                 {/* <div className="border rounded"> */}
                                                 <div className="datatables">
                                                     <DataTable
                                                         className="table-hover whitespace-nowrap"
+                                                        withTableBorder={true}
+                                                        withColumnBorders
+                                                        striped
+                                                        highlightOnHover
                                                         records={cnsutCompList}
                                                         noRecordsText="등록된 데이터가 없습니다."
                                                         columns={[
@@ -1338,15 +1477,20 @@ const ConsultScheduleListTable = () => {
                                                                 ),
                                                             },
                                                         ]}
-                                                        highlightOnHover
                                                         totalRecords={totalRecordsCnsutCompList}
                                                         recordsPerPage={pageSizeCnsutCompList}
                                                         page={pageCnsutCompList}
                                                         onPageChange={(p) => setPageCnsutCompList(p)}
-                                                        onRecordsPerPageChange={setPageSizeCnsutCompList}
-                                                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                        minHeight={200}
-                                                        withTableBorder={true}
+                                                        minHeight={250}
+                                                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
+                                                        paginationWithEdges
+                                                        paginationActiveBackgroundColor="blue"
+                                                        getPaginationControlProps={(control) => ({
+                                                            onClick: () => {
+                                                                if (control === 'first') setPageCnsutCompList(1);
+                                                                else if (control === 'last') setPageCnsutCompList(Math.ceil(totalRecordsCnsutCompList / pageSizeCnsutCompList));
+                                                            }
+                                                        })}
                                                     />
                                                 </div>
                                             </div>
@@ -1393,17 +1537,21 @@ const ConsultScheduleListTable = () => {
                                     <>
                                         <div className="space-y-6 py-10">
                                             <div>
-                                                <h3 className="font-bold mb-2">자문주제 선택하기</h3>
-                                                <div className="flex justify-end mb-2">
+                                                <h3 className="font-bold mb-4 text-2xl text-center">자문주제 선택하기</h3>
+                                                {/* <div className="flex justify-end mb-2">
                                                     <select className="form-select w-24 mr-2">
                                                         <option>전체</option>
                                                     </select>
                                                     <input type="text" className="form-input w-40" placeholder="Search..." />
-                                                </div>
+                                                </div> */}
                                                 {/* <div className="border rounded"> */}
                                                 <div className="datatables">
                                                     <DataTable
                                                         className="table-hover whitespace-nowrap"
+                                                        withTableBorder={true}
+                                                        withColumnBorders
+                                                        striped
+                                                        highlightOnHover
                                                         records={selectCompCnstList}
                                                         noRecordsText="등록된 데이터가 없습니다."
                                                         columns={[
@@ -1415,7 +1563,7 @@ const ConsultScheduleListTable = () => {
                                                             },
                                                             {
                                                                 accessor: 'applicationTitle',
-                                                                title: '기업 이름',
+                                                                title: '자문 주제',
                                                                 sortable: false,
                                                                 textAlign: 'center',
                                                             },
@@ -1431,15 +1579,20 @@ const ConsultScheduleListTable = () => {
                                                                 ),
                                                             },
                                                         ]}
-                                                        highlightOnHover
                                                         totalRecords={totalRecordsSelectCompCnstList}
                                                         recordsPerPage={pageSizeSelectCompCnstList}
                                                         page={pageSelectCompCnstList}
                                                         onPageChange={(p) => setPageSelectCompCnstList(p)}
-                                                        onRecordsPerPageChange={setPageSizeSelectCompCnstList}
-                                                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                        minHeight={200}
-                                                        withTableBorder={true}
+                                                        minHeight={250}
+                                                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
+                                                        paginationWithEdges
+                                                        paginationActiveBackgroundColor="blue"
+                                                        getPaginationControlProps={(control) => ({
+                                                            onClick: () => {
+                                                                if (control === 'first') setPageSelectCompCnstList(1);
+                                                                else if (control === 'last') setPageSelectCompCnstList(Math.ceil(totalRecordsSelectCompCnstList / pageSizeSelectCompCnstList));
+                                                            }
+                                                        })}
                                                     />
                                                 </div>
                                             </div>

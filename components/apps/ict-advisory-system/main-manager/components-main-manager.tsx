@@ -204,6 +204,9 @@ const MainManagerListTable = () => {
                                     <input type="text" className="form-input rounded-md" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
 
                                     <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md">
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
                                         검색
                                     </button>
                                 </div>

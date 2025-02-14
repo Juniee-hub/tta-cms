@@ -13,6 +13,14 @@ import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { Admins } from '@/types/advisorySystem/types';
 import { GetAdminsRequestDTO, CreateAdminTransferRequestDTO } from '@/types/advisorySystem/parameters';
 
+const defaultFilters = {
+    adminId: "",
+    department: "",
+    phoneNumber: "",
+}
+
+let fixedFilters = defaultFilters;
+let fixedFiltersTarget = defaultFilters;
 
 const ManagerListTable = () => {
     const [page, setPage] = useState(1);
@@ -55,19 +63,13 @@ const ManagerListTable = () => {
     const [targetSearch, setTargetSearch] = useState('');
 
 
-    const fetchAdminsData = async (searchType = searchtype, keyword = search) => {
+    const fetchAdminsData = async () => {
         let reqDTO: GetAdminsRequestDTO = {
-            adminId: null,
-            department: null,
-            phoneNumber: null,
+            adminId: fixedFilters.adminId || null,
+            department: fixedFilters.department || null,
+            phoneNumber: fixedFilters.phoneNumber || null,
         };
         
-        if (keyword === null) {
-            setSearchType(null);
-        } else {
-            reqDTO[searchType] = keyword;
-        }
-
         try {
             const response = await postGetAdmins(reqDTO, page-1, pageSize);
             setAdmins(response.content);
@@ -79,9 +81,9 @@ const ManagerListTable = () => {
 
     const fetchAdminsDataTarget = async (searchType = targetSearchType, keyword = targetSearch) => {
         let reqDTO: GetAdminsRequestDTO = {
-            adminId: null,
-            department: null,
-            phoneNumber: null,
+            adminId: fixedFiltersTarget.adminId || null,
+            department: fixedFiltersTarget.department || null,
+            phoneNumber: fixedFiltersTarget.phoneNumber || null,
         };
         
         if (keyword === null) {
@@ -128,6 +130,92 @@ const ManagerListTable = () => {
         setTargetAdmin(null);
     }
 
+    // 메인 검색 필터
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+
+    const handleSearch = () => {
+        fixedFilters = {
+            adminId: filters.adminId,
+            department: filters.department,
+            phoneNumber: filters.phoneNumber,
+        };
+
+        setPage(1);
+        setSelectedAdmin(null);
+        fetchAdminsData();
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+    
+    // 필터 초기화
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        setPage(1);
+    };
+    
+    // // 필터나 페이지 변경 시 API 호출
+    // useEffect(() => {
+    //     fetchAdminsData();
+    // }, []);
+
+    useEffect(() => {
+        fetchAdminsData();
+        if (resetfilters) {
+            setResetfilters(false);
+        }
+    }, [page, resetfilters]);
+
+
+    // 이관할 관리자 검색 필터
+    const [resetfiltersTarget, setResetfiltersTarget] = useState(false);
+    const [showFiltersTarget, setShowFiltersTarget] = useState(true);
+    const [filtersTarget, setFiltersTarget] = useState(defaultFilters);
+
+    const handleSearchTarget = () => {
+        fixedFiltersTarget = {
+            adminId: filtersTarget.adminId,
+            department: filtersTarget.department,
+            phoneNumber: filtersTarget.phoneNumber,
+        };
+
+        setTargetPage(1);
+        setTargetSearch(targetSearch);
+        setTargetAdmin(null);
+        fetchAdminsDataTarget();
+    };
+
+    const handleKeyPressTarget = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter' && modal) {
+            handleSearchTarget();
+        }
+    };
+    
+    // 필터 초기화
+    const resetFiltersTarget = () => {
+        setFiltersTarget(defaultFilters);
+        setResetfiltersTarget(true);
+        setTargetPage(1);
+    };
+    
+    // 필터나 페이지 변경 시 API 호출
+    useEffect(() => {
+        fetchAdminsDataTarget();
+    }, []);
+
+    useEffect(() => {
+        fetchAdminsDataTarget();
+        setResetfiltersTarget(false);
+    }, [targetPage, resetfiltersTarget]);
+
+
     useEffect(() => {
         fetchAdminsData();
     }, [page]);
@@ -147,58 +235,91 @@ const ManagerListTable = () => {
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        <select
-                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                            value={searchtype}
-                            onChange={(e) => setSearchType(e.target.value)}
-                        >
-                            {cols.map((col, i) => (
-                                <option key={i} value={col.accessor}>
-                                    {col.title}
-                                </option>
-                            ))}
-                        </select>
+                <div className="mb-4 flex flex-wrap gap-4">
+                    <button
+                        type="button"
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                    </button>
 
-                        <div className="w-full">
-                            <div className="flex">
-                                <input 
-                                    type="text" 
-                                    className="form-input rounded-md" 
-                                    placeholder="검색어 입력" 
-                                    value={search} 
-                                    onChange={(e) => setSearch(e.target.value)} 
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                            setPage(1);
-                                            setSearch(search);
-                                            fetchAdminsData();
-                                            setSelectedAdmin(null);
-                                        }
-                                    }}
-                                />
+                    {showFilters && (
+                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">아이디</label>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1"
+                                        value={filters.adminId || ""}
+                                        onChange={(e) => setFilters({ ...filters, adminId: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="아이디 검색어 입력"
+                                    />
+                                </div>
 
-                                <button 
-                                    type="button" 
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                    onClick={() => {
-                                        setPage(1);
-                                        setSearch(search);
-                                        fetchAdminsData();
-                                        setSelectedAdmin(null);
-                                    }}
-                                >
-                                    검색
-                                </button>
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">부서명</label>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1"
+                                        value={filters.department || ""}
+                                        onChange={(e) => setFilters({ ...filters, department: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="부서명 검색어 입력"
+                                    />
+                                </div>
+
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">연락처</label>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1"
+                                        value={filters.phoneNumber || ""}
+                                        onChange={(e) => setFilters({ ...filters, phoneNumber: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="연락처 검색어 입력"
+                                    />
+                                </div>
+
+                                <div className="flex justify-end gap-2 mt-4">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-danger"
+                                        onClick={resetFilters}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleSearch}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    )}
                 </div>
 
                 <div className="datatables">
                     <DataTable<Admins>
                         className="table-hover whitespace-nowrap"
+                        withTableBorder={true}
+                        withColumnBorders
+                        striped
+                        highlightOnHover
                         records={admins}
                         noRecordsText="등록된 데이터가 없습니다."
                         columns={[
@@ -258,17 +379,22 @@ const ManagerListTable = () => {
                                 ),
                             },
                         ]}
-                        highlightOnHover
                         totalRecords={totalRecords}
                         recordsPerPage={pageSize}
                         page={page}
-                        onPageChange={(p) => setPage(p)}
-                        onRecordsPerPageChange={setPageSize}
-                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                        sortStatus={sortStatus}
-                        onSortStatusChange={setSortStatus}
-                        minHeight={200}
-                        withTableBorder={true}
+                        onPageChange={setPage}
+                        minHeight={250}
+                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
+                        paginationWithEdges
+                        paginationActiveBackgroundColor="blue"
+                        getPaginationControlProps={(control) => ({
+                            onClick: () => {
+                                if (control === 'first') setPage(1);
+                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
+                                else if (control === 'previous') setPage(page - 1);
+                                else if (control === 'next') setPage(page + 1);
+                            }
+                        })}
                     />
                 </div>
                 <div className="mb-4 flex items-center justify-end gap-2">
@@ -307,65 +433,101 @@ const ManagerListTable = () => {
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                         <div className="flex items-center justify-center py-5 dark:bg-[#121c2c]">
-                                            <h1 className="text-center text-xl font-bold">관리자문 내역 이관</h1>
+                                            <h1 className="text-center text-3xl font-bold">관리자 이관</h1>
                                         </div>
                                         <div className="mb-8 flex items-center gap-2">
-                                            <h1 className="text-base">현재 관리자</h1>
-                                            <div className="rounded border bg-gray-200 px-32 py-0.5 text-center text-base font-bold">{selectedAdmin?.name}</div>
+                                            <h1 className="text-base">현재 관리자 : </h1>
+                                            {/* <div className="rounded border bg-gray-200 px-32 py-0.5 text-center text-base font-bold">{selectedAdmin?.name}</div> */}
+                                            <div className="px-5 py-0.5 text-center text-base font-bold">{selectedAdmin?.name}</div>
                                         </div>
                                         <h1 className="mb-4 text-center text-xl font-bold">이관할 관리자 선택</h1>
                                         <>
-                                            <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                                                <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                                <select
-                                                    className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                                    value={searchtype}
-                                                    onChange={(e) => setSearchType(e.target.value)}
+                                            <div className="mb-4 flex flex-wrap gap-4">
+                                                <button
+                                                    type="button"
+                                                    className={`btn ${showFiltersTarget ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                                                    onClick={() => setShowFiltersTarget(!showFiltersTarget)}
                                                 >
-                                                    {cols.map((col, i) => (
-                                                        <option key={i} value={col.accessor}>
-                                                            {col.title}
-                                                        </option>
-                                                    ))}
-                                                </select>
+                                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                                    </svg>
+                                                    {showFiltersTarget ? '검색 필터 숨기기' : '검색 필터 표시'}
+                                                </button>
 
-                                                <div className="w-full">
-                                                    <div className="flex">
-                                                        <input 
-                                                            type="text" 
-                                                            className="form-input rounded-md" 
-                                                            placeholder="검색어 입력" 
-                                                            value={targetSearch} 
-                                                            onChange={(e) => setTargetSearch(e.target.value)} 
-                                                            onKeyDown={(e) => {
-                                                                if (e.key === 'Enter') {
-                                                                    setTargetPage(1);
-                                                                    setTargetSearch(search);
-                                                                    fetchAdminsDataTarget();
-                                                                    setTargetAdmin(null);
-                                                                }
-                                                            }}
-                                                        />
+                                                {showFiltersTarget && (
+                                                    <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                                                        <div className="flex flex-col gap-4">
+                                                            <div className="flex items-center">
+                                                                <label className="w-32 text-sm font-medium">아이디</label>
+                                                                <input
+                                                                    type="text"
+                                                                    className="form-input flex-1"
+                                                                    value={filtersTarget.adminId}
+                                                                    onChange={(e) => setFiltersTarget({ ...filtersTarget, adminId: e.target.value })}
+                                                                    onKeyPress={handleKeyPressTarget}
+                                                                    placeholder="아이디 검색어 입력"
+                                                                />
+                                                            </div>
 
-                                                        <button 
-                                                            type="button" 
-                                                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                                            onClick={() => {
-                                                                setTargetPage(1);
-                                                                setTargetSearch(search);
-                                                                fetchAdminsDataTarget();
-                                                                setTargetAdmin(null);
-                                                            }}
-                                                        >
-                                                            검색
-                                                        </button>
+                                                            <div className="flex items-center">
+                                                                <label className="w-32 text-sm font-medium">부서명</label>
+                                                                <input
+                                                                    type="text"
+                                                                    className="form-input flex-1"
+                                                                    value={filtersTarget.department}
+                                                                    onChange={(e) => setFiltersTarget({ ...filtersTarget, department: e.target.value })}
+                                                                    onKeyPress={handleKeyPressTarget}
+                                                                    placeholder="부서명 검색어 입력"
+                                                                />
+                                                            </div>
+
+                                                            <div className="flex items-center">
+                                                                <label className="w-32 text-sm font-medium">연락처</label>
+                                                                <input
+                                                                    type="text"
+                                                                    className="form-input flex-1"
+                                                                    value={filtersTarget.phoneNumber}
+                                                                    onChange={(e) => setFiltersTarget({ ...filtersTarget, phoneNumber: e.target.value })}
+                                                                    onKeyPress={handleKeyPressTarget}
+                                                                    placeholder="연락처 검색어 입력"
+                                                                />
+                                                            </div>
+
+                                                            <div className="flex justify-end gap-2 mt-4">
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-outline-danger"
+                                                                    onClick={resetFiltersTarget}
+                                                                >
+                                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                                                    </svg>
+                                                                    초기화
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-primary"
+                                                                    onClick={handleSearchTarget}
+                                                                >
+                                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                                                    </svg>
+                                                                    검색
+                                                                </button>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                </div>
+                                                )}
                                             </div>
+
+
                                             <div className="datatables">
                                                 <DataTable<Admins>
                                                     className="table-hover whitespace-nowrap"
+                                                    withTableBorder={true}
+                                                    withColumnBorders
+                                                    striped
+                                                    highlightOnHover
                                                     records={targetAdmins}
                                                     noRecordsText="등록된 데이터가 없습니다."
                                                     columns={[
@@ -425,17 +587,22 @@ const ManagerListTable = () => {
                                                             ),
                                                         },
                                                     ]}
-                                                    highlightOnHover
                                                     totalRecords={targetTotalRecords}
                                                     recordsPerPage={targetPageSize}
                                                     page={targetPage}
-                                                    onPageChange={(p) => setTargetPage(p)}
-                                                    onRecordsPerPageChange={setTargetPageSize}
-                                                    recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                    sortStatus={targetSortStatus}
-                                                    onSortStatusChange={setTargetSortStatus}
-                                                    minHeight={200}
-                                                    withTableBorder={true}
+                                                    onPageChange={setTargetPage}
+                                                    minHeight={250}
+                                                    paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
+                                                    paginationWithEdges
+                                                    paginationActiveBackgroundColor="blue"
+                                                    getPaginationControlProps={(control) => ({
+                                                        onClick: () => {
+                                                            if (control === 'first') setPage(1);
+                                                            else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
+                                                            else if (control === 'previous') setPage(page - 1);
+                                                            else if (control === 'next') setPage(page + 1);
+                                                        }
+                                                    })}
                                                 />
                                             </div>
                                         </>

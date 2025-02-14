@@ -1,4 +1,4 @@
-import RejectionManagerListTable from '@/components/apps/ict-advisory-system/rejection-manager/components-rejectio-manager';
+import RejectionManagerListTable from '@/components/apps/ict-advisory-system/rejection-manager/components-rejection-manager';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {

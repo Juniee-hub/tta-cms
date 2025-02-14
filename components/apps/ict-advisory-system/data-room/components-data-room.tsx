@@ -25,7 +25,7 @@ const menuTabs = [
     },
     {
         label: '표준동영상',
-        mainCate: '368'
+        mainCate: '366'
     },
     {
         label: '표준해설서',
@@ -77,6 +77,13 @@ const defaultLinkFormData : GetRepositoryLinkResponse = {
     url: '',
 }
 
+const defaultFilters = {
+    searchType: cols[0].accessor,
+    keyword: '',
+}
+
+let fixedFilters = defaultFilters;
+
 const DataRoomListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
@@ -86,8 +93,6 @@ const DataRoomListTable = () => {
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [recordsData, setRecordsData] = useState<DataRoom[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
-    const [search, setSearch] = useState('');
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
     const [tabName, setTabName] = useState<string>('');
 
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
@@ -105,6 +110,7 @@ const DataRoomListTable = () => {
     const [linkFormData, setLinkFormData] = useState<GetRepositoryLinkResponse>(defaultLinkFormData);
 
     const [mainCateId, setMainCateId] = useState<number>(Number(menuTabs[0].mainCate));
+    const [mainCateCEId, setMainCateCEId] = useState<number>(Number(menuTabs[0].mainCate)); // create, edit
     const [subCateId, setSubCateId] = useState<number | null>(null);
     
     const [mainCodeInfos, setMainCodeInfos] = useState<GetCodeInfosResponse>([]);
@@ -126,25 +132,29 @@ const DataRoomListTable = () => {
         postCreateRepository, postUpdateRepository
     } = useApiAdvisorySystem();
 
-    const fetchGetDataRoom = async (searchType: string|null = searchtype, keyword: string|null = search, mainCate: number = mainCateId) => {
-        if (keyword === '') {
-            keyword = null;
-            searchType = null;
-        }
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+
+    const [resetfilters, setResetfilters] = useState(false);
+
+    const fetchGetDataRoom = async (mainCate: number = mainCateId) => {
 
         const request = {
             siteCodeId: 4,
             boardType: 15,
-            mainCate: mainCate,
+            mainCate: Number(menuTabs[activeTab].mainCate),
             subCate: subCateId || null,
-            searchType: searchType,
-            keyword: keyword,
+            searchType: fixedFilters.searchType,
+            keyword: fixedFilters.keyword,
         }
 
-        const response = await postGetDataRoom(request, page-1, pageSize);
-        console.log(response, "response");
-        setRecordsData(response.content);
-        setTotalRecords(response.totalElements);
+        try {
+            const response = await postGetDataRoom(request, page-1, pageSize);
+            setRecordsData(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.log(error, "error");
+        }
     }
 
     const fetchGetRepositoryLink = async () => {
@@ -153,8 +163,12 @@ const DataRoomListTable = () => {
             boardType: 15,
             mainCate: Number(menuTabs[activeTab].mainCate),
         });
-        console.log(response, "response");
-        setLinkFormData(response);
+
+        try {
+            setLinkFormData(response);
+        } catch (error) {
+            console.log(error, "error");
+        }
     }
 
     const fetchUpdateRepositoryLink = async (boardId: number, url: string) => {
@@ -162,37 +176,45 @@ const DataRoomListTable = () => {
             boardId: boardId,
             url: url,
         });
-        fetchGetRepositoryLink();
-        console.log(response, "response");
+
+        try {
+            fetchGetRepositoryLink();
+        } catch (error) {
+            console.log(error, "error");
+        }
     }
-
-
-
 
     const fetchGetDataRoomDetail = async (boardId: number) => {
         const request = {
             boardId: boardId,
         }
-        const response = await postGetDataRoomDetail(request);
-        console.log(response, "response");
-        setFormData(response as GetDataRoomDetailResponse & UpdateRepositoryRequestDTO);
-        setMainCateId(response.mainCate);
-        setSubCateId(response.subCate);
-        setModal2(true);
+        try {
+            const response = await postGetDataRoomDetail(request);
+            setFormData(response as GetDataRoomDetailResponse & UpdateRepositoryRequestDTO);
+            // setMainCateId(response.mainCate);
+            setSubCateId(response.subCate);
+            setModal2(true);
+        } catch (error) {
+            console.log(error, "error");
+        }
     }
 
     const fetchGetCodeInfos = async (upCodeId: number, type: string) => {
         const request = {   
             upCodeId: upCodeId,
         }
-        const response = await postGetCodeInfos(request);
-        console.log(11111111111111, response);
-        if (type === 'main') {
-            setMainCodeInfos(response.filter((item) => item.codeId === 366 || item.codeId === 367));
-        } else {
-            setSubCodeInfos(response);
+
+        try {
+            const response = await postGetCodeInfos(request);
+            if (type === 'main') {
+                setMainCodeInfos(response.filter((item) => item.codeId === 366 || item.codeId === 367));
+            } else {
+                setSubCodeInfos(response);
+            }
+            return response;
+        } catch (error) {
+            console.log(error, "error");
         }
-        return response;
     }
 
     const handleRowClick = (row: DataRoom) => {
@@ -214,7 +236,7 @@ const DataRoomListTable = () => {
         const request = {
             siteCodeId: 4,
             boardType: 15,
-            mainCate: Number(menuTabs[activeTab].mainCate),
+            mainCate: mainCateId,
             subCate: formData.subCate,
             publishedDate: formData.publishedDate,
             title: formData.title,
@@ -228,6 +250,8 @@ const DataRoomListTable = () => {
         } catch (error) {
             console.log(error, "error");
         }
+        handleResetForm();
+        fetchGetDataRoom();
     }
 
     
@@ -252,22 +276,19 @@ const DataRoomListTable = () => {
         } catch (error) {
             console.log(error, "error");
         }
-        
+        handleResetForm();
+        fetchGetDataRoom();
     }
 
     
     const handleCreate = () => {
-        setModal2(false);
         fetchCreateRepository();
-        handleResetForm();
-        fetchGetDataRoom();
+        setModal2(false);
     }
     
     const handleUpdate = () => {
-        setModal2(false);
         fetchUpdateRepository();
-        handleResetForm();
-        fetchGetDataRoom();
+        setModal2(false);
     }
 
 
@@ -279,19 +300,53 @@ const DataRoomListTable = () => {
         setAttachedFiles([]);
         setImageFiles([]);
         setIsEditing(false);
-        setMainCateId(Number(menuTabs[0].mainCate));
+        // setMainCateId(Number(menuTabs[0].mainCate));
         setSubCateId(0);
     };
 
+    const handleSearch = () => {
+        fixedFilters = filters;
+        fetchGetDataRoom();
+
+        setPage(1);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+    
+    // 필터 초기화
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        handleSearch();
+        setResetfilters(true);
+        setPage(1);
+    };
+
+    // 필터나 페이지 변경 시 API 호출
+    useEffect(() => {
+        if (resetfilters) {
+            setResetfilters(false);
+        }
+    }, [resetfilters]);
+
 
     useEffect(() => {
+        resetFilters();
+        setMainCateId(Number(menuTabs[activeTab].mainCate));
+    }, [activeTab]);
 
+    useEffect(() => {
         setSubCateId(null);
+        fixedFilters = defaultFilters;
         
         if (activeTab === 0) {
-            fetchGetDataRoom(searchtype, search, 367);
+            fetchGetDataRoom(367);
         } else if (activeTab === 1) {
-            fetchGetDataRoom(searchtype, search, 366);
+            fetchGetDataRoom(366);
         } else {
             fetchGetRepositoryLink();
         }
@@ -299,7 +354,7 @@ const DataRoomListTable = () => {
         // 표준인포그래픽, 표준동영상 세부분류 조회
         if (activeTab === 0) { // 표준인포그래픽
             fetchGetCodeInfos(371, 'sub');
-
+            
         } else if (activeTab === 1) { // 표준동영상
             fetchGetCodeInfos(368, 'sub');
         }
@@ -332,6 +387,10 @@ const DataRoomListTable = () => {
     }, [isEditing]);
 
     useEffect(() => {
+        fetchGetCodeInfos(365, 'main');
+    }, []);
+
+    useEffect(() => {
         if (mainCateId == 366) {
             fetchGetCodeInfos(368, 'sub');
         } else if (mainCateId == 367) {
@@ -345,8 +404,6 @@ const DataRoomListTable = () => {
     useEffect(() => {
         setFiles([...attachedFiles, ...imageFiles]);
     }, [attachedFiles, imageFiles]);
-
-    
 
 
     // useEffect(() => {
@@ -374,71 +431,8 @@ const DataRoomListTable = () => {
         <>
             <div className="panel mt-6">
                 <>
-                    {(activeTab === 0 || activeTab === 1) && (
-                        <>
-                            {/* <h1 className='text-base text-red-500 mb-4'>*선택된 탭의 세부분류가 선택지로 표출</h1> */}
-                            <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                                <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                    <select
-                                        className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                        value={subCateId || ''}
-                                        onChange={(e) => {
-                                            setSubCateId(Number(e.target.value));
-                                        }}
-                                    >
-                                        <option value="">세부 분류</option>
-                                        {subCodeInfos.map((info) => (
-                                            <option key={info.codeId} value={info.codeId}>
-                                                {info.codeNameKr}
-                                            </option>
-                                        ))}
-                                    </select>
-
-                                    <select
-                                        className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                        value={searchtype}
-                                        onChange={(e) => {
-                                            setSearchType(e.target.value);
-                                        }}
-                                    >
-                                        {cols.map((col, i) => (
-                                            <option key={i} value={col.accessor}>
-                                                {col.title}
-                                            </option>
-                                        ))}
-                                    </select>
-
-                                    <div className="w-full">
-                                        <div className="flex">
-                                            <input 
-                                                type="text" 
-                                                className="form-input rounded-md" 
-                                                placeholder="검색어 입력" 
-                                                value={search} 
-                                                onChange={(e) => setSearch(e.target.value)} 
-                                                onKeyDown={(e) => {
-                                                    if (e.key === 'Enter') {
-                                                        setPage(1);
-                                                        fetchGetDataRoom(searchtype, search);
-                                                    }
-                                                }}
-                                            />
-                                            <button 
-                                                type="button" 
-                                                className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                                onClick={() => { setPage(1); fetchGetDataRoom(searchtype, search); }}
-                                            >
-                                                검색
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </>
-                    )}
-
                     <TabGroup className="panel" onChange={(index) => setActiveTab(index)}>
-                        <div className="overflow-x-auto">
+                        <div className="overflow-x-auto margin-top">
                             <TabList className="mt-3 flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
                                 {menuTabs.map((item, i) => (
                                     <Tab as={Fragment} key={`tab-ict-${i}`}>
@@ -457,6 +451,72 @@ const DataRoomListTable = () => {
 
                         <TabPanels>
                             <TabPanel>
+                                <div className="mb-4 flex flex-wrap gap-4 mt-6">
+                                    <button
+                                        type="button"
+                                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                                        onClick={() => setShowFilters(!showFilters)}
+                                    >
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                        </svg>
+                                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                                    </button>
+
+                                    {showFilters && (
+                                        <div className="w-full bg-white dark:bg-gray-800 rounded-lg shadow-md">
+                                            <div className="p-6 space-y-6">
+                                                <div className="flex flex-col gap-4">
+                                                    <div className="flex items-center">
+                                                        <label className="w-32 text-sm font-medium">검색 조건</label>
+                                                        <select
+                                                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                                            value={filters.searchType}
+                                                            onChange={(e) => setFilters({ ...filters, searchType: e.target.value })}
+                                                        >
+                                                            {cols.map((col, i) => (
+                                                                <option key={i} value={col.accessor}>
+                                                                    {col.title}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                        <input
+                                                            type="text"
+                                                            className="form-input flex-1"
+                                                            value={filters.keyword}
+                                                            onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                                                            onKeyPress={handleKeyPress}
+                                                            placeholder="검색어 입력"
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <div className="flex justify-end gap-3 pt-4">
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-outline-danger px-6 py-2 rounded-lg flex items-center gap-2"
+                                                        onClick={resetFilters}
+                                                    >
+                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                                        </svg>
+                                                        초기화
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-primary px-6 py-2 rounded-lg flex items-center gap-2"
+                                                        onClick={handleSearch}
+                                                    >
+                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                                        </svg>
+                                                        검색
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
                                 <div className="datatables">
                                     <DataTable<DataRoom>
                                         className="table-hover whitespace-nowrap"
@@ -538,6 +598,72 @@ const DataRoomListTable = () => {
                             </TabPanel>
 
                             <TabPanel>
+                                <div className="mb-4 flex flex-wrap gap-4 mt-6">
+                                    <button
+                                        type="button"
+                                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                                        onClick={() => setShowFilters(!showFilters)}
+                                    >
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                        </svg>
+                                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                                    </button>
+
+                                    {showFilters && (
+                                        <div className="w-full bg-white dark:bg-gray-800 rounded-lg shadow-md">
+                                            <div className="p-6 space-y-6">
+                                                <div className="flex flex-col gap-4">
+                                                    <div className="flex items-center">
+                                                        <label className="w-32 text-sm font-medium">검색 조건</label>
+                                                        <select
+                                                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                                            value={filters.searchType}
+                                                            onChange={(e) => setFilters({ ...filters, searchType: e.target.value })}
+                                                        >
+                                                            {cols.map((col, i) => (
+                                                                <option key={i} value={col.accessor}>
+                                                                    {col.title}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                        <input
+                                                            type="text"
+                                                            className="form-input flex-1"
+                                                            value={filters.keyword}
+                                                            onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                                                            onKeyPress={handleKeyPress}
+                                                            placeholder="검색어 입력"
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <div className="flex justify-end gap-3 pt-4">
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-outline-danger px-6 py-2 rounded-lg flex items-center gap-2"
+                                                        onClick={resetFilters}
+                                                    >
+                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                                        </svg>
+                                                        초기화
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-primary px-6 py-2 rounded-lg flex items-center gap-2"
+                                                        onClick={handleSearch}
+                                                    >
+                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                                        </svg>
+                                                        검색
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
                                 <div className="datatables">
                                     <DataTable<DataRoom>
                                         className="table-hover whitespace-nowrap"
@@ -755,9 +881,9 @@ const DataRoomListTable = () => {
                                         <form className="py-10">
                                             <>
                                                 {isEditing ? (
-                                                    <h1 className="mt-6 text-center text-2xl font-bold">자료실 수정</h1>
+                                                    <h1 className="mt-6 mb-6 text-center text-2xl font-bold">자료실 수정</h1>
                                                 ) : (
-                                                    <h1 className="mt-6 text-center text-2xl font-bold">자료실 등록</h1>
+                                                    <h1 className="mt-6 mb-6 text-center text-2xl font-bold">자료실 등록</h1>
                                                 )}
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <div className='flex gap-10'>
@@ -771,7 +897,6 @@ const DataRoomListTable = () => {
                                                             className="form-select w-40" 
                                                             value={!isEditing ? menuTabs[activeTab].mainCate : mainCateId} 
                                                             onChange={(e) => {
-                                                                setMainCateId(Number(e.target.value));
                                                                 setFormData(prev => ({ ...prev, 'mainCate': Number(e.target.value) }));
                                                             }}
                                                             disabled={!isEditing}
@@ -783,6 +908,11 @@ const DataRoomListTable = () => {
                                                                 </option>
                                                             ))}
                                                         </select>
+                                                    </div>
+                                                </div>
+
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                    <div className='flex gap-10'>
                                                         <div className="w-24 shrink-0 sm:w-20 flex items-center font-bold">
                                                             세부구분
                                                         </div>
@@ -1036,9 +1166,6 @@ const DataRoomListTable = () => {
                                                 </div>
 
                                                 <div className="mb-4 mt-6 flex items-center justify-center gap-2">
-                                                    <button type="button" className="btn btn-outline-dark text-nowrap" onClick={handleResetForm}>
-                                                        취소
-                                                    </button>
                                                     {isEditing ? (
                                                         <button type="button" className="btn btn-primary text-nowrap" onClick={handleUpdate}>
                                                             수정
@@ -1048,6 +1175,9 @@ const DataRoomListTable = () => {
                                                             등록
                                                         </button>
                                                     )}
+                                                    <button type="button" className="btn btn-outline-dark text-nowrap" onClick={handleResetForm}>
+                                                        취소
+                                                    </button>
                                                 </div>
                                             </>
                                         </form>

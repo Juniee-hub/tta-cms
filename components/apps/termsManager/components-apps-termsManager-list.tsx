@@ -504,7 +504,7 @@ const TermsManagerListTable = () => {
                                                                 }
                                                             }}
                                                             config={{
-                                                                HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/cnsut/web-editor',
+                                                                HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
                                                                 ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
                                                             }}
                                                         />

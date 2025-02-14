@@ -197,7 +197,7 @@ const RoadmapStrategyMapList = () => {
     useEffect(() => {
         fetchRoadmaps(page);
         fetchMainCodeList();
-    }, [page]);
+    }, [page, pageSize]);
 
 
     const handleEditClick = () => {
@@ -284,7 +284,7 @@ const RoadmapStrategyMapList = () => {
 
                     <div className="flex items-center gap-4">
                         <div className="flex items-center gap-2">
-                            <select
+                            {/* <select
                                 className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-[80px] h-10 px-2 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark text-left pl-5"
                                 value={pageSize}
                                 onChange={(e) => {
@@ -298,7 +298,7 @@ const RoadmapStrategyMapList = () => {
                                         {size}
                                     </option>
                                 ))}
-                            </select>
+                            </select> */}
 
                             <select
                                 className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-[120px] h-10 px-2 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"

@@ -62,7 +62,10 @@ import {
     GetMailTemplatesResponse,
     GetAdminInfoResponse,
     GetContentsResponse,
-    GetContentResponse
+    GetContentResponse,
+    GetFAQResponse,
+    GetQnAsResponse,
+    GetQnAResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -159,6 +162,17 @@ import {
     DeleteFAQsRequest,
     UpdateFAQsRequest,
     GetContentRequestDTO,
+    GetCnsutsAppStatisticsRequestDTO,
+    CnsutsExcelRequestDTO,
+    DownloadCnsutsRequest,
+    DownloadCompRsltsRequest,
+    DownloadSurveyResponseRequest,
+    DownloadExpertRsltsRequest,
+    GetFAQRequest,
+    GetQnARequest,
+    DeleteQnARequest,
+    CreateQnARequest,
+    UpdateQnARequest,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -238,9 +252,9 @@ export const useApiAdvisorySystem = () => {
         return postData<GetExpertAppResponse>(url, request);
     };
 
-    const postGetAllMainCate = async (request: GetAllMainCateRequestDTO): Promise<GetAllMainCateResponse> => {
+    const postGetAllMainCate = async (request: GetAllMainCateRequestDTO): Promise<GetAllMainCateResponse[]> => {
         const url = `/api/v1/cnsut/cms/experts/get-all-main-cate`;
-        return postData<GetAllMainCateResponse>(url, request);
+        return postData<GetAllMainCateResponse[]>(url, request);
     };
 
     const postUpdateExpertStatus = async (request: UpdateExpertStatusRequestDTO): Promise<any> => {
@@ -334,7 +348,7 @@ export const useApiAdvisorySystem = () => {
     // 자문관리-신청자문관리
     const postDownloadCnsutUnitExcel = async (request: CnsutIdRequestDTO): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/consultations/download-cnsuts-unit-excel`;
-        return postData<Blob>(url, request);
+        return postDataBlob<Blob>(url, request);
     };
 
     const postGetCnsutAppDetail = async (request: CnsutIdRequestDTO): Promise<GetCnsutAppDetailResponse> => {
@@ -347,9 +361,14 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
+    const postDownloadCnsutExcel = async (request: CnsutsExcelRequestDTO): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/consultations/download-cnsuts-excel`;
+        return postDataBlob<Blob>(url, request);
+    };
+
     const postDownloadCnsutCompExcel = async (request: CnsutIdRequestDTO): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/consultations/download-cnsuts-comp-excel`;
-        return postData<Blob>(url, request);
+        return postDataBlob<Blob>(url, request);
     };
 
     const postGetCnsutCompDetail = async (request: CnsutIdRequestDTO): Promise<GetCnsutCompDetailResponse> => {
@@ -418,22 +437,22 @@ export const useApiAdvisorySystem = () => {
 
     const postDownloadExpertsResultExcel = async (request: CnsutRsltRequestDTO): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/consultations/download-experts-rslt-excel`;
-        return postData<Blob>(url, request);
+        return postDataBlob<Blob>(url, request);
     };
 
-    const postGetCnsutExpertsRslt = async (request: CnsutRsltRequestDTO): Promise<CnsutExpertsResultResponse> => {
+    const postGetCnsutExpertsRslt = async (request: CnsutRsltRequestDTO): Promise<CnsutExpertsResultResponse[]> => {
         const url = `/api/v1/cnsut/cms/consultations/get-experts-cnsut-rslt`;
-        return postData<CnsutExpertsResultResponse>(url, request);
+        return postData<CnsutExpertsResultResponse[]>(url, request);
     };
 
     const getDownloadCnsutExpertsRsltFile = async (fileid: number): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/consultations/file/download/${fileid}`;
-        return getData<Blob>(url);
+        return postDataBlob<Blob>(url, {fileid: fileid});
     };
 
     const postDownloadCnsutExpertsCertification = async (request: CnsutIdRequestDTO): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/consultations/file/download-certification`;
-        return postData<Blob>(url, request);
+        return postDataBlob<Blob>(url, request);
     };
 
     const postUpdateExpertsCnsutStatus = async (request: ExpertRsltIdRequestDTO): Promise<any[]> => {
@@ -443,12 +462,12 @@ export const useApiAdvisorySystem = () => {
 
     const postDownloadCompRsltExcel = async (request: CnsutRsltRequestDTO): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/consultations/download-comp-rslt-excel`;
-        return postData<Blob>(url, request);
+        return postDataBlob<Blob>(url, request);
     };
 
-    const postGetCnsutCompRslt = async (request: CnsutRsltRequestDTO): Promise<CnsutExpertsResultResponse> => {
+    const postGetCnsutCompRslt = async (request: CnsutRsltRequestDTO): Promise<CnsutExpertsResultResponse[]> => {
         const url = `/api/v1/cnsut/cms/consultations/get-comp-cnsut-rslt`;
-        return postData<CnsutExpertsResultResponse>(url, request);
+        return postData<CnsutExpertsResultResponse[]>(url, request);
     };
 
     const postUpdateCompCnsutStatus = async (request: CorpRsltIdRequestDTO): Promise<any[]> => {
@@ -476,7 +495,7 @@ export const useApiAdvisorySystem = () => {
         return postData<GetCnsutChangeManagerResponse>(url, request);
     };
 
-    const postGetCnsutsAppStatistics = async (request: GetCnsutAppRequestDTO): Promise<GetCnsutsAppStatisticsResponse> => {
+    const postGetCnsutsAppStatistics = async (request: GetCnsutsAppStatisticsRequestDTO): Promise<GetCnsutsAppStatisticsResponse> => {
         const url = `/api/v1/cnsut/cms/consultations/get-cnsuts-app-statistics`;
         return postData<GetCnsutsAppStatisticsResponse>(url, request);
     };
@@ -489,7 +508,7 @@ export const useApiAdvisorySystem = () => {
     // 자문관리-중단자문관리
     const postDownloadInterruptionCnsutExcel = async (request: GetInterruptionCnsutRequestDTO): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/consultations/download-interruption-cnsuts-excel`;
-        return postData<Blob>(url, request);
+        return postDataBlob<Blob>(url, request);
     };
 
     const postGetInterruptionCnsut = async (request: GetInterruptionCnsutRequestDTO, page = 0, size = 20): Promise<GetInterruptionCnsutResponse> => {
@@ -866,7 +885,7 @@ export const useApiAdvisorySystem = () => {
 
     const postDownloadUnsubscribeMembersExcel = async (request: GetUnsubscribeMembersRequestDTO): Promise<Blob> => {
         const url = `/api/v1/cnsut/cms/mail/download-excel`;
-        return postData<Blob>(url, request);
+        return postDataBlob<Blob>(url, request);
     };
 
     const postGetMailTemplates = async (request: GetMailTemplatesRequestDTO, page = 0, size = 20): Promise<GetMailTemplatesResponse> => {
@@ -916,6 +935,11 @@ export const useApiAdvisorySystem = () => {
         return postData<GetFAQsResponse>(url, request);
     };
 
+    const postGetFAQ = async (request: GetFAQRequest): Promise<GetFAQResponse> => {
+        const url = `/api/v1/cnsut/cms/boards/get-faq`;
+        return postData<GetFAQResponse>(url, request);
+    };
+
     const postCreateFAQs = async (request: CreateFAQsRequest): Promise<any> => {
         const url = `/api/v1/cnsut/cms/boards/create-faq`;
         return postData<any>(url, request);
@@ -931,11 +955,71 @@ export const useApiAdvisorySystem = () => {
         return postData<any>(url, request);
     };
 
-    const postGetQnAs = async (request: GetQnAsRequest, page = 0, size = 20): Promise<GetFAQsResponse> => {
+    // 상담/메일관리 - QnA관리
+    const postGetQnAs = async (request: GetQnAsRequest, page = 0, size = 20): Promise<GetQnAsResponse> => {
         const url = `/api/v1/cnsut/cms/boards/get-qnas?page=${page}&size=${size}`;
-        return postData<GetFAQsResponse>(url, request);
+        return postData<GetQnAsResponse>(url, request);
     };
 
+    const postGetQnA = async (request: GetQnARequest): Promise<GetQnAResponse> => {
+        const url = `/api/v1/cnsut/cms/boards/get-qna`;
+        return postData<GetQnAResponse>(url, request);
+    };
+
+    const postCreateQnA = async (request: CreateQnARequest, files: File[]): Promise<any> => {
+        const formData = createFormData(files, request, 'files');
+        const url = `/api/v1/cnsut/cms/boards/create-qna-answer`;
+        return postData<any>(url, formData, 'multipart/form-data');
+    };
+
+    const postUpdateQnA = async (request: UpdateQnARequest, files: File[]): Promise<any> => {
+        const formData = createFormData(files, request, 'files');
+        const url = `/api/v1/cnsut/cms/boards/update-qna-answer`;
+        return postData<any>(url, formData, 'multipart/form-data');
+    };
+
+    const postDeleteQnA = async (request: DeleteQnARequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/boards/delete-qna-answer`;
+        return postData<any>(url, request);
+    };  
+
+    const postDownloadQnAs = async (request: GetQnAsRequest): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/boards/download-qna-excel`;
+        return postDataBlob<Blob>(url, request);
+    };
+
+    // 자문관리 > 데이터관리
+    const postDownloadComps = async (): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/data/download-comps`;
+        return postDataBlob<Blob>(url, {});
+    };
+
+    const postDownloadExperts = async (): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/data/download-experts`;
+        return postDataBlob<Blob>(url, {});
+    };
+
+    const postDownloadCompRslts = async (request: DownloadCompRsltsRequest): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/data/download-comp-rslts`;
+        return postDataBlob<Blob>(url, request);
+    };
+
+    const postDownloadExpertRslts = async (request: DownloadExpertRsltsRequest): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/data/download-expert-rslts`;
+        return postDataBlob<Blob>(url, request);
+    };
+
+    const postDownloadSurveyResponse = async (request: DownloadSurveyResponseRequest): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/data/download-survey-response`;
+        return postDataBlob<Blob>(url, request);
+    };
+
+    const postDownloadCnsuts = async (request: DownloadCnsutsRequest): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/data/download-cnsuts`;
+        return postDataBlob<Blob>(url, request);
+    };
+
+    
     return {
         getImageFile,
         postGetComps,
@@ -970,6 +1054,7 @@ export const useApiAdvisorySystem = () => {
         postDownloadCnsutUnitExcel,
         postGetCnsutAppDetail,
         postUpdateCnsutStatus,
+        postDownloadCnsutExcel,
         postDownloadCnsutCompExcel,
         postGetCnsutCompDetail,
         postGetAdminManagers,
@@ -1066,12 +1151,24 @@ export const useApiAdvisorySystem = () => {
         postGetCnsutsAppStatistics,
         postGetRegionStatistics,
         postGetFAQs,
+        postGetFAQ,
         postCreateFAQs,
         postUpdateFAQs,
         postDeleteFAQs,
         postGetQnAs,
+        postGetQnA,
+        postCreateQnA,
+        postUpdateQnA,
+        postDeleteQnA,
+        postDownloadQnAs,
         postGetMailTemplates,
         getAdminInfo,
         getAdminInfos,
+        postDownloadComps,
+        postDownloadExperts,
+        postDownloadCompRslts,
+        postDownloadExpertRslts,
+        postDownloadSurveyResponse,
+        postDownloadCnsuts,
     };
 };

@@ -14,8 +14,14 @@ import { useSelector } from 'react-redux';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetCompManagersResponse, CompManagers, GetCompManagerResponse, GetChangeManagerResponse } from '@/types/advisorySystem/types';
-import { GetCompManagersRequestDTO, GetCompManagerRequestDTO, UpdateCompManagerStatusRequestDTO, DownloadExcelCompManagerRequestDTO } from '@/types/advisorySystem/parameters';
+import { GetCompManagersRequestDTO, GetCompManagerRequestDTO, UpdateCompManagerStatusRequestDTO, DownloadExcelCompManagerRequestDTO, CompManagerMemberId } from '@/types/advisorySystem/parameters';
 
+const defaultFilters = {
+    name: '',
+    department: '',
+};
+
+let fixedFilters = defaultFilters;
 
 const ComponentsCorporateManager = () => {
     const [page, setPage] = useState(1);
@@ -23,8 +29,8 @@ const ComponentsCorporateManager = () => {
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [compManagers, setCompManagers] = useState<CompManagers[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
-    const [compManager, setCompManager] = useState<GetCompManagerResponse | null>(null);
-    const [checkedManagers, setCheckedManagers] = useState<[]>([]);
+    const [compManager, setCompManager] = useState<GetCompManagerResponse & GetChangeManagerResponse | null>(null);
+    const [checkedManagers, setCheckedManagers] = useState<CompManagerMemberId[]>([]);
 
     const [activePage1, setActivePage1] = useState(false);
     const [activePage2, setActivePage2] = useState(false);
@@ -48,18 +54,12 @@ const ComponentsCorporateManager = () => {
     const [search, setSearch] = useState('');
     const [rejectReason, setRejectReason] = useState('');
 
-    const fetchCompManagersData = async (searchType = searchtype, keyword = search) => {
+    const fetchCompManagersData = async () => {
         let reqDTO: GetCompManagersRequestDTO = {
-            name: null,
-            department: null,
+            name: fixedFilters.name || null,
+            department: fixedFilters.department || null,
         };
         
-        if (keyword === null) {
-            setSearchType(null);
-        } else {
-            reqDTO[searchType] = keyword;
-        }
-
         try {
             const response = await postGetCompManagers(reqDTO, page-1, pageSize);
             setCompManagers(response.content);
@@ -76,7 +76,7 @@ const ComponentsCorporateManager = () => {
         
         try {
             const response = await postGetCompManager(reqDTO);
-            setCompManager(response);
+            setCompManager(response as GetCompManagerResponse & GetChangeManagerResponse);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -89,24 +89,18 @@ const ComponentsCorporateManager = () => {
         
         try {
             const response = await postGetChangeManager(reqDTO);
-            setCompManager(response);
+            setCompManager(response as GetCompManagerResponse & GetChangeManagerResponse);
         } catch (error) {
             console.error('Error:', error);
         }
     }
 
-    const fetchCompManagerDownloadExcelData = async (searchType = searchtype, keyword = search) => {
+    const fetchCompManagerDownloadExcelData = async () => {
         let reqDTO: DownloadExcelCompManagerRequestDTO = {
-            name: null,
-            department: null,
+            name: fixedFilters.name || null,
+            department: fixedFilters.department || null,
             memberIds: checkedManagers,
         };
-
-        if (keyword === null) {
-            setSearchType(null);
-        } else {
-            reqDTO[searchType] = keyword;
-        }
 
         try {
             const response = await postCompManagerDownloadExcel(reqDTO);
@@ -133,20 +127,6 @@ const ComponentsCorporateManager = () => {
         
         try {
             const response = await postUpdateCompManagerStatus(reqDTO);
-            console.log('/api/v1/cnsut/cms/companies/update-manager-status response', response)
-            
-            // Blob 생성 (엑셀 파일 형식으로 변경)
-            const blob = new Blob([response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-            
-            // 다운로드 링크 생성
-            const link = document.createElement('a');
-            link.href = window.URL.createObjectURL(blob);
-            link.download = 'corporate_manager.xlsx'; // 파일 이름을 엑셀 파일에 맞게 수정
-
-            // 링크 클릭
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -205,9 +185,44 @@ const ComponentsCorporateManager = () => {
         await fetchCompManagerDownloadExcelData();
     }
 
+
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+
+    const handleSearch = () => {
+        fixedFilters = {
+            name: filters.name,
+            department: filters.department,
+        };
+
+        setPage(1);
+        setSearch(search);
+        setCheckedManagers([]);
+        fetchCompManagersData();
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+    
+    // 필터 초기화
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        setPage(1);
+    };
+
     useEffect(() => {
         fetchCompManagersData();
-    }, [page]);
+        if (resetfilters) {
+            setResetfilters(false);
+        }
+    }, [page, resetfilters]);
+
 
     useEffect(() => {
         setPage(1);
@@ -217,54 +232,72 @@ const ComponentsCorporateManager = () => {
         <div className="panel mt-6">
             {!activePage1 && !activePage2 && !activePage3 ? (
                 <>
-                    <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                        <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                            <select
-                                className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                value={searchtype}
-                                onChange={(e) => setSearchType(e.target.value)}
-                            >
-                                {cols.map((col, i) => (
-                                    <option key={i} value={col.accessor}>
-                                        {col.title}
-                                    </option>
-                                ))}
-                            </select>
+                    <div className="mb-4 flex flex-wrap gap-4">
+                        <button
+                            type="button"
+                            className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                            onClick={() => setShowFilters(!showFilters)}
+                        >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                            </svg>
+                            {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                        </button>
 
-                            <div className="w-full">
-                                <div className="flex">
-                                    <input 
-                                        type="text" 
-                                        className="form-input rounded-md" 
-                                        placeholder="검색어 입력" 
-                                        value={search} 
-                                        onChange={(e) => setSearch(e.target.value)} 
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter') {
-                                                setPage(1);
-                                                setSearch(search);
-                                                fetchCompManagersData();
-                                                setCheckedManagers([]);
-                                            }
-                                        }}
-                                    />
+                        {showFilters && (
+                            <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                                <div className="flex flex-col gap-4">
+                                    <div className="flex items-center">
+                                        <label className="w-32 text-sm font-medium">담당자명</label>
+                                        <input
+                                            type="text"
+                                            className="form-input flex-1"
+                                            value={filters.name}
+                                            onChange={(e) => setFilters({ ...filters, name: e.target.value })}
+                                            onKeyPress={handleKeyPress}
+                                            placeholder="담당자명 검색어 입력"
+                                        />
+                                    </div>
 
-                                    <button 
-                                        type="button" 
-                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                        onClick={() => {
-                                            setPage(1);
-                                            setSearch(search);
-                                            fetchCompManagersData();
-                                            setCheckedManagers([]);
-                                        }}
-                                    >
-                                        검색
-                                    </button>
+                                    <div className="flex items-center">
+                                        <label className="w-32 text-sm font-medium">소속부서</label>
+                                        <input
+                                            type="text"
+                                            className="form-input flex-1"
+                                            value={filters.department}
+                                            onChange={(e) => setFilters({ ...filters, department: e.target.value })}
+                                            onKeyPress={handleKeyPress}
+                                            placeholder="소속부서 검색어 입력"
+                                        />
+                                    </div>
+
+                                    <div className="flex justify-end gap-2 mt-4">
+                                        <button
+                                            type="button"
+                                            className="btn btn-outline-danger"
+                                            onClick={resetFilters}
+                                        >
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
+                                            초기화
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="btn btn-primary"
+                                            onClick={handleSearch}
+                                        >
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                            </svg>
+                                            검색
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        )}
                     </div>
+
                     <div className="mb-4 flex items-center justify-end gap-2">
                         <button type="button" className="btn btn-success text-nowrap text-white" onClick={handleDownload}>
                             다운로드
@@ -274,6 +307,10 @@ const ComponentsCorporateManager = () => {
                     <div className="datatables">
                         <DataTable<CompManagers>
                             className="table-hover whitespace-nowrap"
+                            withTableBorder={true}
+                            withColumnBorders
+                            striped
+                            highlightOnHover
                             records={compManagers}
                             noRecordsText="등록된 데이터가 없습니다."
                             columns={[
@@ -312,7 +349,6 @@ const ComponentsCorporateManager = () => {
                                             {row.statusNm}
                                         </div>
                                     )
-                                    // hidden: hideCols.includes('activate'),
                                 },
                                 {
                                     accessor: 'updatedDate',
@@ -324,14 +360,12 @@ const ComponentsCorporateManager = () => {
                                             {row.updatedDate.split("T")[0]}
                                         </div>
                                     ),
-                                    // hidden: hideCols.includes('activate'),
                                 },
                                 {
                                     accessor: 'activate',
                                     title: '선택',
-                                    width: 75,
+                                    width: 50,
                                     textAlign: 'center',
-                                    // hidden: hideCols.includes('activate'),
                                     render: (row) => (
                                         <div className="flex items-center justify-center">
                                             <input 
@@ -351,17 +385,22 @@ const ComponentsCorporateManager = () => {
 
                                 },
                             ]}
-                            highlightOnHover
                             totalRecords={totalRecords}
                             recordsPerPage={pageSize}
                             page={page}
-                            onPageChange={(p) => setPage(p)}
-                            onRecordsPerPageChange={setPageSize}
-                            recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                            sortStatus={sortStatus}
-                            onSortStatusChange={setSortStatus}
-                            minHeight={200}
-                            withTableBorder={true}
+                            onPageChange={setPage}
+                            minHeight={250}
+                            paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
+                            paginationWithEdges
+                            paginationActiveBackgroundColor="blue"
+                            getPaginationControlProps={(control) => ({
+                                onClick: () => {
+                                    if (control === 'first') setPage(1);
+                                    else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
+                                    else if (control === 'previous') setPage(page - 1);
+                                    else if (control === 'next') setPage(page + 1);
+                                }
+                            })}
                         />
                     </div>
                 </>
@@ -429,10 +468,10 @@ const ComponentsCorporateManager = () => {
                                     <button className="btn btn-primary w-full text-nowrap sm:w-auto" onClick={() => handleUpdateChangeManagerStatus(296)}>
                                         승인
                                     </button>
-                                    <button className="btn btn-primary w-full text-nowrap sm:w-auto" onClick={() => setModal1(true)}>
+                                    <button className="btn btn-danger w-full text-nowrap sm:w-auto" onClick={() => setModal1(true)}>
                                         반려
                                     </button>
-                                    <button className="btn btn-dark w-full text-nowrap sm:w-auto" onClick={handleInitCompManager}>목록</button>
+                                    <button className="btn btn-outline-dark w-full text-nowrap sm:w-auto" onClick={handleInitCompManager}>목록</button>
                                 </div>
                             ) : compManager?.statusNm === '활동정지' ? (
                                 <div className="flex flex-col justify-end gap-2 sm:flex-row sm:gap-4">
@@ -448,7 +487,16 @@ const ComponentsCorporateManager = () => {
                                 </div>
                             ) : (
                                 <div className="flex flex-col justify-end gap-2 sm:flex-row sm:gap-4">
-                                    <button className="btn btn-primary w-full text-nowrap sm:w-auto" onClick={() => (compManager?.statusNm === '활동중' ? setModal1(true) : setActivePage1(false))}>
+                                    <button className="btn btn-danger w-full text-nowrap sm:w-auto" onClick={() => {
+                                        if (compManager?.statusNm === '활동중') {
+                                            setModal1(true);
+                                        } else if (compManager?.statusNm === '활동중지신청') {
+                                            handleUpdateCompManagerStatus(359);
+                                            setActivePage1(false);
+                                        } else  {
+                                        setActivePage1(false);
+                                        }
+                                    }}>
                                         활동중지
                                     </button>
                                     <button className="btn btn-dark w-full text-nowrap sm:w-auto" onClick={handleInitCompManager}>

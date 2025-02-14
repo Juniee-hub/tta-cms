@@ -1,14 +1,14 @@
 /// 회원관리 - 기업
 export interface GetCompsRequestDTO {
-    compName: null;
-    compNum: null;
-    name: null;
-    username: null;
+    compName: string | null;
+    compNum: string | null;
+    name: string | null;
+    username: string | null;
     notApproveFlag: string | null;
 }
 
 export interface DownloadExcelRequestDTO extends GetCompsRequestDTO {
-    compList: [];
+    compList: number[];
 }
 
 export interface GetCompIdRequestDTO {
@@ -18,7 +18,7 @@ export interface GetCompIdRequestDTO {
 export interface UpdateCompStatusRequestDTO {
     compId: number;
     status: number;
-    rejectReason: string;
+    rejectReason: string | null;
 }
 
 /// 회원관리 - 기업 담당자
@@ -76,14 +76,14 @@ export interface UpdateExpertAdditionalInfoRequestDTO extends GetExpertIdRequest
 }
 
 export interface DownloadExcelExpertRequestDTO extends GetExpertsRequestDTO {
-    expertList: [];
+    expertList: string[];
 }
 
 /// 회원관리 - 관리자
 export interface GetAdminsRequestDTO {
-    adminId: string;
-    department: string;
-    phoneNumber: string;
+    adminId: string | null;
+    department: string | null;
+    phoneNumber: string | null;
 }
 
 export interface CreateAdminTransferRequestDTO {
@@ -101,8 +101,8 @@ export interface GetUserInfoAuditLogsRequestDTO {
 // 자문관리-자문일정
 export interface GetSchedulesRequestDTO {
     adminId: string;
-    year: string;
-    month: string;
+    year: number;
+    month: number;
 }
 
 export interface GetSchedulesDetailRequestDTO {
@@ -136,6 +136,10 @@ export interface GetCnsutAppRequestDTO {
     cnsutDate: string;
 }
 
+export interface GetCnsutsAppStatisticsRequestDTO {
+    cnsutDate: string;
+}
+
 export interface CateLists {
     mainCateId: number;
     subCateId: number;
@@ -154,6 +158,13 @@ export interface GetSchedulesStatisticsRequestDTO {
 // 자문관리-신청자문관리
 export interface CnsutIdRequestDTO {
     cnsutId: number;
+}
+
+export interface CnsutsExcelRequestDTO {
+    compName: string;
+    applicationTitle: string;
+    adminName: string;
+    cnsutDate: string;
 }
 
 export interface UpdateCnsutStatusRequestDTO {
@@ -612,6 +623,10 @@ export interface GetFAQsRequest {
     title: string;
 }
 
+export interface GetFAQRequest {
+    boardId: number;
+}
+
 export interface CreateFAQsRequest {
     title: string;
     content: string;
@@ -630,8 +645,48 @@ export interface DeleteFAQsRequest {
 }
 
 export interface GetQnAsRequest {
-    processStatus: number;
-    qnaType: number;
+    processStatus: string | number;
+    qnaType: string | number;
     title: string;
     creator: string;
+}
+
+export interface GetQnARequest {
+    boardId: number;
+}
+
+export interface CreateQnARequest {
+    boardId: number;
+    answer: string;
+}
+
+export interface UpdateQnARequest {
+    answerId: number;
+    answer: string;
+    deleteFileIds: number[];
+}
+
+export interface DeleteQnARequest {
+    answerId: number;
+}
+
+export interface DownloadCompRsltsRequest {
+    startDate: string;
+    endDate: string;
+}
+
+export interface DownloadExpertRsltsRequest {
+    startDate: string;
+    endDate: string;
+}
+
+export interface DownloadCnsutsRequest {
+    startDate: string;
+    endDate: string;
+}
+
+export interface DownloadSurveyResponseRequest {
+    startDate: string;
+    endDate: string;
+    id: number;
 }

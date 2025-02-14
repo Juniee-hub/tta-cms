@@ -14,6 +14,31 @@ import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetCompsResponse, Pageable, Comps, GetCompLogResponse, CompLog, GetCompAppResponse } from '@/types/advisorySystem/types';
 import { GetCompsRequestDTO, DownloadExcelRequestDTO, GetCompIdRequestDTO, UpdateCompStatusRequestDTO } from '@/types/advisorySystem/parameters';
 
+const defaultStats = {
+    seoul: 0, busan: 0, daegu: 0, incheon: 0, gwangju: 0, daejeon: 0, ulsan: 0, sejong: 0,
+    gyeonggi: 0, gangwon: 0, chungbuk: 0, chungnam: 0, jeonbuk: 0, jeonnam: 0,
+    gyeongbuk: 0, gyeongnam: 0, jeju: 0, total: 0
+};
+
+const StatsRegionName = {
+    seoul: '서울', busan: '부산', daegu: '대구', 
+    incheon: '인천', gwangju: '광주', daejeon: '대전', 
+    ulsan: '울산', sejong: '세종', gyeonggi: '경기', 
+    gangwon: '강원', chungbuk: '충북', chungnam: '충남', 
+    jeonbuk: '전북', jeonnam: '전남', gyeongbuk: '경북', 
+    gyeongnam: '경남', jeju: '제주', total: '총계'
+}
+
+const defaultFilters = {
+    compName: '',
+    name: '',
+    username: '',
+    compNum: '',
+    notApproveFlag: '',
+}
+
+// 필터에 검색어 입력만하고, 페이지 변경 시 문제가 생김 --> 고정 필터 추가
+let fixedFilters = defaultFilters;
 
 const EnterpriseListTable = () => {
     const [page, setPage] = useState(1);
@@ -21,7 +46,7 @@ const EnterpriseListTable = () => {
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [comps, setComps] = useState<Comps[]>([]);
-    const [checkedComps, setCheckedComps] = useState<[]>([]);
+    const [checkedComps, setCheckedComps] = useState<number[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
     
     const [logPage, setLogPage] = useState(1);
@@ -30,18 +55,14 @@ const EnterpriseListTable = () => {
     const [compLog, setCompLog] = useState<CompLog[]>([]);
     const [totalRecordsLog, setTotalRecordsLog] = useState(0);
     
-    const [compApp, setCompApp] = useState<GetCompAppResponse[]>([]);
+    const [compApp, setCompApp] = useState<GetCompAppResponse>();
 
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
     const [selectedCompany, setSelectedCompany] = useState<Comps | null>(null);
     const [showDetails, setShowDetails] = useState(false);
     const [modal, setModal] = useState(false);
     const [modal2, setModal2] = useState(false);
     
-    const { postGetComps, postGetCompLog, postGetCompApp, postUpdateCompStatus, postCompDownloadExcel } = useApiAdvisorySystem();
+    const { postGetComps, postGetCompLog, postGetCompApp, postUpdateCompStatus, postCompDownloadExcel, postGetRegionStatistics } = useApiAdvisorySystem();
     
     const cols = [
         { accessor: 'compName', title: '기업명' },
@@ -50,27 +71,32 @@ const EnterpriseListTable = () => {
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
     const [search, setSearch] = useState('');
 
-    const [rejectReason, setRejectReason] = useState('');
+    const [rejectReason, setRejectReason] = useState<string>('');
+    const [regionStatistics, setRegionStatistics] = useState<any>(defaultStats);
 
-    const fetchCompsData = async (searchType = searchtype, keyword = search) => {
+    const fetchCompsData = async () => {
+
         let reqDTO: GetCompsRequestDTO = {
-            compName: null,
-            compNum: null,
-            name: null,
-            username: null,
-            notApproveFlag: notApproveFlag,
+            compName: fixedFilters.compName || null,
+            compNum: fixedFilters.compNum || null,
+            name: fixedFilters.name || null,
+            username: fixedFilters.username || null,
+            notApproveFlag: notApproveFlag || null,
         };
         
-        if (keyword === null) {
-            setSearchType(null);
-        } else {
-            reqDTO[searchType] = keyword;
-        }
-
         try {
             const response = await postGetComps(reqDTO, page-1, pageSize);
             setComps(response.content);
             setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchRegionStatistics = async () => {
+        try {
+            const response = await postGetRegionStatistics();
+            setRegionStatistics(response);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -112,7 +138,7 @@ const EnterpriseListTable = () => {
         }
     }
 
-    const updateCompAppStatus = async (compId:number, status:number, rejectReason?:string) => {
+    const updateCompAppStatus = async (compId:number, status:number, rejectReason?:string | null) => {
         const reqDTO: UpdateCompStatusRequestDTO = {
             compId: compId,
             status: status,
@@ -126,21 +152,15 @@ const EnterpriseListTable = () => {
         }
     }
 
-    const fetchCompDownloadExcelData = async (searchType = searchtype, keyword = search) => {
+    const fetchCompDownloadExcelData = async () => {
         let reqDTO: DownloadExcelRequestDTO = {
-            name: null,
-            userId: null,
-            cnsutAreas: null,
-            currentWorkplace: null,
-            notApproveFlag: notApproveFlag,
+            compName: fixedFilters.compName || null,
+            name: fixedFilters.name || null,
+            username: fixedFilters.username || null,
+            compNum: fixedFilters.compNum || null,
+            notApproveFlag: fixedFilters.notApproveFlag || null,
             compList: checkedComps,
         };
-
-        if (keyword === null) {
-            setSearchType(null);
-        } else {
-            reqDTO[searchType] = keyword;
-        }
 
         try {
             const response = await postCompDownloadExcel(reqDTO);
@@ -148,7 +168,7 @@ const EnterpriseListTable = () => {
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '기업.xlsx'; // 다운로드할 파일 이름
+            a.download = '기업 목록.xlsx'; // 다운로드할 파일 이름
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -177,9 +197,11 @@ const EnterpriseListTable = () => {
         setLogPageSize(LOG_PAGE_SIZES[0]);
     };
 
-    const handleUpdateCompAppStatus = async (status:number, rejectReason:any=null) => {
-        await updateCompAppStatus(selectedCompany?.compId, status, rejectReason);
-        setRejectReason("");
+    const handleUpdateCompAppStatus = async (status:number, rejectReason:string | null) => {
+        if (selectedCompany) {
+            await updateCompAppStatus(selectedCompany.compId, status, rejectReason);
+        }
+        setRejectReason('');
         fetchCompsData();
         setShowDetails(false);
         setSelectedCompany(null);
@@ -188,6 +210,53 @@ const EnterpriseListTable = () => {
     const handleDownload = async () => {
         await fetchCompDownloadExcelData();
     }
+
+
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+
+
+    const handleSearch = () => {
+        fixedFilters = {
+            compName: filters.compName,
+            compNum: filters.compNum,
+            name: filters.name,
+            username: filters.username,
+            notApproveFlag: filters.notApproveFlag,
+        };
+
+        setPage(1);
+        setSearch(search);
+        setCheckedComps([]);
+        fetchCompsData();
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+    
+    // 필터 초기화
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        setPage(1);
+    };
+    
+    // 필터나 페이지 변경 시 API 호출
+    useEffect(() => {
+        fetchRegionStatistics();
+    }, []);
+
+    useEffect(() => {
+        fetchCompsData();
+        if (resetfilters) {
+            setResetfilters(false);
+        }
+    }, [page, resetfilters]);
 
     useEffect(() => {
         fetchCompsData();
@@ -214,54 +283,72 @@ const EnterpriseListTable = () => {
             {!showDetails ? (
                 <div className="panel mt-6">
                     <>
-                        <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                            <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                <select
-                                    className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                    value={searchtype}
-                                    onChange={(e) => setSearchType(e.target.value)}
-                                >
-                                    {cols.map((col, i) => (
-                                        <option key={i} value={col.accessor}>
-                                            {col.title}
-                                        </option>
-                                    ))}
-                                </select>
+                        <div className="mb-4 flex flex-wrap gap-4">
+                            <button
+                                type="button"
+                                className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                                onClick={() => setShowFilters(!showFilters)}
+                            >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                </svg>
+                                {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                            </button>
 
-                                <div className="w-full">
-                                    <div className="flex">
-                                        <input 
-                                            type="text" 
-                                            className="form-input rounded-md" 
-                                            placeholder="검색어 입력" 
-                                            value={search} 
-                                            onChange={(e) => setSearch(e.target.value)} 
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter') {
-                                                    setPage(1);
-                                                    setSearch(search);
-                                                    fetchCompsData();
-                                                    setCheckedComps([]);
-                                                }
-                                            }}
-                                        />
+                            {showFilters && (
+                                <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                                    <div className="flex flex-col gap-4">
+                                        <div className="flex items-center">
+                                            <label className="w-32 text-sm font-medium">기업명</label>
+                                            <input
+                                                type="text"
+                                                className="form-input flex-1"
+                                                value={filters.compName}
+                                                onChange={(e) => setFilters({ ...filters, compName: e.target.value })}
+                                                onKeyPress={handleKeyPress}
+                                                placeholder="기업명 검색어 입력"
+                                            />
+                                        </div>
 
-                                        <button 
-                                            type="button" 
-                                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                            onClick={() => {
-                                                setPage(1);
-                                                setSearch(search);
-                                                fetchCompsData();
-                                                setCheckedComps([]);
-                                            }}
-                                        >
-                                            검색
-                                        </button>
+                                        <div className="flex items-center">
+                                            <label className="w-32 text-sm font-medium">사업자등록번호</label>
+                                            <input
+                                                type="text"
+                                                className="form-input flex-1"
+                                                value={filters.compNum}
+                                                onChange={(e) => setFilters({ ...filters, compNum: e.target.value })}
+                                                onKeyPress={handleKeyPress}
+                                                placeholder="사업자등록번호 검색어 입력"
+                                            />
+                                        </div>
+
+                                        <div className="flex justify-end gap-2 mt-4">
+                                            <button
+                                                type="button"
+                                                className="btn btn-outline-danger"
+                                                onClick={resetFilters}
+                                            >
+                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                                </svg>
+                                                초기화
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="btn btn-primary"
+                                                onClick={handleSearch}
+                                            >
+                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                                </svg>
+                                                검색
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            )}
                         </div>
+
                         <div className="mb-4 flex items-center justify-end gap-2">
                             <button 
                                 type="button" 
@@ -382,55 +469,25 @@ const EnterpriseListTable = () => {
                                     }
                                 })}
                             />
-                            <div className="overflow-x-auto mt-6">
-                                <button className='border rounded px-5 py-1 mb-4'>지역별 통계</button>
-                                <table className="min-w-full divide-y divide-gray-200 text-nowrap">
-                                    <thead>
-                                        <tr className="text-center">
-                                            <th className="px-4 py-2 border">서울</th>
-                                            <th className="px-4 py-2 border">부산</th>
-                                            <th className="px-4 py-2 border">대구</th>
-                                            <th className="px-4 py-2 border">인천</th>
-                                            <th className="px-4 py-2 border">광주</th>
-                                            <th className="px-4 py-2 border">대전</th>
-                                            <th className="px-4 py-2 border">울산</th>
-                                            <th className="px-4 py-2 border">세종</th>
-                                            <th className="px-4 py-2 border">경기</th>
-                                            <th className="px-4 py-2 border">강원</th>
-                                            <th className="px-4 py-2 border">충북</th>
-                                            <th className="px-4 py-2 border">충남</th>
-                                            <th className="px-4 py-2 border">경북</th>
-                                            <th className="px-4 py-2 border">경남</th>
-                                            <th className="px-4 py-2 border">전북</th>
-                                            <th className="px-4 py-2 border">전남</th>
-                                            <th className="px-4 py-2 border">제주</th>
-                                            <th className="px-4 py-2 border">합</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr className="text-center border-l border-r">
-                                            <td className="px-4 py-2 border">193</td>
-                                            <td className="px-4 py-2 border">12</td>
-                                            <td className="px-4 py-2 border">8</td>
-                                            <td className="px-4 py-2 border">13</td>
-                                            <td className="px-4 py-2 border">8</td>
-                                            <td className="px-4 py-2 border">27</td>
-                                            <td className="px-4 py-2 border">2</td>
-                                            <td className="px-4 py-2 border">6</td>
-                                            <td className="px-4 py-2 border">113</td>
-                                            <td className="px-4 py-2 border">5</td>
-                                            <td className="px-4 py-2 border">6</td>
-                                            <td className="px-4 py-2 border">3</td>
-                                            <td className="px-4 py-2 border">3</td>
-                                            <td className="px-4 py-2 border">5</td>
-                                            <td className="px-4 py-2 border">3</td>
-                                            <td className="px-4 py-2 border">2</td>
-                                            <td className="px-4 py-2 border">4</td>
-                                            <td className="px-4 py-2 border">413</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+                        </div>
+                        <div className="overflow-x-auto mt-6">
+                            <h1 className='text-lg font-bold px-0 py-8'>지역별 통계</h1>
+                            <table className="min-w-full divide-y divide-gray-200 text-nowrap">
+                                <thead>
+                                    <tr className="text-center">
+                                        {Object.keys(regionStatistics).map((region, index) => (
+                                            <th key={index} className="px-4 py-2 border">{StatsRegionName[region as keyof typeof StatsRegionName]}</th>
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr className="text-center border-l border-r">
+                                        {Object.values(regionStatistics).map((value, index) => (
+                                            <td key={index} className="px-4 py-2 border">{Number(value) || 0}</td>
+                                        ))}
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
 
                         <Transition appear show={modal} as={Fragment}>
@@ -457,7 +514,7 @@ const EnterpriseListTable = () => {
                                             leaveFrom="opacity-100 scale-100"
                                             leaveTo="opacity-0 scale-95"
                                         >
-                                            <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
+                                            <Dialog.Panel as="div" className="panel my-5 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 px-10 text-black dark:text-white-dark">
                                                 <div className="flex items-center justify-center py-5 dark:bg-[#121c2c]">
                                                     <h1 className="text-center text-xl font-bold">이력관리</h1>
                                                 </div>
@@ -468,8 +525,12 @@ const EnterpriseListTable = () => {
                                                         </div>
                                                     </div>
                                                     <div className="datatables">
-                                                        <DataTable
+                                                        <DataTable<CompLog>
                                                             className="table-hover whitespace-nowrap"
+                                                            withTableBorder={true}
+                                                            withColumnBorders
+                                                            striped
+                                                            highlightOnHover
                                                             records={compLog}
                                                             noRecordsText="등록된 데이터가 없습니다."
                                                             columns={[
@@ -514,13 +575,20 @@ const EnterpriseListTable = () => {
                                                             totalRecords={totalRecordsLog}
                                                             recordsPerPage={logPageSize}
                                                             page={logPage}
-                                                            onPageChange={(p) => setLogPage(p)}
+                                                            onPageChange={setLogPage}
                                                             onRecordsPerPageChange={setLogPageSize}
                                                             recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                            sortStatus={sortStatus}
-                                                            onSortStatusChange={setSortStatus}
-                                                            minHeight={200}
-                                                            withTableBorder={true}
+                                                            minHeight={250}
+                                                            paginationWithEdges
+                                                            paginationActiveBackgroundColor="blue"
+                                                            getPaginationControlProps={(control) => ({
+                                                                onClick: () => {
+                                                                    if (control === 'first') setPage(1);
+                                                                    else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
+                                                                    else if (control === 'previous') setPage(page - 1);
+                                                                    else if (control === 'next') setPage(page + 1);
+                                                                }
+                                                            })}
                                                         />
                                                     </div>
                                                 </>
@@ -633,7 +701,7 @@ const EnterpriseListTable = () => {
                                     </div>
                                     <div className="flex items-center">
                                         <label className="w-32">사업자등록증</label>
-                                        <input
+                                        {/* <input
                                             type="text"
                                             className="form-input flex-1"
                                             value={compApp?.fileName || ''}
@@ -650,7 +718,7 @@ const EnterpriseListTable = () => {
                                             <button className="btn btn-primary ml-2" disabled>
                                                 다운로드
                                             </button>
-                                        )}
+                                        )} */}
                                         <div className="flex-1 flex justify-center p-2">
                                             <Image
                                                 src="/assets/images/image-2.png"
@@ -750,7 +818,7 @@ const EnterpriseListTable = () => {
                                 }}>
                                     승인
                                 </button>
-                                <button type="button" className="btn btn-success text-nowrap text-white" onClick={() =>
+                                <button type="button" className="btn btn-danger text-nowrap text-white" onClick={() =>
                                     setModal2(true)
                                 }>
                                     반려
@@ -788,7 +856,7 @@ const EnterpriseListTable = () => {
                                                 <textarea
                                                     className="border rounded flex flex-col gap-3 sm:gap-4 py-6 sm:py-12 md:py-32 px-3 sm:px-4 text-sm sm:text-base form-input"
                                                     placeholder="반려사유를 입력하세요."
-                                                    value={rejectReason}
+                                                    value={rejectReason || ''}
                                                     onChange={(e) => setRejectReason(e.target.value)}
                                                 />
                                                 <div className="flex justify-center mt-4 sm:mt-6">

@@ -5,282 +5,417 @@ import IconCaretDown from '@/components/icon/icon-caret-down';
 import { IRootState } from '@/store';
 import sortBy from 'lodash/sortBy';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { useEffect, useState, Fragment, ReactNode } from 'react';
+import { useEffect, useState, Fragment, ReactNode, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { Dialog, Transition } from '@headlessui/react';
 import IconX from '@/components/icon/icon-x';
-
-interface TableRecord {
-    number: string;
-    processingStatus: string;
-    field: string;
-    title: string;
-    author: string;
-    registrationDate: string;
-    question?: {
-        projectName: string;
-        registrationDate: string;
-        author: string;
-        phone: string;
-        email: string;
-        content: string;
-        attachmentName: string;
-    };
-    answer?: {
-        registrationDate: string;
-        content: string;
-        attachmentName: string;
-    };
-}
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { CreateQnARequest, DeleteQnARequest, GetQnARequest, GetQnAsRequest, UpdateQnARequest } from '@/types/advisorySystem/parameters';
+import { GetQnAResponse, QnAs } from '@/types/advisorySystem/types';
+import { DEXT5Editor } from 'dext5editor-react';
+import IconPdf from '@/components/icon/icon-pdf';
 
 interface RegisterFormData {
-    version: string;
-    author: string;
-    date: string;
-    email: string;
-    phone: string;
-    title: string;
-    content: string;
-    attachment: string;
-    confirmNumber: string;
+    boardId: number;
+    answer: string;
 }
 
-const rowData = [
-    {
-        number: "번호",
-        processingStatus: "처리상태",
-        field: "분야",
-        title: "제목",
-        author: "작성자",
-        registrationDate: "등록일"
-    },
-    {
-        number: "번호",
-        processingStatus: "처리상태",
-        field: "분야",
-        title: "제목",
-        author: "작성자",
-        registrationDate: "등록일"
-    }, {
-        number: "번호",
-        processingStatus: "처리상태",
-        field: "분야",
-        title: "제목",
-        author: "작성자",
-        registrationDate: "등록일"
-    }, {
-        number: "번호",
-        processingStatus: "처리상태",
-        field: "분야",
-        title: "제목",
-        author: "작성자",
-        registrationDate: "등록일"
-    }, {
-        number: "번호",
-        processingStatus: "처리상태",
-        field: "분야",
-        title: "제목",
-        author: "작성자",
-        registrationDate: "등록일"
-    }, {
-        number: "번호",
-        processingStatus: "처리상태",
-        field: "분야",
-        title: "제목",
-        author: "작성자",
-        registrationDate: "등록일"
-    }, {
-        number: "번호",
-        processingStatus: "처리상태",
-        field: "분야",
-        title: "제목",
-        author: "작성자",
-        registrationDate: "등록일"
-    }, {
-        number: "번호",
-        processingStatus: "처리상태",
-        field: "분야",
-        title: "제목",
-        author: "작성자",
-        registrationDate: "등록일"
-    }, {
-        number: "번호",
-        processingStatus: "처리상태",
-        field: "분야",
-        title: "제목",
-        author: "작성자",
-        registrationDate: "등록일"
-    },
-];
+interface EditFormData {
+    answerId: number;
+    answer: string;
+    deleteFileIds: number[];
+}
 
+const processStatusList = [
+    { value: '', label: '전체' },
+    { value: '17', label: '답변완료' },
+    { value: '18', label: '답변대기' },
+]
+
+const qnaTypeList = [
+    { value: '', label: '전체' },
+    { value: '351', label: 'ICT 표준의 제품/서비스 적용' },
+    { value: '352', label: 'ICT 표준기술 및 동향파악' },
+    { value: '353', label: '보유 기술의 국내외 표준화' },
+    { value: '354', label: '표준특허 개발 및 대응' },
+    { value: '355', label: '자문 서비스 이용' },
+    { value: '356', label: '기타' },
+]
+
+const defaultFilters = {
+    processStatus: '',
+    qnaType: '',
+    title: '',
+    creator: '',
+}
+
+let fixedFilters: GetQnAsRequest = {
+    processStatus: '',
+    qnaType: '',
+    title: '',
+    creator: '',
+}
+
+// files 상태의 타입을 명시적으로 정의
+interface FileType {
+    fileName: string;
+    name: string;
+    fileId?: number;
+}
 
 const QnAManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-
-    // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'no'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
-    const [search, setSearch] = useState('');
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'no',
-        direction: 'asc',
-    });
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
+    const [recordsData, setRecordsData] = useState<QnAs[]>([]);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+    
+    const [formData, setFormData] = useState<GetQnAResponse>({} as GetQnAResponse);
+    const [files, setFiles] = useState<FileType[]>([]);
+    const [uploadFiles, setUploadFiles] = useState<File[]>([]);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [activeDeleteFile, setActiveDeleteFile] = useState(false);
+    const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
+
+    // show/hide
     const [modal, setModal] = useState(false);
-    const [selectedCompany, setSelectedCompany] = useState<TableRecord | null>(null);
     const [isReadOnly, setIsReadOnly] = useState(true);
     const [isEditMode, setIsEditMode] = useState(false);
     const [isAnswerEditing, setIsAnswerEditing] = useState(false);
+    const [registerFormData, setRegisterFormData] = useState<RegisterFormData>({} as RegisterFormData);
+    const [editFormData, setEditFormData] = useState<EditFormData>({} as EditFormData);
 
+    
+    const {
+        postGetQnAs,
+        postDownloadQnAs,
+        postGetQnA,
+        postCreateQnA,
+        postUpdateQnA,
+        postDeleteQnA,
+    } = useApiAdvisorySystem();
 
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
+    const fetchQnAsData = async () => {
+        let reqDTO: GetQnAsRequest = {
+            processStatus: fixedFilters.processStatus || '',
+            qnaType: fixedFilters.qnaType || '',
+            title: fixedFilters.title || '',
+            creator: fixedFilters.creator || '',
+        };
+
+        try {
+            const response = await postGetQnAs(reqDTO, page - 1, pageSize);
+            setRecordsData(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const downloadQnAs = async () => {
+        let reqDTO: GetQnAsRequest = {
+            processStatus: fixedFilters.processStatus || '',
+            qnaType: fixedFilters.qnaType || '',
+            title: fixedFilters.title || '',
+            creator: fixedFilters.creator || '',
+        };
+
+        try {
+            const response = await postDownloadQnAs(reqDTO);
+            const blob = new Blob([response], { type: 'application/octet-stream' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'QnA 리스트.xlsx';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const fetchQnAData = async (boardId: number) => {
+        let reqDTO: GetQnARequest = {
+            boardId: boardId,
+        };
+
+        try {
+            const response = await postGetQnA(reqDTO);
+            setFormData(response);
+            setFiles(response.files.length > 0 ? response.files.map((file) => ({
+                fileName: file.fileName,
+                name: file.fileName,
+                fileId: file.fileId
+            })) : []);
+            if (response.answerList.length > 0) {
+                editFormData.answerId = response.answerList[response.answerList.length - 1].answerId;
+            }
+            setModal(true);
+        } catch (error) {
+            setFormData({} as GetQnAResponse);
+            console.error('Error:', error);
+        }
+    }
+    
+    const postCreateQnAanswer = async () => {
+        const request: CreateQnARequest = {
+            boardId: registerFormData.boardId,
+            answer: registerFormData.answer,
+        };
+
+        try {
+            const response = await postCreateQnA(request, uploadFiles);
+            setModal(false);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const postUpdateQnAanswer = async () => {
+        const request: UpdateQnARequest = {
+            answerId: editFormData.answerId,
+            answer: editFormData.answer,
+            deleteFileIds: editFormData.deleteFileIds,
+        };
+
+        try {
+            const response = await postUpdateQnA(request, uploadFiles);
+            setModal(false);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    const postDeleteQnAanswer = async () => {
+        const request: DeleteQnARequest = {
+            answerId: editFormData.answerId,
+        };
+
+        try {
+            const response = await postDeleteQnA(request);
+            setModal(false);
+        } catch (error) {
+            console.error('Error:', error);
         }
     };
-    const [registerFormData, setRegisterFormData] = useState<RegisterFormData>({
-        version: '',
-        author: '',
-        date: '',
-        email: '',
-        phone: '',
-        title: '',
-        content: '',
-        attachment: '',
-        confirmNumber: ''
-    });
 
-    const [formData, setFormData] = useState({
-        question: {
-            projectName: '',
-            registrationDate: '',
-            author: '',
-            phone: '',
-            email: '',
-            content: '',
-            attachmentName: ''
-        },
-        answer: {
-            registrationDate: '',
-            content: '',
-            attachmentName: ''
-        }
-    });
-
-    const handleRegisterClick = () => {
-        setIsEditMode(false);
-        setRegisterFormData({
-            version: '',
-            author: '',
-            date: '',
-            email: '',
-            phone: '',
-            title: '',
-            content: '',
-            attachment: '',
-            confirmNumber: ''
-        });
-        setIsAnswerEditing(true);
-    };
-
-    const handleRowClick = (rowData) => {
-        setSelectedCompany(rowData);
+    const handleRowClick = (rowData: QnAs) => {
         setIsEditMode(true);
-        setIsReadOnly(true);
-        setFormData({
-            question: {
-                projectName: rowData.title || '',
-                registrationDate: '2024.09.29',
-                author: '김인수',
-                phone: '010-9999-8888',
-                email: 'ripefo@gmail.com',
-                content: '질문 내용 입력(텍 에디터)',
-                attachmentName: '첨부파일 이름'
-            },
-            answer: {
-                registrationDate: '2024.09.30',
-                content: '본문 작성에 넣어 니 표출',
-                attachmentName: '첨부파일 이름'
-            }
-        });
-        setModal(true);
+        fetchQnAData(rowData.boardId);
+        registerFormData.boardId = rowData.boardId;
     };
-
+    
+    const handleCreateQnA = () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('answerContent');
+        registerFormData.answer = editorContent;
+        
+        postCreateQnAanswer();
+        setIsEditMode(false);
+        setRegisterFormData({} as RegisterFormData);
+        setIsAnswerEditing(false);
+        fetchQnAsData();
+    };
+    
     const handleAnswerEdit = () => {
-        setIsAnswerEditing(true);
-        setFormData({
-            ...formData,
-            answer: {
-                ...formData.answer,
-                registrationDate: '등록예정일 선택',
-                content: '원하는 답변 입력(텍스트에디터)',
-                attachmentName: '파일찾기'
-            }
-        });
+        const editorContent = (window as any).DEXT5.getBodyValue('answerContent');
+        editFormData.answer = editorContent;
+        editFormData.deleteFileIds = deleteFileIds
+
+        postUpdateQnAanswer();
+        setFormData({} as GetQnAResponse);
+        setEditFormData({} as EditFormData);
+        setIsAnswerEditing(false);
+        fetchQnAsData();
+    };
+    
+    const handleAnswerDelete = () => {
+        postDeleteQnAanswer();
+        setFormData({} as GetQnAResponse);
+        setEditFormData({} as EditFormData);
+        setIsAnswerEditing(false);
+        fetchQnAsData();
     };
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-        const { id, value } = e.target;
-        setFormData((prev) => ({
-            ...prev,
-            [id]: value,
-        }));
+    // 파일 업로드 관련 함수들 추가
+    const handleUploadClick = () => {
+        if (fileInputRef.current) {
+            fileInputRef.current.click();
+        }
     };
 
-    const cols = [
-        { accessor: 'number', title: '번호' },
-        { accessor: 'name', title: '성명' },
-        { accessor: 'id', title: '아이디' },
-        { accessor: 'department_name', title: '부서명' },
-        { accessor: 'contact', title: '연락처' },
-        { accessor: 'selected', title: '선택' },
-    ];
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const selectedFiles = Array.from(e.target.files || []);
+        // File 객체 배열로 직접 설정
+        setUploadFiles(prevFiles => [...prevFiles, ...selectedFiles]);
+        
+        // 표시용 파일 목록 업데이트
+        setFiles(prevFiles => [...prevFiles, ...selectedFiles.map(file => ({
+            fileName: file.name,
+            name: file.name
+        }))]);
+        setActiveDeleteFile(true);
+    };
 
-    useEffect(() => {
+    const handleSetFileDeleteIds = (fileId: number | null, index: number) => {
+        if (fileId) {
+            setDeleteFileIds([...deleteFileIds, fileId]);
+        }
+        
+        // uploadFiles 배열에서도 해당 파일 제거
+        setUploadFiles(prevFiles => prevFiles.filter((_, i) => i !== index));
+        setFiles(prevFiles => prevFiles.filter((_, i) => i !== index));
+        
+        if (files.length === 1) {
+            setActiveDeleteFile(false);
+        }
+    };
+
+    const resetDataformat = () => {
+        setFormData({} as GetQnAResponse);
+        setFiles([]);
+        setUploadFiles([]); // File 객체 배열 초기화
+        setDeleteFileIds([]);
+        setRegisterFormData({} as RegisterFormData);
+        setEditFormData({} as EditFormData);
+    }
+
+    // 필터 초기화
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
         setPage(1);
-    }, [pageSize]);
+        fetchQnAsData();
+    };
 
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
+    const handleSearch = () => {
+        fixedFilters = {
+            processStatus: filters.processStatus,
+            qnaType: filters.qnaType,
+            title: filters.title,
+            creator: filters.creator,
+        };
 
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
         setPage(1);
-    }, [sortStatus]);
+        fetchQnAsData();
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    useEffect(() => {
+        fetchQnAsData();
+    }, [page]);
 
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        <div className="w-full">
-                            <div className="flex">
-                                <input type="text" className="form-input rounded-md" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                <div className="mb-4 flex flex-wrap gap-4">
+                    <button
+                        type="button"
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                    </button>
 
-                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md">
-                                    검색
-                                </button>
+                    {showFilters && (
+                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="flex flex-col gap-4">
+
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">처리상태</label>
+                                    <select
+                                        className="form-select w-48"
+                                        value={filters.processStatus}
+                                        onChange={(e) => setFilters({ ...filters, processStatus: e.target.value })}
+                                    >
+                                        {processStatusList.map((item) => (
+                                            <option key={item.value} value={item.value}>
+                                                {item.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">분야</label>
+                                    <select
+                                        className="form-select w-48"
+                                        value={filters.qnaType}
+                                        onChange={(e) => setFilters({ ...filters, qnaType: e.target.value })}
+                                    >
+                                        {qnaTypeList.map((item) => (
+                                            <option key={item.value} value={item.value}>
+                                                {item.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">제목</label>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1"
+                                        value={filters.title}
+                                        onChange={(e) => setFilters({ ...filters, title: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="제목 검색어 입력"
+                                    />
+                                </div>
+
+                                <div className="flex justify-end gap-2 mt-4">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-danger"
+                                        onClick={resetFilters}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleSearch}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    )}
                 </div>
-                <div className="mb-4 flex items-center justify-end gap-2">
-                    <button type="button" className="btn btn-primary text-nowrap  text-white">
-                        질문목록 다운로드
+                
+
+                <div className="flex justify-end gap-2 mt-6 mb-4">
+                    <button type="button" className="btn btn-primary text-nowrap w-full sm:w-auto" onClick={downloadQnAs}>
+                        질문 목록 다운로드
                     </button>
                 </div>
+
                 <div className="datatables">
                     <DataTable
                         className="table-hover whitespace-nowrap"
+                        withTableBorder={true}
+                        withColumnBorders
+                        striped
+                        highlightOnHover
                         records={recordsData}
                         noRecordsText="등록된 데이터가 없습니다."
                         columns={[
@@ -291,13 +426,23 @@ const QnAManagerListTable = () => {
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'processingStatus',
+                                accessor: 'processStatusName',
                                 title: '처리상태',
                                 width: 75,
                                 textAlign: 'center',
+                                render: (row) => (
+                                    row.processStatusName === '답변완료' ?
+                                    <div className="text-center text-blue-600">
+                                        {row.processStatusName as ReactNode}
+                                    </div>
+                                    :
+                                    <div className="text-center text-red-600">
+                                        {row.processStatusName as ReactNode}
+                                    </div>
+                                ),
                             },
                             {
-                                accessor: 'field',
+                                accessor: 'qnaTypeName',
                                 title: '분야',
                                 width: 100,
                                 textAlign: 'center',
@@ -314,39 +459,43 @@ const QnAManagerListTable = () => {
                                 ),
                             },
                             {
-                                accessor: 'author',
+                                accessor: 'creatorName',
                                 title: '작성자',
                                 width: 75,
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'registrationDate',
+                                accessor: 'createdDate',
                                 title: '등록일',
                                 width: 75,
                                 textAlign: 'center',
+                                render: (row) => row.createdDate?.split('T')[0],
                             },
                         ]}
-                        highlightOnHover
-                        totalRecords={initialRecords.length}
+                        totalRecords={totalRecords}
                         recordsPerPage={pageSize}
                         page={page}
-                        onPageChange={(p) => setPage(p)}
-                        onRecordsPerPageChange={setPageSize}
-                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                        sortStatus={sortStatus}
-                        onSortStatusChange={setSortStatus}
-                        minHeight={200}
-                        withTableBorder={true}
+                        onPageChange={setPage}
+                        minHeight={250}
+                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
+                        paginationWithEdges
+                        paginationActiveBackgroundColor="blue"
+                        getPaginationControlProps={(control) => ({
+                            onClick: () => {
+                                if (control === 'first') setPage(1);
+                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
+                                else if (control === 'previous') setPage(page - 1);
+                                else if (control === 'next') setPage(page + 1);
+                            }
+                        })}
                     />
-                    <div className="mb-4 flex items-center justify-end gap-2">
-                        <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleRegisterClick}>
-                            등록
-                        </button>
-                    </div>
                 </div>
 
                 <Transition appear show={modal} as={Fragment}>
-                    <Dialog as="div" open={modal} onClose={() => setModal(false)}>
+                    <Dialog as="div" open={modal} onClose={() => {
+                        setModal(false);
+                        resetDataformat();
+                    }}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -369,117 +518,81 @@ const QnAManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-8 md:px-10 lg:px-20 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 px-8 md:px-10 lg:px-20 text-black dark:text-white-dark">
                                         <button
                                             type="button"
-                                            onClick={() => setModal(false)}
+                                            onClick={() => {
+                                                setModal(false);
+                                                resetDataformat();
+                                            }}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
                                         </button>
                                         <>
-
                                             <h1 className="mt-6 text-center text-2xl font-bold">세부 사항</h1>
 
                                             <form className="py-10">
                                                 {/* Question Section */}
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="projectName" className="w-24 shrink-0 sm:w-32">
-                                                        사업제목
+                                                    <label htmlFor="title" className="w-24 shrink-0 sm:w-32">
+                                                        제목
                                                     </label>
                                                     <input
-                                                        id="projectName"
+                                                        id="title"
                                                         type="text"
                                                         className="form-input w-full"
-                                                        value={formData.question.projectName}
+                                                        value={formData?.title}
                                                         readOnly={isReadOnly}
                                                     />
                                                 </div>
 
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="registrationDate" className="w-24 shrink-0 sm:w-32">
+                                                    <label htmlFor="createdDate" className="w-24 shrink-0 sm:w-32">
                                                         등록일
                                                     </label>
                                                     <input
-                                                        id="registrationDate"
+                                                        id="createdDate"
                                                         type="text"
                                                         className="form-input"
-                                                        value={formData.question.registrationDate}
+                                                        value={formData?.createdDate?.split('T')[0]}
                                                         readOnly={isReadOnly}
                                                     />
                                                 </div>
 
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="author" className="w-24 shrink-0 sm:w-32">
+                                                    <label htmlFor="creator" className="w-24 shrink-0 sm:w-32">
                                                         작성자
                                                     </label>
                                                     <input
-                                                        id="author"
+                                                        id="creator"
                                                         type="text"
                                                         className="form-input"
-                                                        value={formData.question.author}
+                                                        value={formData?.creator}
                                                         readOnly={isReadOnly}
                                                     />
                                                 </div>
 
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="email" className="w-24 shrink-0 sm:w-32">
-                                                        E-mail
+                                                    <label htmlFor="content" className="w-24 shrink-0 sm:w-32">
+                                                        질문 내용
                                                     </label>
-                                                    <input
-                                                        id="email"
-                                                        type="email"
-                                                        className="form-input"
-                                                        value={formData.question.email}
-                                                        readOnly={isReadOnly}
-                                                    />
+                                                    <div className="flex grow flex-col max-w-[calc(100%-136px)]">
+                                                        <DEXT5Editor 
+                                                            id="content" 
+                                                            initData={formData.content}
+                                                            config={{
+                                                                HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
+                                                                ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
+                                                            }}
+                                                        />
+                                                    </div>
                                                 </div>
 
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="phone" className="w-24 shrink-0 sm:w-32">
-                                                        연락처
-                                                    </label>
-                                                    <input
-                                                        id="phone"
-                                                        type="text"
-                                                        className="form-input"
-                                                        value={formData.question.phone}
-                                                        readOnly={isReadOnly}
-                                                    />
-                                                </div>
+                                                <h1 className="mt-10 justify-center gap-10 sm:flex md:gap-10 text-2xl font-bold">답변 사항</h1>
+                                                <h1 className="mt-10 justify-center gap-10 sm:flex md:gap-10 text-2xl font-bold"></h1>
 
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="questionContent" className="w-24 shrink-0 sm:w-32">
-                                                        내용
-                                                    </label>
-                                                    <textarea
-                                                        id="questionContent"
-                                                        className="form-textarea"
-                                                        rows={6}
-                                                        value={formData.question.content}
-                                                        readOnly={isReadOnly}
-                                                        placeholder="질문 내용 입력(텍 에디터)"
-                                                    />
-                                                </div>
-
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="questionAttachment" className="w-24 shrink-0 sm:w-32">
-                                                        첨부파일
-                                                    </label>
-                                                    <input
-                                                        id="questionAttachment"
-                                                        type="text"
-                                                        className="form-input"
-                                                        value={formData.question.attachmentName}
-                                                        readOnly={isReadOnly}
-                                                    />
-                                                </div>
-
-                                                <div className="my-8 bg-gray-800 p-2 text-white">
-                                                    <h3>답변</h3>
-                                                </div>
-
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="answerDate" className="w-24 shrink-0 sm:w-32">
                                                         답변일
                                                     </label>
@@ -487,7 +600,7 @@ const QnAManagerListTable = () => {
                                                         id="answerDate"
                                                         type="text"
                                                         className="form-input"
-                                                        value={formData.answer.registrationDate}
+                                                        value={formData?.answerList?.[formData?.answerList?.length - 1]?.createdDate?.split('T')[0] || new Date().toISOString().split('T')[0]}
                                                         readOnly={isReadOnly}
                                                     />
                                                 </div>
@@ -496,51 +609,101 @@ const QnAManagerListTable = () => {
                                                     <label htmlFor="answerContent" className="w-24 shrink-0 sm:w-32">
                                                         답변내용
                                                     </label>
-                                                    <textarea
-                                                        id="answerContent"
-                                                        className="form-textarea"
-                                                        rows={6}
-                                                        value={formData.answer.content}
-                                                        readOnly={isReadOnly}
-                                                        placeholder="본문 작성에 넣어 니 표출"
-                                                    />
+                                                    <div className="flex grow flex-col max-w-[calc(100%-136px)]">
+                                                        <DEXT5Editor 
+                                                            id="answerContent" 
+                                                            initData={formData?.answerList?.[formData?.answerList?.length - 1]?.answer || registerFormData.answer}
+                                                            config={{
+                                                                HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
+                                                                ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
+                                                            }}
+                                                        />
+                                                    </div>
                                                 </div>
 
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="answerAttachment" className="w-24 shrink-0 sm:w-32">
+                                                <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
+                                                    <label htmlFor="attachment" className="w-24 shrink-0 sm:w-32">
                                                         첨부파일
                                                     </label>
-                                                    <input
-                                                        id="answerAttachment"
-                                                        type="text"
-                                                        className="form-input"
-                                                        value={formData.answer.attachmentName}
-                                                        readOnly={isReadOnly}
-                                                    />
+                                                    <div className="flex grow">
+                                                        <button type="button" className="btn btn-info shrink-0 rounded-md" onClick={handleUploadClick}>
+                                                            파일선택
+                                                        </button>
+                                                        <input 
+                                                            ref={fileInputRef} 
+                                                            id="fileInput" 
+                                                            type="file" 
+                                                            accept=".pdf, .docx" 
+                                                            onChange={handleFileChange} 
+                                                            className="hidden" 
+                                                            multiple
+                                                        />
+                                                        <input
+                                                            type="text"
+                                                            id="attachment"
+                                                            placeholder="현재 등록된 파일이 없습니다."
+                                                            value={files.length > 0 ? `${files.length}개의 파일이 등록되었습니다.` : '현재 등록된 파일이 없습니다.'}
+                                                            readOnly
+                                                            className={`form-input rounded-md`}
+                                                        />
+
+                                                        {/* {activeDeleteFile && (
+                                                            <button type="button" className="btn btn-danger shrink-0 rounded-md" onClick={handleRemoveFile}>
+                                                                파일삭제
+                                                            </button>
+                                                        )} */}
+                                                    </div>
+                                                </div>
+
+                                                <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
+                                                    <div className="w-24 shrink-0 sm:w-32"></div>
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        {files.length > 0 &&
+                                                            files.map((file: FileType, index: number) => (
+                                                                <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
+                                                                    <IconPdf className="!h-5 !w-5" />
+                                                                    <span>{file?.fileName || file?.name || `파일 ${index + 1}`}</span>
+                                                                    <button 
+                                                                        type="button" 
+                                                                        onClick={() => handleSetFileDeleteIds(file?.fileId || null, index)}
+                                                                    >
+                                                                        <IconX />
+                                                                    </button>
+                                                                </div>
+                                                            ))}
+                                                    </div>
                                                 </div>
                                             </form>
+
                                             <div className="mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 w-full">
                                                 <div className='flex flex-col sm:flex-row gap-2 w-full sm:w-auto'>
                                                     <button type="button" className="btn btn-outline-dark text-nowrap w-full sm:w-auto">
-                                                        임시 저장하기
+                                                        인쇄
                                                     </button>
                                                     <button type="button" className="btn btn-outline-dark text-nowrap w-full sm:w-auto">
-                                                        삭제
+                                                        답글 이메일 발송
                                                     </button>
                                                 </div>
 
                                                 <div className='flex flex-col sm:flex-row gap-2 w-full sm:w-auto'>
-                                                    <button type="button" className="btn btn-primary text-nowrap text-white w-full sm:w-auto">
-                                                        답변쓰기
-                                                    </button>
-                                                    <button type="button" className="btn btn-outline-dark text-nowrap w-full sm:w-auto" onClick={handleAnswerEdit}>
-                                                        삭제하기
+                                                    {formData?.answerList?.length >0 ?
+                                                        <button type="button" className="btn btn-primary text-nowrap text-white w-full sm:w-auto" onClick={handleAnswerEdit}>
+                                                            답변수정
+                                                        </button>
+                                                        :
+                                                        <button type="button" className="btn btn-primary text-nowrap text-white w-full sm:w-auto" onClick={handleCreateQnA}>
+                                                            답변등록
+                                                        </button>
+                                                    }
+                                                    <button type="button" className="btn btn-outline-dark text-nowrap w-full sm:w-auto" onClick={handleAnswerDelete}>
+                                                        답변삭제
                                                     </button>
                                                     <button type="button" className="btn btn-outline-dark text-nowrap w-full sm:w-auto" onClick={() => setModal(false)}>
                                                         목록
                                                     </button>
                                                 </div>
                                             </div>
+
                                         </>
                                     </Dialog.Panel>
                                 </Transition.Child>
@@ -548,7 +711,7 @@ const QnAManagerListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
-
+{/* 
                 <Transition appear show={isAnswerEditing} as={Fragment}>
                     <Dialog as="div" open={isAnswerEditing} onClose={() => setIsAnswerEditing(false)}>
                         <Transition.Child
@@ -732,7 +895,7 @@ const QnAManagerListTable = () => {
                             </div>
                         </div>
                     </Dialog>
-                </Transition>
+                </Transition> */}
             </>
         </div>
     );
