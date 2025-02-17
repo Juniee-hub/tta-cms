@@ -81,7 +81,7 @@ const ComponentsTab2 = () => {
     const [totalRecords, setTotalRecords] = useState(0);
 
     const { data: initialData, loading } = useDateTable(10);
-    const [modelId, setModelId] = useState<number | undefined>(undefined);
+    const [modelId, setModelId] = useState<number>(0);
     const [viewModels, setViewModels] = useState<GetViewModelsResponse>([]);
     
     const [data, setData] = useState<ManageDataWithId[]>([]);
@@ -776,6 +776,7 @@ const ComponentsTab2 = () => {
                                         onClick={() => { 
                                             setFieldType(row.original.techDivId);
                                             setTechDivId(row.original.techDivId); 
+                                            setModelId(row.original.modelId); 
                                             setTechDivName(row.original.techDivName);
                                             setOpenCalssify(true); 
                                         }}
@@ -1199,7 +1200,7 @@ const ComponentsTab2 = () => {
             )}
             {changeFile && <ChangeFile onBack={handleBackCurrent} modelId={modelId} setData={setData}/>}
             {modifierData && <ModifierData onBack={handleBackCurrent} />}
-            {openCalssify && <HierarchyLevels onBack={handleBackCurrent} setOpenCalssify={setOpenCalssify} techDivId={techdivId} techDivName={techDivName} />}
+            {openCalssify && <HierarchyLevels onBack={handleBackCurrent} setOpenCalssify={setOpenCalssify} modelId={modelId} techDivName={techDivName} />}
             
             <RoadmapDialog
                 showDialog={showDialog}

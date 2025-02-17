@@ -11,7 +11,7 @@ import { IconArrowDown, IconArrowUp } from '@tabler/icons-react';
 
 type HierarchyLevelsProps = {
     setOpenCalssify: (value: boolean) => void;
-    techDivId: number;
+    modelId: number;
     onBack: () => void;
     techDivName: string;
 };
@@ -31,7 +31,7 @@ const DefaultCell = {
     haveChildren: false
 }
 
-const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, techDivId, onBack, techDivName }) => {
+const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, modelId, onBack, techDivName }) => {
     const { getClassificationLevels, updateClassification } = useApiPortals();
     
     const MAX_LEVELS = 7;
@@ -51,7 +51,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, tech
 
     const getClassificationLevelsData = async () => {
         const request: getClassificationLevelsRequest = {
-            modelId: techDivId,
+            modelId: modelId,
         }
 
         try {
@@ -80,17 +80,17 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, tech
     const handleUpdateClassification = async () => {
         // 하위 항목이 있는 경우 isClassification을 'N'으로 설정하고
         // 임시 ID를 null로 변경하는 함수
-        const processItems = (items: ClassificationLevelsResponseWithChildren[]) => {
+        const processItems = (items: ClassificationLevelsResponseWithChildren[]): any[] => {
             return items.map(item => {
                 const processedItem = { ...item };
                 
                 // 임시 ID 체크 (Date.now()로 생성된 ID인 경우)
                 if (String(item.levelId).length === 13) { // Date.now()는 13자리 숫자
-                    processedItem.levelId = -1;
+                    processedItem.levelId = null;
                 }
                 
                 // 상위 레벨 ID도 같은 방식으로 체크
-                if (item.upLevelId && String(item.upLevelId).length === 13) {
+                if (String(item.upLevelId).length === 13) {
                     processedItem.upLevelId = null;
                 }
 
@@ -197,9 +197,11 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, tech
             const removeAllDescendants = (currentId: number) => {
                 const descendants = classificationLevels.filter(item => {
                     let parent = item;
-                    while (parent.upLevelId !== null) {
+                    while (parent && parent.upLevelId !== null) {
                         if (parent.upLevelId === currentId) return true;
-                        parent = classificationLevels.find(p => p.levelId === parent.upLevelId)!;
+                        const nextParent = classificationLevels.find(p => p.levelId === parent.upLevelId);
+                        if (!nextParent) break;
+                        parent = nextParent;
                     }
                     return false;
                 });
@@ -245,32 +247,32 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, tech
         }
         
         if (selectedAddLevel === 1) {
-            return [{'id': techDivId, 'title': techDivName}];
+            return [{'id': modelId, 'title': techDivName}];
         } else {
             const previousLevel = selectedAddLevel - 1;
 
-            // // 모든 레벨
-            // return classificationLevels.filter(item => item.lv === previousLevel).map(item => ({id: item.levelId, title: item.name}));
-
-            // 모든 레벨 중 현재 보여지는 레벨만
-            return classificationLevels
-            .filter(item => {
-                if (item.lv !== previousLevel) return false;
+            // 이전 레벨에서 열려있는 항목만 필터링
+            const getVisibleItems = (items: ClassificationLevelsResponseWithChildren[]): ClassificationLevelsResponseWithChildren[] => {
+                let visibleItems: ClassificationLevelsResponseWithChildren[] = [];
                 
-                if (item.upLevelId === null) return true;
-                
-                let currentParent = item;
-                while (currentParent.upLevelId !== null) {
-                    const parent = classificationLevels.find(p => p.levelId === currentParent.upLevelId);
-                    if (!parent || !expandedNodes.has(parent.levelId)) {
-                        return false;
+                items.forEach(item => {
+                    visibleItems.push(item);
+                    if (expandedNodes.has(item.levelId) && item.children.length > 0) {
+                        visibleItems = [...visibleItems, ...getVisibleItems(item.children)];
                     }
-                    currentParent = parent;
-                }
-                return true;
-            })
-            .map(item => ({id: item.levelId, title: item.name}));
+                });
+                
+                return visibleItems;
+            };
 
+            const visibleItems = getVisibleItems(classificationLevelsWithChildren);
+            
+            return visibleItems
+                .filter(item => item.lv === previousLevel)
+                .map(item => ({
+                    id: item.levelId,
+                    title: item.name
+                }));
         }
     };
 
@@ -308,22 +310,22 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, tech
         if (!newItemName.trim() || selectedAddLevel === null) return;
 
         const newItem: ClassificationLevelsResponseWithChildren = {
-            modelId: techDivId,
-            levelId: Date.now(), // 임시 ID, API 응답으로 실제 ID를 받아야 함
+            modelId: modelId,
+            levelId: Date.now(),
             name: newItemName,
             lv: selectedAddLevel,
-            upLevelId: selectedParentId,
+            upLevelId: selectedAddLevel === 1 ? null : selectedParentId,
             children: [],
             displayOrder: lastDisplayOrder,
             isClassification: 'N'
         };
 
         const newItemWithId: ClassificationLevelsResponse = {
-            modelId: techDivId,
+            modelId: modelId,
             levelId: newItem.levelId,
             name: newItem.name,
             lv: newItem.lv,
-            upLevelId: newItem.upLevelId,
+            upLevelId: selectedAddLevel === 1 ? null : selectedParentId,
             displayOrder: newItem.displayOrder,
             isClassification: "N" as "Y" | "N"
         };
@@ -339,6 +341,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, tech
                 const addToChildren = (items: ClassificationLevelsResponseWithChildren[]): ClassificationLevelsResponseWithChildren[] => {
                     return items.map(item => {
                         if (item.levelId === selectedParentId) {
+                            setExpandedNodes(prev => new Set([...prev, item.levelId]));
                             return {
                                 ...item,
                                 children: [...item.children, newItem]
