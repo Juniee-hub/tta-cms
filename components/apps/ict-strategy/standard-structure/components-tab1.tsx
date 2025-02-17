@@ -45,95 +45,171 @@ const ComponentsTab1 = () => {
     ];
 
     const processChartData = (data: GetStandardStructureDataDashboardResponse[]) => {
+        if (!data || data.length === 0) return { series: [], categories: [], maxValue: 0 };
+
+        // 고유한 연도 추출 및 정렬
         const years = Array.from(new Set(data.map(item => item.acceptedYear))).sort();
-        const techTypes = ['인공지능', '데이터', '양자정보통신'];
         
-        const totalByYear = years.map(year => {
-            return data.filter(item => item.acceptedYear === year)
-                .reduce((sum, item) => sum + item.count, 0);
+        // 고유한 기술 분야 추출 및 정렬
+        const techTypes = Array.from(new Set(data.map(item => item.techDivName))).sort();
+
+        // 연도별 총합 계산
+        const yearlyTotals = years.map(year => {
+            const yearData = data.filter(item => item.acceptedYear === year);
+            return yearData.reduce((sum, item) => sum + item.count, 0);
         });
 
-        const seriesData = [
-            {
-                name: '전체',
-                type: 'column',
-                data: totalByYear
-            },
-            ...techTypes.map(tech => ({
-                name: tech,
-                type: 'line',
-                data: years.map(year => {
-                    const item = data.find(d => d.acceptedYear === year && d.techDivName === tech);
-                    return item ? item.count : 0;
-                })
-            }))
-        ];
+        // 연도별 총합의 최대값 계산
+        const maxYearlyTotal = Math.max(...yearlyTotals);
 
-        setColumnChart(prev => ({
-            ...prev,
-            series: seriesData,
-            options: {
-                ...prev.options,
-                labels: years
-            }
+        // 연도별 총합을 위한 컬럼 시리즈
+        const columnSeries = {
+            name: '전체',
+            type: 'column' as const,
+            data: yearlyTotals
+        };
+
+        // 각 기술 분야별 라인 시리즈
+        const lineSeries = techTypes.map(tech => ({
+            name: tech,
+            type: 'line' as const,
+            data: years.map(year => {
+                const item = data.find(d => d.acceptedYear === year && d.techDivName === tech);
+                return item ? item.count : 0;
+            })
         }));
+
+        return {
+            series: [columnSeries, ...lineSeries],
+            categories: years,
+            maxValue: maxYearlyTotal + 200
+        };
     };
 
-    useEffect(() => {
-        if (data.length > 0) {
-            processChartData(data);
-        }
-    }, [data]);
-
     const [columnChart, setColumnChart] = useState<any>({
-        series: [
-            {
-                name: '전체',
-                type: 'column',
-                data: [],
-            },
-            {
-                name: '인공지능',
-                type: 'line',
-                data: [],
-            },
-            {
-                name: '데이터',
-                type: 'line',
-                data: [],
-            },
-            {
-                name: '양자정보통신',
-                type: 'line',
-                data: [],
-            },
-        ],
+        series: [],
         options: {
             chart: {
                 height: 350,
                 type: 'line',
+                stacked: false,
                 toolbar: {
                     show: false,
                 },
             },
+            colors: ['#3b82f6', '#1e3a8a', '#15803d', '#eab308'],
             stroke: {
-                width: [0, 4, 4, 4],
+                width: [0, ...Array(3).fill(2)], // 첫 번째는 컬럼(0), 나머지는 라인(2)
+                curve: 'smooth',
+            },
+            plotOptions: {
+                bar: {
+                    columnWidth: '50%',
+                    distributed: false,
+                },
+            },
+            markers: {
+                size: 5,
+                hover: {
+                    size: 7
+                }
+            },
+            grid: {
+                xaxis: {
+                    lines: {
+                        show: true
+                    }
+                }
+            },
+            xaxis: {
+                categories: [],
+                labels: {
+                    rotate: -45,
+                    style: {
+                        fontSize: '12px',
+                    },
+                    show: true,
+                },
+                axisBorder: {
+                    show: true
+                },
+                axisTicks: {
+                    show: true
+                },
+                tickPlacement: 'between',
+                title: {
+                    text: '연도',
+                    offsetY: 10,
+                },
+                type: 'category',
+                tickAmount: undefined,
+            },
+            yaxis: {
+                min: 0,
+                max: undefined,
+                tickAmount: 5,
+                labels: {
+                    formatter: function(val: number) {
+                        return Math.round(val).toString();
+                    }
+                },
+                title: {
+                    text: '건수'
+                },
+                axisBorder: {
+                    show: true
+                },
+                axisTicks: {
+                    show: true
+                },
             },
             dataLabels: {
-                enabled: false,
-            },
-            labels: [],
-            yaxis: [
-                { show: false },
-                {
-                    opposite: isRtl ? true : false,
-                    labels: {
-                        offsetX: isRtl ? -10 : 0,
-                    },
+                enabled: true,
+                enabledOnSeries: [0],
+                formatter: function(val: number) {
+                    return Math.round(val).toString();
                 },
-            ],
-        },
+                style: {
+                    fontSize: '12px',
+                }
+            },
+            legend: {
+                show: true,
+                position: 'top',
+                horizontalAlign: 'left',
+            },
+            tooltip: {
+                shared: true,
+                intersect: false,
+                y: {
+                    formatter: function(val: number) {
+                        return Math.round(val).toString() + ' 건';
+                    }
+                }
+            }
+        }
     });
+
+    useEffect(() => {
+        if (data.length > 0) {
+            const chartData = processChartData(data);
+            setColumnChart(prev => ({
+                ...prev,
+                series: chartData.series,
+                options: {
+                    ...prev.options,
+                    xaxis: {
+                        ...prev.options.xaxis,
+                        categories: chartData.categories
+                    },
+                    yaxis: {
+                        ...prev.options.yaxis,
+                        max: chartData.maxValue
+                    }
+                }
+            }));
+        }
+    }, [data]);
 
     const columnChart1: any = {
         series: [
@@ -271,22 +347,42 @@ const ComponentsTab1 = () => {
         <div>
             <div className="grid grid-cols-2 gap-10 pt-5">
                 <div>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-start">
                         <h2 className="font-bold">ICT 표준데이터 증감 추이</h2>
-                        <div className="flex items-center gap-2">
-                            <Select 
-                                defaultValue={yearOptions.find(option => option.value === startYear.toString())}
-                                options={yearOptions} 
-                                isSearchable={false}
-                                onChange={(option) => setStartYear(Number(option?.value))}
-                            />
-                            <span>~</span>
-                            <Select 
-                                defaultValue={yearOptions.find(option => option.value === endYear.toString())}
-                                options={yearOptions} 
-                                isSearchable={false}
-                                onChange={(option) => setEndYear(Number(option?.value))}
-                            />
+                        <div className="flex items-center gap-2 ml-auto">
+                            <select 
+                                value={startYear} 
+                                onChange={(e) => {
+                                    const value = Number(e.target.value);
+                                    if (value <= endYear) {
+                                        setStartYear(value);
+                                    }
+                                }}
+                                className="form-select rounded-md border border-gray-300 pl-3 pr-8 w-full"
+                            >
+                                {yearOptions.map((year) => (
+                                    <option key={year.value} value={year.value}>
+                                        {year.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <div className="flex items-center justify-center text-2xl">~</div>
+                            <select 
+                                value={endYear} 
+                                onChange={(e) => {
+                                    const value = Number(e.target.value);
+                                    if (value >= startYear) {
+                                        setEndYear(value);
+                                    }
+                                }}
+                                className="form-select rounded-md border border-gray-300 pl-3 pr-8 w-full"
+                            >
+                                {yearOptions.map((year) => (
+                                    <option key={year.value} value={year.value}>
+                                        {year.label}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
                     </div>
                     {isMounted && <ReactApexChart series={columnChart.series} options={columnChart.options} className="rounded-lg bg-white dark:bg-black" type="line" height={300} width={'100%'} />}

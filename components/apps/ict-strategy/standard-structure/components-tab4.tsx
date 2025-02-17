@@ -80,7 +80,7 @@ const ComponentsTab4: React.FC = () => {
 
     useEffect(() => {
         fetchStandardVariationTrendData();
-    }, []); // 초기 로딩시 한번만 실행
+    }, [startYear, endYear]); // 초기 로딩시 한번만 실행
 
     const handleShowDetails = (record: StandardRecord) => {
         setSelectedStandard(record);
@@ -276,6 +276,12 @@ const ComponentsTab4: React.FC = () => {
                 distributed: false,
             },
         },
+        markers: {
+            size: 5,
+            hover: {
+                size: 7
+            }
+        },
         grid: {
             xaxis: {
                 lines: {
@@ -298,7 +304,7 @@ const ComponentsTab4: React.FC = () => {
             axisTicks: {
                 show: true
             },
-            tickPlacement: 'on',
+            tickPlacement: 'between',
             title: {
                 text: '연도',
                 offsetY: 10,
@@ -329,7 +335,7 @@ const ComponentsTab4: React.FC = () => {
             enabled: true,
             enabledOnSeries: [0],
             formatter: function(val) {
-                return Math.round(val).toString();
+                return Math.round(Number(val)).toString();
             },
             style: {
                 fontSize: '12px',
@@ -367,7 +373,12 @@ const ComponentsTab4: React.FC = () => {
                     <div>
                         <select 
                             value={startYear} 
-                            onChange={(e) => setStartYear(Number(e.target.value))} 
+                            onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (value <= endYear) {
+                                    setStartYear(value);
+                                }
+                            }}
                             className="form-select rounded-md border border-gray-300 pl-3 pr-8 w-full"
                         >
                             {yearOptions.map((year) => (
@@ -381,7 +392,13 @@ const ComponentsTab4: React.FC = () => {
                     <div>
                         <select 
                             value={endYear} 
-                            onChange={(e) => setEndYear(Number(e.target.value))} 
+                            onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (value >= startYear) {
+                                    setEndYear(value);
+                                }
+                                
+                            }}
                             className="form-select rounded-md border border-gray-300 pl-3 pr-8 w-full"
                         >
                             {yearOptions.map((year) => (
@@ -391,7 +408,7 @@ const ComponentsTab4: React.FC = () => {
                             ))}
                         </select>
                     </div>
-                    <div>
+                    {/* <div>
                         <button 
                             type="button" 
                             className="btn btn-primary"
@@ -399,7 +416,7 @@ const ComponentsTab4: React.FC = () => {
                         >
                             확인
                         </button>
-                    </div>
+                    </div> */}
                 </div>
                 {data.length > 0 && <Chart options={options} series={series} height={350} />}
             </div>
