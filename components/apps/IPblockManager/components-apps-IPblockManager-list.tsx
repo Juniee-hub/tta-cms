@@ -27,7 +27,7 @@ const cols = [
 
 const defaultFilters = {
     permitFlag: '',
-    searchType: '',
+    searchType: cols[0].accessor,
     keyword: '',
 }
 

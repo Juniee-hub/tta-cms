@@ -15,9 +15,19 @@ const defaultValue = {
     purpose: '',
 };
 
+const cols = [
+    // { accessor: 'number', title: '순번' },
+    { accessor: 'name', title: '이름' },
+    { accessor: 'login_id', title: 'ID' },
+    { accessor: 'company', title: '소속' },
+    { accessor: 'active_flag', title: '활성화 여부' },
+    // { accessor: 'firstLoginDate', title: '포털 최초 접속일' },
+    // { accessor: 'lastLoginDate', title: '포털 마지막 접속일' },
+];
+
 const defaultFilters = {
     keyword: '',
-    searchType: '',
+    searchType: cols[0].accessor,
     ttaStaffFlag: 'N',
 };
 
@@ -52,16 +62,6 @@ const MemberManagerListTable = () => {
     const pageSize = 20; // Number of rows per page
 
     const [formData, setFormData] = useState(defaultValue);
-
-    const cols = [
-        // { accessor: 'number', title: '순번' },
-        { accessor: 'name', title: '이름' },
-        { accessor: 'login_id', title: 'ID' },
-        { accessor: 'company', title: '소속' },
-        { accessor: 'active_flag', title: '활성화 여부' },
-        // { accessor: 'firstLoginDate', title: '포털 최초 접속일' },
-        // { accessor: 'lastLoginDate', title: '포털 마지막 접속일' },
-    ];
 
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 

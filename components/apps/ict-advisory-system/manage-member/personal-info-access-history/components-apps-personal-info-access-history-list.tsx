@@ -12,9 +12,18 @@ import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { UserInfoAuditLogs } from '@/types/advisorySystem/types';
 import { GetUserInfoAuditLogsRequestDTO } from '@/types/advisorySystem/parameters';
 
+const cols = [
+    { accessor: '', title: '검색 조건 설정' },
+    { accessor: '정보주체 이름', title: '정보주체 이름' },
+    { accessor: '정보주체 ID', title: '정보주체 ID' },
+    { accessor: '취급자정보 이름', title: '취급자정보 이름' },
+    { accessor: '취급자정보 ID', title: '취급자정보 ID' },
+    { accessor: '열람목적', title: '열람목적' },
+];
+
 const defaultFilters = {
     taskType: '',
-    searchType: '',
+    searchType: cols[0].accessor,
     keyword: '',
 }
 
@@ -33,34 +42,6 @@ const PersonalInfoAccessHistoryTable = () => {
     });
 
     const { postGetUserInfoAuditLogs } = useApiAdvisorySystem();
-
-    const colsTaskType = [
-        { accessor: '', title: '전체' },
-        { accessor: '수행업무', title: '수행업무' },
-        { accessor: '등록', title: '등록' },
-        { accessor: '수정', title: '수정' },
-        { accessor: '삭제', title: '삭제' },
-        { accessor: '열람', title: '열람' },
-        { accessor: '로그인', title: '로그인' },
-        { accessor: '이동', title: '이동' },
-        { accessor: '복사', title: '복사' },
-        { accessor: '영구삭제', title: '영구삭제' },
-        { accessor: '복원', title: '복원' },
-    ];
-
-    const cols = [
-        { accessor: '', title: '검색 조건 설정' },
-        { accessor: '정보주체 이름', title: '정보주체 이름' },
-        { accessor: '정보주체 ID', title: '정보주체 ID' },
-        { accessor: '취급자정보 이름', title: '취급자정보 이름' },
-        { accessor: '취급자정보 ID', title: '취급자정보 ID' },
-        { accessor: '열람목적', title: '열람목적' },
-    ];
-
-
-    const [searchtypeTaskType, setSearchTypeTaskType] = useState<string>(colsTaskType[0].accessor);
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
-    const [search, setSearch] = useState('');
 
     const fetchUserInfoAuditLogsData = async () => {
         let reqDTO: GetUserInfoAuditLogsRequestDTO = {
