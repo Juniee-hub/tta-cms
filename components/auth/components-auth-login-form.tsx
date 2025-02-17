@@ -13,6 +13,7 @@ const ComponentsAuthLoginForm = () => {
     const { toast } = useToast();
     const { postLogin } = useApiAuth();
     const [credentials, setCredentials] = useState({ username: '', password: '' });
+    const [loginError, setLoginError] = useState<string>('');
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -24,6 +25,7 @@ const ComponentsAuthLoginForm = () => {
 
         const response = await postLogin({ loginId: credentials.username, password: credentials.password });
         if (response.isSuccess === 'Y') {
+            setLoginError('');
             setCookie(null, 'token', response.token, {
                 maxAge: 60 * 60 * 24, // 1 day in seconds
                 path: '/', // Available throughout the app
@@ -34,6 +36,7 @@ const ComponentsAuthLoginForm = () => {
                 title: 'Login Success',
             });
         } else {
+            setLoginError('아이디 또는 비밀번호를 확인해주세요.');
             toast({
                 title: 'Login failed.',
                 variant: 'destructive',
@@ -77,6 +80,7 @@ const ComponentsAuthLoginForm = () => {
                     </span>
                 </div>
             </div>
+            {loginError && <p className="text-red-600 text-center mt-0 mb-0">{loginError}</p>}
             <button type="submit" className="btn btn-gradient !mt-6 w-full border-0 uppercase shadow-[0_10px_20px_-10px_rgba(67,97,238,0.44)]">
                 로그인
             </button>
