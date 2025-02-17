@@ -213,32 +213,26 @@ const ComponentsTab4: React.FC = () => {
     const processChartData = (data: GetStandardVariationTrendResponse[]) => {
         if (!data || data.length === 0) return { series: [], categories: [], maxValue: 0 };
 
-        // 고유한 연도 추출 및 정렬
         const years = Array.from(new Set(data.map(item => item.acceptedYear))).sort();
-        
-        // 고유한 기술 분야 추출
         const techDivs = Array.from(new Set(data.map(item => item.techDivName)));
 
-        // 연도별 총합 계산
         const yearlyTotals = years.map(year => {
             const yearData = data.filter(d => d.acceptedYear === year);
             return yearData.reduce((sum, item) => sum + item.count, 0);
         });
 
-        // 연도별 총합의 최대값 계산
         const maxYearlyTotal = Math.max(...yearlyTotals);
 
-        // 연도별 총합을 위한 컬럼 시리즈
         const columnSeries = {
             name: '연도별 총합',
             type: 'column' as const,
             data: yearlyTotals
         };
 
-        // 각 기술 분야별 라인 시리즈
-        const lineSeries = techDivs.map(tech => ({
+        // 시작 연도와 종료 연도가 같을 때는 scatter 타입으로 변경
+        const scatterOrLineSeries = techDivs.map(tech => ({
             name: tech,
-            type: 'line' as const,
+            type: years.length === 1 ? 'scatter' as const : 'line' as const,
             data: years.map(year => {
                 const item = data.find(d => d.acceptedYear === year && d.techDivName === tech);
                 return item ? item.count : 0;
@@ -246,9 +240,9 @@ const ComponentsTab4: React.FC = () => {
         }));
 
         return {
-            series: [columnSeries, ...lineSeries],
+            series: [columnSeries, ...scatterOrLineSeries],
             categories: years,
-            maxValue: maxYearlyTotal + 200 // 최대값 + 200 반환
+            maxValue: maxYearlyTotal + 200
         };
     };
 

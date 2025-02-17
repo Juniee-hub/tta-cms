@@ -69,10 +69,10 @@ const ComponentsTab1 = () => {
             data: yearlyTotals
         };
 
-        // 각 기술 분야별 라인 시리즈
-        const lineSeries = techTypes.map(tech => ({
+        // 각 기술 분야별 시리즈 (단일 연도면 scatter, 복수 연도면 line)
+        const scatterOrLineSeries = techTypes.map(tech => ({
             name: tech,
-            type: 'line' as const,
+            type: years.length === 1 ? 'scatter' as const : 'line' as const,
             data: years.map(year => {
                 const item = data.find(d => d.acceptedYear === year && d.techDivName === tech);
                 return item ? item.count : 0;
@@ -80,7 +80,7 @@ const ComponentsTab1 = () => {
         }));
 
         return {
-            series: [columnSeries, ...lineSeries],
+            series: [columnSeries, ...scatterOrLineSeries],
             categories: years,
             maxValue: maxYearlyTotal + 200
         };
