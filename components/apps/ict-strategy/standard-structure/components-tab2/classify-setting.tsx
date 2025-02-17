@@ -7,6 +7,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { useApiPortals } from '@/services/icts';
 import { ClassificationLevelsResponse } from '@/types/icts/types';
 import { getClassificationLevelsRequest, updateClassificationRequest } from '@/types/parameters';
+import { IconArrowDown, IconArrowUp } from '@tabler/icons-react';
 
 type HierarchyLevelsProps = {
     setOpenCalssify: (value: boolean) => void;
@@ -85,7 +86,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, tech
                 
                 // 임시 ID 체크 (Date.now()로 생성된 ID인 경우)
                 if (String(item.levelId).length === 13) { // Date.now()는 13자리 숫자
-                    processedItem.levelId = null;
+                    processedItem.levelId = -1;
                 }
                 
                 // 상위 레벨 ID도 같은 방식으로 체크
@@ -396,10 +397,59 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, tech
         setIsModalOpen(false);
     };
 
+    const [movedItemId, setMovedItemId] = useState<string | null>(null);
+
+    const moveItemUp = (item: ClassificationLevelsResponseWithChildren) => {
+        const moveItem = (array: ClassificationLevelsResponseWithChildren[], itemId: string): boolean => {
+            for (let i = 0; i < array.length; i++) {
+                const child = array[i];
+                if (child.levelId.toString() === itemId) {
+                    if (i === 0) return false;
+                    const temp = array[i];
+                    array[i] = array[i - 1];
+                    array[i - 1] = temp;
+                    setMovedItemId(item.levelId.toString());
+                    setTimeout(() => setMovedItemId(null), 1000); // Reset after 1 second
+                    return true;
+                }
+                if (child.children.length > 0) {
+                    if (moveItem(child.children, itemId)) return true;
+                }
+            }
+            return false;
+        };
+        moveItem(classificationLevelsWithChildren, item.levelId.toString()!);
+        setClassificationLevelsWithChildren([...classificationLevelsWithChildren]);
+    };
+    
+    const moveItemDown = (item: ClassificationLevelsResponseWithChildren) => {
+        const moveItem = (array: ClassificationLevelsResponseWithChildren[], itemId: string): boolean => {
+            for (let i = 0; i < array.length; i++) {
+                const child = array[i];
+                if (child.levelId.toString() === itemId) {
+                    if (i === array.length - 1) return false;
+                    const temp = array[i];
+                    array[i] = array[i + 1];
+                    array[i + 1] = temp;
+                    setMovedItemId(item.levelId.toString());
+                    setTimeout(() => setMovedItemId(null), 1000); // Reset after 1 second
+                    return true;
+                }
+                if (child.children.length > 0) {
+                    if (moveItem(child.children, itemId)) return true;
+                }
+            }
+            return false;
+        };
+        moveItem(classificationLevelsWithChildren, item.levelId.toString()!);
+        setClassificationLevelsWithChildren([...classificationLevelsWithChildren]);
+    };
+    
+
     const renderTreeTable = () => {
         const renderRow = (item: ClassificationLevelsResponseWithChildren, level: number = 0, parentExpanded: boolean = true) => {
             const rows: JSX.Element[] = [];
-            
+            const isMoved = movedItemId === item.levelId.toString();
             if (parentExpanded) {
                 const currentRow = (
                     <tr key={item.levelId} className="border-b">
@@ -409,7 +459,23 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, tech
                                 className={`p-2 w-[${100/totalLevels}%] text-center ${index === level ? 'bg-gray-50' : ''}`}
                             >
                                 {index === level && (
-                                    <div className="flex items-center justify-center px-3 py-1 mx-2 rounded-full bg-white border">
+                                    <div className={`border-b flex items-center justify-center px-3 py-1 mx-2 rounded-full bg-white border ${isMoved ? 'bg-yellow-100' : ''}`}>
+                                            <div className="flex items-center">
+                                            <button
+                                                onClick={() => moveItemUp(item)}
+                                                className="ml-2 p-1 hover:bg-gray-100 rounded"
+                                                title="Move Up"
+                                            >
+                                                <IconArrowUp className="w-4 h-4" />
+                                            </button>
+                                            <button
+                                                onClick={() => moveItemDown(item)}
+                                                className="ml-2 p-1 hover:bg-gray-100 rounded"
+                                                title="Move Down"
+                                            >
+                                                <IconArrowDown className="w-4 h-4" />
+                                            </button>
+                                        </div>
                                         <div className="flex-1 px-2 py-1 cursor-pointer">
                                             <span 
                                                 className="truncate cursor-pointer hover:bg-gray-200"
@@ -441,19 +507,19 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, tech
                         ))}
                     </tr>
                 );
-                
+    
                 rows.push(currentRow);
-
+    
                 if (expandedNodes.has(item.levelId!) && item.children.length > 0) {
                     item.children.forEach(child => {
                         rows.push(...renderRow(child, level + 1, true));
                     });
                 }
             }
-
+    
             return rows;
         };
-
+    
         return (
             <div className="overflow-x-auto">
                 <div className="mb-4 flex justify-end items-center">
@@ -494,15 +560,6 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, tech
                                     style={{ width: `${100/totalLevels}%` }}
                                 >
                                     Level {index + 1}
-                                    {/* {index + 1 > 1 && (
-                                        <button
-                                            onClick={() => handleRemoveLevel(index + 1)}
-                                            className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600"
-                                            title="이 레벨 제거"
-                                        >
-                                            <IconX className="w-3 h-3" />
-                                        </button>
-                                    )} */}
                                 </th>
                             ))}
                         </tr>
