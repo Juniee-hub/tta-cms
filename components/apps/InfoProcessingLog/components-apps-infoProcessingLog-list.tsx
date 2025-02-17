@@ -176,7 +176,7 @@ const InfoProcessingLogListTable = () => {
                                 </select>
                                 <input
                                     type="text"
-                                    className="form-input flex-1 h-10"
+                                    className="form-input flex-1 ml-2 h-10"
                                     value={filters.keyword}
                                     onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
                                     onKeyPress={handleKeyPress}

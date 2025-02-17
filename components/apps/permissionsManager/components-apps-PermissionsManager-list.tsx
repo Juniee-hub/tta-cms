@@ -18,6 +18,17 @@ const defaultValue = {
     cmsAuthMenuIds: [],
 };
 
+const cols = [
+    { accessor: 'auth_name', title: '권한명' },
+];
+
+const defaultFilters = {
+    searchType: cols[0].accessor,
+    keyword: '',
+}
+
+let fixedFilters = defaultFilters;
+
 const PermissionsManagerListTable = () => {
     const { toast } = useToast();
     const [recordsData, setRecordsData] = useState<AuthInfo[]>([]);
@@ -44,6 +55,11 @@ const PermissionsManagerListTable = () => {
     const [deletemode, setDeleteMode] = useState(false);
     const [createmode, setCreateMode] = useState(false);
     const [editmode, setEditMode] = useState(false);
+    
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+
 
     useEffect(() => {
         // 모든 섹션을 기본적으로 열린 상태로 설정
@@ -219,8 +235,8 @@ const PermissionsManagerListTable = () => {
         setDeleteMode(false);
         
         const requestData = {
-            searchType : "",
-            keyword : ""
+            searchType : fixedFilters.searchType,
+            keyword : fixedFilters.keyword
         }
 
         try {
@@ -319,9 +335,93 @@ const PermissionsManagerListTable = () => {
         fetchMenus();
     }, []);
 
+
+    const handleSearch = () => {
+        fixedFilters = {
+            searchType: filters.searchType,
+            keyword: filters.keyword,
+        };
+        fetchAuths(currentPage);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        fetchAuths(currentPage);
+    };
+
+    useEffect(() => {
+        if (resetfilters) {
+            fetchAuths(currentPage);
+            setResetfilters(false);
+        }
+    }, [resetfilters]);
+
     return (
-        <div className="panel mt-6" onClick={(e) => e.stopPropagation()}>
+        // <div className="panel mt-6" onClick={(e) => e.stopPropagation()}>
+        <div className="panel mt-6">
             <>
+                <div className="mb-4 flex flex-wrap gap-4">
+                    <button
+                        type="button"
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                    </button>
+
+                    {showFilters && (
+                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">권한명</label>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1"
+                                        value={filters.keyword}
+                                        onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="권한명 검색어 입력"
+                                    />
+                                </div>
+
+                                <div className="flex justify-end gap-2 mt-4">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-danger"
+                                        onClick={resetFilters}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleSearch}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+                
                 <div className="mb-4 flex items-center justify-end gap-2">
                     <button
                         className="btn btn-primary gap-2"

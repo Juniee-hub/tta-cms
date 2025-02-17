@@ -5,7 +5,7 @@ import IconCaretDown from '@/components/icon/icon-caret-down';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { PublicationsRequest } from '@/types/parameters';
-import { Publication, PublicationUpdateRequestDTO, PublicationDeleteRequestDTO } from '@/types/portals/types';
+import { Publication, PublicationUpdateRequestDTO, PublicationDeleteRequestDTO, PublicationRequestDTO } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { DataTable } from 'mantine-datatable';
@@ -17,6 +17,26 @@ import IconX from '../icon/icon-x';
 import { useToast } from '@/hooks/use-toast';
 import IconLoader from '../icon/icon-process';
 import { Korean } from "flatpickr/dist/l10n/ko.js";
+
+const category_list = [
+    { accessor: '', title: '전체', hidden: true },
+    { accessor: '56', title: '분석서', hidden: false },
+    { accessor: '57', title: '핸드북', hidden: false },
+]
+
+const cols = [
+    { accessor: 'title', title: '제목' },
+    { accessor: 'writer', title: '저자' },
+    { accessor: 'summary', title: '요약' },
+];
+
+const defaultFilters = {
+    searchType: cols[0].accessor,
+    keyword: '',
+    category: '',
+}
+
+let fixedFilters = defaultFilters;
 
 const ComponentsPromotionSystemAnalysisList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -51,6 +71,11 @@ const ComponentsPromotionSystemAnalysisList = () => {
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
     const [loading, setLoading] = useState(false);
+
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
@@ -89,15 +114,6 @@ const ComponentsPromotionSystemAnalysisList = () => {
         setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
     };
 
-    const cols = [
-        // { accessor: 'publicationId', title: '순번' },
-        // { accessor: 'mainSection', title: '구분' },
-        { accessor: 'title', title: '제목' },
-        { accessor: 'writer', title: '저자' },
-        // { accessor: 'publishedDate', title: '발행일' },
-        // { accessor: 'files', title: '첨부파일' },
-        // { accessor: 'downloadNumber', title: 'PDF 다운로드 수' },
-    ];
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const { postGetPublications, postCreatePublication, postPublicationDetail, postUpdatePublication, postDeletePublication } = useApiPortals();
@@ -106,22 +122,17 @@ const ComponentsPromotionSystemAnalysisList = () => {
     const [deletemode, setDeleteMode] = useState(false);
     const [createmode, setCreateMode] = useState(false);
 
-    const fetchPublications = async (page: number, searchType = searchtype, keyword = search) => {
+    const fetchPublications = async (page: number) => {
         setDeleteMode(false);
         setCreateMode(false);
         setEditmode(false);
 
-        if (keyword === null) {
-            setSearchType(null);
-        }
-        const validSearchType = cols.some((col) => col.accessor === searchType) ? searchType : 'title';
-
         const requestData: PublicationsRequest = {
-            searchType: validSearchType,
-            keyword: keyword,
+            searchType: fixedFilters.searchType,
+            keyword: fixedFilters.keyword,
             mainSection: 35,
             subSection: 43,
-            category: '',
+            category: fixedFilters.category === '' ? '' : parseInt(fixedFilters.category),
         };
 
         try {
@@ -169,6 +180,40 @@ const ComponentsPromotionSystemAnalysisList = () => {
         setParams(defaultParams);
     };
 
+    const handleCreatePublication = async () => {
+        setModalCheck(false);
+        setAddContactModal(false);
+        setDeleteMode(false);
+        setCreateMode(false);
+        setEditmode(false);
+
+        const requestData: PublicationRequestDTO = {
+            mainSection: 35,
+            subSection: 43,
+            category: category_list.find(item => item.title === params.category)?.accessor,
+            year: params.year,
+            publishedDate: params.publishedDate,
+            title: params.title,
+            writer: params.writer,
+            department: params.department,
+            summary: params.summary,
+        };
+
+        try {
+            // setLoading(true);
+            await postCreatePublication(files, requestData);
+            setParams(defaultParams);
+            setFiles([]);
+            fetchPublications(page);
+            setLoading(false);
+            toast({
+                title: 'Create Success',
+            });
+        } catch (error) {
+            console.error('Error creating banner:', error);
+        }
+    };
+
     const handleUpdatePublication = async () => {
         setModalCheck(false);
         setAddContactModal(false);
@@ -178,7 +223,7 @@ const ComponentsPromotionSystemAnalysisList = () => {
 
         const requestData: PublicationUpdateRequestDTO = {
             publicationId: params.publicationId,
-            category: null,
+            category: category_list.find(item => item.title === params.category)?.accessor,
             year: params.year,
             publishedDate: params.publishedDate,
             title: params.title,
@@ -233,77 +278,125 @@ const ComponentsPromotionSystemAnalysisList = () => {
         }
     };
 
-    const handleCreatePublication = async () => {
-        setModalCheck(false);
-        setAddContactModal(false);
-        setDeleteMode(false);
-        setCreateMode(false);
-        setEditmode(false);
-
-        try {
-            // setLoading(true);
-            await postCreatePublication(files, params);
-            setParams(defaultParams);
-            setFiles([]);
-            fetchPublications(page);
-            setLoading(false);
-            toast({
-                title: 'Create Success',
-            });
-        } catch (error) {
-            console.error('Error creating banner:', error);
-        }
-    };
-
     useEffect(() => {
         fetchPublications(page);
     }, [page]);
 
+    const handleSearch = () => {
+        fixedFilters = {
+            searchType: filters.searchType,
+            keyword: filters.keyword,
+            category: filters.category,
+        };
+        fetchPublications(page);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        fetchPublications(page);
+    };
+
+    useEffect(() => {
+        if (resetfilters) {
+            fetchPublications(page);
+            setResetfilters(false);
+        }
+    }, [resetfilters]);
+
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        <select
-                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                            value={searchtype}
-                            onChange={(e) => setSearchType(e.target.value)}
-                        >
-                            {cols.map((col, i) => (
-                                <option key={i} value={col.accessor}>
-                                    {col.title}
-                                </option>
-                            ))}
-                        </select>
+                <div className="mb-4 flex flex-wrap gap-4">
+                    <button
+                        type="button"
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                    </button>
 
-                        <div className="w-full">
-                            <div className="flex">
-                                <input
-                                    type="text"
-                                    className="form-input rounded-md"
-                                    placeholder="검색어 입력"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
+                    {showFilters && (
+                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">검색 조건</label>
+                                    <select
+                                        className="form-select h-10 w-full rounded-md border border-white-light px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                        value={filters.category}
+                                        onChange={(e) => {
                                             setPage(1);
-                                            fetchPublications(page, searchtype, search);
-                                        }
-                                    }}
-                                />
-                                <button
-                                    type="button"
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                    onClick={() => {
-                                        setPage(1);
-                                        fetchPublications(page, searchtype, search);
-                                    }}
-                                >
-                                    검색
-                                </button>
+                                            setFilters({ ...filters, category: e.target.value });
+                                            fixedFilters.category = e.target.value;
+                                            fetchPublications(1);
+                                        }}
+                                    >
+                                        {category_list.map((col, i) => (
+                                            <option key={i} value={col.accessor}>
+                                                {col.title}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">검색 조건</label>
+                                    <select
+                                        className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                        value={filters.searchType}
+                                        onChange={(e) => setFilters({ ...filters, searchType: e.target.value })}
+                                    >
+                                        {cols.map((col, i) => (
+                                            <option key={i} value={col.accessor}>
+                                                {col.title}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1 ml-2 h-10"
+                                        value={filters.keyword}
+                                        onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="검색어 입력"
+                                    />
+                                </div>
+
+                                <div className="flex justify-end gap-2 mt-4">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-danger"
+                                        onClick={resetFilters}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleSearch}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    )}
                 </div>
 
                 <div className="mb-4 text-right">
@@ -330,10 +423,10 @@ const ComponentsPromotionSystemAnalysisList = () => {
                                 textAlign: 'center',
                             },
                             {
-                                accessor: 'year',
-                                title: '구분(연도)',
+                                accessor: 'category',
+                                title: '구분',
                                 width: 75,
-                                hidden: hideCols.includes('year'),
+                                hidden: hideCols.includes('category'),
                                 textAlign: 'center',
                             },
                             {
@@ -405,8 +498,6 @@ const ComponentsPromotionSystemAnalysisList = () => {
                         as="div"
                         open={addContactModal}
                         onClose={() => {
-                            setCreateMode(false);
-                            setEditmode(false);
                             setAddContactModal(false);
                             setParams(defaultParams);
                         }}
@@ -438,29 +529,35 @@ const ComponentsPromotionSystemAnalysisList = () => {
                                     <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                         <button
                                             type="button"
-                                            onClick={() => setAddContactModal(false)}
+                                            onClick={() => {
+                                                setAddContactModal(false);
+                                                setParams(defaultParams);
+                                            }}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
                                         </button>
                                         <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                            {params.turn ? 'ICT 표준화 추진체계 분석서  상세' : 'ICT 표준화 추진체계 분석서 등록'}
+                                            {editmode ? 'ICT 표준화 추진체계 분석서  상세' : 'ICT 표준화 추진체계 분석서 등록'}
                                         </div>
                                         <div className="p-5">
                                             <form>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="department" className="w-24 shrink-0">
+                                                    <label htmlFor="category" className="w-24 shrink-0">
                                                         구분
                                                     </label>
-                                                    <input
-                                                        id="department"
-                                                        type="text"
-                                                        placeholder="구분을 입력해주세요"
-                                                        className="form-input"
-                                                        // defaultValue={editmode ? params.department : ''}
-                                                        value={params.department || ''}
-                                                        onChange={(e) => setParams((prev) => ({ ...prev, department: e.target.value }))}
-                                                    />
+                                                    <select
+                                                        id="category"
+                                                        className="form-select"
+                                                        value={params.category || ''}
+                                                        onChange={(e) => setParams((prev) => ({ ...prev, category: e.target.value }))}
+                                                    >
+                                                        {category_list.map((col, i) => (
+                                                            <option key={i} value={col.title} hidden={col.hidden}>
+                                                                {col.title}
+                                                            </option>
+                                                        ))}
+                                                    </select>
                                                 </div>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0" htmlFor="dateExport">
@@ -528,6 +625,20 @@ const ComponentsPromotionSystemAnalysisList = () => {
                                                         // value={editmode ? params.writer : ''}
                                                         value={params.writer || ''}
                                                         onChange={(e) => setParams((prev) => ({ ...prev, writer: e.target.value }))}
+                                                    />
+                                                </div>
+                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                    <label htmlFor="department" className="w-24 shrink-0">
+                                                        소속
+                                                    </label>
+                                                    <input
+                                                        id="department"
+                                                        type="text"
+                                                        placeholder="소속을 입력해주세요"
+                                                        className="form-input"
+                                                        // defaultValue={editmode ? params.department : ''}
+                                                        value={params.department || ''}
+                                                        onChange={(e) => setParams((prev) => ({ ...prev, department: e.target.value }))}
                                                     />
                                                 </div>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">

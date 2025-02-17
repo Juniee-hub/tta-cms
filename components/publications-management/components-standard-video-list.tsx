@@ -18,18 +18,29 @@ import IconX from '../icon/icon-x';
 import { pages } from 'next/dist/build/templates/app-page';
 import { Korean } from "flatpickr/dist/l10n/ko.js";
 
+const category_list = [
+    { accessor: '', title: '전체', hidden: true },
+    // { accessor: '47', title: '동향조사', hidden: false },
+]
+
+const cols = [
+    { accessor: 'title', title: '제목' },
+    // { accessor: 'writer', title: '저자' },
+    // { accessor: 'summary', title: '요약' },
+];
+
+const defaultFilters = {
+    searchType: cols[0].accessor,
+    keyword: '',
+    videoType: '',
+}
+
+let fixedFilters = defaultFilters;
+
 const ComponentsStandardVideoList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     const defaultParams = {
-        // turn: '',
-        // dateExport: '',
-        // classification: '',
-        // activate: '',
-        // video: {
-        //     videoId: '',
-        //     thumb: '',
-        // },
         videoId: '',
         title: '',
         videoType: '',
@@ -40,14 +51,6 @@ const ComponentsStandardVideoList = () => {
         updatedDate: '',
         creator: '',
         updater: '',
-    };
-
-    const defaultVideos = {
-        videoId: '',
-        videoType: '',
-        title: '',
-        activeFlag: '',
-        url: '',
     };
 
     // show/hide
@@ -71,6 +74,10 @@ const ComponentsStandardVideoList = () => {
 
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
 
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
             setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
@@ -83,14 +90,6 @@ const ComponentsStandardVideoList = () => {
         const { value, id } = e.target;
         setParams((prevParams) => ({ ...prevParams, [id]: value }));
     };
-
-    const cols = [
-        { accessor: 'turn', title: '순번' },
-        { accessor: 'videoType', title: '분류' },
-        { accessor: 'title', title: '제목' },
-        { accessor: 'activate', title: '활성화 여부' },
-        { accessor: 'video', title: '동영상 보기' },
-    ];
 
     const { postGetVideos, postGetVideo, postCreateVideo, postUpdateVideo, postDeleteVideo } = useApiPortals();
     const [videos, setVideos] = useState<Video[]>([]);
@@ -127,8 +126,7 @@ const ComponentsStandardVideoList = () => {
         setModalCheck(false);
         const requestData: UpdateVideoRequest = {
             videoId,
-            // videoType: params.videoType,
-            videoType: 67,
+            videoType: params.videoType,
             publishedDate: params.publishedDate,
             title: params.title,
             activeFlag: params.activeFlag,
@@ -154,7 +152,7 @@ const ComponentsStandardVideoList = () => {
     const openCreateVideo = async () => {
         setModeEdit(false);
         const requestData: CreateVideoRequest = {
-            videoType: 67,
+            videoType: params.videoType,
             publishedDate: params.publishedDate,
             title: params.title,
             activeFlag: params.activeFlag,
@@ -201,9 +199,9 @@ const ComponentsStandardVideoList = () => {
 
     const fetchVideos = async (page: number) => {
         const requestData: VideosRequest = {
-            searchType: 'title',
-            keyword: '',
-            videoType: '',
+            searchType: fixedFilters.searchType,
+            keyword: fixedFilters.keyword,
+            videoType: fixedFilters.videoType === '' ? '' : parseInt(fixedFilters.videoType),
         };
 
         try {
@@ -237,8 +235,111 @@ const ComponentsStandardVideoList = () => {
         fetchVideos(page);
     }, [page]);
 
+    const handleSearch = () => {
+        fixedFilters = {
+            searchType: filters.searchType,
+            keyword: filters.keyword,
+            videoType: filters.videoType,
+        };
+        fetchVideos(page);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        fetchVideos(page);
+    };
+
+    useEffect(() => {
+        if (resetfilters) {
+            fetchVideos(page);
+            setResetfilters(false);
+        }
+    }, [resetfilters]);
+
     return (
-        <div className="mt-6">
+        <div className="panel mt-6">
+            <div className="mb-4 flex flex-wrap gap-4">
+                <button
+                    type="button"
+                    className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                    onClick={() => setShowFilters(!showFilters)}
+                >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
+                    {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                </button>
+
+                {showFilters && (
+                    <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                        <div className="flex flex-col gap-4">
+                            <div className="flex items-center">
+                                <label className="w-32 text-sm font-medium">검색 조건</label>
+                                <select
+                                    className="form-select h-10 w-full rounded-md border border-white-light px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                    value={filters.videoType}
+                                    onChange={(e) => {
+                                        setPage(1);
+                                        setFilters({ ...filters, videoType: e.target.value });
+                                        fixedFilters.videoType = e.target.value;
+                                        fetchVideos(1);
+                                    }}
+                                >
+                                    {category_list.map((col, i) => (
+                                        <option key={i} value={col.accessor}>
+                                            {col.title}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="flex items-center">
+                                <label className="w-32 text-sm font-medium">제목</label>
+                                <input
+                                    type="text"
+                                    className="form-input flex-1"
+                                    value={filters.keyword}
+                                    onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                                    onKeyPress={handleKeyPress}
+                                    placeholder="제목 검색어 입력"
+                                />
+                            </div>
+
+                            <div className="flex justify-end gap-2 mt-4">
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-danger"
+                                    onClick={resetFilters}
+                                >
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                    초기화
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn btn-primary"
+                                    onClick={handleSearch}
+                                >
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                    검색
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
+
             <div className="mb-4 text-right">
                 <button type="button" className="btn btn-primary inline-block" onClick={openAddPublication}>
                     등록
@@ -381,14 +482,18 @@ const ComponentsStandardVideoList = () => {
                                                 <label htmlFor="classification" className="w-24 shrink-0">
                                                     분류
                                                 </label>
-                                                <input
+                                                <select
                                                     id="videoType"
-                                                    type="text"
-                                                    placeholder="분류값을 입력해주세요"
-                                                    className="form-input"
+                                                    className="form-select"
                                                     defaultValue={modeEdit ? params.videoType : ''}
                                                     onChange={(e) => changeValue(e)}
-                                                />
+                                                >
+                                                    {category_list.map((col, i) => (
+                                                        <option key={i} value={col.accessor}>
+                                                            {col.title}
+                                                        </option>
+                                                    ))}
+                                                </select>
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="dateExport">

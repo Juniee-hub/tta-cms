@@ -20,6 +20,19 @@ interface DetailFormData extends UtilizationmapDetailResponse {
     fileDownloadApi: string;
 }
 
+const cols = [
+    { accessor: 'title', title: '제목' },
+    { accessor: 'writer', title: '저자' },
+];
+
+const defaultFilters = {
+    searchType: cols[0].accessor,
+    keyword: '',
+    category: '',
+}
+
+let fixedFilters = defaultFilters;
+
 const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     const router = useRouter();
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -66,11 +79,6 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
     const [detailFormData, setDetailFormData] = useState<DetailFormData>(defaultDetailFormData);
 
-    const cols = [
-        { accessor: 'title', title: '제목' },
-        { accessor: 'writer', title: '저자' },
-    ];
-    
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
     const [checkmodal, setModalCheck] = useState(false);
     const [deletemode, setDeleteMode] = useState(false);
@@ -78,6 +86,10 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
     const [mainCodeList, setMainCodeList] = useState<CodeIdResponse>([]);
     const [subCodeList, setSubCodeList] = useState<CodeIdResponse>([]);
+
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
 
     const fetchDetails = async (page: number, searchType = searchtype, keyword = search) => {
         setDeleteMode(false);
@@ -88,8 +100,8 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
         const requestData: RoadmapsDetailsRequest = {
             masterId: masterId,
-            searchType: searchType,
-            keyword: keyword,
+            searchType: fixedFilters.searchType,
+            keyword: fixedFilters.keyword,
         };
 
         try {
@@ -367,6 +379,39 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         setDeleteMode(false);
     };
 
+    useEffect(() => {
+        fetchDetails(page);
+    }, [page]);
+
+    const handleSearch = () => {
+        fixedFilters = {
+            searchType: filters.searchType,
+            keyword: filters.keyword,
+            category: filters.category,
+        };
+        fetchDetails(page);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        fetchDetails(page);
+    };
+
+    useEffect(() => {
+        if (resetfilters) {
+            fetchDetails(page);
+            setResetfilters(false);
+        }
+    }, [resetfilters]);
+
     return (
         <>
             <div className="panel mt-6">
@@ -382,53 +427,89 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                     </button>
                 </div>
 
-                <div className="flex justify-end items-center mb-5">
-                    <div className="flex items-center gap-2">
-                        <select
-                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                            value={searchtype}
-                            onChange={(e) => setSearchType(e.target.value)}
-                        >
-                            {cols.map((col, i) => (
-                                <option key={i} value={col.accessor}>
-                                    {col.title}
-                                </option>
-                            ))}
-                        </select>
+                <div className="mb-4 flex flex-wrap gap-4">
+                    <button
+                        type="button"
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                    </button>
 
-                        <div className="flex w-full">
-                            <input 
-                                type="text" 
-                                className="form-input rounded-md w-full" 
-                                placeholder="검색어 입력" 
-                                value={search} 
-                                onChange={(e) => setSearch(e.target.value)} 
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        setPage(1);
-                                        fetchDetails(page, searchtype, search);
-                                    }
-                                }}
-                            />
-                            <button 
-                                type="button" 
-                                className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                onClick={() => { setPage(1); fetchDetails(page, searchtype, search); }}
-                            >
-                                검색
-                            </button>
+                    {showFilters && (
+                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">검색 조건</label>
+                                    <select
+                                        className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                        value={filters.searchType}
+                                        onChange={(e) => setFilters({ ...filters, searchType: e.target.value })}
+                                    >
+                                        {cols.map((col, i) => (
+                                            <option key={i} value={col.accessor}>
+                                                {col.title}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1 ml-2 h-10"
+                                        value={filters.keyword}
+                                        onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="검색어 입력"
+                                    />
+                                </div>
+
+                                <div className="flex justify-end gap-2 mt-4">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-danger"
+                                        onClick={resetFilters}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleSearch}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
+                                    </button>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                    )}
+                </div>
+
+                <div className="mb-4 flex items-center justify-end gap-2">
+                    <button type="button" className="btn btn-primary text-nowrap text-white" onClick={openAddDialogDetail}>
+                        <span>등록</span>
+                    </button>
                 </div>
 
                 <DataTable
                     className="table-hover whitespace-nowrap"
+                    withTableBorder={true}
+                    withColumnBorders
+                    striped
+                    highlightOnHover
                     records={utilizationmapsDetails}
                     noRecordsText="등록된 데이터가 없습니다."
                     columns={[
                         {
                             accessor: 'rowNum',
-                            title: 'NO',
+                            title: '순번',
                             width: 120,
                             textAlign: 'center',
                             render: ({ rowNum }) => <div className="text-center">{rowNum}</div>,
@@ -527,12 +608,6 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                         }
                     })}        
                 />
-
-                <div className="absolute bottom-8 right-5 items-center justify-end">
-                    <button type="button" className=" btn btn-primary text-nowrap" onClick={openAddDialogDetail}>
-                        <span>등록</span>
-                    </button>
-                </div>
 
                 <Transition appear show={isOpenPDF} as={Fragment}>
                     <Dialog as="div" className="relative z-50" onClose={() => setIsOpenPDF(false)}>

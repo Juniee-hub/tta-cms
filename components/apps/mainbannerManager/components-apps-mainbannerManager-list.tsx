@@ -11,20 +11,42 @@ import Image from 'next/image';
 import { ChangeEvent, Fragment, useEffect, useRef, useState } from 'react';
 import 'tippy.js/dist/tippy.css';
 
+const cols = [
+    { accessor: 'title', title: '배너명' },
+];
+
+const defaultFilters = {
+    searchType: cols[0].accessor,
+    keyword: '',
+    type: '',
+}
+
+let fixedFilters = defaultFilters;
+
 const MainBannerListTable = () => {
+    const [page, setPage] = useState(1);
+    const PAGE_SIZES = [10, 20, 30, 50, 100];
+    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+
     const [modal3, setModal3] = useState(false);
     const [editmode, setEditmode] = useState(false);
     const [modaldel, setModalDel] = useState(false);
     const [modalregister, setModalRegister] = useState(false);
     const [modaledit, setModalEdit] = useState(false);
     const [file, setFile] = useState<any>(null);
-    const [banners, setBanners] = useState<Banner[]>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const { postBanners, postBanner, postCreateBanner, postUpdateBanner, getBannerImage, postDeleteBanner } = useApiPortals();
     const [errorModal, setErrorModal] = useState(false);
     const [errorModal1, setErrorModal1] = useState(false);
     const [deleteIds, setDeleteIds] = useState<any>([]);
+
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [recordsData, setRecordsData] = useState<Banner[]>([]);
+
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
 
     const defaultData = {
         bannerId: 0,
@@ -40,14 +62,18 @@ const MainBannerListTable = () => {
     };
 
     const fetchBanners = async () => {
+
+        const request = {
+            siteCodeId: 2,
+            type: fixedFilters.type,
+            searchType: fixedFilters.searchType,
+            keyword: fixedFilters.keyword,
+        }
+
         try {
-            const data = await postBanners({
-                siteCodeId: 2,
-                type: '',
-                searchType: '',
-                keyword: '',
-            }); // Fetch banners with type "carousel"
-            setBanners(data.content); // Update state with fetched banners
+            const response = await postBanners(request);
+            setRecordsData(response.content);
+            setTotalRecords(response.totalElements);
             setDeleteIds([]);
         } catch (err: any) {
             console.log({ err });
@@ -280,49 +306,164 @@ const MainBannerListTable = () => {
         }));
     };
 
+    const handleSearch = () => {
+        fixedFilters = {
+            searchType: filters.searchType,
+            keyword: filters.keyword,
+            type: filters.type,
+        };
+        fetchBanners();
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        fetchBanners();
+    };
+
+    useEffect(() => {
+        if (resetfilters) {
+            fetchBanners();
+            setResetfilters(false);
+        }
+    }, [resetfilters]);
+
     return (
         <div className="panel mt-6">
             <>
+                <div className="mb-4 flex flex-wrap gap-4">
+                    <button
+                        type="button"
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                    </button>
+
+                    {showFilters && (
+                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center mb-4">
+                                    <label className="w-32 text-sm font-medium">배너그룹</label>
+                                    <div className="flex gap-2">
+                                        <button 
+                                            onClick={() => {
+                                                setFilters({ ...filters, type: '' });
+                                                fixedFilters.type = '';
+                                                fetchBanners();
+                                            }} 
+                                            className={`btn btn-outline shadow-none ${filters.type === '' ? 'bg-blue-500 text-white' : ''}`}
+                                        >
+                                            전체
+                                        </button>
+                                        <button 
+                                            onClick={() => {
+                                                setFilters({ ...filters, type: 'carousel' });
+                                                fixedFilters.type = 'carousel';
+                                                fetchBanners();
+                                            }} 
+                                            className={`btn btn-outline shadow-none ${filters.type === 'carousel' ? 'bg-blue-500 text-white' : ''}`}
+                                        >
+                                            캐러셀
+                                        </button>
+                                        <button 
+                                            onClick={() => {
+                                                setFilters({ ...filters, type: 'banner' });
+                                                fixedFilters.type = 'banner';
+                                                fetchBanners();
+                                            }} 
+                                            className={`btn btn-outline shadow-none ${filters.type === 'banner' ? 'bg-blue-500 text-white' : ''}`}
+                                        >
+                                            배너
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">제목</label>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1"
+                                        value={filters.keyword}
+                                        onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="제목 검색어 입력"
+                                    />
+                                </div>
+
+                                <div className="flex justify-end gap-2 mt-4">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-danger"
+                                        onClick={resetFilters}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleSearch}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
                 <div className="mb-4 flex items-center justify-end">
                     <button className="mt-4 flex gap-2 rounded-md border bg-blue-600 px-4 py-2 text-white" onClick={handleRegisterClick}>
-                        <IconPlus />
                         <span>등록</span>
                     </button>
                 </div>
                 <div className="datatables">
                     <DataTable<Banner>
                         className="table-hover whitespace-nowrap"
-                        records={banners}
+                        withTableBorder={true}
+                        withColumnBorders
+                        striped
+                        highlightOnHover
+                        records={recordsData}
                         noRecordsText="등록된 데이터가 없습니다."
                         columns={[
-                            // {
-                            //     accessor: 'bannerId',
-                            //     title: '배너ID',
-                            //     width: 80,
-                            //     textAlign: 'center',
-                            // },
                             {
                                 accessor: 'displayOrder',
                                 title: '순번',
-                                // width: 60,
+                                width: 100,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'type',
                                 title: '그룹',
-                                // width: 60,
+                                width: 100,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'title',
-                                title: '배너명',
-                                // width: 150,
+                                title: '제목',
+                                width: 200,
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'url',
                                 title: '링크',
-                                // width: 180,
+                                width: 200,
                                 textAlign: 'center',
                                 render: (record) => (
                                     <a href={record.url as string} target="_blank" rel="noopener noreferrer">
@@ -334,7 +475,7 @@ const MainBannerListTable = () => {
                                 accessor: 'bannerContents',
                                 title: '텍스트',
                                 textAlign: 'center',
-                                // width: 650,
+                                width: 350,
                                 render: (row) => {
                                     const sortedContents = row.bannerContents.sort((a, b) => a.contentOrder - b.contentOrder).map((content) => content.contentName);
 
@@ -350,13 +491,13 @@ const MainBannerListTable = () => {
                             {
                                 accessor: 'updatedDate',
                                 title: '등록일',
-                                // width: 250,
+                                width: 100,
                                 textAlign: 'center',
                                 render: (row) => row.updatedDate?.split('T')[0].split(' ')[0], // 날짜만 추출
                             },
                             {
                                 accessor: 'imageUrl',
-                                // width: 400,
+                                width: 200,
                                 title: '이미지',
                                 textAlign: 'center',
                                 render: ({ imageUrl, title }: Banner) => {
@@ -374,25 +515,16 @@ const MainBannerListTable = () => {
                                 },
                             },
                             {
-                                accessor: 'edit',
-                                title: '수정',
-                                width: 150,
+                                accessor: 'manage',
+                                title: '관리',
+                                width: 200,
                                 textAlign: 'center',
                                 render: (record: Banner) => (
-                                    <div className="flex justify-center">
+                                    <div className="flex justify-center gap-6">
                                         <button onClick={() => handleEditClick(record)} type="button" className="btn btn-success">
                                             수정
                                         </button>
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'delete',
-                                title: '삭제',
-                                width: 150,
-                                textAlign: 'center',
-                                render: (record: Banner) => (
-                                    <div className="flex justify-center">
+
                                         <button
                                             type="button"
                                             className="btn btn-danger"
@@ -406,9 +538,55 @@ const MainBannerListTable = () => {
                                     </div>
                                 ),
                             },
+                            // {
+                            //     accessor: 'edit',
+                            //     title: '수정',
+                            //     width: 100,
+                            //     textAlign: 'center',
+                            //     render: (record: Banner) => (
+                            //         <div className="flex justify-center">
+                            //             <button onClick={() => handleEditClick(record)} type="button" className="btn btn-success">
+                            //                 수정
+                            //             </button>
+                            //         </div>
+                            //     ),
+                            // },
+                            // {
+                            //     accessor: 'delete',
+                            //     title: '삭제',
+                            //     width: 100,
+                            //     textAlign: 'center',
+                            //     render: (record: Banner) => (
+                            //         <div className="flex justify-center">
+                            //             <button
+                            //                 type="button"
+                            //                 className="btn btn-danger"
+                            //                 onClick={() => {
+                            //                     setModalDel(true);
+                            //                     setFormData((prev) => ({ ...prev, bannerId: record.bannerId }));
+                            //                 }}
+                            //             >
+                            //                 삭제
+                            //             </button>
+                            //         </div>
+                            //     ),
+                            // },
                         ]}
-                        highlightOnHover
+                        totalRecords={totalRecords}
+                        recordsPerPage={pageSize}
+                        page={page}
+                        onPageChange={setPage}
                         minHeight={250}
+                        paginationWithEdges
+                        paginationActiveBackgroundColor="blue"
+                        getPaginationControlProps={(control) => ({
+                            onClick: () => {
+                                if (control === 'first') setPage(1);
+                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
+                                else if (control === 'previous') setPage(page - 1);
+                                else if (control === 'next') setPage(page + 1);
+                            }
+                        })}
                     />
                     <Transition appear show={modal3} as={Fragment}>
                         <Dialog

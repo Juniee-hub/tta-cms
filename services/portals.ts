@@ -477,6 +477,12 @@ export const useApiPortals = () => {
         return postData<any>('/api/v1/portal/cms/boards/create-answer', data);
     };
 
+    // postCreateQnaAnswers
+    const postCreateQnaAnswers = async (file: File | File[] | null, data: CreateAnswersRequest): Promise<any> => {
+        const formData = createFormData(file, data, 'files');
+        return postData<any>('/api/v1/portal/cms/boards/create-qna-answer', formData, 'multipart/form-data');
+    };
+
     //postUserInfos
     const postUserInfos = async (data: GetUserInfosRequest, page = 0, size = 20): Promise<GetUserInfosResponse> => {
         const url = `/api/v1/portal/cms/users/get-user-infos?page=${page}&size=${size}`;
@@ -644,6 +650,7 @@ export const useApiPortals = () => {
         postGetBoards,
         postCreateFaq,
         postCreateAnswers,
+        postCreateQnaAnswers,
         postUpdateAnswer,
         postUpdateFaq,
         postGetFaqClass,

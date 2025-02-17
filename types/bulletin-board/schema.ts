@@ -52,6 +52,15 @@ export const AnnouncementUpdateFormSchema = z.object({
         .refine(oracleMaxLength(200), { message: '제목은 최대 200자까지 입력 가능합니다' })
         .describe('제목'),
 
+    createdDate: z.string()
+        .describe('등록일'),
+    updatedDate: z.string()
+        .describe('수정일'),
+    creator: z.string()
+        .describe('작성자'),
+    creatorNm: z.string()
+        .describe('작성자명'),
+
     potShowFlag: z.enum(['Y', 'N'], {
         required_error: '표출여부를 선택해주세요',
     }).describe('표출여부'),
@@ -107,10 +116,17 @@ export const FaqUpdateFormSchema = z.object({
         .max(200, { message: 'FAQ 제목은 200자 이하만 가능합니다' })
         .refine(oracleMaxLength(200), { message: 'FAQ 제목은 200자 이하만 가능합니다' })
         .describe('제목'),
+    createdDate: z.string()
+        .describe('등록일'),
+    updatedDate: z.string()
+        .describe('수정일'),
+    creator: z.string()
+        .describe('작성자'),
+    creatorNm: z.string()
+        .describe('작성자명'),
     faqClass: z.string()
         .min(1, { message: '구분을 선택해주세요' })
         .describe('구분'),
-
     question: z.string()
         .min(1, { message: 'FAQ 내용을 입력해주세요' })
         .describe('Q 내용'),

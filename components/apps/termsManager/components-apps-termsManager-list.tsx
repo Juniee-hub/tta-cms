@@ -253,14 +253,14 @@ const TermsManagerListTable = () => {
                         <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
                             <div className="flex flex-col gap-4">
                                 <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">타이틀</label>
+                                    <label className="w-32 text-sm font-medium">제목</label>
                                     <input
                                         type="text"
                                         className="form-input flex-1"
                                         value={filters.title}
                                         onChange={(e) => setFilters({ ...filters, title: e.target.value })}
                                         onKeyPress={handleKeyPress}
-                                        placeholder="타이틀 검색어 입력"
+                                        placeholder="제목 검색어 입력"
                                     />
                                 </div>
 

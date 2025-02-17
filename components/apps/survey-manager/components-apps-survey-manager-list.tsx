@@ -24,6 +24,21 @@ const defaultSurveyDetail : SurveyDetail & { etcYnId: number | null } = {
     etcYnId: null
 }
 
+const defaultFilters = {
+    activeFlag: '',
+    category: '',
+    surveyName: '',
+};
+
+const activeflags = [
+    { accessor: '', title: '전체' },
+    { accessor: 'Y', title: '활성' },
+    { accessor: 'N', title: '비활성' },
+];
+
+// 고정 필터 추가
+let fixedFilters = defaultFilters;
+
 const SurveyManager = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
@@ -38,16 +53,8 @@ const SurveyManager = () => {
     const { getSurveys, getSurvey, postDeleteSurvey, postUpdateSurvey, postCreateSurvey, getSurveyCategory,
                 postCreateSurveyDetail, postUpdateSurveyDetail, getSurveyQuestionOptions, getSurveyDetail} = useApiPortals();
 
-    const activeflags = [
-        { accessor: '', title: '활성여부' },
-        { accessor: 'Y', title: '활성' },
-        { accessor: 'N', title: '비활성' },
-    ];
 
     const [formData, setFormData] = useState(defaultFormData);
-    const [categoryType, setCategoryType] = useState<any>(null);
-    const [activeFlagType, setActiveFlagType] = useState<any>(null);
-    const [searchType, setSearchType] = useState<any>('');
     const [surveyId, setSurveyId] = useState<number>(0);
     const [surveyDetail, setSurveyDetail] = useState<SurveyDetail>(defaultSurveyDetail);
     const [deletedQuestionIdList, setDeletedQuestionIdList] = useState<number[]>([]);
@@ -55,16 +62,24 @@ const SurveyManager = () => {
 
     const [guideTextForPreview, setGuideTextForPreview] = useState('');
     const [surveypreviewModal, setSurveyPreviewModal] = useState(false);
-    const [surveyCategory, setSurveyCategory] = useState<any>([]);
+    const [surveyCategory, setSurveyCategory] = useState<any>([{
+        codeId: '',
+        codeKrName: "전체"
+    }]);
     const [surveyQuestionOptions, setSurveyQuestionOptions] = useState<any>([]);
 
     const [refreshKey, setRefreshKey] = useState(0);
 
-    const fetchSurveyData = async (page: number, categorytype = categoryType, activeflagtype = activeFlagType, searchtype = searchType) => {
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+
+
+    const fetchSurveyData = async (page: number) => {
         const requestData = {
-            category: categorytype === '' ? null : categorytype,
-            activeFlag: activeflagtype === '' ? null : activeflagtype,
-            surveyName: searchtype === '' ? null : searchtype,
+            category: fixedFilters.category === '' ? null : fixedFilters.category,
+            activeFlag: fixedFilters.activeFlag === '' ? null : fixedFilters.activeFlag,
+            surveyName: fixedFilters.surveyName === '' ? null : fixedFilters.surveyName,
         };
 
         try {
@@ -90,7 +105,7 @@ const SurveyManager = () => {
 
         try {
             const response = await getSurveyCategory(request);
-            setSurveyCategory(response);
+            setSurveyCategory(prev => [...prev, ...response]);
         } catch (error) {
             console.error('Error fetching survey category:', error);
         }
@@ -159,7 +174,7 @@ const SurveyManager = () => {
             console.error('Error creating survey:', error);
         }
 
-        fetchSurveyData(page, categoryType, activeFlagType, searchType);
+        fetchSurveyData(page);
         setFormData(defaultFormData);
     };
 
@@ -180,7 +195,7 @@ const SurveyManager = () => {
         } catch (error) {
             console.error('Error delete survey details:', error);
         }
-        fetchSurveyData(page, categoryType, activeFlagType, searchType);
+        fetchSurveyData(page);
         setFormData(defaultFormData);
     };
 
@@ -193,7 +208,7 @@ const SurveyManager = () => {
         } catch (error) {
             console.error('Error delete survey details:', error);
         }
-        fetchSurveyData(page, categoryType, activeFlagType, searchType);
+        fetchSurveyData(page);
         setFormData(defaultFormData);
     };
     
@@ -201,7 +216,7 @@ const SurveyManager = () => {
         setShowDialog(false);
         setFormData(defaultFormData);
         setIsEdit(false);
-        fetchSurveyData(page, categoryType, activeFlagType, searchType);
+        fetchSurveyData(page);
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -548,76 +563,134 @@ const SurveyManager = () => {
     };
 
     useEffect(() => {
-        fetchSurveyData(page, categoryType, activeFlagType);
-    }, [page, categoryType, activeFlagType]);
+        fetchSurveyData(page);
+    }, [page]);
 
     useEffect(() => {
     }, [surveyDetail, refreshKey]);
 
+    const handleSearch = () => {
+        fixedFilters = {
+            activeFlag: filters.activeFlag,
+            category: filters.category,
+            surveyName: filters.surveyName,
+        };
+        fetchSurveyData(page);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        fetchSurveyData(page);
+    };
+
+    useEffect(() => {
+        if (resetfilters) {
+            fetchSurveyData(page);
+            setResetfilters(false);
+        }
+    }, [resetfilters]);
+
     return (
         <>
             <div className="panel mt-6">
-                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        <select
-                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                            value={categoryType}
-                            onChange={(e) => {
-                                setCategoryType(e.target.value);
-                                fetchSurveyData(page, e.target.value, activeFlagType, searchType);
-                            }}
-                        >
-                            <option value=''>구분</option>
-                            {surveyCategory.map((col, i) => (
-                                <option key={i} value={col.codeId}>
-                                    {col.codeKrName}
-                                </option>
-                            ))}
-                        </select>
+                <div className="mb-4 flex flex-wrap gap-4">
+                    <button
+                        type="button"
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                    </button>
 
-                        <select
-                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                            value={activeFlagType}
-                            onChange={(e) => {
-                                setActiveFlagType(e.target.value)
-                                fetchSurveyData(page, categoryType, e.target.value, searchType);
-                            }}
-                        >
-                            {activeflags.map((col, i) => (
-                                <option key={i} value={col.accessor}>
-                                    {col.title}
-                                </option>
-                            ))}
-                        </select>
+                    {showFilters && (
+                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">구분</label>
+                                    <select
+                                        className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                        value={filters.category}
+                                        onChange={(e) => {
+                                            setFilters({ ...filters, category: e.target.value });
+                                            fixedFilters.category = e.target.value;
+                                            fetchSurveyData(page);
+                                        }}
+                                    >
+                                        {surveyCategory.map((col, i) => (
+                                            <option key={i} value={col.codeId}>
+                                                {col.codeKrName}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
 
-                        <div className="w-full">
-                            <div className="flex">
-                                <input 
-                                    type="text" 
-                                    className="form-input rounded-md" 
-                                    placeholder="설문명 검색어 입력" 
-                                    value={searchType} 
-                                    onChange={(e) => {
-                                        setSearchType(e.target.value)}
-                                    }
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                            setPage(1);
-                                            fetchSurveyData(page, categoryType, activeFlagType, searchType);
-                                        }
-                                    }}
-                                />
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">활성 여부</label>
+                                    <select
+                                        className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                        value={filters.activeFlag}
+                                        onChange={(e) => {
+                                            setFilters({ ...filters, activeFlag: e.target.value });
+                                            fixedFilters.activeFlag = e.target.value;
+                                            fetchSurveyData(page);
+                                        }}
+                                    >
+                                        {activeflags.map((col, i) => (
+                                            <option key={i} value={col.accessor}>
+                                                {col.title}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
 
-                                <button 
-                                    type="button" 
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                    onClick={() => { setPage(1); fetchSurveyData(page, categoryType, activeFlagType, searchType); }}
-                                >
-                                    검색
-                                </button>
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">설문명</label>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1"
+                                        value={filters.surveyName}
+                                        onChange={(e) => setFilters({ ...filters, surveyName: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="검색어 입력"
+                                    />
+                                </div>
+
+                                <div className="flex justify-end gap-2 mt-4">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-danger"
+                                        onClick={resetFilters}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleSearch}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    )}
                 </div>
 
 
@@ -647,7 +720,12 @@ const SurveyManager = () => {
                                 accessor: 'activeFlag', 
                                 title: '활성 여부', 
                                 width: 150, 
-                                textAlign: 'center' 
+                                textAlign: 'center',
+                                render: (row: SurveysItem) => (
+                                    <div>
+                                        {row.activeFlag === 'Y' ? '활성' : '비활성'}
+                                    </div>
+                                ),
                             },
                             {
                                 accessor: 'surveyName',
@@ -762,9 +840,9 @@ const SurveyManager = () => {
                                                             }));
                                                         }}
                                                     >
-                                                        <option value='' hidden={true}>구분</option>
+                                                        {/* <option value='' hidden={true}>구분</option> */}
                                                             {surveyCategory.map((col, i) => (
-                                                                <option key={i} value={col.codeId}>
+                                                                <option key={i} value={col.codeId} hidden={col.codeId === ''}>
                                                                     {col.codeKrName}
                                                                 </option>
                                                             ))}

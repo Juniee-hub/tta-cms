@@ -323,7 +323,7 @@ const FAQListTable = () => {
                         })}
                     />
                     <div className="mb-4 flex items-center justify-end gap-2">
-                        <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleRegisterClick}>
+                        <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleRegisterClick}>
                             등록
                         </button>
                     </div>

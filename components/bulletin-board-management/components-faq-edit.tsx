@@ -43,6 +43,34 @@ const ComponentsFaqEdit = ({
                 type: 'hidden',
                 value: initialData.boardId
             },
+            createdDate: {
+                type: 'text',
+                value: initialData.createdDate,
+                label: '등록일',
+                required: false,
+                readOnly: true
+            },
+            updatedDate: {
+                type: 'text',
+                value: initialData.updatedDate,
+                label: '수정일',
+                required: false,
+                readOnly: true
+            },
+            creator: {
+                type: 'text',
+                value: initialData.creator,
+                label: '작성자',
+                required: false,
+                readOnly: true
+            },
+            creatorNm: {
+                type: 'text',
+                value: initialData.creatorNm,
+                label: '작성자명',
+                required: false,
+                readOnly: true
+            },
             question: {
                 type: 'textarea',
                 placeholder: 'Q 내용을 입력해주세요',
@@ -78,6 +106,27 @@ const ComponentsFaqEdit = ({
     const renderFormFields = () => {
         return Object.entries(fieldConfigs).map(([fieldName, config]) => {
             const key = fieldName as keyof FaqUpdateFormType;
+
+            // 읽기 전용 필드들
+            if (['createdDate', 'updatedDate', 'creator', 'creatorNm'].includes(key)) {
+                return (
+                    <div className="mb-4 items-start justify-between gap-5 sm:flex md:gap-10">
+                        <label className="w-24 shrink-0 pt-2">
+                            {config.label || fieldName}
+                        </label>
+                        <div className="flex grow flex-col">
+                            <input
+                                type="text"
+                                className="form-input bg-[#f1f2f3] cursor-not-allowed"
+                                value={(key === 'createdDate' || key === 'updatedDate') ? config.value.split('T')[0] : config.value}
+                                readOnly
+                                disabled
+                            />
+                        </div>
+                    </div>
+                );
+            }
+
             return (
                 <div key={key}>
                     {generateFormField(

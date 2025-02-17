@@ -222,14 +222,14 @@ const CodeManagerListTable = () => {
                         <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
                             <div className="flex flex-col gap-4">
                                 <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">타이틀</label>
+                                    <label className="w-32 text-sm font-medium">분류코드명</label>
                                     <input
                                         type="text"
                                         className="form-input flex-1"
                                         value={filters.title}
                                         onChange={(e) => setFilters({ ...filters, title: e.target.value })}
                                         onKeyPress={handleKeyPress}
-                                        placeholder="타이틀 검색어 입력"
+                                        placeholder="분류코드명 검색어 입력"
                                     />
                                 </div>
 
@@ -317,33 +317,56 @@ const CodeManagerListTable = () => {
                                 ),
                             },
                             {
-                                accessor: 'edit',
-                                title: '수정',
-                                width: 150,
+                                accessor: 'manage',
+                                title: '관리',
+                                width: 200,
                                 textAlign: 'center',
-                                hidden: hideCols.includes('edit'),
-                                render: (record) => (
-                                    <div className="flex h-8 w-full items-center justify-center rounded-md transition-colors duration-200">
-                                        <button type="button" className="btn btn-success gap-2" onClick={() => handleRowClick(record as RowData)}>
+                                render: (record: RowData) => (
+                                    <div className="flex justify-center gap-6">
+                                        <button onClick={() => handleRowClick(record as RowData)} type="button" className="btn btn-success">
                                             수정
                                         </button>
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'delete',
-                                title: '삭제',
-                                width: 150,
-                                textAlign: 'center',
-                                hidden: hideCols.includes('delete'),
-                                render: () => (
-                                    <div className="flex h-8 w-full items-center justify-center rounded-md transition-colors duration-200">
-                                        <button type="button" className="btn btn-danger gap-2" onClick={() => setModalDel(true)}>
+
+                                        <button
+                                            type="button"
+                                            className="btn btn-danger"
+                                            onClick={() => {
+                                                setModalDel(true);
+                                            }}
+                                        >
                                             삭제
                                         </button>
                                     </div>
                                 ),
                             },
+                            // {
+                            //     accessor: 'edit',
+                            //     title: '수정',
+                            //     width: 150,
+                            //     textAlign: 'center',
+                            //     hidden: hideCols.includes('edit'),
+                            //     render: (record) => (
+                            //         <div className="flex h-8 w-full items-center justify-center rounded-md transition-colors duration-200">
+                            //             <button type="button" className="btn btn-success gap-2" onClick={() => handleRowClick(record as RowData)}>
+                            //                 수정
+                            //             </button>
+                            //         </div>
+                            //     ),
+                            // },
+                            // {
+                            //     accessor: 'delete',
+                            //     title: '삭제',
+                            //     width: 150,
+                            //     textAlign: 'center',
+                            //     hidden: hideCols.includes('delete'),
+                            //     render: () => (
+                            //         <div className="flex h-8 w-full items-center justify-center rounded-md transition-colors duration-200">
+                            //             <button type="button" className="btn btn-danger gap-2" onClick={() => setModalDel(true)}>
+                            //                 삭제
+                            //             </button>
+                            //         </div>
+                            //     ),
+                            // },
                         ]}
                         highlightOnHover
                         totalRecords={initialRecords.length}

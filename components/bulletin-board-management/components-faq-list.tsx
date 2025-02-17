@@ -22,10 +22,19 @@ import { Korean } from "flatpickr/dist/l10n/ko.js";
 
 const cols = [
     { accessor: 'title', title: '제목' },
+    { accessor: 'creator', title: '등록자' },
+    { accessor: 'creatorNm', title: '등록자명' },
     { accessor: 'content', title: '내용' },
-    { accessor: 'creator', title: '작성자' },
     { accessor: 'createdDate', title: '등록일' },
 ];
+
+const defaultFilters = {
+    searchType: cols[0].accessor,
+    keyword: '',
+    category: '',
+}
+
+let fixedFilters = defaultFilters;
 
 const ComponentsFaqList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -65,6 +74,10 @@ const ComponentsFaqList = () => {
     const [endDate, setEndDate] = useState<Date | null>(null);
     const [updateModal, setUpdateModal] = useState(false);
 
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const { toast } = useToast();
@@ -88,8 +101,8 @@ const ComponentsFaqList = () => {
         const requestData = {
             siteCodeId: 2,
             boardType: 13,
-            searchType: searchType,
-            keyword: keyword,
+            searchType: fixedFilters.searchType,
+            keyword: fixedFilters.keyword,
             startDate: startDate ? new Date(startDate.getTime() + (9 * 60 * 60 * 1000)).toISOString().split('T')[0] + 'T00:00:00' : null,
             endDate: endDate ? new Date(endDate.getTime() + (9 * 60 * 60 * 1000)).toISOString().split('T')[0] + 'T23:59:59' : null
         };
@@ -275,111 +288,136 @@ const ComponentsFaqList = () => {
     useEffect(() => {
         fetchBoardData(page);
     }, [page]);
+    const handleSearch = () => {
+        fixedFilters = {
+            searchType: filters.searchType,
+            keyword: filters.keyword,
+            category: filters.category,
+        };
+        fetchBoardData(page);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        fetchBoardData(page);
+    };
+
+    useEffect(() => {
+        if (resetfilters) {
+            fetchBoardData(page);
+            setResetfilters(false);
+        }
+    }, [resetfilters]);
 
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        <select
-                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                            value={searchtype}
-                            onChange={(e) => {
-                                setSearchType(e.target.value);
-                                // if(e.target.value !== 'createdDate') {
-                                //     setStartDate(null);
-                                //     setEndDate(null);
-                                // }
-                            }}
-                        >
-                            {cols.map((col, i) => (
-                                <option key={i} value={col.accessor}>
-                                    {col.title}
-                                </option>
-                            ))}
-                        </select>
+                <div className="mb-4 flex flex-wrap gap-4">
+                    <button
+                        type="button"
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                    </button>
 
-                        {searchtype === 'createdDate' ? (
-                            <div className="flex w-full items-center gap-2">
-                                <Flatpickr
-                                    options={{
-                                        dateFormat: 'Y-m-d',
-                                        position: isRtl ? 'auto right' : 'auto left',
-                                        altInput: false,
-                                        defaultDate: new Date(),
-                                        locale: Korean,
-                                        disableMobile: true,
-                                        onReady: function(selectedDates, dateStr, instance) {
-                                            instance.monthElements.forEach(month => {
-                                                month.style.order = '2';
-                                            });
-                                            instance.yearElements.forEach(year => {
-                                                year.style.order = '1';
-                                            });
-                                        },
-                                    }}
-                                    className="form-input w-full"
-                                    placeholder="검색 시작일"
-                                    onChange={(dates) => {
-                                        if (dates[0]) {
-                                            setStartDate(dates[0]);
-                                        }
-                                    }}
-                                />
-                                <span>~</span>
-                                <Flatpickr
-                                    options={{
-                                        dateFormat: 'Y-m-d',
-                                        position: isRtl ? 'auto right' : 'auto left',
-                                        altInput: false,
-                                        defaultDate: new Date(),
-                                        locale: Korean,
-                                        disableMobile: true,
-                                        onReady: function(selectedDates, dateStr, instance) {
-                                            instance.monthElements.forEach(month => {
-                                                month.style.order = '2';
-                                            });
-                                            instance.yearElements.forEach(year => {
-                                                year.style.order = '1';
-                                            });
-                                        },
-                                    }}
-                                    className="form-input w-full"
-                                    placeholder="검색 종료일"
-                                    onChange={(dates) => {
-                                        if (dates[0]) {
-                                            setEndDate(dates[0]);
-                                        }
-                                    }}
-                                />
-                                <button 
-                                    type="button" 
-                                    className="btn btn-outline-primary text-nowrap bg-blue-500 text-white"
-                                    onClick={() => { setPage(1); fetchBoardData(page, searchtype, search); }}
-                                >
-                                    검색
-                                </button>
-                            </div>
-                        ) : (
-                            <div className="w-full">
-                                <div className="flex">
-                                    <input 
-                                        type="text" 
-                                        className="form-input rounded-md" 
-                                        placeholder="검색어 입력" 
-                                        value={search} 
-                                        onChange={(e) => setSearch(e.target.value)} 
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter') {
-                                                setPage(1);
-                                                fetchBoardData(page, searchtype, search);
+                    {showFilters && (
+                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">검색 조건</label>
+                                    <select
+                                        className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                        value={filters.searchType}
+                                        onChange={(e) => {
+                                            setFilters({ ...filters, searchType: e.target.value });
+                                            if (e.target.value === 'createdDate') {
+                                                setStartDate(new Date());
+                                                setEndDate(new Date());
+                                            } else {
+                                                setStartDate(null);
+                                                setEndDate(null);
                                             }
                                         }}
-                                    />
-                                    <button 
-                                        type="button" 
-                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                        onClick={() => { setPage(1); fetchBoardData(page, searchtype, search); }}
+                                    >
+                                        {cols.map((col, i) => (
+                                            <option key={i} value={col.accessor}>
+                                                {col.title}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    {filters.searchType === 'createdDate' ? (
+                                        <div className="flex flex-1 items-center gap-2 ml-2">
+                                            <Flatpickr
+                                                options={{
+                                                    dateFormat: 'Y-m-d',
+                                                    position: isRtl ? 'auto right' : 'auto left',
+                                                    locale: Korean,
+                                                    disableMobile: true,
+                                                }}
+                                                className="form-input"
+                                                value={startDate || undefined}
+                                                onChange={(dates) => {
+                                                    if (dates[0]) {
+                                                        setStartDate(dates[0]);
+                                                    }
+                                                }}
+                                            />
+                                            <span>~</span>
+                                            <Flatpickr
+                                                options={{
+                                                    dateFormat: 'Y-m-d',
+                                                    position: isRtl ? 'auto right' : 'auto left',
+                                                    locale: Korean,
+                                                    disableMobile: true,
+                                                }}
+                                                className="form-input"
+                                                value={endDate || undefined}
+                                                onChange={(dates) => {
+                                                    if (dates[0]) {
+                                                        setEndDate(dates[0]);
+                                                    }
+                                                }}
+                                            />
+                                        </div>
+                                    ) : (
+                                        <input
+                                            type="text"
+                                            className="form-input flex-1 ml-2 h-10"
+                                            value={filters.keyword}
+                                            onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                                            onKeyPress={handleKeyPress}
+                                            placeholder="검색어 입력"
+                                        />
+                                    )}
+                                </div>
+
+                                <div className="flex justify-end gap-2 mt-4">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-danger"
+                                        onClick={resetFilters}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleSearch}
                                     >
                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -388,170 +426,198 @@ const ComponentsFaqList = () => {
                                     </button>
                                 </div>
                             </div>
-                        )}
-                    </div>
+                        </div>
+                    )}
                 </div>
-            <div className="mb-4 text-right">
-                <button type="button" className="btn btn-primary inline-block" onClick={() => { setCreateMode(true); openAddBoard() }}>
-                    등록
-                </button>
-            </div>
 
-            <div className="datatables">
-                <DataTable<Answer>
-                    className="table-hover whitespace-nowrap"
-                    withTableBorder={true}
-                    withColumnBorders
-                    striped
-                    highlightOnHover
-                    records={recordsData as any[]}
-                    emptyState={<TableEmpty />}
-                    noRecordsText="등록된 데이터가 없습니다."
-                    columns={[
-                        {
-                            accessor: 'rowNum',
-                            title: '순번',
-                            width: 75,
-                            sortable: false,
-                            hidden: hideCols.includes('rowNum'),
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'faqClass',
-                            title: '구분',
-                            width: 150,
-                            sortable: false,
-                            hidden: hideCols.includes('faqClass'),
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'title',
-                            title: <div style={{ textAlign: 'center' }}>제목</div>,
-                            width: 250,
-                            sortable: false,
-                            textAlign: 'left',
-                            hidden: hideCols.includes('title'),
-                        },
-                        {
-                            accessor: 'action1',
-                            title: '수정',
-                            width: 75,
-                            sortable: false,
-                            render: ({ boardId }: any) => (
-                                <button onClick={() => handleTitleClick(boardId)} className="btn btn-success mx-auto">
-                                    수정
-                                </button>
-                            ),
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'action2',
-                            title: '삭제',
-                            width: 75,
-                            sortable: false,
-                            render: ({ boardId }: any) => (
-                                // <button onClick={() => { setDeleteMode(true); setModalCheck(true); setDelBoardId(boardId); handleDeleteBoard(boardId); } } className="btn btn-danger mx-auto">
-                                <button onClick={() => { handleDeleteBoard(boardId); } } className="btn btn-danger mx-auto">
-                                    삭제
-                                </button>
-                            ),
-                            textAlign: 'center',
-                        },
-                    ]}
-                    totalRecords={totalRecords}
-                    recordsPerPage={pageSize}
-                    page={page}
-                    onPageChange={setPage}
-                    minHeight={250}
-                    paginationWithEdges
-                    paginationActiveBackgroundColor="blue"
-                    getPaginationControlProps={(control) => ({
-                        onClick: () => {
-                            if (control === 'first') setPage(1);
-                            else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                            else if (control === 'previous') setPage(page - 1);
-                            else if (control === 'next') setPage(page + 1);
-                        }
-                    })}        
+                <div className="mb-4 text-right">
+                    <button type="button" className="btn btn-primary inline-block" onClick={() => { setCreateMode(true); openAddBoard() }}>
+                        등록
+                    </button>
+                </div>
+
+                <div className="datatables">
+                    <DataTable<Answer>
+                        className="table-hover whitespace-nowrap"
+                        withTableBorder={true}
+                        withColumnBorders
+                        striped
+                        highlightOnHover
+                        records={recordsData as any[]}
+                        emptyState={<TableEmpty />}
+                        noRecordsText="등록된 데이터가 없습니다."
+                        columns={[
+                            {
+                                accessor: 'rowNum',
+                                title: '순번',
+                                width: 75,
+                                sortable: false,
+                                hidden: hideCols.includes('rowNum'),
+                                textAlign: 'center',
+                            },
+                            {
+                                accessor: 'faqClass',
+                                title: '구분',
+                                width: 150,
+                                sortable: false,
+                                hidden: hideCols.includes('faqClass'),
+                                textAlign: 'center',
+                            },
+                            {
+                                accessor: 'title',
+                                title: <div style={{ textAlign: 'center' }}>제목</div>,
+                                width: 250,
+                                sortable: false,
+                                textAlign: 'left',
+                                hidden: hideCols.includes('title'),
+                            },
+                            {
+                                accessor: 'manage',
+                                title: '관리',
+                                width: 125,
+                                textAlign: 'center',
+                                render: ({ boardId }: any) => (
+                                    <div className="flex justify-center gap-6">
+                                        <button onClick={() => handleTitleClick(boardId)} type="button" className="btn btn-success">
+                                            수정
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="btn btn-danger"
+                                            onClick={() => {
+                                                handleDeleteBoard(boardId);
+                                            }}
+                                        >
+                                            삭제
+                                        </button>
+                                    </div>
+                                ),
+                            },
+                            // {
+                            //     accessor: 'action1',
+                            //     title: '수정',
+                            //     width: 75,
+                            //     sortable: false,
+                            //     render: ({ boardId }: any) => (
+                            //         <button onClick={() => handleTitleClick(boardId)} className="btn btn-success mx-auto">
+                            //             수정
+                            //         </button>
+                            //     ),
+                            //     textAlign: 'center',
+                            // },
+                            // {
+                            //     accessor: 'action2',
+                            //     title: '삭제',
+                            //     width: 75,
+                            //     sortable: false,
+                            //     render: ({ boardId }: any) => (
+                            //         // <button onClick={() => { setDeleteMode(true); setModalCheck(true); setDelBoardId(boardId); handleDeleteBoard(boardId); } } className="btn btn-danger mx-auto">
+                            //         <button onClick={() => { handleDeleteBoard(boardId); } } className="btn btn-danger mx-auto">
+                            //             삭제
+                            //         </button>
+                            //     ),
+                            //     textAlign: 'center',
+                            // },
+                        ]}
+                        totalRecords={totalRecords}
+                        recordsPerPage={pageSize}
+                        page={page}
+                        onPageChange={setPage}
+                        minHeight={250}
+                        paginationWithEdges
+                        paginationActiveBackgroundColor="blue"
+                        getPaginationControlProps={(control) => ({
+                            onClick: () => {
+                                if (control === 'first') setPage(1);
+                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
+                                else if (control === 'previous') setPage(page - 1);
+                                else if (control === 'next') setPage(page + 1);
+                            }
+                        })}        
+                    />
+                </div>
+
+                <ComponentsFaqRegister 
+                    isOpen={addContactModal}
+                    onClose={openAddBoard}
+                    onSubmit={handleAdd}
+                    initialData={{
+                        title: '',
+                        question: '',
+                        answer: '',
+                        faqClass: ''
+                    }}
+                    isEdit={false}
+                    faqClasses={faqClasses}
                 />
-            </div>
 
-            <ComponentsFaqRegister 
-                isOpen={addContactModal}
-                onClose={openAddBoard}
-                onSubmit={handleAdd}
-                initialData={{
-                    title: '',
-                    question: '',
-                    answer: '',
-                    faqClass: ''
-                }}
-                isEdit={false}
-                faqClasses={faqClasses}
-            />
+                <ComponentsFaqEdit 
+                    isOpen={updateModal}
+                    onClose={openUpdatePublication}
+                    onSubmit={handleEdit}
+                    initialData={{
+                        title: params.title || '',
+                        question: params.content || '',
+                        answer: params.answer || '',
+                        faqClass: params.faqClass ? String(params.faqClass) : '',
+                        boardId: params.boardId || 0,
+                        answerId: params.answerId || 0,
+                        createdDate: params.createdDate || '',
+                        updatedDate: params.updatedDate || '',
+                        creator: params.creator || '',
+                        creatorNm: params.creatorNm || ''
+                    }}
+                    faqClasses={faqClasses}
+                />
 
-            <ComponentsFaqEdit 
-                isOpen={updateModal}
-                onClose={openUpdatePublication}
-                onSubmit={handleEdit}
-                initialData={{
-                    title: params.title || '',
-                    question: params.content || '',
-                    answer: params.answer || '',
-                    faqClass: params.faqClass ? String(params.faqClass) : '',
-                    boardId: params.boardId || 0,
-                    answerId: params.answerId || 0
-                }}
-                faqClasses={faqClasses}
-            />
-
-            {/* <Transition appear show={errorModal} as={Fragment}>
-                <Dialog as="div" open={errorModal} onClose={() => setErrorModal(false)} className="relative z-[1050]">
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
-                        <div className="fixed inset-0 bg-black bg-opacity-25" />
-                    </Transition.Child>
-
-                    <div className="fixed inset-0 z-50 flex items-center justify-center">
+                {/* <Transition appear show={errorModal} as={Fragment}>
+                    <Dialog as="div" open={errorModal} onClose={() => setErrorModal(false)} className="relative z-[1050]">
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
-                            enterFrom="opacity-0 scale-95"
-                            enterTo="opacity-100 scale-100"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
                             leave="ease-in duration-200"
-                            leaveFrom="opacity-100 scale-100"
-                            leaveTo="opacity-0 scale-95"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
                         >
-                            <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-lg bg-white p-6 text-center align-middle shadow-xl transition-all">
-                                <Dialog.Title as="h3" className="text-lg font-medium leading-6 text-gray-900">
-                                    구분 값 선택 필요
-                                </Dialog.Title>
-                                <div className="mt-4">
-                                    <p className="text-sm text-gray-500">
-                                        구분 값을 선택해주세요.
-                                    </p>
-                                </div>
-                                <div className="mt-6 flex justify-center">
-                                    <button
-                                        type="button"
-                                        className="btn btn-primary"
-                                        onClick={() => setErrorModal(false)}
-                                    >
-                                        확인
-                                    </button>
-                                </div>
-                            </Dialog.Panel>
+                            <div className="fixed inset-0 bg-black bg-opacity-25" />
                         </Transition.Child>
-                    </div>
-                </Dialog>
-            </Transition>
+
+                        <div className="fixed inset-0 z-50 flex items-center justify-center">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
+                            >
+                                <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-lg bg-white p-6 text-center align-middle shadow-xl transition-all">
+                                    <Dialog.Title as="h3" className="text-lg font-medium leading-6 text-gray-900">
+                                        구분 값 선택 필요
+                                    </Dialog.Title>
+                                    <div className="mt-4">
+                                        <p className="text-sm text-gray-500">
+                                            구분 값을 선택해주세요.
+                                        </p>
+                                    </div>
+                                    <div className="mt-6 flex justify-center">
+                                        <button
+                                            type="button"
+                                            className="btn btn-primary"
+                                            onClick={() => setErrorModal(false)}
+                                        >
+                                            확인
+                                        </button>
+                                    </div>
+                                </Dialog.Panel>
+                            </Transition.Child>
+                        </div>
+                    </Dialog>
+                </Transition>
 
                 <Transition appear show={checkmodal} as={Fragment}>
                     <Dialog as="div" open={checkmodal} onClose={() => { setModalCheck(false); }}>

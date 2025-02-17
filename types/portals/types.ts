@@ -354,7 +354,7 @@ export interface Answer {
 export interface PublicationRequestDTO {
     mainSection: number;
     subSection: number;
-    category: number;
+    category: number | '' | null;
     year: number;
     publishedDate: string; // ISO 8601 date string
     title: string;
@@ -365,7 +365,7 @@ export interface PublicationRequestDTO {
 
 export interface PublicationUpdateRequestDTO {
     publicationId: number;
-    category: number;
+    category: number | '' | null;
     year: number;
     publishedDate: string;
     title: string;

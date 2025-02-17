@@ -37,6 +37,19 @@ interface RoadmapsDetailRequest {
     detailId: number;
 }
 
+const cols = [
+    { accessor: 'title', title: '제목' },
+    { accessor: 'writer', title: '저자' },
+];
+
+const defaultFilters = {
+    searchType: cols[0].accessor,
+    keyword: '',
+    category: '',
+}
+
+let fixedFilters = defaultFilters;
+
 const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     // Redux
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -82,6 +95,10 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     const [mainCodeList, setMainCodeList] = useState<CodeIdResponse>([]);
     const [subCodeList, setSubCodeList] = useState<CodeIdResponse>([]);
 
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+
     // API Hooks
     const {
         getDetailsRoadmaps,
@@ -93,12 +110,6 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         RoadmpaPDFViewer,
         RoadmpaPDFDownload,
     } = useApiPortals();
-
-    // Table Columns
-    const cols = [
-        { accessor: 'title', title: '제목' },
-        { accessor: 'version', title: '버전' },
-    ];
 
     // Functions
     const fetchDetailRoadmaps = async (page: number, searchType = searchtypeDetail, keyword = searchDetail) => {
@@ -113,8 +124,8 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
 
         const requestData: RoadmapsDetailsRequest = {
             masterId: masterId,
-            searchType: searchType,
-            keyword: keyword,
+            searchType: fixedFilters.searchType,
+            keyword: fixedFilters.keyword,
         };
 
         try {
@@ -363,6 +374,39 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         }
     };
 
+    useEffect(() => {
+        fetchDetailRoadmaps(pageDetail);
+    }, [pageDetail]);
+
+    const handleSearch = () => {
+        fixedFilters = {
+            searchType: filters.searchType,
+            keyword: filters.keyword,
+            category: filters.category,
+        };
+        fetchDetailRoadmaps(pageDetail);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        fetchDetailRoadmaps(pageDetail);
+    };
+
+    useEffect(() => {
+        if (resetfilters) {
+            fetchDetailRoadmaps(pageDetail);
+            setResetfilters(false);
+        }
+    }, [resetfilters]);
+
     return (
         <>
             <div className="panel mt-6">
@@ -378,65 +422,81 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                     </button>
                 </div>
 
-                <div className="mb-5 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <div className="text-sm text-gray-600">
-                            총 {totalRecords}건 [{pageDetail}/{totalpage}페이지]
+                <div className="mb-4 flex flex-wrap gap-4">
+                    <button
+                        type="button"
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                    </button>
+
+                    {showFilters && (
+                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">검색 조건</label>
+                                    <select
+                                        className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
+                                        value={filters.searchType}
+                                        onChange={(e) => setFilters({ ...filters, searchType: e.target.value })}
+                                    >
+                                        {cols.map((col, i) => (
+                                            <option key={i} value={col.accessor}>
+                                                {col.title}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1 ml-2 h-10"
+                                        value={filters.keyword}
+                                        onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="검색어 입력"
+                                    />
+                                </div>
+
+                                <div className="flex justify-end gap-2 mt-4">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-danger"
+                                        onClick={resetFilters}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleSearch}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
+                                    </button>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                    )}
+                </div>
 
-                    <div className="flex items-center gap-2">
-                        <select
-                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-[80px] h-10 px-2 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark text-left pl-5"
-                            value={pageSizeDetail}
-                            onChange={(e) => {
-                                setPageSizeDetail(Number(e.target.value));
-                                setPageDetail(1);
-                                fetchDetailRoadmaps(1, searchtypeDetail, searchDetail);
-                            }}
-                        >
-                            {[10, 20, 30, 40, 50, 100].map((size) => (
-                                <option key={size} value={size}>
-                                    {size}
-                                </option>
-                            ))}
-                        </select>
-                        <select
-                            className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-[120px] h-10 px-2 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                            value={searchtypeDetail}
-                            onChange={(e) => setSearchTypeDetail(e.target.value)}
-                        >
-                            {cols.map((col, i) => (
-                                <option key={i} value={col.accessor}>
-                                    {col.title}
-                                </option>
-                            ))}
-                        </select>
-
-                        <div className="flex">
-                            <input 
-                                type="text" 
-                                className="form-input rounded-md" 
-                                placeholder="검색어 입력" 
-                                value={searchDetail} 
-                                onChange={(e) => setSearchDetail(e.target.value)} 
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        setPageDetail(1);
-                                        fetchDetailRoadmaps(pageDetail, searchtypeDetail, searchDetail);
-                                    }
-                                }}
-                            />
-
-                            <button 
-                                type="button" 
-                                className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                onClick={() => { setPageDetail(1); fetchDetailRoadmaps(pageDetail, searchtypeDetail, searchDetail); }}
-                            >
-                                검색
-                            </button>
-                        </div>
-                    </div>
+                <div className="mb-4 flex items-center justify-end gap-2">
+                    <button
+                        type="button"
+                        className=" btn btn-primary text-nowrap text-white"
+                        onClick={() => {
+                            handleRegisterClickDetail();
+                        }}
+                    >
+                        <span>등록</span>
+                    </button>
                 </div>
 
                 <DataTable<RoadmapsDetails>
@@ -539,18 +599,6 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                         }
                     })}
                 />
-                
-                <div className="absolute bottom-7 right-5 items-center justify-end">
-                    <button
-                        type="button"
-                        className=" btn btn-primary text-nowrap"
-                        onClick={() => {
-                            handleRegisterClickDetail();
-                        }}
-                    >
-                        <span>등록</span>
-                    </button>
-                </div>
                 
                 <Transition appear show={isOpenPDF} as={Fragment}>
                     <Dialog as="div" className="relative z-50" onClose={() => setIsOpenPDF(false)}>

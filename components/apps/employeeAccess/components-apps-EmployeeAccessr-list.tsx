@@ -8,10 +8,16 @@ import { DataTable } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import 'tippy.js/dist/tippy.css';
 
-const defaultAuthValue = {
-    targetLoginId: 'testManager',
-    authIds: [],
-};
+const cols = [
+    { accessor: 'name', title: '이름' },
+];
+
+const defaultFilters = {
+    searchType: cols[0].accessor,
+    keyword: '',
+}
+
+let fixedFilters = defaultFilters;
 
 const EmployeeAccessListTable = () => {
     const [recordsData, setRecordsData] = useState<UserInfo[]>();
@@ -32,6 +38,11 @@ const EmployeeAccessListTable = () => {
 
     const [tooltipAuthNames, setTooltipAuthNames] = useState<{ [key: string]: ManagerAuth[] }>({});
 
+    const [resetfilters, setResetfilters] = useState(false);
+    const [showFilters, setShowFilters] = useState(true);
+    const [filters, setFilters] = useState(defaultFilters);
+
+
     const TooltipContent = ({ managerAuths }: { managerAuths: ManagerAuth[] }) => (
         <div className="flex flex-col gap-1 bg-white p-2 text-sm text-black">
             {managerAuths.length > 0 ? managerAuths.map((auth, index) => <p key={index}>{auth.authName}</p>) : <p className="text-gray-500">권한이 없습니다.</p>}
@@ -51,8 +62,8 @@ const EmployeeAccessListTable = () => {
 
     const fetchUserData = async (page: number) => {
         const requestData = {
-            searchType: 'name',
-            keyword: '',
+            searchType: fixedFilters.searchType,
+            keyword: fixedFilters.keyword,
             ttaStaffFlag: 'Y',
         };
 
@@ -186,12 +197,95 @@ const EmployeeAccessListTable = () => {
         }
     }, [checkboxState]);
 
+    const handleSearch = () => {
+        fixedFilters = {
+            searchType: filters.searchType,
+            keyword: filters.keyword,
+        };
+        fetchUserData(currentPage);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setResetfilters(true);
+        fetchUserData(currentPage);
+    };
+
+    useEffect(() => {
+        if (resetfilters) {
+            fetchUserData(currentPage);
+            setResetfilters(false);
+        }
+    }, [resetfilters]);
+
     return (
         <div className="panel mt-6">
             <>
-                <h5 className="mb-5 text-lg font-semibold dark:text-white-light">
+                <div className="mb-4 flex flex-wrap gap-4">
+                    <button
+                        type="button"
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
+                    </button>
+
+                    {showFilters && (
+                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center">
+                                    <label className="w-32 text-sm font-medium">이름</label>
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1"
+                                        value={filters.keyword}
+                                        onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                                        onKeyPress={handleKeyPress}
+                                        placeholder="이름 검색어 입력"
+                                    />
+                                </div>
+
+                                <div className="flex justify-end gap-2 mt-4">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-danger"
+                                        onClick={resetFilters}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleSearch}
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+                {/* <h5 className="mb-5 text-lg font-semibold dark:text-white-light">
                     직원 권한 관리 <span className="text-red-500">(TTA 직원 목록)</span>
-                </h5>
+                </h5> */}
+                
                 <div className="datatables">
                     <DataTable<UserInfo>
                         highlightOnHover
@@ -351,7 +445,7 @@ const EmployeeAccessListTable = () => {
                                                         </div>
                                                     </div>
                                                     <h5 className="text-md mb-5 font-semibold dark:text-white-light">권한 추가</h5>
-                                                    <div className="w-full">
+                                                    <div className="w-full mb-4">
                                                         <div className="flex">
                                                             <input
                                                                 type="text"

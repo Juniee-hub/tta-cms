@@ -141,7 +141,7 @@ export interface PublicationsRequest {
     keyword: string; // Search keyword
     mainSection: number; // Main section ID
     subSection: number; // Sub-section ID
-    category: number | ''; // Category ID
+    category: number | '' | null; // Category ID
 }
 
 export interface PublicationDetailRequest {

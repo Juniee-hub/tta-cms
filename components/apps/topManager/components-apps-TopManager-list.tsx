@@ -163,12 +163,12 @@ const TopManagerListTable = () => {
                     records={recordsData.map((record, index) => ({ ...record, number: index + 1 }))}
                     noRecordsText="등록된 데이터가 없습니다."
                     columns={[
-                        {
-                            accessor: 'rowNum',
-                            title: '순번',
-                            width: 50,
-                            textAlign: 'center',
-                        },
+                        // {
+                        //     accessor: 'rowNum',
+                        //     title: '순번',
+                        //     width: 50,
+                        //     textAlign: 'center',
+                        // },
                         {
                             accessor: 'name',
                             title: '최고관리자',
@@ -204,26 +204,8 @@ const TopManagerListTable = () => {
                         },
                     ]}
                     highlightOnHover
-                    totalRecords={totalRecords}
-                    recordsPerPage={pageSize}
-                    page={page}
-                    onPageChange={(p) => setPage(p)}
-                    onRecordsPerPageChange={setPageSize}
-                    recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                    sortStatus={sortStatus}
-                    onSortStatusChange={setSortStatus}
                     minHeight={250}
                     withTableBorder={true}
-                    paginationWithEdges
-                    paginationActiveBackgroundColor="blue"
-                    getPaginationControlProps={(control) => ({
-                        onClick: () => {
-                            if (control === 'first') setPage(1);
-                            else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                            else if (control === 'previous') setPage(page - 1);
-                            else if (control === 'next') setPage(page + 1);
-                        }
-                    })}
                 />
             </div>
             <Transition appear show={modal2} as={Fragment}>
