@@ -13,7 +13,7 @@ import { UserInfoAuditLogRequest } from '@/types/parameters';
 const cols = [
     { accessor: 'targetUserName', title: '정보주체 이름' },
     { accessor: 'creatorName', title: '취급자 이름' },
-    { accessor: 'taskType', title: '수행업무' },
+    // { accessor: 'taskType', title: '수행업무' },
 ];
 
 const defaultFilters = {
