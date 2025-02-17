@@ -11,10 +11,6 @@ import { DataTable } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-const defaultValue = {
-    purpose: '',
-};
-
 const cols = [
     // { accessor: 'number', title: '순번' },
     { accessor: 'name', title: '이름' },
@@ -24,6 +20,15 @@ const cols = [
     // { accessor: 'firstLoginDate', title: '포털 최초 접속일' },
     // { accessor: 'lastLoginDate', title: '포털 마지막 접속일' },
 ];
+
+const taskTypeList = [
+    { accessor: '조회', title: '조회' },
+]
+
+const defaultValue = {
+    purpose: '',
+    taskType: taskTypeList[0].accessor,
+};
 
 const defaultFilters = {
     keyword: '',
@@ -105,12 +110,16 @@ const MemberManagerListTable = () => {
     };
 
     const handleRegisterAuditLog = async () => {
+
+        const requestData = {
+            purpose: formData.purpose,
+            taskUserIp: window.location.hostname,
+            targetUser: userDetail?.loginId || '',
+            taskType: formData.taskType,
+            siteCodeId: 2,
+        };
+
         try {
-            const requestData = {
-                purpose: formData.purpose,
-                taskUserIp: '123.123.123.123',
-                targetUser: userDetail?.loginId || '',
-            }; // Fill in the rest of the fields
             await postUserInfoAuditLog(requestData);
             toast({
                 title: 'Audit log registered',
@@ -431,13 +440,28 @@ const MemberManagerListTable = () => {
                                                             <h5 className="text-center text-lg font-bold">개인정보 열람 사유 입력</h5>
                                                         </div>
                                                         <div className="grid h-40 grid-cols-12 gap-px rounded-md border border-gray-300">
+                                                            <div className="col-span-2 flex items-center justify-center border-r bg-gray-100 p-2 text-center text-sm font-semibold">작업유형</div>
+                                                            <div className="col-span-10 bg-white p-2">
+                                                                <select
+                                                                    name="taskType"
+                                                                    className="w-full rounded border p-2 focus:outline-none"
+                                                                    value={formData.taskType}
+                                                                    onChange={(e) => setFormData({ ...formData, taskType: e.target.value })}
+                                                                >
+                                                                    {taskTypeList.map((type) => (
+                                                                        <option key={type.accessor} value={type.accessor}>
+                                                                            {type.title}
+                                                                        </option>
+                                                                    ))}
+                                                                </select>
+                                                            </div>
                                                             <div className="col-span-2 flex items-center justify-center border-r bg-gray-100 p-2 text-center text-sm font-semibold">열람사유</div>
                                                             <div className="col-span-10 bg-white p-2">
                                                                 <textarea
                                                                     name="purpose"
                                                                     placeholder="텍스트 입력"
                                                                     className="h-full w-full resize-none rounded border p-2 focus:outline-none"
-                                                                    defaultValue={formData.purpose}
+                                                                    value={formData.purpose}
                                                                     onChange={(e) => setFormData({ ...formData, purpose: e.target.value })}
                                                                 />
                                                             </div>

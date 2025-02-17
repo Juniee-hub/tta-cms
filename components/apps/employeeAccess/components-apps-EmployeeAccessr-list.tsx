@@ -31,7 +31,9 @@ const EmployeeAccessListTable = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const pageSize = 10; // Number of rows per page
     const [search, setSearch] = useState('');
-    const [page, setPage] = useState(1);
+    
+    const [DetailPage, setDetailPage] = useState(1);
+    const [DetailTotalRecords, setDetailTotalRecords] = useState(0);
     const [DeleteAuths, setDeleteAuths] = useState<number[]>([]);
     const [CreateAuths, setCreateAuths] = useState<number[]>([]);
     const { postUserInfos, postUserInfoDetail, postGetManagerAuths, postGetAuths, postDeleteManagerAuths, postCreateManagerAuths } = useApiPortals();
@@ -88,7 +90,7 @@ const EmployeeAccessListTable = () => {
 
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
-    const fetchAuths = async (page: number, searchType = searchtype, keyword = search) => {
+    const fetchAuths = async (page: number = DetailPage, searchType = searchtype, keyword = search) => {
         if (keyword === null) {
             setSearchType(null);
         }
@@ -101,11 +103,18 @@ const EmployeeAccessListTable = () => {
         try {
             const response = await postGetAuths(requestData, page - 1, pageSize);
             setAuths(response.content);
-            setTotalRecords(response.totalElements);
+            setDetailTotalRecords(response.totalElements);
         } catch (error) {
             console.log(error);
         }
     };
+
+    useEffect(() => {
+        fetchAuths(DetailPage, searchtype, search);
+        console.log('DetailPage', DetailPage);
+        console.log('DetailTotalRecords', DetailTotalRecords);
+        console.log('auths', auths);
+    }, [DetailPage]);
 
     useEffect(() => {
         fetchUserData(currentPage);
@@ -128,7 +137,10 @@ const EmployeeAccessListTable = () => {
     };
 
     const handleOpenDetail = async (loginId: string) => {
-        console.log('loginId', loginId);
+        setDetailPage(1);
+        setSearch('');
+        setSearchType(cols[0].accessor);
+
         await fetchDetail(loginId);
         await fetchAuths(1, '', '');
         setModal3(true);
@@ -361,189 +373,228 @@ const EmployeeAccessListTable = () => {
                             }
                         })}
                     />
-                    <Transition appear show={modal3} as={Fragment}>
-                        <Dialog
-                            as="div"
-                            open={modal3}
-                            onClose={() => {
-                                setModal3(false);
-                                handleBackToList();
-                            }}
+                </div>
+
+                <Transition appear show={modal3} as={Fragment}>
+                    <Dialog
+                        as="div"
+                        open={modal3}
+                        onClose={() => {
+                            setModal3(false);
+                            handleBackToList();
+                        }}
+                    >
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
                         >
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0"
-                                enterTo="opacity-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100"
-                                leaveTo="opacity-0"
-                            >
-                                <div className="fixed inset-0" />
-                            </Transition.Child>
-                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                                <div className="flex min-h-screen items-center justify-center px-4">
-                                    <Transition.Child
-                                        as={Fragment}
-                                        enter="ease-out duration-300"
-                                        enterFrom="opacity-0 scale-95"
-                                        enterTo="opacity-100 scale-100"
-                                        leave="ease-in duration-200"
-                                        leaveFrom="opacity-100 scale-100"
-                                        leaveTo="opacity-0 scale-95"
-                                    >
-                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
-                                            <>
-                                                <div>
-                                                    <div className="mb-8 grid grid-cols-5 gap-px bg-gray-200">
-                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">회원 ID</div>
-                                                        <div className="col-span-4 border-r border-t bg-white p-2">
-                                                            <input
-                                                                type="text"
-                                                                name="sitename"
-                                                                value={userDetail?.loginId}
-                                                                readOnly
-                                                                className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
-                                                            />
-                                                        </div>
-                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">성명</div>
-                                                        <div className="col-span-4 border-r border-t bg-white p-2">
-                                                            <input
-                                                                type="text"
-                                                                name="sitename"
-                                                                value={userDetail?.username}
-                                                                readOnly
-                                                                className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
-                                                            />
-                                                        </div>
-                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">부서</div>
-                                                        <div className="col-span-4 border-b border-r border-t bg-white p-2">
-                                                            <input
-                                                                type="text"
-                                                                name="sitename"
-                                                                value={userDetail?.department}
-                                                                readOnly
-                                                                className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
-                                                            />
-                                                        </div>
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                        <>
+                                            <div>
+                                                <div className="mb-8 grid grid-cols-5 gap-px bg-gray-200">
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">회원 ID</div>
+                                                    <div className="col-span-4 border-r border-t bg-white p-2">
+                                                        <input
+                                                            type="text"
+                                                            name="sitename"
+                                                            value={userDetail?.loginId}
+                                                            readOnly
+                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
+                                                        />
                                                     </div>
-                                                    <div className="mt-4">
-                                                        <h2 className="mb-2 font-semibold">선택된 권한</h2>
-                                                        <div className="mb-8 h-20 rounded border border-gray-300 p-2">
-                                                            {manageAuths2.length === 0 ? (
-                                                                <p>선택된 권한이 없습니다.</p>
-                                                            ) : (
-                                                                manageAuths2.map((auth, idx) => (
-                                                                    <div key={idx} className="mb-2 mr-2 inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-2 py-1 text-sm">
-                                                                        {auth.authName}
-                                                                        <button onClick={() => handleRemoveControl(auth.authId)} className="ml-2 text-red-500 hover:text-red-700">
-                                                                            X
-                                                                        </button>
-                                                                    </div>
-                                                                ))
-                                                            )}
-                                                        </div>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">성명</div>
+                                                    <div className="col-span-4 border-r border-t bg-white p-2">
+                                                        <input
+                                                            type="text"
+                                                            name="sitename"
+                                                            value={userDetail?.username}
+                                                            readOnly
+                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
+                                                        />
                                                     </div>
-                                                    <h5 className="text-md mb-5 font-semibold dark:text-white-light">권한 추가</h5>
-                                                    <div className="w-full mb-4">
-                                                        <div className="flex">
-                                                            <input
-                                                                type="text"
-                                                                className="form-input rounded-md"
-                                                                placeholder="검색어 입력"
-                                                                value={search}
-                                                                onChange={(e) => setSearch(e.target.value)}
-                                                                onKeyDown={(e) => {
-                                                                    if (e.key === 'Enter') {
-                                                                        fetchAuths(currentPage, searchtype, search);
-                                                                    }
-                                                                }}
-                                                            />
-
-                                                            <button
-                                                                type="button"
-                                                                className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                                                onClick={() => {
-                                                                    fetchAuths(currentPage, searchtype, search);
-                                                                }}
-                                                            >
-                                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                                                </svg>
-                                                                검색
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                    <div className="datatables">
-                                                        <DataTable<AuthInfo>
-                                                            highlightOnHover
-                                                            className="table-hover whitespace-nowrap"
-                                                            records={auths}
-                                                            noRecordsText="등록된 데이터가 없습니다."
-                                                            columns={[
-                                                                { accessor: 'authName', title: '권한 명', textAlign: 'center' },
-                                                                { accessor: 'createdDate', title: '등록일', textAlign: 'center', render: (row) => row.createdDate?.split('T')[0].split(' ')[0] },
-                                                                { accessor: 'updatedDate', title: '수정일', textAlign: 'center', render: (row) => row.updatedDate?.split('T')[0].split(' ')[0] },
-                                                                {
-                                                                    accessor: 'permissions',
-                                                                    textAlign: 'center',
-                                                                    title: '선택',
-                                                                    render: (record) => (
-                                                                        <input
-                                                                            type="checkbox"
-                                                                            checked={checkboxState[record.authId]?.checked || false} // 기존 관리된 체크 상태를 확인
-                                                                            onChange={(e) => {
-                                                                                const isChecked = e.target.checked;
-
-                                                                                setCheckboxState((prev) => ({
-                                                                                    ...prev,
-                                                                                    [record.authId]: { checked: isChecked, name: record.authName },
-                                                                                }));
-
-                                                                                setCreateAuths((prev) => {
-                                                                                    if (isChecked) {
-                                                                                        return [...prev, record.authId];
-                                                                                    } else {
-                                                                                        return prev.filter((id) => id !== record.authId);
-                                                                                    }
-                                                                                });
-
-                                                                                // 체크가 해제된 항목을 삭제 권한에 추가
-                                                                                if (!isChecked) {
-                                                                                    setDeleteAuths((prev) => [...prev, record.authId]);
-                                                                                }
-                                                                            }}
-                                                                        />
-                                                                    ),
-                                                                },
-                                                            ]}
-                                                            minHeight={250}
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">부서</div>
+                                                    <div className="col-span-4 border-b border-r border-t bg-white p-2">
+                                                        <input
+                                                            type="text"
+                                                            name="sitename"
+                                                            value={userDetail?.department}
+                                                            readOnly
+                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
                                                         />
                                                     </div>
                                                 </div>
-                                                <div className={`mt-4 flex items-center justify-end gap-2`}>
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleEditPermission()}>
-                                                        수정
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-outline-dark gap-2"
-                                                        onClick={() => {
-                                                            setModal3(false);
-                                                            handleBackToList();
-                                                        }}
-                                                    >
-                                                        목록
-                                                    </button>
+                                                <div className="mt-4">
+                                                    <h2 className="mb-2 font-semibold">선택된 권한</h2>
+                                                    <div className="mb-8 h-20 rounded border border-gray-300 p-2">
+                                                        {manageAuths2.length === 0 ? (
+                                                            <p>선택된 권한이 없습니다.</p>
+                                                        ) : (
+                                                            manageAuths2.map((auth, idx) => (
+                                                                <div key={idx} className="mb-2 mr-2 inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-2 py-1 text-sm">
+                                                                    {auth.authName}
+                                                                    <button onClick={() => handleRemoveControl(auth.authId)} className="ml-2 text-red-500 hover:text-red-700">
+                                                                        X
+                                                                    </button>
+                                                                </div>
+                                                            ))
+                                                        )}
+                                                    </div>
                                                 </div>
-                                            </>
-                                        </Dialog.Panel>
-                                    </Transition.Child>
-                                </div>
+                                                <h5 className="text-md mb-5 font-semibold dark:text-white-light">권한 추가</h5>
+                                                <div className="w-full mb-4">
+                                                    <div className="flex">
+                                                        <input
+                                                            type="text"
+                                                            className="form-input rounded-md"
+                                                            placeholder="권한명 검색어 입력"
+                                                            value={search}
+                                                            onChange={(e) => setSearch(e.target.value)}
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter') {
+                                                                    setDetailPage(1);
+                                                                    fetchAuths(1, searchtype, search);
+                                                                }
+                                                            }}
+                                                        />
+
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
+                                                            onClick={() => {
+                                                                setDetailPage(1);
+                                                                fetchAuths(1, searchtype, search);
+                                                            }}
+                                                        >
+                                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                                            </svg>
+                                                            검색
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div className="datatables">
+                                                    <DataTable<AuthInfo>
+                                                        className="table-hover whitespace-nowrap"
+                                                        withTableBorder={true}
+                                                        withColumnBorders
+                                                        striped
+                                                        highlightOnHover
+                                                        records={auths}
+                                                        noRecordsText="등록된 데이터가 없습니다."
+                                                        columns={[
+                                                            { 
+                                                                accessor: 'authName', 
+                                                                title: '권한명', 
+                                                                width: 100,
+                                                                textAlign: 'center' 
+                                                            },
+                                                            { 
+                                                                accessor: 'createdDate', 
+                                                                title: '등록일', 
+                                                                width: 75,
+                                                                textAlign: 'center',
+                                                                render: (row) => row.createdDate?.split('T')[0].split(' ')[0] 
+                                                            },
+                                                            { 
+                                                                accessor: 'updatedDate', 
+                                                                title: '수정일', 
+                                                                width: 75,
+                                                                textAlign: 'center',
+                                                                render: (row) => row.updatedDate?.split('T')[0].split(' ')[0] 
+                                                            },
+                                                            {
+                                                                accessor: 'permissions',
+                                                                textAlign: 'center',
+                                                                title: '선택',
+                                                                width: 50,
+                                                                render: (record) => (
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        checked={checkboxState[record.authId]?.checked || false} // 기존 관리된 체크 상태를 확인
+                                                                        onChange={(e) => {
+                                                                            const isChecked = e.target.checked;
+
+                                                                            setCheckboxState((prev) => ({
+                                                                                ...prev,
+                                                                                [record.authId]: { checked: isChecked, name: record.authName },
+                                                                            }));
+
+                                                                            setCreateAuths((prev) => {
+                                                                                if (isChecked) {
+                                                                                    return [...prev, record.authId];
+                                                                                } else {
+                                                                                    return prev.filter((id) => id !== record.authId);
+                                                                                }
+                                                                            });
+
+                                                                            // 체크가 해제된 항목을 삭제 권한에 추가
+                                                                            if (!isChecked) {
+                                                                                setDeleteAuths((prev) => [...prev, record.authId]);
+                                                                            }
+                                                                        }}
+                                                                    />
+                                                                ),
+                                                            },
+                                                        ]}
+                                                        totalRecords={DetailTotalRecords}
+                                                        recordsPerPage={pageSize}
+                                                        page={DetailPage}
+                                                        onPageChange={setDetailPage}
+                                                        minHeight={250}
+                                                        paginationWithEdges
+                                                        paginationActiveBackgroundColor="blue"
+                                                        getPaginationControlProps={(control) => ({
+                                                            onClick: () => {
+                                                                if (control === 'first') setDetailPage(1);
+                                                                else if (control === 'last') setDetailPage(Math.ceil(DetailTotalRecords / pageSize));
+                                                                else if (control === 'previous') setDetailPage(DetailPage - 1);
+                                                                else if (control === 'next') setDetailPage(DetailPage + 1);
+                                                            }
+                                                        })}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className='mt-4 flex items-center justify-center gap-2'>
+                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleEditPermission()}>
+                                                    수정
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-outline-dark gap-2"
+                                                    onClick={() => {
+                                                        setModal3(false);
+                                                        handleBackToList();
+                                                    }}
+                                                >
+                                                    목록
+                                                </button>
+                                            </div>
+                                        </>
+                                    </Dialog.Panel>
+                                </Transition.Child>
                             </div>
-                        </Dialog>
-                    </Transition>
-                </div>
+                        </div>
+                    </Dialog>
+                </Transition>
             </>
         </div>
     );

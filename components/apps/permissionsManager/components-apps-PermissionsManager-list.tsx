@@ -44,6 +44,8 @@ const PermissionsManagerListTable = () => {
     const [modeEdit, setModeEdit] = useState(false);
     const [authIdDel, setAuthIdDel] = useState<number>();
     const [deletedMenuIds, setDeletedMenuIds] = useState<number[]>([]);
+    const [existMenuIds, setExistMenuIds] = useState<number[]>([]);
+
 
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus<AuthInfo>>({
         columnAccessor: 'id',
@@ -263,6 +265,7 @@ const PermissionsManagerListTable = () => {
         try {
             const response = await postGetAuth({ authId });
             setFormData(response);
+            setExistMenuIds(response.cmsAuthMenuIds);
         } catch (error) {
             console.log(error);
         }
@@ -291,6 +294,9 @@ const PermissionsManagerListTable = () => {
     const handleUpdateAuth = async () => {
         setEditMode(false);
         setModalCheck(false);
+        
+        formData.cmsAuthMenuIds = formData.cmsAuthMenuIds.filter(id => !existMenuIds.includes(id));
+
         const reqData = {
             authId: formData.authId,
             authName: formData.authName,
@@ -452,6 +458,7 @@ const PermissionsManagerListTable = () => {
                                         <button onClick={(e) => {
                                             e.stopPropagation();
                                             setEditMode(true);
+                                            setExistMenuIds([]);
                                             openUserDetail(record.authId);
                                         }} className="w-full text-center text-blue-500 underline">
                                             {record.authName}
