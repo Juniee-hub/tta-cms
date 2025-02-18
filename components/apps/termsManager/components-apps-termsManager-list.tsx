@@ -10,10 +10,15 @@ import { PrivacyPolicy, PrivacyResponse } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { DEXT5Editor } from 'dext5editor-react';
 import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { DataTable, DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import 'react-quill/dist/quill.snow.css';
 import { useSelector } from 'react-redux';
+import SearchFilter from '@/components/common/search/search-form';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import RegisterButton from '@/components/common/datatable/register-button';
+import { TextFilter } from '@/components/common/search/text-filter';
+import { EditButton, DeleteButton } from '@/components/common/datatable/button';
 
 const rowData = [
     { turn: 2, title: '개인정보 수집 및 이용 동의', modificationDate: '2024.10.10', registrationDate: '2024.07.21' },
@@ -234,331 +239,267 @@ const TermsManagerListTable = () => {
         setPage(1);
     }, [sortStatus]);
 
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '순번',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 300,
+            hidden: hideCols.includes('title'),
+            textAlign: 'left',
+            render: (record: PrivacyPolicy) => (
+                <div className="break-words whitespace-normal text-left">
+                    {record.title}
+                </div>
+            ),
+        },
+        {
+            accessor: 'createdDate',
+            title: '등록일',
+            width: 100,
+            hidden: hideCols.includes('createdDate'),
+            textAlign: 'center',
+            render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
+        },
+        {
+            accessor: 'updatedDate',
+            title: '수정일',
+            width: 100,
+            hidden: hideCols.includes('updatedDate'),
+            textAlign: 'center',
+            render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
+        },
+        {
+            accessor: 'edit',
+            title: '관리',
+            width: 100,
+            hidden: hideCols.includes('edit'),
+            textAlign: 'center',
+            render: (record: PrivacyPolicy) => (
+                <div className="flex justify-center">
+                    <EditButton text="수정" onClick={() => handleRowClick(record.privacyPolicyId)} />
+                </div>
+            ),
+        },
+    ] as DataTableColumn<PrivacyPolicy>[];
+
     return (
         <div className="panel mt-6">
-            <>
-                <div className="mb-4 flex flex-wrap gap-4">
-                    <button
-                        type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
-                        onClick={() => setShowFilters(!showFilters)}
+            <SearchFilter
+                onSearch={handleSearch}
+                onReset={resetFilters}
+                initialFilters={defaultFilters}
+            >
+                <TextFilter
+                    label="제목"
+                    value={filters.title}
+                    onChange={(value) => setFilters({ ...filters, title: value })}
+                    placeholder="제목 검색어 입력"
+                    onKeyPress={handleKeyPress}
+                />
+            </SearchFilter>
+
+            <RegisterButton onClick={openCreateModal} />
+
+            <DataTableWrapper
+                data={privacys}
+                columns={columns}
+                paginationBool={true}
+                totalRecords={totalRecords}
+                page={page}
+                pageSize={pageSize}
+                onPageChange={setPage}
+            />
+
+            <Transition appear show={modal3} as={Fragment}>
+                <Dialog
+                    as="div"
+                    open={modal3}
+                    onClose={() => {
+                        setModal3(false);
+                        setFormData(defaultValue);
+                    }}
+                >
+                    <Transition.Child
+                        as={Fragment}
+                        enter="ease-out duration-300"
+                        enterFrom="opacity-0"
+                        enterTo="opacity-100"
+                        leave="ease-in duration-200"
+                        leaveFrom="opacity-100"
+                        leaveTo="opacity-0"
                     >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                        </svg>
-                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                    </button>
-
-                    {showFilters && (
-                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">제목</label>
-                                    <input
-                                        type="text"
-                                        className="form-input flex-1"
-                                        value={filters.title}
-                                        onChange={(e) => setFilters({ ...filters, title: e.target.value })}
-                                        onKeyPress={handleKeyPress}
-                                        placeholder="제목 검색어 입력"
-                                    />
-                                </div>
-
-                                <div className="flex justify-end gap-2 mt-4">
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline-danger"
-                                        onClick={resetFilters}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        초기화
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-primary"
-                                        onClick={handleSearch}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                        검색
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                <div className="mb-4 flex items-center justify-end gap-2">
-                    <button className="btn btn-primary gap-2" onClick={openCreateModal}>
-                        <IconPlus />
-                        등록
-                    </button>
-                </div>
-                <div className="datatables">
-                    <DataTable<PrivacyPolicy>
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={privacys}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '순번',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'title',
-                                title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                width: 300,
-                                hidden: hideCols.includes('title'),
-                                textAlign: 'left',
-                                render: (record: PrivacyPolicy) => (
-                                    <div className="break-words whitespace-normal text-left">
-                                        {record.title}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'createdDate',
-                                title: '등록일',
-                                width: 100,
-                                hidden: hideCols.includes('createdDate'),
-                                textAlign: 'center',
-                                render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
-                            },
-                            {
-                                accessor: 'updatedDate',
-                                title: '수정일',
-                                width: 100,
-                                hidden: hideCols.includes('updatedDate'),
-                                textAlign: 'center',
-                                render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
-                            },
-                            {
-                                accessor: 'edit',
-                                title: '수정',
-                                width: 100,
-                                hidden: hideCols.includes('edit'),
-                                textAlign: 'center',
-                                render: (record: PrivacyPolicy) => (
-                                    <div className="flex justify-center">
-                                        <button onClick={() => handleRowClick(record.privacyPolicyId)} type="button" className="btn btn-success">
-                                            수정
-                                        </button>
-                                    </div>
-                                ),
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            }
-                        })}
-                    />
-
-                    <Transition appear show={modal3} as={Fragment}>
-                        <Dialog
-                            as="div"
-                            open={modal3}
-                            onClose={() => {
-                                setModal3(false);
-                                setFormData(defaultValue);
-                            }}
-                        >
+                        <div className="fixed inset-0" />
+                    </Transition.Child>
+                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                        <div className="flex min-h-screen items-center justify-center px-4">
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
-                                enterFrom="opacity-0"
-                                enterTo="opacity-100"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
                                 leave="ease-in duration-200"
-                                leaveFrom="opacity-100"
-                                leaveTo="opacity-0"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
                             >
-                                <div className="fixed inset-0" />
-                            </Transition.Child>
-                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                                <div className="flex min-h-screen items-center justify-center px-4">
-                                    <Transition.Child
-                                        as={Fragment}
-                                        enter="ease-out duration-300"
-                                        enterFrom="opacity-0 scale-95"
-                                        enterTo="opacity-100 scale-100"
-                                        leave="ease-in duration-200"
-                                        leaveFrom="opacity-100 scale-100"
-                                        leaveTo="opacity-0 scale-95"
-                                    >
-                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
-                                            <div>
-                                                <div className="grid grid-cols-5 gap-px bg-gray-200">
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출 우선순위</div>
-                                                    <div className="col-span-4 bg-white p-2">
-                                                        <input
-                                                            type="number"
-                                                            name="displayOrder"
-                                                            value={formData.displayOrder || ''}
-                                                            className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
-                                                            placeholder="표출 우선순위"
-                                                            onChange={(e) => setFormData((prev) => ({ ...prev, displayOrder: Number(e.target.value) }))}
-                                                        />
-                                                    </div>
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                    <div>
+                                        <div className="grid grid-cols-5 gap-px bg-gray-200">
+                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출 우선순위</div>
+                                            <div className="col-span-4 bg-white p-2">
+                                                <input
+                                                    type="number"
+                                                    name="displayOrder"
+                                                    value={formData.displayOrder || ''}
+                                                    className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
+                                                    placeholder="표출 우선순위"
+                                                    onChange={(e) => setFormData((prev) => ({ ...prev, displayOrder: Number(e.target.value) }))}
+                                                />
+                                            </div>
 
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">타이틀</div>
+                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">타이틀</div>
+                                            <div className="col-span-4 bg-white p-2">
+                                                <input
+                                                    type="text"
+                                                    name="category"
+                                                    defaultValue={showEditForm ? formData.title : ''}
+                                                    className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
+                                                    placeholder="개인정보 수집 및 이용 동의"
+                                                    onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
+                                                />
+                                            </div>
+
+                                            {showEditForm ? (
+                                                <>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록일</div>
                                                     <div className="col-span-4 bg-white p-2">
                                                         <input
                                                             type="text"
-                                                            name="category"
-                                                            defaultValue={showEditForm ? formData.title : ''}
-                                                            className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
-                                                            placeholder="개인정보 수집 및 이용 동의"
-                                                            onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
+                                                            name="displayPeriod"
+                                                            defaultValue={formData.createdDate?.split('T')[0].split(' ')[0]}
+                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
+                                                            placeholder="2024. 07. 21 (단순표출)"
+                                                            readOnly
                                                         />
                                                     </div>
+                                                </>
+                                            ) : null}
 
-                                                    {showEditForm ? (
-                                                        <>
-                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록일</div>
-                                                            <div className="col-span-4 bg-white p-2">
-                                                                <input
-                                                                    type="text"
-                                                                    name="displayPeriod"
-                                                                    defaultValue={formData.createdDate?.split('T')[0].split(' ')[0]}
-                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
-                                                                    placeholder="2024. 07. 21 (단순표출)"
-                                                                    readOnly
-                                                                />
-                                                            </div>
-                                                        </>
-                                                    ) : null}
-
-                                                    {showEditForm ? (
-                                                        <>
-                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록자</div>
-                                                            <div className="col-span-4 bg-white p-2">
-                                                                <input
-                                                                    type="text"
-                                                                    name="displayPeriod"
-                                                                    defaultValue={formData.creator}
-                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
-                                                                    placeholder="김표준 (단순표출)"
-                                                                    readOnly
-                                                                />
-                                                            </div>
-                                                        </>
-                                                    ) : null}
-
-                                                    {showEditForm ? (
-                                                        <>
-                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정일</div>
-                                                            <div className="col-span-4 bg-white p-2">
-                                                                <input
-                                                                    type="text"
-                                                                    name="displayPeriod"
-                                                                    defaultValue={formData.updatedDate?.split('T')[0].split(' ')[0]}
-                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
-                                                                    placeholder="2024. 10. 10 (단순표출)"
-                                                                    readOnly
-                                                                />
-                                                            </div>
-                                                        </>
-                                                    ) : null}
-
-                                                    {showEditForm ? (
-                                                        <>
-                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정자</div>
-                                                            <div className="col-span-4 bg-white p-2">
-                                                                <input
-                                                                    type="text"
-                                                                    name="displayPeriod"
-                                                                    defaultValue={formData.updater}
-                                                                    className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
-                                                                    placeholder="김표준 (단순표출)"
-                                                                    readOnly
-                                                                />
-                                                            </div>
-                                                        </>
-                                                    ) : null}
-
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출여부</div>
-                                                    <div className="col-span-4 flex items-center border-b border-r bg-white p-2">
-                                                        <label className="ml-2 mr-4">
-                                                            <input
-                                                                type="radio"
-                                                                name="showFlag"
-                                                                defaultValue={formData.activeFlag}
-                                                                checked={formData.activeFlag === 'Y'}
-                                                                onChange={() => setFormData((prev) => ({ ...prev, activeFlag: 'Y' }))}
-                                                            />
-                                                            표출함
-                                                        </label>
-                                                        <label>
-                                                            <input
-                                                                type="radio"
-                                                                name="showFlag"
-                                                                defaultValue={formData.activeFlag}
-                                                                checked={formData.activeFlag === 'N'}
-                                                                onChange={() => setFormData((prev) => ({ ...prev, activeFlag: 'N' }))}
-                                                            />{' '}
-                                                            표출안함
-                                                        </label>
-                                                    </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
+                                            {showEditForm ? (
+                                                <>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록자</div>
                                                     <div className="col-span-4 bg-white p-2">
-                                                        <DEXT5Editor 
-                                                            id="content" 
-                                                            initData={formData.content} 
-                                                            onEditorLoaded={(editor) => {
-                                                                if (formData.content) {
-                                                                    editor.setBodyValue(formData.content);
-                                                                }
-                                                            }}
-                                                            config={{
-                                                                HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
-                                                                ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
-                                                            }}
+                                                        <input
+                                                            type="text"
+                                                            name="displayPeriod"
+                                                            defaultValue={formData.creator}
+                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
+                                                            placeholder="김표준 (단순표출)"
+                                                            readOnly
                                                         />
                                                     </div>
-                                                </div>
+                                                </>
+                                            ) : null}
 
-                                                <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                    {showEditForm ? (
-                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleUpdatePrivacy}>
-                                                            수정
-                                                        </button>
-                                                    ) : (
-                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleCreatePrivacy}>
-                                                            등록
-                                                        </button>
-                                                    )}
-                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
-                                                        목록
-                                                    </button>
-                                                </div>
+                                            {showEditForm ? (
+                                                <>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정일</div>
+                                                    <div className="col-span-4 bg-white p-2">
+                                                        <input
+                                                            type="text"
+                                                            name="displayPeriod"
+                                                            defaultValue={formData.updatedDate?.split('T')[0].split(' ')[0]}
+                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
+                                                            placeholder="2024. 10. 10 (단순표출)"
+                                                            readOnly
+                                                        />
+                                                    </div>
+                                                </>
+                                            ) : null}
+
+                                            {showEditForm ? (
+                                                <>
+                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정자</div>
+                                                    <div className="col-span-4 bg-white p-2">
+                                                        <input
+                                                            type="text"
+                                                            name="displayPeriod"
+                                                            defaultValue={formData.updater}
+                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
+                                                            placeholder="김표준 (단순표출)"
+                                                            readOnly
+                                                        />
+                                                    </div>
+                                                </>
+                                            ) : null}
+
+                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출여부</div>
+                                            <div className="col-span-4 flex items-center border-b border-r bg-white p-2">
+                                                <label className="ml-2 mr-4">
+                                                    <input
+                                                        type="radio"
+                                                        name="showFlag"
+                                                        defaultValue={formData.activeFlag}
+                                                        checked={formData.activeFlag === 'Y'}
+                                                        onChange={() => setFormData((prev) => ({ ...prev, activeFlag: 'Y' }))}
+                                                    />
+                                                    표출함
+                                                </label>
+                                                <label>
+                                                    <input
+                                                        type="radio"
+                                                        name="showFlag"
+                                                        defaultValue={formData.activeFlag}
+                                                        checked={formData.activeFlag === 'N'}
+                                                        onChange={() => setFormData((prev) => ({ ...prev, activeFlag: 'N' }))}
+                                                    />{' '}
+                                                    표출안함
+                                                </label>
                                             </div>
-                                        </Dialog.Panel>
-                                    </Transition.Child>
-                                </div>
-                            </div>
-                        </Dialog>
-                    </Transition>
-                </div>
-            </>
+                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
+                                            <div className="col-span-4 bg-white p-2">
+                                                <DEXT5Editor 
+                                                    id="content" 
+                                                    initData={formData.content} 
+                                                    onEditorLoaded={(editor) => {
+                                                        if (formData.content) {
+                                                            editor.setBodyValue(formData.content);
+                                                        }
+                                                    }}
+                                                    config={{
+                                                        HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
+                                                        ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+                                                    }}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                            {showEditForm ? (
+                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleUpdatePrivacy}>
+                                                    수정
+                                                </button>
+                                            ) : (
+                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleCreatePrivacy}>
+                                                    등록
+                                                </button>
+                                            )}
+                                            <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
+                                                목록
+                                            </button>
+                                        </div>
+                                    </div>
+                                </Dialog.Panel>
+                            </Transition.Child>
+                        </div>
+                    </div>
+                </Dialog>
+            </Transition>
         </div>
     );
 };

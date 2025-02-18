@@ -517,7 +517,7 @@ const ComponentsConsultingCasesList = () => {
                                         </div>
                                         <div className="p-5">
                                             <form>
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                {/* <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="department" className="w-24 shrink-0">
                                                         구분
                                                     </label>
@@ -530,7 +530,7 @@ const ComponentsConsultingCasesList = () => {
                                                         value={params.category || ''}
                                                         onChange={(e) => setParams((prev) => ({ ...prev, category: e.target.value }))}
                                                     />
-                                                </div>
+                                                </div> */}
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0" htmlFor="dateExport">
                                                         발행일

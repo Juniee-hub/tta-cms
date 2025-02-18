@@ -12,7 +12,7 @@ interface BaseFieldProps {
 }
 
 interface InputFieldProps extends BaseFieldProps, InputHTMLAttributes<HTMLInputElement> {
-    type?: 'text' | 'date' | 'radio' | 'file' | 'hidden';
+    type?: 'text' | 'date' | 'radio' | 'file' | 'hidden' | 'number';
 }
 
 interface FileFieldProps extends InputFieldProps {

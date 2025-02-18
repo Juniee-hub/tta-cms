@@ -168,7 +168,7 @@ export default function TreeMenu() {
 
                 {/* Save Button */}
                 <div className="mt-4 flex justify-end">
-                    <button type="button" className="rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600" onClick={handleUpdateMenu}>
+                    <button type="button" className="rounded btn-primary px-4 py-2 text-white hover:bg-blue-600" onClick={handleUpdateMenu}>
                         수정
                     </button>
                 </div>

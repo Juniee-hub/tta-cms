@@ -26,6 +26,7 @@ interface RoadmapDialogProps {
     addStandardItem: () => void;
     // removeStandardItem: (id: number) => void;
     techdivId: number;
+    modelId: number;
     onSuccess?: () => void;
 }
 
@@ -36,6 +37,7 @@ interface FormData extends CreateRoadmapLinkRequest, KeywordLinkItem {
 
 const defaultFormData: FormData = {
     // CreateRoadmapLinkRequest 필드
+    rowNum: 0,
     techFieldId: 0,
     levelId: null,
     levelId1: null,
@@ -94,6 +96,7 @@ const RoadmapDialog = ({
     addStandardItem,
     // removeStandardItem,
     techdivId,
+    modelId,
     onSuccess,
 }: RoadmapDialogProps) => {
     
@@ -132,7 +135,7 @@ const RoadmapDialog = ({
     const loadGetLevelDropDown = async (levelId: number) => {
         const upLevelId = levels[levelId]?.[0] || null;
         const request = {
-            modelId: fieldtype,
+            modelId: modelId,
             lv: levelId,
             upLevelId: upLevelId
         }
@@ -543,6 +546,16 @@ const RoadmapDialog = ({
                                     <form>
                                         <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                             <label htmlFor="type" className="w-24 shrink-0">
+                                                분야
+                                            </label>
+                                            <div
+                                                className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md"
+                                            >
+                                                {Dropdown_Field.find(col => col.value === techdivId)?.accessor || 'N/A'}
+                                            </div>
+                                        </div>
+                                        <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                            <label htmlFor="type" className="w-24 shrink-0">
                                                 종류
                                             </label>
                                             {!isEdit ? (
@@ -576,17 +589,6 @@ const RoadmapDialog = ({
                                                     {formData.subCodeNm}
                                                 </div>
                                             )}
-                                        </div>
-                                        <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                            <label htmlFor="type" className="w-24 shrink-0">
-                                                분야
-                                            </label>
-                                            <div
-                                                className="font-bold flex-1 h-10 px-4 flex items-center border border-gray-300 bg-gray-100 dark:border-[#253b5c] dark:bg-[#1b2e4b] rounded-md"
-                                            >
-                                                {Dropdown_Field.find(col => col.value === techdivId)?.accessor || 'N/A'}
-                                            </div>
-
                                         </div>
                                         <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                             <label htmlFor="activate" className="w-24 shrink-0">

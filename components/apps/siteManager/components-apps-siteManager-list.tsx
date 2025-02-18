@@ -8,9 +8,11 @@ import { ContentCode, ContentDetail, ContentVersion } from '@/types/portals/type
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
 import { DEXT5Editor } from 'dext5editor-react';
 import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { DataTable, DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import 'react-quill/dist/quill.snow.css';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import { EditButton } from '@/components/common/datatable/button';
 
 const rowData = [
     { turn: 1, siteID: 'intro', sitename: '인사말' },
@@ -167,421 +169,411 @@ const SiteManagerListTable = () => {
         }
     };
 
+    const site_columns = [
+        {
+            accessor: 'displayOrder',
+            title: '순번',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'contentType',
+            title: '사이트ID',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'contentTypeName',
+            title: '사이트명',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'edit',
+            title: '관리',
+            width: 50,
+            textAlign: 'center',
+            render: (record: ContentCode) => (
+                <div className="flex justify-center">
+                    <EditButton text="수정" onClick={() => onOpenDetailContent(record.contentType)} />
+                </div>
+            ),
+        },
+    ] as DataTableColumn<ContentCode>[];
+
+    const version_columns = [
+        // {
+        //     accessor: 'reverseIndex',
+        //     title: '순번',
+        //     width: 100,
+        //     textAlign: 'center',
+        // },
+        {
+            accessor: 'createdDate',
+            title: '일자',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => row.createdDate?.split('T')[0], // 날짜만 추출
+        },
+        {
+            accessor: 'contentTypeName',
+            title: '사이트명',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'creator',
+            title: '작성자',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'select',
+            title: '선택',
+            width: 100,
+            textAlign: 'center',
+            render: (record: ContentVersion) => (
+                <>
+                    <div className="flex h-full items-center justify-center">
+                        <div className="flex h-8 w-12 items-center justify-center rounded-md bg-green-500 shadow-md transition-colors duration-200 hover:bg-green-600">
+                            <button type="button" className="btn btn-success text-nowrap" onClick={() => onOpenDetailContentVersion(record.contentId)}>
+                                선택
+                            </button>
+                        </div>
+                    </div>
+                </>
+            ),
+        },
+    ] as DataTableColumn<ContentVersion>[];
+    
     return (
         <>
             <div className="panel mt-6">
-                <div className="datatables mt-6">
-                    <DataTable<ContentCode>
-                        className="table-hover whitespace-nowrap"
-                        records={contentCodes.map((record) => ({ ...record, key: `table-content-${record.contentType}` }))}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'displayOrder',
-                                title: '순번',
-                                 // sortable: true,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'contentType',
-                                title: '사이트ID',
-                                 // sortable: true,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'contentTypeName',
-                                title: '사이트명',
-                                 // sortable: true,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'edit',
-                                title: '수정',
-                                textAlign: 'center',
-                                render: (record: ContentCode) => (
-                                    <div className="flex h-full items-center justify-center">
-                                        <button onClick={() => onOpenDetailContent(record.contentType)} type="button" className="btn btn-success">
-                                            수정
-                                        </button>
-                                    </div>
-                                ),
-                            },
-                        ]}
-                        highlightOnHover
-                        minHeight={250}
-                        withTableBorder={true}
-                    />
-                    <Transition appear show={modal1} as={Fragment}>
-                        <Dialog
-                            as="div"
-                            open={modal1}
-                            onClose={() => {
-                                setModal1(false);
-                                setFormData(defaultValue);
-                            }}
+
+                <DataTableWrapper
+                    data={contentCodes}
+                    columns={site_columns}
+                    paginationBool={false}
+                />
+
+                <Transition appear show={modal1} as={Fragment}>
+                    <Dialog
+                        as="div"
+                        open={modal1}
+                        onClose={() => {
+                            setModal1(false);
+                            setFormData(defaultValue);
+                        }}
+                    >
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
                         >
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0"
-                                enterTo="opacity-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100"
-                                leaveTo="opacity-0"
-                            >
-                                <div className="fixed inset-0" />
-                            </Transition.Child>
-                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                                <div className="flex min-h-screen items-center justify-center px-4">
-                                    <Transition.Child
-                                        as={Fragment}
-                                        enter="ease-out duration-300"
-                                        enterFrom="opacity-0 scale-95"
-                                        enterTo="opacity-100 scale-100"
-                                        leave="ease-in duration-200"
-                                        leaveFrom="opacity-100 scale-100"
-                                        leaveTo="opacity-0 scale-95"
-                                    >
-                                        <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
-                                            <>
-                                                <h2 className="mb-4 text-xl font-bold">사이트 수정</h2>
-                                                <div className="mt-6 rounded border border-gray-300 bg-white p-4">
-                                                    {formData.contentType > 0 && (
-                                                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
-                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">사이트ID</div>
-                                                            <input
-                                                                type="text"
-                                                                defaultValue={formData.contentType}
-                                                                className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none"
-                                                                readOnly
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                        <>
+                                            <h2 className="mb-4 text-xl font-bold">사이트 수정</h2>
+                                            <div className="mt-6 rounded border border-gray-300 bg-white p-4">
+                                                {formData.contentType > 0 && (
+                                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">사이트ID</div>
+                                                        <input
+                                                            type="text"
+                                                            defaultValue={formData.contentType}
+                                                            className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none"
+                                                            readOnly
+                                                        />
+
+                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold ">사이트명</div>
+                                                        <input
+                                                            type="text"
+                                                            defaultValue={formData.contentTypeName}
+                                                            className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none"
+                                                            readOnly
+                                                        />
+
+                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">제작자</div>
+                                                        <input type="text" defaultValue={formData.creator} className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none" readOnly />
+
+                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
+                                                        <div className="flex grow flex-col max-w-[calc(100%-136px)]">
+                                                            <DEXT5Editor
+                                                                id="content"
+                                                                name="content"
+                                                                initData={formData.content}
+                                                                config={{
+                                                                    HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
+                                                                    ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+                                                                }}
                                                             />
-
-                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold ">사이트명</div>
-                                                            <input
-                                                                type="text"
-                                                                defaultValue={formData.contentTypeName}
-                                                                className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none"
-                                                                readOnly
-                                                            />
-
-                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">제작자</div>
-                                                            <input type="text" defaultValue={formData.creator} className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none" readOnly />
-
-                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
-                                                            <div className="flex grow flex-col max-w-[calc(100%-136px)]">
-                                                                <DEXT5Editor
-                                                                    id="content"
-                                                                    name="content"
-                                                                    initData={formData.content}
-                                                                    config={{
-                                                                        HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
-                                                                        ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
-                                                                    }}
-                                                                />
-                                                            </div>
                                                         </div>
-                                                    )}
-                                                </div>
-                                                <div className="flex flex-wrap justify-end gap-2">
-                                                    <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                        <button type="button" className="btn btn-success" onClick={onOpenPreviewContentVersion}>
-                                                            미리보기
-                                                        </button>
-                                                        <button type="button" className="btn btn-primary" onClick={handleUpdateContent}>
-                                                            수정
-                                                        </button>
-                                                        <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal1(false)}>
-                                                            목록
-                                                        </button>
                                                     </div>
-                                                </div>
-                                            </>
-                                            <h2 className="mb-4 text-xl font-bold">이전버전 불러오기</h2>
-                                            <div className="datatables mt-6">
-                                                <DataTable<ContentVersion>
-                                                    className="table-hover whitespace-nowrap"
-                                                    records={contentVersions?.map((record, index) => ({
-                                                        ...record,
-                                                        key: `table-version-${record.contentType}`,
-                                                        reverseIndex: contentVersions.length - index, // 역순 계산
-                                                    }))}
-                                                    noRecordsText="등록된 데이터가 없습니다."
-                                                    columns={[
-                                                        {
-                                                            accessor: 'reverseIndex',
-                                                            title: '순번',
-                                                            sortable: false,
-                                                            textAlign: 'center',
-                                                        },
-                                                        {
-                                                            accessor: 'createdDate',
-                                                            title: '일자',
-                                                             // sortable: true,
-                                                            textAlign: 'center',
-                                                            render: (row) => row.createdDate?.split('T')[0], // 날짜만 추출
-                                                        },
-                                                        {
-                                                            accessor: 'contentTypeName',
-                                                            title: '사이트명',
-                                                             // sortable: true,
-                                                            textAlign: 'center',
-                                                        },
-                                                        {
-                                                            accessor: 'creator',
-                                                            title: '작성자',
-                                                             // sortable: true,
-                                                            textAlign: 'center',
-                                                        },
-                                                        {
-                                                            accessor: 'select',
-                                                            title: '선택',
-                                                            textAlign: 'center',
-                                                            render: (record: ContentVersion) => (
-                                                                <>
-                                                                    <div className="flex h-full items-center justify-center">
-                                                                        <div className="flex h-8 w-12 items-center justify-center rounded-md bg-green-500 shadow-md transition-colors duration-200 hover:bg-green-600">
-                                                                            <button type="button" className="btn btn-success text-nowrap" onClick={() => onOpenDetailContentVersion(record.contentId)}>
-                                                                                선택
-                                                                            </button>
-                                                                        </div>
-                                                                    </div>
-                                                                </>
-                                                            ),
-                                                        },
-                                                    ]}
-                                                    highlightOnHover
-                                                    minHeight={250}
-                                                    withTableBorder={true}
-                                                />
+                                                )}
                                             </div>
-                                        </Dialog.Panel>
-                                    </Transition.Child>
-                                </div>
+                                            <div className="flex flex-wrap justify-end gap-2">
+                                                <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                    <button type="button" className="btn btn-success" onClick={onOpenPreviewContentVersion}>
+                                                        미리보기
+                                                    </button>
+                                                    <button type="button" className="btn btn-primary" onClick={handleUpdateContent}>
+                                                        수정
+                                                    </button>
+                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal1(false)}>
+                                                        목록
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </>
+                                        <h2 className="mb-4 text-xl font-bold">이전버전 불러오기</h2>
+                                        <DataTableWrapper
+                                            data={contentVersions}
+                                            columns={version_columns}
+                                            paginationBool={false}
+                                        />
+                                    </Dialog.Panel>
+                                </Transition.Child>
                             </div>
-                        </Dialog>
-                    </Transition>
+                        </div>
+                    </Dialog>
+                </Transition>
 
-                    <Transition appear show={modal2} as={Fragment}>
-                        <Dialog
-                            as="div"
-                            open={modal2}
-                            onClose={() => {
-                                setModal2(false);
-                                setContentDetail(null);
-                            }}
+                <Transition appear show={modal2} as={Fragment}>
+                    <Dialog
+                        as="div"
+                        open={modal2}
+                        onClose={() => {
+                            setModal2(false);
+                            setContentDetail(null);
+                        }}
+                    >
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
                         >
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0"
-                                enterTo="opacity-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100"
-                                leaveTo="opacity-0"
-                            >
-                                <div className="fixed inset-0" />
-                            </Transition.Child>
-                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                                <div className="flex min-h-screen items-center justify-center px-4">
-                                    <Transition.Child
-                                        as={Fragment}
-                                        enter="ease-out duration-300"
-                                        enterFrom="opacity-0 scale-95"
-                                        enterTo="opacity-100 scale-100"
-                                        leave="ease-in duration-200"
-                                        leaveFrom="opacity-100 scale-100"
-                                        leaveTo="opacity-0 scale-95"
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel
+                                        as="div"
+                                        className="panel my-8 w-full max-w-screen-2xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark "
                                     >
-                                        <Dialog.Panel
-                                            as="div"
-                                            className="panel my-8 w-full max-w-screen-2xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark "
-                                        >
+                                        <div className="w-full">
+                                            <div className="flex h-8 w-full items-center bg-gray-200 px-4 text-sm">
+                                                <span>https://www.tta.co.kr/미리보기</span>
+                                                <div className="ml-auto cursor-pointer text-orange-500">
+                                                    <button onClick={() => setModal2(false)} className="mt-2">
+                                                        <IconX />
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div className="mx-auto flex w-full max-w-screen-2xl items-center justify-end bg-gray-400 p-2">
+                                                <div className="flex items-center space-x-4">
+                                                    <button className="rounded-md bg-black px-3 py-1 text-sm text-white">로그인</button>
+                                                    {/* <button className="rounded-md bg-white px-3 py-1 text-sm text-black">회원가입</button> */}
+                                                </div>
+                                            </div>
+
                                             <div className="w-full">
-                                                <div className="flex h-8 w-full items-center bg-gray-200 px-4 text-sm">
-                                                    <span>https://www.tta.co.kr/미리보기</span>
-                                                    <div className="ml-auto cursor-pointer text-orange-500">
-                                                        <button onClick={() => setModal2(false)} className="mt-2">
-                                                            <IconX />
+                                                <div className="mx-auto flex w-full max-w-screen-2xl items-center p-2">
+                                                    <div className="flex items-center">
+                                                        <img src="/assets/logo.svg" alt="Logo" className="h-8" />
+                                                    </div>
+
+                                                    <div className="mx-auto flex items-center space-x-2">
+                                                        <button className="border bg-black px-4 py-1 text-sm text-white hover:bg-slate-600 hover:text-white">
+                                                            ICT 표준화
+                                                        </button>
+                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
+                                                            표준화 활동
+                                                        </button>
+                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
+                                                            표준화 지원
+                                                        </button>
+                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
+                                                            지식 플랫폼
+                                                        </button>
+                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
+                                                            고객센터
                                                         </button>
                                                     </div>
-                                                </div>
-                                                <div className="mx-auto flex w-full max-w-screen-2xl items-center justify-end bg-gray-400 p-2">
-                                                    <div className="flex items-center space-x-4">
-                                                        <button className="rounded-md bg-black px-3 py-1 text-sm text-white">로그인</button>
-                                                        {/* <button className="rounded-md bg-white px-3 py-1 text-sm text-black">회원가입</button> */}
+
+                                                    <div className="ml-auto">
+                                                        <IconSearch />
                                                     </div>
                                                 </div>
-
-                                                <div className="w-full">
-                                                    <div className="mx-auto flex w-full max-w-screen-2xl items-center p-2">
-                                                        <div className="flex items-center">
-                                                            <img src="/assets/logo.svg" alt="Logo" className="h-8" />
-                                                        </div>
-
-                                                        <div className="mx-auto flex items-center space-x-2">
-                                                            <button className="border bg-black px-4 py-1 text-sm text-white hover:bg-slate-600 hover:text-white">
-                                                                ICT 표준화
-                                                            </button>
-                                                            <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
-                                                                표준화 활동
-                                                            </button>
-                                                            <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
-                                                                표준화 지원
-                                                            </button>
-                                                            <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
-                                                                지식 플랫폼
-                                                            </button>
-                                                            <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
-                                                                고객센터
-                                                            </button>
-                                                        </div>
-
-                                                        <div className="ml-auto">
-                                                            <IconSearch />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                {(formData.contentTypeName === "인사말" || formData.contentTypeName === "표준화현황") && (
-                                                    <TabGroup className="panel" defaultIndex={menuTabs.findIndex((item) => item.label.replace(" ", '') === formData.contentTypeName.replace(" ", ''))}>
-                                                        <div className="overflow-x-auto">
-                                                            <TabList className="mt-3 flex flex-nowrap">
-                                                                {menuTabs.map((item, i) => (
-                                                                    <Tab as={Fragment} key={`tab-ict-${i}`}>
-                                                                        {({ selected }) => (
-                                                                            <button
-                                                                                className={`
-                                                                                    ${selected ? 'bg-[#014693] text-white' : 'border border-[#e0e6ed] bg-white text-black'}
-                                                                                    ${i === 0 ? 'rounded-l-lg' : ''} 
-                                                                                    ${i === menuTabs.length - 1 ? 'rounded-r-lg' : ''}
-                                                                                    w-full p-2 text-center text-sm font-medium
-                                                                                `}
-                                                                                onClick={(e) => {
-                                                                                    if (item.label.replace(" ", '') !== formData.contentTypeName.replace(" ", '')) {
-                                                                                        e.preventDefault();
-                                                                                    }
-                                                                                }}
-                                                                            >
-                                                                                {item.label}
-                                                                            </button>
-                                                                        )}
-                                                                    </Tab>
-                                                                ))}
-                                                            </TabList>
-                                                        </div>
-                                                        <TabPanels>
-                                                            {menuTabs.map((item, i) => (
-                                                                <TabPanel key={`panel-${i}`}>
-                                                                    <div className="mt-4 flex">
-                                                                        <div className="ml-4 h-[40rem] flex-1 border border-gray-300 p-4 overflow-y-auto">
-                                                                            <h2 className="mb-2 font-semibold text-gray-700">{formData?.contentTypeName}</h2>
-                                                                            <div
-                                                                                className="text-sm leading-relaxed text-gray-600"
-                                                                                dangerouslySetInnerHTML={{ __html: formData?.content || '' }}
-                                                                            />
-                                                                        </div>
-                                                                    </div>
-                                                                </TabPanel>
-                                                            ))}
-                                                        </TabPanels>
-                                                    </TabGroup>
-                                                )}
-                                                {(formData.contentTypeName !== "인사말" && formData.contentTypeName !== "표준화현황") && (
-                                                    <div className="mt-4 flex">
-                                                        <div className="ml-4 h-[40rem] flex-1 border border-gray-300 p-4 overflow-y-auto">
-                                                            <h2 className="mb-2 font-semibold text-gray-700">{formData?.contentTypeName}</h2>
-                                                            <div
-                                                                className="text-sm leading-relaxed text-gray-600"
-                                                                dangerouslySetInnerHTML={{ __html: formData?.content || '' }}
-                                                            />
-                                                        </div>
-                                                    </div>
-                                                )}
                                             </div>
-                                        </Dialog.Panel>
-                                    </Transition.Child>
-                                </div>
-                            </div>
-                        </Dialog>
-                    </Transition>
-
-                    <Transition appear show={modal3} as={Fragment}>
-                        <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0"
-                                enterTo="opacity-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100"
-                                leaveTo="opacity-0"
-                            >
-                                <div className="fixed inset-0" />
-                            </Transition.Child>
-                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                                <div className="flex min-h-screen items-center justify-center px-4">
-                                    <Transition.Child
-                                        as={Fragment}
-                                        enter="ease-out duration-300"
-                                        enterFrom="opacity-0 scale-95"
-                                        enterTo="opacity-100 scale-100"
-                                        leave="ease-in duration-200"
-                                        leaveFrom="opacity-100 scale-100"
-                                        leaveTo="opacity-0 scale-95"
-                                    >
-                                        <Dialog.Panel
-                                            as="div"
-                                            className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark"
-                                        >
-                                            {contentDetail && (
-                                                <>
-                                                    <div className="flex items-center justify-center bg-[#fbfbfb] py-12 dark:bg-[#121c2c]">
-                                                        <h5 className="text-center text-lg font-bold">기존 {contentDetail.contentTypeName} 불러오기</h5>
+                                            {(formData.contentTypeName === "인사말" || formData.contentTypeName === "표준화현황") && (
+                                                <TabGroup className="panel" defaultIndex={menuTabs.findIndex((item) => item.label.replace(" ", '') === formData.contentTypeName.replace(" ", ''))}>
+                                                    <div className="overflow-x-auto">
+                                                        <TabList className="mt-3 flex flex-nowrap">
+                                                            {menuTabs.map((item, i) => (
+                                                                <Tab as={Fragment} key={`tab-ict-${i}`}>
+                                                                    {({ selected }) => (
+                                                                        <button
+                                                                            className={`
+                                                                                ${selected ? 'bg-[#014693] text-white' : 'border border-[#e0e6ed] bg-white text-black'}
+                                                                                ${i === 0 ? 'rounded-l-lg' : ''} 
+                                                                                ${i === menuTabs.length - 1 ? 'rounded-r-lg' : ''}
+                                                                                w-full p-2 text-center text-sm font-medium
+                                                                            `}
+                                                                            onClick={(e) => {
+                                                                                if (item.label.replace(" ", '') !== formData.contentTypeName.replace(" ", '')) {
+                                                                                    e.preventDefault();
+                                                                                }
+                                                                            }}
+                                                                        >
+                                                                            {item.label}
+                                                                        </button>
+                                                                    )}
+                                                                </Tab>
+                                                            ))}
+                                                        </TabList>
                                                     </div>
-                                                    <div className="flex flex-col items-center text-center">
-                                                        <div>
-                                                            <img src="/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
-                                                        </div>
+                                                    <TabPanels>
+                                                        {menuTabs.map((item, i) => (
+                                                            <TabPanel key={`panel-${i}`}>
+                                                                <div className="mt-4 flex">
+                                                                    <div className="ml-4 h-[40rem] flex-1 border border-gray-300 p-4 overflow-y-auto">
+                                                                        <h2 className="mb-2 font-semibold text-gray-700">{formData?.contentTypeName}</h2>
+                                                                        <div
+                                                                            className="text-sm leading-relaxed text-gray-600"
+                                                                            dangerouslySetInnerHTML={{ __html: formData?.content || '' }}
+                                                                        />
+                                                                    </div>
+                                                                </div>
+                                                            </TabPanel>
+                                                        ))}
+                                                    </TabPanels>
+                                                </TabGroup>
+                                            )}
+                                            {(formData.contentTypeName !== "인사말" && formData.contentTypeName !== "표준화현황") && (
+                                                <div className="mt-4 flex">
+                                                    <div className="ml-4 h-[40rem] flex-1 border border-gray-300 p-4 overflow-y-auto">
+                                                        <h2 className="mb-2 font-semibold text-gray-700">{formData?.contentTypeName}</h2>
                                                         <div
-                                                            className="mt-4 border border-gray-400 px-40 py-8"
-                                                            dangerouslySetInnerHTML={{ __html: contentDetail.content }}
+                                                            className="text-sm leading-relaxed text-gray-600"
+                                                            dangerouslySetInnerHTML={{ __html: formData?.content || '' }}
                                                         />
                                                     </div>
-                                                </>
+                                                </div>
                                             )}
-                                            <div className="my-4 flex items-center justify-center gap-2">
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-outline-dark gap-2"
-                                                    onClick={() => {
-                                                        setModal3(false);
-                                                    }}
-                                                >
-                                                    아니오
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-dark gap-2"
-                                                    onClick={() => {
-                                                        setModal3(false);
-                                                        // contentDetail.contentId 유효한지 확인
-                                                        if (contentDetail?.contentId) {
-                                                            onUpdateDetailContentVersion(contentDetail.contentId);
-                                                        } else {
-                                                            console.error('Invalid contentId');
-                                                        }
-                                                    }}
-                                                >
-                                                    예
-                                                </button>
-                                            </div>
-                                        </Dialog.Panel>
-                                    </Transition.Child>
-                                </div>
+                                        </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
                             </div>
-                        </Dialog>
-                    </Transition>
+                        </div>
+                    </Dialog>
+                </Transition>
 
-                </div>
+                <Transition appear show={modal3} as={Fragment}>
+                    <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel
+                                        as="div"
+                                        className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark"
+                                    >
+                                        {contentDetail && (
+                                            <>
+                                                <div className="flex items-center justify-center bg-[#fbfbfb] py-12 dark:bg-[#121c2c]">
+                                                    <h5 className="text-center text-lg font-bold">기존 {contentDetail.contentTypeName} 불러오기</h5>
+                                                </div>
+                                                <div className="flex flex-col items-center text-center">
+                                                    <div>
+                                                        <img src="/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
+                                                    </div>
+                                                    <div
+                                                        className="mt-4 border border-gray-400 px-40 py-8"
+                                                        dangerouslySetInnerHTML={{ __html: contentDetail.content }}
+                                                    />
+                                                </div>
+                                            </>
+                                        )}
+                                        <div className="my-4 flex items-center justify-center gap-2">
+                                            <button
+                                                type="button"
+                                                className="btn btn-outline-dark gap-2"
+                                                onClick={() => {
+                                                    setModal3(false);
+                                                }}
+                                            >
+                                                아니오
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="btn btn-dark gap-2"
+                                                onClick={() => {
+                                                    setModal3(false);
+                                                    // contentDetail.contentId 유효한지 확인
+                                                    if (contentDetail?.contentId) {
+                                                        onUpdateDetailContentVersion(contentDetail.contentId);
+                                                    } else {
+                                                        console.error('Invalid contentId');
+                                                    }
+                                                }}
+                                            >
+                                                예
+                                            </button>
+                                        </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
+                        </div>
+                    </Dialog>
+                </Transition>
+
             </div>
         </>
     );

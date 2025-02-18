@@ -192,7 +192,7 @@ const ComponentsIssueReportList = () => {
         const requestData: PublicationRequestDTO = {
             mainSection: 35,
             subSection: 42,
-            category: params.category,
+            category: category_list.find(item => item.title === params.category)?.accessor,
             year: params.year,
             publishedDate: params.publishedDate,
             title: params.title,

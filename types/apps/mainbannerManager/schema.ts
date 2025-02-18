@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { getOracleLength } from '@/utils/string';
 
 const ContentSchema = z.object({
     contentId: z.number().nullable(),

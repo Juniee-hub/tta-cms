@@ -785,6 +785,7 @@ const ComponentsTab2 = () => {
                                     </Button>
                                     <Button 
                                         onClick={() => {
+                                            setModelId(row.original.modelId);
                                             setCurrentPage(1);
                                             setFieldType(row.original.techDivId);
                                             setTechDivId(row.original.techDivId); 
@@ -1214,6 +1215,7 @@ const ComponentsTab2 = () => {
                 addStandardItem={addStandardItem}
                 // removeStandardItem={removeStandardItem}
                 techdivId={techdivId}
+                modelId={modelId}
                 onSuccess={() => loadKeywordLinks(currentPage)}
             />
             <DetailedDialog
