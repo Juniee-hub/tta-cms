@@ -123,54 +123,13 @@ export const useApiPortals = () => {
     //create-banners
     // const postCreateBanner = async (file: File, reqDTO: BannerRequestDTO, userDetails?: UserDetails): Promise<any> => {
     const postCreateBanner = async (file: File, reqDTO: BannerRequestDTO): Promise<any> => {
-        // Create FormData
-        const formData = new FormData();
-
-        // Append the file
-        if (file) {
-            formData.append('file', file);
-        } else {
-            // 파일이 없으면 빈 파일을 FormData에 추가
-            const emptyFile = new Blob([], { type: 'application/octet-stream' }); // 빈 Blob 객체 생성
-            formData.append('file', emptyFile, 'empty-file'); // 'empty-file'은 파일 이름으로 사용 가능
-        }
-
-        // Append the request DTO as a string
-        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
-
-        // // Append the request userDetails as a string
-        // formData.append('userDetails', JSON.stringify(userDetails));
-
-        // Send the POST request
+        const formData = createFormData(file, reqDTO, 'file');
         return postData<any>('/api/v1/portal/cms/banners/create-banner', formData, 'multipart/form-data');
     };
 
     //update
     const postUpdateBanner = async (file: File, reqDTO: BannerRequestUpdateDTO): Promise<any> => {
-        // Create FormData
-        const formData = new FormData();
-
-        // file == only one
-        if (file instanceof File) {
-            // File 타입이면 처리
-            formData.append('file', file);
-        } else if (file instanceof Blob) {
-            // Binary(Blob) 타입인 경우 else로 처리
-            const emptyFile = new Blob([], { type: 'application/octet-stream' });
-            formData.append('file', emptyFile, 'empty-file');
-        } else {
-            // file이 null이거나 예상치 못한 타입인 경우에도 else로 처리
-            const emptyFile = new Blob([], { type: 'application/octet-stream' });
-            formData.append('file', emptyFile, 'empty-file');
-        }
-
-        // Append the request DTO as a JSON Blob
-        formData.append('reqDTO', new Blob([JSON.stringify(reqDTO)], { type: 'application/json' }));
-
-        // // Append the request userDetails as a string
-        // formData.append('userDetails', JSON.stringify(userDetails));
-
-        // Send the POST request
+        const formData = createFormData(file, reqDTO, 'file');
         return postData<any>('/api/v1/portal/cms/banners/update-banner', formData, 'multipart/form-data');
     };
 
