@@ -309,7 +309,7 @@ const MainBannerListTable = () => {
     const handleRemoveFile = () => {
         setFile(null);
         setImagePreview(null);
-        setValue('file', ''); // form validation을 위해 file 값도 null로 설정
+        setValue('file', null); // form validation을 위해 file 값도 null로 설정
     };
 
     const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
