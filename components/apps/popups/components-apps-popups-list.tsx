@@ -438,7 +438,7 @@ const PopUpsListTable = () => {
                                                 maxLength={100}
                                             />
 
-                                            <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-start sm:gap-5 md:gap-10">
+                                            <div className="mb-4 flex flex-col items-start gap-6 sm:flex-row sm:items-start">
                                                 <label htmlFor="image" className="w-full shrink-0 pt-2 text-center sm:w-28 sm:text-left">
                                                     이미지
                                                     <span className="ml-1 text-red-500">*</span>
@@ -491,7 +491,7 @@ const PopUpsListTable = () => {
                                                 </div>
                                             </div>
 
-                                            <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-10">
+                                            <div className="mb-4 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
                                                 <label htmlFor="displayPeriod" className="w-full shrink-0 text-center sm:w-28 sm:text-left">
                                                     표출기간
                                                     <span className="ml-1 text-red-500">*</span>
