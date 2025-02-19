@@ -1,18 +1,21 @@
 'use client';
+import { EditButton } from '@/components/common/datatable/button';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import DatePicker from '@/components/common/datepicker/date-picker';
+import { FormField } from '@/components/common/form/FormField';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
 import IconArrowBackward from '@/components/icon/icon-arrow-backward';
 import { useApiPortals } from '@/services/portals';
+import { UpdateCmsScheduleSiteFlagSchema, UpdateCmsScheduleSiteFlagType, UpdateCmsStdScheduleSchema, UpdateCmsStdScheduleType } from '@/types/apps/majorEvent/schema';
 import { StdScheduleRequest, StdSchedulesRequest, UpdateStdScheduleRequest, UpdateStdScheduleSiteRequest } from '@/types/parameters';
 import { StdSchedule, StdScheduleResponse, StdScheduleSite, StdScheduleSiteResponse } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import 'flatpickr/dist/flatpickr.css';
-import { DataTable, DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
-import { Fragment, use, useEffect, useState } from 'react';
-import Flatpickr from 'react-flatpickr';
-import { Korean } from "flatpickr/dist/l10n/ko.js";
-import SearchFilter from '@/components/common/search/search-form';
-import { TextFilter } from '@/components/common/search/text-filter';
-import DataTableWrapper from '@/components/common/datatable/data-table';
-import { EditButton, DeleteButton } from '@/components/common/datatable/button';
+import { DataTableColumn } from 'mantine-datatable';
+import { Fragment, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 const defaultValue = {
     showFlagId: 1,
     siteCodeId: 1,
@@ -34,7 +37,7 @@ const defaultValueSchedule = {
 
 const defaultFilters = {
     title: '',
-}
+};
 
 // 필터에 검색어 입력만하고, 페이지 변경 시 문제가 생김 --> 고정 필터 추가
 let fixedFilters = defaultFilters;
@@ -53,7 +56,7 @@ const MajorEventListTable = () => {
 
     const [stdScheduleSites, setStdScheduleSites] = useState<StdScheduleSite[]>([]);
     const [stdSchedules, setStdSchedules] = useState<StdSchedule[]>([]);
-    
+
     const { postGetStdScheduleSites, postGetStdScheduleSite, postUpdateStdScheduleSite, postGetStdSchedules, postGetStdSchedule, postUpdateStdSchedule } = useApiPortals();
 
     const [search, setSearch] = useState('');
@@ -62,8 +65,39 @@ const MajorEventListTable = () => {
     const [formDataSchedule, setFormDataSchedule] = useState<StdScheduleResponse>(defaultValueSchedule);
 
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(true);
     const [filters, setFilters] = useState(defaultFilters);
+    const [editmode, setEditmode] = useState(false);
+
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+    } = useForm<UpdateCmsStdScheduleType | UpdateCmsScheduleSiteFlagType>({
+        resolver: zodResolver(editmode ? (UpdateCmsScheduleSiteFlagSchema as any) : (UpdateCmsStdScheduleSchema as any)),
+        defaultValues: defaultValue,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const handleInputChange = (e: any) => {
+        const { id, value } = e.target;
+        setFormData((prev) => ({ ...prev, [id]: value }));
+    };
+
+    const handleRadioChange = (value: string) => {
+        setFormData((prev) => ({
+            ...prev,
+            showFlag: value,
+        }));
+        setFormDataSchedule((prev) => ({
+            ...prev,
+            potShowFlag: value,
+        }));
+    };
+
+    const onSubmit = handleSubmit(async (data) => {
+        return;
+    });
 
     const fetchStdScheduleSites = async () => {
         try {
@@ -82,6 +116,7 @@ const MajorEventListTable = () => {
     };
 
     const openDetailFlag = async (showFlagId: number) => {
+        setEditmode(true);
         setModal3(true);
         try {
             const data = await postGetStdScheduleSite({ showFlagId });
@@ -99,18 +134,17 @@ const MajorEventListTable = () => {
                 showFlagId: formData.showFlagId,
                 showFlag: formData.showFlag,
             };
-    
+
             const response = await postUpdateStdScheduleSite(requestData);
             console.log('Schedule site updated successfully:', response);
-    
+
             fetchStdScheduleSites();
-    
+
             setModal3(false);
         } catch (error) {
             console.error('Error updating schedule site:', error);
         }
     };
-    
 
     const handleSearch = () => {
         fixedFilters = {
@@ -168,14 +202,13 @@ const MajorEventListTable = () => {
             handleOpenSiteCode(siteCodeIdItem);
         }
     }, [page]);
-    
+
     useEffect(() => {
         if (resetfilters) {
             handleOpenSiteCode(siteCodeIdItem);
             setResetfilters(false);
         }
     }, [resetfilters]);
-    
 
     useEffect(() => {
         setPage(1);
@@ -212,13 +245,13 @@ const MajorEventListTable = () => {
             stdScheduleId: stdScheduleIdItem,
             potShowFlag: formDataSchedule.potShowFlag,
         };
-    
+
         try {
             const response = await postUpdateStdSchedule(requestData);
             console.log('Standard Schedule updated successfully:', response);
-            
+
             handleOpenSiteCode(siteCodeIdItem);
-    
+
             setModal1(false);
         } catch (error) {
             console.error('Error updating standard schedule:', error);
@@ -264,7 +297,6 @@ const MajorEventListTable = () => {
             ),
         },
     ] as DataTableColumn<StdScheduleSite>[];
-    
 
     const schedule_columns = [
         {
@@ -318,22 +350,10 @@ const MajorEventListTable = () => {
 
     return (
         <div className="panel mt-6">
-            <DataTableWrapper
-                data={stdScheduleSites}
-                columns={site_columns}
-                paginationBool={false}
-            />
+            <DataTableWrapper data={stdScheduleSites} columns={site_columns} paginationBool={false} />
             <Transition appear show={modal3} as={Fragment}>
                 <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
@@ -350,40 +370,37 @@ const MajorEventListTable = () => {
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
                                     {formData && (
                                         <div>
-                                            <div className="grid grid-cols-5 gap-px bg-gray-200">
-                                                <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">사이트명</div>
-                                                <div className="col-span-4 border-r border-t bg-white p-2">
-                                                    <input
-                                                        type="text"
-                                                        name="sitename"
+                                            <div className="p-5">
+                                                <form onSubmit={onSubmit}>
+                                                    <FormField.Input
+                                                        label="사이트명"
+                                                        id="siteNameEng"
                                                         value={formData.siteNameEng}
+                                                        onChange={(e) => {
+                                                            handleInputChange(e);
+                                                            setValue('siteNameEng', e.target.value);
+                                                        }}
                                                         readOnly
-                                                        className="h-8 w-full border-none bg-gray-100 p-1 ps-2 focus:outline-none"
+                                                        error={errors.siteNameEng?.message}
+                                                        required
+                                                        maxLength={100}
                                                     />
-                                                </div>
-                                                <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출여부</div>
-                                                <div className="col-span-4 flex items-center border-b border-r bg-white p-2">
-                                                    <label className="ml-2 mr-4">
-                                                        <input
-                                                            type="radio"
-                                                            name="showFlag"
-                                                            defaultValue={formData.showFlag}
-                                                            checked={formData.showFlag === 'Y'}
-                                                            onChange={() => setFormData((prev) => ({ ...prev, showFlag: 'Y' }))}
-                                                        />
-                                                        표출함
-                                                    </label>
-                                                    <label>
-                                                        <input
-                                                            type="radio"
-                                                            name="showFlag"
-                                                            defaultValue={formData.showFlag}
-                                                            checked={formData.showFlag === 'N'}
-                                                            onChange={() => setFormData((prev) => ({ ...prev, showFlag: 'N' }))}
-                                                        />{' '}
-                                                        표출안함
-                                                    </label>
-                                                </div>
+                                                    <FormField.Radio
+                                                        label="표출여부"
+                                                        name="activeFlag"
+                                                        options={[
+                                                            { label: '표출함', value: 'Y' },
+                                                            { label: '표출안함', value: 'N' },
+                                                        ]}
+                                                        value={formData.showFlag as 'Y' | 'N'}
+                                                        onChange={(value) => {
+                                                            handleRadioChange(value);
+                                                            setValue('showFlag', value);
+                                                        }}
+                                                        error={errors.showFlag?.message}
+                                                        required
+                                                    />
+                                                </form>
                                             </div>
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleUpdateFlag}>
@@ -410,15 +427,7 @@ const MajorEventListTable = () => {
                         setModal2(false);
                     }}
                 >
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
@@ -439,12 +448,8 @@ const MajorEventListTable = () => {
                                             <span>이전으로</span>
                                         </button>
                                         <h2 className="mb-8 text-2xl font-bold">{selectedTitle}</h2>
-                                        
-                                        <SearchFilter
-                                            onSearch={handleSearch}
-                                            onReset={resetFilters}
-                                            initialFilters={defaultFilters}
-                                        >
+
+                                        <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                                             <TextFilter
                                                 label="행사명"
                                                 value={filters.title}
@@ -472,15 +477,7 @@ const MajorEventListTable = () => {
             </Transition>
             <Transition appear show={modal1} as={Fragment}>
                 <Dialog as="div" open={modal1} onClose={() => setModal1(false)}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
@@ -495,135 +492,44 @@ const MajorEventListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
-                                    <div className="grid grid-cols-5 gap-px bg-gray-200">
-                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사명</div>
-                                        {/* <div className="col-span-4 border-t bg-white p-2 ps-4"> */}
-                                        <div className="col-span-4 bg-white p-2">
-                                            <input
-                                                type="text"
-                                                name="category"
-                                                defaultValue={formDataSchedule.title}
-                                                readOnly
-                                                className="h-8 w-full border-none bg-gray-100 p-1 ps-2 focus:outline-none"
-                                            />
-                                        </div>
-                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">구분</div>
-                                        <div className="col-span-4 bg-white p-2">
-                                            <input
-                                                type="text"
-                                                name="category"
-                                                defaultValue={formDataSchedule.relatedOrg}
-                                                readOnly
-                                                className="h-8 w-full border-none bg-gray-100 p-1 ps-2 focus:outline-none"
-                                            />
-                                        </div>
-                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출여부</div>
-                                        <div className="col-span-4 flex items-center gap-2 bg-white p-2 ">
-                                            <label className="inline-flex items-center">
-                                                <input
-                                                    type="radio"
-                                                    className="form-radio"
-                                                    name="status"
-                                                    defaultValue={formDataSchedule.potShowFlag}
-                                                    checked={formDataSchedule.potShowFlag === 'Y'}
-                                                    onChange={() => setFormDataSchedule((prev) => ({ ...prev, potShowFlag: 'Y' }))}
-                                                />
-                                                <span className="ml-2">표출함</span>
+                                    <div className="p-5">
+                                        <FormField.Input label="행사명" id="title" value={formDataSchedule.title} readOnly required maxLength={100} />
+                                        <FormField.Input label="구분" id="relatedOrg" value={formDataSchedule.relatedOrg} readOnly required maxLength={100} />
+                                        <FormField.Radio
+                                            label="표출여부"
+                                            name="potShowFlag"
+                                            options={[
+                                                { label: '표출함', value: 'Y' },
+                                                { label: '표출안함', value: 'N' },
+                                            ]}
+                                            value={formDataSchedule.potShowFlag as 'Y' | 'N'}
+                                            onChange={(value) => {
+                                                handleRadioChange(value);
+                                                setValue('potShowFlag', value);
+                                            }}
+                                            error={errors.potShowFlag?.message}
+                                            required
+                                        />
+
+                                        <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-6">
+                                            <label htmlFor="displayPeriod" className="w-full shrink-0 text-center sm:w-28 sm:text-left">
+                                                행사기간
+                                                <span className="ml-1 text-red-500">*</span>
                                             </label>
-                                            <label className="inline-flex items-center">
-                                                <input
-                                                    type="radio"
-                                                    className="form-radio"
-                                                    name="status"
-                                                    defaultValue={formDataSchedule.potShowFlag}
-                                                    checked={formDataSchedule.potShowFlag === 'N'}
-                                                    onChange={() => setFormDataSchedule((prev) => ({ ...prev, potShowFlag: 'N' }))}
-                                                />
-                                                <span className="ml-2">표출안함</span>
-                                            </label>
-                                        </div>
-                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사기간</div>
-                                        <div className="col-span-4 flex items-center bg-white p-2 ">
-                                            <div className="relative w-full sm:w-1/2">
-                                                <Flatpickr
-                                                    value={formDataSchedule.startDate}
-                                                    options={{ 
-                                                        clickOpens: false,
-                                                        dateFormat: 'Y-m-d', 
-                                                        // position: isRtl ? 'auto right' : 'auto left',
-                                                        defaultDate: new Date(),
-                                                        locale: Korean,
-                                                        disableMobile: true,
-                                                        onReady: function(selectedDates, dateStr, instance) {
-                                                            instance.monthElements.forEach(month => {
-                                                                month.style.order = '2';
-                                                            });
-                                                            instance.yearElements.forEach(year => {
-                                                                year.style.order = '1';
-                                                            });
-                                                        },
-                                                    }}
-                                                    className="form-input w-full bg-gray-100 pr-10"
-                                                    placeholder="2024.10.10"
-                                                    readOnly
-                                                />
-                                            </div>
-                                            <span className="mx-2 text-gray-500">~</span>
-                                            <div className="relative w-full sm:w-1/2">
-                                                <Flatpickr
-                                                    value={formDataSchedule.endDate}
-                                                    options={{ 
-                                                        clickOpens: false,
-                                                        dateFormat: 'Y-m-d', 
-                                                        // position: isRtl ? 'auto right' : 'auto left',
-                                                        defaultDate: new Date(),
-                                                        locale: Korean,
-                                                        disableMobile: true,
-                                                        onReady: function(selectedDates, dateStr, instance) {
-                                                            instance.monthElements.forEach(month => {
-                                                                month.style.order = '2';
-                                                            });
-                                                            instance.yearElements.forEach(year => {
-                                                                year.style.order = '1';
-                                                            });
-                                                        },
-                                                    }}
-                                                    className="form-input w-full bg-gray-100 pr-10"
-                                                    placeholder="2024.10.25"
-                                                    readOnly
-                                                />
+                                            <div className="w-full">
+                                                <div className="flex w-full items-center">
+                                                    <div className="pointer-events-none relative w-full cursor-not-allowed sm:w-1/2">
+                                                        <DatePicker value={formDataSchedule.startDate} onChange={(date) => handleDateChange(date, 'startDate')} placeholder="2024.10.10" />
+                                                    </div>
+                                                    <span className="mx-2 text-gray-500">~</span>
+                                                    <div className="pointer-events-none relative w-full cursor-not-allowed sm:w-1/2">
+                                                        <DatePicker value={formDataSchedule.endDate} onChange={(date) => handleDateChange(date, 'endDate')} placeholder="2024.10.25" />
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                        {/* <div className="col-span-4 flex items-center bg-white p-2 ">
-                                            <div className="relative w-full sm:w-1/2">
-                                                <Flatpickr
-                                                    value={formDataSchedule.startDate}
-                                                    onChange={(date) => handleDateChange(date[0], 'startDate')}
-                                                    className="form-input w-full pr-10"
-                                                    placeholder="2024.10.10"
-                                                />
-                                            </div>
-                                            <span className="mx-2 text-gray-500">~</span>
-                                            <div className="relative w-full sm:w-1/2">
-                                                <Flatpickr
-                                                    value={formDataSchedule.endDate}
-                                                    onChange={(date) => handleDateChange(date[0], 'endDate')}
-                                                    className="form-input w-full pr-10"
-                                                    placeholder="2024.10.25"
-                                                />
-                                            </div>
-                                        </div> */}
-                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">행사내용</div>
-                                        <div className="col-span-4 bg-white p-2 ps-4">
-                                            <textarea
-                                                rows={3}
-                                                className="form-textarea min-h-[130px] resize-none bg-gray-100"
-                                                placeholder="자료 상세설명"
-                                                value={formDataSchedule.summary}
-                                                // onChange={(e) => setFormDataSchedule((prev) => ({ ...prev, summary: e.target.value }))}
-                                                readOnly
-                                            ></textarea>
-                                        </div>
+
+                                        <FormField.TextArea label="구분" id="title" value={formDataSchedule.summary} readOnly required maxLength={100} />
                                     </div>
                                     <div className={`mt-8 flex items-center justify-end gap-2`}>
                                         <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={updateStdSchedule}>
@@ -653,11 +559,11 @@ const MajorEventListTable = () => {
                     align-items: center !important;
                     gap: 8px !important;
                 }
-                
+
                 :global(.flatpickr-current-month .cur-month) {
                     order: 2 !important;
                 }
-                
+
                 :global(.flatpickr-current-month .numInputWrapper) {
                     order: 1 !important;
                 }
