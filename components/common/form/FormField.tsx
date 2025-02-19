@@ -58,7 +58,7 @@ export const FormField = {
         };
 
         return (
-            <div className={`mb-4 items-start justify-between gap-5 sm:flex md:gap-10 ${className}`}>
+            <div className={`mb-4 items-start justify-between gap-6 sm:flex ${className}`}>
                 <label className="w-28 shrink-0 pt-2" htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
@@ -92,8 +92,8 @@ export const FormField = {
         };
 
         return (
-            <div className={`mb-4 justify-between gap-5 sm:flex md:gap-10 ${className}`}>
-                <label className="w-24 shrink-0 pt-2" htmlFor={props.id}>
+            <div className={`mb-4 justify-between gap-6 sm:flex ${className}`}>
+                <label className="w-28 shrink-0 pt-2" htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -164,8 +164,8 @@ export const FormField = {
         };
 
         return (
-            <div className={`mb-4 items-start justify-between gap-5 sm:flex md:gap-10 ${className}`}>
-                <label className="w-24 shrink-0">
+            <div className={`mb-4 items-start justify-between gap-6 sm:flex ${className}`}>
+                <label className="w-28 shrink-0">
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -223,7 +223,7 @@ export const FormField = {
         className?: string;
         required?: boolean;
     }) => (
-        <div className={`mb-4 items-start gap-5 sm:flex md:gap-10 ${className}`}>
+        <div className={`mb-4 items-start gap-6 sm:flex ${className}`}>
             <label className="w-28 shrink-0 pt-2">
                 {label}
                 {required && <RequiredMark />}
@@ -261,9 +261,9 @@ export const FormField = {
         };
 
         return (
-            <div className={`mb-4 items-start justify-between gap-5 sm:flex md:gap-10 ${className}`}>
+            <div className={`mb-4 items-start justify-between gap-6 sm:flex ${className}`}>
                 <input type="hidden" name={name} value={selectedValue} />
-                <label className="w-24 shrink-0 pt-2">
+                <label className="w-28 shrink-0 pt-2">
                     {label}
                     {required && <RequiredMark />}
                 </label>
