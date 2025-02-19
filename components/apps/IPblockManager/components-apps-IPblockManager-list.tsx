@@ -79,7 +79,6 @@ const IPblockManagerListTable = () => {
                     return acc;
                 }, {});
                 setErrors(formattedErrors);
-                console.log("error132: ",formattedErrors)
             }
             return false;
         }
@@ -161,7 +160,6 @@ const IPblockManagerListTable = () => {
     const handleCreateClick = async () => {
         try {
             const isValid = validateForm(CreateIpSchema, formData)
-            console.log("form data: ", formData)
             if (!isValid) return;
             const response = await postCreateIpInfo({
                 name: formData.name,
