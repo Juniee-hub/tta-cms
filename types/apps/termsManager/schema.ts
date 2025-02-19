@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+const cleanContent = (content: string) => {
+    return content
+        .replace(/<[^>]*>/g, "") // Loại bỏ tất cả thẻ HTML
+        .replace(/&nbsp;/g, "") // Loại bỏ ký tự không hiển thị
+        .trim(); // Xóa khoảng trắng dư thừa
+};
+
 export const CreatePrivacyPolicySchema = z.object({
     siteCodeId: z.number()
         .min(2, "사이트 코드는 2만 가능합니다")
@@ -10,7 +17,10 @@ export const CreatePrivacyPolicySchema = z.object({
         .max(300, "제목은 1 ~ 300자 이하만 가능합니다"),
     
     content: z.string()
-        .min(1, "약관 내용은 필수값입니다"),
+        .transform((val) => cleanContent(val)) // Làm sạch nội dung trước khi kiểm tra
+        .refine((val) => val.length > 0, {
+            message: "약관 내용은 필수값입니다",
+        }),
     
     activeFlag: z.string()
         .min(1, "사용여부는 필수 입력 항목입니다")
@@ -31,7 +41,10 @@ export const UpdatePrivacyPolicySchema = z.object({
         .max(300, "제목은 1 ~ 300자 이하만 가능합니다"),
     
     content: z.string()
-        .min(1, "약관 내용은 필수값입니다"),
+            .transform((val) => cleanContent(val)) // Làm sạch nội dung trước khi kiểm tra
+            .refine((val) => val.length > 0, {
+                message: "약관 내용은 필수값입니다",
+            }),
     
     activeFlag: z.string()
         .min(1, "사용여부는 필수 입력 항목입니다")
