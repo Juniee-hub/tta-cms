@@ -1,24 +1,23 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
-import IconPlus from '@/components/icon/icon-plus';
+import { EditButton } from '@/components/common/datatable/button';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import RegisterButton from '@/components/common/datatable/register-button';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
+import { CreatePrivacyPolicySchema, UpdatePrivacyPolicySchema } from '@/types/apps/termsManager/schema';
 import { PrivacyRequest, PrivacysRequest } from '@/types/parameters';
 import { PrivacyPolicy, PrivacyResponse } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { DEXT5Editor } from 'dext5editor-react';
 import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
+import { DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import 'react-quill/dist/quill.snow.css';
 import { useSelector } from 'react-redux';
-import SearchFilter from '@/components/common/search/search-form';
-import DataTableWrapper from '@/components/common/datatable/data-table';
-import RegisterButton from '@/components/common/datatable/register-button';
-import { TextFilter } from '@/components/common/search/text-filter';
-import { EditButton, DeleteButton } from '@/components/common/datatable/button';
+import { z } from 'zod';
 
 const rowData = [
     { turn: 2, title: '개인정보 수집 및 이용 동의', modificationDate: '2024.10.10', registrationDate: '2024.07.21' },
@@ -82,13 +81,31 @@ const TermsManagerListTable = () => {
     };
 
     const [formData, setFormData] = useState(defaultValue);
-
+    const [errors, setErrors] = useState<Record<string, string>>({});
     const { postGetPrivacys, postGetPrivacy, postUpdatePrivacy, postCreatePrivacy } = useApiPortals();
 
     const [resetfilters, setResetfilters] = useState(false);
     const [showFilters, setShowFilters] = useState(true);
     const [filters, setFilters] = useState(defaultFilters);
 
+    const validateForm = (schema, data) => {
+        try {
+            schema.parse(data);
+            setErrors({});
+            return true;
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                const formattedErrors = err.errors.reduce((acc, e) => {
+                    acc[e.path[0]] = e.message;
+                    return acc;
+                }, {});
+                setErrors(formattedErrors);
+                //console.log("error132: ",formattedErrors)
+            }
+            return false;
+        }
+    };
+    
     const handleSearch = () => {
         fixedFilters = {
             title: filters.title,
@@ -167,6 +184,8 @@ const TermsManagerListTable = () => {
     const handleCreatePrivacy = async () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
+        const isValid = validateForm(CreatePrivacyPolicySchema, formData)
+        if (!isValid) return;
 
         const requestData = {
             siteCodeId: formData.siteCodeId,
@@ -190,7 +209,8 @@ const TermsManagerListTable = () => {
     const handleUpdatePrivacy = async () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
-
+        const isValid = validateForm(UpdatePrivacyPolicySchema, formData)
+        if (!isValid) return;
         const requestData = {
             privacyPolicyId: formData.privacyPolicyId,
             title: formData.title,
@@ -322,6 +342,7 @@ const TermsManagerListTable = () => {
                     open={modal3}
                     onClose={() => {
                         setModal3(false);
+                        setErrors({});
                         setFormData(defaultValue);
                     }}
                 >
@@ -356,22 +377,25 @@ const TermsManagerListTable = () => {
                                                     type="number"
                                                     name="displayOrder"
                                                     value={formData.displayOrder || ''}
-                                                    className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
+                                                    className={`form-input ${errors.displayOrder ? 'border-red-500' : ''}`}
                                                     placeholder="표출 우선순위"
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, displayOrder: Number(e.target.value) }))}
                                                 />
+                                                {errors.displayOrder && <p className="text-red-500 text-sm">{errors.displayOrder}</p>}
+
                                             </div>
 
                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">타이틀</div>
                                             <div className="col-span-4 bg-white p-2">
                                                 <input
                                                     type="text"
-                                                    name="category"
+                                                    name="title"
                                                     defaultValue={showEditForm ? formData.title : ''}
-                                                    className="p-1r h-8 w-full rounded border ps-2 focus:outline-none"
+                                                    className={`form-input ${errors.title ? 'border-red-500' : ''}`}
                                                     placeholder="개인정보 수집 및 이용 동의"
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                                                 />
+                                                {errors.title && <p className="text-red-500 text-sm">{errors.title}</p>}
                                             </div>
 
                                             {showEditForm ? (
@@ -439,11 +463,11 @@ const TermsManagerListTable = () => {
                                             ) : null}
 
                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출여부</div>
-                                            <div className="col-span-4 flex items-center border-b border-r bg-white p-2">
+                                            <div className="col-span-4 flex items-center border-r bg-white p-2">
                                                 <label className="ml-2 mr-4">
                                                     <input
                                                         type="radio"
-                                                        name="showFlag"
+                                                        name="activeFlag"
                                                         defaultValue={formData.activeFlag}
                                                         checked={formData.activeFlag === 'Y'}
                                                         onChange={() => setFormData((prev) => ({ ...prev, activeFlag: 'Y' }))}
@@ -453,16 +477,18 @@ const TermsManagerListTable = () => {
                                                 <label>
                                                     <input
                                                         type="radio"
-                                                        name="showFlag"
+                                                        name="activeFlag"
                                                         defaultValue={formData.activeFlag}
                                                         checked={formData.activeFlag === 'N'}
                                                         onChange={() => setFormData((prev) => ({ ...prev, activeFlag: 'N' }))}
                                                     />{' '}
                                                     표출안함
                                                 </label>
+                                                {errors.activeFlag && <p className="text-red-500 text-sm">{errors.activeFlag}</p>}
                                             </div>
                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
                                             <div className="col-span-4 bg-white p-2">
+                                            {errors.content && <p className="text-red-500 text-sm">{errors.content}</p>}
                                                 <DEXT5Editor 
                                                     id="content" 
                                                     initData={formData.content} 
@@ -489,7 +515,7 @@ const TermsManagerListTable = () => {
                                                     등록
                                                 </button>
                                             )}
-                                            <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
+                                            <button type="button" className="btn btn-outline-dark gap-2" onClick={() => {setModal3(false); setErrors({});}}>
                                                 목록
                                             </button>
                                         </div>
