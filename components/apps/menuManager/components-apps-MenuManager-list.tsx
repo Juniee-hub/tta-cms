@@ -78,7 +78,7 @@ export default function TreeMenu() {
                 cmsMenuId: selectedMenu.cmsMenuId,
                 activeFlag,
                 upMenuId,
-                cmsMenuNmKr: menuName
+                cmsMenuNmKr: menuName,
             };
 
             const response = await postUpdateMenu(payload);
@@ -118,61 +118,55 @@ export default function TreeMenu() {
                 <ul className="list-none text-sm">{renderMenu(menuData)}</ul>
             </div>
 
-            <div className="flex-1 p-6">
-                <div className="border border-gray-300 p-4">
-                    <div className="mb-4 flex items-center">
-                        <label className="w-24 font-bold text-gray-800">상위메뉴</label>
-                        <input
-                            type="text"
-                            value={parentMenu}
-                            onChange={(e) => setParentMenu(e.target.value)}
-                            className="max-w-40 flex-1 rounded border border-gray-300 p-2 focus:outline-none"
-                        />
-                        <button className="ml-4 rounded bg-primary px-4 py-1 text-white">상위메뉴 변경</button>
-                    </div>
+            {menuName ? (
+                <div className="flex-1 px-6">
+                    <div className="border border-gray-300 p-4">
+                        <div className="mb-4 flex items-center">
+                            <label className="w-24 font-bold text-gray-800">상위메뉴</label>
+                            <input type="text" value={parentMenu} onChange={(e) => setParentMenu(e.target.value)} className="max-w-40 flex-1 rounded border border-gray-300 p-2 focus:outline-none" />
+                            <button className="ml-4 rounded bg-primary px-4 py-1 text-white">상위메뉴 변경</button>
+                        </div>
 
-                    <div className="mb-4 flex items-center">
-                        <label className="w-24 font-bold text-gray-800">메뉴 명</label>
-                        <input
-                            type="text"
-                            value={menuName}
-                            onChange={(e) => setMenuName(e.target.value)}
-                            className="flex-1 rounded border border-gray-300 p-2 focus:outline-none"
-                        />
-                    </div>
+                        <div className="mb-4 flex items-center">
+                            <label className="w-24 font-bold text-gray-800">메뉴 명</label>
+                            <input
+                                type="text"
+                                value={menuName}
+                                readOnly
+                                onChange={(e) => setMenuName(e.target.value)}
+                                className="flex-1 cursor-not-allowed rounded border border-gray-300 p-2 text-gray-400 focus:outline-none"
+                            />
+                        </div>
 
-                    <div className="mb-4 flex items-center">
-                        <label className="w-24 font-bold text-gray-800">상태메뉴</label>
-                        <div className="flex items-center space-x-4">
-                            <label className="flex items-center">
-                                <input
-                                    type="radio"
-                                    name="status"
-                                    checked={activeFlag === 'Y'}
-                                    onChange={(e) => setActiveFlag('Y')}
-                                />
-                                활성화
-                            </label>
-                            <label className="flex items-center">
-                                <input
-                                    type="radio"
-                                    name="status"
-                                    checked={activeFlag === 'N'}
-                                    onChange={() => setActiveFlag('N' as ActiveFlagType)}
-                                />
-                                비활성화
-                            </label>
+                        <div className="mb-4 flex items-center">
+                            <label className="w-24 font-bold text-gray-800">상태메뉴</label>
+                            <div className="flex items-center gap-8">
+                                <label className="flex items-center gap-2">
+                                    <input type="radio" name="status" checked={activeFlag === 'Y'} onChange={(e) => setActiveFlag('Y')} />
+                                    활성화
+                                </label>
+                                <label className="flex items-center gap-2">
+                                    <input type="radio" name="status" checked={activeFlag === 'N'} onChange={() => setActiveFlag('N' as ActiveFlagType)} />
+                                    비활성화
+                                </label>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                {/* Save Button */}
-                <div className="mt-4 flex justify-end">
-                    <button type="button" className="rounded btn-primary px-4 py-2 text-white hover:bg-blue-600" onClick={handleUpdateMenu}>
-                        수정
-                    </button>
+                    {/* Save Button */}
+                    <div className="mt-4 flex justify-end">
+                        <button type="button" className="btn-primary rounded px-4 py-2 text-white hover:bg-blue-600" onClick={handleUpdateMenu}>
+                            수정
+                        </button>
+                    </div>
                 </div>
-            </div>
+            ) : (
+                <div className="flex-1 px-6">
+                    <div className="flex min-h-48 items-center justify-center border border-gray-300 p-4">
+                        <p className="text-lg font-medium">업데이트할 메뉴를 선택해주세요.</p>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

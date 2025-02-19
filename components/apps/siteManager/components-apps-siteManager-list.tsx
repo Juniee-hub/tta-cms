@@ -1,18 +1,23 @@
 'use client';
 
+import { UpdateFormButton } from '@/components/common/button/form';
+import { EditButton } from '@/components/common/datatable/button';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import CheckModal from '@/components/common/modal/check-modal';
 import IconSearch from '@/components/icon/icon-search';
 import IconX from '@/components/icon/icon-x';
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
+import { UpdateCmsContentSchema, UpdateCmsContentType } from '@/types/apps/siteManager/schema';
 import { ContentCode, ContentDetail, ContentVersion } from '@/types/portals/types';
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { DEXT5Editor } from 'dext5editor-react';
 import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
+import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import 'react-quill/dist/quill.snow.css';
-import DataTableWrapper from '@/components/common/datatable/data-table';
-import { EditButton } from '@/components/common/datatable/button';
 
 const rowData = [
     { turn: 1, siteID: 'intro', sitename: '인사말' },
@@ -56,13 +61,8 @@ const SiteManagerListTable = () => {
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
+
     const { toast } = useToast();
-    const [selectedRecord, setSelectedRecord] = useState<{ siteID: string; sitename: string } | null>(null);
     const [modal1, setModal1] = useState(false);
     const [modal2, setModal2] = useState(false);
     const [modal3, setModal3] = useState(false);
@@ -71,8 +71,17 @@ const SiteManagerListTable = () => {
     const [contentDetail, setContentDetail] = useState<ContentDetail | null>(null);
     const [formData, setFormData] = useState(defaultValue);
     const [modalKey, setModalKey] = useState(0);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [error, setError] = useState(false);
 
     const { postGetContentCodes, postGetContentCurrent, postUpdateContent, postContentVersions, postContentDetail } = useApiPortals();
+
+    const { handleSubmit, setValue } = useForm<UpdateCmsContentType>({
+        resolver: zodResolver(UpdateCmsContentSchema),
+        defaultValues: defaultValue,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
 
     const fetchContentCodes = async () => {
         try {
@@ -91,18 +100,6 @@ const SiteManagerListTable = () => {
         setPage(1);
     }, [pageSize]);
 
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
-
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
-
     const onOpenDetailContent = async (contentType: number) => {
         setModal1(true);
         setModal2(false);
@@ -110,6 +107,8 @@ const SiteManagerListTable = () => {
         try {
             const response = await postGetContentCurrent({ contentType });
             setFormData(response);
+            setValue('contentType', response.contentType);
+            setValue('content', response.content);
         } catch (error) {
             console.error('Error GetContent:', error);
         }
@@ -149,6 +148,20 @@ const SiteManagerListTable = () => {
         setModal2(true);
     };
 
+    const onSubmit = handleSubmit(async () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        const validContent = editorContent
+            .replace(/<[^>]*>/g, '')
+            .replace(/&nbsp;/g, '')
+            .trim();
+
+        if (validContent) {
+            setIsUpdateModalOpen(true);
+        } else {
+            setError(true);
+        }
+    });
+
     const handleUpdateContent = async () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
@@ -167,6 +180,7 @@ const SiteManagerListTable = () => {
         } catch (error) {
             console.error('Error UpdateContent:', error);
         }
+        setIsUpdateModalOpen(false);
     };
 
     const site_columns = [
@@ -245,16 +259,11 @@ const SiteManagerListTable = () => {
             ),
         },
     ] as DataTableColumn<ContentVersion>[];
-    
+
     return (
         <>
             <div className="panel mt-6">
-
-                <DataTableWrapper
-                    data={contentCodes}
-                    columns={site_columns}
-                    paginationBool={false}
-                />
+                <DataTableWrapper data={contentCodes} columns={site_columns} paginationBool={false} />
 
                 <Transition appear show={modal1} as={Fragment}>
                     <Dialog
@@ -288,7 +297,7 @@ const SiteManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
-                                        <>
+                                        <form onSubmit={onSubmit}>
                                             <h2 className="mb-4 text-xl font-bold">사이트 수정</h2>
                                             <div className="mt-6 rounded border border-gray-300 bg-white p-4">
                                                 {formData.contentType > 0 && (
@@ -297,7 +306,7 @@ const SiteManagerListTable = () => {
                                                         <input
                                                             type="text"
                                                             defaultValue={formData.contentType}
-                                                            className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none"
+                                                            className="col-span-5 cursor-not-allowed rounded border border-gray-300 p-2 text-gray-400 focus:outline-none"
                                                             readOnly
                                                         />
 
@@ -305,15 +314,20 @@ const SiteManagerListTable = () => {
                                                         <input
                                                             type="text"
                                                             defaultValue={formData.contentTypeName}
-                                                            className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none"
+                                                            className="col-span-5 cursor-not-allowed rounded border border-gray-300 p-2 text-gray-400 focus:outline-none"
                                                             readOnly
                                                         />
 
                                                         <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">제작자</div>
-                                                        <input type="text" defaultValue={formData.creator} className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none" readOnly />
+                                                        <input
+                                                            type="text"
+                                                            defaultValue={formData.creator}
+                                                            className="col-span-5 cursor-not-allowed rounded border border-gray-300 p-2 text-gray-400 focus:outline-none"
+                                                            readOnly
+                                                        />
 
                                                         <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
-                                                        <div className="flex grow flex-col max-w-[calc(100%-136px)]">
+                                                        <div className="flex max-w-[calc(100%-136px)] grow flex-col">
                                                             <DEXT5Editor
                                                                 id="content"
                                                                 name="content"
@@ -323,6 +337,7 @@ const SiteManagerListTable = () => {
                                                                     ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
                                                                 }}
                                                             />
+                                                            {error && <span className="mt-1 whitespace-nowrap text-sm text-red-500">{'컨텐츠 내용은 필수 입력값입니다'}</span>}
                                                         </div>
                                                     </div>
                                                 )}
@@ -332,27 +347,31 @@ const SiteManagerListTable = () => {
                                                     <button type="button" className="btn btn-success" onClick={onOpenPreviewContentVersion}>
                                                         미리보기
                                                     </button>
-                                                    <button type="button" className="btn btn-primary" onClick={handleUpdateContent}>
-                                                        수정
-                                                    </button>
-                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal1(false)}>
+                                                    <UpdateFormButton type="submit" />
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-outline-dark gap-2"
+                                                        onClick={() => {
+                                                            setModal1(false);
+                                                            setError(false);
+                                                            setFormData(defaultValue);
+                                                        }}
+                                                    >
                                                         목록
                                                     </button>
                                                 </div>
                                             </div>
-                                        </>
+                                        </form>
                                         <h2 className="mb-4 text-xl font-bold">이전버전 불러오기</h2>
-                                        <DataTableWrapper
-                                            data={contentVersions}
-                                            columns={version_columns}
-                                            paginationBool={false}
-                                        />
+                                        <DataTableWrapper data={contentVersions} columns={version_columns} paginationBool={false} />
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>
                         </div>
                     </Dialog>
                 </Transition>
+
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => handleUpdateContent()} type="update" />
 
                 <Transition appear show={modal2} as={Fragment}>
                     <Dialog
@@ -385,10 +404,7 @@ const SiteManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel
-                                        as="div"
-                                        className="panel my-8 w-full max-w-screen-2xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark "
-                                    >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-2xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark ">
                                         <div className="w-full">
                                             <div className="flex h-8 w-full items-center bg-gray-200 px-4 text-sm">
                                                 <span>https://www.tta.co.kr/미리보기</span>
@@ -412,21 +428,11 @@ const SiteManagerListTable = () => {
                                                     </div>
 
                                                     <div className="mx-auto flex items-center space-x-2">
-                                                        <button className="border bg-black px-4 py-1 text-sm text-white hover:bg-slate-600 hover:text-white">
-                                                            ICT 표준화
-                                                        </button>
-                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
-                                                            표준화 활동
-                                                        </button>
-                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
-                                                            표준화 지원
-                                                        </button>
-                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
-                                                            지식 플랫폼
-                                                        </button>
-                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">
-                                                            고객센터
-                                                        </button>
+                                                        <button className="border bg-black px-4 py-1 text-sm text-white hover:bg-slate-600 hover:text-white">ICT 표준화</button>
+                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">표준화 활동</button>
+                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">표준화 지원</button>
+                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">지식 플랫폼</button>
+                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">고객센터</button>
                                                     </div>
 
                                                     <div className="ml-auto">
@@ -434,8 +440,8 @@ const SiteManagerListTable = () => {
                                                     </div>
                                                 </div>
                                             </div>
-                                            {(formData.contentTypeName === "인사말" || formData.contentTypeName === "표준화현황") && (
-                                                <TabGroup className="panel" defaultIndex={menuTabs.findIndex((item) => item.label.replace(" ", '') === formData.contentTypeName.replace(" ", ''))}>
+                                            {(formData.contentTypeName === '인사말' || formData.contentTypeName === '표준화현황') && (
+                                                <TabGroup className="panel" defaultIndex={menuTabs.findIndex((item) => item.label.replace(' ', '') === formData.contentTypeName.replace(' ', ''))}>
                                                     <div className="overflow-x-auto">
                                                         <TabList className="mt-3 flex flex-nowrap">
                                                             {menuTabs.map((item, i) => (
@@ -449,7 +455,7 @@ const SiteManagerListTable = () => {
                                                                                 w-full p-2 text-center text-sm font-medium
                                                                             `}
                                                                             onClick={(e) => {
-                                                                                if (item.label.replace(" ", '') !== formData.contentTypeName.replace(" ", '')) {
+                                                                                if (item.label.replace(' ', '') !== formData.contentTypeName.replace(' ', '')) {
                                                                                     e.preventDefault();
                                                                                 }
                                                                             }}
@@ -465,12 +471,9 @@ const SiteManagerListTable = () => {
                                                         {menuTabs.map((item, i) => (
                                                             <TabPanel key={`panel-${i}`}>
                                                                 <div className="mt-4 flex">
-                                                                    <div className="ml-4 h-[40rem] flex-1 border border-gray-300 p-4 overflow-y-auto">
+                                                                    <div className="ml-4 h-[40rem] flex-1 overflow-y-auto border border-gray-300 p-4">
                                                                         <h2 className="mb-2 font-semibold text-gray-700">{formData?.contentTypeName}</h2>
-                                                                        <div
-                                                                            className="text-sm leading-relaxed text-gray-600"
-                                                                            dangerouslySetInnerHTML={{ __html: formData?.content || '' }}
-                                                                        />
+                                                                        <div className="text-sm leading-relaxed text-gray-600" dangerouslySetInnerHTML={{ __html: formData?.content || '' }} />
                                                                     </div>
                                                                 </div>
                                                             </TabPanel>
@@ -478,14 +481,11 @@ const SiteManagerListTable = () => {
                                                     </TabPanels>
                                                 </TabGroup>
                                             )}
-                                            {(formData.contentTypeName !== "인사말" && formData.contentTypeName !== "표준화현황") && (
+                                            {formData.contentTypeName !== '인사말' && formData.contentTypeName !== '표준화현황' && (
                                                 <div className="mt-4 flex">
-                                                    <div className="ml-4 h-[40rem] flex-1 border border-gray-300 p-4 overflow-y-auto">
+                                                    <div className="ml-4 h-[40rem] flex-1 overflow-y-auto border border-gray-300 p-4">
                                                         <h2 className="mb-2 font-semibold text-gray-700">{formData?.contentTypeName}</h2>
-                                                        <div
-                                                            className="text-sm leading-relaxed text-gray-600"
-                                                            dangerouslySetInnerHTML={{ __html: formData?.content || '' }}
-                                                        />
+                                                        <div className="text-sm leading-relaxed text-gray-600" dangerouslySetInnerHTML={{ __html: formData?.content || '' }} />
                                                     </div>
                                                 </div>
                                             )}
@@ -521,10 +521,7 @@ const SiteManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel
-                                        as="div"
-                                        className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark"
-                                    >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                         {contentDetail && (
                                             <>
                                                 <div className="flex items-center justify-center bg-[#fbfbfb] py-12 dark:bg-[#121c2c]">
@@ -534,10 +531,7 @@ const SiteManagerListTable = () => {
                                                     <div>
                                                         <img src="/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
                                                     </div>
-                                                    <div
-                                                        className="mt-4 border border-gray-400 px-40 py-8"
-                                                        dangerouslySetInnerHTML={{ __html: contentDetail.content }}
-                                                    />
+                                                    <div className="mt-4 border border-gray-400 px-40 py-8" dangerouslySetInnerHTML={{ __html: contentDetail.content }} />
                                                 </div>
                                             </>
                                         )}
@@ -573,7 +567,6 @@ const SiteManagerListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
-
             </div>
         </>
     );
