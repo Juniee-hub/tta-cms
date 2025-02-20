@@ -3,14 +3,16 @@ interface CreateFormButtonProps {
     onClick?: () => void;
     text?: string;
     type?: "button" | "submit";
+    disabled?: boolean;
 }
 
-const CreateFormButton = ({ onClick, text = "등록", type = "submit" }: CreateFormButtonProps) => {
+const CreateFormButton = ({ onClick, text = "등록", type = "submit", disabled = false }: CreateFormButtonProps) => {
     return (
         <button
             type={type}
             onClick={onClick}
             className="btn btn-primary"
+            disabled={disabled}
         >
             <span>{text}</span>
         </button>
@@ -22,14 +24,16 @@ interface UpdateFormButtonProps {
     onClick?: () => void;
     text?: string;
     type?: "button" | "submit";
+    disabled?: boolean;
 }
 
-const UpdateFormButton = ({ onClick, text = "수정", type = "submit" }: UpdateFormButtonProps) => {
+const UpdateFormButton = ({ onClick, text = "수정", type = "submit", disabled = false }: UpdateFormButtonProps) => {
     return (
         <button
             type={type}
             onClick={onClick}
             className="btn btn-primary"
+            disabled={disabled}
         >
             <span>{text}</span>
         </button>
@@ -43,12 +47,13 @@ interface DeleteFormButtonProps {
     type?: "button" | "submit";
 }
 
-const DeleteFormButton = ({ onClick, text = "삭제", type = "button" }: DeleteFormButtonProps) => {
+const DeleteFormButton = ({ onClick, text = "삭제", type = "button", disabled = false }: DeleteFormButtonProps) => {
     return (
         <button
             type={type}
             onClick={onClick} 
             className="btn btn-danger"
+            disabled={disabled}
         >
             <span>{text}</span>
         </button>
@@ -60,14 +65,16 @@ interface ListFormButtonProps {
     onClick?: () => void;
     text?: string;
     type?: "button" | "submit";
+    disabled?: boolean;
 }
 
-const ListFormButton = ({ onClick, text = "목록", type = "button" }: ListFormButtonProps) => {
+const ListFormButton = ({ onClick, text = "목록", type = "button", disabled = false }: ListFormButtonProps) => {
     return (
         <button
             type={type}
             onClick={onClick}
             className="btn btn-outline-dark"
+            disabled={disabled}
         >
             <span>{text}</span>
         </button>

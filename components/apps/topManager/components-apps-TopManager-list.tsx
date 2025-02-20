@@ -7,9 +7,32 @@ import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { MasterInfo, UserInfo } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { DataTable, DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import RegisterButton from '@/components/common/datatable/register-button';
+import { TextFilter } from '@/components/common/search/text-filter';
+import { EditButton, DeleteButton } from '@/components/common/datatable/button';
+import { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton } from '@/components/common/button/form';
+import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
+import DatePicker from '@/components/common/datepicker/date-picker';
+import CheckModal from '@/components/common/modal/check-modal';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
+import SearchFilter from '@/components/common/search/search-form';
+
+const cols = [
+    { accessor: 'name', title: '이름' },
+    { accessor: 'department', title: '부서' },
+    { accessor: 'position', title: '직위' },
+];
+
+const defaultFilters = {
+    searchType: cols[0].accessor,
+    keyword: '',
+};
+
+let fixedFilters = defaultFilters;
 
 const TopManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -28,35 +51,9 @@ const TopManagerListTable = () => {
     const pageSizeUser = 20; // Number of rows per page
     const [loginId, setLoginId] = useState('');
 
-    const [search, setSearch] = useState('');
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus<MasterInfo>>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
-    const [sortUserStatus, setSortUserStatus] = useState<DataTableSortStatus<UserInfo>>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
+    const [filters, setFilters] = useState(defaultFilters);
 
     const { postMasterInfos, postUserInfos, postChangeMaster } = useApiPortals();
-
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
-
-    const cols = [
-        // { accessor: 'turn', title: '순번' },
-        { accessor: 'name', title: '이름' },
-        { accessor: 'department', title: '부서' },
-        { accessor: 'position', title: '직위' },
-    ];
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const fetchMasterInfos = async () => {
         try {
@@ -68,24 +65,17 @@ const TopManagerListTable = () => {
         }
     };
 
-    const fetchUserData = async (page: number, searchType = searchtype, keyword = search) => {
-        if (keyword === null) {
-            setSearchType(null);
-        }
+    const fetchUserData = async (page: number) => {
 
         const requestData = {
-            searchType: searchType,
-            keyword: keyword,
+            searchType: fixedFilters.searchType,
+            keyword: fixedFilters.keyword,
             ttaStaffFlag: 'Y',
         };
 
-        const response = await postUserInfos(requestData, page - 1, pageSizeUser); // Adjust API to be 0-indexed
-        const sortedResponse = response.content.map((data, index) => ({
-            ...data,
-            order: response.totalElements - (page - 1) * pageSize - index, // 역순으로 매기기
-        }));
+        const response = await postUserInfos(requestData, page - 1, pageSizeUser);
 
-        setUsers(sortedResponse);
+        setUsers(response.content);
         setTotalUserRecords(response.totalElements);
     };
 
@@ -133,13 +123,8 @@ const TopManagerListTable = () => {
         fetchMasterInfos();
     }, []);
 
-    // useEffect(() => {
-    //     setPage(1);
-    //     fetchUserData(1, searchtype, search);
-    // }, [searchtype, search]);
-
     useEffect(() => {
-        fetchUserData(page, searchtype, search);
+        fetchUserData(page);
     }, [page]);
 
     useEffect(() => {
@@ -148,66 +133,121 @@ const TopManagerListTable = () => {
 
     useEffect(() => {
         if (modal2) {
-            fetchUserData(page, searchtype, search); // 모달2가 열릴 때 데이터를 가져옴
+            fetchUserData(page); // 모달2가 열릴 때 데이터를 가져옴
         } else if (!modal2) {
-            setSearch('');
             setSelectedUsers([]);
         }
     }, [modal2]); // 모달2 상태가 변경될 때 fetchUserData 호출
 
+    const handleSearch = () => {
+        fixedFilters = {
+            keyword: filters.keyword,
+            searchType: filters.searchType,
+        };
+
+        setPage(1);
+        fetchUserData(1);
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setPage(1);
+        fetchUserData(1);
+    };
+
+    const Master_columns = [
+        {
+            accessor: 'name',
+            title: '최고관리자',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'loginId',
+            title: '아이디',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'change',
+            title: '최고관리자 변경',
+            width: 100,
+            textAlign: 'center',
+            render: (record: MasterInfo) => (
+                <div className="flex justify-center">
+                    <button
+                        type="button"
+                        className="btn btn-success"
+                        onClick={() => {
+                            setModal2(true);
+                            setLoginId(record.loginId);
+                            BeforeMasterName(record.name);
+                        }}
+                    >
+                        변경
+                    </button>
+                </div>
+            ),
+        },
+    ] as DataTableColumn<MasterInfo>[];
+
+    const TTAstaff_COLUMNS = [
+        {
+            accessor: 'checkbox',
+            title: '선택',
+            width: 75,
+            textAlign: 'center',
+            render: (record: UserInfo) => (
+                <div className="flex justify-center">
+                    <input
+                        type="checkbox"
+                        checked={selectedUsers.some((item) => item.loginId === record.loginId)}
+                        onChange={() => handleCheckboxChange(record)}
+                    />
+                </div>
+            ),
+        },
+        {
+            accessor: 'rowNum',
+            title: '순번',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'name',
+            title: '이름',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'department',
+            title: '부서',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'position',
+            title: '직위',
+            width: 100,
+            textAlign: 'center',
+        },
+    ] as DataTableColumn<UserInfo>[];
+
     return (
         <div className="panel mt-6">
-            <div className="datatables">
-                <DataTable<MasterInfo>
-                    className="table-hover whitespace-nowrap"
-                    records={recordsData.map((record, index) => ({ ...record, number: index + 1 }))}
-                    noRecordsText="등록된 데이터가 없습니다."
-                    columns={[
-                        // {
-                        //     accessor: 'rowNum',
-                        //     title: '순번',
-                        //     width: 50,
-                        //     textAlign: 'center',
-                        // },
-                        {
-                            accessor: 'name',
-                            title: '최고관리자',
-                            width: 100,
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'loginId',
-                            title: '아이디',
-                            width: 100,
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'change',
-                            title: '최고관리자 변경',
-                            width: 100,
-                            textAlign: 'center',
-                            render: (record: MasterInfo) => (
-                                <div className="flex justify-center">
-                                    <button
-                                        type="button"
-                                        className="btn btn-success"
-                                        onClick={() => {
-                                            setModal2(true);
-                                            setLoginId(record.loginId);
-                                            BeforeMasterName(record.name);
-                                        }}
-                                    >
-                                        변경
-                                    </button>
-                                </div>
-                            ),
-                        },
-                    ]}
-                    highlightOnHover
-                    minHeight={250}
-                    withTableBorder={true}
-                />
-            </div>
+            <DataTableWrapper
+                data={recordsData}
+                columns={Master_columns}
+                paginationBool={false}
+            />
+
             <Transition appear show={modal2} as={Fragment}>
                 <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
@@ -231,142 +271,53 @@ const TopManagerListTable = () => {
                                     <>
                                         <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                                             <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                                <select
-                                                    className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                                    value={searchtype}
-                                                    onChange={(e) => setSearchType(e.target.value)}
-                                                >
-                                                    {cols.map((col, i) => (
-                                                        <option key={i} value={col.accessor}>
-                                                            {col.title}
-                                                        </option>
-                                                    ))}
-                                                </select>
-
-                                                <div className="w-full">
-                                                    <div className="flex">
-                                                        <input
-                                                            type="text"
-                                                            className="form-input rounded-md"
-                                                            placeholder="검색어 입력"
-                                                            value={search}
-                                                            onChange={(e) => setSearch(e.target.value)}
-                                                            onKeyDown={(e) => {
-                                                                if (e.key === 'Enter') {
-                                                                    setPage(1);
-                                                                    fetchUserData(page, searchtype, search);
-                                                                }
-                                                            }}
+                                                <div className="flex">
+                                                    <SearchFilter
+                                                        onSearch={handleSearch}
+                                                        onReset={resetFilters}
+                                                        initialFilters={defaultFilters}
+                                                    >
+                                                        <SearchConditionFilter
+                                                            searchType={filters.searchType}
+                                                            keyword={filters.keyword}
+                                                            options={cols}
+                                                            onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
+                                                            onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
+                                                            onKeyPress={handleKeyPress}
                                                         />
-
-                                                        <button
-                                                            type="button"
-                                                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
-                                                            onClick={() => {
-                                                                setPage(1);
-                                                                fetchUserData(page, searchtype, search);
-                                                            }}
-                                                        >
-                                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                                            </svg>
-                                                            검색
-                                                        </button>
-                                                    </div>
+                                                    </SearchFilter>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="datatables">
-                                            <DataTable<UserInfo>
-                                                className="table-hover whitespace-nowrap"
-                                                records={users}
-                                                noRecordsText="등록된 데이터가 없습니다."
-                                                columns={[
-                                                    {
-                                                        accessor: 'checkbox',
-                                                        title: '선택',
-                                                        width: 75,
-                                                        hidden: hideCols.includes('checkbox'),
-                                                        textAlign: 'center',
-                                                        render: (record: UserInfo) => (
-                                                            <div className="flex justify-center">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    checked={selectedUsers.some((item) => item.loginId === record.loginId)}
-                                                                    onChange={() => handleCheckboxChange(record)}
-                                                                />
-                                                            </div>
-                                                        ),
-                                                    },
-                                                    {
-                                                        accessor: 'rowNum',
-                                                        title: '순번',
-                                                        width: 75,
-                                                        hidden: hideCols.includes('rowNum'),
-                                                        textAlign: 'center',
-                                                    },
-                                                    {
-                                                        accessor: 'name',
-                                                        title: '이름',
-                                                        width: 100,
-                                                        hidden: hideCols.includes('name'),
-                                                        textAlign: 'center',
-                                                    },
-                                                    {
-                                                        accessor: 'department',
-                                                        title: '부서',
-                                                        width: 100,
-                                                        hidden: hideCols.includes('department'),
-                                                        textAlign: 'center',
-                                                    },
-                                                    {
-                                                        accessor: 'position',
-                                                        title: '직위',
-                                                        width: 100,
-                                                        hidden: hideCols.includes('point'),
-                                                        textAlign: 'center',
-                                                    },
-                                                ]}
-                                                highlightOnHover
-                                                sortStatus={sortUserStatus}
-                                                onSortStatusChange={setSortUserStatus}
-                                                minHeight={250}
-                                                withTableBorder={true}
-                                                totalRecords={totalUserRecords}
-                                                recordsPerPage={pageSizeUser}
-                                                page={page}
-                                                onPageChange={setPage}
-                                                paginationWithEdges
-                                                paginationActiveBackgroundColor="blue"
-                                                getPaginationControlProps={(control) => ({
-                                                    onClick: () => {
-                                                        if (control === 'first') setPage(1);
-                                                        else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                                        else if (control === 'previous') setPage(page - 1);
-                                                        else if (control === 'next') setPage(page + 1);
-                                                    }
-                                                })}
-                                            />
-                                        </div>
                                     </>
+                                    <DataTableWrapper
+                                        data={users}
+                                        columns={TTAstaff_COLUMNS}
+                                        paginationBool={true}
+                                        totalRecords={totalUserRecords}
+                                        page={page}
+                                        pageSize={pageSizeUser}
+                                        onPageChange={setPage}
+                                    />
                                     <div className="my-4 flex items-center justify-center gap-2">
-                                        <button
+
+                                        <CreateFormButton
                                             type="button"
-                                            className="btn btn-primary ltr:ml-3 rtl:mr-3"
+                                            text="저장"
                                             onClick={() => {
                                                 if (!AfterMaster) {
-                                                    setErrorModal(true); // 에러 모달 열기
+                                                    setErrorModal(true);
                                                     return;
                                                 }
                                                 setModal3(true);
                                                 setModal2(false);
                                             }}
-                                        >
-                                            저장
-                                        </button>
-                                        <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal2(false)}>
-                                            목록
-                                        </button>
+                                        />
+                                        <ListFormButton
+                                            type="button"
+                                            onClick={() => setModal2(false)}
+                                            text="목록"
+                                        />
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
@@ -413,12 +364,17 @@ const TopManagerListTable = () => {
                                         </div>
                                     </>
                                     <div className="my-8 flex items-center justify-center gap-2">
-                                        <button type="button" className="btn btn-dark ltr:ml-3 rtl:mr-3" onClick={handleUpdateMaster} disabled={!AfterMaster}>
-                                            예
-                                        </button>
-                                        <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
-                                            아니오
-                                        </button>
+                                        <CreateFormButton
+                                            type="button"
+                                            text="예"
+                                            onClick={handleUpdateMaster}
+                                            disabled={!AfterMaster}
+                                        />
+                                        <ListFormButton
+                                            type="button"
+                                            text="아니오"
+                                            onClick={() => setModal3(false)}
+                                        />
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
@@ -450,9 +406,11 @@ const TopManagerListTable = () => {
                                     <p className="text-sm text-gray-500">관리자를 선택해주세요.</p>
                                 </div>
                                 <div className="mt-6 flex justify-center">
-                                    <button type="button" className="btn btn-primary" onClick={() => setErrorModal(false)}>
-                                        확인
-                                    </button>
+                                    <CreateFormButton
+                                        type="button"
+                                        text="확인"
+                                        onClick={() => setErrorModal(false)}
+                                    />
                                 </div>
                             </Dialog.Panel>
                         </Transition.Child>

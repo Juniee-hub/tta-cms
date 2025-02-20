@@ -142,11 +142,7 @@ const ComponentsPublicationList = () => {
 
         try {
             const response = await postGetPublications(requestData, page - 1, pageSize);
-            const sortedResponse = response.content.map((data, index) => ({
-                ...data,
-                order: response.totalElements - (page - 1) * pageSize - index,
-            }));
-            setPublications(sortedResponse);
+            setPublications(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error fetching publications:', error);

@@ -73,12 +73,7 @@ const EmployeeAccessListTable = () => {
             const response = await postUserInfos(requestData, page - 1, pageSize); // Giữ nguyên 0-indexed
             console.log('API Response:', response); // Kiểm tra API trả về gì
 
-            const sortedResponse = response.content.map((data, index) => ({
-                ...data,
-                order: (page - 1) * pageSize + index + 1, // Đánh số thứ tự đúng
-            }));
-
-            setRecordsData(sortedResponse);
+            setRecordsData(response.content);
             setTotalRecords(response.totalElements); // Đảm bảo totalRecords được cập nhật đúng
             console.log('Total Records:', response.totalElements); // Debug số bản ghi tổng
         } catch (error) {

@@ -130,11 +130,7 @@ const ComponentsConvergenceStandardList = () => {
 
         try {
             const response = await postGetPublications(requestData, page - 1, pageSize);
-            const sortedResponse = response.content.map((data, index) => ({
-                ...data,
-                order: response.totalElements - (page - 1) * pageSize - index, // 역순으로 매기기
-            }));
-            setPublications(sortedResponse);
+            setPublications(response.content);
             setTotalRecords(response.totalElements);
             // console.log('Fetched Publications:', response.content);
             // console.log('Pagination Info:', response.pageable);
