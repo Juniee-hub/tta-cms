@@ -2,18 +2,13 @@
 interface CreateFormButtonProps {
     onClick?: () => void;
     text?: string;
-    type?: "button" | "submit";
+    type?: 'button' | 'submit';
     disabled?: boolean;
 }
 
-const CreateFormButton = ({ onClick, text = "등록", type = "submit", disabled = false }: CreateFormButtonProps) => {
+const CreateFormButton = ({ onClick, text = '등록', type = 'submit', disabled = false }: CreateFormButtonProps) => {
     return (
-        <button
-            type={type}
-            onClick={onClick}
-            className="btn btn-primary"
-            disabled={disabled}
-        >
+        <button type={type} onClick={onClick} className="btn btn-primary" disabled={disabled}>
             <span>{text}</span>
         </button>
     );
@@ -23,18 +18,13 @@ const CreateFormButton = ({ onClick, text = "등록", type = "submit", disabled 
 interface UpdateFormButtonProps {
     onClick?: () => void;
     text?: string;
-    type?: "button" | "submit";
+    type?: 'button' | 'submit';
     disabled?: boolean;
 }
 
-const UpdateFormButton = ({ onClick, text = "수정", type = "submit", disabled = false }: UpdateFormButtonProps) => {
+const UpdateFormButton = ({ onClick, text = '수정', type = 'submit', disabled = false }: UpdateFormButtonProps) => {
     return (
-        <button
-            type={type}
-            onClick={onClick}
-            className="btn btn-primary"
-            disabled={disabled}
-        >
+        <button type={type} onClick={onClick} className="btn btn-primary" disabled={disabled}>
             <span>{text}</span>
         </button>
     );
@@ -44,17 +34,13 @@ const UpdateFormButton = ({ onClick, text = "수정", type = "submit", disabled 
 interface DeleteFormButtonProps {
     onClick?: () => void;
     text?: string;
-    type?: "button" | "submit";
+    type?: 'button' | 'submit';
+    disabled?: boolean;
 }
 
-const DeleteFormButton = ({ onClick, text = "삭제", type = "button", disabled = false }: DeleteFormButtonProps) => {
+const DeleteFormButton = ({ onClick, text = '삭제', type = 'button', disabled = false }: DeleteFormButtonProps) => {
     return (
-        <button
-            type={type}
-            onClick={onClick} 
-            className="btn btn-danger"
-            disabled={disabled}
-        >
+        <button type={type} onClick={onClick} className="btn btn-danger" disabled={disabled}>
             <span>{text}</span>
         </button>
     );
@@ -64,18 +50,13 @@ const DeleteFormButton = ({ onClick, text = "삭제", type = "button", disabled 
 interface ListFormButtonProps {
     onClick?: () => void;
     text?: string;
-    type?: "button" | "submit";
+    type?: 'button' | 'submit';
     disabled?: boolean;
 }
 
-const ListFormButton = ({ onClick, text = "목록", type = "button", disabled = false }: ListFormButtonProps) => {
+const ListFormButton = ({ onClick, text = '목록', type = 'button', disabled = false }: ListFormButtonProps) => {
     return (
-        <button
-            type={type}
-            onClick={onClick}
-            className="btn btn-outline-dark"
-            disabled={disabled}
-        >
+        <button type={type} onClick={onClick} className="btn btn-outline-dark" disabled={disabled}>
             <span>{text}</span>
         </button>
     );

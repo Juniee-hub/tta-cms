@@ -13,26 +13,10 @@ import { ContentCode, ContentDetail, ContentVersion } from '@/types/portals/type
 import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DEXT5Editor } from 'dext5editor-react';
-import sortBy from 'lodash/sortBy';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import 'react-quill/dist/quill.snow.css';
-
-const rowData = [
-    { turn: 1, siteID: 'intro', sitename: '인사말' },
-    { turn: 2, siteID: 'current', sitename: '표준화현황' },
-    { turn: 3, siteID: 'Navigation', sitename: '오시는 길' },
-    { turn: 4, siteID: 'Email', sitename: '이메일 무단 수집 거부' },
-];
-
-const rowData2 = [
-    { turn: 5, date: '2024.10.10', siteName: 'TTA대표홈페이지', author: '김00' },
-    { turn: 4, date: '2024.10.02', siteName: 'TTA대표홈페이지', author: '김00' },
-    { turn: 3, date: '2024.08.31', siteName: 'TTA대표홈페이지', author: '이00' },
-    { turn: 2, date: '2024.06.03', siteName: 'TTA대표홈페이지', author: '이00' },
-    { turn: 1, date: '2024.04.18', siteName: 'TTA대표홈페이지', author: '이00' },
-];
 
 const menuTabs = [
     {
@@ -57,11 +41,6 @@ const defaultValue = {
 };
 
 const SiteManagerListTable = () => {
-    const [page, setPage] = useState(1);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-
     const { toast } = useToast();
     const [modal1, setModal1] = useState(false);
     const [modal2, setModal2] = useState(false);
@@ -95,10 +74,6 @@ const SiteManagerListTable = () => {
     useEffect(() => {
         fetchContentCodes();
     }, []);
-
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
 
     const onOpenDetailContent = async (contentType: number) => {
         setModal1(true);
@@ -156,6 +131,7 @@ const SiteManagerListTable = () => {
             .trim();
 
         if (validContent) {
+            setError(false);
             setIsUpdateModalOpen(true);
         } else {
             setError(true);
@@ -216,12 +192,6 @@ const SiteManagerListTable = () => {
     ] as DataTableColumn<ContentCode>[];
 
     const version_columns = [
-        // {
-        //     accessor: 'reverseIndex',
-        //     title: '순번',
-        //     width: 100,
-        //     textAlign: 'center',
-        // },
         {
             accessor: 'createdDate',
             title: '일자',
