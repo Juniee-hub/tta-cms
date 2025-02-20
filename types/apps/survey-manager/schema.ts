@@ -35,44 +35,6 @@ export const UpdateCmsSurveySchema = z.object({
         .max(200, "설문명은 200자 이내여야 합니다."),
 });
 
-export const SurveyDetailSchema = z.object({
-    surveyId: z.number()
-        .min(1, "설문조사ID값은 1보다 작을 수 없습니다.")
-        .max(9223372036854775807, "설문조사ID값은 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "설문조사ID값을 입력해주세요." }),
-
-    num: z.number()
-        .min(1, "번호는 1보다 작을 수 없습니다."),
-
-    type: z.number()
-        .min(1, "유효하지 않은 유형입니다."),
-
-    content: z.string()
-        .min(1, "내용을 입력해주세요")
-        .max(500, "내용은 500자 이내여야 합니다."),
-
-    optionDetails: z.array(
-        z.object({
-            num: z.number()
-                .min(1, "옵션 번호는 1보다 작을 수 없습니다."),
-            
-            content: z.string()
-                .min(1, "옵션 내용을 입력해주세요")
-                .max(500, "옵션 내용은 500자 이내여야 합니다.")
-        }).optional()
-    ).nullable(),
-});
-
-export const CreateCmsSurveyDetailSchema = z.object({
-    surveyId: z.number()
-        .min(1, "설문조사ID값은 1보다 작을 수 없습니다.")
-        .max(9223372036854775807, "설문조사ID값은 9223372036854775807보다 클 수 없습니다.")
-        .refine(val => val !== null, { message: "설문조사ID값을 입력해주세요." }),
-
-    surveyDetails: z.array(SurveyDetailSchema)
-        .nonempty("설문조사 하위항목을 입력해주세요."),
-});
-
 export const UpdateCmsSurveyDetailSchema = z.object({
     surveyId: z.number()
         .min(1, "설문조사ID값은 1보다 작을 수 없습니다.")
@@ -81,16 +43,34 @@ export const UpdateCmsSurveyDetailSchema = z.object({
 
     surveyUpdateDetails: z.array(
         z.object({
-            questionId: z.number(),
-            num: z.number(),
-            type: z.number(),
-            content: z.string().min(1, "내용을 입력해주세요."),
+            questionId: z.number()
+                .min(1, "질문ID는 1보다 작을 수 없습니다.")
+                .max(9223372036854775807, "질문ID는 9223372036854775807보다 클 수 없습니다.")
+                .refine(val => val !== null, { message: "질문ID를 입력해주세요." }),
+            num: z.number()
+                .min(1, "문항번호는 1보다 작을 수 없습니다.")
+                .max(9223372036854775807, "문항번호는 9223372036854775807보다 클 수 없습니다.")
+                .refine(val => val !== null, { message: "문항번호를 입력해주세요." }),
+            type: z.number()
+                .min(1, "질문유형은 1보다 작을 수 없습니다.")
+                .max(9223372036854775807, "질문유형은 9223372036854775807보다 클 수 없습니다.")
+                .refine(val => val !== null, { message: "질문유형을 입력해주세요." }),
+            content: z.string()
+                .min(1, "질문내용을 입력해주세요.")
+                .max(200, "질문내용은 200자 이내여야 합니다."),
             optionUpdateDetails: z.array(
                 z.object({
-                    optionId: z.number().nullable(),
-                    num: z.number(),
-                    content: z.string().min(1, "옵션 내용을 입력해주세요."),
-                }).optional()
+                    optionId: z.number()
+                        .min(1, "설문조사의 선택지ID는 1보다 작을 수 없습니다.")
+                        .max(9223372036854775807, "설문조사의 선택지ID는 9223372036854775807보다 클 수 없습니다.")
+                        .nullable(),
+                    num: z.number()
+                        .min(1, "설문조사의 선택지 번호는 1보다 작을 수 없습니다.")
+                        .max(9223372036854775807, "설문조사의 선택지 번호는 9223372036854775807보다 클 수 없습니다."),
+                    content: z.string()
+                        .min(1, "선택지 내용을 입력해주세요.")
+                        .max(200, "선택지 내용은 200자 이내여야 합니다.")
+                })
             ).nullable()
         })
     ).nonempty({ message: "설문조사 하위항목을 입력해주세요." })
@@ -98,5 +78,4 @@ export const UpdateCmsSurveyDetailSchema = z.object({
 
 export type CreateCmsSurveyType = z.infer<typeof CreateCmsSurveySchema>;
 export type UpdateCmsSurveyType = z.infer<typeof UpdateCmsSurveySchema>;
-export type CreateCmsSurveyDetailType = z.infer<typeof CreateCmsSurveyDetailSchema>;
 export type UpdateCmsSurveyDetailType = z.infer<typeof UpdateCmsSurveyDetailSchema>;
