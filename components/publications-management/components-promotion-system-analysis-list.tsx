@@ -17,6 +17,7 @@ import IconX from '../icon/icon-x';
 import { useToast } from '@/hooks/use-toast';
 import IconLoader from '../icon/icon-process';
 import { Korean } from "flatpickr/dist/l10n/ko.js";
+import FileAttachmentForm from '../common/form/FileAttachmentForm';
 
 const category_list = [
     { accessor: '', title: '전체', hidden: true },
@@ -637,48 +638,13 @@ const ComponentsPromotionSystemAnalysisList = () => {
                                                         onChange={(e) => setParams((prev) => ({ ...prev, department: e.target.value }))}
                                                     />
                                                 </div>
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="attachment" className="w-24 shrink-0">
-                                                        첨부파일
-                                                    </label>
-                                                    <div className="flex grow">
-                                                        <button type="button" className="btn btn-info shrink-0 rounded-md" onClick={handleUploadClick}>
-                                                            파일선택
-                                                        </button>
-                                                        <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
-                                                        <input
-                                                            type="text"
-                                                            id="attachment"
-                                                            placeholder="선택된 파일이 없습니다."
-                                                            value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
-                                                            readOnly
-                                                            className={`form-input rounded-md ${files.length > 0 && 'rounded-none'}`}
-                                                        />
-
-                                                        {activeDeleteFile && (
-                                                            <button type="button" className="btn btn-danger shrink-0 rounded-md" onClick={handleRemoveFile}>
-                                                                파일삭제
-                                                            </button>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                                <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
-                                                    <div className="w-24 shrink-0"></div>
-                                                    <div className="flex flex-wrap items-center gap-2">
-                                                        {files.length > 0 &&
-                                                            files.map((file: any, index: number) => (
-                                                                <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
-                                                                    <IconPdf className="!h-5 !w-5" />
-                                                                    <span>{file.fileName || file.name}</span>
-                                                                    {file.fileId && (
-                                                                        <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)}>
-                                                                            <IconX />
-                                                                        </button>
-                                                                    )}
-                                                                </div>
-                                                            ))}
-                                                    </div>
-                                                </div>
+                                                <FileAttachmentForm
+                                                    files={files}
+                                                    setFiles={setFiles}
+                                                    activeDeleteFile={activeDeleteFile}
+                                                    setActiveDeleteFile={setActiveDeleteFile}
+                                                    handleSetFileDeleteIds={handleSetFileDeleteIds}
+                                                />
                                                 <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0" htmlFor="desc">
                                                         요약 (키워드)
