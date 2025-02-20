@@ -62,7 +62,7 @@ const EmployeeAccessListTable = () => {
     const [formData, setFormData] = useState<UserInfoDetail>(defaultData);
     const cols = [{ accessor: 'auth_name', title: '권한명' }];
 
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+    const [searchtype, setSearchType] = useState<any>('');
 
     const {} = useForm<DetailEmployeeAccessType>({
         resolver: zodResolver(DetailEmployeeAccessSchema),
@@ -157,10 +157,31 @@ const EmployeeAccessListTable = () => {
         setModal3(true);
     };
 
+    const handleCheckboxChange = (authId: number, authName: string, checked: boolean) => {
+        setCheckboxState((prev) => ({
+            ...prev,
+            [authId]: { checked, name: authName },
+        }));
+
+        if (checked) {
+            setCreateAuths((prev) => [...prev, authId]);
+            setManageAuths2((prev) => [...prev, { authId, authName }]);
+        } else {
+            setCreateAuths((prev) => prev.filter((id) => id !== authId));
+            setManageAuths2((prev) => prev.filter((auth) => auth.authId !== authId));
+            setDeleteAuths((prev) => [...prev, authId]);
+        }
+    };
+
     const handleRemoveControl = (authId: number) => {
-        setDeleteAuths((prev) => [...prev, authId]);
         setManageAuths2((prev) => prev.filter((auth) => auth.authId !== authId));
-        setManageAuths((prev) => prev.filter((auth) => auth.authId !== authId));
+        setDeleteAuths((prev) => [...prev, authId]);
+        setCreateAuths((prev) => prev.filter((id) => id !== authId));
+
+        setCheckboxState((prev) => ({
+            ...prev,
+            [authId]: { checked: false, name: prev[authId]?.name },
+        }));
     };
 
     const handleEditPermission = async () => {
@@ -460,28 +481,8 @@ const EmployeeAccessListTable = () => {
                                                                 render: (record) => (
                                                                     <input
                                                                         type="checkbox"
-                                                                        checked={checkboxState[record.authId]?.checked || false} // 기존 관리된 체크 상태를 확인
-                                                                        onChange={(e) => {
-                                                                            const isChecked = e.target.checked;
-
-                                                                            setCheckboxState((prev) => ({
-                                                                                ...prev,
-                                                                                [record.authId]: { checked: isChecked, name: record.authName },
-                                                                            }));
-
-                                                                            setCreateAuths((prev) => {
-                                                                                if (isChecked) {
-                                                                                    return [...prev, record.authId];
-                                                                                } else {
-                                                                                    return prev.filter((id) => id !== record.authId);
-                                                                                }
-                                                                            });
-
-                                                                            // 체크가 해제된 항목을 삭제 권한에 추가
-                                                                            if (!isChecked) {
-                                                                                setDeleteAuths((prev) => [...prev, record.authId]);
-                                                                            }
-                                                                        }}
+                                                                        checked={checkboxState[record.authId]?.checked || false}
+                                                                        onChange={(e) => handleCheckboxChange(record.authId, record.authName, e.target.checked)}
                                                                     />
                                                                 ),
                                                             },
