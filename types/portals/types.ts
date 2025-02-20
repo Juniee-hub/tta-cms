@@ -439,7 +439,7 @@ export interface GetBoardResponse {
     updatedDate: string;
     creator: string;
     updaterName: string;
-    files:[]
+    files: [];
     fileId: number;
     fileName: string;
 }
@@ -603,10 +603,9 @@ export interface MenuAuth {
     displayOrder: number;
     upMenuId: number | null;
     subMenus: MenuAuth[];
-  }
-  
-  export interface GetMenuAuthResponse {
+}
+
+export interface GetMenuAuthResponse {
     status: number;
     result: MenuAuth[];
-  }
-  
+}
