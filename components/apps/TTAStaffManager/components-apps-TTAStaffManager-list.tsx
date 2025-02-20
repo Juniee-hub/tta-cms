@@ -1,58 +1,28 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
-import IconPlus from '@/components/icon/icon-plus';
-import IconTrashLines from '@/components/icon/icon-trash-lines';
+import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import RegisterButton from '@/components/common/datatable/register-button';
+import CheckModal from '@/components/common/modal/check-modal';
+import SearchFilter from '@/components/common/search/search-form';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import IconX from '@/components/icon/icon-x';
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
-import { IRootState } from '@/store';
-import { UserInfo, UserInfoDetail } from '@/types/portals/types';
+import { UpdateUserInfoSchema } from '@/types/apps/TTAStaffManager/schema';
+import { UserInfo } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
-import { set } from 'lodash';
-import { DataTable, DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
+import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
-import SearchFilter from '@/components/common/search/search-form';
-import DataTableWrapper from '@/components/common/datatable/data-table';
-import RegisterButton from '@/components/common/datatable/register-button';
-import { TextFilter } from '@/components/common/search/text-filter';
-import { EditButton, DeleteButton } from '@/components/common/datatable/button';
-import { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton } from '@/components/common/button/form';
-import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
-import DatePicker from '@/components/common/datepicker/date-picker';
-import CheckModal from '@/components/common/modal/check-modal';
-import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
-
-const rowData2 = [
-    { turn: 1, name: '김표준', department: '부서', point: '직위' },
-    { turn: 2, name: '김표준', department: '부서', point: '직위' },
-    { turn: 3, name: '김표준', department: '부서', point: '직위' },
-    { turn: 4, name: '김표준', department: '부서', point: '직위' },
-    { turn: 5, name: '김표준', department: '부서', point: '직위' },
-    { turn: 6, name: '김표준', department: '부서', point: '직위' },
-];
-
-type RowData = {
-    number: number;
-    id: string;
-    name: string;
-    email: string;
-    organization: string;
-    department: string;
-    position: string;
-    activationStatus: string;
-    lastLoginDate: string;
-};
+import { z } from 'zod';
 
 const defaultValue = {
     targetLoginId: '',
     ttaStaffFlag: 'Y',
     name: '',
-    department: undefined,
-    position: undefined,
-    company: undefined,
+    department: '',
+    position: '',
+    company: '',
 };
 
 const cols = [
@@ -82,51 +52,56 @@ const defaultFilters2 = {
 let fixedFilters = defaultFilters;
 let fixedFilters2 = defaultFilters2;
 const TTAStaffManagerListTable = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
+    // const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     const [modal2, setModal2] = useState(false);
     const [modal3, setModal3] = useState(false);
     const [modaldel, setModalDel] = useState(false);
-
-    const [search, setSearch] = useState('');
-    const [search2, setSearch2] = useState('');
-
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
+    const [search] = useState('');
 
     const { toast } = useToast();
     const { postUserInfos, postUserInfosAll, postUserInfoDetail, postUserDelete, postUpdateUserInfo } = useApiPortals();
     const [users, setUsers] = useState<UserInfo[]>([]);
     const [usersFlagN, setUsersFlagN] = useState<UserInfo[]>([]);
-    
+
     const [loginId, setLoginId] = useState('');
-    
+
     const [totalRecords, setTotalRecords] = useState(0);
     const [currentPage, setCurrentPage] = useState(1);
-    
+
     const [totalRecordsFlagN, setTotalRecordsFlagN] = useState(0);
     const [currentPageFlagN, setCurrentPageFlagN] = useState(1);
-    
+
     const pageSize = 20; // Number of rows per page
 
     const [formData, setFormData] = useState<any>(defaultValue);
 
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
-    const [searchtype2, setSearchType2] = useState<any>(cols2[0].accessor);
-
-    const [resetfilters, setResetfilters] = useState(false);
-    const [resetfilters2, setResetfilters2] = useState(false);
+    const [searchtype2] = useState<any>(cols2[0].accessor);
 
     const [filters, setFilters] = useState(defaultFilters);
     const [filters2, setFilters2] = useState(defaultFilters2);
-    const [showModalFilters, setShowModalFilters] = useState(true);  // 모달용 필터 상태 추가
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+
+    const validateForm = (schema, data) => {
+        try {
+            schema.parse(data);
+            setErrors({});
+            return true;
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                const formattedErrors = err.errors.reduce((acc, e) => {
+                    acc[e.path[0]] = e.message;
+                    return acc;
+                }, {});
+                setErrors(formattedErrors);
+                // console.log('error132: ', formattedErrors);
+            }
+            return false;
+        }
+    };
 
     const fetchUserData = async (page: number, searchType = searchtype, keyword = search) => {
         setSelectedUsers([]); // 초기화
@@ -158,21 +133,11 @@ const TTAStaffManagerListTable = () => {
         fetchUserData(currentPage);
     };
 
-    // useEffect(() => {
-    //     setCurrentPage(1); // Reset về trang đầu khi search thay đổi
-    //     fetchUserData(1, searchtype, search);
-    // }, [searchtype, search]);
-
     useEffect(() => {
         fetchUserData(currentPage, searchtype, search);
     }, [currentPage]);
 
-    // useEffect(() => {
-    //     fetchUserData(currentPage);
-    // }, [currentPage]);
-
     const handleOpenListNone = async () => {
-
         setModal2(true);
         const requestData = {
             searchType: fixedFilters2.searchType,
@@ -190,6 +155,13 @@ const TTAStaffManagerListTable = () => {
         }
     };
 
+    const openEditValidModal = () => {
+        const isValid = validateForm(UpdateUserInfoSchema, formData);
+        if (!isValid) return;
+
+        setIsUpdateModalOpen(true);
+    };
+
     const handleUpdateUser = async () => {
         const requestData = {
             targetLoginId: formData.targetLoginId,
@@ -205,6 +177,7 @@ const TTAStaffManagerListTable = () => {
         setModal3(false);
         fetchUserData(currentPage);
         setFormData(defaultValue);
+        setIsUpdateModalOpen(false);
     };
 
     const handleUpdateUser_To_ttaStaffFlag_Y = async (selectedUsers) => {
@@ -288,8 +261,7 @@ const TTAStaffManagerListTable = () => {
     // 필터 초기화
     const resetFilters = () => {
         setFilters(defaultFilters);
-        fixedFilters = defaultFilters;
-        setResetfilters(true);
+        // setResetfilters(true);
         setCurrentPage(1);
         fetchUserData(1, searchtype, '');
     };
@@ -314,7 +286,7 @@ const TTAStaffManagerListTable = () => {
     const resetFilters2 = () => {
         setFilters2(defaultFilters2);
         fixedFilters2 = defaultFilters2;
-        setResetfilters2(true);
+        // setResetfilters2(true);
         setCurrentPageFlagN(1);
         fetchUserData(1, searchtype2, '');
     };
@@ -324,14 +296,14 @@ const TTAStaffManagerListTable = () => {
             accessor: 'rowNum',
             title: '순번',
             width: 100,
-            hidden: hideCols.includes('number'),
+            // hidden: hideCols.includes('number'),
             textAlign: 'center',
         },
         {
             accessor: 'loginId',
             title: 'ID',
             width: 150,
-            hidden: hideCols.includes('id'),
+            // hidden: hideCols.includes('id'),
             textAlign: 'center',
         },
         {
@@ -351,35 +323,35 @@ const TTAStaffManagerListTable = () => {
             accessor: 'company',
             title: '소속',
             width: 200,
-            hidden: hideCols.includes('company'),
+            // hidden: hideCols.includes('company'),
             textAlign: 'center',
         },
         {
             accessor: 'department',
             title: '부서',
             width: 150,
-            hidden: hideCols.includes('department'),
+            // hidden: hideCols.includes('department'),
             textAlign: 'center',
         },
         {
             accessor: 'position',
             title: '직위',
             width: 150,
-            hidden: hideCols.includes('position'),
+            // hidden: hideCols.includes('position'),
             textAlign: 'center',
         },
         {
             accessor: 'activeFlag',
             title: '활성화 여부',
             width: 100,
-            hidden: hideCols.includes('activationStatus'),
+            // hidden: hideCols.includes('activationStatus'),
             textAlign: 'center',
         },
         {
             accessor: 'lastLoginDate',
             title: '포털 마지막 접속일',
             width: 200,
-            hidden: hideCols.includes('lastLoginDate'),
+            // hidden: hideCols.includes('lastLoginDate'),
             textAlign: 'center',
             render: (row) => row.lastLoginDate?.split('T')[0].split(' ')[0],
         },
@@ -387,7 +359,7 @@ const TTAStaffManagerListTable = () => {
             accessor: 'delete',
             title: '삭제',
             width: 150,
-            hidden: hideCols.includes('delete'),
+            // hidden: hideCols.includes('delete'),
             textAlign: 'center',
             render: (record: UserInfo) => (
                 <div className="flex justify-center">
@@ -413,11 +385,7 @@ const TTAStaffManagerListTable = () => {
             textAlign: 'center',
             render: (record: UserInfo) => (
                 <div className="flex justify-center">
-                    <input
-                        type="checkbox"
-                        checked={selectedUsers.some((item) => item.loginId === record.loginId)}
-                        onChange={() => handleCheckboxChange(record)}
-                    />
+                    <input type="checkbox" checked={selectedUsers.some((item) => item.loginId === record.loginId)} onChange={() => handleCheckboxChange(record)} />
                 </div>
             ),
         },
@@ -425,35 +393,35 @@ const TTAStaffManagerListTable = () => {
             accessor: 'rowNum',
             title: '순번',
             width: 100,
-            hidden: hideCols.includes('turn'),
+            // hidden: hideCols.includes('turn'),
             textAlign: 'center',
         },
         {
             accessor: 'loginId',
             title: 'ID',
             width: 150,
-            hidden: hideCols.includes('id'),
+            // hidden: hideCols.includes('id'),
             textAlign: 'center',
         },
         {
             accessor: 'name',
             title: '이름',
             width: 120,
-            hidden: hideCols.includes('name'),
+            // hidden: hideCols.includes('name'),
             textAlign: 'center',
         },
         {
             accessor: 'department',
             title: '부서',
             width: 120,
-            hidden: hideCols.includes('department'),
+            // hidden: hideCols.includes('department'),
             textAlign: 'center',
         },
         {
             accessor: 'position',
             title: '직위',
             width: 120,
-            hidden: hideCols.includes('point'),
+            // hidden: hideCols.includes('point'),
             textAlign: 'center',
         },
     ] as DataTableColumn<UserInfo>[];
@@ -461,11 +429,7 @@ const TTAStaffManagerListTable = () => {
     return (
         <div className="panel mt-6">
             <>
-                <SearchFilter
-                    onSearch={handleSearch}
-                    onReset={resetFilters}
-                    initialFilters={defaultFilters}
-                >
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <SearchConditionFilter
                         searchType={filters.searchType}
                         keyword={filters.keyword}
@@ -478,15 +442,7 @@ const TTAStaffManagerListTable = () => {
 
                 <RegisterButton onClick={() => handleOpenListNone()} />
 
-                <DataTableWrapper
-                    data={users}
-                    columns={columns as any}
-                    paginationBool={true}
-                    totalRecords={totalRecords}
-                    page={currentPage}
-                    pageSize={pageSize}
-                    onPageChange={setCurrentPage}
-                />
+                <DataTableWrapper data={users} columns={columns as any} paginationBool={true} totalRecords={totalRecords} page={currentPage} pageSize={pageSize} onPageChange={setCurrentPage} />
 
                 <div className="mb-4 flex items-center justify-end gap-2">
                     <Transition appear show={modal2} as={Fragment}>
@@ -496,7 +452,6 @@ const TTAStaffManagerListTable = () => {
                             onClose={() => {
                                 setModal2(false);
                                 setSelectedUsers([]);
-                                setSearch2('');
                             }}
                         >
                             <Transition.Child
@@ -528,11 +483,7 @@ const TTAStaffManagerListTable = () => {
                                                     (통합홈페이지 계정 검색)
                                                 </h5>
                                             </div>
-                                            <SearchFilter
-                                                onSearch={handleSearch2}
-                                                onReset={resetFilters2}
-                                                initialFilters={defaultFilters2}
-                                            >
+                                            <SearchFilter onSearch={handleSearch2} onReset={resetFilters2} initialFilters={defaultFilters2}>
                                                 <SearchConditionFilter
                                                     searchType={filters2.searchType}
                                                     keyword={filters2.keyword}
@@ -542,7 +493,7 @@ const TTAStaffManagerListTable = () => {
                                                     onKeyPress={handleKeyPress2}
                                                 />
                                             </SearchFilter>
-                                        
+
                                             <DataTableWrapper
                                                 data={usersFlagN}
                                                 columns={sub_columns}
@@ -553,10 +504,7 @@ const TTAStaffManagerListTable = () => {
                                             />
 
                                             <div className="my-4 flex items-center justify-center gap-2">
-                                                <CreateFormButton
-                                                    type="button"
-                                                    onClick={() => handleUpdateUser_To_ttaStaffFlag_Y(selectedUsers)}
-                                                />
+                                                <CreateFormButton type="button" onClick={() => handleUpdateUser_To_ttaStaffFlag_Y(selectedUsers)} />
                                                 <ListFormButton
                                                     type="button"
                                                     onClick={() => {
@@ -607,18 +555,10 @@ const TTAStaffManagerListTable = () => {
                                         </button>
                                         <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">TTA 직원 삭제</div>
                                         <div className="p-5">
-                                            <p>해당 '{loginId}'의 아이디를 직원에서 삭제하시겠습니까?</p>
+                                            <p>{`해당 '${loginId}'의 아이디를 직원에서 삭제하시겠습니까?`}</p>
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <DeleteFormButton
-                                                    type="button"
-                                                    onClick={handleDeleteUser}
-                                                    text="삭제"
-                                                />
-                                                <ListFormButton
-                                                    type="button"
-                                                    onClick={() => setModalDel(false)}
-                                                    text="취소"
-                                                />
+                                                <DeleteFormButton type="button" onClick={handleDeleteUser} text="삭제" />
+                                                <ListFormButton type="button" onClick={() => setModalDel(false)} text="취소" />
                                             </div>
                                         </div>
                                     </Dialog.Panel>
@@ -627,7 +567,7 @@ const TTAStaffManagerListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
-                
+
                 <Transition appear show={modal3} as={Fragment}>
                     <Dialog
                         as="div"
@@ -635,6 +575,7 @@ const TTAStaffManagerListTable = () => {
                         onClose={() => {
                             setModal3(false);
                             setFormData(defaultValue);
+                            setErrors({});
                         }}
                     >
                         <Transition.Child
@@ -699,35 +640,37 @@ const TTAStaffManagerListTable = () => {
                                                 <div className="col-span-4 border-r border-t bg-white p-2">
                                                     <input
                                                         type="text"
-                                                        name="sitename"
+                                                        name="department"
                                                         defaultValue={formData.department}
                                                         className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                        onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, department: e.target.value }))}
+                                                        onBlur={(e) => setFormData((prev) => ({ ...prev, department: e.target.value }))}
                                                     />
+                                                    {errors && <span className="mt-1 text-sm text-red-500">{errors.department}</span>}
                                                 </div>
 
                                                 <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">직위</div>
                                                 <div className="col-span-4 border-b border-r border-t bg-white p-2">
                                                     <input
                                                         type="text"
-                                                        name="sitename"
+                                                        name="position"
                                                         defaultValue={formData.position}
                                                         className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                        onChange={(e) => setFormData({ ...formData, position: e.target.value })}
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, position: e.target.value }))}
+                                                        onBlur={(e) => setFormData((prev) => ({ ...prev, position: e.target.value }))}
                                                     />
+                                                    {errors && <span className="mt-1 text-sm text-red-500">{errors.position}</span>}
                                                 </div>
                                             </div>
                                             <div className="mt-4 flex justify-end gap-2">
-                                                <UpdateFormButton
-                                                    type="button"
-                                                    onClick={handleUpdateUser}
-                                                />
+                                                <UpdateFormButton type="button" onClick={openEditValidModal} />
                                                 <ListFormButton
                                                     type="button"
                                                     onClick={() => {
                                                         setModal3(false);
                                                         handleBackToList();
                                                         setFormData(defaultValue);
+                                                        setErrors({});
                                                     }}
                                                 />
                                             </div>
@@ -739,6 +682,8 @@ const TTAStaffManagerListTable = () => {
                     </Dialog>
                 </Transition>
             </>
+            {/* 수정 확인 모달 */}
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateUser} type="update" />
         </div>
     );
 };
