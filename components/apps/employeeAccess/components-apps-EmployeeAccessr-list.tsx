@@ -1,27 +1,44 @@
 'use client';
-import { useToast } from '@/hooks/use-toast';
+import { FormField } from '@/components/common/form/FormField';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
 import { useApiPortals } from '@/services/portals';
+import { DetailEmployeeAccessSchema, DetailEmployeeAccessType } from '@/types/apps/employeeAccess/schema';
 import { AuthInfo, ManagerAuth, UserInfo, UserInfoDetail } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import Tippy from '@tippyjs/react';
 import { DataTable } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import 'tippy.js/dist/tippy.css';
 
-const cols = [
-    { accessor: 'name', title: '이름' },
-];
+const cols = [{ accessor: 'name', title: '이름' }];
 
 const defaultFilters = {
     searchType: cols[0].accessor,
     keyword: '',
-}
+};
+
+const defaultData: UserInfoDetail = {
+    loginId: '',
+    username: '',
+    email: '',
+    industry: '',
+    bizCategory: '',
+    telephoneHead: '',
+    telephoneMid: '',
+    telephoneTail: '',
+    company: '',
+    department: '',
+    position: '',
+};
 
 let fixedFilters = defaultFilters;
 
 const EmployeeAccessListTable = () => {
     const [recordsData, setRecordsData] = useState<UserInfo[]>();
-    const [userDetail, setUserDetail] = useState<UserInfoDetail | null>(null);
+    // const [userDetail, setUserDetail] = useState<UserInfoDetail | null>(null);
     const [auths, setAuths] = useState<AuthInfo[]>([]);
     const [modal3, setModal3] = useState(false);
     const [checkboxState, setCheckboxState] = useState<{ [key: string]: { checked: boolean; name?: string } }>({});
@@ -31,7 +48,7 @@ const EmployeeAccessListTable = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const pageSize = 10; // Number of rows per page
     const [search, setSearch] = useState('');
-    
+
     const [DetailPage, setDetailPage] = useState(1);
     const [DetailTotalRecords, setDetailTotalRecords] = useState(0);
     const [DeleteAuths, setDeleteAuths] = useState<number[]>([]);
@@ -41,9 +58,18 @@ const EmployeeAccessListTable = () => {
     const [tooltipAuthNames, setTooltipAuthNames] = useState<{ [key: string]: ManagerAuth[] }>({});
 
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(true);
     const [filters, setFilters] = useState(defaultFilters);
+    const [formData, setFormData] = useState<UserInfoDetail>(defaultData);
+    const cols = [{ accessor: 'auth_name', title: '권한명' }];
 
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+
+    const {} = useForm<DetailEmployeeAccessType>({
+        resolver: zodResolver(DetailEmployeeAccessSchema),
+        defaultValues: defaultData,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
 
     const TooltipContent = ({ managerAuths }: { managerAuths: ManagerAuth[] }) => (
         <div className="flex flex-col gap-1 bg-white p-2 text-sm text-black">
@@ -70,20 +96,13 @@ const EmployeeAccessListTable = () => {
         };
 
         try {
-            const response = await postUserInfos(requestData, page - 1, pageSize); // Giữ nguyên 0-indexed
-            console.log('API Response:', response); // Kiểm tra API trả về gì
-
+            const response = await postUserInfos(requestData, page - 1, pageSize);
             setRecordsData(response.content);
-            setTotalRecords(response.totalElements); // Đảm bảo totalRecords được cập nhật đúng
-            console.log('Total Records:', response.totalElements); // Debug số bản ghi tổng
+            setTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error fetching user data:', error);
         }
     };
-
-    const cols = [{ accessor: 'auth_name', title: '권한명' }];
-
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const fetchAuths = async (page: number = DetailPage, searchType = searchtype, keyword = search) => {
         if (keyword === null) {
@@ -104,21 +123,10 @@ const EmployeeAccessListTable = () => {
         }
     };
 
-    useEffect(() => {
-        fetchAuths(DetailPage, searchtype, search);
-        console.log('DetailPage', DetailPage);
-        console.log('DetailTotalRecords', DetailTotalRecords);
-        console.log('auths', auths);
-    }, [DetailPage]);
-
-    useEffect(() => {
-        fetchUserData(currentPage);
-    }, [currentPage]);
-
     const fetchDetail = async (loginId: string) => {
         try {
             const response = await postUserInfoDetail({ loginId });
-            setUserDetail(response);
+            setFormData(response);
         } catch (err) {
             console.error(err);
         }
@@ -130,6 +138,14 @@ const EmployeeAccessListTable = () => {
             console.error(err);
         }
     };
+
+    useEffect(() => {
+        fetchAuths(DetailPage, searchtype, search);
+    }, [DetailPage]);
+
+    useEffect(() => {
+        fetchUserData(currentPage);
+    }, [currentPage]);
 
     const handleOpenDetail = async (loginId: string) => {
         setDetailPage(1);
@@ -151,12 +167,12 @@ const EmployeeAccessListTable = () => {
         // Exclude items from CreateAuths in DeleteAuths
         const filteredDeleteAuths = DeleteAuths.filter((authId) => !CreateAuths.includes(authId));
 
-        if (filteredDeleteAuths.length > 0 && userDetail?.loginId) {
-            await postDeleteManagerAuths({ targetLoginId: userDetail.loginId, authIds: filteredDeleteAuths });
+        if (filteredDeleteAuths.length > 0 && formData?.loginId) {
+            await postDeleteManagerAuths({ targetLoginId: formData.loginId, authIds: filteredDeleteAuths });
         }
 
-        if (CreateAuths.length > 0 && userDetail?.loginId) {
-            await postCreateManagerAuths({ targetLoginId: userDetail.loginId, authIds: CreateAuths });
+        if (CreateAuths.length > 0 && formData?.loginId) {
+            await postCreateManagerAuths({ targetLoginId: formData.loginId, authIds: CreateAuths });
         }
 
         setModal3(false);
@@ -198,7 +214,7 @@ const EmployeeAccessListTable = () => {
                 .map(([authId, { name }]) => ({
                     authId: parseInt(authId),
                     authName: name || '', // name이 undefined일 경우 빈 문자열로 처리
-                    checked: true
+                    checked: true,
                 }));
             setManageAuths2(updatedManageAuths2);
         }
@@ -235,64 +251,14 @@ const EmployeeAccessListTable = () => {
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-4 flex flex-wrap gap-4">
-                    <button
-                        type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
-                        onClick={() => setShowFilters(!showFilters)}
-                    >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                        </svg>
-                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                    </button>
-
-                    {showFilters && (
-                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">이름</label>
-                                    <input
-                                        type="text"
-                                        className="form-input flex-1"
-                                        value={filters.keyword}
-                                        onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-                                        onKeyPress={handleKeyPress}
-                                        placeholder="이름 검색어 입력"
-                                    />
-                                </div>
-
-                                <div className="flex justify-end gap-2 mt-4">
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline-danger"
-                                        onClick={resetFilters}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        초기화
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-primary"
-                                        onClick={handleSearch}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                        검색
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                    <TextFilter label="이름" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="이름 검색어 입력" onKeyPress={handleKeyPress} />
+                </SearchFilter>
 
                 {/* <h5 className="mb-5 text-lg font-semibold dark:text-white-light">
                     직원 권한 관리 <span className="text-red-500">(TTA 직원 목록)</span>
                 </h5> */}
-                
+
                 <div className="datatables">
                     <DataTable<UserInfo>
                         highlightOnHover
@@ -312,17 +278,17 @@ const EmployeeAccessListTable = () => {
                                 width: 100,
                                 textAlign: 'center',
                             },
-                            { 
-                                accessor: 'name', 
-                                title: '이름', 
+                            {
+                                accessor: 'name',
+                                title: '이름',
                                 width: 100,
-                                textAlign: 'center'
+                                textAlign: 'center',
                             },
-                            { 
-                                accessor: 'department', 
-                                title: '소속', 
+                            {
+                                accessor: 'department',
+                                title: '소속',
                                 width: 100,
-                                textAlign: 'center'
+                                textAlign: 'center',
                             },
                             {
                                 accessor: 'position',
@@ -340,10 +306,7 @@ const EmployeeAccessListTable = () => {
                                         }}
                                     >
                                         <span>
-                                            <button
-                                                onClick={() => handleOpenDetail(record.loginId)}
-                                                className="block mx-auto text-blue-500 underline"
-                                            >
+                                            <button onClick={() => handleOpenDetail(record.loginId)} className="mx-auto block text-blue-500 underline">
                                                 {record.position}
                                             </button>
                                         </span>
@@ -365,7 +328,7 @@ const EmployeeAccessListTable = () => {
                                 else if (control === 'last') setCurrentPage(Math.ceil(totalRecords / pageSize));
                                 else if (control === 'previous') setCurrentPage(currentPage - 1);
                                 else if (control === 'next') setCurrentPage(currentPage + 1);
-                            }
+                            },
                         })}
                     />
                 </div>
@@ -404,37 +367,10 @@ const EmployeeAccessListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
                                         <>
                                             <div>
-                                                <div className="mb-8 grid grid-cols-5 gap-px bg-gray-200">
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">회원 ID</div>
-                                                    <div className="col-span-4 border-r border-t bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="sitename"
-                                                            value={userDetail?.loginId}
-                                                            readOnly
-                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
-                                                        />
-                                                    </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">성명</div>
-                                                    <div className="col-span-4 border-r border-t bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="sitename"
-                                                            value={userDetail?.username}
-                                                            readOnly
-                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
-                                                        />
-                                                    </div>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">부서</div>
-                                                    <div className="col-span-4 border-b border-r border-t bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="sitename"
-                                                            value={userDetail?.department}
-                                                            readOnly
-                                                            className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
-                                                        />
-                                                    </div>
+                                                <div className="p-5">
+                                                    <FormField.Input label="회원 ID" id="title" value={formData.loginId} className="pointer-events-none" required maxLength={100} />
+                                                    <FormField.Input label="성명" id="username" value={formData.username} className="pointer-events-none" required maxLength={100} />
+                                                    <FormField.Input label="부서" id="department" value={formData.department} className="pointer-events-none" required maxLength={100} />
                                                 </div>
                                                 <div className="mt-4">
                                                     <h2 className="mb-2 font-semibold">선택된 권한</h2>
@@ -454,8 +390,8 @@ const EmployeeAccessListTable = () => {
                                                     </div>
                                                 </div>
                                                 <h5 className="text-md mb-5 font-semibold dark:text-white-light">권한 추가</h5>
-                                                <div className="w-full mb-4">
-                                                    <div className="flex">
+                                                <div className="mb-4 w-full">
+                                                    <div className="flex gap-4">
                                                         <input
                                                             type="text"
                                                             className="form-input rounded-md"
@@ -472,20 +408,20 @@ const EmployeeAccessListTable = () => {
 
                                                         <button
                                                             type="button"
-                                                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
+                                                            className="btn btn-outline-primary text-nowrap rounded-md bg-blue-500 text-white"
                                                             onClick={() => {
                                                                 setDetailPage(1);
                                                                 fetchAuths(1, searchtype, search);
                                                             }}
                                                         >
-                                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                                             </svg>
                                                             검색
                                                         </button>
                                                     </div>
                                                 </div>
-                                                
+
                                                 <div className="datatables">
                                                     <DataTable<AuthInfo>
                                                         className="table-hover whitespace-nowrap"
@@ -496,25 +432,25 @@ const EmployeeAccessListTable = () => {
                                                         records={auths}
                                                         noRecordsText="등록된 데이터가 없습니다."
                                                         columns={[
-                                                            { 
-                                                                accessor: 'authName', 
-                                                                title: '권한명', 
+                                                            {
+                                                                accessor: 'authName',
+                                                                title: '권한명',
                                                                 width: 100,
-                                                                textAlign: 'center' 
+                                                                textAlign: 'center',
                                                             },
-                                                            { 
-                                                                accessor: 'createdDate', 
-                                                                title: '등록일', 
+                                                            {
+                                                                accessor: 'createdDate',
+                                                                title: '등록일',
                                                                 width: 75,
                                                                 textAlign: 'center',
-                                                                render: (row) => row.createdDate?.split('T')[0].split(' ')[0] 
+                                                                render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
                                                             },
-                                                            { 
-                                                                accessor: 'updatedDate', 
-                                                                title: '수정일', 
+                                                            {
+                                                                accessor: 'updatedDate',
+                                                                title: '수정일',
                                                                 width: 75,
                                                                 textAlign: 'center',
-                                                                render: (row) => row.updatedDate?.split('T')[0].split(' ')[0] 
+                                                                render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
                                                             },
                                                             {
                                                                 accessor: 'permissions',
@@ -563,12 +499,12 @@ const EmployeeAccessListTable = () => {
                                                                 else if (control === 'last') setDetailPage(Math.ceil(DetailTotalRecords / pageSize));
                                                                 else if (control === 'previous') setDetailPage(DetailPage - 1);
                                                                 else if (control === 'next') setDetailPage(DetailPage + 1);
-                                                            }
+                                                            },
                                                         })}
                                                     />
                                                 </div>
                                             </div>
-                                            <div className='mt-4 flex items-center justify-center gap-2'>
+                                            <div className="mt-4 flex items-center justify-center gap-2">
                                                 <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleEditPermission()}>
                                                     수정
                                                 </button>

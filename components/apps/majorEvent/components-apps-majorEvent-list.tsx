@@ -7,7 +7,7 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import IconArrowBackward from '@/components/icon/icon-arrow-backward';
 import { useApiPortals } from '@/services/portals';
-import { UpdateCmsScheduleSiteFlagSchema, UpdateCmsScheduleSiteFlagType, UpdateCmsStdScheduleSchema, UpdateCmsStdScheduleType } from '@/types/apps/majorEvent/schema';
+import { UpdateCmsScheduleSiteFlagSchema, UpdateCmsScheduleSiteFlagType } from '@/types/apps/majorEvent/schema';
 import { StdScheduleRequest, StdSchedulesRequest, UpdateStdScheduleRequest, UpdateStdScheduleSiteRequest } from '@/types/parameters';
 import { StdSchedule, StdScheduleResponse, StdScheduleSite, StdScheduleSiteResponse } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
@@ -66,14 +66,13 @@ const MajorEventListTable = () => {
 
     const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
-    const [editmode, setEditmode] = useState(false);
 
     const {
         handleSubmit,
         formState: { errors },
         setValue,
-    } = useForm<UpdateCmsStdScheduleType | UpdateCmsScheduleSiteFlagType>({
-        resolver: zodResolver(editmode ? (UpdateCmsScheduleSiteFlagSchema as any) : (UpdateCmsStdScheduleSchema as any)),
+    } = useForm<UpdateCmsScheduleSiteFlagType>({
+        resolver: zodResolver(UpdateCmsScheduleSiteFlagSchema),
         defaultValues: defaultValue,
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
@@ -116,7 +115,6 @@ const MajorEventListTable = () => {
     };
 
     const openDetailFlag = async (showFlagId: number) => {
-        setEditmode(true);
         setModal3(true);
         try {
             const data = await postGetStdScheduleSite({ showFlagId });
@@ -318,7 +316,7 @@ const MajorEventListTable = () => {
             textAlign: 'center',
         },
         {
-            accessor: 'title',
+            accessor: 'eventPeriod',
             title: '행사기간',
             width: 250,
             textAlign: 'center',
