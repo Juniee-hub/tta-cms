@@ -1,22 +1,11 @@
 import { z } from 'zod';
 
-export const CreateManagerAuthSchema = z.object({
-    targetLoginId: z.string()
-        .min(1, "관리자 로그인 ID는 필수 입력 항목입니다")
-        .max(100, "관리자 로그인 ID는 1 ~ 100자 까지 가능합니다"),
-    
-    authIds: z.array(z.number())
-        .min(1, "추가할 권한을 선택해주세요")
+export const DetailEmployeeAccessSchema = z.object({
+    loginId: z.string().min(1, { message: '관리자 로그인 ID는 필수 입력 항목입니다' }).max(100, { message: '관리자 로그인 ID는 1 ~ 100자 까지 가능합니다' }),
+
+    username: z.string().min(1, { message: '사용자 이름은 필수 입력 항목입니다' }).max(50, { message: '사용자 이름은 최대 50자까지 가능합니다' }),
+
+    department: z.string().min(1, { message: '최소한 하나의 부서를 선택해야 합니다' }),
 });
 
-export const DeleteManagerAuthSchema = z.object({
-    targetLoginId: z.string()
-        .min(1, "관리자 로그인 ID는 필수 입력 항목입니다")
-        .max(100, "관리자 로그인 ID는 1 ~ 100자 까지 가능합니다"),
-    
-    authIds: z.array(z.number())
-        .min(1, "삭제할 권한을 선택해주세요")
-});
-
-export type CreateManagerAuthType = z.infer<typeof CreateManagerAuthSchema>;
-export type DeleteManagerAuthType = z.infer<typeof DeleteManagerAuthSchema>; 
+export type DetailEmployeeAccessType = z.infer<typeof DetailEmployeeAccessSchema>;

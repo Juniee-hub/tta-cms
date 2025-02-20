@@ -6,8 +6,9 @@ import { FormField } from '@/components/common/form/FormField';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import IconArrowBackward from '@/components/icon/icon-arrow-backward';
+import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/portals';
-import { UpdateCmsScheduleSiteFlagSchema, UpdateCmsScheduleSiteFlagType, UpdateCmsStdScheduleSchema, UpdateCmsStdScheduleType } from '@/types/apps/majorEvent/schema';
+import { UpdateCmsScheduleSiteFlagSchema, UpdateCmsScheduleSiteFlagType } from '@/types/apps/majorEvent/schema';
 import { StdScheduleRequest, StdSchedulesRequest, UpdateStdScheduleRequest, UpdateStdScheduleSiteRequest } from '@/types/parameters';
 import { StdSchedule, StdScheduleResponse, StdScheduleSite, StdScheduleSiteResponse } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
@@ -53,27 +54,24 @@ const MajorEventListTable = () => {
     const [modal3, setModal3] = useState(false);
     const [siteCodeIdItem, setSiteCodeIdItem] = useState<number>(0);
     const [stdScheduleIdItem, setStdScheduleIdItem] = useState<number>(0);
-
     const [stdScheduleSites, setStdScheduleSites] = useState<StdScheduleSite[]>([]);
     const [stdSchedules, setStdSchedules] = useState<StdSchedule[]>([]);
 
     const { postGetStdScheduleSites, postGetStdScheduleSite, postUpdateStdScheduleSite, postGetStdSchedules, postGetStdSchedule, postUpdateStdSchedule } = useApiPortals();
 
     const [search, setSearch] = useState('');
-
     const [formData, setFormData] = useState<StdScheduleSiteResponse>(defaultValue);
     const [formDataSchedule, setFormDataSchedule] = useState<StdScheduleResponse>(defaultValueSchedule);
-
     const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
-    const [editmode, setEditmode] = useState(false);
+    const [modalCheck, setModalCheck] = useState(false);
 
     const {
         handleSubmit,
         formState: { errors },
         setValue,
-    } = useForm<UpdateCmsStdScheduleType | UpdateCmsScheduleSiteFlagType>({
-        resolver: zodResolver(editmode ? (UpdateCmsScheduleSiteFlagSchema as any) : (UpdateCmsStdScheduleSchema as any)),
+    } = useForm<UpdateCmsScheduleSiteFlagType>({
+        resolver: zodResolver(UpdateCmsScheduleSiteFlagSchema),
         defaultValues: defaultValue,
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
@@ -116,7 +114,6 @@ const MajorEventListTable = () => {
     };
 
     const openDetailFlag = async (showFlagId: number) => {
-        setEditmode(true);
         setModal3(true);
         try {
             const data = await postGetStdScheduleSite({ showFlagId });
@@ -318,7 +315,7 @@ const MajorEventListTable = () => {
             textAlign: 'center',
         },
         {
-            accessor: 'title',
+            accessor: 'eventPeriod',
             title: '행사기간',
             width: 250,
             textAlign: 'center',
@@ -403,7 +400,7 @@ const MajorEventListTable = () => {
                                                 </form>
                                             </div>
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleUpdateFlag}>
+                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
                                                     수정
                                                 </button>
                                                 <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
@@ -532,7 +529,7 @@ const MajorEventListTable = () => {
                                         <FormField.TextArea label="구분" id="title" value={formDataSchedule.summary} readOnly required maxLength={100} />
                                     </div>
                                     <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={updateStdSchedule}>
+                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
                                             수정
                                         </button>
                                         <button
@@ -545,6 +542,60 @@ const MajorEventListTable = () => {
                                         >
                                             목록
                                         </button>
+                                    </div>
+                                </Dialog.Panel>
+                            </Transition.Child>
+                        </div>
+                    </div>
+                </Dialog>
+            </Transition>
+            <Transition appear show={modalCheck} as={Fragment}>
+                <Dialog as="div" open={modalCheck} onClose={() => setModalCheck(false)}>
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
+                        <div className="fixed inset-0" />
+                    </Transition.Child>
+                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                        <div className="flex min-h-screen items-center justify-center px-4">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
+                            >
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                    <button
+                                        type="button"
+                                        onClick={() => setModalCheck(false)}
+                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                    >
+                                        <IconX />
+                                    </button>
+                                    <div className="bg-[#fbfbfb] py-4 text-center text-xl font-bold dark:bg-[#121c2c]">수정을 진행하시겠습니까?</div>
+                                    <div className="p-5">
+                                        <p className="text-center">정말로 진행하시겠습니까?</p>
+                                        <div className="mt-8 flex items-center justify-center">
+                                            <button
+                                                type="button"
+                                                className="btn btn-primary ltr:ml-4 rtl:mr-4"
+                                                onClick={() => {
+                                                    if (modal3) {
+                                                        handleUpdateFlag();
+                                                        setModalCheck(false);
+                                                    } else if (modal1) {
+                                                        updateStdSchedule();
+                                                        setModalCheck(false);
+                                                    }
+                                                }}
+                                            >
+                                                확인
+                                            </button>
+                                            <button type="button" className="btn btn-outline-danger ltr:ml-2 rtl:mr-2" onClick={() => setModalCheck(false)}>
+                                                취소
+                                            </button>
+                                        </div>
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
