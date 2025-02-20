@@ -1,26 +1,19 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
+import { CreateFormButton, ListFormButton } from '@/components/common/button/form';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import CheckModal from '@/components/common/modal/check-modal';
+import SearchFilter from '@/components/common/search/search-form';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
-import { IRootState } from '@/store';
+import { CreateUserInfoAuditLogSchema, CreateUserInfoAuditLogType } from '@/types/apps/memberManager/schema';
 import { UserInfo, UserInfoDetail } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
-import { DataTable, DataTableColumn } from 'mantine-datatable';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
-import SearchFilter from '@/components/common/search/search-form';
-import DataTableWrapper from '@/components/common/datatable/data-table';
-import RegisterButton from '@/components/common/datatable/register-button';
-import { TextFilter } from '@/components/common/search/text-filter';
-import { EditButton, DeleteButton } from '@/components/common/datatable/button';
-import { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton } from '@/components/common/button/form';
-import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
-import DatePicker from '@/components/common/datepicker/date-picker';
-import CheckModal from '@/components/common/modal/check-modal';
-import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
-
+import { useForm } from 'react-hook-form';
 
 const cols = [
     { accessor: 'name', title: '이름' },
@@ -29,9 +22,7 @@ const cols = [
     { accessor: 'active_flag', title: '활성화 여부' },
 ];
 
-const taskTypeList = [
-    { accessor: '조회', title: '조회' },
-]
+const taskTypeList = [{ accessor: '조회', title: '조회' }];
 
 const defaultValue = {
     purpose: '',
@@ -48,23 +39,12 @@ const defaultFilters = {
 let fixedFilters = defaultFilters;
 
 const MemberManagerListTable = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
+    // const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [modal2, setModal2] = useState(false);
     const [showDetailTable, setShowDetailTable] = useState(false);
-    const [search, setSearch] = useState('');
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [editmode, setEditmode] = useState(false);
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(true);
     const [filters, setFilters] = useState(defaultFilters);
-
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
 
     const { toast } = useToast();
     const { postUserInfos, postUserInfoDetail, postMaskedUserInfo, postUserInfoAuditLog } = useApiPortals();
@@ -75,8 +55,20 @@ const MemberManagerListTable = () => {
     const pageSize = 20; // Number of rows per page
 
     const [formData, setFormData] = useState(defaultValue);
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<CreateUserInfoAuditLogType>({
+        resolver: zodResolver(CreateUserInfoAuditLogSchema),
+        defaultValues: defaultValue,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
 
     const fetchUserData = async (page: number) => {
         const requestData = {
@@ -90,12 +82,18 @@ const MemberManagerListTable = () => {
         setTotalRecords(response.totalElements);
     };
 
-
     const handleOpenUserDetail = async (loginId: string | undefined) => {
         try {
             if (!loginId) return;
             const response = await postUserInfoDetail({ loginId });
-            setUserDetail(response);
+            if (response) {
+                setEditmode(true);
+                setUserDetail(response);
+            } else {
+                toast({
+                    title: 'None info user',
+                });
+            }
         } catch (error) {
             console.error('Error fetching user detail:', error);
         }
@@ -118,7 +116,6 @@ const MemberManagerListTable = () => {
     };
 
     const handleRegisterAuditLog = async () => {
-
         const requestData = {
             purpose: formData.purpose,
             taskUserIp: window.location.hostname,
@@ -129,15 +126,17 @@ const MemberManagerListTable = () => {
 
         try {
             await postUserInfoAuditLog(requestData);
+            handleOpenUserDetail(userDetail?.loginId);
             toast({
                 title: 'Audit log registered',
             });
             setModal2(false);
             setFormData(defaultValue);
-            setEditmode(true);
+            reset(defaultValue);
         } catch (error) {
             console.error('Error registering audit log:', error);
         }
+        setIsCreateModalOpen(false);
     };
 
     const handleClose = () => {
@@ -156,6 +155,10 @@ const MemberManagerListTable = () => {
         setCurrentPage(1);
         fetchUserData(1);
     };
+
+    const onSubmit = handleSubmit(async () => {
+        setIsCreateModalOpen(true);
+    });
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {
@@ -237,11 +240,7 @@ const MemberManagerListTable = () => {
 
     return (
         <div className="panel mt-6">
-            <SearchFilter
-                onSearch={handleSearch}
-                onReset={resetFilters}
-                initialFilters={defaultFilters}
-            >
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                 <SearchConditionFilter
                     searchType={filters.searchType}
                     keyword={filters.keyword}
@@ -252,30 +251,18 @@ const MemberManagerListTable = () => {
                 />
             </SearchFilter>
 
-            <DataTableWrapper
-                data={users}
-                columns={columns as any}
-                paginationBool={true}
-                totalRecords={totalRecords}
-                page={currentPage}
-                pageSize={pageSize}
-                onPageChange={setCurrentPage}
-            />
+            <DataTableWrapper data={users} columns={columns as any} paginationBool={true} totalRecords={totalRecords} page={currentPage} pageSize={pageSize} onPageChange={setCurrentPage} />
 
             <Transition appear show={showDetailTable} as={Fragment}>
-                <Dialog as="div" open={showDetailTable} onClose={() => {
-                    setShowDetailTable(false);
-                    handleClose();
-                }}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                <Dialog
+                    as="div"
+                    open={showDetailTable}
+                    onClose={() => {
+                        setShowDetailTable(false);
+                        handleClose();
+                    }}
+                >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
@@ -295,18 +282,23 @@ const MemberManagerListTable = () => {
                                         <h2 className="mb-4 text-lg font-semibold">TTA 통합회원정보</h2>
                                         <div className="grid grid-cols-8 gap-4 rounded bg-[#dde7ee] p-6">
                                             <label className="flex items-center">회원ID</label>
-                                            <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" defaultValue={userDetail?.loginId} readOnly />
+                                            <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2 text-gray-400 outline-none" defaultValue={userDetail?.loginId} readOnly />
 
                                             <label className="flex items-center">성명</label>
-                                            <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" defaultValue={userDetail?.username} readOnly />
+                                            <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2 text-gray-400 outline-none" defaultValue={userDetail?.username} readOnly />
 
                                             <label className="flex items-center">이메일</label>
-                                            <input type="text" className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'bg-gray-300'}`} readOnly defaultValue={userDetail?.email} />
+                                            <input
+                                                type="text"
+                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'pointer-events-none cursor-not-allowed bg-gray-300'}`}
+                                                readOnly
+                                                defaultValue={userDetail?.email}
+                                            />
 
                                             <label className="flex items-center">업종</label>
                                             <input
                                                 type="text"
-                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'bg-gray-300'}`}
+                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'pointer-events-none cursor-not-allowed bg-gray-300'}`}
                                                 readOnly
                                                 defaultValue={userDetail?.industry}
                                             />
@@ -314,7 +306,7 @@ const MemberManagerListTable = () => {
                                             <label className="flex items-center">업무분야</label>
                                             <input
                                                 type="text"
-                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'bg-gray-300'}`}
+                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'pointer-events-none cursor-not-allowed bg-gray-300'}`}
                                                 readOnly
                                                 defaultValue={userDetail?.bizCategory}
                                             />
@@ -328,18 +320,18 @@ const MemberManagerListTable = () => {
                                             <label className="flex items-center">연락처</label>
                                             <input
                                                 type="text"
-                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'bg-gray-300'}`}
+                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'pointer-events-none cursor-not-allowed bg-gray-300'}`}
                                                 readOnly
                                                 value={userDetail?.telephoneHead ? `${userDetail?.telephoneHead} - ${userDetail?.telephoneMid} - ${userDetail?.telephoneTail}` : ''}
                                             />
 
                                             <label className="flex items-center">소속</label>
-                                            <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2" defaultValue={userDetail?.company} readOnly />
+                                            <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2 text-gray-400 outline-none" defaultValue={userDetail?.company} readOnly />
 
                                             <label className="flex items-center">부서</label>
                                             <input
                                                 type="text"
-                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'bg-gray-300'}`}
+                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'pointer-events-none cursor-not-allowed bg-gray-300'}`}
                                                 readOnly
                                                 defaultValue={userDetail?.department}
                                             />
@@ -347,7 +339,7 @@ const MemberManagerListTable = () => {
                                             <label className="flex items-center">직위</label>
                                             <input
                                                 type="text"
-                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'bg-gray-300'}`}
+                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'pointer-events-none cursor-not-allowed bg-gray-300'}`}
                                                 readOnly
                                                 defaultValue={userDetail?.position}
                                             />
@@ -356,15 +348,12 @@ const MemberManagerListTable = () => {
 
                                     <div className="flex justify-end">
                                         <div className="flex items-end justify-center gap-4">
-                                            <CreateFormButton
-                                                onClick={handleOpenAuditLog}
-                                                text="마스킹 해제"
-                                            />
+                                            <CreateFormButton onClick={handleOpenAuditLog} text="마스킹 해제" />
                                         </div>
                                     </div>
-                                    
-                                    <div className="flex justify-center gap-2 mt-4">
-                                        <ListFormButton type="button" onClick={handleClose}/>
+
+                                    <div className="mt-4 flex justify-center gap-2">
+                                        <ListFormButton type="button" onClick={handleClose} />
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
@@ -381,15 +370,7 @@ const MemberManagerListTable = () => {
                         setModal2(false);
                     }}
                 >
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
@@ -404,53 +385,57 @@ const MemberManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-md overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <div className="flex items-center justify-center bg-[#fbfbfb] py-12 dark:bg-[#121c2c]">
-                                        <h5 className="text-center text-lg font-bold">개인정보 열람 사유 입력</h5>
-                                    </div>
-                                    <div className="grid h-40 grid-cols-12 gap-px rounded-md border border-gray-300">
-                                        <div className="col-span-2 flex items-center justify-center border-r bg-gray-100 p-2 text-center text-sm font-semibold">작업유형</div>
-                                        <div className="col-span-10 bg-white p-2">
-                                            <select
-                                                name="taskType"
-                                                className="w-full rounded border p-2 focus:outline-none"
-                                                value={formData.taskType}
-                                                onChange={(e) => setFormData({ ...formData, taskType: e.target.value })}
-                                            >
-                                                {taskTypeList.map((type) => (
-                                                    <option key={type.accessor} value={type.accessor}>
-                                                        {type.title}
-                                                    </option>
-                                                ))}
-                                            </select>
+                                    <form onSubmit={onSubmit}>
+                                        <div className="flex items-center justify-center bg-[#fbfbfb] py-12 dark:bg-[#121c2c]">
+                                            <h5 className="text-center text-lg font-bold">개인정보 열람 사유 입력</h5>
                                         </div>
-                                        <div className="col-span-2 flex items-center justify-center border-r bg-gray-100 p-2 text-center text-sm font-semibold">열람사유</div>
-                                        <div className="col-span-10 bg-white p-2">
-                                            <textarea
-                                                name="purpose"
-                                                placeholder="텍스트 입력"
-                                                className="h-full w-full resize-none rounded border p-2 focus:outline-none"
-                                                value={formData.purpose}
-                                                onChange={(e) => setFormData({ ...formData, purpose: e.target.value })}
-                                            />
+                                        <div className="grid h-40 grid-cols-12 gap-px rounded-md border border-gray-300">
+                                            <div className="col-span-2 flex items-center justify-center border-r bg-gray-100 p-2 text-center text-sm font-semibold">작업유형</div>
+                                            <div className="col-span-10 bg-white p-2">
+                                                <select
+                                                    className={`w-full rounded border p-2 focus:outline-none ${errors.taskType?.message ? 'border-red-500' : ''}`}
+                                                    value={formData.taskType}
+                                                    {...register('taskType', { required: true })}
+                                                    onChange={(e) => {
+                                                        setFormData({ ...formData, taskType: e.target.value });
+                                                        setValue('taskType', e.target.value);
+                                                    }}
+                                                >
+                                                    {taskTypeList.map((type) => (
+                                                        <option key={type.accessor} value={type.accessor}>
+                                                            {type.title}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                                {errors && <span className="whitespace-nowrap text-sm text-red-500">{errors.taskType?.message}</span>}
+                                            </div>
+                                            <div className="col-span-2 flex items-center justify-center border-r bg-gray-100 p-2 text-center text-sm font-semibold">열람사유</div>
+                                            <div className="col-span-10 bg-white p-2">
+                                                <textarea
+                                                    {...register('purpose', { required: true })}
+                                                    placeholder="텍스트 입력"
+                                                    className="h-full w-full resize-none rounded border p-2 focus:outline-none"
+                                                    value={formData.purpose}
+                                                    onChange={(e) => {
+                                                        setFormData({ ...formData, purpose: e.target.value });
+                                                        setValue('purpose', e.target.value);
+                                                    }}
+                                                />
+                                                {errors && <span className="whitespace-nowrap text-sm text-red-500">{errors.purpose?.message}</span>}
+                                            </div>
                                         </div>
-                                    </div>
 
-                                    <div className="my-10 flex items-center justify-center pr-2">
-                                        <CreateFormButton
-                                            onClick={() => {
-                                                handleRegisterAuditLog();
-                                                handleOpenUserDetail(userDetail?.loginId);
-                                            }}
-                                            text="저장"
-                                        />
-                                    </div>
+                                        <div className="my-10 flex items-center justify-center pr-2">
+                                            <CreateFormButton type="submit" text="저장" />
+                                        </div>
+                                    </form>
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
                     </div>
                 </Dialog>
             </Transition>
-
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleRegisterAuditLog} type="create" />
         </div>
     );
 };

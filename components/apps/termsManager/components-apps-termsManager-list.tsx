@@ -1,28 +1,22 @@
 'use client';
 
+import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
+import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { useApiPortals } from '@/services/portals';
-import { IRootState } from '@/store';
 import { CreatePrivacyPolicySchema, UpdatePrivacyPolicySchema } from '@/types/apps/termsManager/schema';
 import { PrivacyRequest, PrivacysRequest } from '@/types/parameters';
-import { PrivacyPolicy, PrivacyResponse } from '@/types/portals/types';
+import { PrivacyPolicy } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { DEXT5Editor } from 'dext5editor-react';
-import sortBy from 'lodash/sortBy';
-import { DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
+import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import 'react-quill/dist/quill.snow.css';
-import { useSelector } from 'react-redux';
 import { z } from 'zod';
-
-const rowData = [
-    { turn: 2, title: '개인정보 수집 및 이용 동의', modificationDate: '2024.10.10', registrationDate: '2024.07.21' },
-    { turn: 1, title: '개인정보 활용 동의', modificationDate: '2024.10.10', registrationDate: '2024.07.21' },
-];
 
 const defaultValue = {
     privacyPolicyId: 0,
@@ -40,53 +34,32 @@ const defaultValue = {
 
 const defaultFilters = {
     title: '',
-}
+};
 
 // 필터에 검색어 입력만하고, 페이지 변경 시 문제가 생김 --> 고정 필터 추가
 let fixedFilters = defaultFilters;
 
 const TermsManagerListTable = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
-    const cols = [
-        // { accessor: 'turn', title: '순번' },
-        { accessor: 'title', title: '제목' },
-        // { accessor: 'modificationDate', title: '수정일' },
-        // { accessor: 'registrationDate', title: '등록일' },
-    ];
+    // const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
+
     // show/hide
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+    const [pageSize] = useState(PAGE_SIZES[0]);
     const [totalRecords, setTotalRecords] = useState(0);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'id'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
     const [showEditForm, setShowEditForm] = useState(false);
-    const [selectedRow, setSelectedRow] = useState<PrivacyResponse>();
     const [modal3, setModal3] = useState(false);
     const [privacys, setPrivacys] = useState<PrivacyPolicy[]>([]);
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
-    const [search, setSearch] = useState('');
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
-
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
+    const [searchtype, setSearchType] = useState<any>('title');
 
     const [formData, setFormData] = useState(defaultValue);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const { postGetPrivacys, postGetPrivacy, postUpdatePrivacy, postCreatePrivacy } = useApiPortals();
-
-    const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(true);
     const [filters, setFilters] = useState(defaultFilters);
+
+    // 확인 모달 상태 추가
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
 
     const validateForm = (schema, data) => {
         try {
@@ -105,7 +78,7 @@ const TermsManagerListTable = () => {
             return false;
         }
     };
-    
+
     const handleSearch = () => {
         fixedFilters = {
             title: filters.title,
@@ -125,11 +98,10 @@ const TermsManagerListTable = () => {
     const resetFilters = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
-        setResetfilters(true);
         setPage(1);
     };
 
-    const fetchPrivacys = async (searchType = searchtype, keyword = search, currentPage = page) => {
+    const fetchPrivacys = async (searchType = searchtype, keyword = '', currentPage = page) => {
         if (keyword === null) {
             setSearchType(null);
         }
@@ -151,13 +123,8 @@ const TermsManagerListTable = () => {
     };
 
     useEffect(() => {
-        if (resetfilters) {
-            fetchPrivacys(searchtype, search, page);
-            setResetfilters(false);
-        } else {
-            fetchPrivacys(searchtype, search, page);
-        }
-    }, [page, resetfilters]);
+        fetchPrivacys(searchtype, '', page);
+    }, [page]);
 
     const handleRowClick = async (privacyPolicyId: number) => {
         const requestData: PrivacyRequest = {
@@ -181,11 +148,27 @@ const TermsManagerListTable = () => {
         setFormData(defaultValue);
     };
 
+    const openCreateValidModal = () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+        const isValid = validateForm(CreatePrivacyPolicySchema, formData);
+        if (!isValid) return;
+
+        setIsCreateModalOpen(true);
+    };
+
+    const openEditValidModal = () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+        const isValid = validateForm(UpdatePrivacyPolicySchema, formData);
+        if (!isValid) return;
+
+        setIsUpdateModalOpen(true);
+    };
+
     const handleCreatePrivacy = async () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
-        const isValid = validateForm(CreatePrivacyPolicySchema, formData)
-        if (!isValid) return;
 
         const requestData = {
             siteCodeId: formData.siteCodeId,
@@ -204,13 +187,14 @@ const TermsManagerListTable = () => {
         } catch (error) {
             console.error('Error creating privacy policy:', error);
         }
+
+        setIsCreateModalOpen(false);
     };
 
     const handleUpdatePrivacy = async () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
-        const isValid = validateForm(UpdatePrivacyPolicySchema, formData)
-        if (!isValid) return;
+
         const requestData = {
             privacyPolicyId: formData.privacyPolicyId,
             title: formData.title,
@@ -228,36 +212,9 @@ const TermsManagerListTable = () => {
         } catch (error) {
             console.error('Error updating privacy policy:', error);
         }
+
+        setIsUpdateModalOpen(false);
     };
-
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
-
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
-
-    useEffect(() => {
-        setInitialRecords(() => {
-            return rowData.filter((item) => {
-                return (
-                    item.turn.toString().includes(search.toLowerCase()) ||
-                    item.title.toLowerCase().includes(search.toLowerCase()) ||
-                    item.modificationDate.toLowerCase().includes(search.toLowerCase()) ||
-                    item.registrationDate.toLowerCase().includes(search.toLowerCase())
-                );
-            });
-        });
-    }, [search]);
-
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
 
     const columns = [
         {
@@ -270,19 +227,15 @@ const TermsManagerListTable = () => {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
             width: 300,
-            hidden: hideCols.includes('title'),
+            // hidden: hideCols.includes('title'),
             textAlign: 'left',
-            render: (record: PrivacyPolicy) => (
-                <div className="break-words whitespace-normal text-left">
-                    {record.title}
-                </div>
-            ),
+            render: (record: PrivacyPolicy) => <div className="whitespace-normal break-words text-left">{record.title}</div>,
         },
         {
             accessor: 'createdDate',
             title: '등록일',
             width: 100,
-            hidden: hideCols.includes('createdDate'),
+            // hidden: hideCols.includes('createdDate'),
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
         },
@@ -290,7 +243,7 @@ const TermsManagerListTable = () => {
             accessor: 'updatedDate',
             title: '수정일',
             width: 100,
-            hidden: hideCols.includes('updatedDate'),
+            // hidden: hideCols.includes('updatedDate'),
             textAlign: 'center',
             render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
         },
@@ -298,7 +251,7 @@ const TermsManagerListTable = () => {
             accessor: 'edit',
             title: '관리',
             width: 100,
-            hidden: hideCols.includes('edit'),
+            // hidden: hideCols.includes('edit'),
             textAlign: 'center',
             render: (record: PrivacyPolicy) => (
                 <div className="flex justify-center">
@@ -310,31 +263,13 @@ const TermsManagerListTable = () => {
 
     return (
         <div className="panel mt-6">
-            <SearchFilter
-                onSearch={handleSearch}
-                onReset={resetFilters}
-                initialFilters={defaultFilters}
-            >
-                <TextFilter
-                    label="제목"
-                    value={filters.title}
-                    onChange={(value) => setFilters({ ...filters, title: value })}
-                    placeholder="제목 검색어 입력"
-                    onKeyPress={handleKeyPress}
-                />
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <TextFilter label="제목" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
             </SearchFilter>
 
             <RegisterButton onClick={openCreateModal} />
 
-            <DataTableWrapper
-                data={privacys}
-                columns={columns}
-                paginationBool={true}
-                totalRecords={totalRecords}
-                page={page}
-                pageSize={pageSize}
-                onPageChange={setPage}
-            />
+            <DataTableWrapper data={privacys} columns={columns} paginationBool={true} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
             <Transition appear show={modal3} as={Fragment}>
                 <Dialog
@@ -346,15 +281,7 @@ const TermsManagerListTable = () => {
                         setFormData(defaultValue);
                     }}
                 >
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
@@ -381,8 +308,7 @@ const TermsManagerListTable = () => {
                                                     placeholder="표출 우선순위"
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, displayOrder: Number(e.target.value) }))}
                                                 />
-                                                {errors.displayOrder && <p className="text-red-500 text-sm">{errors.displayOrder}</p>}
-
+                                                {errors.displayOrder && <p className="text-sm text-red-500">{errors.displayOrder}</p>}
                                             </div>
 
                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">타이틀</div>
@@ -395,7 +321,7 @@ const TermsManagerListTable = () => {
                                                     placeholder="개인정보 수집 및 이용 동의"
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                                                 />
-                                                {errors.title && <p className="text-red-500 text-sm">{errors.title}</p>}
+                                                {errors.title && <p className="text-sm text-red-500">{errors.title}</p>}
                                             </div>
 
                                             {showEditForm ? (
@@ -406,7 +332,7 @@ const TermsManagerListTable = () => {
                                                             type="text"
                                                             name="displayPeriod"
                                                             defaultValue={formData.createdDate?.split('T')[0].split(' ')[0]}
-                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
+                                                            className="h-8 w-full rounded border bg-gray-100 p-1 ps-2 focus:outline-none"
                                                             placeholder="2024. 07. 21 (단순표출)"
                                                             readOnly
                                                         />
@@ -422,7 +348,7 @@ const TermsManagerListTable = () => {
                                                             type="text"
                                                             name="displayPeriod"
                                                             defaultValue={formData.creator}
-                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
+                                                            className="h-8 w-full rounded border bg-gray-100 p-1 ps-2 focus:outline-none"
                                                             placeholder="김표준 (단순표출)"
                                                             readOnly
                                                         />
@@ -438,7 +364,7 @@ const TermsManagerListTable = () => {
                                                             type="text"
                                                             name="displayPeriod"
                                                             defaultValue={formData.updatedDate?.split('T')[0].split(' ')[0]}
-                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
+                                                            className="h-8 w-full rounded border bg-gray-100 p-1 ps-2 focus:outline-none"
                                                             placeholder="2024. 10. 10 (단순표출)"
                                                             readOnly
                                                         />
@@ -454,7 +380,7 @@ const TermsManagerListTable = () => {
                                                             type="text"
                                                             name="displayPeriod"
                                                             defaultValue={formData.updater}
-                                                            className="h-8 w-full rounded border p-1 ps-2 focus:outline-none bg-gray-100"
+                                                            className="h-8 w-full rounded border bg-gray-100 p-1 ps-2 focus:outline-none"
                                                             placeholder="김표준 (단순표출)"
                                                             readOnly
                                                         />
@@ -484,14 +410,13 @@ const TermsManagerListTable = () => {
                                                     />{' '}
                                                     표출안함
                                                 </label>
-                                                {errors.activeFlag && <p className="text-red-500 text-sm">{errors.activeFlag}</p>}
+                                                {errors.activeFlag && <p className="text-sm text-red-500">{errors.activeFlag}</p>}
                                             </div>
                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
                                             <div className="col-span-4 bg-white p-2">
-                                            {errors.content && <p className="text-red-500 text-sm">{errors.content}</p>}
-                                                <DEXT5Editor 
-                                                    id="content" 
-                                                    initData={formData.content} 
+                                                <DEXT5Editor
+                                                    id="content"
+                                                    initData={formData.content}
                                                     onEditorLoaded={(editor) => {
                                                         if (formData.content) {
                                                             editor.setBodyValue(formData.content);
@@ -502,22 +427,19 @@ const TermsManagerListTable = () => {
                                                         ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
                                                     }}
                                                 />
+                                                {errors.content && <p className="text-sm text-red-500">{errors.content}</p>}
                                             </div>
                                         </div>
 
                                         <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                            {showEditForm ? (
-                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleUpdatePrivacy}>
-                                                    수정
-                                                </button>
-                                            ) : (
-                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={handleCreatePrivacy}>
-                                                    등록
-                                                </button>
-                                            )}
-                                            <button type="button" className="btn btn-outline-dark gap-2" onClick={() => {setModal3(false); setErrors({});}}>
-                                                목록
-                                            </button>
+                                            {showEditForm ? <UpdateFormButton type="button" onClick={openEditValidModal} /> : <CreateFormButton type="button" onClick={openCreateValidModal} />}
+                                            <ListFormButton
+                                                type="button"
+                                                onClick={() => {
+                                                    setModal3(false);
+                                                    setErrors({});
+                                                }}
+                                            />
                                         </div>
                                     </div>
                                 </Dialog.Panel>
@@ -526,6 +448,12 @@ const TermsManagerListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
+
+            {/* 등록 확인 모달 */}
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreatePrivacy} type="create" />
+
+            {/* 수정 확인 모달 */}
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdatePrivacy} type="update" />
         </div>
     );
 };
