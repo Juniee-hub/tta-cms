@@ -72,8 +72,6 @@ const PersonalInfoAccessHistoryTable = () => {
         };
 
         setPage(1);
-        setSearch('');
-        setSearchType('');
         fetchUserInfoAuditLogsData();
     };
 
@@ -122,20 +120,6 @@ const PersonalInfoAccessHistoryTable = () => {
                         {showFilters && (
                             <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
                                 <div className="flex flex-col gap-4">
-                                    <div className="flex items-center">
-                                        <label className="w-32 text-sm font-medium">수행 업무</label>
-                                        <select
-                                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                            value={filters.taskType}
-                                            onChange={(e) => setFilters({ ...filters, taskType: e.target.value })}
-                                        >
-                                            {colsTaskType.map((col, i) => (
-                                                <option key={i} value={col.accessor}>
-                                                    {col.title}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
                                     <div className="flex items-center">
                                         <label className="w-32 text-sm font-medium">검색 조건</label>
                                         <select
