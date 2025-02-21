@@ -325,6 +325,12 @@ export interface VideoResponse {
     updater: string;
 }
 
+export interface VideoTypesResponse {
+    videoTypeId: number;
+    videoTypeNm: string;
+    rowNum: number;
+}
+
 export interface NoticeSiteShow {
     showFlagId: number;
     siteNameEng: string;

@@ -77,7 +77,10 @@ export type DeletePublicationType = z.infer<typeof DeletePublicationSchema>;
 export type GetPublicationType = z.infer<typeof GetPublicationSchema>;
 
 export const CreateCmsVideoSchema = z.object({
-    videoType: z.number().optional(),
+    videoType: z
+        .union([z.number(), z.string().regex(/^\d+$/, '비디오 타입은 숫자여야 합니다')])
+        .optional()
+        .transform((val) => (val ? Number(val) : undefined)),
 
     publishedDate: z.string().optional(),
 
@@ -95,7 +98,10 @@ export const CreateCmsVideoSchema = z.object({
 export const UpdateCmsVideoSchema = z.object({
     videoId: z.number().min(1, '비디오 ID는 1 이상이어야 합니다').max(9223372036854775806, '비디오 ID는 9223372036854775806 이하만 가능합니다'),
 
-    videoType: z.number().optional(),
+    videoType: z
+        .union([z.number(), z.string().regex(/^\d+$/, '비디오 타입은 숫자여야 합니다')])
+        .optional()
+        .transform((val) => (val ? Number(val) : undefined)),
 
     publishedDate: z.string().optional(),
 
