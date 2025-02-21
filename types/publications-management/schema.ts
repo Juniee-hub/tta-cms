@@ -77,29 +77,37 @@ export type DeletePublicationType = z.infer<typeof DeletePublicationSchema>;
 export type GetPublicationType = z.infer<typeof GetPublicationSchema>;
 
 export const CreateCmsVideoSchema = z.object({
-    videoType: z.number().min(64, '유튜브채널 재생목록 코드는 64 ~ 111 에서 가능합니다').max(111, '유튜브채널 재생목록 코드는 64 ~ 111 에서 가능합니다'),
+    videoType: z.number().optional(),
 
-    publishedDate: z.date().optional(),
+    publishedDate: z.string().optional(),
 
     title: z.string().min(1, '동영상 제목은 필수 입력 항목입니다').max(300, '동영상 제목은 1 ~ 300자 까지 가능합니다'),
 
     activeFlag: z.string().regex(/^[YN]$/, '사용여부는 Y 또는 N만 가능합니다'),
 
-    url: z.string().min(1, '동영상 URL은 필수 입력 항목입니다').max(300, '동영상 URL은 1 ~ 300자 까지 가능합니다'),
+    url: z
+        .string()
+        .min(1, '동영상 URL은 필수 입력 항목입니다')
+        .max(300, '동영상 URL은 1 ~ 300자 까지 가능합니다')
+        .regex(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/[a-zA-Z0-9\-_?&=]+$/, '유효한 YouTube URL을 입력하세요'),
 });
 
 export const UpdateCmsVideoSchema = z.object({
     videoId: z.number().min(1, '비디오 ID는 1 이상이어야 합니다').max(9223372036854775806, '비디오 ID는 9223372036854775806 이하만 가능합니다'),
 
-    videoType: z.number().min(64, '유튜브채널 재생목록 코드는 64 ~ 111 에서 가능합니다').max(111, '유튜브채널 재생목록 코드는 64 ~ 111 에서 가능합니다'),
+    videoType: z.number().optional(),
 
-    publishedDate: z.date().optional(),
+    publishedDate: z.string().optional(),
 
     title: z.string().min(1, '동영상 제목은 필수 입력 항목입니다').max(300, '동영상 제목은 1 ~ 300자 까지 가능합니다'),
 
     activeFlag: z.string().regex(/^[YN]$/, '사용여부는 Y 또는 N만 가능합니다'),
 
-    url: z.string().min(1, '동영상 URL은 필수 입력 항목입니다').max(300, '동영상 URL은 1 ~ 300자 까지 가능합니다'),
+    url: z
+        .string()
+        .min(1, '동영상 URL은 필수 입력 항목입니다')
+        .max(300, '동영상 URL은 1 ~ 300자 까지 가능합니다')
+        .regex(/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/[a-zA-Z0-9\-_?&=]+$/, '유효한 YouTube URL을 입력하세요'),
 });
 
 export type CreateCmsVideoType = z.infer<typeof CreateCmsVideoSchema>;

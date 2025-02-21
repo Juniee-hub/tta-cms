@@ -4,28 +4,26 @@ import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { PublicationsRequest } from '@/types/parameters';
-import { Publication, PublicationDeleteRequestDTO, PublicationRequestDTO, PublicationUpdateRequestDTO, PublicationUpdateRequestDTO } from '@/types/portals/types';
+import { Publication, PublicationDeleteRequestDTO, PublicationRequestDTO, PublicationUpdateRequestDTO } from '@/types/portals/types';
+import { CreatePublicationSchema, CreatePublicationType, UpdatePublicationSchema, UpdatePublicationType } from '@/types/publications-management/schema';
 import { Dialog, Transition } from '@headlessui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DataTable } from 'mantine-datatable';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
+import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
-import IconPdf from '../icon/icon-pdf';
-import IconLoader from '../icon/icon-process';
-import { Korean } from "flatpickr/dist/l10n/ko.js";
 import FileAttachmentForm from '../common/form/FileAttachmentForm';
-import IconX from '../icon/icon-x';
+import { FormField } from '../common/form/FormField';
+import CheckModal from '../common/modal/check-modal';
 import { ButtonFilter } from '../common/search/button-filter';
 import SearchFilter from '../common/search/search-form';
 import { TextFilter } from '../common/search/text-filter';
-import { MainBannerFormType, MainBannerUpdateFormType, MainBannerUpdateFormSchema, MainBannerFormSchema } from '@/types/apps/mainbannerManager/schema';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
-import CheckModal from '../common/modal/check-modal';
-import { CreatePublicationType, UpdatePublicationType, UpdatePublicationSchema, CreatePublicationSchema } from '@/types/publications-management/schema';
-import { FormField } from '../common/form/FormField';
+import IconPdf from '../icon/icon-pdf';
+import IconLoader from '../icon/icon-process';
+import IconX from '../icon/icon-x';
 
 const category_list = [
     { accessor: '', title: '전체', hidden: true },

@@ -151,7 +151,7 @@ export interface PublicationDetailRequest {
 export interface VideosRequest {
     searchType: string; // e.g., "title"
     keyword: string; // Search keyword
-    videoType: number | ''; // Video type ID
+    videoType: string | ''; // Video type ID
 }
 
 export interface VideoRequest {
@@ -394,7 +394,7 @@ export interface UpdateModelRequest {
 export type UpdateViewModelRequest = {
     codeId: number;
     flag: string;
-}[]
+}[];
 
 export interface getModelDropDownRequest {
     upCodeId: number;
@@ -418,7 +418,7 @@ export interface Level {
     lv: number;
     name: string;
     displayOrder: number;
-    isClassification: "Y" | "N";
+    isClassification: 'Y' | 'N';
     children: Level[];
 }
 
@@ -433,7 +433,7 @@ export interface getLevelEntrysRequest {
 export type UpdateLevelEntrysDisplayOrderRequest = {
     entryId: number;
     displayOrder: number;
-}[]
+}[];
 
 export interface UpdateDatasRequest {
     stdNum: string;
@@ -579,8 +579,8 @@ export interface UpdateKeywordStrategyLinkRequest {
     targetTechName: string | null;
     startPage: number | null;
     endPage: number | null;
-    
-    focusedStdItems:  {
+
+    focusedStdItems: {
         focusedStdItemId: number;
         itemName: string;
         startPage: number;
@@ -733,7 +733,6 @@ export interface GetSurveyDetailRequest {
     surveyId: number;
 }
 
-
 export interface CreateSurveyDetailRequest {
     surveyId: number;
     surveyDetails: SurveyDetail[];
@@ -853,4 +852,3 @@ export interface GetStandardVariationTrendRequest {
     startYear: number;
     endYear: number;
 }
-
