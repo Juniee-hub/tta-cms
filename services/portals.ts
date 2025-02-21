@@ -99,6 +99,7 @@ import {
     VideoResponse,
     VideosResponse,
     PopupGetInfo,
+    VideoTypesResponse,
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
@@ -343,6 +344,10 @@ export const useApiPortals = () => {
     };
 
     //postGetVideo
+    const postGetVideoTypes = async (): Promise<VideoTypesResponse> => {
+        return postData<VideoTypesResponse>('/api/v1/portal/cms/videos/get-video-types', {});
+    };
+
     const postGetVideo = async (data: VideoRequest): Promise<VideoResponse> => {
         return postData<VideoResponse>('/api/v1/portal/cms/videos/get-video', data);
     };
@@ -632,5 +637,6 @@ export const useApiPortals = () => {
         postGetMenuDetails,
         postUpdateMenu,
         postGetMenuAuths,
+        postGetVideoTypes,
     };
 };

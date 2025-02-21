@@ -13,9 +13,19 @@ import { useSelector } from 'react-redux';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { Experts, GetExpertsResponse, GetExpertLogResponse, ExpertLog, GetExpertAppResponse, GetAllMainCateResponse } from '@/types/advisorySystem/types';
-import { GetExpertsRequestDTO, GetExpertIdRequestDTO, UpdateExpertStatusRequestDTO, GetAllMainCateRequestDTO, UpdateExpertAdditionalInfoRequestDTO, DownloadExcelExpertRequestDTO } from '@/types/advisorySystem/parameters';
+import {
+    GetExpertsRequestDTO,
+    GetExpertIdRequestDTO,
+    UpdateExpertStatusRequestDTO,
+    GetAllMainCateRequestDTO,
+    UpdateExpertAdditionalInfoRequestDTO,
+    DownloadExcelExpertRequestDTO,
+} from '@/types/advisorySystem/parameters';
 import { DEXT5Editor } from 'dext5editor-react';
-
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
+import CheckModal from '@/components/common/modal/check-modal';
+import { ListFormButton } from '@/components/common/button/form';
 
 const defaultFilters = {
     name: '',
@@ -26,53 +36,53 @@ const defaultFilters = {
 };
 
 const defaultExpertsAdditionalInfo = {
-    expertId: "",    
+    expertId: '',
     publicFlag: 0,
     type: 0,
     cate: 0,
-    additionalInfo: "",
-    recognizedExpert: "",
-    others: "",
-}
+    additionalInfo: '',
+    recognizedExpert: '',
+    others: '',
+};
 
 const defaultSelectedExpert = {
     rowNum: 0,
-    name: "",
-    username: "",
-    position: "",
-    currentWorkplace: "",
-    mainCateNm: "",
-    mainCateCd: "",
-    mobileHead: "",
-    mobileMid: "",
-    mobileTail: "",
-    emailHead: "",
-    emailTail: "",
+    name: '',
+    username: '',
+    position: '',
+    currentWorkplace: '',
+    mainCateNm: '',
+    mainCateCd: '',
+    mobileHead: '',
+    mobileMid: '',
+    mobileTail: '',
+    emailHead: '',
+    emailTail: '',
     approvalDate: null,
-    publicFlag: "",
+    publicFlag: '',
     typeNm: null,
     typeCd: null,
     cateNm: null,
     cateCd: null,
-}
+};
 
 const defaultExpertApp = {
-    expertId: "",
-    phoneHead: "",
-    phoneMid: "",
-    phoneTail: "",
-    mobileHead: "",
-    mobileMid: "",
-    mobileTail: "",
-    currentWorkplace: "",
-    position: "",
-    majorField: "",
-    cnsutAreas: "",
-    createdDate: "",
+    expertId: '',
+    phoneHead: '',
+    phoneMid: '',
+    phoneTail: '',
+    mobileHead: '',
+    mobileMid: '',
+    mobileTail: '',
+    currentWorkplace: '',
+    position: '',
+    majorField: '',
+    cnsutAreas: '',
+    createdDate: '',
     approvalDate: null,
-    statusNm: "",
+    statusNm: '',
     statusCd: 0,
-    publicFlagNm: "",
+    publicFlagNm: '',
     publicFlagCd: 0,
     typeNm: null,
     typeCd: null,
@@ -85,14 +95,14 @@ const defaultExpertApp = {
     expertAppCareerReqDTOList: [],
     expertAppTechMainCateReqDTOList: [],
     expertAppTechSubCateReqDTOList: [],
-}
+};
 
 const defaultAllMainCate = {
     codeId: 0,
-    mainCatenm: "",
+    mainCatenm: '',
     mainCateCd: 0,
     subCateList: [],
-}
+};
 
 let fixedFilters = defaultFilters;
 
@@ -115,7 +125,6 @@ const ExpertListTable = () => {
     const [expertApp, setExpertApp] = useState<GetExpertAppResponse>(defaultExpertApp);
     const [allMainCate, setAllMainCate] = useState<GetAllMainCateResponse[]>([defaultAllMainCate]);
 
-
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'id',
         direction: 'asc',
@@ -129,6 +138,7 @@ const ExpertListTable = () => {
 
     const { postGetExperts, postGetExpertLog, postGetExpertApp, postGetAllMainCate, postUpdateExpertStatus, postUpdateExpertAdditionalInfo, postExpertDownloadExcel } = useApiAdvisorySystem();
 
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
 
     const quillModules = {
         toolbar: [
@@ -165,47 +175,43 @@ const ExpertListTable = () => {
         };
 
         try {
-            const response = await postGetExperts(reqDTO, page-1, pageSize);
+            const response = await postGetExperts(reqDTO, page - 1, pageSize);
             setExperts(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchExpertLogData = async (username: string) => {
         let reqDTO: GetExpertIdRequestDTO = {
             expertId: username,
         };
-        
+
         try {
-            const response = await postGetExpertLog(reqDTO, page-1, pageSize);
-            const newContent = response.content.flatMap(item => 
-                item.cateList.length > 0 ? 
-                item.cateList.map(cate => ({ ...item, cateNm: cate.cateNm })) : 
-                [item]
-            );
+            const response = await postGetExpertLog(reqDTO, page - 1, pageSize);
+            const newContent = response.content.flatMap((item) => (item.cateList.length > 0 ? item.cateList.map((cate) => ({ ...item, cateNm: cate.cateNm })) : [item]));
             setExpertLog(newContent);
             setTotalRecordsLog(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchExpertAppData = async (username: string) => {
         let reqDTO: GetExpertIdRequestDTO = {
             expertId: username,
         };
-        
+
         try {
             const response = await postGetExpertApp(reqDTO);
             setExpertApp(response);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
-    const fetchAllMainCateData = async (codeId: number|null=null) => {
+    const fetchAllMainCateData = async (codeId: number | null = null) => {
         let reqDTO: GetAllMainCateRequestDTO = {
             codeId: codeId,
         };
@@ -216,7 +222,7 @@ const ExpertListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchExpertDownloadExcelData = async () => {
         let reqDTO: DownloadExcelExpertRequestDTO = {
@@ -242,9 +248,9 @@ const ExpertListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
-    const updateExpertStatus = async (expertId: string, status: number, rejectReason: string="") => {
+    const updateExpertStatus = async (expertId: string, status: number, rejectReason: string = '') => {
         let reqDTO: UpdateExpertStatusRequestDTO = {
             expertId: expertId,
             status: status,
@@ -256,7 +262,7 @@ const ExpertListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const updateExpertAdditionalInfo = async () => {
         let reqDTO: UpdateExpertAdditionalInfoRequestDTO = expertsAdditionalInfo;
@@ -266,16 +272,15 @@ const ExpertListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const handleRowClick = async (row) => {
         await setSelectedExpert(row);
         await fetchAllMainCateData();
         await fetchExpertAppData(row.username);
         setShowDetails(true);
-        
     };
-    
+
     const handleRowClickLog = (row) => {
         setSelectedExpert(row);
         fetchExpertLogData(row.username);
@@ -286,9 +291,9 @@ const ExpertListTable = () => {
         setSelectedExpert(defaultSelectedExpert);
         setExpertApp(defaultExpertApp);
         handleInitExpertAdditionalInfo();
-    }
-    
-    const handleUpdateExpertStatus = async (expertId: string, status: number, rejectReason: string="") => {
+    };
+
+    const handleUpdateExpertStatus = async (expertId: string, status: number, rejectReason: string = '') => {
         await updateExpertStatus(expertId, status, rejectReason);
         await fetchExpertsData();
         // setRejectReason('');
@@ -306,12 +311,11 @@ const ExpertListTable = () => {
 
     const handleDownload = async () => {
         await fetchExpertDownloadExcelData();
-    }
+    };
 
     const handleInitExpertAdditionalInfo = () => {
         setExpertsAdditionalInfo(defaultExpertsAdditionalInfo);
-    }
-
+    };
 
     const [resetfilters, setResetfilters] = useState(false);
     const [showFilters, setShowFilters] = useState(true);
@@ -337,7 +341,7 @@ const ExpertListTable = () => {
             handleSearch();
         }
     };
-    
+
     // 필터 초기화
     const resetFilters = () => {
         setFilters(defaultFilters);
@@ -345,7 +349,7 @@ const ExpertListTable = () => {
         setResetfilters(true);
         setPage(1);
     };
-    
+
     // 필터나 페이지 변경 시 API 호출
     useEffect(() => {
         fetchExpertsData();
@@ -377,12 +381,12 @@ const ExpertListTable = () => {
     useEffect(() => {
         if (expertApp) {
             setExpertsAdditionalInfo({
-                expertId : expertApp?.expertId || "",
-                additionalInfo: expertApp?.additionalInfo || "",
-                cate : expertApp?.cateCd || 0,
-                others : expertApp?.others || "",
-                publicFlag : expertApp?.publicFlagCd || 0,
-                recognizedExpert : expertApp?.recognizedExpert || "",
+                expertId: expertApp?.expertId || '',
+                additionalInfo: expertApp?.additionalInfo || '',
+                cate: expertApp?.cateCd || 0,
+                others: expertApp?.others || '',
+                publicFlag: expertApp?.publicFlagCd || 0,
+                recognizedExpert: expertApp?.recognizedExpert || '',
                 type: expertApp?.typeCd || 0,
             });
         } else {
@@ -400,112 +404,52 @@ const ExpertListTable = () => {
                 setExpertsAdditionalInfo((prev) => ({ ...prev, additionalInfo: content }));
             }
         };
-    
+
         // Add a periodic check to simulate `onChange`
         const interval = setInterval(() => {
             handleValueChange();
         }, 800);
-    
+
         return () => clearInterval(interval); // Clean up on unmount
     }, []);
-    
 
     return (
         <>
             {!showDetails ? (
                 <div className="panel mt-6">
                     <>
-                        <div className="mb-4 flex flex-wrap gap-4">
-                            <button
-                                type="button"
-                                className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
-                                onClick={() => setShowFilters(!showFilters)}
-                            >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                                </svg>
-                                {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                            </button>
+                        <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                            <TextFilter label="성명" value={filters.name} onChange={(value) => setFilters({ ...filters, name: value })} placeholder="성명 검색어 입력" onKeyPress={handleKeyPress} />
 
-                            {showFilters && (
-                                <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
-                                    <div className="flex flex-col gap-4">
-                                        <div className="flex items-center">
-                                            <label className="w-32 text-sm font-medium">성명</label>
-                                            <input
-                                                type="text"
-                                                className="form-input flex-1"
-                                                value={filters.name}
-                                                onChange={(e) => setFilters({ ...filters, name: e.target.value })}
-                                                onKeyPress={handleKeyPress}
-                                                placeholder="성명 검색어 입력"
-                                            />
-                                        </div>
+                            <TextFilter
+                                label="아이디"
+                                value={filters.userId}
+                                onChange={(value) => setFilters({ ...filters, userId: value })}
+                                placeholder="아이디 검색어 입력"
+                                onKeyPress={handleKeyPress}
+                            />
 
-                                        <div className="flex items-center">
-                                            <label className="w-32 text-sm font-medium">아이디</label>
-                                            <input
-                                                type="text"
-                                                className="form-input flex-1"
-                                                value={filters.userId}
-                                                onChange={(e) => setFilters({ ...filters, userId: e.target.value })}
-                                                onKeyPress={handleKeyPress}
-                                                placeholder="아이디 검색어 입력"
-                                            />
-                                        </div>
-
-                                        <div className="flex items-center">
-                                            <label className="w-32 text-sm font-medium">소속</label>
-                                            <input
-                                                type="text"
-                                                className="form-input flex-1"
-                                                value={filters.currentWorkplace}
-                                                onChange={(e) => setFilters({ ...filters, currentWorkplace: e.target.value })}
-                                                onKeyPress={handleKeyPress}
-                                                placeholder="소속 검색어 입력"
-                                            />
-                                        </div>
-
-                                        <div className="flex justify-end gap-2 mt-4">
-                                            <button
-                                                type="button"
-                                                className="btn btn-outline-danger"
-                                                onClick={resetFilters}
-                                            >
-                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        초기화
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="btn btn-primary"
-                                                onClick={handleSearch}
-                                            >
-                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                                </svg>
-                                                검색
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
+                            <TextFilter
+                                label="소속"
+                                value={filters.currentWorkplace}
+                                onChange={(value) => setFilters({ ...filters, currentWorkplace: value })}
+                                placeholder="소속 검색어 입력"
+                                onKeyPress={handleKeyPress}
+                            />
+                        </SearchFilter>
 
                         <div className="mb-4 flex items-center justify-end gap-2">
-                            <button 
-                                type="button" 
-                                className={`btn text-nowrap text-white ${notApproveFlag ? 'btn-primary' : 'bg-gray-400'}`} 
+                            <button
+                                type="button"
+                                className={`btn text-nowrap text-white ${notApproveFlag ? 'btn-primary' : 'bg-gray-400'}`}
                                 onClick={() => {
-                                    setNotApproveFlag(notApproveFlag === null ? "Y" : null);
+                                    setNotApproveFlag(notApproveFlag === null ? 'Y' : null);
                                     setPage(1);
                                 }}
                             >
                                 {notApproveFlag === null ? '미승인 전문가만 보기' : '미승인 전문가만 보기 해제'}
                             </button>
-                            <button type="button" className="btn btn-success text-nowrap text-white" onClick={handleDownload}
-                            >
+                            <button type="button" className="btn btn-success text-nowrap text-white" onClick={handleDownload}>
                                 다운로드
                             </button>
                         </div>
@@ -531,11 +475,10 @@ const ExpertListTable = () => {
                                         width: 100,
                                         textAlign: 'center',
                                         render: (row) => (
-                                            <div className="cursor-pointer text-blue-600 hover:text-blue-800"
-                                                onClick={() => handleRowClick(row)}>
+                                            <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
                                                 {row.name as ReactNode}
                                             </div>
-                                        )
+                                        ),
                                     },
                                     {
                                         accessor: 'username',
@@ -567,22 +510,14 @@ const ExpertListTable = () => {
                                         title: '휴대폰',
                                         width: 75,
                                         textAlign: 'center',
-                                        render: (row) => (
-                                            <div className="text-center break-words">
-                                                {`${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`}
-                                            </div>
-                                        )
+                                        render: (row) => <div className="break-words text-center">{`${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`}</div>,
                                     },
                                     {
                                         accessor: 'email',
                                         title: '이메일',
                                         width: 100,
                                         textAlign: 'center',
-                                        render: (row) => (
-                                            <div className="text-left break-words">
-                                                {`${row.emailHead}@${row.emailTail}`}
-                                            </div>
-                                        )
+                                        render: (row) => <div className="break-words text-left">{`${row.emailHead}@${row.emailTail}`}</div>,
                                     },
                                     {
                                         accessor: 'approvalDate',
@@ -614,10 +549,13 @@ const ExpertListTable = () => {
                                         width: 75,
                                         textAlign: 'center',
                                         render: (row) => (
-                                            <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => {
-                                                handleRowClickLog(row);
-                                            }}>
-                                                {"이력관리" as ReactNode}
+                                            <div
+                                                className="cursor-pointer font-bold text-primary hover:text-blue-700"
+                                                onClick={() => {
+                                                    handleRowClickLog(row);
+                                                }}
+                                            >
+                                                {'이력관리' as ReactNode}
                                             </div>
                                         ),
                                     },
@@ -628,17 +566,17 @@ const ExpertListTable = () => {
                                         textAlign: 'center',
                                         render: (row) => (
                                             <div className="flex items-center justify-center">
-                                                <input 
-                                                    type="checkbox" 
-                                                    className="h-4 w-4 cursor-pointer" 
+                                                <input
+                                                    type="checkbox"
+                                                    className="h-4 w-4 cursor-pointer"
                                                     checked={checkedExperts.includes(row.username)}
                                                     onChange={() => {
                                                         if (checkedExperts.includes(row.username)) {
-                                                            setCheckedExperts(checkedExperts.filter(username => username !== row.username));
+                                                            setCheckedExperts(checkedExperts.filter((username) => username !== row.username));
                                                         } else {
                                                             setCheckedExperts([...checkedExperts, row.username]);
                                                         }
-                                                    }} 
+                                                    }}
                                                 />
                                             </div>
                                         ),
@@ -658,7 +596,7 @@ const ExpertListTable = () => {
                                         else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
                                         else if (control === 'previous') setPage(page - 1);
                                         else if (control === 'next') setPage(page + 1);
-                                    }
+                                    },
                                 })}
                             />
                         </div>
@@ -738,10 +676,14 @@ const ExpertListTable = () => {
                                                     </div>
                                                 </>
                                                 <div className="my-4 flex items-center justify-end gap-2">
-                                                    <button type="button" className="btn btn-outline-dark gap-2" onClick={() => {
-                                                        setModal(false);
-                                                        handleInitExpert();
-                                                    }}>
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-outline-dark gap-2"
+                                                        onClick={() => {
+                                                            setModal(false);
+                                                            handleInitExpert();
+                                                        }}
+                                                    >
                                                         목록
                                                     </button>
                                                 </div>
@@ -755,92 +697,52 @@ const ExpertListTable = () => {
                 </div>
             ) : (
                 <>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4">
+                    <div className="grid grid-cols-1 gap-6 p-4 md:grid-cols-2">
                         <div className="w-full">
-                            <div className="border rounded p-3 md:p-4">
-                                <h3 className="text-base md:text-lg font-bold mb-3 md:mb-4 text-center">기본정보</h3>
+                            <div className="rounded border p-3 md:p-4">
+                                <h3 className="mb-3 text-center text-base font-bold md:mb-4 md:text-lg">기본정보</h3>
                                 <div className="space-y-3 md:space-y-4">
                                     <div className="flex flex-col md:flex-row md:items-center">
-                                        <label className="w-full md:w-32 font-medium mb-1 md:mb-0">유선전화</label>
-                                        <div className="flex gap-2 flex-1 flex-wrap">
-                                            <input
-                                                type="text"
-                                                value={expertApp?.phoneHead || ''}
-                                                readOnly
-                                                className="w-20 md:w-24 px-2 py-1 border rounded bg-gray-100 text-center"
-                                            />
-                                            <span className="text-gray-500 self-center">-</span>
-                                            <input
-                                                type="text"
-                                                value={expertApp?.phoneMid || ''}
-                                                readOnly
-                                                className="w-20 md:w-24 px-2 py-1 border rounded bg-gray-100 text-center"
-                                            />
-                                            <span className="text-gray-500 self-center">-</span>
-                                            <input
-                                                type="text"
-                                                value={expertApp?.phoneTail || ''}
-                                                readOnly
-                                                className="w-20 md:w-24 px-2 py-1 border rounded bg-gray-100 text-center"
-                                            />
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">유선전화</label>
+                                        <div className="flex flex-1 flex-wrap gap-2">
+                                            <input type="text" value={expertApp?.phoneHead || ''} readOnly className="w-20 rounded border bg-gray-100 px-2 py-1 text-center md:w-24" />
+                                            <span className="self-center text-gray-500">-</span>
+                                            <input type="text" value={expertApp?.phoneMid || ''} readOnly className="w-20 rounded border bg-gray-100 px-2 py-1 text-center md:w-24" />
+                                            <span className="self-center text-gray-500">-</span>
+                                            <input type="text" value={expertApp?.phoneTail || ''} readOnly className="w-20 rounded border bg-gray-100 px-2 py-1 text-center md:w-24" />
                                         </div>
                                     </div>
 
                                     <div className="flex flex-col md:flex-row md:items-center">
-                                        <label className="w-full md:w-32 font-medium mb-1 md:mb-0">휴대전화</label>
-                                        <div className="flex gap-2 flex-1 flex-wrap">
-                                            <input
-                                                type="text"
-                                                value={expertApp?.mobileHead || ''}
-                                                readOnly
-                                                className="w-20 md:w-24 px-2 py-1 border rounded bg-gray-100 text-center"
-                                            />
-                                            <span className="text-gray-500 self-center">-</span>
-                                            <input
-                                                type="text"
-                                                value={expertApp?.mobileMid || ''}
-                                                readOnly
-                                                className="w-20 md:w-24 px-2 py-1 border rounded bg-gray-100 text-center"
-                                            />
-                                            <span className="text-gray-500 self-center">-</span>
-                                            <input
-                                                type="text"
-                                                value={expertApp?.mobileTail || ''}
-                                                readOnly
-                                                className="w-20 md:w-24 px-2 py-1 border rounded bg-gray-100 text-center"
-                                            />
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">휴대전화</label>
+                                        <div className="flex flex-1 flex-wrap gap-2">
+                                            <input type="text" value={expertApp?.mobileHead || ''} readOnly className="w-20 rounded border bg-gray-100 px-2 py-1 text-center md:w-24" />
+                                            <span className="self-center text-gray-500">-</span>
+                                            <input type="text" value={expertApp?.mobileMid || ''} readOnly className="w-20 rounded border bg-gray-100 px-2 py-1 text-center md:w-24" />
+                                            <span className="self-center text-gray-500">-</span>
+                                            <input type="text" value={expertApp?.mobileTail || ''} readOnly className="w-20 rounded border bg-gray-100 px-2 py-1 text-center md:w-24" />
                                         </div>
                                     </div>
 
                                     <div className="flex flex-col md:flex-row md:items-center">
-                                        <label className="w-full md:w-32 font-medium mb-1 md:mb-0">현 근무처</label>
-                                        <input
-                                            type="text"
-                                            className="form-input w-full md:flex-1 bg-gray-100 border-gray-300 rounded"
-                                            value={expertApp?.currentWorkplace || ''}
-                                            readOnly
-                                        />
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">현 근무처</label>
+                                        <input type="text" className="form-input w-full rounded border-gray-300 bg-gray-100 md:flex-1" value={expertApp?.currentWorkplace || ''} readOnly />
                                     </div>
 
                                     <div className="flex flex-col md:flex-row md:items-center">
-                                        <label className="w-full md:w-32 font-medium mb-1 md:mb-0">직위</label>
-                                        <input
-                                            type="text"
-                                            className="form-input w-full md:flex-1 bg-gray-100 border-gray-300 rounded"
-                                            value={expertApp?.position || ''}
-                                            readOnly
-                                        />
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">직위</label>
+                                        <input type="text" className="form-input w-full rounded border-gray-300 bg-gray-100 md:flex-1" value={expertApp?.position || ''} readOnly />
                                     </div>
                                     <div className="flex flex-col md:flex-row">
-                                        <label className="w-full md:w-40 font-medium mb-1 md:mb-0">전공분야</label>
-                                        <div className="border rounded w-full">
-                                            <div className="p-3 md:p-4 space-y-3">
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-40">전공분야</label>
+                                        <div className="w-full rounded border">
+                                            <div className="space-y-3 p-3 md:p-4">
                                                 {expertApp?.expertAppEduReqDTOList?.map((degree, index) => (
                                                     <div key={`edu-${index}`} className="flex flex-col md:flex-row md:items-center">
-                                                        <div className="grid grid-cols-5 gap-2 md:gap-4 w-full md:flex-1">
+                                                        <div className="grid w-full grid-cols-5 gap-2 md:flex-1 md:gap-4">
                                                             <label className="col-span-1 mb-1 md:mb-0">{degree.typeNm}</label>
                                                             <label className="col-span-1 mb-1 md:mb-0">{degree.schoolName}</label>
-                                                            <label className="col-span-3 mb-1 md:mb-0 text-right">{`${degree.enrollmentDate} ~ ${degree.graduationDate}`}</label>
+                                                            <label className="col-span-3 mb-1 text-right md:mb-0">{`${degree.enrollmentDate} ~ ${degree.graduationDate}`}</label>
                                                         </div>
                                                     </div>
                                                 ))}
@@ -848,14 +750,14 @@ const ExpertListTable = () => {
                                         </div>
                                     </div>
                                     <div className="flex flex-col md:flex-row">
-                                        <label className="w-full md:w-40 font-medium mb-1 md:mb-0">경력</label>
-                                        <div className="border rounded w-full">
-                                            <div className="p-3 md:p-4 space-y-3">
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-40">경력</label>
+                                        <div className="w-full rounded border">
+                                            <div className="space-y-3 p-3 md:p-4">
                                                 {expertApp?.expertAppCareerReqDTOList?.map((career, index) => (
                                                     <div key={`career-${index}`} className="flex flex-col md:flex-row md:items-center">
-                                                        <label className="w-full md:w-28 mb-1 md:mb-0">{career.compName}</label>
-                                                        <div className="grid grid-cols-1 gap-2 md:gap-4 w-full md:flex-1">
-                                                            <label className="w-full mb-1 md:mb-0 text-right">{`${career.resignationDate} ~ ${career.resignationDate}`}</label>
+                                                        <label className="mb-1 w-full md:mb-0 md:w-28">{career.compName}</label>
+                                                        <div className="grid w-full grid-cols-1 gap-2 md:flex-1 md:gap-4">
+                                                            <label className="mb-1 w-full text-right md:mb-0">{`${career.resignationDate} ~ ${career.resignationDate}`}</label>
                                                         </div>
                                                     </div>
                                                 ))}
@@ -863,41 +765,38 @@ const ExpertListTable = () => {
                                         </div>
                                     </div>
                                     <div className="flex flex-col md:flex-row">
-                                        <label className="w-full md:w-40 font-medium mb-1 md:mb-0">전문가 기술분류</label>
-                                        <div className="border rounded w-full">
-                                            <div className="space-y-2 w-full px-4">
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-40">전문가 기술분류</label>
+                                        <div className="w-full rounded border">
+                                            <div className="w-full space-y-2 px-4">
                                                 <div></div>
-                                                {allMainCate.reduce((rows, cate, index) => {
-                                                    if (index % 2 === 0) rows.push([]); // 새로운 행 추가
-                                                    rows[rows.length - 1].push(cate); // 현재 카테고리 추가
-                                                    return rows;
-                                                }, []).map((row, rowIndex) => (
-                                                    <div key={rowIndex} className="grid grid-cols-2 gap-2 md:gap-4 w-full md:flex-1">
-                                                        {row.map((cate, idx) => {
-                                                            // 체크박스 체크 여부 결정
-                                                            const isChecked = expertApp?.expertAppTechMainCateReqDTOList?.some(item => item.mainCateNm === cate.mainCateNm);
-                                                            return (
-                                                                <label key={`${cate.mainCateNm}-${idx}`} className="flex items-center gap-2 min-w-[120px]">
-                                                                    <input
-                                                                        type="checkbox"
-                                                                        name={`tech_${cate.mainCateNm}`}
-                                                                        className="form-checkbox cursor-default"
-                                                                        checked={isChecked}
-                                                                    />
-                                                                    <span className="text-xs md:text-sm">{cate.mainCateNm}</span>
-                                                                </label>
-                                                            );
-                                                        })}
-                                                    </div>
-                                                ))}
+                                                {allMainCate
+                                                    .reduce((rows, cate, index) => {
+                                                        if (index % 2 === 0) rows.push([]); // 새로운 행 추가
+                                                        rows[rows.length - 1].push(cate); // 현재 카테고리 추가
+                                                        return rows;
+                                                    }, [])
+                                                    .map((row, rowIndex) => (
+                                                        <div key={rowIndex} className="grid w-full grid-cols-2 gap-2 md:flex-1 md:gap-4">
+                                                            {row.map((cate, idx) => {
+                                                                // 체크박스 체크 여부 결정
+                                                                const isChecked = expertApp?.expertAppTechMainCateReqDTOList?.some((item) => item.mainCateNm === cate.mainCateNm);
+                                                                return (
+                                                                    <label key={`${cate.mainCateNm}-${idx}`} className="flex min-w-[120px] items-center gap-2">
+                                                                        <input type="checkbox" name={`tech_${cate.mainCateNm}`} className="form-checkbox cursor-default" checked={isChecked} />
+                                                                        <span className="text-xs md:text-sm">{cate.mainCateNm}</span>
+                                                                    </label>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    ))}
                                             </div>
                                         </div>
                                     </div>
                                     <div className="flex flex-col md:flex-row">
-                                        <label className="w-full md:w-32 font-medium mb-1 md:mb-0">자문가능분야</label>
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">자문가능분야</label>
                                         <input
                                             type="text"
-                                            className="form-input w-full md:flex-1 bg-gray-100 border-gray-300 rounded h-10 md:h-12 text-center"
+                                            className="form-input h-10 w-full rounded border-gray-300 bg-gray-100 text-center md:h-12 md:flex-1"
                                             value={expertApp?.cnsutAreas || ''}
                                             readOnly
                                         />
@@ -906,24 +805,17 @@ const ExpertListTable = () => {
                             </div>
                         </div>
                         <div className="w-full">
-                            <div className="border rounded p-3 md:p-4">
+                            <div className="rounded border p-3 md:p-4">
                                 <div className="space-y-3 md:space-y-4">
-                                    <h3 className="text-base md:text-lg font-bold mb-3 md:mb-4 text-center">승인정보</h3>
-                                    {[
-                                        { label: '승인여부', options: ['미승인', '승인', '반려'], codes: [295, 296, 297], name: 'approval', value: expertApp?.statusCd || 0},
-                                    ].map((item, idx) => (
+                                    <h3 className="mb-3 text-center text-base font-bold md:mb-4 md:text-lg">승인정보</h3>
+                                    {[{ label: '승인여부', options: ['미승인', '승인', '반려'], codes: [295, 296, 297], name: 'approval', value: expertApp?.statusCd || 0 }].map((item, idx) => (
                                         <div className="flex flex-col md:flex-row md:items-center" key={idx}>
-                                            <label className="w-full md:w-32 font-medium mb-1 md:mb-0">{item.label}</label>
+                                            <label className="mb-1 w-full font-medium md:mb-0 md:w-32">{item.label}</label>
                                             <div className="flex flex-wrap gap-4">
                                                 {item.options.map((option, index) => {
                                                     return (
-                                                        <label key={index} className="flex items-center gap-2 min-w-[100px]">
-                                                            <input
-                                                                type="radio"
-                                                                name={item.name}
-                                                                className="form-radio cursor-default"
-                                                                checked={item.value === item.codes[index]}
-                                                            />
+                                                        <label key={index} className="flex min-w-[100px] items-center gap-2">
+                                                            <input type="radio" name={item.name} className="form-radio cursor-default" checked={item.value === item.codes[index]} />
                                                             <span className="text-sm md:text-base">{option}</span>
                                                         </label>
                                                     );
@@ -933,12 +825,12 @@ const ExpertListTable = () => {
                                     ))}
                                 </div>
 
-                                <div className="space-y-3 md:space-y-4 mt-3 md:mt-4">
+                                <div className="mt-3 space-y-3 md:mt-4 md:space-y-4">
                                     <div className="flex flex-col md:flex-row md:items-center">
-                                        <label className="w-full md:w-32 font-medium mb-1 md:mb-0">등록일</label>
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">등록일</label>
                                         <input
                                             type="text"
-                                            className="form-input w-full md:flex-1 bg-gray-100 border-gray-300 rounded"
+                                            className="form-input w-full rounded border-gray-300 bg-gray-100 md:flex-1"
                                             placeholder="YYYY-MM-DD"
                                             value={expertApp?.createdDate ? new Date(expertApp.createdDate).toISOString().split('T')[0].replace(/-/g, '-') : ''}
                                             readOnly
@@ -946,10 +838,10 @@ const ExpertListTable = () => {
                                     </div>
 
                                     <div className="flex flex-col md:flex-row md:items-center">
-                                        <label className="w-full md:w-32 font-medium mb-1 md:mb-0">승인일</label>
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">승인일</label>
                                         <input
                                             type="text"
-                                            className="form-input w-full md:flex-1 bg-gray-100 border-gray-300 rounded"
+                                            className="form-input w-full rounded border-gray-300 bg-gray-100 md:flex-1"
                                             placeholder="YYYY-MM-DD"
                                             value={expertApp?.approvalDate ? new Date(expertApp.approvalDate).toISOString().split('T')[0].replace(/-/g, '-') : ''}
                                             readOnly
@@ -957,12 +849,8 @@ const ExpertListTable = () => {
                                     </div>
                                 </div>
                             </div>
-                            <div className="mb-4 flex items-center justify-end gap-2 mt-4">
-                                <button
-                                    type="button" 
-                                    className="btn btn-primary text-nowrap text-white"
-                                    onClick={() => handleUpdateExpertStatus(expertApp.expertId, 296, " ")}
-                                >
+                            <div className="mb-4 mt-4 flex items-center justify-end gap-2">
+                                <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => handleUpdateExpertStatus(expertApp.expertId, 296, ' ')}>
                                     승인
                                 </button>
                                 <button type="button" className="btn btn-danger text-nowrap text-white" onClick={() => setModal2(true)}>
@@ -971,31 +859,31 @@ const ExpertListTable = () => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <div className="p-4">
                         <div className="w-full">
-                            <div className="border rounded p-3 md:p-4">
+                            <div className="rounded border p-3 md:p-4">
                                 <div className="space-y-3 md:space-y-4">
-                                    <h3 className="text-base md:text-lg font-bold mb-3 md:mb-4 text-center">추가정보</h3>
+                                    <h3 className="mb-3 text-center text-base font-bold md:mb-4 md:text-lg">추가정보</h3>
                                     {[
-                                        { label: '외부공개', options: ['공개', '미공개'], codes: [299, 300], name: 'publicFlag', value: expertApp.publicFlagCd || 0},
-                                        { label: '전문가 분류', options: ['내부전문가', '외부전문가'], codes: [302, 303], name: 'type', value: expertApp.typeCd || 0},
-                                        { label: '구분', options: ['산업계', '학계', '연구소'], codes: [305, 306, 307], name: 'cate', value: expertApp.cateCd || 0},
+                                        { label: '외부공개', options: ['공개', '미공개'], codes: [299, 300], name: 'publicFlag', value: expertApp.publicFlagCd || 0 },
+                                        { label: '전문가 분류', options: ['내부전문가', '외부전문가'], codes: [302, 303], name: 'type', value: expertApp.typeCd || 0 },
+                                        { label: '구분', options: ['산업계', '학계', '연구소'], codes: [305, 306, 307], name: 'cate', value: expertApp.cateCd || 0 },
                                     ].map((item, idx) => (
                                         <div className="flex flex-col md:flex-row md:items-center" key={idx}>
-                                            <label className="w-full md:w-32 font-medium mb-1 md:mb-0">{item.label}</label>
+                                            <label className="mb-1 w-full font-medium md:mb-0 md:w-32">{item.label}</label>
                                             <div className="flex flex-wrap gap-4">
                                                 {item.options.map((option, index) => {
                                                     const isChecked = item.value === item.codes[index];
                                                     return (
-                                                        <label key={index} className="flex items-center gap-2 min-w-[100px]">
+                                                        <label key={index} className="flex min-w-[100px] items-center gap-2">
                                                             <input
                                                                 type="radio"
                                                                 name={item.name}
                                                                 className="form-radio"
                                                                 checked={expertsAdditionalInfo[item.name] === item.codes[index]}
                                                                 onChange={() => {
-                                                                    setExpertsAdditionalInfo(prev => ({ ...prev, [item.name]: item.codes[index] }));
+                                                                    setExpertsAdditionalInfo((prev) => ({ ...prev, [item.name]: item.codes[index] }));
                                                                 }}
                                                             />
                                                             <span className="text-sm md:text-base">{option}</span>
@@ -1007,10 +895,10 @@ const ExpertListTable = () => {
                                     ))}
                                 </div>
 
-                                <div className="flex flex-col md:flex-row md:items-center mt-4">
-                                    <label className="w-full md:w-40 font-medium mb-1 md:mb-0">추가정보</label>
-                                    <DEXT5Editor 
-                                        id="content" 
+                                <div className="mt-4 flex flex-col md:flex-row md:items-center">
+                                    <label className="mb-1 w-full font-medium md:mb-0 md:w-40">추가정보</label>
+                                    <DEXT5Editor
+                                        id="content"
                                         initData={expertApp?.additionalInfo}
                                         config={{
                                             HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
@@ -1019,46 +907,43 @@ const ExpertListTable = () => {
                                     />
                                 </div>
 
-                                <div className="space-y-3 md:space-y-4 mt-3 md:mt-4">
+                                <div className="mt-3 space-y-3 md:mt-4 md:space-y-4">
                                     <div className="flex flex-col md:flex-row md:items-center">
-                                        <label className="w-full md:w-32 font-medium mb-1 md:mb-0">우수전문가</label>
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">우수전문가</label>
                                         <input
                                             type="text"
-                                            className="form-input w-full md:flex-1 rounded"
+                                            className="form-input w-full rounded md:flex-1"
                                             value={expertsAdditionalInfo.recognizedExpert || ''}
-                                            onChange={(e) => setExpertsAdditionalInfo(prev => ({ ...prev, recognizedExpert: e.target.value }))}
+                                            onChange={(e) => setExpertsAdditionalInfo((prev) => ({ ...prev, recognizedExpert: e.target.value }))}
                                         />
                                     </div>
 
                                     <div className="flex flex-col md:flex-row md:items-center">
-                                        <label className="w-full md:w-32 font-medium mb-1 md:mb-0">기타</label>
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">기타</label>
                                         <input
                                             type="text"
-                                            className="form-input w-full md:flex-1 rounded"
+                                            className="form-input w-full rounded md:flex-1"
                                             value={expertsAdditionalInfo.others || ''}
-                                            onChange={(e) => setExpertsAdditionalInfo(prev => ({ ...prev, others: e.target.value }))}
+                                            onChange={(e) => setExpertsAdditionalInfo((prev) => ({ ...prev, others: e.target.value }))}
                                         />
                                     </div>
                                 </div>
                             </div>
-                            <div className="mb-4 flex items-center justify-end gap-2 mt-4">
-                                <button
-                                    type="button" 
-                                    className="btn btn-primary text-nowrap text-white"
-                                    onClick={() => handleUpdateExpertAdditionalInfo()}
-                                >
+
+                            <div className="mb-4 mt-4 flex items-center justify-end gap-2">
+                                <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => handleUpdateExpertAdditionalInfo()}>
                                     저장
                                 </button>
-                                <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => {
-                                    handleInitExpert();
-                                    setShowDetails(false);
-                                }}>
-                                    목록
-                                </button>
+                                <ListFormButton
+                                    type="button"
+                                    onClick={() => {
+                                        handleInitExpert();
+                                        setShowDetails(false);
+                                    }}
+                                />
                             </div>
                         </div>
                     </div>
-
 
                     <Transition appear show={modal2} as={Fragment}>
                         <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
@@ -1084,20 +969,27 @@ const ExpertListTable = () => {
                                         leaveFrom="opacity-100 scale-100"
                                         leaveTo="opacity-0 scale-95"
                                     >
-                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-4 md:px-10 lg:px-36 text-black dark:text-white-dark">
+                                        <Dialog.Panel
+                                            as="div"
+                                            className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark md:px-10 lg:px-36"
+                                        >
                                             <div className="p-4 sm:p-6">
-                                                <h1 className="text-base sm:text-lg text-center mb-4 sm:mb-6">반려사유 입력</h1>
+                                                <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 입력</h1>
                                                 <textarea
-                                                    className="border rounded flex flex-col gap-3 sm:gap-4 py-6 sm:py-12 md:py-32 px-3 sm:px-4 text-sm sm:text-base form-input"
+                                                    className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
                                                     placeholder="반려사유를 입력하세요."
                                                     value={rejectReason}
                                                     onChange={(e) => setRejectReason(e.target.value)}
                                                 />
-                                                <div className="flex justify-center mt-4 sm:mt-6">
-                                                    <button type="button" className="btn btn-success text-white px-6 py-2" onClick={() => {
-                                                        handleUpdateExpertStatus(expertApp.expertId, 297, rejectReason);
-                                                        setModal2(false);
-                                                    }}>
+                                                <div className="mt-4 flex justify-center sm:mt-6">
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-success px-6 py-2 text-white"
+                                                        onClick={() => {
+                                                            handleUpdateExpertStatus(expertApp.expertId, 297, rejectReason);
+                                                            setModal2(false);
+                                                        }}
+                                                    >
                                                         저장
                                                     </button>
                                                 </div>
@@ -1108,6 +1000,8 @@ const ExpertListTable = () => {
                             </div>
                         </Dialog>
                     </Transition>
+
+                    <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => {}} type="update" />
                 </>
             )}
         </>

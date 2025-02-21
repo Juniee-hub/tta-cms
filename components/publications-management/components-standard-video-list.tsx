@@ -3,7 +3,7 @@
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { CreateVideoRequest, UpdateVideoRequest, VideoRequest, VideosRequest } from '@/types/parameters';
-import { Video } from '@/types/portals/types';
+import { Video, VideoTypesResponse } from '@/types/portals/types';
 import { CreateCmsVideoSchema, CreateCmsVideoType, UpdateCmsVideoSchema, UpdateCmsVideoType } from '@/types/publications-management/schema';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -60,8 +60,9 @@ const ComponentsStandardVideoList = () => {
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [totalRecords, setTotalRecords] = useState(0);
-    const { postGetVideos, postGetVideo, postCreateVideo, postUpdateVideo, postDeleteVideo } = useApiPortals();
+    const { postGetVideos, postGetVideo, postCreateVideo, postUpdateVideo, postDeleteVideo, postGetVideoTypes } = useApiPortals();
     const [videos, setVideos] = useState<Video[]>([]);
+    const [videoTypes, setVideoTypes] = useState<VideoTypesResponse[]>([]);
 
     const [formData, setFormData] = useState<UpdateVideoRequest>(defaultValue);
     const [editmode, setEditmode] = useState(false);
@@ -86,6 +87,20 @@ const ComponentsStandardVideoList = () => {
         mode: 'onSubmit',
         reValidateMode: 'onSubmit',
     });
+
+    const fetchVideosType = async () => {
+        try {
+            const response = await postGetVideoTypes();
+
+            if (Array.isArray(response)) {
+                setVideoTypes(response);
+            } else {
+                setVideoTypes([response]);
+            }
+        } catch (error) {
+            console.error('Error fetching video types:', error);
+        }
+    };
 
     const handleInputChange = (e: any) => {
         const { id, value } = e.target;
@@ -148,12 +163,14 @@ const ComponentsStandardVideoList = () => {
             setModalOpen(false);
             setFormData(defaultValue);
             fetchVideos(page);
+            setIsUpdateModalOpen(false);
         } catch (error) {
             console.error('Error updating video:', error);
         }
     };
 
     useEffect(() => {
+        fetchVideosType();
         console.log('Validation Errors:', errors);
     }, [errors]);
 
@@ -173,6 +190,7 @@ const ComponentsStandardVideoList = () => {
             setModalOpen(false);
             setFormData(defaultValue);
             fetchVideos(page);
+            setIsCreateModalOpen(false);
         } catch (error) {
             console.error('Error creating video:', error);
         }
@@ -397,19 +415,29 @@ const ComponentsStandardVideoList = () => {
                                     </div>
                                     <div className="p-5">
                                         <form onSubmit={onSubmit}>
-                                            <FormField.Select
-                                                label="분류"
-                                                name="videoType"
-                                                options={[{ label: '전체', value: '전체' }]}
-                                                value={formData.videoType}
-                                                onChange={(value) => {
-                                                    setFormData((prev) => ({ ...prev, videoType: Number(value) }));
-                                                    setValue('videoType', value);
-                                                }}
-                                                error={errors.videoType?.message}
-                                                required
-                                                placeholder="배너그룹 선택"
-                                            />
+                                            {videoTypes ? (
+                                                <FormField.Select
+                                                    label="분류"
+                                                    name="videoType"
+                                                    options={[
+                                                        { label: '전체', value: '전체' },
+                                                        ...videoTypes.map((type) => ({
+                                                            label: type.videoTypeNm,
+                                                            value: type.videoTypeId,
+                                                        })),
+                                                    ]}
+                                                    value={formData.videoType}
+                                                    onChange={(value) => {
+                                                        setFormData((prev) => ({ ...prev, videoType: Number(value) }));
+                                                        setValue('videoType', value);
+                                                    }}
+                                                    error={errors.videoType?.message}
+                                                    required
+                                                    placeholder="배너그룹 선택"
+                                                />
+                                            ) : (
+                                                <p>Loading...</p>
+                                            )}
 
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="dateExport">
