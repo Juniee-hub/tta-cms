@@ -15,6 +15,11 @@ export const CreatePopupSchema = z.object({
         .min(1, '종료일은 필수 입력 항목입니다')
         .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)\.\d{3}Z$/, '종료일 형식이 올바르지 않습니다'),
 
+    activeFlag: z
+        .string()
+        .min(1, '표출 여부는 필수 입력 항목입니다')
+        .regex(/^[YN]$/, '표출 여부는 Y 또는 N만 가능합니다'),
+
     notAgainFlag: z
         .string()
         .min(1, '사용여부는 필수 입력 항목입니다')

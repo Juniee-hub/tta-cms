@@ -512,6 +512,22 @@ const PopUpsListTable = () => {
                                             </div>
 
                                             <FormField.Radio
+                                                label="표출 여부"
+                                                name="activeFlag"
+                                                options={[
+                                                    { label: '표출', value: 'Y' },
+                                                    { label: '미표출', value: 'N' },
+                                                ]}
+                                                value={formData.activeFlag as 'Y' | 'N'}
+                                                onChange={(value) => {
+                                                    handleRadioChange(value, 'activeFlag');
+                                                    setValue('activeFlag', value);
+                                                }}
+                                                error={errors.activeFlag?.message}
+                                                required
+                                            />
+
+                                            <FormField.Radio
                                                 label="다시보지 않기"
                                                 name="notAgainFlag"
                                                 options={[
