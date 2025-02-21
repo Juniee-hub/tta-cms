@@ -9,7 +9,6 @@ import { CreatePublicationSchema, UpdatePublicationSchema } from '@/types/public
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
-import { DataTable } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
@@ -17,6 +16,9 @@ import { z } from 'zod';
 import FileAttachmentForm from '../../common/form/FileAttachmentForm';
 import IconPdf from '../../icon/icon-pdf';
 import IconLoader from '../../icon/icon-process';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import CheckModal from '@/components/common/modal/check-modal';
+import { DataTableColumn } from 'mantine-datatable';
 
 interface Category {
     accessor: string;
@@ -86,6 +88,11 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const [createmode, setCreateMode] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
+    // 상태 관리 추가
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
     const validateForm = (schema, data) => {
         try {
             schema.parse(data);
@@ -151,8 +158,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         };
         const isValid = validateForm(CreatePublicationSchema, paramsPrefix);
         if (!isValid) return;
-        setModalCheck(true);
-        setEditmode(false);
+        setIsCreateModalOpen(true);
     };
 
     const openEditValidModel = () => {
@@ -164,7 +170,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         };
         const isValid = validateForm(UpdatePublicationSchema, paramsPrefix);
         if (!isValid) return;
-        setModalCheck(true);
+        setIsUpdateModalOpen(true);
     };
 
     const handleCreatePublication = async () => {
@@ -187,18 +193,15 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         try {
             setLoading(true);
             await postCreatePublication(files, requestData);
-            setParams(defaultParams);
-            setFiles([]);
             fetchPublications(page);
             setLoading(false);
-            setModalCheck(false);
-            setModal(false);
             toast({
                 title: 'Create Success',
             });
         } catch (error) {
             console.error('Error creating banner:', error);
         }
+        handleCloseModal();
     };
 
     const handleUpdatePublication = async () => {
@@ -221,20 +224,15 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         try {
             setLoading(true);
             await postUpdatePublication(files, requestData);
-            setEditmode(false);
-            setParams(defaultParams);
-            setFiles([]);
-            setDeleteFileIds([]);
             fetchPublications(page);
             setLoading(false);
-            setModalCheck(false);
-            setModal(false);
             toast({
                 title: 'Update Success',
             });
         } catch (error) {
             console.error('Error updating publication:', error);
         }
+        handleCloseModal();
     };
 
     const handleDeletePublication = async () => {
@@ -249,20 +247,15 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         try {
             setLoading(true);
             await postDeletePublication(requestData);
-            setEditmode(false);
-            setParams(defaultParams);
-            setFiles([]);
-            setDeleteFileIds([]);
             fetchPublications(page);
             setLoading(false);
-            setModalCheck(false);
-            setModal(false);
             toast({
-                title: 'Update Success',
+                title: 'Delete Success',
             });
         } catch (error) {
-            console.error('Error updating publication:', error);
+            console.error('Error deleting publication:', error);
         }
+        handleCloseModal();
     };
 
     const handlePublicationDetail = async (record: Publication) => {
@@ -308,6 +301,26 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         fetchPublications(page);
     };
 
+    const handleDeleteConfirm = () => {
+        setDeleteMode(true);
+        setIsDeleteModalOpen(true);
+    };
+
+    const handleCloseModal = () => {
+        setIsCreateModalOpen(false);
+        setIsUpdateModalOpen(false);
+        setIsDeleteModalOpen(false);
+        setModal(false);
+        setParams(defaultParams);
+        setFiles([]);
+        setDeleteFileIds([]);
+        setErrors({});
+        setModalCheck(false);
+        setDeleteMode(false);
+        setCreateMode(false);
+        setEditmode(false);
+    };
+
     useEffect(() => {
         fetchPublications(page);
     }, [page]);
@@ -319,6 +332,64 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         }
     }, [resetfilters]);
 
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '순번',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'category',
+            title: '구분',
+            width: 75,
+            textAlign: 'center',
+            hidden: category_list.length === 0,
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 250,
+            textAlign: 'left',
+            render: (record: Publication) => (
+                <button
+                    className="text-primary underline"
+                    onClick={() => {
+                        handlePublicationDetail(record);
+                    }}
+                >
+                    {record.title}
+                </button>
+            ),
+        },
+        {
+            accessor: 'publishedDate',
+            title: '발행일',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => row.publishedDate?.split('T')[0].split(' ')[0],
+        },
+        {
+            accessor: 'writer',
+            title: '저자',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'summary',
+            title: '첨부파일',
+            width: 75,
+            render: () => <IconPdf className="!mx-auto" />,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'downloadCount',
+            title: 'PDF 다운로드 수',
+            width: 100,
+            textAlign: 'center',
+        },
+    ] as DataTableColumn<Publication>[]
+    
     return (
         <div className="panel mt-6">
             <div className="mb-4 flex flex-wrap gap-4">
@@ -343,7 +414,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                         <div className="flex flex-col gap-4">
                             {category_list.length > 0 && (
                                 <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">검색 조건</label>
+                                    <label className="w-32 text-sm font-medium">구분값</label>
                                     <select
                                         className="form-select h-10 w-full rounded-md border border-white-light px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                                         value={filters.category}
@@ -411,101 +482,32 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                 </button>
             </div>
 
-            <div className="datatables">
-                <DataTable<Publication>
-                    className="table-hover whitespace-nowrap"
-                    withTableBorder={true}
-                    withColumnBorders
-                    striped
-                    highlightOnHover
-                    records={publications}
-                    noRecordsText="등록된 데이터가 없습니다."
-                    columns={[
-                        {
-                            accessor: 'rowNum',
-                            title: '순번',
-                            width: 75,
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'category',
-                            title: '구분',
-                            width: 75,
-                            textAlign: 'center',
-                            hidden: category_list.length === 0,
-                        },
-                        {
-                            accessor: 'title',
-                            title: <div style={{ textAlign: 'center' }}>제목</div>,
-                            width: 250,
-                            textAlign: 'left',
-                            render: (record: Publication) => (
-                                <button
-                                    className="text-primary underline"
-                                    onClick={() => {
-                                        handlePublicationDetail(record);
-                                    }}
-                                >
-                                    {record.title}
-                                </button>
-                            ),
-                        },
-                        {
-                            accessor: 'publishedDate',
-                            title: '발행일',
-                            width: 100,
-                            textAlign: 'center',
-                            render: (row) => row.publishedDate?.split('T')[0].split(' ')[0],
-                        },
-                        {
-                            accessor: 'writer',
-                            title: '저자',
-                            width: 75,
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'summary',
-                            title: '첨부파일',
-                            width: 75,
-                            render: () => <IconPdf className="!mx-auto" />,
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'downloadCount',
-                            title: 'PDF 다운로드 수',
-                            width: 100,
-                            textAlign: 'center',
-                        },
-                    ]}
-                    totalRecords={totalRecords}
-                    recordsPerPage={pageSize}
-                    page={page}
-                    onPageChange={setPage}
-                    minHeight={250}
-                    paginationWithEdges
-                    paginationActiveBackgroundColor="blue"
-                    getPaginationControlProps={(control) => ({
-                        onClick: () => {
-                            if (control === 'first') setPage(1);
-                            else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                            else if (control === 'previous') setPage(page - 1);
-                            else if (control === 'next') setPage(page + 1);
-                        },
-                    })}
-                />
-            </div>
+            <DataTableWrapper 
+                data={publications} 
+                columns={columns} 
+                totalRecords={totalRecords} 
+                page={page} 
+                pageSize={pageSize} 
+                onPageChange={setPage} 
+            />
 
             {/* Modal Create,Edit,Delete */}
             <Transition appear show={modal} as={Fragment}>
                 <Dialog
                     as="div"
                     open={modal}
-                    onClose={() => {
-                        return;
-                    }}
+                    onClose={() => handleCloseModal()}
                     className="relative z-50"
                 >
-                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
+                    <Transition.Child 
+                        as={Fragment} 
+                        enter="ease-out duration-300" 
+                        enterFrom="opacity-0" 
+                        enterTo="opacity-100" 
+                        leave="ease-in duration-200" 
+                        leaveFrom="opacity-100" 
+                        leaveTo="opacity-0"
+                    >
                         <div className="fixed inset-0 bg-[black]/60" />
                     </Transition.Child>
 
@@ -521,8 +523,18 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        {editmode ? `${titleModal} 상세` : `${titleModal} 등록`}
+                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 rtl:pr-5 flex justify-between items-center">
+                                        <div>{editmode ? `${titleModal} 상세` : `${titleModal} 등록`}</div>
+                                        <button 
+                                            type="button"
+                                            onClick={() => handleCloseModal()}
+                                            className="text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 ltr:mr-5 rtl:ml-5"
+                                        >
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                                            </svg>
+                                        </button>
                                     </div>
                                     <div className="p-5">
                                         <form>
@@ -667,10 +679,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                         <button
                                                             type="button"
                                                             className="btn btn-danger"
-                                                            onClick={() => {
-                                                                setDeleteMode(true);
-                                                                setModalCheck(true);
-                                                            }}
+                                                            onClick={handleDeleteConfirm}
                                                         >
                                                             삭제
                                                         </button>
@@ -704,73 +713,29 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                 </Dialog>
             </Transition>
 
-            {/* Modal Validate Confirm */}
-            <Transition appear show={checkmodal} as={Fragment}>
-                <Dialog
-                    as="div"
-                    open={checkmodal}
-                    onClose={() => {
-                        return;
-                    }}
-                >
-                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
-                        <div className="fixed inset-0" />
-                    </Transition.Child>
-                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                        <div className="flex min-h-screen items-center justify-center px-4">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 scale-95"
-                                enterTo="opacity-100 scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 scale-100"
-                                leaveTo="opacity-0 scale-95"
-                            >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <div className="mt-2 bg-[#fbfbfb] py-4 text-center text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        {deletemode && '삭제 요청 확인'}
-                                        {createmode && '등록 요청 확인'}
-                                        {!deletemode && editmode && '수정 요청 확인'}
-                                    </div>
-                                    <div className="p-5">
-                                        {deletemode && <p className="text-center">삭제를 진행하시겠습니까?</p>}
-                                        {createmode && <p className="text-center">등록을 진행하시겠습니까?</p>}
-                                        {!deletemode && editmode && <p className="text-center">수정을 진행하시겠습니까?</p>}
-                                        <div className="mt-8 flex items-center justify-end">
-                                            <button
-                                                type="button"
-                                                className="btn btn-primary ltr:ml-4 rtl:mr-4"
-                                                onClick={() => {
-                                                    setModalCheck(false);
-                                                    if (deletemode) {
-                                                        handleDeletePublication();
-                                                    } else if (createmode) {
-                                                        handleCreatePublication();
-                                                    } else if (editmode) {
-                                                        handleUpdatePublication();
-                                                    }
-                                                }}
-                                            >
-                                                확인
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="btn btn-outline-danger ltr:ml-2 rtl:mr-2"
-                                                onClick={() => {
-                                                    setModalCheck(false);
-                                                }}
-                                            >
-                                                취소
-                                            </button>
-                                        </div>
-                                    </div>
-                                </Dialog.Panel>
-                            </Transition.Child>
-                        </div>
-                    </div>
-                </Dialog>
-            </Transition>
+            {/* 등록 확인 모달 */}
+            <CheckModal 
+                isOpen={isCreateModalOpen} 
+                onClose={() => setIsCreateModalOpen(false)} 
+                onConfirm={handleCreatePublication} 
+                type="create" 
+            />
+
+            {/* 수정 확인 모달 */}
+            <CheckModal 
+                isOpen={isUpdateModalOpen} 
+                onClose={() => setIsUpdateModalOpen(false)} 
+                onConfirm={handleUpdatePublication} 
+                type="update" 
+            />
+
+            {/* 삭제 확인 모달 */}
+            <CheckModal
+                isOpen={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={handleDeletePublication}
+                type="delete"
+            />
         </div>
     );
 };

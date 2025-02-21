@@ -6,6 +6,8 @@ import { AnnouncementUpdateFormSchema, AnnouncementUpdateFormType } from '@/type
 import { useZodForm } from '@/hooks/useZodForm';
 import FileAttachment from '@/components/common/form/FileAttachment';
 import { DEXT5Editor } from 'dext5editor-react';
+import { DeleteFormButton, ListFormButton } from '@/components/common/button/form';
+import { UpdateFormButton } from '@/components/common/button/form';
 
 interface EditProps {
     isOpen: boolean;
@@ -320,15 +322,22 @@ const ComponentsAnnouncementsEdit = ({
                                         {renderFormFields()}
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
-                                            <button type="submit" className="btn btn-primary">
-                                                수정
-                                            </button>
-                                            <button type="button" className="btn btn-danger" onClick={handleDelete}>
-                                                삭제
-                                            </button>
-                                            <button type="button" className="btn btn-outline-dark" onClick={handleCancel}>
-                                                취소
-                                            </button>
+                                            <UpdateFormButton
+                                                text="수정"
+                                                type="submit"
+                                                className="btn btn-primary"
+                                                onClick={() => handleSubmit(formData)}
+                                            />
+                                            <DeleteFormButton
+                                                text="삭제"
+                                                className="btn btn-danger"
+                                                onClick={handleDelete}
+                                            />
+                                            <ListFormButton
+                                                text="취소"
+                                                className="btn btn-outline-dark"
+                                                onClick={handleCancel}
+                                            />
                                         </div>
                                     </BaseForm>
                                 </div>

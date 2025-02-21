@@ -1,6 +1,8 @@
 'use client';
 
-import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { CreateFormButton, ListFormButton, UpdateFormButton, DeleteFormButton } from '@/components/common/button/form';
+import { DeleteButton } from '@/components/common/datatable/button';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
@@ -12,7 +14,7 @@ import { CreateCmsAuthSchema, CreateCmsAuthType, UpdateCmsAuthSchema, UpdateCmsA
 import { AuthInfo, GetAuthResponse, MenuItem } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DataTable } from 'mantine-datatable';
+import { DataTable, DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -389,6 +391,61 @@ const PermissionsManagerListTable = () => {
         }
     }, [resetfilters]);
 
+    const columns = [
+        {
+            accessor: 'authName',
+            title: '권한명',
+            width: 100,
+            textAlign: 'center',
+            render: (record: AuthInfo) => (
+                <div className="flex justify-center">
+                    <button
+                        onClick={(e) => {
+                            setModalOpen(true);
+                            setExistMenuIds([]);
+                            openUserDetail(record.authId);
+                            setEditmode(true);
+                        }}
+                        className="w-full text-center text-blue-500 underline"
+                    >
+                        {record.authName}
+                    </button>
+                </div>
+            ),
+        },
+        {
+            accessor: 'createdDate',
+            title: '등록일',
+            width: 50,
+            textAlign: 'center',
+            render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
+        },
+        {
+            accessor: 'updatedDate',
+            title: '수정일',
+            width: 50,
+            textAlign: 'center',
+            render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
+        },
+        {
+            accessor: 'delete',
+            title: '삭제',
+            width: 50,
+            textAlign: 'center',
+            render: (record: AuthInfo) => (
+                <div className="item-center flex justify-center">
+                    <DeleteButton
+                        text="삭제"
+                        onClick={() => {
+                            setAuthIdDel(record.authId);
+                            setIsDeleteModalOpen(true);
+                        }}
+                    />
+                </div>
+            ),
+        },
+    ] as DataTableColumn<AuthInfo>[]
+
     return (
         // <div className="panel mt-6" onClick={(e) => e.stopPropagation()}>
         <div className="panel mt-6">
@@ -396,235 +453,157 @@ const PermissionsManagerListTable = () => {
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <TextFilter label="권한명" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="권한명 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
+
                 <RegisterButton onClick={handleRegisterClick} />
-                <div className="datatables">
-                    <DataTable<AuthInfo>
-                        className="table-hover whitespace-nowrap"
-                        records={recordsData}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'authName',
-                                title: '권한명',
-                                width: 100,
-                                textAlign: 'center',
-                                render: (record: AuthInfo) => (
-                                    <div className="flex justify-center">
-                                        <button
-                                            onClick={(e) => {
-                                                setModalOpen(true);
-                                                setExistMenuIds([]);
-                                                openUserDetail(record.authId);
-                                                setEditmode(true);
-                                            }}
-                                            className="w-full text-center text-blue-500 underline"
-                                        >
-                                            {record.authName}
-                                        </button>
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'createdDate',
-                                title: '등록일',
-                                width: 50,
-                                textAlign: 'center',
-                                render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
-                            },
-                            {
-                                accessor: 'updatedDate',
-                                title: '수정일',
-                                width: 50,
-                                textAlign: 'center',
-                                render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
-                            },
-                            {
-                                accessor: 'delete',
-                                title: '삭제',
-                                width: 50,
-                                textAlign: 'center',
-                                render: (record: AuthInfo) => (
-                                    <div className="item-center flex justify-center">
-                                        <button
-                                            type="button"
-                                            className="btn btn-danger text-nowrap"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setAuthIdDel(record.authId);
-                                                setIsDeleteModalOpen(true);
-                                            }}
-                                        >
-                                            삭제
-                                        </button>
-                                    </div>
-                                ),
-                            },
-                        ]}
-                        highlightOnHover
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={currentPage}
-                        onPageChange={setCurrentPage}
-                        minHeight={250}
-                        withTableBorder={true}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setCurrentPage(1);
-                                else if (control === 'last') setCurrentPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setCurrentPage(currentPage - 1);
-                                else if (control === 'next') setCurrentPage(currentPage + 1);
-                            },
-                        })}
-                    />
-                    <Transition appear show={modalOpen} as={Fragment}>
-                        <Dialog as="div" open={modalOpen} onClose={() => setModalOpen(false)}>
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0"
-                                enterTo="opacity-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100"
-                                leaveTo="opacity-0"
-                            >
-                                <div className="fixed inset-0" />
-                            </Transition.Child>
-                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                                <div className="flex min-h-screen items-center justify-center px-4">
-                                    <Transition.Child
-                                        as={Fragment}
-                                        enter="ease-out duration-300"
-                                        enterFrom="opacity-0 scale-95"
-                                        enterTo="opacity-100 scale-100"
-                                        leave="ease-in duration-200"
-                                        leaveFrom="opacity-100 scale-100"
-                                        leaveTo="opacity-0 scale-95"
-                                    >
-                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
-                                            <>
-                                                <div className="p-5">
-                                                    <form onSubmit={onSubmit}>
-                                                        <FormField.Input
-                                                            label="권한 명"
-                                                            id="authName"
-                                                            value={formData.authName}
-                                                            onChange={(e) => {
-                                                                handleInputChange(e);
-                                                                setValue('authName', e.target.value);
-                                                            }}
-                                                            error={errors.authName?.message}
-                                                            required
-                                                            maxLength={100}
-                                                        />
-                                                        <div className="flex justify-center space-x-4 p-6">
-                                                            <div className="w-2/3 border border-gray-300">
-                                                                <div className="border-b border-gray-300 bg-gray-200 py-2 text-center text-lg font-bold">권한 선택</div>
-                                                                <div className="p-2 text-sm text-red-500">*권한항목을 클릭하면 선택된 권한으로 이동합니다.</div>
-                                                                <div className="bg-gray-50 p-4 text-sm">
-                                                                    <ul className="list-none">
-                                                                        {menus.map((menu) => (
-                                                                            <li key={menu.cmsMenuId} className="mb-1">
-                                                                                <span className="mb-2 inline-block">-{menu.cmsMenuNmKr}</span>
-                                                                                {menu.subMenus && menu.subMenus.length > 0 && (
-                                                                                    <ul>
-                                                                                        <li className="mb-2 pl-2">
+
+                <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={currentPage} pageSize={pageSize} onPageChange={setCurrentPage} />
+                
+                <Transition appear show={modalOpen} as={Fragment}>
+                    <Dialog as="div" open={modalOpen} onClose={() => setModalOpen(false)}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                        <>
+                                            <div className="p-5">
+                                                <form onSubmit={onSubmit}>
+                                                    <FormField.Input
+                                                        label="권한 명"
+                                                        id="authName"
+                                                        value={formData.authName}
+                                                        onChange={(e) => {
+                                                            handleInputChange(e);
+                                                            setValue('authName', e.target.value);
+                                                        }}
+                                                        error={errors.authName?.message}
+                                                        required
+                                                        maxLength={100}
+                                                    />
+                                                    <div className="flex justify-center space-x-4 p-6">
+                                                        <div className="w-2/3 border border-gray-300">
+                                                            <div className="border-b border-gray-300 bg-gray-200 py-2 text-center text-lg font-bold">권한 선택</div>
+                                                            <div className="p-2 text-sm text-red-500">*권한항목을 클릭하면 선택된 권한으로 이동합니다.</div>
+                                                            <div className="bg-gray-50 p-4 text-sm">
+                                                                <ul className="list-none">
+                                                                    {menus.map((menu) => (
+                                                                        <li key={menu.cmsMenuId} className="mb-1">
+                                                                            <span className="mb-2 inline-block">-{menu.cmsMenuNmKr}</span>
+                                                                            {menu.subMenus && menu.subMenus.length > 0 && (
+                                                                                <ul>
+                                                                                    <li className="mb-2 pl-2">
+                                                                                        <span
+                                                                                            className="mr-2 inline-block h-4 w-4 cursor-pointer rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold"
+                                                                                            onClick={(e) => {
+                                                                                                e.stopPropagation();
+                                                                                                toggleDropdown(`system-${menu.cmsMenuId}`);
+                                                                                            }}
+                                                                                        >
+                                                                                            {openSections[`system-${menu.cmsMenuId}`] ? '-' : '+'}
+                                                                                        </span>
+                                                                                        <span
+                                                                                            className={`cursor-pointer ${formData.cmsAuthMenuIds.includes(menu.cmsMenuId) ? 'text-gray-400' : ''}`}
+                                                                                            onClick={(e) => {
+                                                                                                e.stopPropagation();
+                                                                                                handleMenuClick(menu);
+                                                                                            }}
+                                                                                        >
+                                                                                            {menu.cmsMenuNmKr}
+                                                                                        </span>
+                                                                                        {openSections[`system-${menu.cmsMenuId}`] && renderSubMenu(menu.subMenus, `system-${menu.cmsMenuId}`)}
+                                                                                    </li>
+                                                                                </ul>
+                                                                            )}
+                                                                        </li>
+                                                                    ))}
+                                                                </ul>
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <button className="text-2xl text-gray-500">↔</button>
+                                                        </div>
+                                                        <div className="w-2/3 border border-gray-300">
+                                                            <div className="border-b border-gray-300 bg-gray-200 py-2 text-center text-lg font-bold">선택된 권한</div>
+                                                            <div className="p-2 text-sm text-red-500">*권한항목을 클릭하면 선택된 권한에서 삭제됩니다.</div>
+                                                            <div className="bg-gray-50 p-4 text-sm">
+                                                                <ul className="list-none">
+                                                                    {menus.map((menu) => (
+                                                                        <li key={menu.cmsMenuId} className="mb-1">
+                                                                            <span className="mb-2 inline-block">-{menu.cmsMenuNmKr}</span>
+                                                                            {(formData.cmsAuthMenuIds.includes(menu.cmsMenuId) ||
+                                                                                (menu.subMenus &&
+                                                                                    menu.subMenus.some(
+                                                                                        (subMenu) =>
+                                                                                            formData.cmsAuthMenuIds.includes(subMenu.cmsMenuId) ||
+                                                                                            subMenu.subMenus?.some((deepSubMenu) => formData.cmsAuthMenuIds.includes(deepSubMenu.cmsMenuId))
+                                                                                    ))) && (
+                                                                                <ul>
+                                                                                    <li className="mb-2 pl-2">
+                                                                                        <span
+                                                                                            className="mr-2 inline-block h-4 w-4 cursor-pointer rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold"
+                                                                                            onClick={(e) => {
+                                                                                                e.stopPropagation();
+                                                                                                toggleDropdownSelected(`system-${menu.cmsMenuId}`);
+                                                                                            }}
+                                                                                        >
+                                                                                            {openSelectedSections[`system-${menu.cmsMenuId}`] ? '-' : '+'}
+                                                                                        </span>
+                                                                                        {formData.cmsAuthMenuIds.includes(menu.cmsMenuId) ? (
                                                                                             <span
-                                                                                                className="mr-2 inline-block h-4 w-4 cursor-pointer rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold"
+                                                                                                className="cursor-pointer hover:text-red-500"
                                                                                                 onClick={(e) => {
                                                                                                     e.stopPropagation();
-                                                                                                    toggleDropdown(`system-${menu.cmsMenuId}`);
-                                                                                                }}
-                                                                                            >
-                                                                                                {openSections[`system-${menu.cmsMenuId}`] ? '-' : '+'}
-                                                                                            </span>
-                                                                                            <span
-                                                                                                className={`cursor-pointer ${formData.cmsAuthMenuIds.includes(menu.cmsMenuId) ? 'text-gray-400' : ''}`}
-                                                                                                onClick={(e) => {
-                                                                                                    e.stopPropagation();
-                                                                                                    handleMenuClick(menu);
+                                                                                                    handleSelectedMenuClick(menu);
                                                                                                 }}
                                                                                             >
                                                                                                 {menu.cmsMenuNmKr}
                                                                                             </span>
-                                                                                            {openSections[`system-${menu.cmsMenuId}`] && renderSubMenu(menu.subMenus, `system-${menu.cmsMenuId}`)}
-                                                                                        </li>
-                                                                                    </ul>
-                                                                                )}
-                                                                            </li>
-                                                                        ))}
-                                                                    </ul>
-                                                                </div>
-                                                            </div>
-                                                            <div className="flex items-center">
-                                                                <button className="text-2xl text-gray-500">↔</button>
-                                                            </div>
-                                                            <div className="w-2/3 border border-gray-300">
-                                                                <div className="border-b border-gray-300 bg-gray-200 py-2 text-center text-lg font-bold">선택된 권한</div>
-                                                                <div className="p-2 text-sm text-red-500">*권한항목을 클릭하면 선택된 권한에서 삭제됩니다.</div>
-                                                                <div className="bg-gray-50 p-4 text-sm">
-                                                                    <ul className="list-none">
-                                                                        {menus.map((menu) => (
-                                                                            <li key={menu.cmsMenuId} className="mb-1">
-                                                                                <span className="mb-2 inline-block">-{menu.cmsMenuNmKr}</span>
-                                                                                {(formData.cmsAuthMenuIds.includes(menu.cmsMenuId) ||
-                                                                                    (menu.subMenus &&
-                                                                                        menu.subMenus.some(
-                                                                                            (subMenu) =>
-                                                                                                formData.cmsAuthMenuIds.includes(subMenu.cmsMenuId) ||
-                                                                                                subMenu.subMenus?.some((deepSubMenu) => formData.cmsAuthMenuIds.includes(deepSubMenu.cmsMenuId))
-                                                                                        ))) && (
-                                                                                    <ul>
-                                                                                        <li className="mb-2 pl-2">
-                                                                                            <span
-                                                                                                className="mr-2 inline-block h-4 w-4 cursor-pointer rounded border border-gray-500 bg-gray-200 text-center text-xs font-bold"
-                                                                                                onClick={(e) => {
-                                                                                                    e.stopPropagation();
-                                                                                                    toggleDropdownSelected(`system-${menu.cmsMenuId}`);
-                                                                                                }}
-                                                                                            >
-                                                                                                {openSelectedSections[`system-${menu.cmsMenuId}`] ? '-' : '+'}
-                                                                                            </span>
-                                                                                            {formData.cmsAuthMenuIds.includes(menu.cmsMenuId) ? (
-                                                                                                <span
-                                                                                                    className="cursor-pointer hover:text-red-500"
-                                                                                                    onClick={(e) => {
-                                                                                                        e.stopPropagation();
-                                                                                                        handleSelectedMenuClick(menu);
-                                                                                                    }}
-                                                                                                >
-                                                                                                    {menu.cmsMenuNmKr}
-                                                                                                </span>
-                                                                                            ) : (
-                                                                                                <span>{menu.cmsMenuNmKr}</span>
-                                                                                            )}
-                                                                                            {openSelectedSections[`system-${menu.cmsMenuId}`] &&
-                                                                                                menu.subMenus &&
-                                                                                                renderSubMenuSelected(menu.subMenus, `system-${menu.cmsMenuId}`)}
-                                                                                        </li>
-                                                                                    </ul>
-                                                                                )}
-                                                                            </li>
-                                                                        ))}
-                                                                    </ul>
-                                                                </div>
+                                                                                        ) : (
+                                                                                            <span>{menu.cmsMenuNmKr}</span>
+                                                                                        )}
+                                                                                        {openSelectedSections[`system-${menu.cmsMenuId}`] &&
+                                                                                            menu.subMenus &&
+                                                                                            renderSubMenuSelected(menu.subMenus, `system-${menu.cmsMenuId}`)}
+                                                                                    </li>
+                                                                                </ul>
+                                                                            )}
+                                                                        </li>
+                                                                    ))}
+                                                                </ul>
                                                             </div>
                                                         </div>
-                                                        <div className="mt-4 flex justify-end gap-2">
-                                                            {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" onClick={() => console.log('Button Clicked')} />}
-                                                            <ListFormButton type="button" onClick={() => setModalOpen(false)} />
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </>
-                                        </Dialog.Panel>
-                                    </Transition.Child>
-                                </div>
+                                                    </div>
+                                                    <div className="mt-4 flex justify-end gap-2">
+                                                        {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" onClick={() => console.log('Button Clicked')} />}
+                                                        <ListFormButton type="button" onClick={() => setModalOpen(false)} />
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </>
+                                    </Dialog.Panel>
+                                </Transition.Child>
                             </div>
-                        </Dialog>
-                    </Transition>
-                </div>
+                        </div>
+                    </Dialog>
+                </Transition>
                 <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateAuth} type="create" />
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateAuth} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteAuth} type="delete" />

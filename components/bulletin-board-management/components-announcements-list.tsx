@@ -4,7 +4,7 @@ import { IRootState } from '@/store';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { DataTable, DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
 import Link from 'next/link';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -12,6 +12,8 @@ import IconX from '../icon/icon-x';
 import { useApiPortals } from '@/services/portals';
 import { NoticeSiteShow, NoticeSiteShowResponse } from '@/types/portals/types';
 import { NoticeSiteShowRequest, NoticeSiteShowUpdateRequest } from '@/types/parameters';
+import { ListFormButton, UpdateFormButton } from '../common/button/form';
+import DataTableWrapper from '../common/datatable/data-table';
 
 const rowData = [
     {
@@ -243,72 +245,58 @@ const ComponentsAnnouncementsList = () => {
         setPage(1);
     }, [sortStatus]);
 
+    const columns = [
+        {
+            accessor: 'showFlagId',
+            title: '순번',
+             // sortable: true,
+            // hidden: hideCols.includes('turn'),
+            textAlign: 'center',
+        },
+        {
+            accessor: 'siteNameEng',
+            title: '사이트명',
+             // sortable: true,
+            textAlign: 'center',
+            render: (row: NoticeSiteShow) => {
+                const matchingRow = rowData.find((item) => item.title === row.siteNameEng);
+                if (matchingRow) {
+                    return (
+                        <Link href={matchingRow.detail} className="text-blue-500 hover:text-blue-700">
+                            {row.siteNameEng}
+                        </Link>
+                    );
+                }
+                return row.siteNameEng;
+            },
+        },
+        {
+            accessor: 'showFlag',
+            title: '표출여부',
+             // sortable: true,
+            textAlign: 'center',
+            // hidden: hideCols.includes('activate'),
+        },
+        {
+            accessor: 'detail',
+            title: '상세',
+             // sortable: true,
+            textAlign: 'center',
+            render: (row: NoticeSiteShow) => (
+                <div className="flex justify-center">
+                    <UpdateFormButton
+                        text="상세"
+                        className="btn btn-success"
+                        onClick={() => handleTitleClick(row.showFlagId)}
+                    />
+                </div>
+            ),
+        },
+    ] as DataTableColumn<NoticeSiteShow>[]
+
     return (
         <div className="mt-6">
-            <div className="datatables">
-                <DataTable<NoticeSiteShow>
-                    className="table-hover whitespace-nowrap"
-                    records={noticeSiteShows}
-                    noRecordsText="등록된 데이터가 없습니다."
-                    columns={[
-                        {
-                            accessor: 'showFlagId',
-                            title: '순번',
-                             // sortable: true,
-                            // hidden: hideCols.includes('turn'),
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'siteNameEng',
-                            title: '사이트명',
-                             // sortable: true,
-                            textAlign: 'center',
-                            render: (row: NoticeSiteShow) => {
-                                const matchingRow = rowData.find((item) => item.title === row.siteNameEng);
-                                if (matchingRow) {
-                                    return (
-                                        <Link href={matchingRow.detail} className="text-blue-500 hover:text-blue-700">
-                                            {row.siteNameEng}
-                                        </Link>
-                                    );
-                                }
-                                return row.siteNameEng;
-                            },
-                        },
-                        {
-                            accessor: 'showFlag',
-                            title: '표출여부',
-                             // sortable: true,
-                            textAlign: 'center',
-                            // hidden: hideCols.includes('activate'),
-                        },
-                        {
-                            accessor: 'detail',
-                            title: '상세',
-                             // sortable: true,
-                            textAlign: 'center',
-                            render: (row: NoticeSiteShow) => (
-                                <button className="btn btn-success mx-auto" onClick={() => handleTitleClick(row.showFlagId)}>
-                                    상세
-                                </button>
-                            ),
-                        },
-                    ]}
-                    highlightOnHover
-                    minHeight={250}
-                    withTableBorder={true}
-                    // paginationWithEdges
-                    // paginationActiveBackgroundColor="blue"
-                    // getPaginationControlProps={(control) => ({
-                    //     onClick: () => {
-                    //         if (control === 'first') setPage(1);
-                    //         else if (control === 'last') setPage(Math.ceil(noticeSiteShows.length / pageSize));
-                    //         else if (control === 'previous') setPage(page - 1);
-                    //         else if (control === 'next') setPage(page + 1);
-                    //     }
-                    // })}        
-                />
-            </div>
+            <DataTableWrapper data={noticeSiteShows} columns={columns} paginationBool={false}/>
 
             <Transition appear show={addContactModal} as={Fragment}>
                 <Dialog as="div" open={addContactModal} onClose={openAddPublication} className="relative z-50">
@@ -392,12 +380,14 @@ const ComponentsAnnouncementsList = () => {
                                                     </div>
                                                 </div>
                                                 <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                    <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
-                                                        수정
-                                                    </button>
-                                                    <button type="button" className="btn btn-outline-dark" onClick={openAddPublication}>
-                                                        목록
-                                                    </button>
+                                                    <UpdateFormButton
+                                                        text="수정"
+                                                        onClick={() => setModalCheck(true)}
+                                                    />
+                                                    <ListFormButton
+                                                        text="목록"
+                                                        onClick={openAddPublication}
+                                                    />
                                                 </div>
                                             </form>
                                         </div>

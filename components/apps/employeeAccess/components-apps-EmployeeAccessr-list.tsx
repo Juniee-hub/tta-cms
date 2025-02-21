@@ -1,4 +1,5 @@
 'use client';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
@@ -8,8 +9,8 @@ import { AuthInfo, ManagerAuth, UserInfo, UserInfoDetail } from '@/types/portals
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Tippy from '@tippyjs/react';
-import { DataTable } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
+import { DataTableColumn } from 'mantine-datatable';
 import { useForm } from 'react-hook-form';
 import 'tippy.js/dist/tippy.css';
 
@@ -269,6 +270,92 @@ const EmployeeAccessListTable = () => {
         }
     }, [resetfilters]);
 
+    const main_columns = [
+        {
+            accessor: 'rowNum',
+            title: '순번',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'loginId',
+            title: 'ID',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'name',
+            title: '이름',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'department',
+            title: '소속',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'position',
+            title: '부여된 권한명',
+            width: 100,
+            textAlign: 'center',
+            render: (record: UserInfo) => (
+                <Tippy
+                    content={<TooltipContent managerAuths={tooltipAuthNames[record.loginId] || []} />}
+                    placement="bottom"
+                    theme="custom-white"
+                    interactive
+                    onShow={(instance) => {
+                        FetchTooltipContent(record.loginId);
+                    }}
+                >
+                    <span>
+                        <button onClick={() => handleOpenDetail(record.loginId)} className="mx-auto block text-blue-500 underline">
+                            {record.position}
+                        </button>
+                    </span>
+                </Tippy>
+            ),
+        },
+    ] as DataTableColumn<UserInfo>[]
+
+    const sub_columns = [
+        {
+            accessor: 'authName',
+            title: '권한명',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'createdDate',
+            title: '등록일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
+        },
+        {
+            accessor: 'updatedDate',
+            title: '수정일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
+        },
+        {
+            accessor: 'permissions',
+            textAlign: 'center',
+            title: '선택',
+            width: 50,
+            render: (record) => (
+                <input
+                    type="checkbox"
+                    checked={checkboxState[record.authId]?.checked || false}
+                    onChange={(e) => handleCheckboxChange(record.authId, record.authName, e.target.checked)}
+                />
+            ),
+        },
+    ] as DataTableColumn<AuthInfo>[]
+
     return (
         <div className="panel mt-6">
             <>
@@ -279,80 +366,7 @@ const EmployeeAccessListTable = () => {
                 {/* <h5 className="mb-5 text-lg font-semibold dark:text-white-light">
                     직원 권한 관리 <span className="text-red-500">(TTA 직원 목록)</span>
                 </h5> */}
-
-                <div className="datatables">
-                    <DataTable<UserInfo>
-                        highlightOnHover
-                        className="table-hover whitespace-nowrap"
-                        records={recordsData}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '순번',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'loginId',
-                                title: 'ID',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'name',
-                                title: '이름',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'department',
-                                title: '소속',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'position',
-                                title: '부여된 권한명',
-                                width: 100,
-                                textAlign: 'center',
-                                render: (record: UserInfo) => (
-                                    <Tippy
-                                        content={<TooltipContent managerAuths={tooltipAuthNames[record.loginId] || []} />}
-                                        placement="bottom"
-                                        theme="custom-white"
-                                        interactive
-                                        onShow={(instance) => {
-                                            FetchTooltipContent(record.loginId);
-                                        }}
-                                    >
-                                        <span>
-                                            <button onClick={() => handleOpenDetail(record.loginId)} className="mx-auto block text-blue-500 underline">
-                                                {record.position}
-                                            </button>
-                                        </span>
-                                    </Tippy>
-                                ),
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={currentPage}
-                        onPageChange={setCurrentPage}
-                        minHeight={250}
-                        paginationText={({ from, to, totalRecords }) => `Showing  ${from} to ${to} of ${totalRecords} entries`}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setCurrentPage(1);
-                                else if (control === 'last') setCurrentPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setCurrentPage(currentPage - 1);
-                                else if (control === 'next') setCurrentPage(currentPage + 1);
-                            },
-                        })}
-                    />
-                </div>
+                <DataTableWrapper data={recordsData} columns={main_columns} totalRecords={totalRecords} page={currentPage} pageSize={pageSize} onPageChange={setCurrentPage} />
 
                 <Transition appear show={modal3} as={Fragment}>
                     <Dialog
@@ -443,67 +457,8 @@ const EmployeeAccessListTable = () => {
                                                     </div>
                                                 </div>
 
-                                                <div className="datatables">
-                                                    <DataTable<AuthInfo>
-                                                        className="table-hover whitespace-nowrap"
-                                                        withTableBorder={true}
-                                                        withColumnBorders
-                                                        striped
-                                                        highlightOnHover
-                                                        records={auths}
-                                                        noRecordsText="등록된 데이터가 없습니다."
-                                                        columns={[
-                                                            {
-                                                                accessor: 'authName',
-                                                                title: '권한명',
-                                                                width: 100,
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'createdDate',
-                                                                title: '등록일',
-                                                                width: 75,
-                                                                textAlign: 'center',
-                                                                render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
-                                                            },
-                                                            {
-                                                                accessor: 'updatedDate',
-                                                                title: '수정일',
-                                                                width: 75,
-                                                                textAlign: 'center',
-                                                                render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
-                                                            },
-                                                            {
-                                                                accessor: 'permissions',
-                                                                textAlign: 'center',
-                                                                title: '선택',
-                                                                width: 50,
-                                                                render: (record) => (
-                                                                    <input
-                                                                        type="checkbox"
-                                                                        checked={checkboxState[record.authId]?.checked || false}
-                                                                        onChange={(e) => handleCheckboxChange(record.authId, record.authName, e.target.checked)}
-                                                                    />
-                                                                ),
-                                                            },
-                                                        ]}
-                                                        totalRecords={DetailTotalRecords}
-                                                        recordsPerPage={pageSize}
-                                                        page={DetailPage}
-                                                        onPageChange={setDetailPage}
-                                                        minHeight={250}
-                                                        paginationWithEdges
-                                                        paginationActiveBackgroundColor="blue"
-                                                        getPaginationControlProps={(control) => ({
-                                                            onClick: () => {
-                                                                if (control === 'first') setDetailPage(1);
-                                                                else if (control === 'last') setDetailPage(Math.ceil(DetailTotalRecords / pageSize));
-                                                                else if (control === 'previous') setDetailPage(DetailPage - 1);
-                                                                else if (control === 'next') setDetailPage(DetailPage + 1);
-                                                            },
-                                                        })}
-                                                    />
-                                                </div>
+                                                <DataTableWrapper data={auths} columns={sub_columns} totalRecords={DetailTotalRecords} page={DetailPage} pageSize={pageSize} onPageChange={setDetailPage} />
+
                                             </div>
                                             <div className="mt-4 flex items-center justify-center gap-2">
                                                 <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleEditPermission()}>

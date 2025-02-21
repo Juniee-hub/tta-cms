@@ -22,6 +22,10 @@ import ComponentsAnnouncementsEdit from './components-announcements-edit';
 import { AnnouncementUpdateFormType } from '@/types/bulletin-board/schema';
 import TableEmpty from '@/components/TableEmpty';
 import { Korean } from "flatpickr/dist/l10n/ko.js";
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import { DataTableColumn } from 'mantine-datatable';
+import { CreateFormButton, ListFormButton, UpdateFormButton, DeleteFormButton } from '@/components/common/button/form';
+import RegisterButton from '@/components/common/datatable/register-button';
 
 type SiteProp = {
     siteCodeId: number;
@@ -382,6 +386,84 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         }
     }, [resetfilters]);
 
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '순번',
+            width: 75,
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: '제목',
+            width: 250,
+            sortable: false,
+            textAlign: 'center', // 헤더는 가운데 정렬
+            hidden: hideCols.includes('title'),
+            render: (row) => (
+                <div style={{ textAlign: 'left' }}>{row.title}</div> // 나머지 값들은 좌측 정렬
+            ),
+        },
+        {
+            accessor: 'createdDate',
+            title: '등록일',
+            width: 75,
+            sortable: false,
+            hidden: hideCols.includes('createdDate'),
+            textAlign: 'center',
+            render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
+        },
+        {
+            accessor: 'fileId',
+            title: '첨부파일',
+            width: 75,
+            sortable: false,
+            render: (row) => {
+                // 'fileId'가 hideCols에 포함되지 않은 경우에만 아이콘을 생성
+                return !hideCols.includes('fileId') && row.fileId ? (
+                    <IconPdf className="!mx-auto" />
+                ) : null;
+            },
+            textAlign: 'center',
+        },
+        {
+            accessor: 'downloadCount',
+            title: '파일 다운로드 수',
+            width: 75,
+            sortable: false,
+            hidden: hideCols.includes('downloadCount'),
+            textAlign: 'center',
+        },
+        {
+            accessor: 'potShowFlag',
+            title: '표출여부',
+            width: 75,
+            sortable: false,
+            hidden: hideCols.includes('potShowFlag'),
+            textAlign: 'center',
+        },
+        {
+            accessor: 'action',
+            title: '상세',
+            width: 75,
+            sortable: false,
+            hidden: hideCols.includes('action'),
+            textAlign: 'center',
+            // render: ({ turn, title }) => <button className="btn btn-success mx-auto" onClick={() => handleTitleClick(`${turn}`)}>{`수정`}</button>,
+            render: ({ boardId }: any) => (
+                <div className="flex justify-center">
+                    <UpdateFormButton
+                        text="수정"
+                        className="btn btn-success"
+                        onClick={() => handleTitleClick(boardId)}
+                    />
+                </div>
+            ),
+
+        },
+    ] as DataTableColumn<GetBoardsItem>[]
+
     return (
         <div className="panel mt-6">
             <>
@@ -494,131 +576,27 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                         </div>
                     )}
                 </div>
-                <div className="mb-4 text-right">
-                    <button type="button" className="btn btn-primary inline-block" onClick={openAddPublication}>
-                        등록
-                    </button>
-                </div>
 
-                <div className="datatables">
-                    <DataTable<GetBoardsItem>
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={recordsData}
-                        emptyState={<TableEmpty />}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '순번',
-                                width: 75,
-                                sortable: false,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'title',
-                                title: '제목',
-                                width: 250,
-                                sortable: false,
-                                textAlign: 'center', // 헤더는 가운데 정렬
-                                hidden: hideCols.includes('title'),
-                                render: (row) => (
-                                    <div style={{ textAlign: 'left' }}>{row.title}</div> // 나머지 값들은 좌측 정렬
-                                ),
-                            },
-                            {
-                                accessor: 'createdDate',
-                                title: '등록일',
-                                width: 75,
-                                sortable: false,
-                                hidden: hideCols.includes('createdDate'),
-                                textAlign: 'center',
-                                render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
-                            },
-                            {
-                                accessor: 'fileId',
-                                title: '첨부파일',
-                                width: 75,
-                                sortable: false,
-                                render: (row) => {
-                                    // 'fileId'가 hideCols에 포함되지 않은 경우에만 아이콘을 생성
-                                    return !hideCols.includes('fileId') && row.fileId ? (
-                                        <IconPdf className="!mx-auto" />
-                                    ) : null;
-                                },
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'downloadCount',
-                                title: '파일 다운로드 수',
-                                width: 75,
-                                sortable: false,
-                                hidden: hideCols.includes('downloadCount'),
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'potShowFlag',
-                                title: '표출여부',
-                                width: 75,
-                                sortable: false,
-                                hidden: hideCols.includes('potShowFlag'),
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'action',
-                                title: '상세',
-                                width: 75,
-                                sortable: false,
-                                hidden: hideCols.includes('action'),
-                                textAlign: 'center',
-                                // render: ({ turn, title }) => <button className="btn btn-success mx-auto" onClick={() => handleTitleClick(`${turn}`)}>{`수정`}</button>,
-                                render: ({ boardId }: any) => (
-                                    <button onClick={() => handleTitleClick(boardId)} className="btn btn-success mx-auto">
-                                        수정
-                                    </button>
-                                ),
+                <RegisterButton onClick={openAddPublication} />
 
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            }
-                        })}
-                    />
+                <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
-                    <style jsx>{`
-                        :global(.flatpickr-current-month) {
-                            display: flex !important;
-                            flex-direction: row !important;
-                            align-items: center !important;
-                            gap: 8px !important;
-                        }
-                        
-                        :global(.flatpickr-current-month .cur-month) {
-                            order: 2 !important;
-                        }
-                        
-                        :global(.flatpickr-current-month .numInputWrapper) {
-                            order: 1 !important;
-                        }
-                    `}</style>
-
-
-                </div>
+                <style jsx>{`
+                    :global(.flatpickr-current-month) {
+                        display: flex !important;
+                        flex-direction: row !important;
+                        align-items: center !important;
+                        gap: 8px !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .cur-month) {
+                        order: 2 !important;
+                    }
+                    
+                    :global(.flatpickr-current-month .numInputWrapper) {
+                        order: 1 !important;
+                    }
+                `}</style>
 
                 <ComponentsSiteRegister 
                     isOpen={addContactModal}

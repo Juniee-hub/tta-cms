@@ -441,9 +441,26 @@ const SiteManagerListTable = () => {
                                                         {menuTabs.map((item, i) => (
                                                             <TabPanel key={`panel-${i}`}>
                                                                 <div className="mt-4 flex">
-                                                                    <div className="ml-4 h-[40rem] flex-1 overflow-y-auto border border-gray-300 p-4">
-                                                                        <h2 className="mb-2 font-semibold text-gray-700">{formData?.contentTypeName}</h2>
-                                                                        <div className="text-sm leading-relaxed text-gray-600" dangerouslySetInnerHTML={{ __html: formData?.content || '' }} />
+                                                                    <div className="ml-4 flex-1 border border-gray-300">
+                                                                        <div className='flex'>
+                                                                            <div className="w-[275px] mr-[24px] mt-4 ml-4">
+                                                                                <aside>
+                                                                                    <p className="bg-[#0053a0] p-[15px] font-bold text-white text-[24px]">ICT 표준화</p>
+                                                                                    <ul className="text-[17px]">
+                                                                                        {menuTabs.map((item, i) => (
+                                                                                            <li key={i}
+                                                                                                className={`${formData?.contentTypeName === item.label.split(' ').join('') ? 'bg-[#eef2f7] text-[#0053a0] border-b-[3px] border-[#0053a0]' : 'border-b-[1px] border-[#8c95a1]'} font-bold px-[5px] py-[15px]`}>
+                                                                                                {item.label}
+                                                                                            </li>
+                                                                                        ))}
+                                                                                    </ul>
+                                                                                </aside>
+                                                                            </div>
+                                                                            <div className='h-[40rem] flex-1 overflow-y-auto p-4'>
+                                                                                <h2 className="mb-2 font-semibold text-gray-700">{formData?.contentTypeName}</h2>
+                                                                                <div className=" text-sm leading-relaxed text-gray-600" dangerouslySetInnerHTML={{ __html: formData?.content || '' }} />
+                                                                            </div>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                             </TabPanel>

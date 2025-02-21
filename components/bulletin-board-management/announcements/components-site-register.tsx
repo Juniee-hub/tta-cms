@@ -7,6 +7,7 @@ import { BaseForm } from '@/components/common/form/BaseForm';
 import { AnnouncementFormSchema, AnnouncementFormType } from '@/types/bulletin-board/schema';
 import { useZodForm } from '@/hooks/useZodForm';
 import { DEXT5Editor } from 'dext5editor-react';
+import { UpdateFormButton, ListFormButton } from '@/components/common/button/form';
 
 interface RegisterProps {
     isOpen: boolean;
@@ -287,12 +288,17 @@ const ComponentsSiteRegister = ({
                                     >
                                         {renderFormFields()}
                                         <div className="mt-8 flex items-center justify-end gap-2">
-                                            <button type="submit" className="btn btn-primary">
-                                                {isEdit ? '수정' : '등록'}
-                                            </button>
-                                            <button type="button" className="btn btn-outline-dark" onClick={handleReset}>
-                                                목록
-                                            </button>
+                                            <UpdateFormButton
+                                                text={isEdit ? '수정' : '등록'}
+                                                type="submit"
+                                                className="btn btn-primary"
+                                                onClick={() => handleSubmit(formData)}
+                                            />
+                                            <ListFormButton
+                                                text="목록"
+                                                className="btn btn-outline-dark"
+                                                onClick={handleReset}
+                                            />
                                         </div>
                                     </BaseForm>
                                 </div>

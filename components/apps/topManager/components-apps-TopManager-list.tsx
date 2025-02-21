@@ -1,6 +1,6 @@
 'use client';
 
-import { CreateFormButton, ListFormButton } from '@/components/common/button/form';
+import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
@@ -173,17 +173,15 @@ const TopManagerListTable = () => {
             textAlign: 'center',
             render: (record: MasterInfo) => (
                 <div className="flex justify-center">
-                    <button
-                        type="button"
+                    <UpdateFormButton
                         className="btn btn-success"
+                        text="변경"
                         onClick={() => {
                             setModal2(true);
                             setLoginId(record.loginId);
                             BeforeMasterName(record.name);
                         }}
-                    >
-                        변경
-                    </button>
+                    />
                 </div>
             ),
         },
