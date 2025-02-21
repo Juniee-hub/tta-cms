@@ -24,9 +24,7 @@ import { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton } 
 import { FileAttachmentButton, FileChangeButton, FileDeleteButton } from '@/components/common/button/file';
 import CheckModal from '@/components/common/modal/check-modal';
 
-const cols = [
-    { accessor: 'title', title: '배너명' },
-];
+const cols = [{ accessor: 'title', title: '배너명' }];
 
 const defaultData = {
     bannerId: 0,
@@ -46,14 +44,13 @@ const defaultFilters = {
     searchType: cols[0].accessor,
     keyword: '',
     type: '',
-}
+};
 
 let fixedFilters = defaultFilters;
 
 const MainBannerListTable = () => {
     const [page, setPage] = useState(1);
     const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
 
     const [modal, setModal] = useState(false);
     const [editmode, setEditmode] = useState(false);
@@ -83,22 +80,21 @@ const MainBannerListTable = () => {
         handleSubmit,
         formState: { errors },
         setValue,
-        reset
+        reset,
     } = useForm<MainBannerFormType | MainBannerUpdateFormType>({
         resolver: zodResolver(editmode ? MainBannerUpdateFormSchema : MainBannerFormSchema),
         defaultValues: defaultData,
         mode: 'onSubmit',
-        reValidateMode: 'onSubmit'
+        reValidateMode: 'onSubmit',
     });
 
     const fetchBanners = async () => {
-
         const request = {
             siteCodeId: 2,
             type: fixedFilters.type,
             searchType: fixedFilters.searchType,
             keyword: fixedFilters.keyword,
-        }
+        };
 
         try {
             const response = await postBanners(request);
@@ -145,15 +141,13 @@ const MainBannerListTable = () => {
     };
 
     const removeTextField = (index: number) => {
-
         const updatedContents = formData.contents.filter((_, i) => i === index);
-        setDeleteIds(prevIds => [...prevIds, updatedContents[0].contentId]);
+        setDeleteIds((prevIds) => [...prevIds, updatedContents[0].contentId]);
         setFormData((prev) => ({
             ...prev,
             contents: prev.contents.filter((_, i) => i !== index),
         }));
     };
-
 
     const handleRegisterClick = () => {
         setFormData(defaultData);
@@ -199,16 +193,16 @@ const MainBannerListTable = () => {
                 const cont = {
                     contentId: null,
                     contentName: content,
-                    contentOrder: index
-                }
-                return cont;  // 문자열인 경우 빈 객체로 변환
+                    contentOrder: index,
+                };
+                return cont; // 문자열인 경우 빈 객체로 변환
             } else if (typeof content === 'object' && content !== null) {
                 const cont = {
                     contentId: content.contentId || null,
-                    contentName: content.contentName || "",
-                    contentOrder: index
-                }
-                return cont;  // 객체인 경우 그대로 유지
+                    contentName: content.contentName || '',
+                    contentOrder: index,
+                };
+                return cont; // 객체인 경우 그대로 유지
             }
         });
 
@@ -218,18 +212,18 @@ const MainBannerListTable = () => {
     const handleEditBanner = async () => {
         const updatedContents = processContents();
 
-        setFormData(prev => ({
+        setFormData((prev) => ({
             ...prev,
             contents: updatedContents,
-            deleteContentIds: deleteIds
+            deleteContentIds: deleteIds,
         }));
-        
+
         const reqDTO: BannerRequestUpdateDTO = {
             ...formData,
             contents: updatedContents,
             deleteContentIds: deleteIds,
         };
-    
+
         try {
             await postUpdateBanner(file, reqDTO);
             setModal(false);
@@ -250,7 +244,7 @@ const MainBannerListTable = () => {
     const handleEditClick = async (record: Banner) => {
         setEditmode(true);
         setModal(true);
-        
+
         const initialEditData = {
             bannerId: record.bannerId,
             siteCodeId: record.siteCodeId,
@@ -259,13 +253,14 @@ const MainBannerListTable = () => {
             title: record.title,
             url: record.url,
             displayOrder: record.displayOrder,
-            contents: record.bannerContents?.map(content => ({
-                contentId: content.contentId,
-                contentName: content.contentName,
-                contentOrder: content.contentOrder
-            })) || [],
+            contents:
+                record.bannerContents?.map((content) => ({
+                    contentId: content.contentId,
+                    contentName: content.contentName,
+                    contentOrder: content.contentOrder,
+                })) || [],
             deleteContentIds: [],
-            file: record.imageUrl
+            file: record.imageUrl,
         };
 
         setFormData(initialEditData);
@@ -274,7 +269,7 @@ const MainBannerListTable = () => {
         if (record.imageUrl) {
             const response = await getBannerImage(record.imageUrl);
             const blobFile = URL.createObjectURL(response);
-    
+
             // setImagePreview(process.env.NEXT_PUBLIC_BASE_URL + record.imageUrl);
             setImagePreview(blobFile);
             setFile(record.imageUrl);
@@ -329,7 +324,7 @@ const MainBannerListTable = () => {
     };
 
     const handleUploadClick = (e: React.MouseEvent) => {
-        e.preventDefault();  // 추가: 이벤트 전파 방지
+        e.preventDefault(); // 추가: 이벤트 전파 방지
         e.stopPropagation(); // 추가: 이벤트 버블링 방지
         fileInputRef.current?.click();
     };
@@ -341,7 +336,7 @@ const MainBannerListTable = () => {
         } else {
             newTextValues[index] = {
                 ...newTextValues[index],
-                contentName: e.target.value
+                contentName: e.target.value,
             };
         }
         setFormData((prev) => ({
@@ -459,15 +454,7 @@ const MainBannerListTable = () => {
             render: ({ imageUrl, title }: Banner) => {
                 const base64Image = useBase64Image(imageUrl);
 
-                return (
-                    <div className="relative mx-auto h-32 w-52">
-                        {base64Image ? (
-                            <Image src={base64Image} alt={title} fill className="object-cover" />
-                        ) : (
-                            <p>Loading...</p>
-                        )}
-                    </div>
-                );
+                return <div className="relative mx-auto h-32 w-52">{base64Image ? <Image src={base64Image} alt={title} fill className="object-cover" /> : <p>Loading...</p>}</div>;
             },
         },
         {
@@ -478,10 +465,13 @@ const MainBannerListTable = () => {
             render: (record: Banner) => (
                 <div className="flex justify-center gap-4">
                     <EditButton text="수정" onClick={() => handleEditClick(record)} />
-                    <DeleteButton text="삭제" onClick={() => {
-                        setSelectedBannerId(record.bannerId);
-                        setIsDeleteModalOpen(true);
-                    }} />
+                    <DeleteButton
+                        text="삭제"
+                        onClick={() => {
+                            setSelectedBannerId(record.bannerId);
+                            setIsDeleteModalOpen(true);
+                        }}
+                    />
                 </div>
             ),
         },
@@ -489,18 +479,14 @@ const MainBannerListTable = () => {
 
     return (
         <div className="panel mt-6">
-            <SearchFilter
-                onSearch={handleSearch}
-                onReset={resetFilters}
-                initialFilters={defaultFilters}
-            >
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                 <ButtonFilter
                     label="배너그룹"
                     value={filters.type}
                     options={[
                         { label: '전체', value: '' },
                         { label: '캐러셀', value: 'carousel' },
-                        { label: '배너', value: 'banner' }
+                        { label: '배너', value: 'banner' },
                     ]}
                     onChange={(value) => {
                         setFilters({ ...filters, type: value });
@@ -509,41 +495,16 @@ const MainBannerListTable = () => {
                     onChangeComplete={fetchBanners}
                 />
 
-                <TextFilter
-                    label="제목"
-                    value={filters.keyword}
-                    onChange={(value) => setFilters({ ...filters, keyword: value })}
-                    placeholder="제목 검색어 입력"
-                    onKeyPress={handleKeyPress}
-                />
+                <TextFilter label="제목" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
             </SearchFilter>
 
             <RegisterButton onClick={handleRegisterClick} />
 
-            <DataTableWrapper
-                data={recordsData}
-                columns={columns}
-                totalRecords={totalRecords}
-                page={page}
-                pageSize={pageSize}
-                onPageChange={setPage}
-            />
+            <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
             <Transition appear show={modal} as={Fragment}>
-                <Dialog
-                    as="div"
-                    open={modal}
-                    onClose={handleCloseModal}
-                >
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                <Dialog as="div" open={modal} onClose={handleCloseModal}>
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
@@ -573,11 +534,11 @@ const MainBannerListTable = () => {
                                                 name="type"
                                                 options={[
                                                     { label: '캐러셀', value: 'carousel' },
-                                                    { label: '배너', value: 'banner' }
+                                                    { label: '배너', value: 'banner' },
                                                 ]}
                                                 value={formData.type}
                                                 onChange={(value) => {
-                                                    setFormData(prev => ({ ...prev, type: value }));
+                                                    setFormData((prev) => ({ ...prev, type: value }));
                                                     setValue('type', value);
                                                 }}
                                                 error={errors.type?.message}
@@ -631,17 +592,17 @@ const MainBannerListTable = () => {
                                                 <div className="flex-1 space-y-2">
                                                     {formData.contents.map((value, index) => (
                                                         <div className="flex gap-2" key={`form-content-${index}`}>
-                                                            <input 
-                                                                type="text" 
-                                                                placeholder="추가 텍스트 입력" 
-                                                                className="form-input pr-10 w-full" 
-                                                                value={typeof value === 'string' ? value : value.contentName || ''} 
-                                                                onChange={(e) => handleChange(e, index)} 
+                                                            <input
+                                                                type="text"
+                                                                placeholder="추가 텍스트 입력"
+                                                                className="form-input w-full pr-10"
+                                                                value={typeof value === 'string' ? value : value.contentName || ''}
+                                                                onChange={(e) => handleChange(e, index)}
                                                             />
                                                             {index >= 3 ? (
                                                                 <button
                                                                     type="button"
-                                                                    className="shrink-0 rounded border btn-danger px-1.5 text-white hover:bg-red-600"
+                                                                    className="btn-danger shrink-0 rounded border px-1.5 text-white hover:bg-red-600"
                                                                     onClick={() => removeTextField(index)}
                                                                 >
                                                                     삭제
@@ -650,43 +611,30 @@ const MainBannerListTable = () => {
                                                         </div>
                                                     ))}
                                                 </div>
-                                                <div
-                                                    className="mb-4 cursor-pointer items-center justify-between gap-5 rounded-md btn-primary p-2 sm:flex md:gap-10"
-                                                    onClick={addTextField}
-                                                >
-                                                    <h1 className="flex w-full btn-primary items-center justify-center text-center">텍스트 추가 +</h1>
+                                                <div className="btn-primary mb-4 cursor-pointer items-center justify-between gap-5 rounded-md p-2 sm:flex md:gap-10" onClick={addTextField}>
+                                                    <h1 className="btn-primary flex w-full items-center justify-center text-center">텍스트 추가 +</h1>
                                                 </div>
                                             </div>
 
-
                                             <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-start sm:gap-5 md:gap-10">
-                                                <label htmlFor="image" className="w-full shrink-0 text-center sm:w-24 sm:text-left pt-2">
+                                                <label htmlFor="image" className="w-full shrink-0 pt-2 text-center sm:w-24 sm:text-left">
                                                     이미지
-                                                    <span className="text-red-500 ml-1">*</span>
+                                                    <span className="ml-1 text-red-500">*</span>
                                                 </label>
                                                 <div className="flex grow flex-col gap-2">
                                                     {/* 이미지 미리보기 */}
                                                     <div className="flex h-72 w-full items-center justify-center border p-4">
                                                         {imagePreview ? (
                                                             <div className="relative h-full w-full">
-                                                                <Image 
-                                                                    src={imagePreview} 
-                                                                    alt="Preview" 
-                                                                    fill 
-                                                                    className="object-contain" 
-                                                                    sizes="(max-width: 768px) 100vw, 700px" 
-                                                                    priority 
-                                                                />
+                                                                <Image src={imagePreview} alt="Preview" fill className="object-contain" sizes="(max-width: 768px) 100vw, 700px" priority />
                                                             </div>
                                                         ) : (
-                                                            <div className="flex h-full w-full items-center justify-center bg-gray-200 text-gray-500 font-bold">
-                                                                이미지 없음
-                                                            </div>
+                                                            <div className="flex h-full w-full items-center justify-center bg-gray-200 font-bold text-gray-500">이미지 없음</div>
                                                         )}
                                                     </div>
 
                                                     {/* 파일 선택 영역 */}
-                                                    <div className="flex gap">
+                                                    <div className="gap flex">
                                                         <div className="flex grow">
                                                             <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
                                                             <input
@@ -709,17 +657,15 @@ const MainBannerListTable = () => {
                                                             />
                                                         </div>
                                                         {(file || imagePreview) && (
-                                                            <FileDeleteButton 
-                                                                text="삭제" 
+                                                            <FileDeleteButton
+                                                                text="삭제"
                                                                 onClick={() => {
                                                                     handleRemoveFile();
                                                                 }}
                                                             />
                                                         )}
                                                     </div>
-                                                    {errors.file && (
-                                                        <span className="text-red-500 text-sm">{errors.file.message}</span>
-                                                    )}
+                                                    {errors.file && <span className="text-sm text-red-500">{errors.file.message}</span>}
                                                 </div>
                                             </div>
 
@@ -728,7 +674,7 @@ const MainBannerListTable = () => {
                                                 name="activeFlag"
                                                 options={[
                                                     { label: '노출', value: 'Y' },
-                                                    { label: '일시정지', value: 'N' }
+                                                    { label: '일시정지', value: 'N' },
                                                 ]}
                                                 value={formData.activeFlag as 'Y' | 'N'}
                                                 onChange={(value) => {
@@ -740,19 +686,8 @@ const MainBannerListTable = () => {
                                             />
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                {editmode ? (
-                                                    <UpdateFormButton 
-                                                        type="submit"
-                                                    />
-                                                ) : (
-                                                    <CreateFormButton 
-                                                        type="submit"
-                                                    />
-                                                )}
-                                                <ListFormButton 
-                                                    type="button" 
-                                                    onClick={handleCloseModal}
-                                                />
+                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                                <ListFormButton type="button" onClick={handleCloseModal} />
                                             </div>
                                         </form>
                                     </div>
@@ -764,23 +699,13 @@ const MainBannerListTable = () => {
             </Transition>
 
             {/* 등록 확인 모달 */}
-            <CheckModal 
-                isOpen={isCreateModalOpen}
-                onClose={() => setIsCreateModalOpen(false)}
-                onConfirm={handleCreate}
-                type="create"
-            />
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
 
             {/* 수정 확인 모달 */}
-            <CheckModal 
-                isOpen={isUpdateModalOpen}
-                onClose={() => setIsUpdateModalOpen(false)}
-                onConfirm={handleEditBanner}
-                type="update"
-            />
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditBanner} type="update" />
 
             {/* 삭제 확인 모달 */}
-            <CheckModal 
+            <CheckModal
                 isOpen={isDeleteModalOpen}
                 onClose={() => setIsDeleteModalOpen(false)}
                 onConfirm={() => {

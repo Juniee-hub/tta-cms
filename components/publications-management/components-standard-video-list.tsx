@@ -1,27 +1,33 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { CreateVideoRequest, UpdateVideoRequest, VideoRequest, VideosRequest } from '@/types/parameters';
-import { Video, VideoResponse } from '@/types/portals/types';
+import { Video } from '@/types/portals/types';
+import { CreateCmsVideoSchema, CreateCmsVideoType, UpdateCmsVideoSchema, UpdateCmsVideoType } from '@/types/publications-management/schema';
 import { Dialog, Transition } from '@headlessui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import 'flatpickr/dist/flatpickr.css';
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
+import { Korean } from 'flatpickr/dist/l10n/ko.js';
+import { DataTable } from 'mantine-datatable';
 import Image from 'next/image';
 import { Fragment, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
+import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
+import { CreateFormButton, ListFormButton, UpdateFormButton } from '../common/button/form';
+import RegisterButton from '../common/datatable/register-button';
+import { FormField } from '../common/form/FormField';
+import CheckModal from '../common/modal/check-modal';
+import { ButtonFilter } from '../common/search/button-filter';
+import SearchFilter from '../common/search/search-form';
+import { TextFilter } from '../common/search/text-filter';
 import IconX from '../icon/icon-x';
-import { pages } from 'next/dist/build/templates/app-page';
-import { Korean } from "flatpickr/dist/l10n/ko.js";
 
 const category_list = [
     { accessor: '', title: '전체', hidden: true },
-    // { accessor: '47', title: '동향조사', hidden: false },
-]
+    { accessor: '47', title: '동향조사', hidden: false },
+];
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -33,24 +39,20 @@ const defaultFilters = {
     searchType: cols[0].accessor,
     keyword: '',
     videoType: '',
-}
+};
 
 let fixedFilters = defaultFilters;
 
 const ComponentsStandardVideoList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
-    const defaultParams = {
-        videoId: '',
+    const defaultValue: UpdateVideoRequest = {
+        videoId: 1,
         title: '',
-        videoType: '',
-        publishedDate: new Date().toISOString(),
-        activeFlag: '',
+        videoType: 47,
+        publishedDate: '',
+        activeFlag: 'Y',
         url: '',
-        createdDate: '',
-        updatedDate: '',
-        creator: '',
-        updater: '',
     };
 
     // show/hide
@@ -58,46 +60,51 @@ const ComponentsStandardVideoList = () => {
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [totalRecords, setTotalRecords] = useState(0);
-    const [Checkmode, setModalCheck] = useState(false);
-    const [deletemode, setDelete] = useState(false);
-
-    const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
-    const [addContactModal, setAddContactModal] = useState<any>(false);
-    const [date1, setDate1] = useState<any>(new Date());
-    const [modeEdit, setModeEdit] = useState<boolean>(false);
-
-    const [search, setSearch] = useState('');
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
-
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-
-    const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(true);
-    const [filters, setFilters] = useState(defaultFilters);
-
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
-
-    const changeValue = (e: any) => {
-        const { value, id } = e.target;
-        setParams((prevParams) => ({ ...prevParams, [id]: value }));
-    };
-
     const { postGetVideos, postGetVideo, postCreateVideo, postUpdateVideo, postDeleteVideo } = useApiPortals();
     const [videos, setVideos] = useState<Video[]>([]);
-    // const [videoDetail, setParams] = useState<VideoResponse>(defaultVideos);
+
+    const [formData, setFormData] = useState<UpdateVideoRequest>(defaultValue);
+    const [editmode, setEditmode] = useState(false);
+
+    const [resetfilters, setResetfilters] = useState(false);
+    const [filters, setFilters] = useState(defaultFilters);
+    const [modalOpen, setModalOpen] = useState(false);
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+    // const [videoDetail, setFormData] = useState<VideoResponse>(defaultVideos);
+
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<UpdateCmsVideoType | CreateCmsVideoType>({
+        resolver: zodResolver(editmode ? (UpdateCmsVideoSchema as any) : (CreateCmsVideoSchema as any)),
+        defaultValues: defaultValue,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const handleInputChange = (e: any) => {
+        const { id, value } = e.target;
+        setFormData((prev) => ({ ...prev, [id]: value }));
+    };
+
+    const onSubmit = handleSubmit((data) => {
+        console.log('Form Submitted:', data);
+        if (editmode) {
+            setIsUpdateModalOpen(true);
+        } else {
+            setIsCreateModalOpen(true);
+        }
+    });
 
     const handleTitleClick = async (video: Video) => {
-        setModeEdit(true);
-        setAddContactModal(true);
+        setEditmode(true);
+        setModalOpen(true);
+
         const requestData: VideoRequest = {
             videoId: video.videoId,
         };
@@ -105,93 +112,83 @@ const ComponentsStandardVideoList = () => {
         try {
             const response = await postGetVideo(requestData);
             const data = {
-                ...defaultParams,
+                ...defaultValue,
                 ...response,
-            }
-    
-            setParams(data);
+                videoType: response.videoType ? parseInt(response.videoType, 10) : 0,
+            };
+
+            setFormData(data);
+            reset(data);
             console.log('Fetched Video:', data);
         } catch (error) {
             console.error('Error fetching video:', error);
         }
     };
 
-    const openAddPublication = () => {
-        setModeEdit(false);
-        setAddContactModal(true);
-        setParams(defaultParams);
+    const handleRegisterClick = () => {
+        setEditmode(false);
+        setModalOpen(true);
+        setFormData(defaultValue);
+        reset(defaultValue);
     };
 
-    const openUpdateVideo = async (videoId: number) => {
-        setModalCheck(false);
+    const updateVideo = async (videoId: number) => {
+        setEditmode(true);
         const requestData: UpdateVideoRequest = {
             videoId,
-            videoType: params.videoType,
-            publishedDate: params.publishedDate,
-            title: params.title,
-            activeFlag: params.activeFlag,
-            url: params.url,
+            videoType: formData.videoType,
+            publishedDate: formData.publishedDate,
+            title: formData.title,
+            activeFlag: formData.activeFlag,
+            url: formData.url,
         };
-        
+
         try {
             const response = await postUpdateVideo(requestData);
-            setModeEdit(false);
-            setAddContactModal(false);
-            setParams(defaultParams);
+            setModalOpen(false);
+            setFormData(defaultValue);
             fetchVideos(page);
-            if (response.success) {
-                console.log('Video updated successfully:', response);
-            } else {
-                console.error('Video update failed:', response.message);
-            }
         } catch (error) {
             console.error('Error updating video:', error);
         }
     };
 
-    const openCreateVideo = async () => {
-        setModeEdit(false);
+    useEffect(() => {
+        console.log('Validation Errors:', errors);
+    }, [errors]);
+
+    const createVideo = async () => {
+        setEditmode(false);
+
         const requestData: CreateVideoRequest = {
-            videoType: params.videoType,
-            publishedDate: params.publishedDate,
-            title: params.title,
-            activeFlag: params.activeFlag,
-            url: params.url,
+            videoType: formData.videoType,
+            publishedDate: formData.publishedDate,
+            title: formData.title,
+            activeFlag: formData.activeFlag,
+            url: formData.url,
         };
 
         try {
             const response = await postCreateVideo(requestData);
-            setModalCheck(false);
-            setAddContactModal(false);
-            setParams(defaultParams);
+            setModalOpen(false);
+            setFormData(defaultValue);
             fetchVideos(page);
-            if (response.success) {
-                console.log('Video created successfully:', response);
-            } else {
-                console.error('Video creation failed:', response.message);
-            }
         } catch (error) {
             console.error('Error creating video:', error);
         }
     };
 
-    const openDeleteVideo = async () => {
-        setModalCheck(false);
+    const deleteVideo = async () => {
         const requestData: VideoRequest = {
-            videoId: params.videoId
+            videoId: formData.videoId,
         };
 
         try {
             const response = await postDeleteVideo(requestData);
-            setModeEdit(false);
-            setAddContactModal(false);
-            setParams(defaultParams);
+            setEditmode(false);
+            setModalOpen(false);
+            setFormData(defaultValue);
             fetchVideos(page);
-            if (response.success) {
-                console.log('Video deleted successfully:', response);
-            } else {
-                console.error('Video deleted failed:', response.message);
-            }
         } catch (error) {
             console.error('Error deleting video:', error);
         }
@@ -201,7 +198,7 @@ const ComponentsStandardVideoList = () => {
         const requestData: VideosRequest = {
             searchType: fixedFilters.searchType,
             keyword: fixedFilters.keyword,
-            videoType: fixedFilters.videoType === '' ? '' : parseInt(fixedFilters.videoType),
+            videoType: fixedFilters.videoType === '' ? '' : fixedFilters.videoType.toString(),
         };
 
         try {
@@ -210,22 +207,19 @@ const ComponentsStandardVideoList = () => {
                 setPage(page - 1);
                 const response = await postGetVideos(requestData, page - 1, pageSize);
             }
-            const sortedVideos = response.content
-                .map((video, index) => ({
-                    ...video,
-                    order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
-                }));
+            const sortedVideos = response.content.map((video, index) => ({
+                ...video,
+                order: response.totalElements - (page - 1) * pageSize - index, // 역순으로 매기기
+            }));
             setVideos(sortedVideos);
             setTotalRecords(response.totalElements);
-            console.log('Fetched Videos:', response.content);
-            console.log('Pagination Info:', response.pageable);
         } catch (error) {
             console.error('Error fetching videos:', error);
         }
     };
 
     const handleRadioChange = (value: string) => {
-        setParams((prev) => ({
+        setFormData((prev) => ({
             ...prev,
             activeFlag: value,
         }));
@@ -243,7 +237,6 @@ const ComponentsStandardVideoList = () => {
         };
         fetchVideos(page);
     };
-
     const handleKeyPress = (e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {
             handleSearch();
@@ -266,85 +259,22 @@ const ComponentsStandardVideoList = () => {
 
     return (
         <div className="panel mt-6">
-            <div className="mb-4 flex flex-wrap gap-4">
-                <button
-                    type="button"
-                    className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
-                    onClick={() => setShowFilters(!showFilters)}
-                >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                    </svg>
-                    {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                </button>
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <ButtonFilter
+                    label="검색 조건"
+                    value={filters.videoType}
+                    options={[{ label: '전체', value: '전체' }]}
+                    onChange={(value) => {
+                        setFilters({ ...filters, videoType: value });
+                        fixedFilters.videoType = value;
+                    }}
+                    onChangeComplete={() => fetchVideos(1)}
+                />
 
-                {showFilters && (
-                    <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
-                        <div className="flex flex-col gap-4">
-                            <div className="flex items-center">
-                                <label className="w-32 text-sm font-medium">검색 조건</label>
-                                <select
-                                    className="form-select h-10 w-full rounded-md border border-white-light px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                    value={filters.videoType}
-                                    onChange={(e) => {
-                                        setPage(1);
-                                        setFilters({ ...filters, videoType: e.target.value });
-                                        fixedFilters.videoType = e.target.value;
-                                        fetchVideos(1);
-                                    }}
-                                >
-                                    {category_list.map((col, i) => (
-                                        <option key={i} value={col.accessor}>
-                                            {col.title}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
+                <TextFilter label="제목" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
+            </SearchFilter>
 
-                            <div className="flex items-center">
-                                <label className="w-32 text-sm font-medium">제목</label>
-                                <input
-                                    type="text"
-                                    className="form-input flex-1"
-                                    value={filters.keyword}
-                                    onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-                                    onKeyPress={handleKeyPress}
-                                    placeholder="제목 검색어 입력"
-                                />
-                            </div>
-
-                            <div className="flex justify-end gap-2 mt-4">
-                                <button
-                                    type="button"
-                                    className="btn btn-outline-danger"
-                                    onClick={resetFilters}
-                                >
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                    초기화
-                                </button>
-                                <button
-                                    type="button"
-                                    className="btn btn-primary"
-                                    onClick={handleSearch}
-                                >
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                    </svg>
-                                    검색
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                )}
-            </div>
-
-            <div className="mb-4 text-right">
-                <button type="button" className="btn btn-primary inline-block" onClick={openAddPublication}>
-                    등록
-                </button>
-            </div>
+            <RegisterButton onClick={handleRegisterClick} />
 
             <div className="datatables">
                 <DataTable<Video>
@@ -367,7 +297,6 @@ const ComponentsStandardVideoList = () => {
                             title: '분류',
                             width: 200,
                             textAlign: 'center',
-                            hidden: hideCols.includes('videoType'),
                         },
                         {
                             accessor: 'title',
@@ -385,7 +314,6 @@ const ComponentsStandardVideoList = () => {
                             title: '활성화 여부',
                             width: 75,
                             textAlign: 'center',
-                            hidden: hideCols.includes('activeFlag'),
                         },
                         {
                             accessor: 'url',
@@ -398,20 +326,12 @@ const ComponentsStandardVideoList = () => {
                                     const match = url.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
                                     return match ? match[1] : null;
                                 };
-                        
+
                                 const videoId = extractYouTubeId(video.url);
                                 if (!videoId) return <span>Invalid URL</span>;
-                        
+
                                 const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`; // YouTube 썸네일 URL
-                                return (
-                                    <Image
-                                        className="mx-auto"
-                                        src={thumbnailUrl}
-                                        alt="YouTube Thumbnail"
-                                        width={110}
-                                        height={62}
-                                    />
-                                );
+                                return <Image className="mx-auto" src={thumbnailUrl} alt="YouTube Thumbnail" width={110} height={62} />;
                             },
                         },
                     ]}
@@ -428,22 +348,22 @@ const ComponentsStandardVideoList = () => {
                             else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
                             else if (control === 'previous') setPage(page - 1);
                             else if (control === 'next') setPage(page + 1);
-                        }
-                    })}        
+                        },
+                    })}
                 />
             </div>
 
-            <Transition appear show={addContactModal} as={Fragment}>
+            <Transition appear show={modalOpen} as={Fragment}>
                 <Dialog
-                        as="div"
-                        open={addContactModal}
-                        onClose={() => {
-                            setAddContactModal(false);
-                            setParams(defaultParams);
-                            setParams(defaultParams);
-                        }}
-                        className="relative z-50"
-                    >
+                    as="div"
+                    open={modalOpen}
+                    onClose={() => {
+                        setModalOpen(false);
+                        setFormData(defaultValue);
+                        setFormData(defaultValue);
+                    }}
+                    className="relative z-50"
+                >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0 bg-[black]/60" />
                     </Transition.Child>
@@ -464,148 +384,115 @@ const ComponentsStandardVideoList = () => {
                                         type="button"
                                         // onClick={openAddPublication}
                                         onClick={() => {
-                                            setAddContactModal(false);
-                                            setParams(defaultParams);
-                                            setParams(defaultParams);
+                                            setModalOpen(false);
+                                            setFormData(defaultValue);
+                                            setFormData(defaultValue);
                                         }}
-
                                         className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                     >
                                         <IconX />
                                     </button>
                                     <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        {modeEdit ? '표준동영상 상세' : '표준동영상 등록'}
+                                        {editmode ? '표준동영상 상세' : '표준동영상 등록'}
                                     </div>
                                     <div className="p-5">
-                                        <form>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="classification" className="w-24 shrink-0">
-                                                    분류
-                                                </label>
-                                                <select
-                                                    id="videoType"
-                                                    className="form-select"
-                                                    defaultValue={modeEdit ? params.videoType : ''}
-                                                    onChange={(e) => changeValue(e)}
-                                                >
-                                                    {category_list.map((col, i) => (
-                                                        <option key={i} value={col.accessor}>
-                                                            {col.title}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            </div>
+                                        <form onSubmit={onSubmit}>
+                                            <FormField.Select
+                                                label="분류"
+                                                name="videoType"
+                                                options={[{ label: '전체', value: '전체' }]}
+                                                value={formData.videoType}
+                                                onChange={(value) => {
+                                                    setFormData((prev) => ({ ...prev, videoType: Number(value) }));
+                                                    setValue('videoType', value);
+                                                }}
+                                                error={errors.videoType?.message}
+                                                required
+                                                placeholder="배너그룹 선택"
+                                            />
+
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="dateExport">
                                                     발행일
                                                 </label>
                                                 <Flatpickr
                                                     id="publishedDate"
-                                                    value={ 
-                                                        params.publishedDate ? params.publishedDate : new Date().toISOString()
-                                                    }
-                                                    options={{ 
-                                                        dateFormat: 'Y-m', 
+                                                    value={formData.publishedDate ? formData.publishedDate : new Date().toISOString()}
+                                                    options={{
+                                                        dateFormat: 'Y-m',
                                                         position: isRtl ? 'auto right' : 'auto left',
                                                         defaultDate: new Date(),
                                                         locale: Korean,
                                                         disableMobile: true,
-                                                        onReady: function(selectedDates, dateStr, instance) {
-                                                            instance.monthElements.forEach(month => {
+                                                        onReady: function (selectedDates, dateStr, instance) {
+                                                            instance.monthElements.forEach((month) => {
                                                                 month.style.order = '2';
                                                             });
-                                                            instance.yearElements.forEach(year => {
+                                                            instance.yearElements.forEach((year) => {
                                                                 year.style.order = '1';
                                                             });
                                                         },
                                                     }}
                                                     className="form-input"
                                                     onChange={(date) => {
-                                                        console.log('Selected date:', date); 
+                                                        console.log('Selected date:', date);
                                                         const formattedDate = date.length > 0 ? date[0].toISOString() : new Date().toISOString();
-                                                        console.log('Selected date:', formattedDate); 
-                                                        setParams((prevParams) => ({ ...prevParams, publishedDate: formattedDate }))
+                                                        console.log('Selected date:', formattedDate);
+                                                        setFormData((prevParams) => ({ ...prevParams, publishedDate: formattedDate }));
                                                     }}
                                                 />
                                                 {/* <input 
                                                     id="publishedDate" 
                                                     type="text" 
-                                                    defaultValue={modeEdit ? params.publishedDate : ''} 
+                                                    defaultValue={modeEdit ? formData.publishedDate : ''} 
                                                     className="hidden" 
                                                     readOnly 
                                                 /> */}
                                             </div>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="title" className="w-24 shrink-0">
-                                                    제목
-                                                </label>
-                                                <input
-                                                    id="title"
-                                                    type="text"
-                                                    placeholder="제목을 입력해 주세요"
-                                                    className="form-input"
-                                                    defaultValue={modeEdit ? params.title : ''}
-                                                    onChange={(e) => changeValue(e)}
-                                                />
-                                            </div>
-                                            <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="activate" className="w-24 shrink-0">
-                                                    활성화 여부
-                                                </label>
-                                                <div className="flex gap-4">
-                                                <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                    <input
-                                                        type="radio"
-                                                        className="form-radio"
-                                                        name="status"
-                                                        checked={params.activeFlag === 'Y'}
-                                                        onChange={() => handleRadioChange('Y')}
-                                                    />
-                                                    <span className="ltr:pl-2 rtl:pr-2">활성화</span>
-                                                </label>
-                                                <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                    <input
-                                                        type="radio"
-                                                        className="form-radio"
-                                                        name="status"
-                                                        checked={params.activeFlag === 'N'}
-                                                        onChange={() => handleRadioChange('N')}
-                                                    />
-                                                    <span className="ltr:pl-2 rtl:pr-2">비활성화</span>
-                                                </label>
-                                                </div>
-                                            </div>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="video" className="w-24 shrink-0">
-                                                    youtube URL
-                                                </label>
-                                                <input
-                                                    id="url"
-                                                    type="text"
-                                                    placeholder="이름을 입력하세요"
-                                                    className="form-input"
-                                                    defaultValue={modeEdit ? params.url : ''}
-                                                    onChange={(e) => changeValue(e)}
-                                                />
-                                            </div>
-                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                {modeEdit ? (
-                                                    <button type="button" className="btn btn-primary" onClick={() => setModalCheck(true) }>
-                                                        수정
-                                                    </button>
-                                                ) : (
-                                                    <button type="button" className="btn btn-primary" onClick={() => setModalCheck(true) }>
-                                                        등록
-                                                    </button>
-                                                )}
-                                                {modeEdit && (
-                                                    <button type="button" className="btn btn-danger" onClick={() => { setDelete(true); setModalCheck(true); } }>
-                                                        삭제
-                                                    </button>
-                                                )}
-                                                <button type="button" className="btn btn-outline-dark" onClick={() => setAddContactModal(false)}>
-                                                    목록
-                                                </button>
+                                            <FormField.Input
+                                                label="제목"
+                                                id="title"
+                                                value={formData.title}
+                                                onChange={(e) => {
+                                                    handleInputChange(e);
+                                                    setValue('title', e.target.value);
+                                                }}
+                                                error={errors.title?.message}
+                                                required
+                                                maxLength={100}
+                                            />
+
+                                            <FormField.Radio
+                                                label="활성화 여부"
+                                                name="activeFlag"
+                                                options={[
+                                                    { label: '활성화', value: 'Y' },
+                                                    { label: '비활성화', value: 'N' },
+                                                ]}
+                                                value={formData.activeFlag as 'Y' | 'N'}
+                                                onChange={(value) => {
+                                                    handleRadioChange(value);
+                                                    setValue('activeFlag', value);
+                                                }}
+                                                error={errors.activeFlag?.message}
+                                                required
+                                            />
+                                            <FormField.Input
+                                                label="youtube URL"
+                                                id="url"
+                                                value={formData.url}
+                                                onChange={(e) => {
+                                                    handleInputChange(e);
+                                                    setValue('url', e.target.value);
+                                                }}
+                                                error={errors.url?.message}
+                                                required
+                                                maxLength={300}
+                                            />
+
+                                            <div className="mt-4 flex justify-end gap-2">
+                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                                <ListFormButton type="button" onClick={() => setModalOpen(false)} />
                                             </div>
                                         </form>
                                     </div>
@@ -616,70 +503,9 @@ const ComponentsStandardVideoList = () => {
                 </Dialog>
             </Transition>
 
-            <Transition appear show={Checkmode} as={Fragment}>
-                <Dialog as="div" open={Checkmode} onClose={() => { setDelete(false); }}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
-                        <div className="fixed inset-0" />
-                    </Transition.Child>
-                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                        <div className="flex min-h-screen items-center justify-center px-4">
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0 scale-95"
-                                enterTo="opacity-100 scale-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100 scale-100"
-                                leaveTo="opacity-0 scale-95"
-                            >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <button
-                                        type="button"
-                                        onClick={() => setModalCheck(false)}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                    >
-                                        <IconX />
-                                    </button>
-                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        {deletemode ? '삭제 요청 확인' : modeEdit ? '수정 요청 확인' : '등록 요청 확인'}
-                                    </div>
-                                    <div className="p-5">
-                                        <p>{deletemode ? '삭제를 진행하시겠습니까?' : modeEdit ? '수정을 진행하시겠습니까?' : '등록을 진행하시겠습니까?'}</p>
-                                        <div className="mt-8 flex items-center justify-end">
-                                            <button 
-                                                type="button" 
-                                                className="btn btn-primary ltr:ml-4 rtl:mr-4" 
-                                                onClick={() => {
-                                                    if (deletemode) {
-                                                        openDeleteVideo();
-                                                    } else if (modeEdit) {
-                                                        openUpdateVideo(params?.videoId || 0);
-                                                    } else {
-                                                        openCreateVideo();
-                                                    }
-                                                }}
-                                            >
-                                                확인
-                                            </button>
-                                            <button type="button" className="btn btn-outline-danger" onClick={() => setModalCheck(false)}>
-                                                취소
-                                            </button>
-                                        </div>
-                                    </div>
-                                </Dialog.Panel>
-                            </Transition.Child>
-                        </div>
-                    </div>
-                </Dialog>
-            </Transition>
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={createVideo} type="create" />
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => updateVideo(formData?.videoId || 0)} type="update" />
+            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={deleteVideo} type="delete" />
 
             <style jsx>{`
                 :global(.flatpickr-current-month) {
@@ -688,11 +514,11 @@ const ComponentsStandardVideoList = () => {
                     align-items: center !important;
                     gap: 8px !important;
                 }
-                
+
                 :global(.flatpickr-current-month .cur-month) {
                     order: 2 !important;
                 }
-                
+
                 :global(.flatpickr-current-month .numInputWrapper) {
                     order: 1 !important;
                 }

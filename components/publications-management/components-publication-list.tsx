@@ -1,23 +1,29 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
+import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { PublicationsRequest } from '@/types/parameters';
-import { Publication, PublicationUpdateRequestDTO, PublicationDeleteRequestDTO, PublicationRequestDTO } from '@/types/portals/types';
+import { Publication, PublicationDeleteRequestDTO, PublicationRequestDTO, PublicationUpdateRequestDTO } from '@/types/portals/types';
+import { CreatePublicationSchema, CreatePublicationType, UpdatePublicationSchema, UpdatePublicationType } from '@/types/publications-management/schema';
 import { Dialog, Transition } from '@headlessui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import 'flatpickr/dist/flatpickr.css';
+import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DataTable } from 'mantine-datatable';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
+import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
-import IconPdf from '../icon/icon-pdf';
-import IconX from '../icon/icon-x';
-import { useToast } from '@/hooks/use-toast';
-import IconLoader from '../icon/icon-process';
-import { Korean } from "flatpickr/dist/l10n/ko.js";
 import FileAttachmentForm from '../common/form/FileAttachmentForm';
+import { FormField } from '../common/form/FormField';
+import CheckModal from '../common/modal/check-modal';
+import { ButtonFilter } from '../common/search/button-filter';
+import SearchFilter from '../common/search/search-form';
+import { TextFilter } from '../common/search/text-filter';
+import IconPdf from '../icon/icon-pdf';
+import IconLoader from '../icon/icon-process';
+import IconX from '../icon/icon-x';
 
 const category_list = [
     { accessor: '', title: '전체', hidden: true },
@@ -29,7 +35,7 @@ const category_list = [
     { accessor: '52', title: '단신정보', hidden: false },
     { accessor: '53', title: '이슈보고', hidden: false },
     { accessor: '54', title: '월간동향', hidden: false },
-]
+];
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -38,26 +44,26 @@ const cols = [
 ];
 
 const defaultFilters = {
-    searchType: cols[0].accessor,
+    searchType: '',
     keyword: '',
     category: '',
-}
+};
 
 let fixedFilters = defaultFilters;
 
 const ComponentsPublicationList = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
-    const defaultParams = {
-        mainSection: 34,
-        subSection: 39,
-        category: null,
-        year: new Date().toISOString().slice(0, 4),
+    const defaultData: PublicationUpdateRequestDTO = {
+        publicationId: 0,
+        category: 1,
+        year: parseInt(new Date().toISOString().slice(0, 4), 10),
         publishedDate: new Date().toISOString().slice(0, 7),
         title: '',
         writer: '',
         department: '',
         summary: '',
+        deleteFileIds: [],
     };
 
     const [page, setPage] = useState(1);
@@ -66,30 +72,42 @@ const ComponentsPublicationList = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const [search, setSearch] = useState('');
     // show/hide
-    const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
+    const [formData, setFormData] = useState<PublicationUpdateRequestDTO>(defaultData);
     const [addContactModal, setAddContactModal] = useState<any>(false);
     const [editmode, setEditmode] = useState(false);
 
     const { toast } = useToast();
     const [files, setFiles] = useState<any>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
     const [loading, setLoading] = useState(false);
 
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(true);
     const [filters, setFilters] = useState(defaultFilters);
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<CreatePublicationType | UpdatePublicationType>({
+        resolver: zodResolver(editmode ? (UpdatePublicationSchema as any) : (CreatePublicationSchema as any)),
+        defaultValues: defaultData,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
 
-
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
+    const onSubmit = handleSubmit(async (data) => {
+        if (editmode) {
+            setIsUpdateModalOpen(true);
         } else {
-            setHideCols([...hideCols, col]);
+            setIsCreateModalOpen(true);
         }
-    };
+    });
 
     const handleUploadClick = () => {
         if (fileInputRef.current) {
@@ -161,8 +179,8 @@ const ComponentsPublicationList = () => {
         setFiles(record.files);
         try {
             const response = await postPublicationDetail({ publicationId: record.publicationId });
-            // setParams(response);
-            setParams((prevParams: any) => ({
+            // setFormData(response);
+            setFormData((prevParams: any) => ({
                 ...prevParams,
                 ...Object.fromEntries(Object.entries(response).map(([key, value]) => [key, value === null ? undefined : value])),
             }));
@@ -176,7 +194,7 @@ const ComponentsPublicationList = () => {
         setCreateMode(true);
         setAddContactModal(true);
         setFiles([]);
-        setParams(defaultParams);
+        setFormData(defaultData);
     };
 
     const handleCreatePublication = async () => {
@@ -189,19 +207,19 @@ const ComponentsPublicationList = () => {
         const requestData: PublicationRequestDTO = {
             mainSection: 34,
             subSection: 39,
-            category: category_list.find(item => item.title === params.category)?.accessor,
-            year: params.year,
-            publishedDate: params.publishedDate,
-            title: params.title,
-            writer: params.writer,
-            department: params.department,
-            summary: params.summary,
+            category: category_list.find((item) => item.title === formData.category)?.accessor,
+            year: formData.year,
+            publishedDate: formData.publishedDate,
+            title: formData.title,
+            writer: formData.writer,
+            department: formData.department,
+            summary: formData.summary,
         };
 
         try {
             // setLoading(true);
             await postCreatePublication(files, requestData);
-            setParams(defaultParams);
+            setFormData(defaultData);
             setFiles([]);
             fetchPublications(page);
             setLoading(false);
@@ -220,14 +238,14 @@ const ComponentsPublicationList = () => {
         setEditmode(false);
 
         const requestData: PublicationUpdateRequestDTO = {
-            publicationId: params.publicationId,
-            category: category_list.find(item => item.title === params.category)?.accessor,
-            year: params.year,
-            publishedDate: params.publishedDate,
-            title: params.title,
-            writer: params.writer,
-            department: params.department,
-            summary: params.summary,
+            publicationId: formData.publicationId,
+            category: category_list.find((item) => item.title === formData.category)?.accessor,
+            year: formData.year,
+            publishedDate: formData.publishedDate,
+            title: formData.title,
+            writer: formData.writer,
+            department: formData.department,
+            summary: formData.summary,
             deleteFileIds: deleteFileIds,
         };
         // setLoading(true);
@@ -235,7 +253,7 @@ const ComponentsPublicationList = () => {
         try {
             await postUpdatePublication(files, requestData);
             setEditmode(false);
-            setParams(defaultParams);
+            setFormData(defaultData);
             setFiles([]);
             setDeleteFileIds([]);
             fetchPublications(page);
@@ -256,14 +274,14 @@ const ComponentsPublicationList = () => {
         setEditmode(false);
 
         const requestData: PublicationDeleteRequestDTO = {
-            publicationId: params.publicationId,
+            publicationId: formData.publicationId,
         };
         // setLoading(true);
 
         try {
             await postDeletePublication(requestData);
             setEditmode(false);
-            setParams(defaultParams);
+            setFormData(defaultData);
             setFiles([]);
             setDeleteFileIds([]);
             fetchPublications(page);
@@ -275,7 +293,6 @@ const ComponentsPublicationList = () => {
             console.error('Error updating publication:', error);
         }
     };
-
 
     useEffect(() => {
         fetchPublications(page);
@@ -313,90 +330,31 @@ const ComponentsPublicationList = () => {
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-4 flex flex-wrap gap-4">
-                    <button
-                        type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
-                        onClick={() => setShowFilters(!showFilters)}
-                    >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                        </svg>
-                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                    </button>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                    <ButtonFilter
+                        label="검색 조건"
+                        value={filters.category}
+                        options={category_list.filter((item) => !item.hidden).map((item) => ({ label: item.title, value: item.accessor }))}
+                        onChange={(value) => {
+                            setFilters({ ...filters, category: value });
+                            fixedFilters.category = value;
+                        }}
+                        onChangeComplete={() => fetchPublications(page)}
+                    />
 
-                    {showFilters && (
-                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">검색 조건</label>
-                                    <select
-                                        className="form-select h-10 w-full rounded-md border border-white-light px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                        value={filters.category}
-                                        onChange={(e) => {
-                                            setPage(1);
-                                            setFilters({ ...filters, category: e.target.value });
-                                            fixedFilters.category = e.target.value;
-                                            fetchPublications(1);
-                                        }}
-                                    >
-                                        {category_list.map((col, i) => (
-                                            <option key={i} value={col.accessor}>
-                                                {col.title}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
+                    <ButtonFilter
+                        label="배너그룹"
+                        value={filters.searchType}
+                        options={cols.map((col) => ({ label: col.title, value: col.accessor }))}
+                        onChange={(value) => {
+                            setFilters({ ...filters, searchType: value });
+                            fixedFilters.searchType = value;
+                        }}
+                        onChangeComplete={() => fetchPublications(page)}
+                    />
 
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">검색 조건</label>
-                                    <select
-                                        className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                        value={filters.searchType}
-                                        onChange={(e) => setFilters({ ...filters, searchType: e.target.value })}
-                                    >
-                                        {cols.map((col, i) => (
-                                            <option key={i} value={col.accessor}>
-                                                {col.title}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    <input
-                                        type="text"
-                                        className="form-input flex-1 ml-2 h-10"
-                                        value={filters.keyword}
-                                        onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-                                        onKeyPress={handleKeyPress}
-                                        placeholder="검색어 입력"
-                                    />
-                                </div>
-
-                                <div className="flex justify-end gap-2 mt-4">
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline-danger"
-                                        onClick={resetFilters}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        초기화
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-primary"
-                                        onClick={handleSearch}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                        검색
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
+                    <TextFilter label="검색 조건" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
+                </SearchFilter>
 
                 <div className="mb-4 text-right">
                     <button type="button" className="btn btn-primary inline-block" onClick={openAddPublication}>
@@ -418,14 +376,12 @@ const ComponentsPublicationList = () => {
                                 accessor: 'rowNum',
                                 title: '순번',
                                 width: 75,
-                                hidden: hideCols.includes('rowNum'),
                                 textAlign: 'center',
                             },
                             {
                                 accessor: 'category',
                                 title: '구분',
                                 width: 75,
-                                hidden: hideCols.includes('category'),
                                 textAlign: 'center',
                             },
                             {
@@ -448,7 +404,6 @@ const ComponentsPublicationList = () => {
                                 accessor: 'publishedDate',
                                 title: '발행일',
                                 width: 100,
-                                hidden: hideCols.includes('publishedDate'),
                                 textAlign: 'center',
                                 render: (row) => row.publishedDate?.split('T')[0].split(' ')[0],
                             },
@@ -456,7 +411,6 @@ const ComponentsPublicationList = () => {
                                 accessor: 'writer',
                                 title: '저자',
                                 width: 75,
-                                hidden: hideCols.includes('writer'),
                                 textAlign: 'center',
                             },
                             {
@@ -470,12 +424,10 @@ const ComponentsPublicationList = () => {
                                 accessor: 'downloadCount',
                                 title: 'PDF 다운로드 수',
                                 width: 100,
-                                hidden: hideCols.includes('downloadCount'),
                                 textAlign: 'center',
                             },
                         ]}
                         totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
                         page={page}
                         onPageChange={setPage}
                         minHeight={250}
@@ -487,7 +439,7 @@ const ComponentsPublicationList = () => {
                                 else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
                                 else if (control === 'previous') setPage(page - 1);
                                 else if (control === 'next') setPage(page + 1);
-                            }
+                            },
                         })}
                     />
                 </div>
@@ -498,7 +450,7 @@ const ComponentsPublicationList = () => {
                         open={addContactModal}
                         onClose={() => {
                             setAddContactModal(false);
-                            setParams(defaultParams);
+                            setFormData(defaultData);
                         }}
                         className="relative z-50"
                     >
@@ -530,7 +482,7 @@ const ComponentsPublicationList = () => {
                                             type="button"
                                             onClick={() => {
                                                 setAddContactModal(false);
-                                                setParams(defaultParams);
+                                                setFormData(defaultData);
                                             }}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
@@ -540,7 +492,23 @@ const ComponentsPublicationList = () => {
                                             {editmode ? ' ICT표준화 동향정보 상세' : ' ICT표준화 동향정보 등록'}
                                         </div>
                                         <div className="p-5">
-                                            <form>
+                                            <form onSubmit={onSubmit}>
+                                                <FormField.Select
+                                                    label="구분"
+                                                    name="type"
+                                                    options={[
+                                                        { label: '캐러셀', value: 'carousel' },
+                                                        { label: '배너', value: 'banner' },
+                                                    ]}
+                                                    value={formData.type}
+                                                    onChange={(value) => {
+                                                        setFormData((prev) => ({ ...prev, type: value }));
+                                                        setValue('type', value);
+                                                    }}
+                                                    error={errors.type?.message}
+                                                    required
+                                                    placeholder="배너그룹 선택"
+                                                />
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="category" className="w-24 shrink-0">
                                                         구분
@@ -548,8 +516,8 @@ const ComponentsPublicationList = () => {
                                                     <select
                                                         id="category"
                                                         className="form-select"
-                                                        value={params.category || ''}
-                                                        onChange={(e) => setParams((prev) => ({ ...prev, category: e.target.value }))}
+                                                        value={formData.category || ''}
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
                                                     >
                                                         {category_list.map((col, i) => (
                                                             <option key={i} value={col.title} hidden={col.hidden}>
@@ -565,25 +533,25 @@ const ComponentsPublicationList = () => {
                                                     <Flatpickr
                                                         id="publishedDate"
                                                         // defaultValue={
-                                                        //     editmode && params.publishedDate ? params.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
+                                                        //     editmode && formData.publishedDate ? formData.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
                                                         // }
                                                         // value={
-                                                        //     editmode && params.publishedDate ? params.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
+                                                        //     editmode && formData.publishedDate ? formData.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
                                                         // }
                                                         value={
-                                                            params.publishedDate ? params.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
+                                                            formData.publishedDate ? formData.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
                                                         }
-                                                        options={{ 
-                                                            dateFormat: 'Y-m', 
+                                                        options={{
+                                                            dateFormat: 'Y-m',
                                                             position: isRtl ? 'auto right' : 'auto left',
                                                             defaultDate: new Date(),
                                                             locale: Korean,
                                                             disableMobile: true,
-                                                            onReady: function(selectedDates, dateStr, instance) {
-                                                                instance.monthElements.forEach(month => {
+                                                            onReady: function (selectedDates, dateStr, instance) {
+                                                                instance.monthElements.forEach((month) => {
                                                                     month.style.order = '2';
                                                                 });
-                                                                instance.yearElements.forEach(year => {
+                                                                instance.yearElements.forEach((year) => {
                                                                     year.style.order = '1';
                                                                 });
                                                             },
@@ -592,7 +560,7 @@ const ComponentsPublicationList = () => {
                                                         onChange={(dates) => {
                                                             const formattedDate = dates.length > 0 ? dates[0].toISOString().slice(0, 7) : ''; // Format as "YYYY-MM"
                                                             // handleSelectDate('publishedDate', formattedDate);
-                                                            setParams((prev) => ({ ...prev, publishedDate: formattedDate }));
+                                                            setFormData((prev) => ({ ...prev, publishedDate: formattedDate }));
                                                         }}
                                                     />
                                                 </div>
@@ -605,10 +573,10 @@ const ComponentsPublicationList = () => {
                                                         type="text"
                                                         placeholder="제목을 입력해주세요"
                                                         className="form-input"
-                                                        // defaultValue={editmode ? params.title : ''}
-                                                        // value={editmode ? params.title : ''}
-                                                        value={params.title || ''}
-                                                        onChange={(e) => setParams((prev) => ({ ...prev, title: e.target.value }))}
+                                                        // defaultValue={editmode ? formData.title : ''}
+                                                        // value={editmode ? formData.title : ''}
+                                                        value={formData.title || ''}
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                                                     />
                                                 </div>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -620,10 +588,10 @@ const ComponentsPublicationList = () => {
                                                         type="text"
                                                         placeholder="작성자를 입력해 주세요"
                                                         className="form-input"
-                                                        // defaultValue={editmode ? params.writer : ''}
-                                                        // value={editmode ? params.writer : ''}
-                                                        value={params.writer || ''}
-                                                        onChange={(e) => setParams((prev) => ({ ...prev, writer: e.target.value }))}
+                                                        // defaultValue={editmode ? formData.writer : ''}
+                                                        // value={editmode ? formData.writer : ''}
+                                                        value={formData.writer || ''}
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, writer: e.target.value }))}
                                                     />
                                                 </div>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -635,9 +603,9 @@ const ComponentsPublicationList = () => {
                                                         type="text"
                                                         placeholder="소속을 입력해주세요"
                                                         className="form-input"
-                                                        // defaultValue={editmode ? params.department : ''}
-                                                        value={params.department || ''}
-                                                        onChange={(e) => setParams((prev) => ({ ...prev, department: e.target.value }))}
+                                                        // defaultValue={editmode ? formData.department : ''}
+                                                        value={formData.department || ''}
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, department: e.target.value }))}
                                                     />
                                                 </div>
                                                 <FileAttachmentForm
@@ -656,22 +624,26 @@ const ComponentsPublicationList = () => {
                                                         rows={3}
                                                         className="form-textarea min-h-[130px] resize-none"
                                                         placeholder="요약(키워드)를 입력해주세요"
-                                                        // defaultValue={editmode ? params.summary : ''}
-                                                        // value={editmode ? params.summary : ''}
-                                                        value={params.summary || ''}
-                                                        onChange={(e) => setParams((prev) => ({ ...prev, summary: e.target.value }))}
+                                                        // defaultValue={editmode ? formData.summary : ''}
+                                                        // value={editmode ? formData.summary : ''}
+                                                        value={formData.summary || ''}
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, summary: e.target.value }))}
                                                     ></textarea>
                                                 </div>
-                                                <div className={`flex items-center justify-end mt-8 gap-2`}>
+                                                <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                     {editmode ? (
                                                         <div className="flex items-center gap-2">
                                                             <button type="button" className="btn btn-primary" onClick={() => setModalCheck(true)}>
                                                                 수정
                                                             </button>
-                                                            <button type="button" className="btn btn-danger" onClick={() => {
-                                                                setDeleteMode(true);
-                                                                setModalCheck(true);
-                                                            }}>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-danger"
+                                                                onClick={() => {
+                                                                    setDeleteMode(true);
+                                                                    setModalCheck(true);
+                                                                }}
+                                                            >
                                                                 삭제
                                                             </button>
                                                         </div>
@@ -784,8 +756,27 @@ const ComponentsPublicationList = () => {
                         </div>
                     </Dialog>
                 </Transition>
+
+                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreatePublication} type="create" />
+
+                {/* 수정 확인 모달 */}
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdatePublication} type="update" />
+
+                {/* 삭제 확인 모달 */}
+                <CheckModal
+                    isOpen={isDeleteModalOpen}
+                    onClose={() => setIsDeleteModalOpen(false)}
+                    onConfirm={() => {
+                        // if (selectedBannerId) {
+                        //     handleDeleteBanner(selectedBannerId);
+                        //     setSelectedBannerId(null);
+                        //     setIsDeleteModalOpen(false);
+                        // }
+                    }}
+                    type="delete"
+                />
             </>
-            
+
             <style jsx>{`
                 :global(.flatpickr-current-month) {
                     display: flex !important;
@@ -793,16 +784,15 @@ const ComponentsPublicationList = () => {
                     align-items: center !important;
                     gap: 8px !important;
                 }
-                
+
                 :global(.flatpickr-current-month .cur-month) {
                     order: 2 !important;
                 }
-                
+
                 :global(.flatpickr-current-month .numInputWrapper) {
                     order: 1 !important;
                 }
             `}</style>
-
         </div>
     );
 };
