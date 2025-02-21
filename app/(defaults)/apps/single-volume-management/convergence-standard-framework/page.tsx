@@ -1,6 +1,5 @@
 import ComponentsChartsList from '@/components/publications-management/components-charts-list';
 import ComponentsConvergenceStandardList from '@/components/publications-management/components-convergence-standard-list';
-import Link from 'next/link';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {

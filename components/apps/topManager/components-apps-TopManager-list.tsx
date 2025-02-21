@@ -1,25 +1,17 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
+import { CreateFormButton, ListFormButton } from '@/components/common/button/form';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import SearchFilter from '@/components/common/search/search-form';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { MasterInfo, UserInfo } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
-import { DataTable, DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
+import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import DataTableWrapper from '@/components/common/datatable/data-table';
-import RegisterButton from '@/components/common/datatable/register-button';
-import { TextFilter } from '@/components/common/search/text-filter';
-import { EditButton, DeleteButton } from '@/components/common/datatable/button';
-import { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton } from '@/components/common/button/form';
-import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
-import DatePicker from '@/components/common/datepicker/date-picker';
-import CheckModal from '@/components/common/modal/check-modal';
-import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
-import SearchFilter from '@/components/common/search/search-form';
 
 const cols = [
     { accessor: 'name', title: '이름' },
@@ -66,7 +58,6 @@ const TopManagerListTable = () => {
     };
 
     const fetchUserData = async (page: number) => {
-
         const requestData = {
             searchType: fixedFilters.searchType,
             keyword: fixedFilters.keyword,
@@ -206,11 +197,7 @@ const TopManagerListTable = () => {
             textAlign: 'center',
             render: (record: UserInfo) => (
                 <div className="flex justify-center">
-                    <input
-                        type="checkbox"
-                        checked={selectedUsers.some((item) => item.loginId === record.loginId)}
-                        onChange={() => handleCheckboxChange(record)}
-                    />
+                    <input type="checkbox" checked={selectedUsers.some((item) => item.loginId === record.loginId)} onChange={() => handleCheckboxChange(record)} />
                 </div>
             ),
         },
@@ -242,11 +229,7 @@ const TopManagerListTable = () => {
 
     return (
         <div className="panel mt-6">
-            <DataTableWrapper
-                data={recordsData}
-                columns={Master_columns}
-                paginationBool={false}
-            />
+            <DataTableWrapper data={recordsData} columns={Master_columns} paginationBool={false} />
 
             <Transition appear show={modal2} as={Fragment}>
                 <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
@@ -272,11 +255,7 @@ const TopManagerListTable = () => {
                                         <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                                             <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                                                 <div className="flex">
-                                                    <SearchFilter
-                                                        onSearch={handleSearch}
-                                                        onReset={resetFilters}
-                                                        initialFilters={defaultFilters}
-                                                    >
+                                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                                                         <SearchConditionFilter
                                                             searchType={filters.searchType}
                                                             keyword={filters.keyword}
@@ -300,7 +279,6 @@ const TopManagerListTable = () => {
                                         onPageChange={setPage}
                                     />
                                     <div className="my-4 flex items-center justify-center gap-2">
-
                                         <CreateFormButton
                                             type="button"
                                             text="저장"
@@ -313,11 +291,7 @@ const TopManagerListTable = () => {
                                                 setModal2(false);
                                             }}
                                         />
-                                        <ListFormButton
-                                            type="button"
-                                            onClick={() => setModal2(false)}
-                                            text="목록"
-                                        />
+                                        <ListFormButton type="button" onClick={() => setModal2(false)} text="목록" />
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
@@ -364,17 +338,8 @@ const TopManagerListTable = () => {
                                         </div>
                                     </>
                                     <div className="my-8 flex items-center justify-center gap-2">
-                                        <CreateFormButton
-                                            type="button"
-                                            text="예"
-                                            onClick={handleUpdateMaster}
-                                            disabled={!AfterMaster}
-                                        />
-                                        <ListFormButton
-                                            type="button"
-                                            text="아니오"
-                                            onClick={() => setModal3(false)}
-                                        />
+                                        <CreateFormButton type="button" text="예" onClick={handleUpdateMaster} disabled={!AfterMaster} />
+                                        <ListFormButton type="button" text="아니오" onClick={() => setModal3(false)} />
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
@@ -406,11 +371,7 @@ const TopManagerListTable = () => {
                                     <p className="text-sm text-gray-500">관리자를 선택해주세요.</p>
                                 </div>
                                 <div className="mt-6 flex justify-center">
-                                    <CreateFormButton
-                                        type="button"
-                                        text="확인"
-                                        onClick={() => setErrorModal(false)}
-                                    />
+                                    <CreateFormButton type="button" text="확인" onClick={() => setErrorModal(false)} />
                                 </div>
                             </Dialog.Panel>
                         </Transition.Child>

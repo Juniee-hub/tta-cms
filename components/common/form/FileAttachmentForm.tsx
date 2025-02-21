@@ -7,11 +7,13 @@ interface FileAttachmentFormProps {
     setActiveDeleteFile: (active: boolean) => void;
     activeDeleteFile: boolean;
     handleSetFileDeleteIds?: (fileId: number) => void;
+    error?: string;
+    required?: boolean;
 }
 
 const getFileIcon = (fileName: string) => {
     const extension = fileName.split('.').pop()?.toLowerCase();
-    
+
     switch (extension) {
         case 'pdf':
             return <IconPdf className="!h-5 !w-5" />;
@@ -35,7 +37,7 @@ const getFileIcon = (fileName: string) => {
     }
 };
 
-const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, activeDeleteFile, handleSetFileDeleteIds }: FileAttachmentFormProps) => {
+const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, handleSetFileDeleteIds, error, required }: FileAttachmentFormProps) => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const handleUploadClick = () => {
@@ -59,42 +61,35 @@ const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, activeDelete
     };
 
     const handleRemoveFile = (indexToRemove: number) => {
-        setFiles((prevFiles) => {
-            const updatedFiles = prevFiles.filter((_, index) => index !== indexToRemove);
-            if (updatedFiles.length === 0) {
-                setActiveDeleteFile(false);
-            }
-            return updatedFiles;
-        });
+        setFiles([...files.filter((_, index) => index !== indexToRemove)]);
+        if (files.length - 1 === 0) {
+            setActiveDeleteFile(false);
+        }
     };
 
     return (
         <>
             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                <label htmlFor="attachment" className="w-24 shrink-0">
+                <label htmlFor="attachment" className="w-24 shrink-0 md:mb-0">
                     첨부파일
+                    {required && <span className="ml-1 text-red-500">*</span>}
                 </label>
-                <div className="flex grow">
-                    <button type="button" className="btn btn-info shrink-0 rounded-md" onClick={handleUploadClick}>
-                        파일선택
-                    </button>
-                    <input 
-                        ref={fileInputRef} 
-                        id="fileInput" 
-                        type="file" 
-                        accept=".pdf, .docx" 
-                        onChange={handleFileChange} 
-                        className="hidden" 
-                        multiple
-                    />
-                    <input
-                        type="text"
-                        id="attachment"
-                        placeholder="선택된 파일이 없습니다."
-                        value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
-                        readOnly
-                        className="form-input rounded-md"
-                    />
+                <div className="flex-1">
+                    <div className="flex grow">
+                        <button type="button" className="btn btn-info shrink-0 rounded-md rounded-r-none" onClick={handleUploadClick}>
+                            파일선택
+                        </button>
+                        <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" multiple />
+                        <input
+                            type="text"
+                            id="attachment"
+                            placeholder="선택된 파일이 없습니다."
+                            value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
+                            readOnly
+                            className="form-input rounded-md rounded-l-none"
+                        />
+                    </div>
+                    {files.length === 0 && <span className="mt-1 text-sm text-red-500">{error}</span>}
                 </div>
             </div>
             <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
@@ -106,19 +101,11 @@ const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, activeDelete
                                 {getFileIcon(file.fileName || file.name)}
                                 <span>{file.fileName || file.name}</span>
                                 {file.fileId && handleSetFileDeleteIds ? (
-                                    <button 
-                                        type="button" 
-                                        onClick={() => handleSetFileDeleteIds(file.fileId)}
-                                        className="text-red-500 hover:text-red-700"
-                                    >
+                                    <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)} className="text-red-500 hover:text-red-700">
                                         <IconX className="!h-4 !w-4" />
                                     </button>
                                 ) : (
-                                    <button 
-                                        type="button" 
-                                        onClick={() => handleRemoveFile(index)}
-                                        className="text-red-500 hover:text-red-700"
-                                    >
+                                    <button type="button" onClick={() => handleRemoveFile(index)} className="text-red-500 hover:text-red-700">
                                         <IconX className="!h-4 !w-4" />
                                     </button>
                                 )}
