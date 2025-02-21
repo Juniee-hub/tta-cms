@@ -1,6 +1,5 @@
 import ComponentsChartsList from '@/components/publications-management/components-charts-list';
 import ComponentsHotIssuesList from '@/components/publications-management/components-hot-issues-list';
-import Link from 'next/link';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
