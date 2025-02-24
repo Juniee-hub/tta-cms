@@ -591,7 +591,7 @@ const UtilizationMap = () => {
                                                 <div className="mt-4 flex justify-end gap-2">
                                                     {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                                     <ListFormButton type="button" onClick={() => setShowDialog(false)} />
-                                                    {isEdit && <DeleteFormButton type="submit" />}
+                                                    <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} />
                                                 </div>
                                             </form>
                                         </div>

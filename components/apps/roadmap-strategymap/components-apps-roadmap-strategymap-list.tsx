@@ -70,7 +70,7 @@ const RoadmapStrategyMapList = () => {
 
     const defaultData: RoadmapRequestDTO & Partial<Roadmap> = {
         masterCategory: 23,
-        publishedDate: new Date().toISOString(),
+        publishedDate: '',
         mainCodeId: 0,
         activeFlag: 'N',
         fileDeleteFlag: 'N',
@@ -273,15 +273,20 @@ const RoadmapStrategyMapList = () => {
         }
     };
     const handleRegisterClick = () => {
-        setFile(undefined);
-        setIsEdit(false);
-        setValue('file', undefined);
-        reset(defaultData);
+        const defaultPublishedDate = new Date().toISOString(); // Lấy ngày hiện tại
+
+        reset({
+            ...defaultData,
+            publishedDate: defaultPublishedDate, // Đặt giá trị ngày mới
+        });
 
         setFormData({
             ...defaultData,
             masterCategory: 23,
+            publishedDate: defaultPublishedDate, // Cập nhật ngày mới
         });
+
+        setValue('publishedDate', defaultPublishedDate); // Đồng bộ React Hook Form
 
         setShowDialog(true);
     };
@@ -541,7 +546,7 @@ const RoadmapStrategyMapList = () => {
                                                         발행일
                                                     </label>
                                                     <Flatpickr
-                                                        value={isEdit ? formData.publishedDate : new Date()}
+                                                        value={formData.publishedDate ? new Date(formData.publishedDate) : new Date()}
                                                         options={{
                                                             dateFormat: 'Y-m-d',
                                                             position: isRtl ? 'auto right' : 'auto left',
@@ -549,30 +554,18 @@ const RoadmapStrategyMapList = () => {
                                                             locale: Korean,
                                                             disableMobile: true,
                                                             enableTime: false,
-                                                            onReady: function (selectedDates, dateStr, instance) {
-                                                                instance.monthElements.forEach((month) => {
-                                                                    month.style.order = '2';
-                                                                });
-                                                                instance.yearElements.forEach((year) => {
-                                                                    year.style.order = '1';
-                                                                });
-                                                            },
                                                         }}
                                                         className="form-input"
                                                         onChange={(date) => {
                                                             if (date[0]) {
-                                                                const selectedDate = new Date(date[0].getTime() + 9 * 60 * 60 * 1000); // Add 9 hours for KST
-                                                                if (isEdit) {
-                                                                    setFormData((prev) => ({
-                                                                        ...prev,
-                                                                        publishedDate: selectedDate.toISOString(),
-                                                                    }));
-                                                                } else {
-                                                                    setFormData((prev) => ({
-                                                                        ...prev,
-                                                                        publishedDate: selectedDate.toISOString(),
-                                                                    }));
-                                                                }
+                                                                const selectedDate = new Date(date[0].getTime() + 9 * 60 * 60 * 1000);
+
+                                                                setFormData((prev) => ({
+                                                                    ...prev,
+                                                                    publishedDate: selectedDate.toISOString(),
+                                                                }));
+
+                                                                setValue('publishedDate', selectedDate.toISOString());
                                                             }
                                                         }}
                                                     />
