@@ -20,10 +20,6 @@ import {
 } from '@/types/advisorySystem/parameters';
 import { Experts, GetAllMainCateResponse, GetExpertAppResponse } from '@/types/advisorySystem/types';
 import { DEXT5Editor } from 'dext5editor-react';
-import { FormField } from '@/components/common/form/FormField';
-import { UpdateCmsExpertStatusType, UpdateCmsExpertInfoType, UpdateCmsExpertStatusSchema, UpdateCmsExpertInfoSchema } from '@/types/apps/ict-advisory-system/manage-member/expert/schema';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
 
 const defaultFilters = {
     name: '',
@@ -132,24 +128,24 @@ const ExpertListTable = () => {
     const [showDetails, setShowDetails] = useState(false);
     const [modal, setModal] = useState(false);
     const [modal2, setModal2] = useState(false);
-    const quillFormats = ['header', 'font', 'size', 'bold', 'italic', 'underline', 'strike', 'blockquote', 'align', 'list', 'bullet', 'color', 'background', 'link', 'image'];
+    // const quillFormats = ['header', 'font', 'size', 'bold', 'italic', 'underline', 'strike', 'blockquote', 'align', 'list', 'bullet', 'color', 'background', 'link', 'image'];
 
     const { postGetExperts, postGetExpertLog, postGetExpertApp, postGetAllMainCate, postUpdateExpertStatus, postUpdateExpertAdditionalInfo, postExpertDownloadExcel } = useApiAdvisorySystem();
 
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
 
-    const quillModules = {
-        toolbar: [
-            [{ header: '1' }, { header: '2' }, { font: [] }],
-            [{ size: [] }],
-            ['bold', 'italic', 'underline', 'strike', 'blockquote'],
-            [{ align: [] }],
-            [{ list: 'ordered' }, { list: 'bullet' }],
-            [{ color: [] }, { background: [] }],
-            ['link', 'image'],
-            ['clean'],
-        ],
-    };
+    // const quillModules = {
+    //     toolbar: [
+    //         [{ header: '1' }, { header: '2' }, { font: [] }],
+    //         [{ size: [] }],
+    //         ['bold', 'italic', 'underline', 'strike', 'blockquote'],
+    //         [{ align: [] }],
+    //         [{ list: 'ordered' }, { list: 'bullet' }],
+    //         [{ color: [] }, { background: [] }],
+    //         ['link', 'image'],
+    //         ['clean'],
+    //     ],
+    // };
 
     const cols = [
         { accessor: 'name', title: '성명' },
@@ -157,24 +153,35 @@ const ExpertListTable = () => {
         { accessor: 'currentWorkplace', title: '전문가소속' },
     ];
 
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
     const [search, setSearch] = useState('');
 
     const [rejectReason, setRejectReason] = useState('');
-    const [editmode, setEditmode] = useState(false);
+    const [errorsCustom, setErrorsCustom] = useState<Record<string, string>>({});
 
+    const validateFields = () => {
+        const newErrors: Record<string, string> = {};
 
-    const {
-        handleSubmit,
-        formState: { errors },
-        setValue,
-        reset,
-    } = useForm<UpdateCmsExpertStatusType | UpdateCmsExpertInfoType>({
-        resolver: zodResolver(editmode ? (UpdateCmsExpertStatusSchema as any) : (UpdateCmsExpertInfoSchema as any)),
-        defaultValues: defaultExpertApp,
-        mode: 'onSubmit',
-        reValidateMode: 'onSubmit',
-    });
+        if (!expertsAdditionalInfo.publicFlag) newErrors.publicFlag = '외부 공개 여부를 선택해주세요.';
+        if (!expertsAdditionalInfo.type) newErrors.type = '전문가 분류를 선택해주세요.';
+        if (!expertsAdditionalInfo.cate) newErrors.cate = '구분을 선택해주세요.';
+
+        if (!expertsAdditionalInfo.recognizedExpert.trim()) {
+            newErrors.recognizedExpert = '우수전문가 내용을 입력해주세요.';
+        }
+
+        if (!expertsAdditionalInfo.others.trim()) {
+            newErrors.others = '기타 내용을 입력해주세요.';
+        }
+
+        setErrorsCustom(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
+    const handleSave = () => {
+        if (validateFields()) {
+            setIsUpdateModalOpen(true);
+        }
+    };
 
     const handleInputChange = (e: any) => {
         const { id, value } = e.target;
@@ -182,7 +189,6 @@ const ExpertListTable = () => {
     };
 
     const fetchExpertsData = async () => {
-        console.log(filters);
         let reqDTO: GetExpertsRequestDTO = {
             name: fixedFilters.name || null,
             userId: fixedFilters.userId || null,
@@ -319,6 +325,7 @@ const ExpertListTable = () => {
     };
 
     const handleUpdateExpertAdditionalInfo = async () => {
+        setIsUpdateModalOpen(false);
         await updateExpertAdditionalInfo();
         await fetchExpertsData();
         await fetchExpertAppData(selectedExpert.username);
@@ -883,31 +890,34 @@ const ExpertListTable = () => {
                                 <div className="space-y-3 md:space-y-4">
                                     <h3 className="mb-3 text-center text-base font-bold md:mb-4 md:text-lg">추가정보</h3>
                                     {[
-                                        { label: '외부공개', options: ['공개', '미공개'], codes: [299, 300], name: 'publicFlag', value: expertApp.publicFlagCd || 0 },
-                                        { label: '전문가 분류', options: ['내부전문가', '외부전문가'], codes: [302, 303], name: 'type', value: expertApp.typeCd || 0 },
-                                        { label: '구분', options: ['산업계', '학계', '연구소'], codes: [305, 306, 307], name: 'cate', value: expertApp.cateCd || 0 },
+                                        { label: '외부공개', options: ['공개', '미공개'], codes: [299, 300], name: 'publicFlag' },
+                                        { label: '전문가 분류', options: ['내부전문가', '외부전문가'], codes: [302, 303], name: 'type' },
+                                        { label: '구분', options: ['산업계', '학계', '연구소'], codes: [305, 306, 307], name: 'cate' },
                                     ].map((item, idx) => (
                                         <div className="flex flex-col md:flex-row md:items-center" key={idx}>
-                                            <label className="mb-1 w-full font-medium md:mb-0 md:w-32">{item.label}</label>
+                                            <label className="mb-1 w-full font-medium md:mb-0 md:w-32">
+                                                {item.label}
+                                                {item.name !== 'cate' && <span className="ml-2 text-red-500">*</span>}
+                                            </label>
                                             <div className="flex flex-wrap gap-4">
-                                                {item.options.map((option, index) => {
-                                                    const isChecked = item.value === item.codes[index];
-                                                    return (
-                                                        <label key={index} className="flex min-w-[100px] items-center gap-2">
-                                                            <input
-                                                                type="radio"
-                                                                name={item.name}
-                                                                className="form-radio"
-                                                                checked={expertsAdditionalInfo[item.name] === item.codes[index]}
-                                                                onChange={() => {
-                                                                    setExpertsAdditionalInfo((prev) => ({ ...prev, [item.name]: item.codes[index] }));
-                                                                }}
-                                                            />
-                                                            <span className="text-sm md:text-base">{option}</span>
-                                                        </label>
-                                                    );
-                                                })}
+                                                {item.options.map((option, index) => (
+                                                    <label key={index} className="flex min-w-[100px] items-center gap-2">
+                                                        <input
+                                                            type="radio"
+                                                            className="form-radio"
+                                                            name={item.name}
+                                                            value={item.codes[index]}
+                                                            checked={expertsAdditionalInfo[item.name] === item.codes[index]}
+                                                            onChange={() => {
+                                                                setExpertsAdditionalInfo((prev) => ({ ...prev, [item.name]: item.codes[index] }));
+                                                                setErrorsCustom((prev) => ({ ...prev, [item.name]: '' })); // Xóa lỗi khi chọn
+                                                            }}
+                                                        />
+                                                        <span className="text-sm md:text-base">{option}</span>
+                                                    </label>
+                                                ))}
                                             </div>
+                                            {errorsCustom[item.name] && <p className="self-start text-sm text-red-500">{errorsCustom[item.name]}</p>}
                                         </div>
                                     ))}
                                 </div>
@@ -922,41 +932,52 @@ const ExpertListTable = () => {
                                             ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
                                         }}
                                     />
+                                    {errorsCustom.content && <p className="text-sm text-red-500">{errorsCustom.content}</p>}
                                 </div>
 
                                 <div className="mt-3 space-y-3 md:mt-4 md:space-y-4">
-                                    <FormField.Input
-                                        label="우수전문가"
-                                        id="recognizedExpert"
-                                        value={expertsAdditionalInfo.recognizedExpert}
-                                        onChange={(e) => {
-                                            handleInputChange(e);
-                                            setValue('recognizedExpert', e.target.value);
-                                        }}
-                                        error={errors.recognizedExpert?.message}
-                                        required
-                                        maxLength={100}
-                                    />
+                                    <div className="flex flex-col md:flex-row md:items-center">
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">
+                                            우수전문가 <span className="text-red-500">*</span>
+                                        </label>
+                                        <div className="w-full md:flex-1">
+                                            <input
+                                                type="text"
+                                                className={`form-input w-full rounded ${errorsCustom.recognizedExpert ? 'border-red-500' : ''}`}
+                                                value={expertsAdditionalInfo.recognizedExpert || ''}
+                                                onChange={(e) => {
+                                                    setExpertsAdditionalInfo((prev) => ({ ...prev, recognizedExpert: e.target.value }));
+                                                    setErrorsCustom((prev) => ({ ...prev, recognizedExpert: '' }));
+                                                }}
+                                            />
+                                            {errorsCustom.recognizedExpert && <p className="mt-1 self-start text-sm text-red-500">{errorsCustom.recognizedExpert}</p>}
+                                        </div>
+                                    </div>
 
-                                    <FormField.Input
-                                        label="기타"
-                                        id="others"
-                                        value={expertsAdditionalInfo.others}
-                                        onChange={(e) => {
-                                            handleInputChange(e);
-                                            setValue('others', e.target.value);
-                                        }}
-                                        error={errors.others?.message}
-                                        required
-                                        maxLength={100}
-                                    />
-
+                                    <div className="flex flex-col md:flex-row md:items-center">
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">
+                                            기타 <span className="text-red-500">*</span>
+                                        </label>
+                                        <div className="w-full md:flex-1">
+                                            <input
+                                                type="text"
+                                                className={`form-input w-full rounded ${errorsCustom.others ? 'border-red-500' : ''}`}
+                                                value={expertsAdditionalInfo.others || ''}
+                                                onChange={(e) => {
+                                                    setExpertsAdditionalInfo((prev) => ({ ...prev, others: e.target.value }));
+                                                    setErrorsCustom((prev) => ({ ...prev, others: '' }));
+                                                }}
+                                            />
+                                            {errorsCustom.others && <p className="mt-1 self-start text-sm text-red-500">{errorsCustom.others}</p>}
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div className="mb-4 mt-4 flex items-center justify-end gap-2">
-                                <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => handleUpdateExpertAdditionalInfo()}>
+                                <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleSave}>
                                     저장
                                 </button>
+
                                 <ListFormButton
                                     type="button"
                                     onClick={() => {
@@ -1024,7 +1045,15 @@ const ExpertListTable = () => {
                         </Dialog>
                     </Transition>
 
-                    <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => { }} type="update" />
+                    <CheckModal
+                        isOpen={isUpdateModalOpen}
+                        onClose={() => setIsUpdateModalOpen(false)}
+                        onConfirm={() => {
+                            handleUpdateExpertAdditionalInfo();
+                            setShowDetails(false);
+                        }}
+                        type="update"
+                    />
                 </>
             )}
         </>
