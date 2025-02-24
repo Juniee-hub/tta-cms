@@ -285,10 +285,6 @@ const PermissionsManagerListTable = () => {
         });
     };
 
-    useEffect(() => {
-        console.log('Validation Errors:', errors);
-    }, [errors]);
-
     const toggleDropdownSelected = (section: string) => {
         setOpenSelectedSections((prev) => ({
             ...prev,
@@ -444,7 +440,7 @@ const PermissionsManagerListTable = () => {
                 </div>
             ),
         },
-    ] as DataTableColumn<AuthInfo>[]
+    ] as DataTableColumn<AuthInfo>[];
 
     return (
         // <div className="panel mt-6" onClick={(e) => e.stopPropagation()}>
@@ -457,7 +453,7 @@ const PermissionsManagerListTable = () => {
                 <RegisterButton onClick={handleRegisterClick} />
 
                 <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={currentPage} pageSize={pageSize} onPageChange={setCurrentPage} />
-                
+
                 <Transition appear show={modalOpen} as={Fragment}>
                     <Dialog as="div" open={modalOpen} onClose={() => setModalOpen(false)}>
                         <Transition.Child

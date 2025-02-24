@@ -232,10 +232,6 @@ const ConsultScheduleListTable = () => {
         }
     };
 
-    useEffect(() => {
-        console.log('Validation Errors:', errors);
-    }, [errors]);
-
     const fetchSchedulesListData = async () => {
         let reqDTO: GetSchedulesRequestDTO = {
             adminId: adminId,

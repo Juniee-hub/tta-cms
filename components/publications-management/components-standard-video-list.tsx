@@ -169,11 +169,6 @@ const ComponentsStandardVideoList = () => {
         }
     };
 
-    useEffect(() => {
-        fetchVideosType();
-        console.log('Validation Errors:', errors);
-    }, [errors]);
-
     const createVideo = async () => {
         setEditmode(false);
 
