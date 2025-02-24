@@ -1,31 +1,29 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
-import { IRootState } from '@/store';
 import { Dialog, Transition } from '@headlessui/react';
-import sortBy from 'lodash/sortBy';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
-import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
-import { useSelector } from 'react-redux';
 
-import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { Experts, GetExpertsResponse, GetExpertLogResponse, ExpertLog, GetExpertAppResponse, GetAllMainCateResponse } from '@/types/advisorySystem/types';
-import {
-    GetExpertsRequestDTO,
-    GetExpertIdRequestDTO,
-    UpdateExpertStatusRequestDTO,
-    GetAllMainCateRequestDTO,
-    UpdateExpertAdditionalInfoRequestDTO,
-    DownloadExcelExpertRequestDTO,
-} from '@/types/advisorySystem/parameters';
-import { DEXT5Editor } from 'dext5editor-react';
+import { ListFormButton } from '@/components/common/button/form';
+import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
-import CheckModal from '@/components/common/modal/check-modal';
-import { ListFormButton } from '@/components/common/button/form';
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import {
+    DownloadExcelExpertRequestDTO,
+    GetAllMainCateRequestDTO,
+    GetExpertIdRequestDTO,
+    GetExpertsRequestDTO,
+    UpdateExpertAdditionalInfoRequestDTO,
+    UpdateExpertStatusRequestDTO,
+} from '@/types/advisorySystem/parameters';
+import { Experts, GetAllMainCateResponse, GetExpertAppResponse } from '@/types/advisorySystem/types';
+import { DEXT5Editor } from 'dext5editor-react';
+import { FormField } from '@/components/common/form/FormField';
+import { UpdateCmsExpertStatusType, UpdateCmsExpertInfoType, UpdateCmsExpertStatusSchema, UpdateCmsExpertInfoSchema } from '@/types/apps/ict-advisory-system/manage-member/expert/schema';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 
 const defaultFilters = {
     name: '',
@@ -163,6 +161,25 @@ const ExpertListTable = () => {
     const [search, setSearch] = useState('');
 
     const [rejectReason, setRejectReason] = useState('');
+    const [editmode, setEditmode] = useState(false);
+
+
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+    } = useForm<UpdateCmsExpertStatusType | UpdateCmsExpertInfoType>({
+        resolver: zodResolver(editmode ? (UpdateCmsExpertStatusSchema as any) : (UpdateCmsExpertInfoSchema as any)),
+        defaultValues: defaultExpertApp,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const handleInputChange = (e: any) => {
+        const { id, value } = e.target;
+        setExpertsAdditionalInfo((prev) => ({ ...prev, [id]: value }));
+    };
 
     const fetchExpertsData = async () => {
         console.log(filters);
@@ -908,28 +925,34 @@ const ExpertListTable = () => {
                                 </div>
 
                                 <div className="mt-3 space-y-3 md:mt-4 md:space-y-4">
-                                    <div className="flex flex-col md:flex-row md:items-center">
-                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">우수전문가</label>
-                                        <input
-                                            type="text"
-                                            className="form-input w-full rounded md:flex-1"
-                                            value={expertsAdditionalInfo.recognizedExpert || ''}
-                                            onChange={(e) => setExpertsAdditionalInfo((prev) => ({ ...prev, recognizedExpert: e.target.value }))}
-                                        />
-                                    </div>
+                                    <FormField.Input
+                                        label="우수전문가"
+                                        id="recognizedExpert"
+                                        value={expertsAdditionalInfo.recognizedExpert}
+                                        onChange={(e) => {
+                                            handleInputChange(e);
+                                            setValue('recognizedExpert', e.target.value);
+                                        }}
+                                        error={errors.recognizedExpert?.message}
+                                        required
+                                        maxLength={100}
+                                    />
 
-                                    <div className="flex flex-col md:flex-row md:items-center">
-                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">기타</label>
-                                        <input
-                                            type="text"
-                                            className="form-input w-full rounded md:flex-1"
-                                            value={expertsAdditionalInfo.others || ''}
-                                            onChange={(e) => setExpertsAdditionalInfo((prev) => ({ ...prev, others: e.target.value }))}
-                                        />
-                                    </div>
+                                    <FormField.Input
+                                        label="기타"
+                                        id="others"
+                                        value={expertsAdditionalInfo.others}
+                                        onChange={(e) => {
+                                            handleInputChange(e);
+                                            setValue('others', e.target.value);
+                                        }}
+                                        error={errors.others?.message}
+                                        required
+                                        maxLength={100}
+                                    />
+
                                 </div>
                             </div>
-
                             <div className="mb-4 mt-4 flex items-center justify-end gap-2">
                                 <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => handleUpdateExpertAdditionalInfo()}>
                                     저장
@@ -1001,7 +1024,7 @@ const ExpertListTable = () => {
                         </Dialog>
                     </Transition>
 
-                    <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => {}} type="update" />
+                    <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => { }} type="update" />
                 </>
             )}
         </>
