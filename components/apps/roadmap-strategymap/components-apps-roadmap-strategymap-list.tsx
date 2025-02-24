@@ -1,24 +1,35 @@
 'use client';
+import { FileAttachmentButton } from '@/components/common/button/file';
+import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import RegisterButton from '@/components/common/datatable/register-button';
+import { FormField } from '@/components/common/form/FormField';
+import CheckModal from '@/components/common/modal/check-modal';
+import { ButtonFilter } from '@/components/common/search/button-filter';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
 import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
-import { Roadmaps, Roadmap, CodeIdResponse } from '@/types/icts/types';
+import { CreateCmsRoadmapSchema, CreateCmsRoadmapType, UpdateCmsRoadmapSchema, UpdateCmsRoadmapType } from '@/types/apps/roadmap-strategymap/schema';
+import { CodeIdResponse, Roadmap, Roadmaps } from '@/types/icts/types';
 import { Dialog, Transition } from '@headlessui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import 'flatpickr/dist/flatpickr.css';
+import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DataTable } from 'mantine-datatable';
 import Image from 'next/image';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
+import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
-import { Korean } from "flatpickr/dist/l10n/ko.js";
 
 interface RoadmapRequestDTO {
-    masterId?: number;  // Optional for create, required for update
+    masterId?: number; // Optional for create, required for update
     masterCategory: number;
     publishedDate: string;
     mainCodeId: number;
     activeFlag: string;
-    fileDeleteFlag?: string;  // Optional for create, required for update
+    fileDeleteFlag?: string; // Optional for create, required for update
 }
 
 const cols = [
@@ -30,7 +41,7 @@ const defaultFilters = {
     searchType: cols[0].accessor,
     keyword: '',
     category: '',
-}
+};
 
 let fixedFilters = defaultFilters;
 
@@ -42,34 +53,19 @@ const RoadmapStrategyMapList = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const [search, setSearch] = useState('');
 
-    const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-    const [file, setFile] = useState<any>(null);
+    const [file, setFile] = useState<File | null | undefined>(undefined);
 
-    const {
-        postRoadmaps,
-        postRoadmap,
-        getRoadmapImage,
-        getRoadmapCodedId,
-        postUpdateRoadmaps,
-        postCreateRoadmaps,
-        postDeleteRoadmaps,
-    } = useApiPortals();
+    const { postRoadmaps, postRoadmap, getRoadmapImage, getRoadmapCodedId, postUpdateRoadmaps, postCreateRoadmaps, postDeleteRoadmaps } = useApiPortals();
 
     const [roadmaps, setRoadmaps] = useState<Roadmaps[]>([]);
-    const [roadmapsEditId, setRoadmapsEditId] = useState<number>(0);
     const [showDialog, setShowDialog] = useState(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [isEdit, setIsEdit] = useState(false);
-    const [showDialogDetail, setShowDialogDetail] = useState(false);
     const [totalpage, setTotalpage] = useState<number>(0);
-    const [checkmodal, setModalCheck] = useState(false);
-    const [deletemode, setDeleteMode] = useState(false);
-    const [createmode, setCreateMode] = useState(false);
 
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
 
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(true);
     const [filters, setFilters] = useState(defaultFilters);
 
     const defaultData: RoadmapRequestDTO & Partial<Roadmap> = {
@@ -84,13 +80,41 @@ const RoadmapStrategyMapList = () => {
 
     const [formData, setFormData] = useState<RoadmapRequestDTO & Partial<Roadmap>>(defaultData);
     const [mainCodeList, setMainCodeList] = useState<CodeIdResponse>([]);
+    const [masterIdDel, setMasterIdDel] = useState<number>();
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-    const handleFileChange = (e) => {
-        const uploadedFile = e.target.files[0];
-        if (uploadedFile) {
+    const {
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        reset,
+        register,
+    } = useForm<UpdateCmsRoadmapType | CreateCmsRoadmapType>({
+        resolver: zodResolver(isEdit ? (UpdateCmsRoadmapSchema as any) : (CreateCmsRoadmapSchema as any)),
+        defaultValues: defaultData,
+        mode: 'onSubmit',
+        reValidateMode: 'onSubmit',
+    });
+
+    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files.length > 0) {
+            const uploadedFile = e.target.files[0];
             setFile(uploadedFile);
+            setValue('file', uploadedFile);
         }
     };
+
+    const onSubmit = handleSubmit((data) => {
+        if (isDeleteModalOpen) {
+            setIsDeleteModalOpen(true);
+        } else if (isEdit) {
+            setIsUpdateModalOpen(true);
+        } else {
+            setIsCreateModalOpen(true);
+        }
+    });
 
     const handleUploadClick = () => {
         fileInputRef.current?.click();
@@ -98,12 +122,7 @@ const RoadmapStrategyMapList = () => {
 
     const handleRemoveFile = () => {
         setFile(null);
-        if (isEdit) {
-            setFormData((prev) => ({
-                ...prev,
-                fileDeleteFlag: 'Y',
-            }));
-        }
+        setValue('file', null); // form validation을 위해 file 값도 null로 설정
     };
 
     const handleRadioChange = (value: string) => {
@@ -114,14 +133,10 @@ const RoadmapStrategyMapList = () => {
     };
 
     const fetchRoadmaps = async (page: number, searchType = searchtype, keyword = search) => {
-        setModalCheck(false);
-        setDeleteMode(false);
-        setCreateMode(false);
-        
         setFormData(defaultData);
 
         setRoadmaps([]);
-        if (keyword=== null) {
+        if (keyword === null) {
             setSearchType(null);
         }
 
@@ -142,7 +157,6 @@ const RoadmapStrategyMapList = () => {
     };
 
     const fetchMainCodeList = async () => {
-
         const requestData = {
             upCodeId: 155,
         };
@@ -156,10 +170,7 @@ const RoadmapStrategyMapList = () => {
     };
 
     const HandleRoadmap = async (masterId: number) => {
-        const requestData = {
-            masterId: masterId
-        };
-
+        const requestData = { masterId };
         try {
             const data = await postRoadmap(requestData);
             setFormData({
@@ -168,10 +179,12 @@ const RoadmapStrategyMapList = () => {
                 publishedDate: data.publishedDate,
                 mainCodeId: data.mainCodeId,
                 activeFlag: data.activeFlag,
-                fileDeleteFlag: 'N'
+                fileDeleteFlag: 'N',
             });
+
+            return data;
         } catch (error) {
-            console.error('Error fetching roadmaps:', error);
+            console.error('Error fetching roadmap:', error);
         }
     };
 
@@ -211,12 +224,31 @@ const RoadmapStrategyMapList = () => {
         fetchMainCodeList();
     }, [page, pageSize]);
 
-
-    const handleEditClick = () => {
-        setRoadmapsEditId(formData.masterId || 0);
-        setSelectedDate(new Date(formData.publishedDate));
+    const handleEditClick = async (masterId: number, roadmapData?: Roadmap) => {
         setIsEdit(true);
         setShowDialog(true);
+
+        const data = roadmapData || (await postRoadmap({ masterId }));
+
+        setFormData({
+            ...data,
+            masterCategory: 23,
+            publishedDate: data.publishedDate,
+            mainCodeId: data.mainCodeId,
+            activeFlag: data.activeFlag,
+            fileDeleteFlag: 'N',
+        });
+
+        reset({
+            masterId: data.masterId,
+            publishedDate: data.publishedDate,
+            mainCodeId: data.mainCodeId,
+            activeFlag: data.activeFlag,
+            fileDeleteFlag: 'N',
+            file: null,
+        });
+
+        setValue('mainCodeId', data.mainCodeId);
     };
 
     const handleEditRoadmaps = async () => {
@@ -224,36 +256,46 @@ const RoadmapStrategyMapList = () => {
             const updateDTO = {
                 ...formData,
                 masterId: formData.masterId || 0,
-                fileDeleteFlag: formData.fileDeleteFlag || 'N'
+                fileDeleteFlag: formData.fileDeleteFlag || 'N',
             };
-            const response = await postUpdateRoadmaps(file, updateDTO);
+            if (file) {
+                const response = await postUpdateRoadmaps(file, updateDTO);
+            } else {
+                console.error('File is not defined');
+            }
             setIsEdit(false);
             fetchRoadmaps(page);
             setShowDialog(false);
+            setIsUpdateModalOpen(false);
         } catch (error) {
             console.error('Error updating banner:', error);
             setShowDialog(false);
         }
     };
-
     const handleRegisterClick = () => {
-        setFile(null);
+        setFile(undefined);
         setIsEdit(false);
+        setValue('file', undefined);
+        reset(defaultData);
+
         setFormData({
             ...defaultData,
-            masterCategory: 23, // Get last 2 digits
+            masterCategory: 23,
         });
-        setDeleteMode(false);
-        setCreateMode(true);
+
         setShowDialog(true);
     };
 
     const handleCreate = async () => {
         const { masterId, fileDeleteFlag, ...createDTO } = formData; // Omit update-specific fields
         try {
-            const response = await postCreateRoadmaps(file, createDTO);
-            console.log('Banner created without user details:', response);
+            if (file) {
+                const response = await postCreateRoadmaps(file, createDTO);
+            } else {
+                console.error('File is not defined');
+            }
             setShowDialog(false);
+            setIsCreateModalOpen(false);
             await fetchRoadmaps(page);
         } catch (error) {
             console.error('Error creating banner:', error);
@@ -261,11 +303,13 @@ const RoadmapStrategyMapList = () => {
         }
     };
 
-    const handleDeleteRoadmaps = async (id: number) => {
+    const handleDeleteRoadmaps = async () => {
+        if (!masterIdDel) return;
         try {
-            const response = await postDeleteRoadmaps({ masterId: id });
+            const response = await postDeleteRoadmaps({ masterId: masterIdDel });
             setShowDialog(false);
-            await fetchRoadmaps(page); // 삭제 후 데이터 새로고침
+            setIsDeleteModalOpen(false);
+            await fetchRoadmaps(page);
             return response;
         } catch (error) {
             console.error('Error deleting roadmap:', error);
@@ -279,9 +323,6 @@ const RoadmapStrategyMapList = () => {
     const resetFormData = () => {
         setFile(null);
         setIsEdit(false);
-        setModalCheck(false);
-        setDeleteMode(false);
-        setCreateMode(false);
         setFormData(defaultData);
         setShowDialog(false);
     };
@@ -319,92 +360,37 @@ const RoadmapStrategyMapList = () => {
         }
     }, [resetfilters]);
 
+    useEffect(() => {
+        console.log('Validation Errors:', errors);
+    }, [errors]);
+
+    useEffect(() => {
+        if (formData.mainCodeId) {
+            setValue('mainCodeId', formData.mainCodeId);
+        }
+    }, [formData.mainCodeId, setValue]);
+
     return (
         <>
             <div className="panel mt-6">
-                <div className="mb-4 flex flex-wrap gap-4">
-                    <button
-                        type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
-                        onClick={() => setShowFilters(!showFilters)}
-                    >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                        </svg>
-                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                    </button>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                    <ButtonFilter
+                        label="배너그룹"
+                        value={filters.searchType}
+                        options={[
+                            { label: '제목', value: 'title' },
+                            { label: '버전', value: 'version' },
+                        ]}
+                        onChange={(value) => {
+                            setFilters({ ...filters, searchType: value });
+                            fixedFilters.searchType = value;
+                        }}
+                        onChangeComplete={() => fetchRoadmaps(page)}
+                    />
 
-                    {showFilters && (
-                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">검색 조건</label>
-                                    <select
-                                        className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                        value={filters.searchType}
-                                        onChange={(e) => setFilters({ ...filters, searchType: e.target.value })}
-                                    >
-                                        {cols.map((col, i) => (
-                                            <option key={i} value={col.accessor}>
-                                                {col.title}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    <input
-                                        type="text"
-                                        className="form-input flex-1 ml-2 h-10"
-                                        value={filters.keyword}
-                                        onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-                                        onKeyPress={handleKeyPress}
-                                        placeholder="검색어 입력"
-                                    />
-                                </div>
-
-                                <div className="flex justify-end gap-2 mt-4">
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline-danger"
-                                        onClick={resetFilters}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        초기화
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-primary"
-                                        onClick={handleSearch}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                        검색
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-{/* 
-                <div className="text-sm text-gray-600 mb-2">
-                    총 {totalRecords}건 [{page}/{totalpage}페이지]
-                </div> */}
-{/* 
-                <div className="mb-4 text-right">
-                    <button 
-                        className="mt-4 flex gap-2 rounded-md border bg-blue-600 px-4 py-2 text-white"
-                        onClick={handleRegisterClick} 
-                    >
-                        <span>등록</span>
-                    </button>
-                </div> */}
-
-                <div className="mb-4 flex items-center justify-end gap-2">
-                    <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleRegisterClick}>
-                        등록
-                    </button>
-                </div>
+                    <TextFilter label="제목" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
+                </SearchFilter>
+                <RegisterButton onClick={handleRegisterClick} />
 
                 <div className="datatables">
                     <DataTable<Roadmaps>
@@ -448,10 +434,7 @@ const RoadmapStrategyMapList = () => {
                                 width: 400,
                                 textAlign: 'left',
                                 render: (row) => (
-                                    <div 
-                                        className="cursor-pointer font-bold text-primary hover:text-blue-700 break-words whitespace-normal" 
-                                        onClick={() => handleRowClick(row)}
-                                    >
+                                    <div className="cursor-pointer whitespace-normal break-words font-bold text-primary hover:text-blue-700" onClick={() => handleRowClick(row)}>
                                         {row.title}
                                     </div>
                                 ),
@@ -461,18 +444,14 @@ const RoadmapStrategyMapList = () => {
                                 title: '발행일',
                                 width: 120,
                                 textAlign: 'center',
-                                render: ({ publishedDate }) => 
-                                    new Date(publishedDate).toISOString().split('T')[0], // 'YYYY-MM-DD' 형식으로 변환
+                                render: ({ publishedDate }) => new Date(publishedDate).toISOString().split('T')[0], // 'YYYY-MM-DD' 형식으로 변환
                             },
                             {
                                 accessor: 'activeFlag',
                                 title: '발행여부',
                                 width: 120,
                                 textAlign: 'center',
-                                render: (row: Roadmaps) => 
-                                    <div className="text-center">
-                                        {row.activeFlag === 'Y' ? '발행' : '미발행'}
-                                    </div>,
+                                render: (row: Roadmaps) => <div className="text-center">{row.activeFlag === 'Y' ? '발행' : '미발행'}</div>,
                             },
                             {
                                 accessor: 'edit',
@@ -480,7 +459,15 @@ const RoadmapStrategyMapList = () => {
                                 width: 120,
                                 textAlign: 'center',
                                 render: (record: Roadmaps) => (
-                                    <button type="button" className="btn btn-success mx-auto" onClick={() => { HandleRoadmap(record.masterId); handleEditClick(); }}>
+                                    <button
+                                        type="button"
+                                        className="btn btn-success mx-auto"
+                                        onClick={async () => {
+                                            const roadmapData = await HandleRoadmap(record.masterId);
+                                            handleEditClick(record.masterId, roadmapData);
+                                            setMasterIdDel(record.masterId);
+                                        }}
+                                    >
                                         수정
                                     </button>
                                 ),
@@ -499,14 +486,22 @@ const RoadmapStrategyMapList = () => {
                                 else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
                                 else if (control === 'previous') setPage(page - 1);
                                 else if (control === 'next') setPage(page + 1);
-                            }
+                            },
                         })}
                         paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 [${page}/${totalpage}]`}
                     />
                 </div>
 
                 <Transition appear show={showDialog} as={Fragment}>
-                    <Dialog as="div" open={showDialog} onClose={() => {resetFormData(); setShowDialog(false); }} className="relative z-50">
+                    <Dialog
+                        as="div"
+                        open={showDialog}
+                        onClose={() => {
+                            resetFormData();
+                            setShowDialog(false);
+                        }}
+                        className="relative z-50"
+                    >
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -542,38 +537,27 @@ const RoadmapStrategyMapList = () => {
                                             {isEdit ? '로드맵/전략맵 상위 수정' : '활용맵 상위 등록'}
                                         </div>
                                         <div className="p-5">
-                                            <form>
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0" htmlFor="version">
-                                                        버전
-                                                    </label>
-                                                    <input 
-                                                        id="version" 
-                                                        type="text" 
-                                                        className="form-input bg-gray-100" 
-                                                        value={isEdit ? formData.version : new Date().getFullYear() + 1}
-                                                        readOnly
-                                                    />
-                                                </div>
-                                                
+                                            <form onSubmit={onSubmit}>
+                                                <FormField.Input label="버전" id="version" value={isEdit ? formData.version : new Date().getFullYear() + 1} required maxLength={100} readOnly />
+
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="date" className="w-24 shrink-0">
                                                         발행일
                                                     </label>
                                                     <Flatpickr
                                                         value={isEdit ? formData.publishedDate : new Date()}
-                                                        options={{ 
+                                                        options={{
                                                             dateFormat: 'Y-m-d',
                                                             position: isRtl ? 'auto right' : 'auto left',
                                                             defaultDate: new Date(),
                                                             locale: Korean,
                                                             disableMobile: true,
                                                             enableTime: false,
-                                                            onReady: function(selectedDates, dateStr, instance) {
-                                                                instance.monthElements.forEach(month => {
+                                                            onReady: function (selectedDates, dateStr, instance) {
+                                                                instance.monthElements.forEach((month) => {
                                                                     month.style.order = '2';
                                                                 });
-                                                                instance.yearElements.forEach(year => {
+                                                                instance.yearElements.forEach((year) => {
                                                                     year.style.order = '1';
                                                                 });
                                                             },
@@ -583,170 +567,122 @@ const RoadmapStrategyMapList = () => {
                                                             if (date[0]) {
                                                                 const selectedDate = new Date(date[0].getTime() + 9 * 60 * 60 * 1000); // Add 9 hours for KST
                                                                 if (isEdit) {
-                                                                    setFormData(prev => ({
+                                                                    setFormData((prev) => ({
                                                                         ...prev,
-                                                                        publishedDate: selectedDate.toISOString()
+                                                                        publishedDate: selectedDate.toISOString(),
                                                                     }));
                                                                 } else {
-                                                                    setFormData(prev => ({
+                                                                    setFormData((prev) => ({
                                                                         ...prev,
-                                                                        publishedDate: selectedDate.toISOString()
+                                                                        publishedDate: selectedDate.toISOString(),
                                                                     }));
                                                                 }
                                                             }
                                                         }}
                                                     />
                                                 </div>
-                                                
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="attachment" className="w-24 shrink-0">
+
+                                                <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-start sm:gap-5 md:gap-10">
+                                                    <label htmlFor="image" className="w-full shrink-0 pt-2 text-center sm:w-24 sm:text-left">
                                                         대표이미지
+                                                        <span className="ml-1 text-red-500">*</span>
                                                     </label>
-                                                    <div className="flex grow flex-col">
-                                                        <div className="mb-2 flex">
-                                                            <button type="button" className="btn btn-info shrink-0 rounded-md" onClick={handleUploadClick}>
-                                                                파일선택
-                                                            </button>
-                                                            <input ref={fileInputRef} id="fileInput" type="file" accept=".png, .jpeg, .jpg" onChange={(e) => {
-                                                                handleFileChange(e);
-                                                                if (formData?.imageName) {
-                                                                    setFormData(prev => ({
-                                                                        ...prev,
-                                                                        fileDeleteFlag: "Y"
-                                                                    }));
-                                                                }
-                                                            }} className="hidden" />
-                                                            <input
-                                                                type="text"
-                                                                id="attachment"
-                                                                placeholder="선택된 파일이 없습니다."
-                                                                value={file ? file.name : (formData?.imageName || '선택된 파일이 없습니다.')}
-                                                                readOnly
-                                                                className={`form-input rounded-md ${file && 'rounded-none'}`}
-                                                            />
-                                                            <button type="button" className="btn btn-danger shrink-0 rounded-md" onClick={() => {
-                                                                handleRemoveFile();
-                                                                if (fileInputRef.current) {
-                                                                    fileInputRef.current.value = '';
-                                                                }
-                                                                setFormData(prev => ({
-                                                                    ...prev,
-                                                                    imageName: null
-                                                                }));
-                                                                if (isEdit) {
-                                                                    setFormData(prev => ({
-                                                                        ...prev,
-                                                                        imageName: null,
-                                                                        fileDeleteFlag: "Y"
-                                                                    }));
-                                                                } else {
-                                                                    setFormData(prev => ({
-                                                                        ...prev,
-                                                                        imageName: null
-                                                                    }));
-                                                                }
-                                                            }}>
-                                                                파일삭제
-                                                            </button>
-                                                        </div>
-                                                        {isEdit && (
-                                                            <div className="items-center justify-between gap-5 text-xs text-red-600 sm:flex md:gap-10">
-                                                                * 첨부파일을 다시 올릴 경우, 신규 파일로 대체됩니다
+                                                    <div className="flex grow flex-col gap-2">
+                                                        {/* 파일 선택 영역 */}
+                                                        <div className="gap flex">
+                                                            <div className="flex grow">
+                                                                <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
+                                                                <input
+                                                                    {...register('file')}
+                                                                    ref={(e) => {
+                                                                        register('file').ref(e);
+                                                                        fileInputRef.current = e;
+                                                                    }}
+                                                                    type="file"
+                                                                    className="hidden"
+                                                                    onChange={handleFileChange}
+                                                                    accept="image/*"
+                                                                />
+                                                                <input
+                                                                    type="text"
+                                                                    placeholder="현재 등록된 파일이 없습니다."
+                                                                    value={file ? file.name : formData?.imageName || '선택된 파일이 없습니다.'}
+                                                                    readOnly
+                                                                    className={`form-input rounded-md ${errors.file ? 'border-red-500' : ''}`}
+                                                                />
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-danger shrink-0 rounded-md"
+                                                                    onClick={() => {
+                                                                        handleRemoveFile();
+                                                                        if (fileInputRef.current) {
+                                                                            fileInputRef.current.value = '';
+                                                                        }
+                                                                        setFormData((prev) => ({
+                                                                            ...prev,
+                                                                            imageName: null,
+                                                                        }));
+                                                                        if (isEdit) {
+                                                                            setFormData((prev) => ({
+                                                                                ...prev,
+                                                                                imageName: null,
+                                                                                fileDeleteFlag: 'Y',
+                                                                            }));
+                                                                        } else {
+                                                                            setFormData((prev) => ({
+                                                                                ...prev,
+                                                                                imageName: null,
+                                                                            }));
+                                                                        }
+                                                                    }}
+                                                                >
+                                                                    파일삭제
+                                                                </button>
                                                             </div>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="activate" className="w-24 shrink-0">
-                                                        정책
-                                                    </label>
-                                                    <select 
-                                                        className="form-select"
-                                                        value={formData.mainCodeId || ''}
-                                                        onChange={(e) => {
-                                                            if (!isEdit) {
-                                                                setFormData(prev => ({
-                                                                    ...prev,
-                                                                    mainCodeId: Number(e.target.value)
-                                                                }));
-                                                            }
-                                                        }}
-                                                        disabled={isEdit}
-                                                    >
-                                                        <option value="" hidden={true}>정책 선택</option>
-                                                        {mainCodeList.map((code) => (
-                                                            <option key={code.codeId} value={code.codeId}>
-                                                                {code.codeKrName}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                </div>
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="activate" className="w-24 shrink-0">
-                                                        발행여부
-                                                    </label>
-                                                    <div className="flex gap-4">
-                                                        <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                            <input
-                                                                type="radio"
-                                                                className="form-radio"
-                                                                name="status"
-                                                                defaultValue={isEdit ? formData.activeFlag : 'N'}
-                                                                value="발행"
-                                                                checked={formData.activeFlag === 'Y'}
-                                                                onChange={() => {
-                                                                    handleRadioChange('Y');
-                                                                    if (isEdit) {
-                                                                        setFormData(prev => ({
-                                                                            ...prev,
-                                                                            activeFlag: 'Y'
-                                                                        }));
-                                                                    }
-                                                                }}
-                                                            />
-                                                            <span className="ltr:pl-2 rtl:pr-2">발행</span>
-                                                        </label>
-                                                        <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                            <input
-                                                                type="radio"
-                                                                className="form-radio"
-                                                                name="status"
-                                                                value="미발행"
-                                                                checked={formData.activeFlag === 'N'}
-                                                                onChange={() => {
-                                                                    handleRadioChange('N');
-                                                                    if (isEdit) {
-                                                                        setFormData(prev => ({
-                                                                            ...prev,
-                                                                            activeFlag: 'N'
-                                                                        }));
-                                                                    }
-                                                                }}
-                                                            />
-                                                            <span className="ltr:pl-2 rtl:pr-2">미발행</span>
-                                                        </label>
+                                                        </div>
+                                                        {errors.file && <span className="text-sm text-red-500">{errors.file.message}</span>}
                                                     </div>
                                                 </div>
 
-                                                <div className={`mt-8 flex items-center ${isEdit ? 'justify-center' : 'justify-end'}`}>
-                                                    {!isEdit && (
-                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
-                                                            등록
-                                                        </button>
-                                                    )}
-                                                    {isEdit && (
-                                                        <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModalCheck(true)}>
-                                                            수정
-                                                        </button>
-                                                    )}
-                                                    <button type="button" className="btn btn-outline-dark ltr:ml-3 rtl:mr-3" onClick={() => setShowDialog(false)}>
-                                                        {isEdit ? '목록' : '취소'}
-                                                    </button>
-                                                    {isEdit && (
-                                                        <button type="button" className="btn btn-outline-danger ltr:ml-3 rtl:mr-3" onClick={() => {setDeleteMode(true); setModalCheck(true)}}>
-                                                            삭제
-                                                        </button>
-                                                    )}
+                                                <FormField.Select
+                                                    label="정책"
+                                                    name="mainCodeId"
+                                                    options={mainCodeList.map((code) => ({
+                                                        label: code.codeKrName,
+                                                        value: code.codeId,
+                                                    }))}
+                                                    value={formData.mainCodeId}
+                                                    onChange={(value) => {
+                                                        setFormData((prev) => ({
+                                                            ...prev,
+                                                            mainCodeId: Number(value),
+                                                        }));
+                                                        setValue('mainCodeId', Number(value));
+                                                    }}
+                                                    error={errors.mainCodeId?.message}
+                                                    placeholder="배너그룹 선택"
+                                                />
+
+                                                <FormField.Radio
+                                                    label="발행여부"
+                                                    name="activeFlag"
+                                                    options={[
+                                                        { label: '발행', value: 'Y' },
+                                                        { label: '미발행', value: 'N' },
+                                                    ]}
+                                                    value={formData.activeFlag as 'Y' | 'N'}
+                                                    onChange={(value) => {
+                                                        handleRadioChange(value);
+                                                        setValue('activeFlag', value);
+                                                    }}
+                                                    error={errors.activeFlag?.message}
+                                                    required
+                                                />
+
+                                                <div className="mt-4 flex justify-end gap-2">
+                                                    {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                                    <ListFormButton type="button" onClick={() => setShowDialog(false)} />
+                                                    {isEdit && <DeleteFormButton type="submit" />}
                                                 </div>
                                             </form>
                                         </div>
@@ -757,69 +693,10 @@ const RoadmapStrategyMapList = () => {
                     </Dialog>
                 </Transition>
 
-                <Transition appear show={checkmodal} as={Fragment}>
-                    <Dialog as="div" open={checkmodal} onClose={() => { setModalCheck(false); }}>
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                        >
-                            <div className="fixed inset-0" />
-                        </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                            <div className="flex min-h-screen items-center justify-center px-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => setModalCheck(false)}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 text-center mt-2">
-                                            {deletemode ? '삭제 요청 확인' : createmode ? '등록 요청 확인' : '수정 요청 확인'}
-                                        </div>
-                                        <div className="p-5">
-                                            <p className="text-center">{deletemode ? '삭제를 진행하시겠습니까?' : createmode ? '등록을 진행하시겠습니까?' : '수정을 진행하시겠습니까?'}</p>
-                                            <div className="mt-8 flex items-center justify-center">
-                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
-                                                    if (deletemode) {
-                                                        handleDeleteRoadmaps(formData.masterId || 0);
-                                                        setModalCheck(false);
-                                                    } else if (createmode) {
-                                                        handleCreate();
-                                                        setModalCheck(false);
-                                                    } else {
-                                                        handleEditRoadmaps();
-                                                        setModalCheck(false);
-                                                    }
-                                                }}>
-                                                    확인
-                                                </button>
-                                                <button type="button" className="btn btn-outline-danger ltr:ml-2 rtl:mr-2" onClick={() => setModalCheck(false)}>
-                                                    취소
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </Dialog.Panel>
-                                </Transition.Child>
-                            </div>
-                        </div>
-                    </Dialog>
-                </Transition>
+                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditRoadmaps} type="update" />
+                <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteRoadmaps} type="delete" />
+
                 <style jsx>{`
                     :global(.flatpickr-current-month) {
                         display: flex !important;
@@ -827,11 +704,11 @@ const RoadmapStrategyMapList = () => {
                         align-items: center !important;
                         gap: 8px !important;
                     }
-                    
+
                     :global(.flatpickr-current-month .cur-month) {
                         order: 2 !important;
                     }
-                    
+
                     :global(.flatpickr-current-month .numInputWrapper) {
                         order: 1 !important;
                     }
