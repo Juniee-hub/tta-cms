@@ -526,6 +526,7 @@ const ComponentsCorporateManager = () => {
                                                 setModal1(true);
                                             } else if (compManager?.statusNm === '활동중지신청') {
                                                 handleConfirmAction(359, '');
+                                                handleUpdateCompManagerStatus();
                                             } else {
                                                 setActivePage1(false);
                                             }
