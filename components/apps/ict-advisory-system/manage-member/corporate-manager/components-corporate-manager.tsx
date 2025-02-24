@@ -1,20 +1,17 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
-import IconX from '@/components/icon/icon-x';
-import { IRootState } from '@/store';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import Link from 'next/link';
+import { DataTable } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { GetCompManagersResponse, CompManagers, GetCompManagerResponse, GetChangeManagerResponse } from '@/types/advisorySystem/types';
-import { GetCompManagersRequestDTO, GetCompManagerRequestDTO, UpdateCompManagerStatusRequestDTO, DownloadExcelCompManagerRequestDTO, CompManagerMemberId } from '@/types/advisorySystem/parameters';
+import { CompManagerMemberId, DownloadExcelCompManagerRequestDTO, GetCompManagerRequestDTO, GetCompManagersRequestDTO, UpdateCompManagerStatusRequestDTO } from '@/types/advisorySystem/parameters';
+import { CompManagers, GetChangeManagerResponse, GetCompManagerResponse } from '@/types/advisorySystem/types';
+import { z } from 'zod';
+import CheckModal from '@/components/common/modal/check-modal';
+import { DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { UpdateCmsManagerStatusSchema } from '@/types/apps/ict-advisory-system/manage-member/corporate-manager/schema';
 
 const defaultFilters = {
     name: '',
@@ -29,71 +26,83 @@ const ComponentsCorporateManager = () => {
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [compManagers, setCompManagers] = useState<CompManagers[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
-    const [compManager, setCompManager] = useState<GetCompManagerResponse & GetChangeManagerResponse | null>(null);
+    const [compManager, setCompManager] = useState<(GetCompManagerResponse & GetChangeManagerResponse) | null>(null);
     const [checkedManagers, setCheckedManagers] = useState<CompManagerMemberId[]>([]);
 
     const [activePage1, setActivePage1] = useState(false);
     const [activePage2, setActivePage2] = useState(false);
     const [activePage3, setActivePage3] = useState(false);
-    
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
 
     const [selectedCompManager, setSelectedCompManager] = useState<any | null>(null);
     const [modal1, setModal1] = useState(false);
 
     const { postGetCompManagers, postGetCompManager, postUpdateCompManagerStatus, postGetChangeManager, postUpdateChangeManagerStatus, postCompManagerDownloadExcel } = useApiAdvisorySystem();
-    
-    const cols = [
-        { accessor: 'name', title: '담당자명' },
-        { accessor: 'department', title: '소속부서' },
-    ];
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+
     const [search, setSearch] = useState('');
     const [rejectReason, setRejectReason] = useState('');
+    const [numberStatus, setNumberStatus] = useState<296 | 297 | 358 | 359>(296);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+
+    const validateForm = (schema, data) => {
+        try {
+            schema.parse(data);
+            setErrors({});
+            return true;
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                const formattedErrors = err.errors.reduce((acc, e) => {
+                    acc[e.path[0]] = e.message;
+                    return acc;
+                }, {});
+                setErrors(formattedErrors);
+            }
+            return false;
+        }
+    };
 
     const fetchCompManagersData = async () => {
         let reqDTO: GetCompManagersRequestDTO = {
             name: fixedFilters.name || null,
             department: fixedFilters.department || null,
         };
-        
+
         try {
-            const response = await postGetCompManagers(reqDTO, page-1, pageSize);
+            const response = await postGetCompManagers(reqDTO, page - 1, pageSize);
             setCompManagers(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchCompManagerData = async (memberId: string) => {
         let reqDTO: GetCompManagerRequestDTO = {
             memberId: memberId,
         };
-        
+
         try {
             const response = await postGetCompManager(reqDTO);
             setCompManager(response as GetCompManagerResponse & GetChangeManagerResponse);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchChangeManagerData = async (memberId: string) => {
         let reqDTO: GetCompManagerRequestDTO = {
             memberId: memberId,
         };
-        
+
         try {
             const response = await postGetChangeManager(reqDTO);
             setCompManager(response as GetCompManagerResponse & GetChangeManagerResponse);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchCompManagerDownloadExcelData = async () => {
         let reqDTO: DownloadExcelCompManagerRequestDTO = {
@@ -116,35 +125,35 @@ const ComponentsCorporateManager = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
-    const updateCompManagerStatus = async (memberId:string, status:number, notes?:string) => {
+    const updateCompManagerStatus = async (memberId: string, status: number, notes?: string) => {
         const reqDTO: UpdateCompManagerStatusRequestDTO = {
             memberId: memberId,
             status: status,
-            notes: notes || null
+            notes: notes || null,
         };
-        
+
         try {
-            const response = await postUpdateCompManagerStatus(reqDTO);
+            await postUpdateCompManagerStatus(reqDTO);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
-    const updateChangeManagerStatus = async (memberId:string, status:number, notes?:string) => {
+    const updateChangeManagerStatus = async (memberId: string, status: number, notes?: string) => {
         const reqDTO: UpdateCompManagerStatusRequestDTO = {
             memberId: memberId,
             status: status,
-            notes: notes || null
+            notes: notes || null,
         };
-        
+
         try {
-            const response = await postUpdateChangeManagerStatus(reqDTO);
+            await postUpdateChangeManagerStatus(reqDTO);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const handleRowClick = async (row) => {
         await setSelectedCompManager(row);
@@ -161,30 +170,50 @@ const ComponentsCorporateManager = () => {
     const handleInitCompManager = () => {
         setActivePage1(false);
         setSelectedCompManager(null);
-    }
+    };
 
-    const handleUpdateCompManagerStatus = async (status:number, notes:any=null) => {
-        await updateCompManagerStatus(selectedCompManager?.memberId, status, notes);
+    const handleConfirmReject = () => {
+        if (!selectedCompManager) return;
+        const params = {
+            memberId: selectedCompManager.memberId,
+            status: numberStatus,
+            notes: rejectReason,
+        };
+        const isValid = validateForm(UpdateCmsManagerStatusSchema, params);
+        if (!isValid) return;
+        setIsDeleteModalOpen(true);
+    };
+
+    const handleConfirmAction = (status: 296 | 297 | 358 | 359, message: string) => {
+        setNumberStatus(status);
+        setRejectReason(message);
+    };
+
+    const handleUpdateCompManagerStatus = async () => {
+        await updateCompManagerStatus(selectedCompManager?.memberId, numberStatus, rejectReason);
         await fetchCompManagerData(selectedCompManager?.memberId);
         fetchCompManagersData();
         setSelectedCompManager(null);
+        setIsUpdateModalOpen(false);
+        setIsDeleteModalOpen(false);
         setActivePage1(false);
         setModal1(false);
     };
-    
-    const handleUpdateChangeManagerStatus = async (status:number, notes:any=null) => {
-        await updateChangeManagerStatus(selectedCompManager?.memberId, status, notes);
+
+    const handleUpdateChangeManagerStatus = async () => {
+        await updateChangeManagerStatus(selectedCompManager?.memberId, numberStatus, rejectReason);
         await fetchChangeManagerData(selectedCompManager?.memberId);
         fetchCompManagersData();
         setSelectedCompManager(null);
+        setIsUpdateModalOpen(false);
+        setIsDeleteModalOpen(false);
         setActivePage1(false);
         setModal1(false);
     };
 
     const handleDownload = async () => {
         await fetchCompManagerDownloadExcelData();
-    }
-
+    };
 
     const [resetfilters, setResetfilters] = useState(false);
     const [showFilters, setShowFilters] = useState(true);
@@ -207,7 +236,7 @@ const ComponentsCorporateManager = () => {
             handleSearch();
         }
     };
-    
+
     // 필터 초기화
     const resetFilters = () => {
         setFilters(defaultFilters);
@@ -223,7 +252,6 @@ const ComponentsCorporateManager = () => {
         }
     }, [page, resetfilters]);
 
-
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
@@ -235,17 +263,22 @@ const ComponentsCorporateManager = () => {
                     <div className="mb-4 flex flex-wrap gap-4">
                         <button
                             type="button"
-                            className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                            className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
                             onClick={() => setShowFilters(!showFilters)}
                         >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth="2"
+                                    d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                                />
                             </svg>
                             {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
                         </button>
 
                         {showFilters && (
-                            <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
                                 <div className="flex flex-col gap-4">
                                     <div className="flex items-center">
                                         <label className="w-32 text-sm font-medium">담당자명</label>
@@ -271,23 +304,15 @@ const ComponentsCorporateManager = () => {
                                         />
                                     </div>
 
-                                    <div className="flex justify-end gap-2 mt-4">
-                                        <button
-                                            type="button"
-                                            className="btn btn-outline-danger"
-                                            onClick={resetFilters}
-                                        >
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <div className="mt-4 flex justify-end gap-2">
+                                        <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
+                                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                             </svg>
                                             초기화
                                         </button>
-                                        <button
-                                            type="button"
-                                            className="btn btn-primary"
-                                            onClick={handleSearch}
-                                        >
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <button type="button" className="btn btn-primary" onClick={handleSearch}>
+                                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                             </svg>
                                             검색
@@ -326,11 +351,13 @@ const ComponentsCorporateManager = () => {
                                     width: 150,
                                     textAlign: 'center',
                                     render: (row) => (
-                                        <div className={`${row.statusNm === '담당자변경신청' ? '' : 'cursor-pointer text-blue-600 hover:text-blue-800'}`}
-                                            onClick={() => row.statusNm !== '담당자변경신청' && handleRowClick(row)}>
+                                        <div
+                                            className={`${row.statusNm === '담당자변경신청' ? '' : 'cursor-pointer text-blue-600 hover:text-blue-800'}`}
+                                            onClick={() => row.statusNm !== '담당자변경신청' && handleRowClick(row)}
+                                        >
                                             {row.name as ReactNode}
                                         </div>
-                                    )
+                                    ),
                                 },
                                 {
                                     accessor: 'department',
@@ -344,22 +371,20 @@ const ComponentsCorporateManager = () => {
                                     width: 100,
                                     textAlign: 'center',
                                     render: (row) => (
-                                        <div className={`${row.statusNm === '담당자변경신청' ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''}`}
-                                            onClick={() => row.statusNm === '담당자변경신청' && handleRowClickChangeManager(row)}>
+                                        <div
+                                            className={`${row.statusNm === '담당자변경신청' ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''}`}
+                                            onClick={() => row.statusNm === '담당자변경신청' && handleRowClickChangeManager(row)}
+                                        >
                                             {row.statusNm}
                                         </div>
-                                    )
+                                    ),
                                 },
                                 {
                                     accessor: 'updatedDate',
                                     title: '수정일',
                                     width: 75,
                                     textAlign: 'center',
-                                    render: (row) => (
-                                        <div>
-                                            {row.updatedDate.split("T")[0]}
-                                        </div>
-                                    ),
+                                    render: (row) => <div>{row.updatedDate.split('T')[0]}</div>,
                                 },
                                 {
                                     accessor: 'activate',
@@ -368,21 +393,20 @@ const ComponentsCorporateManager = () => {
                                     textAlign: 'center',
                                     render: (row) => (
                                         <div className="flex items-center justify-center">
-                                            <input 
-                                                type="checkbox" 
-                                                className="h-4 w-4 cursor-pointer" 
-                                                checked={checkedManagers.some(manager => manager.memberId === row.memberId)}
+                                            <input
+                                                type="checkbox"
+                                                className="h-4 w-4 cursor-pointer"
+                                                checked={checkedManagers.some((manager) => manager.memberId === row.memberId)}
                                                 onChange={() => {
-                                                    if (checkedManagers.some(manager => manager.memberId === row.memberId)) {
-                                                        setCheckedManagers(checkedManagers.filter(manager => manager.memberId !== row.memberId));
+                                                    if (checkedManagers.some((manager) => manager.memberId === row.memberId)) {
+                                                        setCheckedManagers(checkedManagers.filter((manager) => manager.memberId !== row.memberId));
                                                     } else {
-                                                        setCheckedManagers([...checkedManagers, {memberId: row.memberId}]);
+                                                        setCheckedManagers([...checkedManagers, { memberId: row.memberId }]);
                                                     }
-                                                }} 
+                                                }}
                                             />
                                         </div>
                                     ),
-
                                 },
                             ]}
                             totalRecords={totalRecords}
@@ -399,7 +423,7 @@ const ComponentsCorporateManager = () => {
                                     else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
                                     else if (control === 'previous') setPage(page - 1);
                                     else if (control === 'next') setPage(page + 1);
-                                }
+                                },
                             })}
                         />
                     </div>
@@ -443,13 +467,17 @@ const ComponentsCorporateManager = () => {
                                 <div className="border-grey-200 grid border-b">
                                     <div className="flex items-stretch border-r">
                                         <div className="w-36 min-w-[144px] text-nowrap bg-gray-300 px-4 py-2 sm:px-6">담당자 연락처</div>
-                                        <div className="flex-1 overflow-x-auto px-4 py-2 sm:px-6">{compManager?.phoneHead}-{compManager?.phoneMid}-{compManager?.phoneTail}</div>
+                                        <div className="flex-1 overflow-x-auto px-4 py-2 sm:px-6">
+                                            {compManager?.phoneHead}-{compManager?.phoneMid}-{compManager?.phoneTail}
+                                        </div>
                                     </div>
                                 </div>
                                 <div className="border-grey-200 grid border-b">
                                     <div className="flex items-stretch border-r">
                                         <div className="w-36 min-w-[144px] bg-gray-300 px-4 py-2 sm:px-6">담당자 이메일</div>
-                                        <div className="flex-1 break-all px-4 py-2 sm:px-6">{compManager?.emailHead}@{compManager?.emailTail}</div>
+                                        <div className="flex-1 break-all px-4 py-2 sm:px-6">
+                                            {compManager?.emailHead}@{compManager?.emailTail}
+                                        </div>
                                     </div>
                                 </div>
                                 <div className="border-grey-200 grid border-b">
@@ -465,43 +493,45 @@ const ComponentsCorporateManager = () => {
                             </div>
                             {compManager?.activeStatusNm === '담당자변경신청' ? (
                                 <div className="flex flex-col justify-end gap-2 sm:flex-row sm:gap-4">
-                                    <button className="btn btn-primary w-full text-nowrap sm:w-auto" onClick={() => handleUpdateChangeManagerStatus(296)}>
-                                        승인
-                                    </button>
-                                    <button className="btn btn-danger w-full text-nowrap sm:w-auto" onClick={() => setModal1(true)}>
-                                        반려
-                                    </button>
-                                    <button className="btn btn-outline-dark w-full text-nowrap sm:w-auto" onClick={handleInitCompManager}>목록</button>
+                                    <UpdateFormButton
+                                        type="button"
+                                        text="승인"
+                                        onClick={() => {
+                                            handleConfirmAction(296, '');
+                                            setIsUpdateModalOpen(true);
+                                        }}
+                                    />
+                                    <DeleteFormButton text="반려" type="button" onClick={() => setModal1(true)} />
+                                    <ListFormButton type="button" onClick={handleInitCompManager} />
                                 </div>
                             ) : compManager?.statusNm === '활동정지' ? (
                                 <div className="flex flex-col justify-end gap-2 sm:flex-row sm:gap-4">
-                                    <button className="btn btn-primary w-full text-nowrap sm:w-auto" onClick={() => {
-                                        handleUpdateCompManagerStatus(358);
-                                        setActivePage1(false);
-                                    }}>
-                                        활동재개
-                                    </button>
-                                    <button className="btn btn-dark w-full text-nowrap sm:w-auto" onClick={handleInitCompManager}>
-                                        목록
-                                    </button>
+                                    <UpdateFormButton
+                                        type="button"
+                                        text="활동재개"
+                                        onClick={() => {
+                                            handleConfirmAction(358, '');
+                                            setIsUpdateModalOpen(true);
+                                        }}
+                                    />
+                                    <ListFormButton type="button" onClick={handleInitCompManager} />
                                 </div>
                             ) : (
                                 <div className="flex flex-col justify-end gap-2 sm:flex-row sm:gap-4">
-                                    <button className="btn btn-danger w-full text-nowrap sm:w-auto" onClick={() => {
-                                        if (compManager?.statusNm === '활동중') {
-                                            setModal1(true);
-                                        } else if (compManager?.statusNm === '활동중지신청') {
-                                            handleUpdateCompManagerStatus(359);
-                                            setActivePage1(false);
-                                        } else  {
-                                        setActivePage1(false);
-                                        }
-                                    }}>
-                                        활동중지
-                                    </button>
-                                    <button className="btn btn-dark w-full text-nowrap sm:w-auto" onClick={handleInitCompManager}>
-                                        목록
-                                    </button>
+                                    <DeleteFormButton
+                                        type="button"
+                                        text="활동중지"
+                                        onClick={() => {
+                                            if (compManager?.statusNm === '활동중') {
+                                                setModal1(true);
+                                            } else if (compManager?.statusNm === '활동중지신청') {
+                                                handleConfirmAction(359, '');
+                                            } else {
+                                                setActivePage1(false);
+                                            }
+                                        }}
+                                    />
+                                    <ListFormButton type="button" onClick={handleInitCompManager} />
                                 </div>
                             )}
                         </div>
@@ -526,6 +556,7 @@ const ComponentsCorporateManager = () => {
                             </div>
                         </div>
                     )}
+
                     <Transition appear show={modal1} as={Fragment}>
                         <Dialog as="div" open={modal1} onClose={() => setModal1(false)}>
                             <Transition.Child
@@ -559,17 +590,21 @@ const ComponentsCorporateManager = () => {
                                                     <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려 사유</h1>
 
                                                     <textarea
-                                                        className="border rounded flex flex-col gap-3 sm:gap-4 py-6 sm:py-12 md:py-32 px-3 sm:px-4 text-sm sm:text-base form-input"
+                                                        className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
                                                         placeholder="반려 사유를 입력하세요."
                                                         value={rejectReason}
                                                         onChange={(e) => setRejectReason(e.target.value)}
                                                     />
+                                                    {errors && <span className="mt-1 text-sm text-red-500">{errors.notes}</span>}
                                                     <div className="mt-4 flex justify-center sm:mt-6">
-                                                        <button type="button" className="btn btn-success px-6 py-2 text-white" onClick={() => {
-                                                            handleUpdateChangeManagerStatus(297, rejectReason);
-                                                        }}>
-                                                            저장
-                                                        </button>
+                                                        <UpdateFormButton
+                                                            type="button"
+                                                            text="저장"
+                                                            onClick={() => {
+                                                                setNumberStatus(297);
+                                                                handleConfirmReject();
+                                                            }}
+                                                        />
                                                     </div>
                                                 </div>
                                             ) : (
@@ -577,17 +612,21 @@ const ComponentsCorporateManager = () => {
                                                     <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">활동중지 사유</h1>
 
                                                     <textarea
-                                                        className="border rounded flex flex-col gap-3 sm:gap-4 py-6 sm:py-12 md:py-32 px-3 sm:px-4 text-sm sm:text-base form-input"
+                                                        className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
                                                         placeholder="활동중지 사유를 입력하세요."
                                                         value={rejectReason}
                                                         onChange={(e) => setRejectReason(e.target.value)}
                                                     />
+                                                    {errors && <span className="mt-1 text-sm text-red-500">{errors.notes}</span>}
                                                     <div className="mt-4 flex justify-center sm:mt-6">
-                                                        <button type="button" className="btn btn-success px-6 py-2 text-white" onClick={() => {
-                                                            handleUpdateCompManagerStatus(359, rejectReason);
-                                                        }}>
-                                                            저장
-                                                        </button>
+                                                        <UpdateFormButton
+                                                            type="button"
+                                                            text="저장"
+                                                            onClick={() => {
+                                                                setNumberStatus(359);
+                                                                handleConfirmReject();
+                                                            }}
+                                                        />
                                                     </div>
                                                 </div>
                                             )}
@@ -597,6 +636,36 @@ const ComponentsCorporateManager = () => {
                             </div>
                         </Dialog>
                     </Transition>
+
+                    {compManager?.activeStatusNm === '담당자변경신청' ? (
+                        <>
+                            {/* 수정 확인 모달 */}
+                            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateChangeManagerStatus} type="update" />
+                            {/* 삭제 확인 모달 */}
+                            <CheckModal
+                                isOpen={isDeleteModalOpen}
+                                onClose={() => setIsDeleteModalOpen(false)}
+                                onConfirm={handleUpdateChangeManagerStatus}
+                                title="요청 확인"
+                                message="거부하시겠습니까?"
+                                type="update"
+                            />
+                        </>
+                    ) : (
+                        <>
+                            {/* 수정 확인 모달 */}
+                            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateCompManagerStatus} type="update" />
+                            {/* 삭제 확인 모달 */}
+                            <CheckModal
+                                isOpen={isDeleteModalOpen}
+                                onClose={() => setIsDeleteModalOpen(false)}
+                                onConfirm={handleUpdateCompManagerStatus}
+                                title="요청 확인"
+                                message="거부하시겠습니까?"
+                                type="update"
+                            />
+                        </>
+                    )}
                 </>
             )}
         </div>
