@@ -10,11 +10,7 @@
     <use_form_print></use_form_print>
     <trust_sites desc="도메인 앞에 '-'붙이면 신뢰사이트 삭제, 등록하려는 사이트가 여러개인 경우 콤마(,)로 구분하여 입력"></trust_sites>
   </license>
-  <xss_protection>
-    <xss_use allow_events_attribute="1" desc="0: 사용안함, 1: 사용함, allow_events_attribute - 객체의 Attribute에 설정된 이벤트들을 허용할지 여부, 0:허용하지 않음 1: 허용">1</xss_use>
-    <xss_remove_tags desc="script,img,..."></xss_remove_tags>
-    <xss_remove_events desc="onclick,onload,... 모두 삭제는 all">onclick,onerror,onload</xss_remove_events>
-  </xss_protection>
+
   <user_css_url always_set="1">https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css</user_css_url>
   <top_menu>
     <menu>m_file</menu>
