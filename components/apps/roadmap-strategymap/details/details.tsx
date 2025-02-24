@@ -798,7 +798,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                 <div className="mt-4 flex justify-end gap-2">
                                                     {isEditDetail ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                                     <ListFormButton type="button" onClick={() => setShowDialogDetail(false)} text={isEditDetail ? '목록' : '취소'} />
-                                                    {isEditDetail && <DeleteFormButton type="submit" />}
+                                                    <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} />
                                                 </div>
                                             </form>
                                         </div>
