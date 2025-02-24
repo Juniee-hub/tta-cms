@@ -14,11 +14,11 @@ export const CreatePublicationSchema = z.object({
 
     subSection: z.number().min(37, '발간물의 자료 유형 정보 코드값는 37 ~ 39, 41 ~ 45 이어야 합니다').max(45, '발간물의 자료 유형 정보 코드값는 37, 38, 39, 41, 42, 43, 44, 45 이어야 합니다'),
 
-    category: z.number().min(47, '발간물 카테고리 코드값는 47 ~ 54, 56, 57, 59 ~ 62 이어야 합니다').max(62, '발간물 카테고리 코드값는 47 ~ 54, 56, 57, 59 ~ 62 이어야 합니다'),
+    category: z.number().min(47, '발간물 구분은 필수 선택 항목입니다').max(62, '발간물 구분은 필수 선택 항목입니다'),
 
     year: z.number().min(1, '연도는 1 이상이어야 합니다').max(9223372036854775806, '연도는 9223372036854775806 이하만 가능합니다'),
 
-    publishedDate: z.string().min(1, '시작일은 필수 입력 항목입니다'),
+    publishedDate: z.string().min(1, '발행일은 필수 입력 항목입니다'),
 
     title: z.string().min(1, '발간물 제목은 필수 입력 항목입니다').max(300, '발간물 제목은 1 ~ 300자 까지 가능합니다'),
 
@@ -34,11 +34,11 @@ export const CreatePublicationSchema = z.object({
 export const UpdatePublicationSchema = z.object({
     publicationId: z.number().min(1, '발간물 ID는 1 이상이어야 합니다').max(9223372036854775806, '발간물 ID는 9223372036854775806 이하만 가능합니다'),
 
-    category: z.number().min(47, '발간물 카테고리 코드값는 47 ~ 54, 56, 57, 59 ~ 62 이어야 합니다').max(62, '발간물 카테고리 코드값는 47 ~ 54, 56, 57, 59 ~ 62 이어야 합니다'),
+    category: z.number().min(47, '발간물 구분은 필수 선택 항목입니다').max(62, '발간물 구분은 필수 선택 항목입니다'),
 
     year: z.number().min(1, '연도는 1 이상이어야 합니다').max(9223372036854775806, '연도는 9223372036854775806 이하만 가능합니다'),
 
-    publishedDate: z.string().min(1, '시작일은 필수 입력 항목입니다'),
+    publishedDate: z.string().min(1, '발행일은 필수 입력 항목입니다'),
 
     title: z.string().min(1, '발간물 제목은 필수 입력 항목입니다').max(300, '발간물 제목은 1 ~ 300자 까지 가능합니다'),
 
@@ -79,7 +79,7 @@ export type GetPublicationType = z.infer<typeof GetPublicationSchema>;
 
 export const CreateCmsVideoSchema = z.object({
     videoType: z
-        .union([z.number(), z.string().regex(/^\d+$/, '비디오 타입은 숫자여야 합니다')])
+        .union([z.number(), z.string().regex(/^\d+$/, '동영상 분류는 필수 선택 항목입니다')])
         .optional()
         .transform((val) => (val ? Number(val) : undefined)),
 
@@ -100,7 +100,7 @@ export const UpdateCmsVideoSchema = z.object({
     videoId: z.number().min(1, '비디오 ID는 1 이상이어야 합니다').max(9223372036854775806, '비디오 ID는 9223372036854775806 이하만 가능합니다'),
 
     videoType: z
-        .union([z.number(), z.string().regex(/^\d+$/, '비디오 타입은 숫자여야 합니다')])
+        .union([z.number(), z.string().regex(/^\d+$/, '동영상 분류는 숫자여야 합니다')])
         .optional()
         .transform((val) => (val ? Number(val) : undefined)),
 

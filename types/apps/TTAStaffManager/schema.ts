@@ -9,9 +9,17 @@ export const UpdateUserInfoSchema = z.object({
         .min(1, 'TTA 직원 여부는 필수 입력 항목입니다')
         .regex(/^[YN]$/, 'TTA 직원 여부는 Y 또는 N만 가능합니다'),
 
-    department: z.string().max(100, '부서는 1 ~ 100 자 까지 가능합니다.').optional(),
+    department: z
+        .string()
+        .min(1, '부서는 1 ~ 100 자 까지 가능합니다.')
+        .max(100, '부서는 1 ~ 100 자 까지 가능합니다.'),
+        // .optional(),
 
-    position: z.string().max(100, '직위는 1 ~ 100 자 까지 가능합니다.').optional(),
+    position: z
+        .string()
+        .min(1, '직위는 1 ~ 100 자 까지 가능합니다.')
+        .max(100, '직위는 1 ~ 100 자 까지 가능합니다.'),
+        // .optional(),
 });
 //#endregion
 

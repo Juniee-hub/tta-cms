@@ -538,27 +538,29 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                     </div>
                                     <div className="p-5">
                                         <form>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="category" className="w-24 shrink-0">
-                                                    구분
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="flex-1">
-                                                    <select
-                                                        id="category"
-                                                        className="form-select"
-                                                        value={params.category || ''}
-                                                        onChange={(e) => setParams((prev) => ({ ...prev, category: e.target.value }))}
-                                                    >
-                                                        {category_list.map((col, i) => (
-                                                            <option key={i} value={col.title} hidden={col.hidden}>
-                                                                {col.title}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                    {errors && <span className="mt-1 text-sm text-red-500">{errors.category}</span>}
+                                            {category_list.length > 0 && (
+                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                    <label htmlFor="category" className="w-24 shrink-0">
+                                                        구분
+                                                        <span className="ml-1 text-red-500">*</span>
+                                                    </label>
+                                                    <div className="flex-1">
+                                                        <select
+                                                            id="category"
+                                                            className="form-select"
+                                                            value={params.category || ''}
+                                                            onChange={(e) => setParams((prev) => ({ ...prev, category: e.target.value }))}
+                                                        >
+                                                            {category_list.map((col, i) => (
+                                                                <option key={i} value={col.title} hidden={col.hidden}>
+                                                                    {col.title}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                        {errors && <span className="mt-1 text-sm text-red-500">{errors.category}</span>}
+                                                    </div>
                                                 </div>
-                                            </div>
+                                            )}
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label className="w-24 shrink-0" htmlFor="dateExport">
                                                     발행일

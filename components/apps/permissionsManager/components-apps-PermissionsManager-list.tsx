@@ -401,10 +401,10 @@ const PermissionsManagerListTable = () => {
                 <div className="flex justify-center">
                     <button
                         onClick={(e) => {
-                            setModalOpen(true);
                             setExistMenuIds([]);
                             openUserDetail(record.authId);
                             setEditmode(true);
+                            setModalOpen(true);
                         }}
                         className="w-full text-center text-blue-500 underline"
                     >

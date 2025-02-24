@@ -433,7 +433,7 @@ const ComponentsStandardVideoList = () => {
                                                     }}
                                                     error={errors.videoType?.message}
                                                     required
-                                                    placeholder="배너그룹 선택"
+                                                    placeholder="동영상 분류 선택"
                                                 />
                                             ) : (
                                                 <p>Loading...</p>
