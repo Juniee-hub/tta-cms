@@ -361,10 +361,6 @@ const RoadmapStrategyMapList = () => {
     }, [resetfilters]);
 
     useEffect(() => {
-        console.log('Validation Errors:', errors);
-    }, [errors]);
-
-    useEffect(() => {
         if (formData.mainCodeId) {
             setValue('mainCodeId', formData.mainCodeId);
         }
@@ -661,6 +657,7 @@ const RoadmapStrategyMapList = () => {
                                                     }}
                                                     error={errors.mainCodeId?.message}
                                                     placeholder="배너그룹 선택"
+                                                    required
                                                 />
 
                                                 <FormField.Radio
