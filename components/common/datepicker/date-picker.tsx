@@ -8,11 +8,15 @@ import 'flatpickr/dist/flatpickr.css';
 interface DatePickerProps {
     value: string;
     onChange: (date: Date) => void;
+    dateFormat?: string;
     placeholder?: string;
     className?: string;
+    maxDate?: Date;
+    minDate?: Date;
+    readOnly?: boolean;
 }
 
-const DatePicker = ({ value, onChange, placeholder = 'YYYY-MM-DD', className = '' }: DatePickerProps) => {
+const DatePicker = ({ value, onChange, placeholder = 'YYYY-MM-DD', dateFormat = 'Y-m-d', className = '', maxDate, minDate, readOnly = false }: DatePickerProps) => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     return (
@@ -20,7 +24,7 @@ const DatePicker = ({ value, onChange, placeholder = 'YYYY-MM-DD', className = '
             <Flatpickr
                 value={value}
                 options={{ 
-                    dateFormat: 'Y-m-d',
+                    dateFormat: dateFormat,
                     position: isRtl ? 'auto right' : 'auto left',
                     defaultDate: new Date(),
                     locale: Korean,
@@ -34,6 +38,8 @@ const DatePicker = ({ value, onChange, placeholder = 'YYYY-MM-DD', className = '
                             year.style.order = '1';
                         });
                     },
+                    maxDate: maxDate,
+                    minDate: minDate,
                 }}
                 onChange={(dates) => {
                     if (dates.length > 0) {
@@ -42,7 +48,7 @@ const DatePicker = ({ value, onChange, placeholder = 'YYYY-MM-DD', className = '
                         onChange(selectedDate);
                     }
                 }}
-                className={`form-input w-full pr-10 ${className}`}
+                className={`form-input w-full pr-10 ${className} ${readOnly ? 'bg-[#f1f2f3] cursor-not-allowed' : ''}`}
                 placeholder={placeholder}
             />
             <style jsx global>{`

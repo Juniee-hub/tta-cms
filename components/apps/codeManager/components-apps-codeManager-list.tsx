@@ -16,6 +16,8 @@ import SearchFilter from '@/components/common/search/search-form';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { EditButton, DeleteButton } from '@/components/common/datatable/button';
+import { CreateFormButton, ListFormButton } from '@/components/common/button/form';
+import CheckModal from '@/components/common/modal/check-modal';
 
 type RowData = {
     id: number;
@@ -81,6 +83,11 @@ const CodeManagerListTable = () => {
     const [resetfilters, setResetfilters] = useState(false);
     const [showFilters, setShowFilters] = useState(true);
     const [filters, setFilters] = useState(defaultFilters);
+
+    // 확인 모달 상태 추가
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
@@ -208,7 +215,19 @@ const CodeManagerListTable = () => {
         setPage(1);
     };
 
-    const columns = [
+    const handleCreate = () => {
+        setModal1(true);
+    };
+
+    const handleUpdate = () => {
+        setModal1(true);
+    };
+
+    const handleDelete = () => {
+        setModal1(true);
+    };
+
+    const main_columns = [
         {
             accessor: 'id',
             title: '번호',
@@ -262,11 +281,70 @@ const CodeManagerListTable = () => {
             render: (record: RowData) => (
                 <div className="flex justify-center gap-4">
                     <EditButton text="수정" onClick={() => handleRowClick(record as RowData)} />
-                    <DeleteButton text="삭제" onClick={() => setModalDel(true)} />
+                    <DeleteButton text="삭제" onClick={() => setIsDeleteModalOpen(true)} />
                 </div>
             ),
         },
     ] as DataTableColumn<RowData>[];
+
+    const sub_columns = [
+        {
+            accessor: 'id',
+            title: '순번',
+            width: 150,
+            textAlign: 'center',
+            hidden: hideCols.includes('id'),
+        },
+        {
+            accessor: 'code',
+            title: '코드',
+            width: 150,
+            textAlign: 'center',
+            hidden: hideCols.includes('classifycode'),
+        },
+        {
+            accessor: 'codeName',
+            title: '코드명',
+            width: 150,
+            textAlign: 'center',
+            hidden: hideCols.includes('codeName'),
+        },
+        {
+            accessor: 'codeDesc',
+            title: '코드설명',
+            width: 150,
+            textAlign: 'center',
+            hidden: hideCols.includes('codeDesc'),
+        },
+        {
+            accessor: 'edit',
+            title: '수정',
+            width: 150,
+            hidden: hideCols.includes('edit'),
+            textAlign: 'center',
+            render: (record) => (
+                <div className="flex h-8 w-12 items-center justify-center rounded-md shadow-md transition-colors duration-200 ">
+                    <button type="button" className="btn btn-success gap-2" onClick={() => handleRowClick2(record as RowData2)}>
+                        수정
+                    </button>
+                </div>
+            ),
+        },
+        {
+            accessor: 'delete',
+            title: '삭제',
+            width: 150,
+            hidden: hideCols.includes('delete'),
+            textAlign: 'center',
+            render: () => (
+                <div className="flex h-8 w-12 items-center justify-center rounded-md shadow-md transition-colors duration-200">
+                    <button type="button" className="btn btn-danger gap-2">
+                        삭제
+                    </button>
+                </div>
+            ),
+        },
+    ] as DataTableColumn<RowData2>[];
 
     return (
         <div className="panel mt-6">
@@ -289,7 +367,7 @@ const CodeManagerListTable = () => {
 
                 <DataTableWrapper
                     data={recordsData}
-                    columns={columns}
+                    columns={main_columns}
                     paginationBool={true}
                     totalRecords={initialRecords.length}
                     page={page}
@@ -479,82 +557,7 @@ const CodeManagerListTable = () => {
                                                     <span>등록</span>
                                                 </button>
                                             </div>
-                                            <div className="detail-table">
-                                                <DataTable
-                                                    className="table-hover whitespace-nowrap"
-                                                    records={recordsData2}
-                                                    noRecordsText="등록된 데이터가 없습니다."
-                                                    columns={[
-                                                        {
-                                                            accessor: 'id',
-                                                            title: '순번',
-                                                            width: 150,
-                                                            textAlign: 'center',
-                                                            hidden: hideCols.includes('id'),
-                                                        },
-                                                        {
-                                                            accessor: 'code',
-                                                            title: '코드',
-                                                            width: 150,
-                                                            textAlign: 'center',
-                                                            hidden: hideCols.includes('classifycode'),
-                                                        },
-                                                        {
-                                                            accessor: 'codeName',
-                                                            title: '코드명',
-                                                            width: 150,
-                                                            textAlign: 'center',
-                                                            hidden: hideCols.includes('codeName'),
-                                                        },
-                                                        {
-                                                            accessor: 'codeDesc',
-                                                            title: '코드설명',
-                                                            width: 150,
-                                                            textAlign: 'center',
-                                                            hidden: hideCols.includes('codeDesc'),
-                                                        },
-                                                        {
-                                                            accessor: 'edit',
-                                                            title: '수정',
-                                                            width: 150,
-                                                            hidden: hideCols.includes('edit'),
-                                                            textAlign: 'center',
-                                                            render: (record) => (
-                                                                <div className="flex h-8 w-12 items-center justify-center rounded-md shadow-md transition-colors duration-200 ">
-                                                                    <button type="button" className="btn btn-success gap-2" onClick={() => handleRowClick2(record as RowData2)}>
-                                                                        수정
-                                                                    </button>
-                                                                </div>
-                                                            ),
-                                                        },
-                                                        {
-                                                            accessor: 'delete',
-                                                            title: '삭제',
-                                                            width: 150,
-                                                            hidden: hideCols.includes('delete'),
-                                                            textAlign: 'center',
-                                                            render: () => (
-                                                                <div className="flex h-8 w-12 items-center justify-center rounded-md shadow-md transition-colors duration-200">
-                                                                    <button type="button" className="btn btn-danger gap-2">
-                                                                        삭제
-                                                                    </button>
-                                                                </div>
-                                                            ),
-                                                        },
-                                                    ]}
-                                                    highlightOnHover
-                                                    totalRecords={initialRecords.length}
-                                                    recordsPerPage={pageSize}
-                                                    page={page}
-                                                    onPageChange={(p) => setPage(p)}
-                                                    onRecordsPerPageChange={setPageSize}
-                                                    recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                    sortStatus={sortStatus}
-                                                    onSortStatusChange={setSortStatus}
-                                                    minHeight={250}
-                                                    withTableBorder={true}
-                                                />
-                                            </div>
+                                            <DataTableWrapper data={recordsData2} columns={sub_columns} paginationBool={true} totalRecords={initialRecords.length} page={page} pageSize={pageSize} onPageChange={setPage} />
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
@@ -595,7 +598,7 @@ const CodeManagerListTable = () => {
                                                         type="text"
                                                         name="sitename"
                                                         value={isEdit ? formData2.code : ''}
-                                                        placeholder="공통코드 ID 입력"
+                                                        placeholder="공통코드 입력"
                                                         className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
                                                     />
                                                 </div>
@@ -605,7 +608,7 @@ const CodeManagerListTable = () => {
                                                         type="text"
                                                         name="sitename"
                                                         value={isEdit ? formData2.detailCode : ''}
-                                                        placeholder="상세코드 ID 입력"
+                                                        placeholder="상세코드 입력"
                                                         className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
                                                     />
                                                 </div>
@@ -631,76 +634,22 @@ const CodeManagerListTable = () => {
                                                 </div>
                                             </div>
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <button
+                                                <CreateFormButton
                                                     type="button"
-                                                    className="btn btn-primary ltr:ml-3 rtl:mr-3"
+                                                    text="등록"
                                                     onClick={() => {
                                                         setModal1(false);
                                                         setModal2(true);
                                                     }}
-                                                >
-                                                    등록
-                                                </button>
-                                                <button
+                                                />
+                                                <ListFormButton
                                                     type="button"
-                                                    className="btn btn-outline-dark gap-2"
+                                                    text="목록"
                                                     onClick={() => {
                                                         setModal1(false);
                                                         setModal2(true);
                                                     }}
-                                                >
-                                                    목록
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </Dialog.Panel>
-                                </Transition.Child>
-                            </div>
-                        </div>
-                    </Dialog>
-                </Transition>
-                <Transition appear show={modaldel} as={Fragment}>
-                    <Dialog as="div" open={modaldel} onClose={() => setModalDel(false)}>
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                        >
-                            <div className="fixed inset-0" />
-                        </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                            <div className="flex min-h-screen items-center justify-center px-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => setModalDel(false)}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">Confirm Delete</div>
-                                        <div className="p-5">
-                                            <p>Do you want delete item?</p>
-                                            <div className="mt-8 flex items-center justify-end">
-                                                <button type="button" className="btn btn-outline-danger" onClick={() => setModalDel(false)}>
-                                                    Cancel
-                                                </button>
-                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => setModalDel(false)}>
-                                                    OK
-                                                </button>
+                                                />
                                             </div>
                                         </div>
                                     </Dialog.Panel>
@@ -710,6 +659,26 @@ const CodeManagerListTable = () => {
                     </Dialog>
                 </Transition>
             </>
+
+            {/* 확인 모달들 */}
+            <CheckModal 
+                isOpen={isCreateModalOpen} 
+                onClose={() => setIsCreateModalOpen(false)} 
+                onConfirm={handleCreate} 
+                type="create" 
+            />
+            <CheckModal 
+                isOpen={isUpdateModalOpen} 
+                onClose={() => setIsUpdateModalOpen(false)} 
+                onConfirm={handleUpdate} 
+                type="update" 
+            />
+            <CheckModal 
+                isOpen={isDeleteModalOpen} 
+                onClose={() => setIsDeleteModalOpen(false)} 
+                onConfirm={handleDelete} 
+                type="delete" 
+            />
         </div>
     );
 };

@@ -1,6 +1,6 @@
 'use client';
 
-import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
@@ -48,7 +48,7 @@ const TermsManagerListTable = () => {
     const [pageSize] = useState(PAGE_SIZES[0]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [showEditForm, setShowEditForm] = useState(false);
-    const [modal3, setModal3] = useState(false);
+    const [modal, setModal] = useState(false);
     const [privacys, setPrivacys] = useState<PrivacyPolicy[]>([]);
     const [searchtype, setSearchType] = useState<any>('title');
 
@@ -60,6 +60,7 @@ const TermsManagerListTable = () => {
     // 확인 모달 상태 추가
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
     const validateForm = (schema, data) => {
         try {
@@ -135,7 +136,7 @@ const TermsManagerListTable = () => {
             const response = await postGetPrivacy(requestData);
             console.log('Fetched Privacy Policy:', response);
             setFormData(response);
-            setModal3(true);
+            setModal(true);
             setShowEditForm(true);
         } catch (error) {
             console.error('Error fetching privacy policy:', error);
@@ -143,7 +144,7 @@ const TermsManagerListTable = () => {
     };
 
     const openCreateModal = () => {
-        setModal3(true);
+        setModal(true);
         setShowEditForm(false);
         setFormData(defaultValue);
     };
@@ -166,6 +167,10 @@ const TermsManagerListTable = () => {
         setIsUpdateModalOpen(true);
     };
 
+    const openDeleteValidModal = () => {
+        setIsDeleteModalOpen(true);
+    };
+
     const handleCreatePrivacy = async () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
@@ -181,7 +186,7 @@ const TermsManagerListTable = () => {
         try {
             const response = await postCreatePrivacy(requestData);
             console.log('Created Privacy Policy:', response);
-            setModal3(false);
+            setModal(false);
             setFormData(defaultValue);
             fetchPrivacys();
         } catch (error) {
@@ -206,7 +211,7 @@ const TermsManagerListTable = () => {
         try {
             const response = await postUpdatePrivacy(requestData);
             console.log('Updated Privacy Policy:', response);
-            setModal3(false);
+            setModal(false);
             setFormData(defaultValue);
             fetchPrivacys();
         } catch (error) {
@@ -214,6 +219,23 @@ const TermsManagerListTable = () => {
         }
 
         setIsUpdateModalOpen(false);
+    };
+
+    const handleDeletePrivacy = async () => {
+        const requestData = {
+            privacyPolicyId: formData.privacyPolicyId,
+        };
+
+        try {
+            // const response = await postDeletePrivacy(requestData);
+            setModal(false);
+            // setFormData(defaultValue);
+            // fetchPrivacys();
+        } catch (error) {
+            console.error('Error updating privacy policy:', error);
+        }
+
+        setIsDeleteModalOpen(false);
     };
 
     const columns = [
@@ -271,12 +293,12 @@ const TermsManagerListTable = () => {
 
             <DataTableWrapper data={privacys} columns={columns} paginationBool={true} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
-            <Transition appear show={modal3} as={Fragment}>
+            <Transition appear show={modal} as={Fragment}>
                 <Dialog
                     as="div"
-                    open={modal3}
+                    open={modal}
                     onClose={() => {
-                        setModal3(false);
+                        setModal(false);
                         setErrors({});
                         setFormData(defaultValue);
                     }}
@@ -433,10 +455,11 @@ const TermsManagerListTable = () => {
 
                                         <div className={`mt-8 flex items-center justify-end gap-2`}>
                                             {showEditForm ? <UpdateFormButton type="button" onClick={openEditValidModal} /> : <CreateFormButton type="button" onClick={openCreateValidModal} />}
+                                            {showEditForm ? <DeleteFormButton type="button" onClick={openDeleteValidModal} /> : null}
                                             <ListFormButton
                                                 type="button"
                                                 onClick={() => {
-                                                    setModal3(false);
+                                                    setModal(false);
                                                     setErrors({});
                                                 }}
                                             />
@@ -454,6 +477,9 @@ const TermsManagerListTable = () => {
 
             {/* 수정 확인 모달 */}
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdatePrivacy} type="update" />
+
+            {/* 삭제 확인 모달 */}
+            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeletePrivacy} type="delete" />
         </div>
     );
 };

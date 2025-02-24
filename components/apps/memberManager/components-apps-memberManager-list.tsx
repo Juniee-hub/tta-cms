@@ -14,6 +14,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { UnderlineButton } from '@/components/common/datatable/button';
 
 const cols = [
     { accessor: 'name', title: '이름' },
@@ -204,9 +205,7 @@ const MemberManagerListTable = () => {
             textAlign: 'center',
             render: (record: UserInfo) => (
                 <div className="flex justify-center">
-                    <button onClick={() => handleMaskUser(record.loginId)} className="w-full text-center text-blue-500 underline">
-                        {record.name}
-                    </button>
+                    <UnderlineButton onClick={() => handleMaskUser(record.loginId)} text={record.name} />
                 </div>
             ),
         },
@@ -435,7 +434,10 @@ const MemberManagerListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
-            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleRegisterAuditLog} type="create" />
+
+            {/* 저장 확인 모달 */}
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleRegisterAuditLog} type="save" />
+
         </div>
     );
 };

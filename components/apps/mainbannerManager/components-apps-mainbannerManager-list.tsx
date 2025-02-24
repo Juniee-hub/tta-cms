@@ -455,7 +455,21 @@ const MainBannerListTable = () => {
             render: ({ imageUrl, title }: Banner) => {
                 const base64Image = useBase64Image(imageUrl);
 
-                return <div className="relative mx-auto h-32 w-52">{base64Image ? <Image src={base64Image} alt={title} fill className="object-cover" /> : <p>Loading...</p>}</div>;
+                return (
+                    <div className="relative mx-auto h-32 w-52">
+                        {base64Image ? (
+                            <Image 
+                                src={base64Image} 
+                                alt={title} 
+                                fill 
+                                className="object-scale-down" 
+                                sizes="(max-width: 768px) 100vw, 200px"
+                            />
+                        ) : (
+                            <p>Loading...</p>
+                        )}
+                    </div>
+                );
             },
         },
         {

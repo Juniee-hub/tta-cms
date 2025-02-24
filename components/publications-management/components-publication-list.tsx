@@ -33,14 +33,12 @@ const defaultParams = {
 };
 
 const defaultFilters = {
-    searchType: '',
+    searchType: cols[0].accessor,
     keyword: '',
     category: '',
 };
 
 let fixedFilters = defaultFilters;
-
-// {editmode ? ' ICT표준화 동향정보 상세' : ' ICT표준화 동향정보 등록'}
 
 const ComponentsPublicationList = () => {
     return (

@@ -79,8 +79,12 @@ export type GetPublicationType = z.infer<typeof GetPublicationSchema>;
 
 export const CreateCmsVideoSchema = z.object({
     videoType: z
-        .union([z.number(), z.string().regex(/^\d+$/, '동영상 분류는 필수 선택 항목입니다')])
-        .optional()
+        .union([
+            z.number(),
+            z.string()
+                .min(1, '동영상 분류는 필수 선택 항목입니다')
+                .regex(/^\d+$/, '동영상 분류는 필수 선택 항목입니다')
+        ])
         .transform((val) => (val ? Number(val) : undefined)),
 
     publishedDate: z.string().optional(),

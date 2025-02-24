@@ -344,8 +344,8 @@ export const useApiPortals = () => {
     };
 
     //postGetVideo
-    const postGetVideoTypes = async (): Promise<VideoTypesResponse> => {
-        return postData<VideoTypesResponse>('/api/v1/portal/cms/videos/get-video-types', {});
+    const postGetVideoTypes = async (): Promise<VideoTypesResponse[]> => {
+        return postData<VideoTypesResponse[]>('/api/v1/portal/cms/videos/get-video-types', {});
     };
 
     const postGetVideo = async (data: VideoRequest): Promise<VideoResponse> => {

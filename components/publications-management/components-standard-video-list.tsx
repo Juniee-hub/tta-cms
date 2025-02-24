@@ -9,7 +9,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
-import { DataTable } from 'mantine-datatable';
+import { DataTableColumn } from 'mantine-datatable';
 import Image from 'next/image';
 import { Fragment, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
@@ -23,6 +23,10 @@ import { ButtonFilter } from '../common/search/button-filter';
 import SearchFilter from '../common/search/search-form';
 import { TextFilter } from '../common/search/text-filter';
 import IconX from '../icon/icon-x';
+import DataTableWrapper from '../common/datatable/data-table';
+import { UnderlineButton } from '../common/datatable/button';
+import { SelectFilter } from '../common/search/select-filter';
+import DatePicker from '@/components/common/datepicker/date-picker';
 
 const category_list = [
     { accessor: '', title: '전체', hidden: true },
@@ -31,8 +35,6 @@ const category_list = [
 
 const cols = [
     { accessor: 'title', title: '제목' },
-    // { accessor: 'writer', title: '저자' },
-    // { accessor: 'summary', title: '요약' },
 ];
 
 const defaultFilters = {
@@ -49,7 +51,7 @@ const ComponentsStandardVideoList = () => {
     const defaultValue: UpdateVideoRequest = {
         videoId: 1,
         title: '',
-        videoType: 47,
+        videoType: '',
         publishedDate: '',
         activeFlag: 'Y',
         url: '',
@@ -62,7 +64,7 @@ const ComponentsStandardVideoList = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const { postGetVideos, postGetVideo, postCreateVideo, postUpdateVideo, postDeleteVideo, postGetVideoTypes } = useApiPortals();
     const [videos, setVideos] = useState<Video[]>([]);
-    const [videoTypes, setVideoTypes] = useState<VideoTypesResponse[]>([]);
+    const [videoTypes, setVideoTypes] = useState<VideoTypesResponse[]>([{videoTypeId: 0, videoTypeNm: '전체', rowNum: 0}]);
 
     const [formData, setFormData] = useState<UpdateVideoRequest>(defaultValue);
     const [editmode, setEditmode] = useState(false);
@@ -91,12 +93,7 @@ const ComponentsStandardVideoList = () => {
     const fetchVideosType = async () => {
         try {
             const response = await postGetVideoTypes();
-
-            if (Array.isArray(response)) {
-                setVideoTypes(response);
-            } else {
-                setVideoTypes([response]);
-            }
+            setVideoTypes(response);
         } catch (error) {
             console.error('Error fetching video types:', error);
         }
@@ -118,7 +115,6 @@ const ComponentsStandardVideoList = () => {
 
     const handleTitleClick = async (video: Video) => {
         setEditmode(true);
-        setModalOpen(true);
 
         const requestData: VideoRequest = {
             videoId: video.videoId,
@@ -129,15 +125,18 @@ const ComponentsStandardVideoList = () => {
             const data = {
                 ...defaultValue,
                 ...response,
-                videoType: response.videoType ? parseInt(response.videoType, 10) : 0,
+                videoType: videoTypes.find((type) => type.videoTypeNm === response.videoType)?.videoTypeId || 0
             };
 
             setFormData(data);
             reset(data);
+
             console.log('Fetched Video:', data);
         } catch (error) {
             console.error('Error fetching video:', error);
         }
+
+        setModalOpen(true);
     };
 
     const handleRegisterClick = () => {
@@ -168,6 +167,10 @@ const ComponentsStandardVideoList = () => {
             console.error('Error updating video:', error);
         }
     };
+
+    useEffect(() => {
+        fetchVideosType();
+    }, []);
 
     const createVideo = async () => {
         setEditmode(false);
@@ -242,6 +245,10 @@ const ComponentsStandardVideoList = () => {
         fetchVideos(page);
     }, [page]);
 
+    useEffect(() => {
+        fetchVideos(page);
+    }, [fixedFilters.videoType]);
+    
     const handleSearch = () => {
         fixedFilters = {
             searchType: filters.searchType,
@@ -270,18 +277,71 @@ const ComponentsStandardVideoList = () => {
         }
     }, [resetfilters]);
 
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '순번',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'videoType',
+            title: '분류',
+            width: 200,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 250,
+            textAlign: 'left',
+            render: (video: Video) => (
+                <div className="flex justify-left">
+                    <UnderlineButton onClick={() => handleTitleClick(video)} text={video.title}/>
+                </div>
+            ),
+        },
+        {
+            accessor: 'activeFlag',
+            title: '활성화 여부',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'url',
+            title: '동영상 보기',
+            width: 75,
+            textAlign: 'center',
+            render: (video: Video) => {
+                // YouTube 동영상 ID 추출 함수
+                const extractYouTubeId = (url: string) => {
+                    const match = url.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                    return match ? match[1] : null;
+                };
+
+                const videoId = extractYouTubeId(video.url);
+                if (!videoId) return <span>Invalid URL</span>;
+
+                const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`; // YouTube 썸네일 URL
+                return <Image className="mx-auto" src={thumbnailUrl} alt="YouTube Thumbnail" width={110} height={62} />;
+            },
+        },
+    ] as DataTableColumn<Video>[]
+
     return (
         <div className="panel mt-6">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                <ButtonFilter
-                    label="검색 조건"
+                <SelectFilter
+                    label="분류"
                     value={filters.videoType}
-                    options={[{ label: '전체', value: '전체' }]}
+                    options={[
+                        { label: '전체', value: '' },
+                        ...videoTypes.map((type) => ({ label: type.videoTypeNm, value: type.videoTypeId.toString() })),
+                    ]}
                     onChange={(value) => {
                         setFilters({ ...filters, videoType: value });
                         fixedFilters.videoType = value;
                     }}
-                    onChangeComplete={() => fetchVideos(1)}
                 />
 
                 <TextFilter label="제목" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
@@ -289,82 +349,13 @@ const ComponentsStandardVideoList = () => {
 
             <RegisterButton onClick={handleRegisterClick} />
 
-            <div className="datatables">
-                <DataTable<Video>
-                    className="table-hover whitespace-nowrap"
-                    withTableBorder={true}
-                    withColumnBorders
-                    striped
-                    highlightOnHover
-                    records={videos}
-                    noRecordsText="등록된 데이터가 없습니다."
-                    columns={[
-                        {
-                            accessor: 'rowNum',
-                            title: '순번',
-                            width: 75,
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'videoType',
-                            title: '분류',
-                            width: 200,
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'title',
-                            title: <div style={{ textAlign: 'center' }}>제목</div>,
-                            width: 250,
-                            textAlign: 'left',
-                            render: (video: Video) => (
-                                <button className="text-primary underline" onClick={() => handleTitleClick(video)}>
-                                    {video.title}
-                                </button>
-                            ),
-                        },
-                        {
-                            accessor: 'activeFlag',
-                            title: '활성화 여부',
-                            width: 75,
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'url',
-                            title: '동영상 보기',
-                            width: 75,
-                            textAlign: 'center',
-                            render: (video: Video) => {
-                                // YouTube 동영상 ID 추출 함수
-                                const extractYouTubeId = (url: string) => {
-                                    const match = url.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-                                    return match ? match[1] : null;
-                                };
-
-                                const videoId = extractYouTubeId(video.url);
-                                if (!videoId) return <span>Invalid URL</span>;
-
-                                const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`; // YouTube 썸네일 URL
-                                return <Image className="mx-auto" src={thumbnailUrl} alt="YouTube Thumbnail" width={110} height={62} />;
-                            },
-                        },
-                    ]}
-                    totalRecords={totalRecords}
-                    recordsPerPage={pageSize}
-                    page={page}
-                    onPageChange={setPage}
-                    minHeight={250}
-                    paginationWithEdges
-                    paginationActiveBackgroundColor="blue"
-                    getPaginationControlProps={(control) => ({
-                        onClick: () => {
-                            if (control === 'first') setPage(1);
-                            else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                            else if (control === 'previous') setPage(page - 1);
-                            else if (control === 'next') setPage(page + 1);
-                        },
-                    })}
-                />
-            </div>
+            <DataTableWrapper
+                data={videos}
+                columns={columns}
+                totalRecords={totalRecords}
+                page={page}
+                pageSize={pageSize}
+            />
 
             <Transition appear show={modalOpen} as={Fragment}>
                 <Dialog
@@ -415,20 +406,25 @@ const ComponentsStandardVideoList = () => {
                                                     label="분류"
                                                     name="videoType"
                                                     options={[
-                                                        { label: '전체', value: '전체' },
+                                                        { label: '전체', value: '', hidden: true },
                                                         ...videoTypes.map((type) => ({
                                                             label: type.videoTypeNm,
                                                             value: type.videoTypeId,
+                                                            hidden: false,
                                                         })),
                                                     ]}
                                                     value={formData.videoType}
                                                     onChange={(value) => {
-                                                        setFormData((prev) => ({ ...prev, videoType: Number(value) }));
+                                                        const selectedType = videoTypes.find((type) => type.videoTypeNm === value);
+                                                        setFormData((prev) => ({ 
+                                                            ...prev, 
+                                                            videoType: value,
+                                                            videoTypeId: selectedType?.videoTypeId || 0
+                                                        }));
                                                         setValue('videoType', value);
                                                     }}
                                                     error={errors.videoType?.message}
                                                     required
-                                                    placeholder="동영상 분류 선택"
                                                 />
                                             ) : (
                                                 <p>Loading...</p>
@@ -438,39 +434,17 @@ const ComponentsStandardVideoList = () => {
                                                 <label className="w-24 shrink-0" htmlFor="dateExport">
                                                     발행일
                                                 </label>
-                                                <Flatpickr
-                                                    id="publishedDate"
-                                                    value={formData.publishedDate ? formData.publishedDate : new Date().toISOString()}
-                                                    options={{
-                                                        dateFormat: 'Y-m',
-                                                        position: isRtl ? 'auto right' : 'auto left',
-                                                        defaultDate: new Date(),
-                                                        locale: Korean,
-                                                        disableMobile: true,
-                                                        onReady: function (selectedDates, dateStr, instance) {
-                                                            instance.monthElements.forEach((month) => {
-                                                                month.style.order = '2';
-                                                            });
-                                                            instance.yearElements.forEach((year) => {
-                                                                year.style.order = '1';
-                                                            });
-                                                        },
-                                                    }}
-                                                    className="form-input"
-                                                    onChange={(date) => {
-                                                        console.log('Selected date:', date);
-                                                        const formattedDate = date.length > 0 ? date[0].toISOString() : new Date().toISOString();
-                                                        console.log('Selected date:', formattedDate);
-                                                        setFormData((prevParams) => ({ ...prevParams, publishedDate: formattedDate }));
+                                                <DatePicker
+                                                    value={formData.publishedDate || new Date().toISOString()}
+                                                    dateFormat="Y-m"
+                                                    onChange={(selectedDates) => {
+                                                        const selectedDate = selectedDates[0] || new Date();
+                                                        setFormData((prev) => ({
+                                                            ...prev,
+                                                            publishedDate: selectedDate.toISOString()
+                                                        }));
                                                     }}
                                                 />
-                                                {/* <input 
-                                                    id="publishedDate" 
-                                                    type="text" 
-                                                    defaultValue={modeEdit ? formData.publishedDate : ''} 
-                                                    className="hidden" 
-                                                    readOnly 
-                                                /> */}
                                             </div>
                                             <FormField.Input
                                                 label="제목"
@@ -530,22 +504,6 @@ const ComponentsStandardVideoList = () => {
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => updateVideo(formData?.videoId || 0)} type="update" />
             <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={deleteVideo} type="delete" />
 
-            <style jsx>{`
-                :global(.flatpickr-current-month) {
-                    display: flex !important;
-                    flex-direction: row !important;
-                    align-items: center !important;
-                    gap: 8px !important;
-                }
-
-                :global(.flatpickr-current-month .cur-month) {
-                    order: 2 !important;
-                }
-
-                :global(.flatpickr-current-month .numInputWrapper) {
-                    order: 1 !important;
-                }
-            `}</style>
         </div>
     );
 };

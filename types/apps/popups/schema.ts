@@ -3,17 +3,40 @@ import { z } from 'zod';
 export const CreatePopupSchema = z.object({
     title: z.string().min(1, '제목은 필수 입력 항목입니다').max(300, '제목은 1 ~ 300자 이하만 가능합니다'),
 
-    displayOrder: z.number().min(1, '노출순서는 1 이상만 가능합니다').max(9223372036854775806, '노출순서는 9223372036854775806 이하만 가능합니다'),
+    displayOrder: z.preprocess(
+        (val) => {
+            const num = Number(val);
+            return isNaN(num) ? undefined : num;
+        },
+        z.number({
+            invalid_type_error: "숫자만 입력 가능합니다",
+            required_error: "노출 순서는 필수 입력 항목입니다"
+        })
+        .min(1, "노출 순서는 1 이상만 가능합니다")
+        .max(9223372036854775806, "노출 순서는 9223372036854775806 이하만 가능합니다")
+    ),
+    
+    startDate: z.preprocess(
+        (val) => {
+            return val !== '' ? val : undefined;
+        },
+        z.string({
+            invalid_type_error: "시작일은 필수 입력 항목입니다",
+            required_error: "시작일은 필수 입력 항목입니다"
+        })
+        .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)\.\d{3}Z$/, '시작일 형식이 올바르지 않습니다')
+    ),
 
-    startDate: z
-        .string()
-        .min(1, '시작일은 필수 입력 항목입니다')
-        .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)\.\d{3}Z$/, '시작일 형식이 올바르지 않습니다'),
-
-    endDate: z
-        .string()
-        .min(1, '종료일은 필수 입력 항목입니다')
-        .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)\.\d{3}Z$/, '종료일 형식이 올바르지 않습니다'),
+    endDate: z.preprocess(
+        (val) => {
+            return val !== '' ? val : undefined;
+        },
+        z.string({
+            invalid_type_error: "종료일은 필수 입력 항목입니다",
+            required_error: "종료일은 필수 입력 항목입니다"
+        })
+        .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)\.\d{3}Z$/, '시작일 형식이 올바르지 않습니다')
+    ),
 
     activeFlag: z
         .string()
@@ -34,19 +57,42 @@ export const CreatePopupSchema = z.object({
 export const UpdatePopupSchema = z.object({
     popupId: z.number().min(1, '팝업 ID는 1 이상이어야 합니다').max(9223372036854775806, '팝업 ID는 9223372036854775806 이하만 가능합니다'),
 
-    displayOrder: z.number().min(1, '노출순서는 1 이상만 가능합니다').max(9223372036854775806, '노출순서는 9223372036854775806 이하만 가능합니다'),
+    displayOrder: z.preprocess(
+        (val) => {
+            const num = Number(val);
+            return isNaN(num) ? undefined : num;
+        },
+        z.number({
+            invalid_type_error: "숫자만 입력 가능합니다",
+            required_error: "노출 순서는 필수 입력 항목입니다"
+        })
+            .min(1, "노출 순서는 1 이상만 가능합니다")
+            .max(9223372036854775806, "노출 순서는 9223372036854775806 이하만 가능합니다")
+    ),
 
     title: z.string().min(1, '제목은 필수 입력 항목입니다').max(300, '제목은 1 ~ 300자 이하만 가능합니다'),
+    
+    startDate: z.preprocess(
+        (val) => {
+            return val !== '' ? val : undefined;
+        },
+        z.string({
+            invalid_type_error: "시작일은 필수 입력 항목입니다",
+            required_error: "시작일은 필수 입력 항목입니다"
+        })
+        .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)\.\d{3}Z$/, '시작일 형식이 올바르지 않습니다')
+    ),
 
-    startDate: z
-        .string()
-        .min(1, '시작일은 필수 입력 항목입니다')
-        .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)\.\d{3}Z$/, '시작일 형식이 올바르지 않습니다'),
-
-    endDate: z
-        .string()
-        .min(1, '종료일은 필수 입력 항목입니다')
-        .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)\.\d{3}Z$/, '종료일 형식이 올바르지 않습니다'),
+    endDate: z.preprocess(
+        (val) => {
+            return val !== '' ? val : undefined;
+        },
+        z.string({
+            invalid_type_error: "종료일은 필수 입력 항목입니다",
+            required_error: "종료일은 필수 입력 항목입니다"
+        })
+        .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)\.\d{3}Z$/, '시작일 형식이 올바르지 않습니다')
+    ),
 
     activeFlag: z
         .string()

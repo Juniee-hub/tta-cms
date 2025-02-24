@@ -36,9 +36,18 @@ export const MainBannerFormSchema = z.object({
         .min(1, "URL은 필수 입력 항목입니다")
         .max(300, "URL은 1 ~ 300자 이하만 가능합니다"),
     
-    displayOrder: z.number()
-        .min(1, "노출순서는 1 이상만 가능합니다")
-        .max(9223372036854775806, "노출순서는 9223372036854775806 이하만 가능합니다"),
+    displayOrder: z.preprocess(
+        (val) => {
+            const num = Number(val);
+            return isNaN(num) ? undefined : num;
+        },
+        z.number({
+            invalid_type_error: "숫자만 입력 가능합니다",
+            required_error: "노출 순서는 필수 입력 항목입니다"
+        })
+            .min(1, "노출 순서는 1 이상만 가능합니다")
+            .max(9223372036854775806, "노출 순서는 9223372036854775806 이하만 가능합니다")
+    ),
     
     contents: z.array(z.string())
         .min(1, "콘텐츠는 필수 입력 항목입니다"),
@@ -73,9 +82,18 @@ export const MainBannerUpdateFormSchema = z.object({
         .min(1, "URL은 필수 입력 항목입니다")
         .max(300, "URL은 1 ~ 300자 이하만 가능합니다"),
     
-    displayOrder: z.number()
-        .min(1, "노출순서는 1 이상만 가능합니다")
-        .max(9223372036854775806, "노출순서는 9223372036854775806 이하만 가능합니다"),
+    displayOrder: z.preprocess(
+        (val) => {
+            const num = Number(val);
+            return isNaN(num) ? undefined : num;
+        },
+        z.number({
+            invalid_type_error: "숫자만 입력 가능합니다",
+            required_error: "노출 순서는 필수 입력 항목입니다"
+        })
+            .min(1, "노출 순서는 1 이상만 가능합니다")
+            .max(9223372036854775806, "노출 순서는 9223372036854775806 이하만 가능합니다")
+    ),
     
     activeFlag: z.string()
         .min(1, "사용여부는 필수 입력 항목입니다")

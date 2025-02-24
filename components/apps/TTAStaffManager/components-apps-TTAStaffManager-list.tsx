@@ -1,6 +1,7 @@
 'use client';
 
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import CheckModal from '@/components/common/modal/check-modal';
@@ -83,7 +84,9 @@ const TTAStaffManagerListTable = () => {
     const [filters, setFilters] = useState(defaultFilters);
     const [filters2, setFilters2] = useState(defaultFilters2);
     const [errors, setErrors] = useState<Record<string, string>>({});
+
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
     const validateForm = (schema, data) => {
         try {
@@ -103,15 +106,15 @@ const TTAStaffManagerListTable = () => {
         }
     };
 
-    const fetchUserData = async (page: number, searchType = searchtype, keyword = search) => {
+    const fetchUserData = async (page: number) => {
         setSelectedUsers([]); // 초기화
         if (search === null) {
             setSearchType(null);
         }
 
         const requestData = {
-            searchType: searchType,
-            keyword: keyword,
+            searchType: fixedFilters.searchType,
+            keyword: fixedFilters.keyword,
             ttaStaffFlag: 'Y',
         };
 
@@ -124,17 +127,20 @@ const TTAStaffManagerListTable = () => {
         const requestData = {
             targetLoginId: loginId,
         };
-
-        await postUserDelete(requestData);
-        toast({
-            title: 'User deleted successfully',
-        });
-        setModalDel(false);
+        try {
+            await postUserDelete(requestData);
+            toast({
+                title: 'User deleted successfully',
+            });
+        } catch (error) {
+            console.error('Error deleting user:', error);
+        }
+        setIsDeleteModalOpen(false);
         fetchUserData(currentPage);
     };
 
     useEffect(() => {
-        fetchUserData(currentPage, searchtype, search);
+        fetchUserData(currentPage);
     }, [currentPage]);
 
     const handleOpenListNone = async () => {
@@ -249,7 +255,7 @@ const TTAStaffManagerListTable = () => {
         };
 
         setCurrentPage(1);
-        fetchUserData(1, searchtype, filters.keyword);
+        fetchUserData(1);
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -261,9 +267,9 @@ const TTAStaffManagerListTable = () => {
     // 필터 초기화
     const resetFilters = () => {
         setFilters(defaultFilters);
-        // setResetfilters(true);
+        fixedFilters = defaultFilters;
         setCurrentPage(1);
-        fetchUserData(1, searchtype, '');
+        fetchUserData(1);
     };
 
     const handleSearch2 = () => {
@@ -286,9 +292,8 @@ const TTAStaffManagerListTable = () => {
     const resetFilters2 = () => {
         setFilters2(defaultFilters2);
         fixedFilters2 = defaultFilters2;
-        // setResetfilters2(true);
         setCurrentPageFlagN(1);
-        fetchUserData(1, searchtype2, '');
+        handleOpenListNone();
     };
 
     const columns = [
@@ -313,9 +318,7 @@ const TTAStaffManagerListTable = () => {
             textAlign: 'center',
             render: (record: UserInfo) => (
                 <div className="flex justify-center">
-                    <button onClick={() => openUserDetail(record.loginId)} className="w-full text-center text-blue-500 underline">
-                        {record.name}
-                    </button>
+                    <UnderlineButton onClick={() => openUserDetail(record.loginId)} text={record.name} />
                 </div>
             ),
         },
@@ -363,15 +366,12 @@ const TTAStaffManagerListTable = () => {
             textAlign: 'center',
             render: (record: UserInfo) => (
                 <div className="flex justify-center">
-                    <button
-                        className="btn btn-danger "
+                    <DeleteFormButton
                         onClick={() => {
-                            setModalDel(true);
+                            setIsDeleteModalOpen(true);
                             setLoginId(record.loginId);
                         }}
-                    >
-                        삭제
-                    </button>
+                    />
                 </div>
             ),
         },
@@ -682,8 +682,22 @@ const TTAStaffManagerListTable = () => {
                     </Dialog>
                 </Transition>
             </>
+            
             {/* 수정 확인 모달 */}
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateUser} type="update" />
+
+            {/* 삭제 확인 모달 */}
+            <CheckModal 
+                isOpen={isDeleteModalOpen} 
+                onClose={() => setIsDeleteModalOpen(false)} 
+                onConfirm={handleDeleteUser} 
+                type="delete" 
+                message={
+                    <>
+                      해당 <strong>{loginId}</strong>의 아이디를 직원에서 삭제하시겠습니까?
+                    </>
+                }
+            />
         </div>
     );
 };

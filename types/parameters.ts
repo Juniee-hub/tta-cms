@@ -168,7 +168,7 @@ export interface CreateVideoRequest {
 
 export interface UpdateVideoRequest {
     videoId: number; // ID of the video to update
-    videoType: number; // Type of the video
+    videoType: string; // Type of the video
     publishedDate: string; // ISO 8601 format
     title: string; // Title of the video
     activeFlag: string; // "Y" or "N"

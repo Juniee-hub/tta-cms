@@ -1,4 +1,5 @@
 'use client';
+import { UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
 import SearchFilter from '@/components/common/search/search-form';
@@ -15,9 +16,15 @@ import { useForm } from 'react-hook-form';
 import 'tippy.js/dist/tippy.css';
 
 const cols = [{ accessor: 'name', title: '이름' }];
+const cols2 = [{ accessor: 'auth_name', title: '권한명' }];
 
 const defaultFilters = {
     searchType: cols[0].accessor,
+    keyword: '',
+};
+
+const defaultFilters2 = {
+    searchType: cols2[0].accessor,
     keyword: '',
 };
 
@@ -36,10 +43,10 @@ const defaultData: UserInfoDetail = {
 };
 
 let fixedFilters = defaultFilters;
+let fixedFilters2 = defaultFilters2;
 
 const EmployeeAccessListTable = () => {
-    const [recordsData, setRecordsData] = useState<UserInfo[]>();
-    // const [userDetail, setUserDetail] = useState<UserInfoDetail | null>(null);
+    const [recordsData, setRecordsData] = useState<UserInfo[]>([]);
     const [auths, setAuths] = useState<AuthInfo[]>([]);
     const [modal3, setModal3] = useState(false);
     const [checkboxState, setCheckboxState] = useState<{ [key: string]: { checked: boolean; name?: string } }>({});
@@ -59,7 +66,9 @@ const EmployeeAccessListTable = () => {
     const [tooltipAuthNames, setTooltipAuthNames] = useState<{ [key: string]: ManagerAuth[] }>({});
 
     const [resetfilters, setResetfilters] = useState(false);
+    const [resetfilters2, setResetfilters2] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
+    const [filters2, setFilters2] = useState(defaultFilters2);
     const [formData, setFormData] = useState<UserInfoDetail>(defaultData);
     const cols = [{ accessor: 'auth_name', title: '권한명' }];
 
@@ -105,14 +114,11 @@ const EmployeeAccessListTable = () => {
         }
     };
 
-    const fetchAuths = async (page: number = DetailPage, searchType = searchtype, keyword = search) => {
-        if (keyword === null) {
-            setSearchType(null);
-        }
+    const fetchAuths = async (page: number = DetailPage) => {
 
         const requestData = {
-            searchType: searchType,
-            keyword: keyword,
+            searchType: fixedFilters2.searchType,
+            keyword: fixedFilters2.keyword,
         };
 
         try {
@@ -141,7 +147,7 @@ const EmployeeAccessListTable = () => {
     };
 
     useEffect(() => {
-        fetchAuths(DetailPage, searchtype, search);
+        fetchAuths(DetailPage);
     }, [DetailPage]);
 
     useEffect(() => {
@@ -154,7 +160,7 @@ const EmployeeAccessListTable = () => {
         setSearchType(cols[0].accessor);
 
         await fetchDetail(loginId);
-        await fetchAuths(1, '', '');
+        await fetchAuths(1);
         setModal3(true);
     };
 
@@ -216,15 +222,6 @@ const EmployeeAccessListTable = () => {
         setCheckboxState(initialCheckboxState);
     }, [manageAuths]);
 
-    // useEffect(() => {
-    //     const updatedManageAuths2 = Object.entries(checkboxState).map(([authId, { checked, name }]) => ({
-    //         authId: parseInt(authId),
-    //         authName: name,
-    //         checked: checked
-    //     }));
-    //     setManageAuths2(updatedManageAuths2);
-    // }, [checkboxState]);
-
     useEffect(() => {
         setManageAuths2((prev) => prev.filter((auth) => !DeleteAuths.includes(auth.authId)));
     }, [DeleteAuths]);
@@ -270,6 +267,34 @@ const EmployeeAccessListTable = () => {
         }
     }, [resetfilters]);
 
+    const handleSearch2 = () => {
+        fixedFilters2 = {
+            searchType: filters2.searchType,
+            keyword: filters2.keyword,
+        };
+        fetchAuths(DetailPage);
+    };
+
+    const handleKeyPress2 = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch2();
+        }
+    };
+
+    const resetFilters2 = () => {
+        setFilters2(defaultFilters2);
+        fixedFilters2 = defaultFilters2;
+        setResetfilters2(true);
+        fetchAuths(DetailPage);
+    };
+
+    useEffect(() => {
+        if (resetfilters2) {
+            fetchAuths(DetailPage);
+            setResetfilters2(false);
+        }
+    }, [resetfilters2]);
+
     const main_columns = [
         {
             accessor: 'rowNum',
@@ -306,14 +331,12 @@ const EmployeeAccessListTable = () => {
                     placement="bottom"
                     theme="custom-white"
                     interactive
-                    onShow={(instance) => {
+                    onShow={() => {
                         FetchTooltipContent(record.loginId);
                     }}
                 >
                     <span>
-                        <button onClick={() => handleOpenDetail(record.loginId)} className="mx-auto block text-blue-500 underline">
-                            {record.position}
-                        </button>
+                        <UnderlineButton onClick={() => handleOpenDetail(record.loginId)} text={record.position} />
                     </span>
                 </Tippy>
             ),
@@ -426,35 +449,10 @@ const EmployeeAccessListTable = () => {
                                                 </div>
                                                 <h5 className="text-md mb-5 font-semibold dark:text-white-light">권한 추가</h5>
                                                 <div className="mb-4 w-full">
-                                                    <div className="flex gap-4">
-                                                        <input
-                                                            type="text"
-                                                            className="form-input rounded-md"
-                                                            placeholder="권한명 검색어 입력"
-                                                            value={search}
-                                                            onChange={(e) => setSearch(e.target.value)}
-                                                            onKeyDown={(e) => {
-                                                                if (e.key === 'Enter') {
-                                                                    setDetailPage(1);
-                                                                    fetchAuths(1, searchtype, search);
-                                                                }
-                                                            }}
-                                                        />
+                                                    <SearchFilter onSearch={handleSearch2} onReset={resetFilters2} initialFilters={defaultFilters2}>
+                                                        <TextFilter label="권한명" value={filters2.keyword} onChange={(value) => setFilters2({ ...filters2, keyword: value })} placeholder="권한명 검색어 입력" onKeyPress={handleKeyPress2} />
+                                                   </SearchFilter>
 
-                                                        <button
-                                                            type="button"
-                                                            className="btn btn-outline-primary text-nowrap rounded-md bg-blue-500 text-white"
-                                                            onClick={() => {
-                                                                setDetailPage(1);
-                                                                fetchAuths(1, searchtype, search);
-                                                            }}
-                                                        >
-                                                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                                            </svg>
-                                                            검색
-                                                        </button>
-                                                    </div>
                                                 </div>
 
                                                 <DataTableWrapper data={auths} columns={sub_columns} totalRecords={DetailTotalRecords} page={DetailPage} pageSize={pageSize} onPageChange={setDetailPage} />

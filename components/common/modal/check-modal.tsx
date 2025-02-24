@@ -7,9 +7,9 @@ interface CheckModalProps {
     isOpen: boolean;
     onClose: () => void;
     onConfirm: () => void;
-    type: 'create' | 'update' | 'delete';
+    type: 'create' | 'update' | 'delete' | 'save';
     title?: string;
-    message?: string;
+    message?: React.ReactNode;
 }
 
 const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message }: CheckModalProps) => {
@@ -51,6 +51,7 @@ const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message }: CheckM
                                         title
                                     ) : (
                                         type === 'create' ? '등록 요청 확인' :
+                                        type === 'save' ? '저장 요청 확인' :
                                         type === 'update' ? '수정 요청 확인' :
                                         '삭제 요청 확인'
                                     )}
@@ -61,6 +62,7 @@ const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message }: CheckM
                                     ) : (
                                         <p>{type === 'create' ? '등록을 진행하시겠습니까?' 
                                             : type === 'update' ? '수정을 진행하시겠습니까?' 
+                                            : type === 'save' ? '저장을 진행하시겠습니까?'
                                             : '삭제를 진행하시겠습니까?'
                                         }</p>
                                     )}

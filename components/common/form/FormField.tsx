@@ -26,7 +26,7 @@ interface FileFieldProps extends InputFieldProps {
 interface TextAreaFieldProps extends BaseFieldProps, TextareaHTMLAttributes<HTMLTextAreaElement> {}
 
 interface SelectFieldProps extends BaseFieldProps {
-    options: { label: string; value: any }[];
+    options: { label: string; value: any; hidden?: boolean }[];
     value?: any;
     onChange?: (value: any) => void;
     placeholder?: string;
@@ -64,7 +64,12 @@ export const FormField = {
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
-                    <input className={`form-input ${error ? 'border-red-500' : ''}`} {...props} value={props.value || ''} onChange={handleChange} />
+                    <input 
+                        className={`form-input ${error ? 'border-red-500' : ''} ${props.readOnly ? 'bg-[#f1f2f3] cursor-not-allowed' : ''}`} 
+                        {...props} 
+                        value={props.value || ''} 
+                        onChange={handleChange} 
+                    />
                     <div className="mt-1 flex items-center justify-between">
                         <ErrorMessage message={error} />
                         {(props.type === 'text' || !props.type) && <CharacterCount current={length} max={maxLength} />}
@@ -98,7 +103,7 @@ export const FormField = {
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
-                    <textarea className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''}`} {...props} value={props.value || ''} onChange={handleChange} />
+                    <textarea className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${props.readOnly ? 'bg-[#f1f2f3] cursor-not-allowed' : ''}`} {...props} value={props.value || ''} onChange={handleChange} />
                     <div className="mt-1 flex items-center justify-between">
                         <ErrorMessage message={error} />
                         <CharacterCount current={length} max={maxLength} />
@@ -232,7 +237,8 @@ export const FormField = {
                 <div className="flex gap-4">
                     {options.map((option) => (
                         <div key={option.value} className="flex">
-                            <div className="flex items-center justify-center border border-[#e0e6ed] bg-[#f1f2f3] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            {/* <div className="flex items-center justify-center border border-[#e0e6ed] bg-[#f1f2f3] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0"> */}
+                            <div className="flex items-center justify-center border border-[#e0e6ed] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
                                 <input
                                     type="radio"
                                     className="form-radio border-[#e0e6ed] text-info dark:border-white-dark ltr:mr-0 rtl:ml-0"
@@ -275,7 +281,7 @@ export const FormField = {
                             </option>
                         )}
                         {options.map((option) => (
-                            <option key={option.value} value={option.value}>
+                            <option key={option.value} value={option.value} hidden={option.hidden}>
                                 {option.label}
                             </option>
                         ))}

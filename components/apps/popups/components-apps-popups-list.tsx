@@ -162,17 +162,38 @@ const PopUpsListTable = () => {
     };
 
     const handleDateChange = (value: Date | null, field: string) => {
-        if (!value) return; // Handle null case
+        if (!value) return;
 
         const parsedDate = new Date(value);
-        if (isNaN(parsedDate.getTime())) return; // Ensure it's a valid date
+        if (isNaN(parsedDate.getTime())) return;
 
-        const formattedDate = parsedDate.toISOString(); // Full ISO 8601 format: "YYYY-MM-DDTHH:mm:ss.sssZ"
+        const formattedDate = parsedDate.toISOString();
 
-        setFormData((prev) => ({
-            ...prev,
-            [field]: formattedDate, // Store full ISO format
-        }));
+        if (field === 'startDate' && new Date(formattedDate) > new Date(formData.endDate)) {
+            setFormData(prev => ({
+                ...prev,
+                startDate: formattedDate,
+                endDate: ''
+            }));
+            setValue('endDate', '');
+        } else if (field === 'endDate' && new Date(formattedDate) < new Date(formData.startDate)) {
+            setFormData(prev => ({
+                ...prev,
+                endDate: formattedDate,
+                startDate: ''
+            }));
+            setValue('startDate', '');
+        } else {
+            setFormData(prev => ({
+                ...prev,
+                [field]: formattedDate
+            }));
+            if (field === 'startDate') {
+                setValue('startDate', formattedDate);
+            } else if (field === 'endDate') {
+                setValue('endDate', formattedDate);
+            }
+        }
     };
 
     const handleInputChange = (e: any) => {
@@ -499,12 +520,20 @@ const PopUpsListTable = () => {
                                                 <div className="w-full">
                                                     <div className="flex w-full items-center">
                                                         <div className="relative w-full sm:w-1/2">
-                                                            <DatePicker value={formData.startDate} onChange={(date) => handleDateChange(date, 'startDate')} placeholder="2024.10.10" />
+                                                            <DatePicker 
+                                                                value={formData.startDate} 
+                                                                onChange={(date) => handleDateChange(date, 'startDate')} 
+                                                                placeholder=""
+                                                            />
                                                             {errors.startDate && <span className="mt-1 text-sm text-red-500">{errors.startDate.message}</span>}
                                                         </div>
                                                         <span className="mx-2 text-gray-500">~</span>
                                                         <div className="relative w-full sm:w-1/2">
-                                                            <DatePicker value={formData.endDate} onChange={(date) => handleDateChange(date, 'endDate')} placeholder="2024.10.25" />
+                                                            <DatePicker 
+                                                                onChange={(date) => handleDateChange(date, 'endDate')} 
+                                                                placeholder=""
+                                                                // minDate={new Date(formData.startDate)}
+                                                            />
                                                             {errors.endDate && <span className="mt-1 text-sm text-red-500">{errors.endDate.message}</span>}
                                                         </div>
                                                     </div>

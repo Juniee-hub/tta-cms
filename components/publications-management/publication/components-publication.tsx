@@ -19,6 +19,11 @@ import IconLoader from '../../icon/icon-process';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import CheckModal from '@/components/common/modal/check-modal';
 import { DataTableColumn } from 'mantine-datatable';
+import SearchFilter from '@/components/common/search/search-form';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
+import { SelectFilter } from '@/components/common/search/select-filter';
+import RegisterButton from '@/components/common/datatable/register-button';
+import DatePicker from '@/components/common/datepicker/date-picker';
 
 interface Category {
     accessor: string;
@@ -58,6 +63,8 @@ type PublicationProps = {
     titleModal: string;
 };
 
+
+
 const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, category_list, cols, titleModal }: PublicationProps) => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const { postGetPublications, postCreatePublication, postPublicationDetail, postUpdatePublication, postDeletePublication } = useApiPortals();
@@ -79,7 +86,6 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const [loading, setLoading] = useState(false);
 
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(true);
     const [filters, setFilters] = useState(defaultFilters);
 
     const [publications, setPublications] = useState<Publication[]>([]);
@@ -279,13 +285,19 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
     };
 
+    useEffect(() => {
+        handleSearch();
+    }, [fixedFilters.category]);
+
     const handleSearch = () => {
         fixedFilters = {
             searchType: filters.searchType,
             keyword: filters.keyword,
             category: filters.category,
         };
-        fetchPublications(page);
+
+        setPage(1);
+        fetchPublications(1);
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -295,8 +307,14 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     };
 
     const resetFilters = () => {
-        setFilters(defaultFilters);
-        fixedFilters = defaultFilters;
+        setFilters({
+            ...defaultFilters,
+            category: ''
+        });
+        fixedFilters = {
+            ...defaultFilters,
+            category: ''
+        };
         setResetfilters(true);
         fetchPublications(page);
     };
@@ -392,95 +410,29 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     
     return (
         <div className="panel mt-6">
-            <div className="mb-4 flex flex-wrap gap-4">
-                <button
-                    type="button"
-                    className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
-                    onClick={() => setShowFilters(!showFilters)}
-                >
-                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="2"
-                            d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                        />
-                    </svg>
-                    {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                </button>
-
-                {showFilters && (
-                    <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
-                        <div className="flex flex-col gap-4">
-                            {category_list.length > 0 && (
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">구분값</label>
-                                    <select
-                                        className="form-select h-10 w-full rounded-md border border-white-light px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                        value={filters.category}
-                                        onChange={(e) => {
-                                            setPage(1);
-                                            setFilters({ ...filters, category: e.target.value });
-                                            fixedFilters.category = e.target.value;
-                                            fetchPublications(1);
-                                        }}
-                                    >
-                                        {category_list.map((col, i) => (
-                                            <option key={i} value={col.accessor}>
-                                                {col.title}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                            )}
-
-                            <div className="flex items-center">
-                                <label className="w-32 text-sm font-medium">검색 조건</label>
-                                <select
-                                    className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                    value={filters.searchType}
-                                    onChange={(e) => setFilters({ ...filters, searchType: e.target.value })}
-                                >
-                                    {cols.map((col, i) => (
-                                        <option key={i} value={col.accessor}>
-                                            {col.title}
-                                        </option>
-                                    ))}
-                                </select>
-                                <input
-                                    type="text"
-                                    className="form-input ml-2 h-10 flex-1"
-                                    value={filters.keyword}
-                                    onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-                                    onKeyPress={handleKeyPress}
-                                    placeholder="검색어 입력"
-                                />
-                            </div>
-
-                            <div className="mt-4 flex justify-end gap-2">
-                                <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
-                                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                    초기화
-                                </button>
-                                <button type="button" className="btn btn-primary" onClick={handleSearch}>
-                                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                    </svg>
-                                    검색
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                {category_list.length > 0 && (
+                    <SelectFilter
+                        label="구분"
+                        value={filters.category}
+                        onChange={(value) => {
+                            setFilters({ ...filters, category: value });
+                            fixedFilters.category = value;
+                        }}
+                        options={category_list.map((col) => ({ value: col.accessor, label: col.title }))}
+                    />
                 )}
-            </div>
+                <SearchConditionFilter
+                    searchType={filters.searchType}
+                    keyword={filters.keyword}
+                    options={cols}
+                    onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
+                    onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
+                    onKeyPress={handleKeyPress}
+                />
+            </SearchFilter>
 
-            <div className="mb-4 text-right">
-                <button type="button" className="btn btn-primary inline-block" onClick={onOpenModalCreate}>
-                    등록
-                </button>
-            </div>
+            <RegisterButton onClick={onOpenModalCreate} />
 
             <DataTableWrapper 
                 data={publications} 
@@ -567,31 +519,17 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
                                                 <div className="flex-1">
-                                                    <Flatpickr
-                                                        id="publishedDate"
+                                                    <DatePicker
                                                         value={
                                                             params.publishedDate ? params.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
                                                         }
-                                                        options={{
-                                                            dateFormat: 'Y-m',
-                                                            position: isRtl ? 'auto right' : 'auto left',
-                                                            defaultDate: new Date(),
-                                                            locale: Korean,
-                                                            disableMobile: true,
-                                                            onReady: function (_, __, instance) {
-                                                                // Ignore unused parameters
-                                                                instance.monthElements.forEach((month) => {
-                                                                    month.style.order = '2';
-                                                                });
-                                                                instance.yearElements.forEach((year) => {
-                                                                    year.style.order = '1';
-                                                                });
-                                                            },
-                                                        }}
+                                                        dateFormat="Y-m"
                                                         className="form-input"
-                                                        onChange={(dates) => {
-                                                            const formattedDate = dates.length > 0 ? dates[0].toISOString().slice(0, 7) : ''; // Format as "YYYY-MM"
-                                                            setParams((prev) => ({ ...prev, publishedDate: formattedDate }));
+                                                        onChange={(selectedDate) => {
+                                                            setParams((prev) => ({
+                                                                ...prev,
+                                                                publishedDate: selectedDate.toISOString()
+                                                            }));
                                                         }}
                                                     />
                                                     {errors && <span className="mt-1 text-sm text-red-500">{errors.publishedDate}</span>}

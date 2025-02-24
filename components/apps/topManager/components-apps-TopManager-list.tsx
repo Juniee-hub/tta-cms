@@ -1,6 +1,7 @@
 'use client';
 
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
@@ -173,8 +174,7 @@ const TopManagerListTable = () => {
             textAlign: 'center',
             render: (record: MasterInfo) => (
                 <div className="flex justify-center">
-                    <UpdateFormButton
-                        className="btn btn-success"
+                    <EditButton
                         text="변경"
                         onClick={() => {
                             setModal2(true);

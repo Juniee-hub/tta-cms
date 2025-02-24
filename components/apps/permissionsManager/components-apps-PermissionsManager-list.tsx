@@ -1,7 +1,7 @@
 'use client';
 
 import { CreateFormButton, ListFormButton, UpdateFormButton, DeleteFormButton } from '@/components/common/button/form';
-import { DeleteButton } from '@/components/common/datatable/button';
+import { UnderlineButton, DeleteButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
@@ -285,6 +285,10 @@ const PermissionsManagerListTable = () => {
         });
     };
 
+    useEffect(() => {
+        console.log('Validation Errors:', errors);
+    }, [errors]);
+
     const toggleDropdownSelected = (section: string) => {
         setOpenSelectedSections((prev) => ({
             ...prev,
@@ -395,17 +399,15 @@ const PermissionsManagerListTable = () => {
             textAlign: 'center',
             render: (record: AuthInfo) => (
                 <div className="flex justify-center">
-                    <button
-                        onClick={(e) => {
+                    <UnderlineButton
+                        onClick={() => {
                             setExistMenuIds([]);
                             openUserDetail(record.authId);
                             setEditmode(true);
                             setModalOpen(true);
                         }}
-                        className="w-full text-center text-blue-500 underline"
-                    >
-                        {record.authName}
-                    </button>
+                        text={record.authName}
+                    />
                 </div>
             ),
         },
