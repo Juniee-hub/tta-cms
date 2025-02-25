@@ -9,6 +9,7 @@ import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import IconX from '@/components/icon/icon-x';
 import { GetContentsResponse } from '@/types/advisorySystem/types';
 import { IconSearch } from '@tabler/icons-react';
+import HeaderPreview from '@/components/layouts/headerPreview';
 
 const defaultValue = {
     cateId: 0,
@@ -22,6 +23,24 @@ const menuTabs = [
     { label: '개요', value: '개요' },
     { label: '자문구분 및 유형', value: '자문구분 및 유형' },
     { label: '표준활용가이드', value: '표준활용가이드' },
+];
+
+const headerMenu = [
+    {
+        label: 'ICT 표준자문',
+    },
+    {
+        label: '자문사례',
+    },
+    {
+        label: '자문신청/조회',
+    },
+    {
+        label: '자문전문가',
+    },
+    {
+        label: '알림마당',
+    },
 ];
 
 const AdvisoryStandard = () => {
@@ -132,7 +151,7 @@ const AdvisoryStandard = () => {
                         minHeight={250}
                         withTableBorder={true}
                     />
-                    
+
                     <Transition appear show={modal1} as={Fragment}>
                         <Dialog
                             as="div"
@@ -171,20 +190,10 @@ const AdvisoryStandard = () => {
                                                     {formData.cateId > 0 && (
                                                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
                                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">카테고리ID</div>
-                                                            <input
-                                                                type="text"
-                                                                defaultValue={formData.cateId}
-                                                                className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none"
-                                                                readOnly
-                                                            />
+                                                            <input type="text" defaultValue={formData.cateId} className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none" readOnly />
 
                                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold ">카테고리명</div>
-                                                            <input
-                                                                type="text"
-                                                                defaultValue={formData.cateNm}
-                                                                className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none"
-                                                                readOnly
-                                                            />
+                                                            <input type="text" defaultValue={formData.cateNm} className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none" readOnly />
 
                                                             <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">수정자</div>
                                                             <input type="text" defaultValue={formData.updater} className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none" readOnly />
@@ -205,7 +214,11 @@ const AdvisoryStandard = () => {
                                                 </div>
                                                 <div className="flex flex-wrap justify-end gap-2">
                                                     <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                        <button type="button" className="btn btn-primary border-green-500 bg-green-500 w-full text-nowrap text-white sm:w-auto" onClick={onOpenPreviewContentVersion}>
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-primary w-full text-nowrap border-green-500 bg-green-500 text-white sm:w-auto"
+                                                            onClick={onOpenPreviewContentVersion}
+                                                        >
                                                             미리보기
                                                         </button>
                                                         <button type="button" className="btn btn-primary" onClick={handleUpdateContent}>
@@ -254,12 +267,9 @@ const AdvisoryStandard = () => {
                                         leaveFrom="opacity-100 scale-100"
                                         leaveTo="opacity-0 scale-95"
                                     >
-                                        <Dialog.Panel
-                                            as="div"
-                                            className="panel my-8 w-full max-w-screen-2xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark "
-                                        >
-                                            <div className="w-full">
-                                                <div className="flex h-8 w-full items-center bg-gray-200 px-4 text-sm">
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-2xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark ">
+                                            <div className="w-full p-[20px]">
+                                                {/* <div className="flex h-8 w-full items-center bg-gray-200 px-4 text-sm">
                                                     <span>https://www.tta.co.kr/미리보기</span>
                                                     <div className="ml-auto cursor-pointer text-orange-500">
                                                         <button onClick={() => setModal2(false)} className="mt-2">
@@ -270,7 +280,6 @@ const AdvisoryStandard = () => {
                                                 <div className="mx-auto flex w-full max-w-screen-2xl items-center justify-end bg-gray-400 p-2">
                                                     <div className="flex items-center space-x-4">
                                                         <button className="rounded-md bg-black px-3 py-1 text-sm text-white">로그인</button>
-                                                        {/* <button className="rounded-md bg-white px-3 py-1 text-sm text-black">회원가입</button> */}
                                                     </div>
                                                 </div>
 
@@ -346,15 +355,54 @@ const AdvisoryStandard = () => {
                                                             ))}
                                                         </TabPanels>
                                                     </TabGroup>
+                                                )} */}
+                                                {(formData.cateNm === '개요' || formData.cateNm === '자문구분 및 유형' || formData.cateNm === '표준활용가이드') && (
+                                                    <div>
+                                                        <HeaderPreview menuItems={headerMenu} bgColor={'bg-[#003675]'} />
+                                                        <div className="flex items-center pb-10 pt-6 text-gray-600">
+                                                            <div className="flex items-center gap-2 px-2">
+                                                                <svg width="18" height="20" viewBox="0 0 18 20" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-3 w-3">
+                                                                    <path d="M0 20V6.66667L9 0L18 6.66667V20H11.25V12.2222H6.75V20H0Z" fill="currentColor"></path>
+                                                                </svg>
+                                                                <span className="text-[15px] leading-[22.5px]">홈</span>
+                                                            </div>
+                                                            <span className="mx-2 text-gray-400">&gt;</span>
+                                                            <span className="flex items-center gap-2 px-2 text-[15px] leading-[22.5px] underline underline-offset-4">{formData.cateNm}</span>
+                                                        </div>
+                                                        <div className="flex">
+                                                            <div className="flex-1">
+                                                                <div className="flex">
+                                                                    <div className="w-[275px]">
+                                                                        <aside>
+                                                                            <p className="bg-[#003675] p-[15px] text-[24px] font-bold text-white">ICT 표준자문</p>
+                                                                            <ul className="text-[17px]">
+                                                                                {menuTabs.map((item, i) => (
+                                                                                    <li
+                                                                                        key={i}
+                                                                                        className={`${
+                                                                                            formData?.cateNm.replace(/ /g, '') === item.label.replace(/ /g, '')
+                                                                                                ? 'border-b-[3px] border-[#003675] bg-[#eef2f7] text-[#003675]'
+                                                                                                : 'border-b-[1px] border-[#8c95a1]'
+                                                                                        } px-[5px] py-[15px] font-bold`}
+                                                                                    >
+                                                                                        {item.label}
+                                                                                    </li>
+                                                                                ))}
+                                                                            </ul>
+                                                                        </aside>
+                                                                    </div>
+                                                                    <div className="h-[40rem] flex-1 overflow-y-auto px-4 pb-4">
+                                                                        <div className="text-sm leading-relaxed text-gray-600" dangerouslySetInnerHTML={{ __html: formData?.content || '' }} />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 )}
-                                                {(formData.cateNm !== "개요" && formData.cateNm !== "자문구분 및 유형" && formData.cateNm !== "표준활용가이드") && (
-                                                    <div className="mt-4 flex">
-                                                        <div className="ml-4 h-[40rem] flex-1 border border-gray-300 p-4 overflow-y-auto">
-                                                            <h2 className="mb-2 font-semibold text-gray-700">{formData?.cateNm}</h2>
-                                                            <div
-                                                                className="text-sm leading-relaxed text-gray-600"
-                                                                dangerouslySetInnerHTML={{ __html: formData?.content || '' }}
-                                                            />
+                                                {formData.cateNm !== '개요' && formData.cateNm !== '자문구분 및 유형' && formData.cateNm !== '표준활용가이드' && (
+                                                    <div className="mt-10 flex">
+                                                        <div className="h-[40rem] flex-1 overflow-y-auto border border-gray-300 px-4 pb-4">
+                                                            <div className="text-sm leading-relaxed text-gray-600" dangerouslySetInnerHTML={{ __html: formData?.content || '' }} />
                                                         </div>
                                                     </div>
                                                 )}
