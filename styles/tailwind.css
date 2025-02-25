@@ -41,6 +41,10 @@
 
 /* Select2*/
 @import './select2.css';
+
+/* Common*/
+@import './common.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

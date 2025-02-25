@@ -1,0 +1,43 @@
+@import './design-color.css';
+
+.tta-btn {
+    border-radius: 6px;
+    font-weight: 400;
+}
+
+.tta-btn--lg {
+    height: 48px;
+    min-width: 80px;
+    padding: 7px 24px;
+    font-size: 19px;
+}
+
+.tta-btn--md {
+    height: 40px;
+    min-width: 70px;
+    padding: 7px 16px;
+    font-size: 17px;
+}
+
+.tta-btn--sm {
+    height: 32px;
+    min-width: 60px;
+    padding: 7px 10px;
+    font-size: 15px;
+}
+
+.tta-btn-primary {
+    @apply focus:bg-tta-bg/primary-focus bg-tta-bg/primary text-white hover:bg-tta-bg/primary-hover;
+}
+
+.tta-btn-secondary {
+    @apply focus:bg-tta-bg/secondary-focus bg-tta-bg/secondary text-tta-text/primary hover:bg-tta-bg/secondary-hover;
+}
+
+.tta-btn-tertiary {
+    @apply focus:bg-tta-bg/tertiary-focus bg-tta-bg/tertiary text-tta-text/tertiary hover:bg-tta-bg/tertiary-hover;
+}
+
+.tta-btn-delete {
+    @apply focus:bg-tta-bg/delete-focus bg-tta-bg/delete text-white hover:bg-tta-bg/delete-hover;
+}

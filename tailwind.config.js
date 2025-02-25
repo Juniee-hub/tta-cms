@@ -102,6 +102,47 @@ module.exports = {
                 gray: {
                     200: '#CDD7E1',
                 },
+                tta: {
+                    'bg/primary': 'var(--tta-cms-color-fill-primary)',
+                    'bg/primary-hover': 'var(--tta-cms-color-fill-primary-hover)',
+                    'bg/primary-hover': 'var(--tta-cms-color-fill-primary-focus)',
+
+                    'bg/secondary': 'var(--tta-cms-color-fill-secondary)',
+                    'bg/secondary-hover': 'var(--tta-cms-color-fill-secondary-hover)',
+                    'bg/secondary-hover': 'var(--tta-cms-color-fill-secondary-focus)',
+
+                    'bg/tertiary': 'var(--tta-cms-color-fill-tertiary)',
+                    'bg/tertiary-hover': 'var(--tta-cms-color-fill-tertiary-hover)',
+                    'bg/tertiary-hover': 'var(--tta-cms-color-fill-tertiary-focus)',
+
+                    'bg/delete': 'var(--tta-cms-color-fill-delete)',
+                    'bg/delete-hover': 'var(--tta-cms-color-fill-delete-hover)',
+                    'bg/delete-hover': 'var(--tta-cms-color-fill-delete-focus)',
+
+                    'bg/open': 'var(--tta-cms-color-fill-open)',
+                    'bg/open-hover': 'var(--tta-cms-color-fill-open-hover)',
+                    'bg/open-hover': 'var(--tta-cms-color-fill-open-focus)',
+
+                    'text/primary': 'var(--tta-cms-color-text-primary)',
+                    'text/disabled': 'var(--tta-cms-color-text-disabled)',
+                    'text/tertiary': 'var(--tta-cms-color-text-tertiary)',
+                    'text/open': 'var(--tta-cms-color-text-open)',
+                    'text/basic': 'var(--tta-cms-color-text-basic)',
+                    'text/placeholder': 'var(--tta-cms-color-text-placeholder)',
+                    'text/subtitle': 'var(--tta-cms-color-text-subtitle)',
+                    'text/button-fill': 'var(--tta-cms-color-text-button-fill)',
+                    'text/button-fill-hover': 'var(--tta-cms-color-text-button-fill-hover)',
+
+                    'color/disabled-fill': 'var(--tta-cms-color-disabled-fill)',
+                    'color/border': 'var(--tta-cms-color-border)',
+                    'color/border-open-fill': 'var(--tta-cms-color-border-open-fill)',
+                    'color/border-light': 'var(--tta-cms-color-border-light)',
+                    'color/border-disabled': 'var(--tta-cms-color-border-disabled)',
+                    'color/border-input-fill': 'var(--tta-cms-color-border-input-fill)',
+
+                    'color/success': 'var(--tta-cms-color-success)',
+                    'color/error': 'var(--tta-cms-color-error)',
+                },
             },
             fontFamily: {
                 nunito: ['var(--font-nunito)'],
@@ -132,43 +173,43 @@ module.exports = {
             }),
             fontSize: {
                 // Display sizes
-                'display-lg': ['3.75rem', { lineHeight: '4.5rem' }],     // 60px -> 48px
-                'display-md': ['2.75rem', { lineHeight: '3.3rem' }],     // 44px -> 36px
-                'display-sm': ['2.25rem', { lineHeight: '2.7rem' }],     // 36px -> 32px
-                
-                // Heading sizes 
-                'heading-xl': ['2.5rem', { lineHeight: '3rem' }],        // 40px -> 32px
-                'heading-lg': ['2rem', { lineHeight: '2.4rem' }],        // 32px -> 28px
-                'heading-md': ['1.5rem', { lineHeight: '1.8rem' }],      // 24px -> 20px
-                'heading-sm': ['1.25rem', { lineHeight: '1.5rem' }],     // 19px -> 16px
-                'heading-xs': ['1.125rem', { lineHeight: '1.35rem' }],   // 17px -> 14px
-                'heading-2xs': ['1rem', { lineHeight: '1.2rem' }],       // 15px -> 12px
-                
+                'display-lg': ['3.75rem', { lineHeight: '4.5rem' }], // 60px -> 48px
+                'display-md': ['2.75rem', { lineHeight: '3.3rem' }], // 44px -> 36px
+                'display-sm': ['2.25rem', { lineHeight: '2.7rem' }], // 36px -> 32px
+
+                // Heading sizes
+                'heading-xl': ['2.5rem', { lineHeight: '3rem' }], // 40px -> 32px
+                'heading-lg': ['2rem', { lineHeight: '2.4rem' }], // 32px -> 28px
+                'heading-md': ['1.5rem', { lineHeight: '1.8rem' }], // 24px -> 20px
+                'heading-sm': ['1.25rem', { lineHeight: '1.5rem' }], // 19px -> 16px
+                'heading-xs': ['1.125rem', { lineHeight: '1.35rem' }], // 17px -> 14px
+                'heading-2xs': ['1rem', { lineHeight: '1.2rem' }], // 15px -> 12px
+
                 // Body sizes
-                'body-lg': ['1.25rem', { lineHeight: '1.5rem' }],        // 19px -> 16px
-                'body-md': ['1.125rem', { lineHeight: '1.35rem' }],      // 17px -> 14px
-                'body-sm': ['1rem', { lineHeight: '1.2rem' }],           // 15px -> 12px
-                'body-xs': ['0.875rem', { lineHeight: '1.05rem' }],      // 13px -> 10px
-                
+                'body-lg': ['1.25rem', { lineHeight: '1.5rem' }], // 19px -> 16px
+                'body-md': ['1.125rem', { lineHeight: '1.35rem' }], // 17px -> 14px
+                'body-sm': ['1rem', { lineHeight: '1.2rem' }], // 15px -> 12px
+                'body-xs': ['0.875rem', { lineHeight: '1.05rem' }], // 13px -> 10px
+
                 // Label sizes
-                'label-lg': ['1.25rem', { lineHeight: '1.5rem' }],       // 19px -> 16px
-                'label-md': ['1.125rem', { lineHeight: '1.35rem' }],     // 17px -> 14px 
-                'label-sm': ['1rem', { lineHeight: '1.2rem' }],          // 15px -> 12px
-                'label-xs': ['0.875rem', { lineHeight: '1.05rem' }],     // 13px -> 10px
-                
+                'label-lg': ['1.25rem', { lineHeight: '1.5rem' }], // 19px -> 16px
+                'label-md': ['1.125rem', { lineHeight: '1.35rem' }], // 17px -> 14px
+                'label-sm': ['1rem', { lineHeight: '1.2rem' }], // 15px -> 12px
+                'label-xs': ['0.875rem', { lineHeight: '1.05rem' }], // 13px -> 10px
+
                 // Navigation sizes
-                'nav-title-md': ['1.5rem', { lineHeight: '1.8rem' }],    // 24px -> 20px
-                'nav-title-sm': ['1.25rem', { lineHeight: '1.5rem' }],   // 19px -> 16px
+                'nav-title-md': ['1.5rem', { lineHeight: '1.8rem' }], // 24px -> 20px
+                'nav-title-sm': ['1.25rem', { lineHeight: '1.5rem' }], // 19px -> 16px
                 'nav-depth-md': ['1.125rem', { lineHeight: '1.35rem' }], // 17px -> 14px
-                'nav-depth-sm': ['1rem', { lineHeight: '1.2rem' }],      // 15px -> 12px
-               
+                'nav-depth-sm': ['1rem', { lineHeight: '1.2rem' }], // 15px -> 12px
+
                 // Responsive sizes
-                'sm': ['0.875rem', { lineHeight: '1.25rem' }],
-                'base': ['1rem', { lineHeight: '1.5rem' }],
-                'lg': ['1.125rem', { lineHeight: '1.75rem' }],
-                'xl': ['1.25rem', { lineHeight: '1.75rem' }],
+                sm: ['0.875rem', { lineHeight: '1.25rem' }],
+                base: ['1rem', { lineHeight: '1.5rem' }],
+                lg: ['1.125rem', { lineHeight: '1.75rem' }],
+                xl: ['1.25rem', { lineHeight: '1.75rem' }],
                 '2xl': ['1.5rem', { lineHeight: '2rem' }],
-               },
+            },
         },
     },
     plugins: [
