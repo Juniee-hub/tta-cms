@@ -1,5 +1,5 @@
 'use client';
-import { FileAttachmentButton } from '@/components/common/button/file';
+import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
@@ -53,7 +53,7 @@ const RoadmapStrategyMapList = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const [search, setSearch] = useState('');
 
-    const [file, setFile] = useState<File | null | undefined>(undefined);
+    const [file, setFile] = useState<any>(null);
 
     const { postRoadmaps, postRoadmap, getRoadmapImage, getRoadmapCodedId, postUpdateRoadmaps, postCreateRoadmaps, postDeleteRoadmaps } = useApiPortals();
 
@@ -74,7 +74,7 @@ const RoadmapStrategyMapList = () => {
         mainCodeId: 0,
         activeFlag: 'N',
         fileDeleteFlag: 'N',
-        version: 0,
+        version: new Date().getFullYear() + 1,
         imageName: null,
     };
 
@@ -122,7 +122,11 @@ const RoadmapStrategyMapList = () => {
 
     const handleRemoveFile = () => {
         setFile(null);
-        setValue('file', null); // form validation을 위해 file 값도 null로 설정
+        setFormData((prev) => ({
+            ...prev,
+            imageName: null,
+        }));
+        setValue('file', null as unknown as File | string);
     };
 
     const handleRadioChange = (value: string) => {
@@ -239,6 +243,10 @@ const RoadmapStrategyMapList = () => {
             fileDeleteFlag: 'N',
         });
 
+        if (data.imageName) {
+            setFile({ name: data.imageName } as File); // Fake File object để hiển thị
+        }
+
         reset({
             masterId: data.masterId,
             publishedDate: data.publishedDate,
@@ -273,21 +281,23 @@ const RoadmapStrategyMapList = () => {
         }
     };
     const handleRegisterClick = () => {
-        const defaultPublishedDate = new Date().toISOString(); // Lấy ngày hiện tại
+        setFile(null);
+        const defaultPublishedDate = new Date().toISOString();
 
         reset({
             ...defaultData,
-            publishedDate: defaultPublishedDate, // Đặt giá trị ngày mới
+            publishedDate: defaultPublishedDate,
         });
 
         setFormData({
             ...defaultData,
             masterCategory: 23,
-            publishedDate: defaultPublishedDate, // Cập nhật ngày mới
+            publishedDate: defaultPublishedDate,
+            imageName: null,
         });
 
-        setValue('publishedDate', defaultPublishedDate); // Đồng bộ React Hook Form
-
+        setValue('publishedDate', defaultPublishedDate);
+        setValue('file', null as unknown as File | string);
         setShowDialog(true);
     };
 
@@ -370,7 +380,7 @@ const RoadmapStrategyMapList = () => {
             setValue('mainCodeId', formData.mainCodeId);
         }
     }, [formData.mainCodeId, setValue]);
-
+    console.log('file', file);
     return (
         <>
             <div className="panel mt-6">
@@ -539,7 +549,7 @@ const RoadmapStrategyMapList = () => {
                                         </div>
                                         <div className="p-5">
                                             <form onSubmit={onSubmit}>
-                                                <FormField.Input label="버전" id="version" value={isEdit ? formData.version : new Date().getFullYear() + 1} required maxLength={100} readOnly />
+                                                <FormField.Input label="버전" id="version" value={formData.version} required readOnly />
 
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="date" className="w-24 shrink-0">
@@ -599,35 +609,15 @@ const RoadmapStrategyMapList = () => {
                                                                     readOnly
                                                                     className={`form-input rounded-md ${errors.file ? 'border-red-500' : ''}`}
                                                                 />
-                                                                <button
-                                                                    type="button"
-                                                                    className="btn btn-danger shrink-0 rounded-md"
+                                                            </div>
+                                                            {file && (
+                                                                <FileDeleteButton
+                                                                    text="삭제"
                                                                     onClick={() => {
                                                                         handleRemoveFile();
-                                                                        if (fileInputRef.current) {
-                                                                            fileInputRef.current.value = '';
-                                                                        }
-                                                                        setFormData((prev) => ({
-                                                                            ...prev,
-                                                                            imageName: null,
-                                                                        }));
-                                                                        if (isEdit) {
-                                                                            setFormData((prev) => ({
-                                                                                ...prev,
-                                                                                imageName: null,
-                                                                                fileDeleteFlag: 'Y',
-                                                                            }));
-                                                                        } else {
-                                                                            setFormData((prev) => ({
-                                                                                ...prev,
-                                                                                imageName: null,
-                                                                            }));
-                                                                        }
                                                                     }}
-                                                                >
-                                                                    파일삭제
-                                                                </button>
-                                                            </div>
+                                                                />
+                                                            )}
                                                         </div>
                                                         {errors.file && <span className="text-sm text-red-500">{errors.file.message}</span>}
                                                     </div>

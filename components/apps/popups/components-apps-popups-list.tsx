@@ -160,7 +160,7 @@ const PopUpsListTable = () => {
             setValue('file', uploadedFile);
         }
     };
-
+    console.log(file);
     const handleDateChange = (value: Date | null, field: string) => {
         if (!value) return;
 
@@ -170,23 +170,23 @@ const PopUpsListTable = () => {
         const formattedDate = parsedDate.toISOString();
 
         if (field === 'startDate' && new Date(formattedDate) > new Date(formData.endDate)) {
-            setFormData(prev => ({
+            setFormData((prev) => ({
                 ...prev,
                 startDate: formattedDate,
-                endDate: ''
+                endDate: '',
             }));
             setValue('endDate', '');
         } else if (field === 'endDate' && new Date(formattedDate) < new Date(formData.startDate)) {
-            setFormData(prev => ({
+            setFormData((prev) => ({
                 ...prev,
                 endDate: formattedDate,
-                startDate: ''
+                startDate: '',
             }));
             setValue('startDate', '');
         } else {
-            setFormData(prev => ({
+            setFormData((prev) => ({
                 ...prev,
-                [field]: formattedDate
+                [field]: formattedDate,
             }));
             if (field === 'startDate') {
                 setValue('startDate', formattedDate);
@@ -520,17 +520,13 @@ const PopUpsListTable = () => {
                                                 <div className="w-full">
                                                     <div className="flex w-full items-center">
                                                         <div className="relative w-full sm:w-1/2">
-                                                            <DatePicker 
-                                                                value={formData.startDate} 
-                                                                onChange={(date) => handleDateChange(date, 'startDate')} 
-                                                                placeholder=""
-                                                            />
+                                                            <DatePicker value={formData.startDate} onChange={(date) => handleDateChange(date, 'startDate')} placeholder="" />
                                                             {errors.startDate && <span className="mt-1 text-sm text-red-500">{errors.startDate.message}</span>}
                                                         </div>
                                                         <span className="mx-2 text-gray-500">~</span>
                                                         <div className="relative w-full sm:w-1/2">
-                                                            <DatePicker 
-                                                                onChange={(date) => handleDateChange(date, 'endDate')} 
+                                                            <DatePicker
+                                                                onChange={(date) => handleDateChange(date, 'endDate')}
                                                                 placeholder=""
                                                                 // minDate={new Date(formData.startDate)}
                                                             />
