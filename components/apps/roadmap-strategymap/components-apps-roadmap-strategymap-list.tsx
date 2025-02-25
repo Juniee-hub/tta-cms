@@ -253,7 +253,7 @@ const RoadmapStrategyMapList = () => {
             mainCodeId: data.mainCodeId,
             activeFlag: data.activeFlag,
             fileDeleteFlag: 'N',
-            file: null,
+            file: undefined,
         });
 
         setValue('mainCodeId', data.mainCodeId);
@@ -380,7 +380,7 @@ const RoadmapStrategyMapList = () => {
             setValue('mainCodeId', formData.mainCodeId);
         }
     }, [formData.mainCodeId, setValue]);
-    console.log('file', file);
+
     return (
         <>
             <div className="panel mt-6">

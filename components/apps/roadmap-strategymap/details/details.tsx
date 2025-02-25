@@ -1,5 +1,5 @@
 'use client';
-import { FileAttachmentButton } from '@/components/common/button/file';
+import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
@@ -31,7 +31,7 @@ interface RoadmapsDetailsDTO {
     subCodeNameKr: string;
     writer: string;
     department: string;
-    fileName: string;
+    fileName: string | null;
 }
 
 interface RoadmapsDetailsRequest {
@@ -72,7 +72,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     const [showDialogDetail, setShowDialogDetail] = useState(false);
     const [isEditDetail, setIsEditDetail] = useState(false);
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-    const [file, setFile] = useState<File | null | undefined>(undefined);
+    const [file, setFile] = useState<any>(null);
     const [isOpenPDF, setIsOpenPDF] = useState(false);
     const [selectedPdfUrl, setSelectedPdfUrl] = useState('');
 
@@ -233,13 +233,18 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                 ...prev,
                 ...filteredResponse,
             }));
+
+            if (response.fileName) {
+                setFile({ name: response.fileName } as File);
+            }
+
             reset({
                 masterId: masterId,
                 title: response.title ?? '',
                 subCodeId: response.subCodeId,
                 writer: response.writer ?? '',
                 department: response.department ?? '',
-                file: null,
+                file: undefined,
             });
 
             setSelectedDate(new Date(response.publishedDate || new Date()));
@@ -247,20 +252,27 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             setIsEditDetail(true);
             setShowDialogDetail(true);
             setValue('subCodeId', response.subCodeId);
-            setValue('file', response.fileName ? response.fileName : null, { shouldValidate: true });
         } catch (error) {
             console.error('Error fetching details:', error);
         }
     };
 
+    const resetFormData = () => {
+        setFile(null);
+        setIsEditDetail(false);
+        setFormDataDetails(defaultFormDataDetails);
+        setShowDialogDetail(false);
+    };
+
     const handleRegisterClickDetail = () => {
-        setFile(undefined);
-        setValue('file', undefined);
+        setFile(null);
+        setValue('file', null as unknown as File | string);
         reset(defaultFormDataDetails);
-        setFormDataDetails((prev) => ({
-            ...prev,
+        setFormDataDetails({
+            ...defaultFormDataDetails,
             version: Number(params.id.split('-')[1]) || 0,
-        }));
+            fileName: null,
+        });
         setSelectedDate(undefined);
         setIsEditDetail(false);
         setShowDialogDetail(true);
@@ -393,9 +405,11 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
 
     const handleRemoveFile = () => {
         setFile(null);
-        if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-        }
+        setFormDataDetails((prev) => ({
+            ...prev,
+            fileName: null,
+        }));
+        setValue('file', null as unknown as File | string);
     };
 
     useEffect(() => {
@@ -620,8 +634,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                         open={showDialogDetail}
                         onClose={() => {
                             setShowDialogDetail(false);
-                            setFormDataDetails(defaultFormDataDetails);
-                            setFile(null);
+                            resetFormData();
                         }}
                         className="relative z-50"
                     >
@@ -759,34 +772,15 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                                     readOnly
                                                                     className={`form-input rounded-md ${errors.file ? 'border-red-500' : ''}`}
                                                                 />
-                                                                <button
-                                                                    type="button"
-                                                                    className="btn btn-danger shrink-0 rounded-md"
+                                                            </div>
+                                                            {file && (
+                                                                <FileDeleteButton
+                                                                    text="삭제"
                                                                     onClick={() => {
                                                                         handleRemoveFile();
-                                                                        if (fileInputRef.current) {
-                                                                            fileInputRef.current.value = '';
-                                                                        }
-                                                                        setFormDataDetails((prev) => ({
-                                                                            ...prev,
-                                                                            fileName: '',
-                                                                        }));
-                                                                        if (isEditDetail) {
-                                                                            setFormDataDetails((prev) => ({
-                                                                                ...prev,
-                                                                                fileName: '',
-                                                                            }));
-                                                                        } else {
-                                                                            setFormDataDetails((prev) => ({
-                                                                                ...prev,
-                                                                                fileName: '',
-                                                                            }));
-                                                                        }
                                                                     }}
-                                                                >
-                                                                    파일삭제
-                                                                </button>
-                                                            </div>
+                                                                />
+                                                            )}
                                                         </div>{' '}
                                                         <div className="items-center justify-between gap-5 text-xs text-red-600 sm:flex md:gap-10">
                                                             * 첨부파일 용량제한 : 700Mb 이하 &nbsp; &nbsp; * 첨부파일을 다시 올릴 경우, 신규 파일로 대체됩니다

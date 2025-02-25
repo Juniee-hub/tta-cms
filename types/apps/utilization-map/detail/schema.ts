@@ -23,8 +23,8 @@ export const UpdateCmsUtilizationmapDetailSchema = z.object({
 
     department: z.string().min(1, '소속을 입력 해주세요').max(200, '소속은 200자 이내여야 합니다.'),
 
-    file: z.custom<File | string | null | undefined>((val) => {
-        return val === null || val === undefined || typeof val === 'string' || val instanceof File;
+    file: z.custom<File | string>((val) => {
+        return val !== null && val !== undefined;
     }, '이미지는 필수 입력 항목입니다'),
 });
 
@@ -47,9 +47,10 @@ export const CreateCmsUtilizationmapDetailSchema = z.object({
         .max(9223372036854775807, '상위 ID값은 9223372036854775807보다 클 수 없습니다.')
         .refine((val) => val !== null, { message: '상위 ID값을 입력 해주세요' }),
 
-    file: z.union([z.instanceof(File, { message: '파일을 업로드하세요.' }), z.string().nullable()]).refine((val) => val !== null && val !== undefined, {
-        message: '파일을 선택해 주세요.',
-    }),
+    file: z.custom<File>((val) => {
+        console.log('val', val);
+        return (val !== null && val !== undefined && val !== '' && val instanceof File) || (val instanceof FileList && val.length > 0 && val[0] instanceof File);
+    }, '이미지는 필수 입력 항목입니다'),
 });
 
 export type UpdateCmsUtilizationmapDetailType = z.infer<typeof UpdateCmsUtilizationmapDetailSchema>;

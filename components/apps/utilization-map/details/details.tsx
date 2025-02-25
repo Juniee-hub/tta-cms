@@ -1,6 +1,6 @@
 'use client';
 
-import { FileAttachmentButton } from '@/components/common/button/file';
+import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
@@ -103,9 +103,6 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     const [detailFormData, setDetailFormData] = useState<DetailFormData>(defaultDetailFormData);
 
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
-    const [checkmodal, setModalCheck] = useState(false);
-    const [deletemode, setDeleteMode] = useState(false);
-    const [createmode, setCreateMode] = useState(false);
 
     const [mainCodeList, setMainCodeList] = useState<CodeIdResponse>([]);
     const [subCodeList, setSubCodeList] = useState<CodeIdResponse>([]);
@@ -149,8 +146,6 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     const fetchDetails = async (page: number, searchType = searchtype, keyword = search) => {
-        setDeleteMode(false);
-        setCreateMode(false);
         if (keyword === null) {
             setSearchType('');
         }
@@ -262,56 +257,60 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
     const handleRemoveFile = () => {
         setFile(null);
-        if (isEditDetail) {
-            setDetailFormData((prev) => ({
-                ...prev,
-                fileName: null,
-            }));
-        }
+        setDetailFormData((prev) => ({
+            ...prev,
+            fileName: null,
+        }));
+        setValue('file', null as unknown as File | string);
     };
 
     const openEditDialogDetail = async (row: any) => {
-        reset(defaultDetailFormData);
+        setDetailFormData(defaultDetailFormData);
         try {
             const data = await getDetailUtilizationmaps({ detailId: row.detailId });
 
-            setDetailFormData({
+            setDetailFormData((prev) => ({
+                ...prev,
                 ...data,
-                masterId: masterId,
-            });
+            }));
+
+            if (data.fileName) {
+                setFile({ name: data.fileName } as File);
+            }
 
             reset({
                 ...data,
                 masterId: masterId,
+                title: data.title ?? '',
+                subCodeId: data.subCodeId,
+                writer: data.writer ?? '',
+                department: data.department ?? '',
+                file: undefined,
             });
 
             setIsEditDetail(true);
             setShowDialogDetail(true);
-            setValue('file', data.fileName ? data.fileName : null, { shouldValidate: true });
+            setValue('subCodeId', data.subCodeId);
         } catch (error) {
             console.error('Error fetching details:', error);
         }
     };
 
     const handleRegisterClickDetail = () => {
-        setDetailFormData(defaultDetailFormData);
-        reset(defaultDetailFormData);
-        setDetailFormData((prev) => ({
-            ...prev,
-            version: Number(params.id.split('-')[1]) || 0,
-        }));
-        setCreateMode(true);
         setFile(null);
+        setValue('file', null as unknown as File | string);
+        reset(defaultDetailFormData);
+        setDetailFormData({
+            ...defaultDetailFormData,
+            version: Number(params.id.split('-')[1]) || 0,
+            fileName: null,
+        });
         setIsEditDetail(false);
         setShowDialogDetail(true);
     };
 
     const handleCreateDetailsUtilizationmaps = async () => {
-        setIsEditDetail(false);
-        setDeleteMode(false);
-        setCreateMode(false);
         setFile(null);
-        setModalCheck(false);
 
         try {
             await postCreateDetailUtilizationmaps(file, {
@@ -332,11 +331,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     const handleUpdateDetailsUtilizationmaps = async () => {
-        setIsEditDetail(false);
-        setDeleteMode(false);
-        setCreateMode(false);
         setFile(null);
-        setModalCheck(false);
 
         try {
             await postUpdateDetailUtilizationmaps(file, {
@@ -358,11 +353,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
     const handleDeleteDetailsUtilizationmaps = async () => {
         if (!detailIdDel) return;
-        setIsEditDetail(false);
-        setDeleteMode(false);
-        setCreateMode(false);
         setFile(null);
-        setModalCheck(false);
 
         try {
             await deleteDetailsUtilizationmaps({ detailId: detailIdDel });
@@ -372,18 +363,6 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         }
         setShowDialogDetail(false);
         setIsDeleteModalOpen(false);
-    };
-
-    const getModalTitle = () => {
-        if (deletemode) return '삭제 요청 확인';
-        if (createmode) return '등록 요청 확인';
-        if (isEditDetail) return '수정 요청 확인';
-    };
-
-    const getModalMessage = () => {
-        if (deletemode) return '삭제를 진행하시겠습니까?';
-        if (createmode) return '등록을 진행하시겠습니까?';
-        if (isEditDetail) return '수정을 진행하시겠습니까?';
     };
 
     const handleDownloadClick = async (detailId: number) => {
@@ -436,9 +415,9 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     const handleResetForm = () => {
         setDetailFormData(defaultDetailFormData);
         setFile(null);
+        setValue('file', null as unknown as File | string);
+        reset(defaultDetailFormData);
         setIsEditDetail(false);
-        setCreateMode(false);
-        setDeleteMode(false);
     };
 
     useEffect(() => {
@@ -817,35 +796,16 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                                                     readOnly
                                                                     className={`form-input rounded-md ${errors.file ? 'border-red-500' : ''}`}
                                                                 />
-                                                                <button
-                                                                    type="button"
-                                                                    className="btn btn-danger shrink-0 rounded-md"
+                                                            </div>
+                                                            {file && (
+                                                                <FileDeleteButton
+                                                                    text="삭제"
                                                                     onClick={() => {
                                                                         handleRemoveFile();
-                                                                        if (fileInputRef.current) {
-                                                                            fileInputRef.current.value = '';
-                                                                        }
-                                                                        setDetailFormData((prev) => ({
-                                                                            ...prev,
-                                                                            fileName: '',
-                                                                        }));
-                                                                        if (isEditDetail) {
-                                                                            setDetailFormData((prev) => ({
-                                                                                ...prev,
-                                                                                fileName: '',
-                                                                            }));
-                                                                        } else {
-                                                                            setDetailFormData((prev) => ({
-                                                                                ...prev,
-                                                                                fileName: '',
-                                                                            }));
-                                                                        }
                                                                     }}
-                                                                >
-                                                                    파일삭제
-                                                                </button>
-                                                            </div>
-                                                        </div>{' '}
+                                                                />
+                                                            )}
+                                                        </div>
                                                         <div className="items-center justify-between gap-5 text-xs text-red-600 sm:flex md:gap-10">
                                                             * 첨부파일 용량제한 : 700Mb 이하 &nbsp; &nbsp; * 첨부파일을 다시 올릴 경우, 신규 파일로 대체됩니다
                                                         </div>
