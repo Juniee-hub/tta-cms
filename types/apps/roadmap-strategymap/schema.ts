@@ -25,8 +25,8 @@ export const UpdateCmsRoadmapSchema = z.object({
         .min(1, '파일삭제 여부를 입력해주세요')
         .regex(/^([YN])$/, '파일삭제 여부는 Y 또는 N 값만 허용합니다.'),
 
-    file: z.custom<File | string | null | undefined>((val) => {
-        return val === null || val === undefined || typeof val === 'string' || val instanceof File;
+    file: z.custom<File | string>((val) => {
+        return val !== null && val !== undefined;
     }, '이미지는 필수 입력 항목입니다'),
 });
 
@@ -50,8 +50,9 @@ export const CreateCmsRoadmapSchema = z.object({
         .max(9223372036854775807, '정책값은 9223372036854775807보다 클 수 없습니다.')
         .refine((val) => val !== null, { message: '정책은 필수값 입니다.' }),
 
-    file: z.custom<File | string | null | undefined>((val) => {
-        return val === null || val === undefined || typeof val === 'string' || val instanceof File;
+    file: z.custom<File>((val) => {
+        console.log('val', val);
+        return (val !== null && val !== undefined && val !== '' && val instanceof File) || (val instanceof FileList && val.length > 0 && val[0] instanceof File);
     }, '이미지는 필수 입력 항목입니다'),
 });
 
