@@ -20,6 +20,8 @@ import ModifierData from './components-tab2/modifier-data';
 import { ManageData, tableData, useDateTable } from './makeDataTab2';
 import HierarchyLevels from './components-tab2/classify-setting';
 import { IconX } from '@tabler/icons-react';
+import { z } from 'zod';
+import { CreateModelDataSchema } from '@/types/apps/ict-strategy/standard-structure/components-tab2-schema';
 
 interface ManageDataWithId extends ManageData {
     id: string;
@@ -114,6 +116,7 @@ const ComponentsTab2 = () => {
     const [techdivId, setTechDivId] = useState<number>(0);
     const [techDivCode, setTechDivCode] = useState<CodeIdResponse>([]);
     const [techDivName, setTechDivName] = useState<string>('');
+    const [errors, setErrors] = useState<Record<string, string>>({});
 
     const loadKeywordLinks = async (page=currentPage, pageSize=itemsPerPage, 
         Fieldtype=fieldtype, Typetype=typetype, Searchtype=searchtype, Search=search) => {
@@ -202,6 +205,24 @@ const ComponentsTab2 = () => {
     //     });
     //     console.log('response api update model', response)
     // };
+
+    const validateForm = (schema, data) => {
+        try {
+            schema.parse(data);
+            setErrors({});
+            return true;
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                const formattedErrors = err.errors.reduce((acc, e) => {
+                    acc[e.path[0]] = e.message;
+                    return acc;
+                }, {});
+                setErrors(formattedErrors);
+                console.log("er ", formattedErrors)
+            }
+            return false;
+        }
+    };
     
     const handleUpdateViewModel = async () => {
         try {
@@ -359,11 +380,13 @@ const ComponentsTab2 = () => {
     const handleCreateModel = async (row: ManageDataWithId) => {
         try {
             const reqDTO: CreateModelRequest = {
-                techDivId: Number(row.techDivId) || 116,
+                techDivId: Number(row.techDivId),
                 color: row.color || '#000000',
                 activeFlag: 'Y'
             };
-
+            const isValid = validateForm(CreateModelDataSchema, reqDTO)
+            if (!isValid) return;
+            console.log("1231")
             await createModel(reqDTO, csvfile, iconfile);
             fetchGetModels();
 
@@ -411,7 +434,7 @@ const ComponentsTab2 = () => {
             } catch (error) {
                 console.error('Failed to update color:', error);
             }
-        }
+        } 
     };
 
     const handleBackCurrent = () => {
@@ -541,26 +564,27 @@ const ComponentsTab2 = () => {
 
                     if (!rowData.actions) {
                         return (
-                            <div className="w-32 flex items-center justify-center">
-                                <select
-                                    value={rowData.techDivId || '-'}
-                                    onChange={(e) => {
-                                        const selectedItem = techDivCode.find(item => item.codeId === Number(e.target.value));
-                                        if (selectedItem) {
-                                            handleCellChange(row.index, 'techDivName', selectedItem.codeKrName);
-                                            handleCellChange(row.index, 'techDivId', String(selectedItem.codeId));
-                                        }
-                                    }}
-                                    className="rounded border px-2 py-1 text-center w-full"
-                                >
-                                    <option value="" hidden={true}>선택</option>
-                                    {techDivCode.map((item) => (
-                                        <option key={item.codeId} value={item.codeId}>
-                                            {item.codeKrName}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
+                            <div className="w-32 flex flex-col items-center justify-center">
+                            <select
+                                value={rowData.techDivId || '-'}
+                                onChange={(e) => {
+                                    const selectedItem = techDivCode.find(item => item.codeId === Number(e.target.value));
+                                    if (selectedItem) {
+                                        handleCellChange(row.index, 'techDivName', selectedItem.codeKrName);
+                                        handleCellChange(row.index, 'techDivId', String(selectedItem.codeId));
+                                    }
+                                }}
+                                className={`rounded border px-2 py-1 text-center w-full ${errors.techDivId ? 'border-red-500' : ''}`}
+                            >
+                                <option value="" hidden={true}>선택</option>
+                                {techDivCode.map((item) => (
+                                    <option key={item.codeId} value={item.codeId}>
+                                        {item.codeKrName}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.techDivId && <span className="mt-1 text-sm text-red-500">{errors.techDivId}</span>}
+                        </div>
                         );
                     }
 
