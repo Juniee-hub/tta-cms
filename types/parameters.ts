@@ -871,3 +871,28 @@ export interface GetSystemErrorLogsRequest {
 export interface GetSystemErrorLogRequest {
     errorId: number;
 }
+
+export interface GetStatisticsUserActivityRequest {
+    type: string;
+    date: string;
+}
+
+export interface GetStatisticsDataReportRequest {
+    type: string;
+    date: string;
+}
+
+export interface GetStatisticsVisitorAffiliationRequest {
+    type: string;
+    date: string;
+}
+
+export interface GetStatisticsPurposeRequest {
+    type: string;
+    date: string;
+}
+
+export interface GetPopularityEntrysRequest {
+    type: string;
+    date: string;
+}

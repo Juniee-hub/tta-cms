@@ -532,3 +532,30 @@ export interface OptionDetail {
     optionNum: number;
     content: string;
 }
+
+export interface UserActivity {
+    label: string;
+    count: string;
+}
+
+export interface DataReport {
+    label: string;
+    count: string;
+}
+
+export interface VisitorAffiliation {
+    affiliation: string;
+    count: number;
+}
+
+export interface Purpose {
+    purpose: string;
+    count: number;
+}
+
+export interface PopularityEntrys {
+    entryId: number;
+    stdNum: string;
+    stdName: string;
+    count: number;
+}

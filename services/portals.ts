@@ -560,6 +560,10 @@ export const useApiPortals = () => {
         return postData<ManagerAuth[]>('/api/v1/portal/cms/managers/get-manager-auths', params);
     };
 
+    // const postGetManagersAuths = async (params: GetManagersAuthsRequest): Promise<ManagerAuth[]> => {
+    //     return postData<ManagerAuth[]>('/api/v1/portal/cms/managers/get-managers-auths', params);
+    // };
+
     const postCreateManagerAuths = async (params: ManagerAuthsRequest): Promise<void> => {
         return postData<void>('/api/v1/portal/cms/managers/create-manager-auths', params);
     };
