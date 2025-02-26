@@ -183,7 +183,7 @@ const AdvisoryStandard = () => {
                                         leaveFrom="opacity-100 scale-100"
                                         leaveTo="opacity-0 scale-95"
                                     >
-                                        <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                        <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                             <>
                                                 <h2 className="mb-4 text-xl font-bold">사이트 수정</h2>
                                                 <div className="mt-6 rounded border border-gray-300 bg-white p-4">
@@ -214,11 +214,7 @@ const AdvisoryStandard = () => {
                                                 </div>
                                                 <div className="flex flex-wrap justify-end gap-2">
                                                     <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                        <button
-                                                            type="button"
-                                                            className="btn btn-primary w-full text-nowrap border-green-500 bg-green-500 text-white sm:w-auto"
-                                                            onClick={onOpenPreviewContentVersion}
-                                                        >
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={onOpenPreviewContentVersion}>
                                                             미리보기
                                                         </button>
                                                         <button type="button" className="btn btn-primary" onClick={handleUpdateContent}>

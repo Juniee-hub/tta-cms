@@ -16,14 +16,7 @@ interface RegisterProps {
     faqClasses?: any[];
 }
 
-const ComponentsFaqRegister = ({
-    isOpen,
-    onClose,
-    onSubmit,
-    initialData,
-    isEdit,
-    faqClasses = []
-}: RegisterProps) => {
+const ComponentsFaqRegister = ({ isOpen, onClose, onSubmit, initialData, isEdit, faqClasses = [] }: RegisterProps) => {
     // const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [formData, setFormData] = useState<Partial<FaqFormType>>({
         ...initialData,
@@ -34,13 +27,13 @@ const ComponentsFaqRegister = ({
 
     const handleChange = (field: keyof FaqFormType) => (value: any) => {
         const newValue = value?.target?.value !== undefined ? value.target.value : value;
-        setFormData(prev => ({
+        setFormData((prev) => ({
             ...prev,
-            [field]: newValue
+            [field]: newValue,
         }));
-        setErrors(prev => ({
+        setErrors((prev) => ({
             ...prev,
-            [field]: ''
+            [field]: '',
         }));
     };
 
@@ -56,13 +49,13 @@ const ComponentsFaqRegister = ({
             },
             faqClass: {
                 type: 'select',
-                options: faqClasses.map(fc => ({
+                options: faqClasses.map((fc) => ({
                     label: fc.faqClassNm,
-                    value: fc.faqClassId
+                    value: fc.faqClassId,
                 })),
                 placeholder: '구분을 선택해주세요',
-            }
-        }
+            },
+        },
     });
 
     const handleSubmit = async (data: FaqFormType) => {
@@ -79,19 +72,7 @@ const ComponentsFaqRegister = ({
     const renderFormFields = () => {
         return Object.entries(fieldConfigs).map(([fieldName, config]) => {
             const key = fieldName as keyof FaqFormType;
-            return (
-                <div key={key}>
-                    {generateFormField(
-                        fieldName,
-                        config,
-                        formData[key] || '',
-                        (e: any) => handleChange(key)(
-                            e?.target?.value !== undefined ? e.target.value : e
-                        ),
-                        errors[key]
-                    )}
-                </div>
-            );
+            return <div key={key}>{generateFormField(fieldName, config, formData[key] || '', (e: any) => handleChange(key)(e?.target?.value !== undefined ? e.target.value : e), errors[key])}</div>;
         });
     };
 
@@ -99,20 +80,21 @@ const ComponentsFaqRegister = ({
         setFormData({}); // 또는 setFormData({ ...initialData }) 초기값으로 리셋하고 싶은 경우
         setErrors({});
         onClose();
-    }
+    };
 
     return (
         <Transition appear show={isOpen} as={Fragment}>
-            <Dialog as="div" open={isOpen} onClose={() => { onClose(); setFormData({}); setErrors({}); }} className="relative z-50">
-                <Transition.Child
-                    as={Fragment}
-                    enter="ease-out duration-300"
-                    enterFrom="opacity-0"
-                    enterTo="opacity-100"
-                    leave="ease-in duration-200"
-                    leaveFrom="opacity-100"
-                    leaveTo="opacity-0"
-                >
+            <Dialog
+                as="div"
+                open={isOpen}
+                onClose={() => {
+                    onClose();
+                    setFormData({});
+                    setErrors({});
+                }}
+                className="relative z-50"
+            >
+                <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                     <div className="fixed inset-0 bg-[black]/60" />
                 </Transition.Child>
 
@@ -128,24 +110,12 @@ const ComponentsFaqRegister = ({
                             leaveTo="opacity-0 scale-95"
                         >
                             <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                <button
-                                    type="button"
-                                    onClick={handleReset}
-                                    className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                >
+                                <button type="button" onClick={handleReset} className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
                                     <IconX />
                                 </button>
-                                <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                    FAQ 관리 {isEdit ? '수정' : '등록'}
-                                </div>
-                                <div className="p-5">
-                                    <BaseForm
-                                        schema={FaqFormSchema}
-                                        onSubmit={handleSubmit}
-                                        className="space-y-4"
-                                        onError={setErrors}
-                                        fieldConfigs={fieldConfigs}
-                                    >
+                                <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">FAQ 관리 {isEdit ? '수정' : '등록'}</div>
+                                <div className="">
+                                    <BaseForm schema={FaqFormSchema} onSubmit={handleSubmit} className="space-y-4" onError={setErrors} fieldConfigs={fieldConfigs}>
                                         {renderFormFields()}
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
@@ -167,4 +137,4 @@ const ComponentsFaqRegister = ({
     );
 };
 
-export default ComponentsFaqRegister; 
+export default ComponentsFaqRegister;

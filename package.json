@@ -24,6 +24,7 @@
         "@radix-ui/react-toast": "^1.2.2",
         "@reduxjs/toolkit": "^1.9.1",
         "@tabler/icons-react": "^3.22.0",
+        "@tailwindcss/line-clamp": "^0.4.4",
         "@tippyjs/react": "^4.2.6",
         "@types/node": "18.11.18",
         "@types/react": "^18.3.12",

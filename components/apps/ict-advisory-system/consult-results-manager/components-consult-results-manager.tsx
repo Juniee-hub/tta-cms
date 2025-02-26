@@ -50,19 +50,46 @@ const menuTabs = [
 ];
 
 const defaultStats = {
-    seoul: 0, busan: 0, daegu: 0, incheon: 0, gwangju: 0, daejeon: 0, ulsan: 0, sejong: 0,
-    gyeonggi: 0, gangwon: 0, chungbuk: 0, chungnam: 0, jeonbuk: 0, jeonnam: 0,
-    gyeongbuk: 0, gyeongnam: 0, jeju: 0, total: 0
+    seoul: 0,
+    busan: 0,
+    daegu: 0,
+    incheon: 0,
+    gwangju: 0,
+    daejeon: 0,
+    ulsan: 0,
+    sejong: 0,
+    gyeonggi: 0,
+    gangwon: 0,
+    chungbuk: 0,
+    chungnam: 0,
+    jeonbuk: 0,
+    jeonnam: 0,
+    gyeongbuk: 0,
+    gyeongnam: 0,
+    jeju: 0,
+    total: 0,
 };
 
 const StatsRegionName = {
-    seoul: '서울', busan: '부산', daegu: '대구', 
-    incheon: '인천', gwangju: '광주', daejeon: '대전', 
-    ulsan: '울산', sejong: '세종', gyeonggi: '경기', 
-    gangwon: '강원', chungbuk: '충북', chungnam: '충남', 
-    jeonbuk: '전북', jeonnam: '전남', gyeongbuk: '경북', 
-    gyeongnam: '경남', jeju: '제주', total: '총계'
-}
+    seoul: '서울',
+    busan: '부산',
+    daegu: '대구',
+    incheon: '인천',
+    gwangju: '광주',
+    daejeon: '대전',
+    ulsan: '울산',
+    sejong: '세종',
+    gyeonggi: '경기',
+    gangwon: '강원',
+    chungbuk: '충북',
+    chungnam: '충남',
+    jeonbuk: '전북',
+    jeonnam: '전남',
+    gyeongbuk: '경북',
+    gyeongnam: '경남',
+    jeju: '제주',
+    total: '총계',
+};
 
 const defaultFilters = {
     compName: '',
@@ -72,7 +99,6 @@ const defaultFilters = {
     cnsutYear: '',
 };
 
-
 const defaultCnsutsAppStatistics = {
     totals: 0,
     completion: 0,
@@ -80,7 +106,7 @@ const defaultCnsutsAppStatistics = {
     standard: 0,
     shortTerm: 0,
     etc: 0,
-}
+};
 let fixedFilters = defaultFilters;
 
 const AppConsultResultManagerListTable = () => {
@@ -153,7 +179,7 @@ const AppConsultResultManagerListTable = () => {
         postGetRegionStatistics,
     } = useApiAdvisorySystem();
 
-    const yearCols: { accessor: string; title: string; }[] = [];
+    const yearCols: { accessor: string; title: string }[] = [];
     const currentYear = new Date().getFullYear();
     yearCols.push({ accessor: '', title: '전체년도' });
     for (let year = currentYear; year >= 2010; year--) {
@@ -563,7 +589,7 @@ const AppConsultResultManagerListTable = () => {
             handleSearch();
         }
     };
-    
+
     // 필터 초기화
     const resetFilters = () => {
         setFilters(defaultFilters);
@@ -572,7 +598,7 @@ const AppConsultResultManagerListTable = () => {
         setPage(1);
         setCnsutsAppStatistics(defaultCnsutsAppStatistics);
     };
-    
+
     // 필터나 페이지 변경 시 API 호출
     useEffect(() => {
         fetchRegionStatistics();
@@ -587,8 +613,7 @@ const AppConsultResultManagerListTable = () => {
 
     useEffect(() => {
         fetchCnsutsAppStatistics();
-    }, [filters.cnsutYear]); 
-
+    }, [filters.cnsutYear]);
 
     useEffect(() => {
         fetchCnsutResultData();
@@ -619,32 +644,35 @@ const AppConsultResultManagerListTable = () => {
         <>
             <div className="panel mt-6">
                 <>
-                <div className="flex gap-6 mb-6">
+                    <div className="mb-6 flex gap-6">
                         {/* 왼쪽 검색 필터 영역 (3) */}
                         <div className="w-3/4">
                             <button
                                 type="button"
-                                className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                                className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
                                 onClick={() => setShowFilters(!showFilters)}
                             >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth="2"
+                                        d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                                    />
                                 </svg>
                                 {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
                             </button>
 
                             {showFilters && (
-                                <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                                <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
                                     <div className="flex flex-col gap-4">
-                                        <div className='flex items-center'>
+                                        <div className="flex items-center">
                                             <label className="w-32 text-sm font-medium">자문연도</label>
-                                            <select
-                                                className="form-select flex-1"
-                                                value={filters.cnsutYear}
-                                                onChange={(e) => setFilters({ ...filters, cnsutYear: e.target.value })}
-                                            >
+                                            <select className="form-select flex-1" value={filters.cnsutYear} onChange={(e) => setFilters({ ...filters, cnsutYear: e.target.value })}>
                                                 {yearCols.map((year) => (
-                                                    <option key={year.accessor} value={year.accessor}>{year.title}</option>
+                                                    <option key={year.accessor} value={year.accessor}>
+                                                        {year.title}
+                                                    </option>
                                                 ))}
                                             </select>
                                         </div>
@@ -684,23 +712,15 @@ const AppConsultResultManagerListTable = () => {
                                             />
                                         </div>
 
-                                        <div className="flex justify-end gap-2 mt-4">
-                                            <button
-                                                type="button"
-                                                className="btn btn-outline-danger"
-                                                onClick={resetFilters}
-                                            >
-                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <div className="mt-4 flex justify-end gap-2">
+                                            <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
+                                                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                                 </svg>
                                                 초기화
                                             </button>
-                                            <button
-                                                type="button"
-                                                className="btn btn-primary"
-                                                onClick={handleSearch}
-                                            >
-                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <button type="button" className="btn btn-primary" onClick={handleSearch}>
+                                                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                                 </svg>
                                                 검색
@@ -713,30 +733,28 @@ const AppConsultResultManagerListTable = () => {
 
                         {/* 오른쪽 통계표 영역 (2) */}
                         <div className="w-1/4">
-                            <div className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md min-h-[22.25rem]">
-                                <div className="mb-4 text-xl font-semibold text-center">
-                                    {filters.cnsutYear ? filters.cnsutYear + "년" : "전체년도"} 자문 현황
-                                </div>
-                                <table className="w-full mb-6 table-auto border-collapse border border-gray-400">
+                            <div className="min-h-[22.25rem] rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
+                                <div className="mb-4 text-center text-xl font-semibold">{filters.cnsutYear ? filters.cnsutYear + '년' : '전체년도'} 자문 현황</div>
+                                <table className="mb-6 w-full table-auto border-collapse border border-gray-400">
                                     <tbody>
                                         <tr>
-                                            <td className="border border-gray-400 px-4 py-2 bg-gray-50 text-center w-3/5">총합</td>
+                                            <td className="w-3/5 border border-gray-400 bg-gray-50 px-4 py-2 text-center">총합</td>
                                             <td className="border border-gray-400 px-4 py-2 text-center">{cnsutsAppStatistics.totals || 0}</td>
                                         </tr>
                                         <tr>
-                                            <td className="border border-gray-400 px-4 py-2 bg-gray-50 text-center">집중자문</td>
+                                            <td className="border border-gray-400 bg-gray-50 px-4 py-2 text-center">집중자문</td>
                                             <td className="border border-gray-400 px-4 py-2 text-center">{cnsutsAppStatistics.intensive || 0}</td>
                                         </tr>
                                         <tr>
-                                            <td className="border border-gray-400 px-4 py-2 bg-gray-50 text-center">표준특허자문</td>
+                                            <td className="border border-gray-400 bg-gray-50 px-4 py-2 text-center">표준특허자문</td>
                                             <td className="border border-gray-400 px-4 py-2 text-center">{cnsutsAppStatistics.standard || 0}</td>
                                         </tr>
                                         <tr>
-                                            <td className="border border-gray-400 px-4 py-2 bg-gray-50 text-center">단기자문</td>
+                                            <td className="border border-gray-400 bg-gray-50 px-4 py-2 text-center">단기자문</td>
                                             <td className="border border-gray-400 px-4 py-2 text-center">{cnsutsAppStatistics.shortTerm || 0}</td>
                                         </tr>
                                         <tr>
-                                            <td className="border border-gray-400 px-4 py-2 bg-gray-50 text-center">기타</td>
+                                            <td className="border border-gray-400 bg-gray-50 px-4 py-2 text-center">기타</td>
                                             <td className="border border-gray-400 px-4 py-2 text-center">{cnsutsAppStatistics.etc || 0}</td>
                                         </tr>
                                     </tbody>
@@ -744,7 +762,6 @@ const AppConsultResultManagerListTable = () => {
                             </div>
                         </div>
                     </div>
-
 
                     <div className="mb-4 flex items-center justify-end">
                         <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={() => downloadCnsutResultExcel()}>
@@ -861,27 +878,31 @@ const AppConsultResultManagerListTable = () => {
                                     else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
                                     else if (control === 'previous') setPage(page - 1);
                                     else if (control === 'next') setPage(page + 1);
-                                }
+                                },
                             })}
                         />
                     </div>
                 </>
             </div>
 
-            <div className="overflow-x-auto mt-6">
-                <h1 className='text-lg font-bold px-0 py-8'>지역별 통계</h1>
+            <div className="mt-6 overflow-x-auto">
+                <h1 className="px-0 py-8 text-lg font-bold">지역별 통계</h1>
                 <table className="min-w-full divide-y divide-gray-200 text-nowrap">
                     <thead>
                         <tr className="text-center">
                             {Object.keys(regionStatistics).map((region, index) => (
-                                <th key={index} className="px-4 py-2 border">{StatsRegionName[region as keyof typeof StatsRegionName]}</th>
+                                <th key={index} className="border px-4 py-2">
+                                    {StatsRegionName[region as keyof typeof StatsRegionName]}
+                                </th>
                             ))}
                         </tr>
                     </thead>
                     <tbody>
-                        <tr className="text-center border-l border-r">
+                        <tr className="border-l border-r text-center">
                             {Object.values(regionStatistics).map((value, index) => (
-                                <td key={index} className="px-4 py-2 border">{Number(value) || 0}</td>
+                                <td key={index} className="border px-4 py-2">
+                                    {Number(value) || 0}
+                                </td>
                             ))}
                         </tr>
                     </tbody>
@@ -973,13 +994,11 @@ const AppConsultResultManagerListTable = () => {
                                                                             {[
                                                                                 {
                                                                                     label: '자문희망일',
-                                                                                    value: [
-                                                                                        cnsutApplicationForm?.desiredDateFirst,
-                                                                                        cnsutApplicationForm?.desiredDateSecond
-                                                                                    ]
-                                                                                        .filter(Boolean)
-                                                                                        .map(date => date?.split('T')[0])
-                                                                                        .join(', ') || '날짜 미지정'
+                                                                                    value:
+                                                                                        [cnsutApplicationForm?.desiredDateFirst, cnsutApplicationForm?.desiredDateSecond]
+                                                                                            .filter(Boolean)
+                                                                                            .map((date) => date?.split('T')[0])
+                                                                                            .join(', ') || '날짜 미지정',
                                                                                 },
                                                                                 { label: '참석 예정인원', value: `${cnsutApplicationForm?.expectedParticipantsCnt || ''}명` },
                                                                                 { label: '자문 신청배경 및 목적', value: cnsutApplicationForm?.applicationBackground || '' },
@@ -1280,7 +1299,7 @@ const AppConsultResultManagerListTable = () => {
                                                 </div>
                                             </TabPanel>
                                             <TabPanel>
-                                                <div className="p-5">
+                                                <div className="">
                                                     <div className="rounded border" ref={contentRef}>
                                                         <div className="grid grid-cols-1 divide-y">
                                                             <div className="flex-1">
@@ -1420,7 +1439,7 @@ const AppConsultResultManagerListTable = () => {
                                                                 >
                                                                     <Dialog.Panel
                                                                         as="div"
-                                                                        className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-8 text-black dark:text-white-dark md:px-10 lg:px-20"
+                                                                        className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-8 text-black dark:text-white-dark md:px-10 lg:px-20"
                                                                     >
                                                                         <button
                                                                             type="button"
@@ -1523,9 +1542,9 @@ const AppConsultResultManagerListTable = () => {
                                                 </Transition>
                                             </TabPanel>
                                             <TabPanel>
-                                                <div className="p-5">
+                                                <div className="">
                                                     <form>
-                                                        <div className="mb-4 flex items-center justify-end gap-">
+                                                        <div className="gap- mb-4 flex items-center justify-end">
                                                             <label htmlFor="version" className="w-24 shrink-0 sm:w-32">
                                                                 담당관리자
                                                             </label>
@@ -1535,7 +1554,9 @@ const AppConsultResultManagerListTable = () => {
                                                                 value={adminOpinionRequest.adminId}
                                                                 onChange={(e) => setAdminOpinionRequest({ ...adminOpinionRequest, adminId: e.target.value })}
                                                             >
-                                                                <option value="" hidden>선택</option>
+                                                                <option value="" hidden>
+                                                                    선택
+                                                                </option>
                                                                 {adminManagers.map((col, i) => (
                                                                     <option key={i} value={col.memberId}>
                                                                         {col.name}
@@ -1544,10 +1565,14 @@ const AppConsultResultManagerListTable = () => {
                                                             </select>
                                                         </div>
                                                         <div className="mb-4 flex items-center justify-end gap-2">
-                                                            <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => {
-                                                                fetchCnsutChangeManager(selectedCnsutResult?.cnsutId);
-                                                                setModal2(true);
-                                                            }}>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-primary text-nowrap text-white"
+                                                                onClick={() => {
+                                                                    fetchCnsutChangeManager(selectedCnsutResult?.cnsutId);
+                                                                    setModal2(true);
+                                                                }}
+                                                            >
                                                                 담당관리자 변경 이력
                                                             </button>
                                                         </div>
@@ -1624,7 +1649,7 @@ const AppConsultResultManagerListTable = () => {
                                                                 >
                                                                     <Dialog.Panel
                                                                         as="div"
-                                                                        className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-8 text-black dark:text-white-dark md:px-10 lg:px-20"
+                                                                        className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-8 text-black dark:text-white-dark md:px-10 lg:px-20"
                                                                     >
                                                                         <button
                                                                             type="button"
@@ -1634,7 +1659,7 @@ const AppConsultResultManagerListTable = () => {
                                                                             <IconX />
                                                                         </button>
                                                                         <>
-                                                                            <h1 className="mt-6 text-center text-2xl font-bold py-6">담당관리자 변경 이력</h1>
+                                                                            <h1 className="mt-6 py-6 text-center text-2xl font-bold">담당관리자 변경 이력</h1>
                                                                             <DataTable<GetCnsutChangeManagerResponse>
                                                                                 className="table-hover whitespace-nowrap"
                                                                                 withTableBorder={true}

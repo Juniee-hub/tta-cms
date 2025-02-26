@@ -11,7 +11,7 @@ import 'flatpickr/dist/flatpickr.css';
 import { useSelector } from 'react-redux';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { 
+import {
     GetTechCatesResponse,
     TechCates,
     GetTechCateDetailResponse,
@@ -20,9 +20,9 @@ import {
     GetMainCateDetailResponse,
     GetsubCatesResponse,
     SubCates,
-    GetSubCateDetailResponse
+    GetSubCateDetailResponse,
 } from '@/types/advisorySystem/types';
-import { 
+import {
     GetTechCatesRequestDTO,
     GetTechCateDetailRequestDTO,
     UpdateTechCateDetailRequestDTO,
@@ -33,13 +33,13 @@ import {
     CreateMainCateRequestDTO,
     GetSubCatesRequestDTO,
     UpdateSubCateRequestDTO,
-    CreateSubCateRequestDTO
+    CreateSubCateRequestDTO,
 } from '@/types/advisorySystem/parameters';
-import { Korean } from "flatpickr/dist/l10n/ko.js";
+import { Korean } from 'flatpickr/dist/l10n/ko.js';
 
 const defaultFilters = {
     keyword: '',
-}
+};
 
 let fixedFilters = defaultFilters;
 
@@ -55,7 +55,7 @@ const TechnologyClassifyManagerListTable = () => {
     const [selectedCodeDetail, setSelectedCodeDetail] = useState<GetTechCateDetailResponse | null>(null);
     const [updateCodeRequest, setUpdateCodeRequest] = useState<UpdateTechCateDetailRequestDTO | null>(null);
     const [createCodeRequest, setCreateCodeRequest] = useState<CreateTechCateDetailRequestDTO | null>(null);
-    
+
     const [pageCopy, setPageCopy] = useState(1);
     const PAGE_SIZES_COPY = [10, 20, 30, 50, 100];
     const [pageSizeCopy, setPageSizeCopy] = useState(PAGE_SIZES_COPY[0]);
@@ -97,7 +97,7 @@ const TechnologyClassifyManagerListTable = () => {
     const [showFilters, setShowFilters] = useState(true);
     const [filters, setFilters] = useState(defaultFilters);
 
-    const { 
+    const {
         postGetTechCates,
         postGetTechCateDetail,
         postUpdateTechCate,
@@ -110,33 +110,30 @@ const TechnologyClassifyManagerListTable = () => {
         postGetSubCates,
         postGetSubCate,
         postUpdateSubCate,
-        postCreateSubCate
+        postCreateSubCate,
     } = useApiAdvisorySystem();
 
-    const cols = [
-        { accessor: 'CODE_NAME_KR', title: '기술분류명' },
-    ];
+    const cols = [{ accessor: 'CODE_NAME_KR', title: '기술분류명' }];
 
     const [techCatesSearch, setTechCatesSearch] = useState<string>('');
-    const [techCatesSearchType, setTechCatesSearchType] = useState<string|null>(cols[0].accessor);
+    const [techCatesSearchType, setTechCatesSearchType] = useState<string | null>(cols[0].accessor);
     const [techCatesSearchCopy, setTechCatesSearchCopy] = useState<string>('');
-    const [techCatesSearchTypeCopy, setTechCatesSearchTypeCopy] = useState<string|null>(cols[0].accessor);
+    const [techCatesSearchTypeCopy, setTechCatesSearchTypeCopy] = useState<string | null>(cols[0].accessor);
 
     const fetchTechCatesData = async () => {
-
         let reqDTO: GetTechCatesRequestDTO = {
-            searchType: fixedFilters.keyword ? "CODE_NAME_KR" : '',
+            searchType: fixedFilters.keyword ? 'CODE_NAME_KR' : '',
             keyword: fixedFilters.keyword ? fixedFilters.keyword : '',
         };
 
         try {
-            const response = await postGetTechCates(reqDTO, page-1, pageSize);
+            const response = await postGetTechCates(reqDTO, page - 1, pageSize);
             setTechCatesList(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchTechCatesDataCopy = async (searchType = techCatesSearchTypeCopy, keyword = techCatesSearchCopy) => {
         let reqDTO: GetTechCatesRequestDTO = {
@@ -145,14 +142,13 @@ const TechnologyClassifyManagerListTable = () => {
         };
 
         try {
-            const response = await postGetTechCates(reqDTO, pageCopy-1, pageSizeCopy);
+            const response = await postGetTechCates(reqDTO, pageCopy - 1, pageSizeCopy);
             setTechCatesListCopy(response.content);
             setTotalRecordsCopy(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
-
+    };
 
     const fetchTechCateDetailData = async (codeId: number) => {
         let reqDTO: GetTechCateDetailRequestDTO = {
@@ -172,7 +168,7 @@ const TechnologyClassifyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchMainCateData = async (techCateCodeId: number) => {
         let reqDTO: GetMainCatesRequestDTO = {
@@ -180,13 +176,13 @@ const TechnologyClassifyManagerListTable = () => {
         };
 
         try {
-            const response = await postGetMainCates(reqDTO, pageMainCate-1, pageSizeMainCate);
+            const response = await postGetMainCates(reqDTO, pageMainCate - 1, pageSizeMainCate);
             setMainCateList(response.content);
             setTotalRecordsMainCate(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchMainCateDetailData = async (codeId: number) => {
         let reqDTO: GetTechCateDetailRequestDTO = {
@@ -204,21 +200,21 @@ const TechnologyClassifyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
-    
+    };
+
     const fetchSubCateData = async (mainCateCodeId: number) => {
         let reqDTO: GetSubCatesRequestDTO = {
             mainCateCodeId: mainCateCodeId,
         };
 
         try {
-            const response = await postGetSubCates(reqDTO, pageSubCate-1, pageSizeSubCate);
+            const response = await postGetSubCates(reqDTO, pageSubCate - 1, pageSizeSubCate);
             setSubCateList(response.content);
             setTotalRecordsSubCate(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchSubCateDetailData = async (codeId: number) => {
         let reqDTO: GetSubCatesRequestDTO = {
@@ -236,9 +232,8 @@ const TechnologyClassifyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
-    
     const UpdateTechCateData = async () => {
         let reqDTO: UpdateTechCateDetailRequestDTO = updateCodeRequest;
 
@@ -247,7 +242,7 @@ const TechnologyClassifyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const UpdateMainCateDisplayOrderData = async (codeId: number, direction: string) => {
         let reqDTO: UpdateMainCateDisplayOrderRequestDTO = {
@@ -260,29 +255,27 @@ const TechnologyClassifyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const UpdateMainCateData = async () => {
         let reqDTO: UpdateMainCateRequestDTO = updateCodeRequestMainCate;
-
 
         try {
             const response = await postUpdateMainCate(reqDTO);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const UpdateSubCateData = async () => {
         let reqDTO: UpdateSubCateRequestDTO = updateCodeRequestSubCate;
-
 
         try {
             const response = await postUpdateSubCate(reqDTO);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const CreateTechCateData = async () => {
         let reqDTO: CreateTechCateDetailRequestDTO = createCodeRequest;
@@ -292,7 +285,7 @@ const TechnologyClassifyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const CreateMainCateData = async () => {
         let reqDTO: CreateMainCateRequestDTO = createCodeRequestMainCate;
@@ -302,7 +295,7 @@ const TechnologyClassifyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const CreateSubCateData = async () => {
         let reqDTO: CreateSubCateRequestDTO = createCodeRequestSubCate;
@@ -312,18 +305,17 @@ const TechnologyClassifyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
-    
     const handleTechCatesSearch = () => {
         setPage(1);
         fetchTechCatesData();
-    }
+    };
 
     const handleTechCatesSearchCopy = () => {
         setPageCopy(1);
         fetchTechCatesDataCopy();
-    }
+    };
 
     const handleClickDetail = (rowData: TechCates) => {
         setSelectedCode(rowData);
@@ -339,12 +331,12 @@ const TechnologyClassifyManagerListTable = () => {
         setUpdateCodeRequest(null);
         // setIsEdit(false);
     };
-    
+
     const handleUpdateTechCate = async () => {
         await UpdateTechCateData();
         await fetchTechCatesData();
         handleCloseDetail();
-    }
+    };
 
     const handleClickCreate = () => {
         setIsEdit(false);
@@ -373,7 +365,7 @@ const TechnologyClassifyManagerListTable = () => {
         handleCloseCreate();
     };
 
-    const handleClickCodeCateManage= (rowData: TechCates) => {
+    const handleClickCodeCateManage = (rowData: TechCates) => {
         setSelectedCode(rowData);
         fetchMainCateData(rowData.codeId);
         setModal1(true);
@@ -403,12 +395,12 @@ const TechnologyClassifyManagerListTable = () => {
         setSelectedCodeDetailMainCate(null);
         setUpdateCodeRequestMainCate(null);
     };
-    
+
     const handleUpdateMainCate = async () => {
         await UpdateMainCateData();
         await fetchMainCateData(selectedCode?.codeId);
         handleCloseMainCateDetail();
-    }
+    };
 
     const handleClickCreateMainCate = () => {
         setIsEdit(false);
@@ -426,7 +418,7 @@ const TechnologyClassifyManagerListTable = () => {
         setCreateCodeRequestMainCate(null);
     };
 
-    const handleClickMainCateManage= (rowData: MainCates) => {
+    const handleClickMainCateManage = (rowData: MainCates) => {
         setSelectedCodeMainCate(rowData);
         fetchSubCateData(rowData.codeId);
         setModal2(true);
@@ -463,12 +455,12 @@ const TechnologyClassifyManagerListTable = () => {
         setSelectedCodeDetailSubCate(null);
         setUpdateCodeRequestSubCate(null);
     };
-    
+
     const handleUpdateSubCate = async () => {
         await UpdateSubCateData();
         await fetchSubCateData(selectedCodeMainCate?.codeId);
         handleCloseSubCateDetail();
-    }
+    };
 
     const handleClickCreateSubCate = () => {
         setIsEdit(false);
@@ -506,7 +498,7 @@ const TechnologyClassifyManagerListTable = () => {
             handleSearch();
         }
     };
-    
+
     // 필터 초기화
     const resetFilters = () => {
         setFilters(defaultFilters);
@@ -514,14 +506,13 @@ const TechnologyClassifyManagerListTable = () => {
         setResetfilters(true);
         setPage(1);
     };
-    
+
     useEffect(() => {
         fetchTechCatesData();
         if (resetfilters) {
             setResetfilters(false);
         }
     }, [page, resetfilters]);
-
 
     useEffect(() => {
         fetchTechCatesData();
@@ -559,24 +550,28 @@ const TechnologyClassifyManagerListTable = () => {
         setPageSubCate(1);
     }, [pageSizeSubCate]);
 
-
     return (
         <div className="panel mt-6">
             <>
                 <div className="mb-4 flex flex-wrap gap-4">
                     <button
                         type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
                         onClick={() => setShowFilters(!showFilters)}
                     >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="2"
+                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                            />
                         </svg>
                         {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
                     </button>
 
                     {showFilters && (
-                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                        <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
                             <div className="flex flex-col gap-4">
                                 <div className="flex items-center">
                                     <label className="w-32 text-sm font-medium">기술분류명</label>
@@ -590,23 +585,15 @@ const TechnologyClassifyManagerListTable = () => {
                                     />
                                 </div>
 
-                                <div className="flex justify-end gap-2 mt-4">
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline-danger"
-                                        onClick={resetFilters}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div className="mt-4 flex justify-end gap-2">
+                                    <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
+                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                         </svg>
                                         초기화
                                     </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-primary"
-                                        onClick={handleSearch}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <button type="button" className="btn btn-primary" onClick={handleSearch}>
+                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                         </svg>
                                         검색
@@ -645,22 +632,14 @@ const TechnologyClassifyManagerListTable = () => {
                                 title: '시작일',
                                 width: 75,
                                 textAlign: 'center',
-                                render: (row) => (
-                                    <div className="text-center">
-                                        {row.startDate.split('T')[0]}
-                                    </div>
-                                ),
+                                render: (row) => <div className="text-center">{row.startDate.split('T')[0]}</div>,
                             },
                             {
                                 accessor: 'endDate',
                                 title: '종료일',
                                 width: 75,
                                 textAlign: 'center',
-                                render: (row) => (
-                                    <div className="text-center">
-                                        {row.endDate.split('T')[0]}
-                                    </div>
-                                ),
+                                render: (row) => <div className="text-center">{row.endDate.split('T')[0]}</div>,
                             },
                             {
                                 accessor: 'activeFlag',
@@ -700,13 +679,17 @@ const TechnologyClassifyManagerListTable = () => {
                 </div>
 
                 <Transition appear show={modal} as={Fragment}>
-                    <Dialog as="div" open={modal} onClose={() => {
-                        if (isEdit) {
-                            handleCloseDetail();
-                        } else {
-                            handleCloseCreate();
-                        }
-                    }}>
+                    <Dialog
+                        as="div"
+                        open={modal}
+                        onClose={() => {
+                            if (isEdit) {
+                                handleCloseDetail();
+                            } else {
+                                handleCloseCreate();
+                            }
+                        }}
+                    >
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -729,7 +712,7 @@ const TechnologyClassifyManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -745,7 +728,7 @@ const TechnologyClassifyManagerListTable = () => {
                                         </button>
                                         <>
                                             <div className="p-5 sm:p-8">
-                                                <h1 className="text-2xl text-center font-bold py-6">기술분류 관리</h1>
+                                                <h1 className="py-6 text-center text-2xl font-bold">기술분류 관리</h1>
                                                 <form>
                                                     <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                         <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
@@ -757,13 +740,19 @@ const TechnologyClassifyManagerListTable = () => {
                                                             className="form-input"
                                                             placeholder="기술분류명"
                                                             value={isEdit ? `${updateCodeRequest?.codeNameKr}` : `${createCodeRequest?.codeNameKr}`}
-                                                            onChange={isEdit ? (e) => setUpdateCodeRequest({
-                                                                ...updateCodeRequest,
-                                                                codeNameKr: e.target.value,
-                                                            }) : (e) => setCreateCodeRequest({
-                                                                ...createCodeRequest,
-                                                                codeNameKr: e.target.value,
-                                                            })}
+                                                            onChange={
+                                                                isEdit
+                                                                    ? (e) =>
+                                                                          setUpdateCodeRequest({
+                                                                              ...updateCodeRequest,
+                                                                              codeNameKr: e.target.value,
+                                                                          })
+                                                                    : (e) =>
+                                                                          setCreateCodeRequest({
+                                                                              ...createCodeRequest,
+                                                                              codeNameKr: e.target.value,
+                                                                          })
+                                                            }
                                                         />
                                                     </div>
 
@@ -774,57 +763,68 @@ const TechnologyClassifyManagerListTable = () => {
                                                         <div className="flex gap-2">
                                                             <Flatpickr
                                                                 value={isEdit ? updateCodeRequest?.startDate : createCodeRequest?.startDate}
-                                                                options={{ 
-                                                                    dateFormat: 'Y-m-d', 
+                                                                options={{
+                                                                    dateFormat: 'Y-m-d',
                                                                     position: isRtl ? 'auto right' : 'auto left',
                                                                     defaultDate: new Date(),
                                                                     locale: Korean,
                                                                     disableMobile: true,
-                                                                    onReady: function(selectedDates, dateStr, instance) {
-                                                                        instance.monthElements.forEach(month => {
+                                                                    onReady: function (selectedDates, dateStr, instance) {
+                                                                        instance.monthElements.forEach((month) => {
                                                                             month.style.order = '2';
                                                                         });
-                                                                        instance.yearElements.forEach(year => {
+                                                                        instance.yearElements.forEach((year) => {
                                                                             year.style.order = '1';
                                                                         });
                                                                     },
                                                                 }}
-        
                                                                 className="form-input w-40"
-                                                                onChange={isEdit ? (date) => setUpdateCodeRequest({
-                                                                    ...updateCodeRequest,
-                                                                    startDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                                                                }) : (date) => setCreateCodeRequest({
-                                                                    ...createCodeRequest,
-                                                                    startDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                                                                })}
+                                                                onChange={
+                                                                    isEdit
+                                                                        ? (date) =>
+                                                                              setUpdateCodeRequest({
+                                                                                  ...updateCodeRequest,
+                                                                                  startDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                                                                              })
+                                                                        : (date) =>
+                                                                              setCreateCodeRequest({
+                                                                                  ...createCodeRequest,
+                                                                                  startDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                                                                              })
+                                                                }
                                                                 placeholder="시작일"
                                                             />
                                                             <Flatpickr
                                                                 value={isEdit ? updateCodeRequest?.endDate : createCodeRequest?.endDate}
-                                                                options={{ 
-                                                                    dateFormat: 'Y-m-d', 
+                                                                options={{
+                                                                    dateFormat: 'Y-m-d',
                                                                     position: isRtl ? 'auto right' : 'auto left',
                                                                     defaultDate: new Date(),
                                                                     locale: Korean,
                                                                     disableMobile: true,
-                                                                    onReady: function(selectedDates, dateStr, instance) {
-                                                                        instance.monthElements.forEach(month => {
+                                                                    onReady: function (selectedDates, dateStr, instance) {
+                                                                        instance.monthElements.forEach((month) => {
                                                                             month.style.order = '2';
                                                                         });
-                                                                        instance.yearElements.forEach(year => {
+                                                                        instance.yearElements.forEach((year) => {
                                                                             year.style.order = '1';
                                                                         });
                                                                     },
                                                                 }}
                                                                 className="form-input w-40"
-                                                                onChange={isEdit ? (date) => setUpdateCodeRequest({
-                                                                    ...updateCodeRequest,
-                                                                    endDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                                                                }) : (date) => setCreateCodeRequest({
-                                                                    ...createCodeRequest,
-                                                                    endDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                                                                })}
+                                                                onChange={
+                                                                    isEdit
+                                                                        ? (date) =>
+                                                                              setUpdateCodeRequest({
+                                                                                  ...updateCodeRequest,
+                                                                                  endDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                                                                              })
+                                                                        : (date) =>
+                                                                              setCreateCodeRequest({
+                                                                                  ...createCodeRequest,
+                                                                                  endDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                                                                              })
+                                                                }
                                                                 placeholder="종료일"
                                                             />
                                                         </div>
@@ -835,34 +835,48 @@ const TechnologyClassifyManagerListTable = () => {
                                                         </label>
                                                         <div className="flex gap-4">
                                                             <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                                <input type="radio"
+                                                                <input
+                                                                    type="radio"
                                                                     className="form-radio"
                                                                     name="type"
                                                                     value="Y"
                                                                     checked={isEdit ? updateCodeRequest?.activeFlag === 'Y' : createCodeRequest?.activeFlag === 'Y'}
-                                                                    onChange={isEdit ? (e) => setUpdateCodeRequest({
-                                                                        ...updateCodeRequest,
-                                                                        activeFlag: e.target.value,
-                                                                    }) : (e) => setCreateCodeRequest({
-                                                                        ...createCodeRequest,
-                                                                        activeFlag: e.target.value,
-                                                                    })}
+                                                                    onChange={
+                                                                        isEdit
+                                                                            ? (e) =>
+                                                                                  setUpdateCodeRequest({
+                                                                                      ...updateCodeRequest,
+                                                                                      activeFlag: e.target.value,
+                                                                                  })
+                                                                            : (e) =>
+                                                                                  setCreateCodeRequest({
+                                                                                      ...createCodeRequest,
+                                                                                      activeFlag: e.target.value,
+                                                                                  })
+                                                                    }
                                                                 />
                                                                 <span className="ltr:pl-2 rtl:pr-2">사용</span>
                                                             </label>
                                                             <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                                <input type="radio"
+                                                                <input
+                                                                    type="radio"
                                                                     className="form-radio"
                                                                     name="type"
                                                                     value="N"
                                                                     checked={isEdit ? updateCodeRequest?.activeFlag === 'N' : createCodeRequest?.activeFlag === 'N'}
-                                                                    onChange={isEdit ? (e) => setUpdateCodeRequest({
-                                                                        ...updateCodeRequest,
-                                                                        activeFlag: e.target.value,
-                                                                    }) : (e) => setCreateCodeRequest({
-                                                                        ...createCodeRequest,
-                                                                        activeFlag: e.target.value,
-                                                                    })}
+                                                                    onChange={
+                                                                        isEdit
+                                                                            ? (e) =>
+                                                                                  setUpdateCodeRequest({
+                                                                                      ...updateCodeRequest,
+                                                                                      activeFlag: e.target.value,
+                                                                                  })
+                                                                            : (e) =>
+                                                                                  setCreateCodeRequest({
+                                                                                      ...createCodeRequest,
+                                                                                      activeFlag: e.target.value,
+                                                                                  })
+                                                                    }
                                                                 />
                                                                 <span className="ltr:pl-2 rtl:pr-2">미사용</span>
                                                             </label>
@@ -873,7 +887,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                             <label htmlFor="active" className="w-24 shrink-0 sm:w-32">
                                                                 기존데이터 복사
                                                             </label>
-                                                            <div className="w-full flex flex-wrap gap-2">
+                                                            <div className="flex w-full flex-wrap gap-2">
                                                                 <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                                                                     <select
                                                                         className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
@@ -886,12 +900,12 @@ const TechnologyClassifyManagerListTable = () => {
                                                                             </option>
                                                                         ))}
                                                                     </select>
-                                                                    <input 
-                                                                        type="text" 
-                                                                        className="form-input rounded-md" 
-                                                                        placeholder="검색어 입력" 
-                                                                        value={techCatesSearchCopy} 
-                                                                        onChange={(e) => setTechCatesSearchCopy(e.target.value)} 
+                                                                    <input
+                                                                        type="text"
+                                                                        className="form-input rounded-md"
+                                                                        placeholder="검색어 입력"
+                                                                        value={techCatesSearchCopy}
+                                                                        onChange={(e) => setTechCatesSearchCopy(e.target.value)}
                                                                         onKeyDown={(e) => {
                                                                             if (e.key === 'Enter') {
                                                                                 handleTechCatesSearchCopy();
@@ -899,17 +913,17 @@ const TechnologyClassifyManagerListTable = () => {
                                                                         }}
                                                                     />
 
-                                                                    <button 
-                                                                        type="button" 
-                                                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-outline-primary text-nowrap rounded-md bg-blue-500 text-white"
                                                                         onClick={() => {
                                                                             handleTechCatesSearchCopy();
                                                                         }}
                                                                     >
-                                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                        검색
+                                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                                                        </svg>
+                                                                        검색
                                                                     </button>
                                                                 </div>
                                                                 <div className="datatables w-full">
@@ -935,22 +949,14 @@ const TechnologyClassifyManagerListTable = () => {
                                                                                 title: '시작일',
                                                                                 width: 75,
                                                                                 textAlign: 'center',
-                                                                                render: (row) => (
-                                                                                    <div className="text-center">
-                                                                                        {new Date(row.startDate).toISOString().split('T')[0]}
-                                                                                    </div>
-                                                                                ),
+                                                                                render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
                                                                             },
                                                                             {
                                                                                 accessor: 'endDate',
                                                                                 title: '종료일',
                                                                                 width: 75,
                                                                                 textAlign: 'center',
-                                                                                render: (row) => (
-                                                                                    <div className="text-center">
-                                                                                        {new Date(row.endDate).toISOString().split('T')[0]}
-                                                                                    </div>
-                                                                                ),
+                                                                                render: (row) => <div className="text-center">{new Date(row.endDate).toISOString().split('T')[0]}</div>,
                                                                             },
                                                                             {
                                                                                 accessor: 'activeFlag',
@@ -959,13 +965,15 @@ const TechnologyClassifyManagerListTable = () => {
                                                                                 textAlign: 'center',
                                                                                 render: (row) => (
                                                                                     <div className="text-center">
-                                                                                        <input 
-                                                                                            type="radio" 
-                                                                                            checked={createCodeRequest?.copyTechCateId === row.codeId} 
-                                                                                            onChange={() => setCreateCodeRequest({
-                                                                                                ...createCodeRequest,
-                                                                                                copyTechCateId: createCodeRequest?.copyTechCateId === row.codeId ? 0 : row.codeId,
-                                                                                            })} 
+                                                                                        <input
+                                                                                            type="radio"
+                                                                                            checked={createCodeRequest?.copyTechCateId === row.codeId}
+                                                                                            onChange={() =>
+                                                                                                setCreateCodeRequest({
+                                                                                                    ...createCodeRequest,
+                                                                                                    copyTechCateId: createCodeRequest?.copyTechCateId === row.codeId ? 0 : row.codeId,
+                                                                                                })
+                                                                                            }
                                                                                         />
                                                                                     </div>
                                                                                 ),
@@ -1050,30 +1058,23 @@ const TechnologyClassifyManagerListTable = () => {
                                         </button>
                                         <>
                                             <div className="panel mt-6">
-                                                <h1 className="text-2xl text-center font-bold py-6">기술분류 관리</h1>
+                                                <h1 className="py-6 text-center text-2xl font-bold">기술분류 관리</h1>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
                                                         기술분류명
                                                     </label>
-                                                    <input 
-                                                        id="programCode" 
-                                                        type="text" 
-                                                        className="form-input" 
-                                                        placeholder="게시기간 표출" 
-                                                        readOnly={true} 
-                                                        value={`${selectedCode?.codeNameKr}`}
-                                                    />
+                                                    <input id="programCode" type="text" className="form-input" placeholder="게시기간 표출" readOnly={true} value={`${selectedCode?.codeNameKr}`} />
                                                 </div>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
                                                         게시기간
                                                     </label>
-                                                    <input 
-                                                        id="programCode" 
-                                                        type="text" 
-                                                        className="form-input" 
-                                                        placeholder="게시기간 표출" 
-                                                        readOnly={true} 
+                                                    <input
+                                                        id="programCode"
+                                                        type="text"
+                                                        className="form-input"
+                                                        placeholder="게시기간 표출"
+                                                        readOnly={true}
                                                         value={`${selectedCode?.startDate.split('T')[0]} ~ ${selectedCode?.endDate.split('T')[0]}`}
                                                     />
                                                 </div>
@@ -1123,14 +1124,14 @@ const TechnologyClassifyManagerListTable = () => {
                                                                 sortable: false,
                                                                 textAlign: 'center',
                                                                 render: (row) => (
-                                                                        <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto justify-center">
-                                                                            <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrder(row, "up")}>
-                                                                                {"↓" as ReactNode}
-                                                                            </div>
-                                                                            <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrder(row, "down")}>
-                                                                                {"↑" as ReactNode}
-                                                                            </div>
+                                                                    <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
+                                                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrder(row, 'up')}>
+                                                                            {'↓' as ReactNode}
                                                                         </div>
+                                                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrder(row, 'down')}>
+                                                                            {'↑' as ReactNode}
+                                                                        </div>
+                                                                    </div>
                                                                 ),
                                                             },
                                                         ]}
@@ -1200,14 +1201,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                 <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
                                                     대분류명
                                                 </label>
-                                                <input 
-                                                    id="programCode" 
-                                                    type="text" 
-                                                    className="form-input" 
-                                                    placeholder="대분류명" 
-                                                    readOnly={true} 
-                                                    value={`${selectedCodeMainCate?.codeNameKr}`}
-                                                />
+                                                <input id="programCode" type="text" className="form-input" placeholder="대분류명" readOnly={true} value={`${selectedCodeMainCate?.codeNameKr}`} />
                                             </div>
 
                                             <div className="panel mt-6">
@@ -1246,14 +1240,14 @@ const TechnologyClassifyManagerListTable = () => {
                                                                 sortable: false,
                                                                 textAlign: 'center',
                                                                 render: (row) => (
-                                                                        <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto justify-center">
-                                                                            <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrderSubCate(row, "up")}>
-                                                                                {"↓" as ReactNode}
-                                                                            </div>
-                                                                            <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrderSubCate(row, "down")}>
-                                                                                {"↑" as ReactNode}
-                                                                            </div>
+                                                                    <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
+                                                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrderSubCate(row, 'up')}>
+                                                                            {'↓' as ReactNode}
                                                                         </div>
+                                                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleChangeOrderSubCate(row, 'down')}>
+                                                                            {'↑' as ReactNode}
+                                                                        </div>
+                                                                    </div>
                                                                 ),
                                                             },
                                                         ]}
@@ -1335,13 +1329,19 @@ const TechnologyClassifyManagerListTable = () => {
                                                     className="form-input"
                                                     placeholder="대분류명"
                                                     value={isEdit ? `${updateCodeRequestMainCate?.codeNameKr}` : `${createCodeRequestMainCate?.codeNameKr}`}
-                                                    onChange={isEdit ? (e) => setUpdateCodeRequestMainCate({
-                                                        ...updateCodeRequestMainCate,
-                                                        codeNameKr: e.target.value,
-                                                    }) : (e) => setCreateCodeRequestMainCate({
-                                                        ...createCodeRequestMainCate,
-                                                        codeNameKr: e.target.value,
-                                                    })}
+                                                    onChange={
+                                                        isEdit
+                                                            ? (e) =>
+                                                                  setUpdateCodeRequestMainCate({
+                                                                      ...updateCodeRequestMainCate,
+                                                                      codeNameKr: e.target.value,
+                                                                  })
+                                                            : (e) =>
+                                                                  setCreateCodeRequestMainCate({
+                                                                      ...createCodeRequestMainCate,
+                                                                      codeNameKr: e.target.value,
+                                                                  })
+                                                    }
                                                 />
                                             </div>
                                             <div className="mb-4 items-center justify-start gap-5 sm:flex md:gap-10">
@@ -1350,34 +1350,48 @@ const TechnologyClassifyManagerListTable = () => {
                                                 </label>
                                                 <div className="flex gap-4">
                                                     <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                        <input type="radio"
+                                                        <input
+                                                            type="radio"
                                                             className="form-radio"
                                                             name="type"
                                                             value="Y"
                                                             checked={isEdit ? updateCodeRequestMainCate?.activeFlag === 'Y' : createCodeRequestMainCate?.activeFlag === 'Y'}
-                                                            onChange={isEdit ? (e) => setUpdateCodeRequestMainCate({
-                                                                ...updateCodeRequestMainCate,
-                                                                activeFlag: e.target.value,
-                                                            }) : (e) => setCreateCodeRequestMainCate({
-                                                                ...createCodeRequestMainCate,
-                                                                activeFlag: e.target.value,
-                                                            })}
+                                                            onChange={
+                                                                isEdit
+                                                                    ? (e) =>
+                                                                          setUpdateCodeRequestMainCate({
+                                                                              ...updateCodeRequestMainCate,
+                                                                              activeFlag: e.target.value,
+                                                                          })
+                                                                    : (e) =>
+                                                                          setCreateCodeRequestMainCate({
+                                                                              ...createCodeRequestMainCate,
+                                                                              activeFlag: e.target.value,
+                                                                          })
+                                                            }
                                                         />
                                                         <span className="ltr:pl-2 rtl:pr-2">사용</span>
                                                     </label>
                                                     <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                        <input type="radio"
+                                                        <input
+                                                            type="radio"
                                                             className="form-radio"
                                                             name="type"
                                                             value="N"
                                                             checked={isEdit ? updateCodeRequestMainCate?.activeFlag === 'N' : createCodeRequestMainCate?.activeFlag === 'N'}
-                                                            onChange={isEdit ? (e) => setUpdateCodeRequestMainCate({
-                                                                ...updateCodeRequestMainCate,
-                                                                activeFlag: e.target.value,
-                                                            }) : (e) => setCreateCodeRequestMainCate({
-                                                                ...createCodeRequestMainCate,
-                                                                activeFlag: e.target.value,
-                                                            })}
+                                                            onChange={
+                                                                isEdit
+                                                                    ? (e) =>
+                                                                          setUpdateCodeRequestMainCate({
+                                                                              ...updateCodeRequestMainCate,
+                                                                              activeFlag: e.target.value,
+                                                                          })
+                                                                    : (e) =>
+                                                                          setCreateCodeRequestMainCate({
+                                                                              ...createCodeRequestMainCate,
+                                                                              activeFlag: e.target.value,
+                                                                          })
+                                                            }
                                                         />
                                                         <span className="ltr:pl-2 rtl:pr-2">미사용</span>
                                                     </label>
@@ -1453,13 +1467,19 @@ const TechnologyClassifyManagerListTable = () => {
                                                     className="form-input"
                                                     placeholder="중분류명"
                                                     value={isEdit ? `${updateCodeRequestSubCate?.codeNameKr}` : `${createCodeRequestSubCate?.codeNameKr}`}
-                                                    onChange={isEdit ? (e) => setUpdateCodeRequestSubCate({
-                                                        ...updateCodeRequestSubCate,
-                                                        codeNameKr: e.target.value,
-                                                    }) : (e) => setCreateCodeRequestSubCate({
-                                                        ...createCodeRequestSubCate,
-                                                        codeNameKr: e.target.value,
-                                                    })}
+                                                    onChange={
+                                                        isEdit
+                                                            ? (e) =>
+                                                                  setUpdateCodeRequestSubCate({
+                                                                      ...updateCodeRequestSubCate,
+                                                                      codeNameKr: e.target.value,
+                                                                  })
+                                                            : (e) =>
+                                                                  setCreateCodeRequestSubCate({
+                                                                      ...createCodeRequestSubCate,
+                                                                      codeNameKr: e.target.value,
+                                                                  })
+                                                    }
                                                 />
                                             </div>
                                             <div className="mb-4 items-center justify-start gap-5 sm:flex md:gap-10">
@@ -1468,34 +1488,48 @@ const TechnologyClassifyManagerListTable = () => {
                                                 </label>
                                                 <div className="flex gap-4">
                                                     <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                        <input type="radio"
+                                                        <input
+                                                            type="radio"
                                                             className="form-radio"
                                                             name="type"
                                                             value="Y"
                                                             checked={isEdit ? updateCodeRequestSubCate?.activeFlag === 'Y' : createCodeRequestSubCate?.activeFlag === 'Y'}
-                                                            onChange={isEdit ? (e) => setUpdateCodeRequestSubCate({
-                                                                ...updateCodeRequestSubCate,
-                                                                activeFlag: e.target.value,
-                                                            }) : (e) => setCreateCodeRequestSubCate({
-                                                                ...createCodeRequestSubCate,
-                                                                activeFlag: e.target.value,
-                                                            })}
+                                                            onChange={
+                                                                isEdit
+                                                                    ? (e) =>
+                                                                          setUpdateCodeRequestSubCate({
+                                                                              ...updateCodeRequestSubCate,
+                                                                              activeFlag: e.target.value,
+                                                                          })
+                                                                    : (e) =>
+                                                                          setCreateCodeRequestSubCate({
+                                                                              ...createCodeRequestSubCate,
+                                                                              activeFlag: e.target.value,
+                                                                          })
+                                                            }
                                                         />
                                                         <span className="ltr:pl-2 rtl:pr-2">사용</span>
                                                     </label>
                                                     <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                        <input type="radio"
+                                                        <input
+                                                            type="radio"
                                                             className="form-radio"
                                                             name="type"
                                                             value="N"
                                                             checked={isEdit ? updateCodeRequestSubCate?.activeFlag === 'N' : createCodeRequestSubCate?.activeFlag === 'N'}
-                                                            onChange={isEdit ? (e) => setUpdateCodeRequestSubCate({
-                                                                ...updateCodeRequestSubCate,
-                                                                activeFlag: e.target.value,
-                                                            }) : (e) => setCreateCodeRequestSubCate({
-                                                                ...createCodeRequestSubCate,
-                                                                activeFlag: e.target.value,
-                                                            })}
+                                                            onChange={
+                                                                isEdit
+                                                                    ? (e) =>
+                                                                          setUpdateCodeRequestSubCate({
+                                                                              ...updateCodeRequestSubCate,
+                                                                              activeFlag: e.target.value,
+                                                                          })
+                                                                    : (e) =>
+                                                                          setCreateCodeRequestSubCate({
+                                                                              ...createCodeRequestSubCate,
+                                                                              activeFlag: e.target.value,
+                                                                          })
+                                                            }
                                                         />
                                                         <span className="ltr:pl-2 rtl:pr-2">미사용</span>
                                                     </label>
@@ -1535,11 +1569,11 @@ const TechnologyClassifyManagerListTable = () => {
                     align-items: center !important;
                     gap: 8px !important;
                 }
-                
+
                 :global(.flatpickr-current-month .cur-month) {
                     order: 2 !important;
                 }
-                
+
                 :global(.flatpickr-current-month .numInputWrapper) {
                     order: 1 !important;
                 }

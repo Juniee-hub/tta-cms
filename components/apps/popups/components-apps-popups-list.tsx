@@ -5,6 +5,7 @@ import { DeleteButton, EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import DatePicker from '@/components/common/datepicker/date-picker';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
@@ -414,7 +415,13 @@ const PopUpsListTable = () => {
             <DataTableWrapper data={popups} columns={columns as any} paginationBool={true} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
             <Transition appear show={modal} as={Fragment}>
-                <Dialog as="div" open={modal} onClose={handleCloseModal}>
+                <Dialog
+                    as="div"
+                    open={modal}
+                    onClose={() => {
+                        return;
+                    }}
+                >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
@@ -429,8 +436,8 @@ const PopUpsListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <div className="p-5">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                    <div className="p-6">
                                         <form onSubmit={onSubmit}>
                                             <FormField.Input
                                                 label="표출 우선순위"
@@ -459,14 +466,14 @@ const PopUpsListTable = () => {
                                                 maxLength={100}
                                             />
 
-                                            <div className="mb-4 flex flex-col items-start gap-6 sm:flex-row sm:items-start">
-                                                <label htmlFor="image" className="w-full shrink-0 pt-2 text-center sm:w-28 sm:text-left">
+                                            <div className="mb-4 flex flex-col items-start sm:flex-row sm:items-start md:gap-6">
+                                                <label htmlFor="image" className="w-full shrink-0 pt-2 text-left sm:w-28">
                                                     이미지
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
                                                 <div className="flex grow flex-col gap-2">
                                                     {/* 이미지 미리보기 */}
-                                                    <div className="flex h-72 w-full items-center justify-center border p-4">
+                                                    <div className="flex h-72 w-full items-center justify-center rounded-md border border-tta-color/border-input-fill p-4">
                                                         {imagePreview ? (
                                                             <div className="relative h-full w-full">
                                                                 <Image src={imagePreview} alt="Preview" fill className="object-contain" sizes="(max-width: 768px) 100vw, 700px" priority />
@@ -508,34 +515,30 @@ const PopUpsListTable = () => {
                                                             />
                                                         )}
                                                     </div>
-                                                    {errors.file && <span className="text-sm text-red-500">{errors.file.message}</span>}
+                                                    {errors.file && <ErrorMessage message={errors.file.message} />}
                                                 </div>
                                             </div>
 
-                                            <div className="mb-4 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
-                                                <label htmlFor="displayPeriod" className="w-full shrink-0 text-center sm:w-28 sm:text-left">
+                                            <div className="mb-4 flex flex-col items-start sm:flex-row md:gap-6">
+                                                <label htmlFor="displayPeriod" className="w-full shrink-0 text-left sm:w-28">
                                                     표출기간
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
                                                 <div className="w-full">
                                                     <div className="flex w-full items-center">
                                                         <div className="relative w-full sm:w-1/2">
-                                                            <DatePicker 
-                                                                value={formData.startDate} 
-                                                                onChange={(date) => handleDateChange(date, 'startDate')} 
-                                                                placeholder=""
-                                                            />
-                                                            {errors.startDate && <span className="mt-1 text-sm text-red-500">{errors.startDate.message}</span>}
+                                                            <DatePicker value={formData.startDate} onChange={(date) => handleDateChange(date, 'startDate')} placeholder="" />
+                                                            {errors.startDate && <ErrorMessage message={errors.startDate.message} />}
                                                         </div>
                                                         <span className="mx-2 text-gray-500">~</span>
                                                         <div className="relative w-full sm:w-1/2">
-                                                            <DatePicker 
+                                                            <DatePicker
                                                                 value={formData.endDate}
-                                                                onChange={(date) => handleDateChange(date, 'endDate')} 
+                                                                onChange={(date) => handleDateChange(date, 'endDate')}
                                                                 placeholder=""
                                                                 // minDate={new Date(formData.startDate)}
                                                             />
-                                                            {errors.endDate && <span className="mt-1 text-sm text-red-500">{errors.endDate.message}</span>}
+                                                            {errors.endDate && <ErrorMessage message={errors.endDate.message} />}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -573,7 +576,7 @@ const PopUpsListTable = () => {
                                                 required
                                             />
 
-                                            <div className="mt-8 flex flex-col-reverse items-center justify-end gap-2 sm:flex-row">
+                                            <div className="mt-8 flex flex-row items-center justify-end gap-2">
                                                 {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                                 <ListFormButton type="button" onClick={handleCloseModal} />
                                             </div>

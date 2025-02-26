@@ -123,7 +123,7 @@ const ClassifyDialog: React.FC<ClassifyDialogProps> = ({ openCalssify, setOpenCa
                                         <IconX />
                                     </button>
                                     {showTableAI && <h1 className="mt-6 text-center text-2xl font-bold">AI 업데이트 미리보기</h1>}
-                                    <div className="p-5">
+                                    <div className="">
                                         <div className="p-4">
                                             <div className="mb-6 grid grid-cols-7 gap-4">
                                                 {Object.keys(levels).map((level) => (
@@ -281,7 +281,7 @@ const ClassifyDialog: React.FC<ClassifyDialogProps> = ({ openCalssify, setOpenCa
                                     <IconX />
                                 </button>
                                 <div className="bg-[#fbfbfb] py-3 text-lg font-medium dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">{selectedLevel}에 새로운 상자 추가</div>
-                                <div className="p-5">
+                                <div className="">
                                     <div className="mb-5">
                                         <label htmlFor="title" className="mb-1 block font-semibold">
                                             제목

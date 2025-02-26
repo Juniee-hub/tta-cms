@@ -30,7 +30,7 @@ const processStatusList = [
     { value: '', label: '전체' },
     { value: '17', label: '답변완료' },
     { value: '18', label: '답변대기' },
-]
+];
 
 const qnaTypeList = [
     { value: '', label: '전체' },
@@ -40,21 +40,21 @@ const qnaTypeList = [
     { value: '354', label: '표준특허 개발 및 대응' },
     { value: '355', label: '자문 서비스 이용' },
     { value: '356', label: '기타' },
-]
+];
 
 const defaultFilters = {
     processStatus: '',
     qnaType: '',
     title: '',
     creator: '',
-}
+};
 
 let fixedFilters: GetQnAsRequest = {
     processStatus: '',
     qnaType: '',
     title: '',
     creator: '',
-}
+};
 
 // files 상태의 타입을 명시적으로 정의
 interface FileType {
@@ -72,7 +72,7 @@ const QnAManagerListTable = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const [showFilters, setShowFilters] = useState(true);
     const [filters, setFilters] = useState(defaultFilters);
-    
+
     const [formData, setFormData] = useState<GetQnAResponse>({} as GetQnAResponse);
     const [files, setFiles] = useState<FileType[]>([]);
     const [uploadFiles, setUploadFiles] = useState<File[]>([]);
@@ -88,15 +88,7 @@ const QnAManagerListTable = () => {
     const [registerFormData, setRegisterFormData] = useState<RegisterFormData>({} as RegisterFormData);
     const [editFormData, setEditFormData] = useState<EditFormData>({} as EditFormData);
 
-    
-    const {
-        postGetQnAs,
-        postDownloadQnAs,
-        postGetQnA,
-        postCreateQnA,
-        postUpdateQnA,
-        postDeleteQnA,
-    } = useApiAdvisorySystem();
+    const { postGetQnAs, postDownloadQnAs, postGetQnA, postCreateQnA, postUpdateQnA, postDeleteQnA } = useApiAdvisorySystem();
 
     const fetchQnAsData = async () => {
         let reqDTO: GetQnAsRequest = {
@@ -113,7 +105,7 @@ const QnAManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const downloadQnAs = async () => {
         let reqDTO: GetQnAsRequest = {
@@ -137,7 +129,7 @@ const QnAManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchQnAData = async (boardId: number) => {
         let reqDTO: GetQnARequest = {
@@ -147,11 +139,15 @@ const QnAManagerListTable = () => {
         try {
             const response = await postGetQnA(reqDTO);
             setFormData(response);
-            setFiles(response.files.length > 0 ? response.files.map((file) => ({
-                fileName: file.fileName,
-                name: file.fileName,
-                fileId: file.fileId
-            })) : []);
+            setFiles(
+                response.files.length > 0
+                    ? response.files.map((file) => ({
+                          fileName: file.fileName,
+                          name: file.fileName,
+                          fileId: file.fileId,
+                      }))
+                    : []
+            );
             if (response.answerList.length > 0) {
                 editFormData.answerId = response.answerList[response.answerList.length - 1].answerId;
             }
@@ -160,8 +156,8 @@ const QnAManagerListTable = () => {
             setFormData({} as GetQnAResponse);
             console.error('Error:', error);
         }
-    }
-    
+    };
+
     const postCreateQnAanswer = async () => {
         const request: CreateQnARequest = {
             boardId: registerFormData.boardId,
@@ -174,7 +170,7 @@ const QnAManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const postUpdateQnAanswer = async () => {
         const request: UpdateQnARequest = {
@@ -189,7 +185,7 @@ const QnAManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const postDeleteQnAanswer = async () => {
         const request: DeleteQnARequest = {
@@ -209,22 +205,22 @@ const QnAManagerListTable = () => {
         fetchQnAData(rowData.boardId);
         registerFormData.boardId = rowData.boardId;
     };
-    
+
     const handleCreateQnA = () => {
         const editorContent = (window as any).DEXT5.getBodyValue('answerContent');
         registerFormData.answer = editorContent;
-        
+
         postCreateQnAanswer();
         setIsEditMode(false);
         setRegisterFormData({} as RegisterFormData);
         setIsAnswerEditing(false);
         fetchQnAsData();
     };
-    
+
     const handleAnswerEdit = () => {
         const editorContent = (window as any).DEXT5.getBodyValue('answerContent');
         editFormData.answer = editorContent;
-        editFormData.deleteFileIds = deleteFileIds
+        editFormData.deleteFileIds = deleteFileIds;
 
         postUpdateQnAanswer();
         setFormData({} as GetQnAResponse);
@@ -232,7 +228,7 @@ const QnAManagerListTable = () => {
         setIsAnswerEditing(false);
         fetchQnAsData();
     };
-    
+
     const handleAnswerDelete = () => {
         postDeleteQnAanswer();
         setFormData({} as GetQnAResponse);
@@ -251,13 +247,16 @@ const QnAManagerListTable = () => {
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFiles = Array.from(e.target.files || []);
         // File 객체 배열로 직접 설정
-        setUploadFiles(prevFiles => [...prevFiles, ...selectedFiles]);
-        
+        setUploadFiles((prevFiles) => [...prevFiles, ...selectedFiles]);
+
         // 표시용 파일 목록 업데이트
-        setFiles(prevFiles => [...prevFiles, ...selectedFiles.map(file => ({
-            fileName: file.name,
-            name: file.name
-        }))]);
+        setFiles((prevFiles) => [
+            ...prevFiles,
+            ...selectedFiles.map((file) => ({
+                fileName: file.name,
+                name: file.name,
+            })),
+        ]);
         setActiveDeleteFile(true);
     };
 
@@ -265,11 +264,11 @@ const QnAManagerListTable = () => {
         if (fileId) {
             setDeleteFileIds([...deleteFileIds, fileId]);
         }
-        
+
         // uploadFiles 배열에서도 해당 파일 제거
-        setUploadFiles(prevFiles => prevFiles.filter((_, i) => i !== index));
-        setFiles(prevFiles => prevFiles.filter((_, i) => i !== index));
-        
+        setUploadFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
+        setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
+
         if (files.length === 1) {
             setActiveDeleteFile(false);
         }
@@ -282,7 +281,7 @@ const QnAManagerListTable = () => {
         setDeleteFileIds([]);
         setRegisterFormData({} as RegisterFormData);
         setEditFormData({} as EditFormData);
-    }
+    };
 
     // 필터 초기화
     const resetFilters = () => {
@@ -320,26 +319,26 @@ const QnAManagerListTable = () => {
                 <div className="mb-4 flex flex-wrap gap-4">
                     <button
                         type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
                         onClick={() => setShowFilters(!showFilters)}
                     >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="2"
+                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                            />
                         </svg>
                         {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
                     </button>
 
                     {showFilters && (
-                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                        <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
                             <div className="flex flex-col gap-4">
-
                                 <div className="flex items-center">
                                     <label className="w-32 text-sm font-medium">처리상태</label>
-                                    <select
-                                        className="form-select w-48"
-                                        value={filters.processStatus}
-                                        onChange={(e) => setFilters({ ...filters, processStatus: e.target.value })}
-                                    >
+                                    <select className="form-select w-48" value={filters.processStatus} onChange={(e) => setFilters({ ...filters, processStatus: e.target.value })}>
                                         {processStatusList.map((item) => (
                                             <option key={item.value} value={item.value}>
                                                 {item.label}
@@ -350,11 +349,7 @@ const QnAManagerListTable = () => {
 
                                 <div className="flex items-center">
                                     <label className="w-32 text-sm font-medium">분야</label>
-                                    <select
-                                        className="form-select w-48"
-                                        value={filters.qnaType}
-                                        onChange={(e) => setFilters({ ...filters, qnaType: e.target.value })}
-                                    >
+                                    <select className="form-select w-48" value={filters.qnaType} onChange={(e) => setFilters({ ...filters, qnaType: e.target.value })}>
                                         {qnaTypeList.map((item) => (
                                             <option key={item.value} value={item.value}>
                                                 {item.label}
@@ -375,23 +370,15 @@ const QnAManagerListTable = () => {
                                     />
                                 </div>
 
-                                <div className="flex justify-end gap-2 mt-4">
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline-danger"
-                                        onClick={resetFilters}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div className="mt-4 flex justify-end gap-2">
+                                    <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
+                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                         </svg>
                                         초기화
                                     </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-primary"
-                                        onClick={handleSearch}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <button type="button" className="btn btn-primary" onClick={handleSearch}>
+                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                         </svg>
                                         검색
@@ -401,10 +388,9 @@ const QnAManagerListTable = () => {
                         </div>
                     )}
                 </div>
-                
 
-                <div className="flex justify-end gap-2 mt-6 mb-4">
-                    <button type="button" className="btn btn-primary text-nowrap w-full sm:w-auto" onClick={downloadQnAs}>
+                <div className="mb-4 mt-6 flex justify-end gap-2">
+                    <button type="button" className="btn btn-primary w-full text-nowrap sm:w-auto" onClick={downloadQnAs}>
                         질문 목록 다운로드
                     </button>
                 </div>
@@ -430,16 +416,12 @@ const QnAManagerListTable = () => {
                                 title: '처리상태',
                                 width: 75,
                                 textAlign: 'center',
-                                render: (row) => (
-                                    row.processStatusName === '답변완료' ?
-                                    <div className="text-center text-blue-600">
-                                        {row.processStatusName as ReactNode}
-                                    </div>
-                                    :
-                                    <div className="text-center text-red-600">
-                                        {row.processStatusName as ReactNode}
-                                    </div>
-                                ),
+                                render: (row) =>
+                                    row.processStatusName === '답변완료' ? (
+                                        <div className="text-center text-blue-600">{row.processStatusName as ReactNode}</div>
+                                    ) : (
+                                        <div className="text-center text-red-600">{row.processStatusName as ReactNode}</div>
+                                    ),
                             },
                             {
                                 accessor: 'qnaTypeName',
@@ -486,16 +468,20 @@ const QnAManagerListTable = () => {
                                 else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
                                 else if (control === 'previous') setPage(page - 1);
                                 else if (control === 'next') setPage(page + 1);
-                            }
+                            },
                         })}
                     />
                 </div>
 
                 <Transition appear show={modal} as={Fragment}>
-                    <Dialog as="div" open={modal} onClose={() => {
-                        setModal(false);
-                        resetDataformat();
-                    }}>
+                    <Dialog
+                        as="div"
+                        open={modal}
+                        onClose={() => {
+                            setModal(false);
+                            resetDataformat();
+                        }}
+                    >
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -518,7 +504,7 @@ const QnAManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 px-8 md:px-10 lg:px-20 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-8 text-black dark:text-white-dark md:px-10 lg:px-20">
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -538,48 +524,30 @@ const QnAManagerListTable = () => {
                                                     <label htmlFor="title" className="w-24 shrink-0 sm:w-32">
                                                         제목
                                                     </label>
-                                                    <input
-                                                        id="title"
-                                                        type="text"
-                                                        className="form-input w-full"
-                                                        value={formData?.title}
-                                                        readOnly={isReadOnly}
-                                                    />
+                                                    <input id="title" type="text" className="form-input w-full" value={formData?.title} readOnly={isReadOnly} />
                                                 </div>
 
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="createdDate" className="w-24 shrink-0 sm:w-32">
                                                         등록일
                                                     </label>
-                                                    <input
-                                                        id="createdDate"
-                                                        type="text"
-                                                        className="form-input"
-                                                        value={formData?.createdDate?.split('T')[0]}
-                                                        readOnly={isReadOnly}
-                                                    />
+                                                    <input id="createdDate" type="text" className="form-input" value={formData?.createdDate?.split('T')[0]} readOnly={isReadOnly} />
                                                 </div>
 
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="creator" className="w-24 shrink-0 sm:w-32">
                                                         작성자
                                                     </label>
-                                                    <input
-                                                        id="creator"
-                                                        type="text"
-                                                        className="form-input"
-                                                        value={formData?.creator}
-                                                        readOnly={isReadOnly}
-                                                    />
+                                                    <input id="creator" type="text" className="form-input" value={formData?.creator} readOnly={isReadOnly} />
                                                 </div>
 
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="content" className="w-24 shrink-0 sm:w-32">
                                                         질문 내용
                                                     </label>
-                                                    <div className="flex grow flex-col max-w-[calc(100%-136px)]">
-                                                        <DEXT5Editor 
-                                                            id="content" 
+                                                    <div className="flex max-w-[calc(100%-136px)] grow flex-col">
+                                                        <DEXT5Editor
+                                                            id="content"
                                                             initData={formData.content}
                                                             config={{
                                                                 HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
@@ -589,8 +557,8 @@ const QnAManagerListTable = () => {
                                                     </div>
                                                 </div>
 
-                                                <h1 className="mt-10 justify-center gap-10 sm:flex md:gap-10 text-2xl font-bold">답변 사항</h1>
-                                                <h1 className="mt-10 justify-center gap-10 sm:flex md:gap-10 text-2xl font-bold"></h1>
+                                                <h1 className="mt-10 justify-center gap-10 text-2xl font-bold sm:flex md:gap-10">답변 사항</h1>
+                                                <h1 className="mt-10 justify-center gap-10 text-2xl font-bold sm:flex md:gap-10"></h1>
 
                                                 <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="answerDate" className="w-24 shrink-0 sm:w-32">
@@ -609,9 +577,9 @@ const QnAManagerListTable = () => {
                                                     <label htmlFor="answerContent" className="w-24 shrink-0 sm:w-32">
                                                         답변내용
                                                     </label>
-                                                    <div className="flex grow flex-col max-w-[calc(100%-136px)]">
-                                                        <DEXT5Editor 
-                                                            id="answerContent" 
+                                                    <div className="flex max-w-[calc(100%-136px)] grow flex-col">
+                                                        <DEXT5Editor
+                                                            id="answerContent"
                                                             initData={formData?.answerList?.[formData?.answerList?.length - 1]?.answer || registerFormData.answer}
                                                             config={{
                                                                 HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
@@ -629,15 +597,7 @@ const QnAManagerListTable = () => {
                                                         <button type="button" className="btn btn-info shrink-0 rounded-md" onClick={handleUploadClick}>
                                                             파일선택
                                                         </button>
-                                                        <input 
-                                                            ref={fileInputRef} 
-                                                            id="fileInput" 
-                                                            type="file" 
-                                                            accept=".pdf, .docx" 
-                                                            onChange={handleFileChange} 
-                                                            className="hidden" 
-                                                            multiple
-                                                        />
+                                                        <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" multiple />
                                                         <input
                                                             type="text"
                                                             id="attachment"
@@ -663,10 +623,7 @@ const QnAManagerListTable = () => {
                                                                 <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
                                                                     <IconPdf className="!h-5 !w-5" />
                                                                     <span>{file?.fileName || file?.name || `파일 ${index + 1}`}</span>
-                                                                    <button 
-                                                                        type="button" 
-                                                                        onClick={() => handleSetFileDeleteIds(file?.fileId || null, index)}
-                                                                    >
+                                                                    <button type="button" onClick={() => handleSetFileDeleteIds(file?.fileId || null, index)}>
                                                                         <IconX />
                                                                     </button>
                                                                 </div>
@@ -675,35 +632,34 @@ const QnAManagerListTable = () => {
                                                 </div>
                                             </form>
 
-                                            <div className="mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 w-full">
-                                                <div className='flex flex-col sm:flex-row gap-2 w-full sm:w-auto'>
-                                                    <button type="button" className="btn btn-outline-dark text-nowrap w-full sm:w-auto">
+                                            <div className="mb-6 flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
+                                                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                                                    <button type="button" className="btn btn-outline-dark w-full text-nowrap sm:w-auto">
                                                         인쇄
                                                     </button>
-                                                    <button type="button" className="btn btn-outline-dark text-nowrap w-full sm:w-auto">
+                                                    <button type="button" className="btn btn-outline-dark w-full text-nowrap sm:w-auto">
                                                         답글 이메일 발송
                                                     </button>
                                                 </div>
 
-                                                <div className='flex flex-col sm:flex-row gap-2 w-full sm:w-auto'>
-                                                    {formData?.answerList?.length >0 ?
-                                                        <button type="button" className="btn btn-primary text-nowrap text-white w-full sm:w-auto" onClick={handleAnswerEdit}>
+                                                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                                                    {formData?.answerList?.length > 0 ? (
+                                                        <button type="button" className="btn btn-primary w-full text-nowrap text-white sm:w-auto" onClick={handleAnswerEdit}>
                                                             답변수정
                                                         </button>
-                                                        :
-                                                        <button type="button" className="btn btn-primary text-nowrap text-white w-full sm:w-auto" onClick={handleCreateQnA}>
+                                                    ) : (
+                                                        <button type="button" className="btn btn-primary w-full text-nowrap text-white sm:w-auto" onClick={handleCreateQnA}>
                                                             답변등록
                                                         </button>
-                                                    }
-                                                    <button type="button" className="btn btn-outline-dark text-nowrap w-full sm:w-auto" onClick={handleAnswerDelete}>
+                                                    )}
+                                                    <button type="button" className="btn btn-outline-dark w-full text-nowrap sm:w-auto" onClick={handleAnswerDelete}>
                                                         답변삭제
                                                     </button>
-                                                    <button type="button" className="btn btn-outline-dark text-nowrap w-full sm:w-auto" onClick={() => setModal(false)}>
+                                                    <button type="button" className="btn btn-outline-dark w-full text-nowrap sm:w-auto" onClick={() => setModal(false)}>
                                                         목록
                                                     </button>
                                                 </div>
                                             </div>
-
                                         </>
                                     </Dialog.Panel>
                                 </Transition.Child>
@@ -711,7 +667,7 @@ const QnAManagerListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
-{/* 
+                {/* 
                 <Transition appear show={isAnswerEditing} as={Fragment}>
                     <Dialog as="div" open={isAnswerEditing} onClose={() => setIsAnswerEditing(false)}>
                         <Transition.Child
@@ -737,7 +693,7 @@ const QnAManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
 
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-8 md:px-10 lg:px-20 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-8 md:px-10 lg:px-20 text-black dark:text-white-dark">
                                         <button
                                             type="button"
                                             onClick={() => setIsAnswerEditing(false)}

@@ -14,7 +14,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recha
 
 const defaultFilters = {
     title: '',
-}
+};
 
 let fixedFilters = defaultFilters;
 
@@ -43,7 +43,7 @@ const FIXED_COLORS = [
     '#E67E22', // 주황갈색
     '#E74C3C', // 밝은빨강
     '#2ECC71', // 밝은초록
-    '#34495E'  // 남색
+    '#34495E', // 남색
 ];
 
 // 랜덤 색상 생성 함수를 optionResNumber 기반 색상 선택 함수로 변경
@@ -88,7 +88,7 @@ const SurveyDataTab = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     useEffect(() => {
         handleSurveySearch();
@@ -98,13 +98,13 @@ const SurveyDataTab = () => {
         if (surveyId) {
             handleGetSurveyStatistics();
         }
-    }, [surveyId]); 
+    }, [surveyId]);
 
     // 설문 검색 핸들러
     const handleSurveySearch = async () => {
         const request = {
             title: fixedFilters.title,
-        }
+        };
 
         try {
             const response = await postGetSurveys(request, page - 1, pageSize);
@@ -114,14 +114,13 @@ const SurveyDataTab = () => {
             console.error('Error:', error);
         }
     };
-    
+
     // 설문 선택 핸들러
     const handleSurveySelect = (survey: Surveys) => {
         setSurveyId(survey.surveyId);
         setSelectedSurveyTitle(survey.title);
         setShowSurveyModal(false);
     };
-
 
     const handleDownloadSurveyResponse = async () => {
         if (!surveyId) return;
@@ -195,11 +194,7 @@ const SurveyDataTab = () => {
             title: '설문제목',
             width: 200,
             textAlign: 'center',
-            render: (row) => (
-                <div className="text-left">
-                    {row.title}
-                </div>
-            )
+            render: (row) => <div className="text-left">{row.title}</div>,
         },
         {
             accessor: 'select',
@@ -208,11 +203,7 @@ const SurveyDataTab = () => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center">
-                    <button
-                        type="button"
-                        className="btn btn-sm btn-primary"
-                        onClick={() => handleSurveySelect(row)}
-                    >
+                    <button type="button" className="btn btn-sm btn-primary" onClick={() => handleSurveySelect(row)}>
                         선택
                     </button>
                 </div>
@@ -222,15 +213,13 @@ const SurveyDataTab = () => {
 
     const renderSurveyStatistics = () => {
         return (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {surveyStatistics.surveyStatistics.map((item) => {
                     return (
-                        <div key={item.surveyItemId} className="bg-white p-4 rounded-lg shadow">
-                            <h3 className="font-bold text-lg mb-4 h-16 overflow-auto">
-                                {item.itemQuestion}
-                            </h3>
+                        <div key={item.surveyItemId} className="rounded-lg bg-white p-4 shadow">
+                            <h3 className="mb-4 h-16 overflow-auto text-lg font-bold">{item.itemQuestion}</h3>
                             <div className="flex flex-col items-center">
-                                <div className="w-full h-80">
+                                <div className="h-80 w-full">
                                     <ResponsiveContainer width="100%" height="100%">
                                         <PieChart>
                                             <Pie
@@ -242,15 +231,10 @@ const SurveyDataTab = () => {
                                                 innerRadius={30}
                                                 outerRadius={70}
                                                 fill="#8884d8"
-                                                label={({content, responsePercentage}) => 
-                                                    `${responsePercentage}%`
-                                                }
+                                                label={({ content, responsePercentage }) => `${responsePercentage}%`}
                                             >
                                                 {item.statisticDetails.map((entry, index) => (
-                                                    <Cell 
-                                                        key={`cell-${index}`} 
-                                                        fill={getOptionColor(entry.optionResNumber)} 
-                                                    />
+                                                    <Cell key={`cell-${index}`} fill={getOptionColor(entry.optionResNumber)} />
                                                 ))}
                                             </Pie>
                                             <Tooltip />
@@ -258,11 +242,11 @@ const SurveyDataTab = () => {
                                         </PieChart>
                                     </ResponsiveContainer>
                                 </div>
-                                <div className="w-full mt-4">
-                                    <p className="text-center mb-2">총 응답 수: {item.totalItemResponses}</p>
+                                <div className="mt-4 w-full">
+                                    <p className="mb-2 text-center">총 응답 수: {item.totalItemResponses}</p>
                                     {item.statisticDetails.map((detail, idx) => (
-                                        <div key={detail.optionId} className="flex gap-2 items-center">
-                                            <span style={{color: getOptionColor(detail.optionResNumber)}}>●</span>
+                                        <div key={detail.optionId} className="flex items-center gap-2">
+                                            <span style={{ color: getOptionColor(detail.optionResNumber) }}>●</span>
                                             <span className="text-sm">
                                                 {detail.content}: {detail.responsesCount}명 ({detail.responsePercentage}%)
                                             </span>
@@ -281,69 +265,39 @@ const SurveyDataTab = () => {
         <>
             <div>
                 <form className="py-4">
-                    <h1 className="font-bold text-2xl mb-4">설문결과 관리</h1>
-                    <div className="flex flex-col md:flex-row md:items-center mb-4">
-                        <label className="w-full md:w-44 font-medium mb-1 md:mb-0">설문 제목</label>
-                        <div className="flex gap-4 w-full md:w-1/2 bg-gray-100 border-gray-300 rounded">
-                            <input
-                                type="text"
-                                className="form-input flex-1"
-                                value={selectedSurveyTitle}
-                                readOnly
-                                placeholder="설문을 선택해주세요"
-                            />
-                            <button
-                                type="button"
-                                className="btn btn-primary"
-                                onClick={() => setShowSurveyModal(true)}
-                            >
+                    <h1 className="mb-4 text-2xl font-bold">설문결과 관리</h1>
+                    <div className="mb-4 flex flex-col md:flex-row md:items-center">
+                        <label className="mb-1 w-full font-medium md:mb-0 md:w-44">설문 제목</label>
+                        <div className="flex w-full gap-4 rounded border-gray-300 bg-gray-100 md:w-1/2">
+                            <input type="text" className="form-input flex-1" value={selectedSurveyTitle} readOnly placeholder="설문을 선택해주세요" />
+                            <button type="button" className="btn btn-primary" onClick={() => setShowSurveyModal(true)}>
                                 찾기
                             </button>
                         </div>
                     </div>
 
-                    <div className="flex flex-col md:flex-row md:items-center mb-4">
-                        <label className="w-full md:w-44 font-medium mb-1 md:mb-0">설문응답 기간 선택</label>
-                        <div className='flex flex-col gap-4'>
+                    <div className="mb-4 flex flex-col md:flex-row md:items-center">
+                        <label className="mb-1 w-full font-medium md:mb-0 md:w-44">설문응답 기간 선택</label>
+                        <div className="flex flex-col gap-4">
                             <div className="flex gap-2">
-                                <button
-                                    type="button"
-                                    className="btn btn-outline-primary px-2 py-1"
-                                    onClick={() => handlePeriodClick(7)}
-                                >
+                                <button type="button" className="btn btn-outline-primary px-2 py-1" onClick={() => handlePeriodClick(7)}>
                                     1주일
                                 </button>
-                                <button
-                                    type="button"
-                                    className="btn btn-outline-primary px-2 py-1"
-                                    onClick={() => handlePeriodClick(30)}
-                                >
+                                <button type="button" className="btn btn-outline-primary px-2 py-1" onClick={() => handlePeriodClick(30)}>
                                     1개월
                                 </button>
-                                <button
-                                    type="button"
-                                    className="btn btn-outline-primary px-2 py-1"
-                                    onClick={() => handlePeriodClick(90)}
-                                >
+                                <button type="button" className="btn btn-outline-primary px-2 py-1" onClick={() => handlePeriodClick(90)}>
                                     3개월
                                 </button>
-                                <button
-                                    type="button"
-                                    className="btn btn-outline-primary px-2 py-1"
-                                    onClick={() => handlePeriodClick(180)}
-                                >
+                                <button type="button" className="btn btn-outline-primary px-2 py-1" onClick={() => handlePeriodClick(180)}>
                                     6개월
                                 </button>
-                                <button
-                                    type="button"
-                                    className="btn btn-outline-primary px-2 py-1"
-                                    onClick={() => handlePeriodClick(365)}
-                                >
+                                <button type="button" className="btn btn-outline-primary px-2 py-1" onClick={() => handlePeriodClick(365)}>
                                     1년
                                 </button>
                             </div>
                             <div className="flex gap-4">
-                                <div className="w-full sm:w-auto flex flex-row gap-2 items-center">
+                                <div className="flex w-full flex-row items-center gap-2 sm:w-auto">
                                     <DatePicker
                                         value={startDateData.toISOString()}
                                         onChange={(date) => {
@@ -355,7 +309,7 @@ const SurveyDataTab = () => {
                                         placeholder="시작일"
                                     />
                                 </div>
-                                <span className='flex items-center'>~</span>
+                                <span className="flex items-center">~</span>
                                 <div className="w-full sm:w-auto">
                                     <DatePicker
                                         value={endDateData.toISOString()}
@@ -380,31 +334,24 @@ const SurveyDataTab = () => {
             </div>
 
             <div>
-                <h1 className="font-bold text-2xl mb-4">설문 통계</h1>
+                <h1 className="mb-4 text-2xl font-bold">설문 통계</h1>
                 <div>
-                    <h2 className="font-bold text-xl mb-4">선다형 통계</h2>
+                    <h2 className="mb-4 text-xl font-bold">선다형 통계</h2>
                     {renderSurveyStatistics()}
                 </div>
             </div>
 
-
-
-
-
-
-
             {/* 설문 검색 모달 */}
             <Transition appear show={showSurveyModal} as={Fragment}>
-                <Dialog as="div" open={showSurveyModal} onClose={() => { setShowSurveyModal(false); resetFilters(); }}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                <Dialog
+                    as="div"
+                    open={showSurveyModal}
+                    onClose={() => {
+                        setShowSurveyModal(false);
+                        resetFilters();
+                    }}
+                >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0 bg-[black]/60" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto">
@@ -419,40 +366,26 @@ const SurveyDataTab = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <div className="p-5">
+                                    <div className="">
                                         <div className="mb-5">
-                                            <h5 className="text-2xl mb-5 font-semibold">설문 검색</h5>
+                                            <h5 className="mb-5 text-2xl font-semibold">설문 검색</h5>
 
                                             <div className="flex items-center justify-between">
-                                                
                                                 <div className="mb-4 w-full">
-                                                    <SearchFilter 
-                                                        onSearch={handleSearch} 
-                                                        onReset={resetFilters} 
-                                                        initialFilters={defaultFilters}
-                                                    >
+                                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                                                         <TextFilter
                                                             label="설문 제목"
                                                             value={filters.title}
                                                             onChange={(value) => setFilters({ ...filters, title: value })}
                                                             placeholder="설문 제목 검색어 입력"
                                                             onKeyPress={handleKeyPress}
-
                                                         />
                                                     </SearchFilter>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <DataTableWrapper
-                                            data={surveys}
-                                            columns={survey_columns}
-                                            totalRecords={surveyTotalRecords}
-                                            page={page}
-                                            pageSize={pageSize}
-                                            onPageChange={setPage}
-                                        />
-
+                                        <DataTableWrapper data={surveys} columns={survey_columns} totalRecords={surveyTotalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
@@ -464,4 +397,4 @@ const SurveyDataTab = () => {
     );
 };
 
-export default SurveyDataTab; 
+export default SurveyDataTab;

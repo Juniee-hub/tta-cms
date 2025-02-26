@@ -633,7 +633,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                             </button>
                                         </div>
 
-                                        <div className="p-5">
+                                        <div className="">
                                             <div className="h-[80vh] w-full">
                                                 {selectedPdfUrl ? (
                                                     <iframe src={selectedPdfUrl} width="100% " height="100%" style={{ border: 'none' }} title="PDF Viewer" />

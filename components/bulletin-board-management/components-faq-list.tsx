@@ -17,8 +17,7 @@ import ComponentsFaqRegister from './components-faq-register';
 import ComponentsFaqEdit from './components-faq-edit';
 import { FaqFormType } from '@/types/bulletin-board/schema';
 import TableEmpty from '../TableEmpty';
-import { Korean } from "flatpickr/dist/l10n/ko.js";
-
+import { Korean } from 'flatpickr/dist/l10n/ko.js';
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -32,7 +31,7 @@ const defaultFilters = {
     searchType: cols[0].accessor,
     keyword: '',
     category: '',
-}
+};
 
 let fixedFilters = defaultFilters;
 
@@ -89,11 +88,11 @@ const ComponentsFaqList = () => {
         // setDeleteMode(false);
         setCreateMode(false);
 
-        if (keyword === '' && searchType !== "createdDate") {
+        if (keyword === '' && searchType !== 'createdDate') {
             searchType = '';
         }
 
-        if (searchType === "createdDate" && (!startDate || !endDate)) {
+        if (searchType === 'createdDate' && (!startDate || !endDate)) {
             searchType = '';
             keyword = '';
         }
@@ -103,17 +102,16 @@ const ComponentsFaqList = () => {
             boardType: 13,
             searchType: fixedFilters.searchType,
             keyword: fixedFilters.keyword,
-            startDate: startDate ? new Date(startDate.getTime() + (9 * 60 * 60 * 1000)).toISOString().split('T')[0] + 'T00:00:00' : null,
-            endDate: endDate ? new Date(endDate.getTime() + (9 * 60 * 60 * 1000)).toISOString().split('T')[0] + 'T23:59:59' : null
+            startDate: startDate ? new Date(startDate.getTime() + 9 * 60 * 60 * 1000).toISOString().split('T')[0] + 'T00:00:00' : null,
+            endDate: endDate ? new Date(endDate.getTime() + 9 * 60 * 60 * 1000).toISOString().split('T')[0] + 'T23:59:59' : null,
         };
 
         try {
             const response = await postGetBoards(requestData, page - 1, pageSize);
-            const sortedResponse = response.content
-                .map((data, index) => ({
-                    ...data,
-                    order: response.totalElements - ((page - 1) * pageSize) - index // 역순으로 매기기
-                }));
+            const sortedResponse = response.content.map((data, index) => ({
+                ...data,
+                order: response.totalElements - (page - 1) * pageSize - index, // 역순으로 매기기
+            }));
             setRecordsData(sortedResponse);
             setTotalRecords(response.totalElements);
         } catch (error) {
@@ -130,10 +128,8 @@ const ComponentsFaqList = () => {
             setStartDate(null);
             setEndDate(null);
         }
-
     }, [searchtype]);
 
-    
     const handleGetBoard = async (boardId: number) => {
         try {
             const response = await postGetBoard({
@@ -176,41 +172,42 @@ const ComponentsFaqList = () => {
         setParams((prevParams) => ({ ...prevParams, [id]: value }));
     };
 
-
     // const [answers, setAnswers] = useState<Answer[]>([]);
     // const [answersDetail, setAnswersDetail] = useState<Answer>();
 
+    const handleTitleClick = useCallback(
+        async (boardId: number) => {
+            try {
+                const [boardDetails, answersResponse] = await Promise.all([handleGetBoard(boardId), postGetAnswers({ boardId })]);
+                setModeEdit(true);
 
-    const handleTitleClick = useCallback(async (boardId: number) => {
-        try {
-            const [boardDetails, answersResponse] = await Promise.all([handleGetBoard(boardId), postGetAnswers({ boardId })]);
-            setModeEdit(true);
+                const _faqClass = faqClasses.find((faq: any) => faq.faqClassNm === boardDetails?.faqClass);
+                if (boardDetails && answersResponse.length > 0) {
+                    setParams({
+                        ...defaultParams,
+                        ...boardDetails,
+                        answer: answersResponse[0].answer,
+                        answerId: answersResponse[0].answerId,
+                        faqClass: _faqClass?.faqClassId,
+                    });
+                    setDate1(new Date(boardDetails.createdDate));
+                    setDate(new Date(boardDetails.updatedDate));
+                } else if (boardDetails) {
+                    setParams({
+                        ...defaultParams,
+                        ...boardDetails,
+                        faqClass: _faqClass?.faqClassNm,
+                    });
+                    setDate1(new Date(boardDetails.createdDate));
+                }
 
-            const _faqClass = faqClasses.find((faq: any) => faq.faqClassNm === boardDetails?.faqClass);
-            if (boardDetails && answersResponse.length > 0) {
-                setParams({
-                    ...defaultParams,
-                    ...boardDetails,
-                    answer: answersResponse[0].answer,
-                    answerId: answersResponse[0].answerId,
-                    faqClass: _faqClass?.faqClassId
-                });
-                setDate1(new Date(boardDetails.createdDate));
-                setDate(new Date(boardDetails.updatedDate));
-            } else if (boardDetails) {
-                setParams({
-                    ...defaultParams,
-                    ...boardDetails,
-                    faqClass: _faqClass?.faqClassNm
-                });
-                setDate1(new Date(boardDetails.createdDate));
+                setUpdateModal(true);
+            } catch (error) {
+                console.error('Error fetching data:', error);
             }
-
-            setUpdateModal(true);
-        } catch (error) {
-            console.error('Error fetching data:', error);
-        }
-    }, [faqClasses, handleGetBoard, postGetAnswers]);
+        },
+        [faqClasses, handleGetBoard, postGetAnswers]
+    );
 
     const openAddBoard = () => {
         // setModalCheck(false);
@@ -234,7 +231,7 @@ const ComponentsFaqList = () => {
                 title: data.title,
                 question: data.question,
                 answer: data.answer,
-                faqClass: Number(data.faqClass)
+                faqClass: Number(data.faqClass),
             });
 
             fetchBoardData(page);
@@ -258,7 +255,7 @@ const ComponentsFaqList = () => {
                 question: data.question,
                 answerId: params.answerId,
                 answer: data.answer,
-                faqClass: Number(data.faqClass)
+                faqClass: Number(data.faqClass),
             });
 
             setUpdateModal(!updateModal);
@@ -275,7 +272,6 @@ const ComponentsFaqList = () => {
         try {
             const response = await postGetFaqClass();
             setFaqClasses(response);
-
         } catch (error) {
             console.error('FAQ Class 데이터를 가져오는 중 오류가 발생했습니다:', error);
         }
@@ -323,17 +319,22 @@ const ComponentsFaqList = () => {
                 <div className="mb-4 flex flex-wrap gap-4">
                     <button
                         type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
                         onClick={() => setShowFilters(!showFilters)}
                     >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="2"
+                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                            />
                         </svg>
                         {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
                     </button>
 
                     {showFilters && (
-                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                        <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
                             <div className="flex flex-col gap-4">
                                 <div className="flex items-center">
                                     <label className="w-32 text-sm font-medium">검색 조건</label>
@@ -358,7 +359,7 @@ const ComponentsFaqList = () => {
                                         ))}
                                     </select>
                                     {filters.searchType === 'createdDate' ? (
-                                        <div className="flex flex-1 items-center gap-2 ml-2">
+                                        <div className="ml-2 flex flex-1 items-center gap-2">
                                             <Flatpickr
                                                 options={{
                                                     dateFormat: 'Y-m-d',
@@ -394,7 +395,7 @@ const ComponentsFaqList = () => {
                                     ) : (
                                         <input
                                             type="text"
-                                            className="form-input flex-1 ml-2 h-10"
+                                            className="form-input ml-2 h-10 flex-1"
                                             value={filters.keyword}
                                             onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
                                             onKeyPress={handleKeyPress}
@@ -403,23 +404,15 @@ const ComponentsFaqList = () => {
                                     )}
                                 </div>
 
-                                <div className="flex justify-end gap-2 mt-4">
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline-danger"
-                                        onClick={resetFilters}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div className="mt-4 flex justify-end gap-2">
+                                    <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
+                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                         </svg>
                                         초기화
                                     </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-primary"
-                                        onClick={handleSearch}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <button type="button" className="btn btn-primary" onClick={handleSearch}>
+                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                         </svg>
                                         검색
@@ -431,7 +424,14 @@ const ComponentsFaqList = () => {
                 </div>
 
                 <div className="mb-4 text-right">
-                    <button type="button" className="btn btn-primary inline-block" onClick={() => { setCreateMode(true); openAddBoard() }}>
+                    <button
+                        type="button"
+                        className="btn btn-primary inline-block"
+                        onClick={() => {
+                            setCreateMode(true);
+                            openAddBoard();
+                        }}
+                    >
                         등록
                     </button>
                 </div>
@@ -533,12 +533,12 @@ const ComponentsFaqList = () => {
                                 else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
                                 else if (control === 'previous') setPage(page - 1);
                                 else if (control === 'next') setPage(page + 1);
-                            }
-                        })}        
+                            },
+                        })}
                     />
                 </div>
 
-                <ComponentsFaqRegister 
+                <ComponentsFaqRegister
                     isOpen={addContactModal}
                     onClose={openAddBoard}
                     onSubmit={handleAdd}
@@ -546,13 +546,13 @@ const ComponentsFaqList = () => {
                         title: '',
                         question: '',
                         answer: '',
-                        faqClass: ''
+                        faqClass: '',
                     }}
                     isEdit={false}
                     faqClasses={faqClasses}
                 />
 
-                <ComponentsFaqEdit 
+                <ComponentsFaqEdit
                     isOpen={updateModal}
                     onClose={openUpdatePublication}
                     onSubmit={handleEdit}
@@ -566,7 +566,7 @@ const ComponentsFaqList = () => {
                         createdDate: params.createdDate || '',
                         updatedDate: params.updatedDate || '',
                         creator: params.creator || '',
-                        creatorNm: params.creatorNm || ''
+                        creatorNm: params.creatorNm || '',
                     }}
                     faqClasses={faqClasses}
                 />
@@ -654,7 +654,7 @@ const ComponentsFaqList = () => {
                                         <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 text-center mt-2">
                                             {deletemode ? '삭제 요청 확인' : createmode ? '등록 요청 확인' : '수정 요청 확인'}
                                         </div>
-                                        <div className="p-5">
+                                        <div className="">
                                             <p className="text-center">{deletemode ? '삭제를 진행하시겠습니까?' : createmode ? '등록을 진행하시겠습니까?' : '수정을 진행하시겠습니까?'}</p>
                                             <div className="mt-8 flex items-center justify-end">
                                                 <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
@@ -686,16 +686,15 @@ const ComponentsFaqList = () => {
                         align-items: center !important;
                         gap: 8px !important;
                     }
-                    
+
                     :global(.flatpickr-current-month .cur-month) {
                         order: 2 !important;
                     }
-                    
+
                     :global(.flatpickr-current-month .numInputWrapper) {
                         order: 1 !important;
                     }
                 `}</style>
-
             </>
         </div>
     );

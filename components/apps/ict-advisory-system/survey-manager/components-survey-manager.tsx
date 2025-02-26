@@ -9,18 +9,11 @@ import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
-import { Korean } from "flatpickr/dist/l10n/ko.js";
+import { Korean } from 'flatpickr/dist/l10n/ko.js';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { 
-    GetSurveysResponse,
-    Surveys,
-    GetSurveyResponse,
-    GetSurveyItemsResponse,
-    SurveyItems,
-    GetSurveyItemResponse
-} from '@/types/advisorySystem/types';
-import { 
+import { GetSurveysResponse, Surveys, GetSurveyResponse, GetSurveyItemsResponse, SurveyItems, GetSurveyItemResponse } from '@/types/advisorySystem/types';
+import {
     GetSurveysRequestDTO,
     GetSurveyRequestDTO,
     UpdateSurveyRequestDTO,
@@ -28,16 +21,14 @@ import {
     GetSurveyItemsRequestDTO,
     SurveyItemRequestDTO,
     UpdateSurveyItemRequestDTO,
-    CreateSurveyItemRequestDTO
+    CreateSurveyItemRequestDTO,
 } from '@/types/advisorySystem/parameters';
 
-
-const respTypeList = {    
-    0: {respTypeNm: "드랍다운", respType: 0},
-    805: {respTypeNm: "선다형", respType: 805},
-    806: {respTypeNm: "입력형", respType: 806},
-}
-
+const respTypeList = {
+    0: { respTypeNm: '드랍다운', respType: 0 },
+    805: { respTypeNm: '선다형', respType: 805 },
+    806: { respTypeNm: '입력형', respType: 806 },
+};
 
 const ServeyManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -50,13 +41,13 @@ const ServeyManagerListTable = () => {
     const [selectedSurveys, setSelectedSurveys] = useState<Surveys | null>(null);
     const [updateSurveyRequest, setUpdateSurveyRequest] = useState<UpdateSurveyRequestDTO | null>(null);
     const [createSurveyRequest, setCreateSurveyRequest] = useState<CreateSurveyRequestDTO | null>(null);
-    
+
     const [pageCopy, setPageCopy] = useState(1);
     const PAGE_SIZES_COPY = [10, 20, 30, 50, 100];
     const [pageSizeCopy, setPageSizeCopy] = useState(PAGE_SIZES_COPY[0]);
     const [surveysListCopy, setSurveysListCopy] = useState<GetSurveysResponse>([]);
     const [totalRecordsCopy, setTotalRecordsCopy] = useState(0);
-    
+
     const [pageItem, setPageItem] = useState(1);
     const PAGE_SIZES_ITEM = [10, 20, 30, 50, 100];
     const [pageSizeItem, setPageSizeItem] = useState(PAGE_SIZES_ITEM[0]);
@@ -65,7 +56,7 @@ const ServeyManagerListTable = () => {
     const [selectedSurveyItem, setSelectedSurveyItem] = useState<GetSurveyItemResponse | null>(null);
     const [updateSurveyItemRequest, setUpdateSurveyItemRequest] = useState<UpdateSurveyItemRequestDTO | null>(null);
     const [createSurveyItemRequest, setCreateSurveyItemRequest] = useState<CreateSurveyItemRequestDTO | null>(null);
-    
+
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'number',
         direction: 'asc',
@@ -91,7 +82,7 @@ const ServeyManagerListTable = () => {
         keyword: '',
     };
 
-    const { 
+    const {
         postGetSurveys,
         postGetSurvey,
         postUpdateSurvey,
@@ -104,15 +95,13 @@ const ServeyManagerListTable = () => {
         postCreateSurveyItem,
     } = useApiAdvisorySystem();
 
-    const cols = [
-        { accessor: 'title', title: '설문제목' },
-    ];
+    const cols = [{ accessor: 'title', title: '설문제목' }];
 
     const [surveySearch, setSurveySearch] = useState<string>('');
-    const [surveySearchType, setSurveySearchType] = useState<string|null>(cols[0].accessor);
+    const [surveySearchType, setSurveySearchType] = useState<string | null>(cols[0].accessor);
 
     const [surveySearchCopy, setSurveySearchCopy] = useState<string>('');
-    const [surveySearchTypeCopy, setSurveySearchTypeCopy] = useState<string|null>(cols[0].accessor);
+    const [surveySearchTypeCopy, setSurveySearchTypeCopy] = useState<string | null>(cols[0].accessor);
 
     const fetchSurveysData = async () => {
         let reqDTO: GetSurveysRequestDTO = {
@@ -120,17 +109,17 @@ const ServeyManagerListTable = () => {
         };
 
         try {
-            const response = await postGetSurveys(reqDTO, page-1, pageSize);
+            const response = await postGetSurveys(reqDTO, page - 1, pageSize);
             setSurveysList(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchSurveysDataCopy = async (searchType = surveySearchTypeCopy, keyword = surveySearchCopy) => {
         let reqDTO: GetSurveysRequestDTO = {
-            title: "",
+            title: '',
         };
 
         if (keyword === null) {
@@ -140,13 +129,13 @@ const ServeyManagerListTable = () => {
         }
 
         try {
-            const response = await postGetSurveys(reqDTO, pageCopy-1, pageSizeCopy);
+            const response = await postGetSurveys(reqDTO, pageCopy - 1, pageSizeCopy);
             setSurveysListCopy(response.content);
             setTotalRecordsCopy(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchSurveyDetail = async (surveyId: number) => {
         let reqDTO: GetSurveyRequestDTO = {
@@ -160,7 +149,7 @@ const ServeyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchSurveyItems = async (surveyId: number) => {
         let reqDTO: GetSurveyItemsRequestDTO = {
@@ -174,7 +163,7 @@ const ServeyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchSurveyItemDetail = async (surveyItemId: number) => {
         let reqDTO: SurveyItemRequestDTO = {
@@ -188,7 +177,7 @@ const ServeyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const updateSurvey = async () => {
         let reqDTO: UpdateSurveyRequestDTO = updateSurveyRequest;
@@ -198,7 +187,7 @@ const ServeyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const updateSurveyItemOrderUp = async (surveyItemId: number) => {
         let reqDTO: SurveyItemRequestDTO = {
@@ -210,7 +199,7 @@ const ServeyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const updateSurveyItemOrderDown = async (surveyItemId: number) => {
         let reqDTO: SurveyItemRequestDTO = {
@@ -222,7 +211,7 @@ const ServeyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }   
+    };
 
     const updateSurveyItem = async () => {
         let reqDTO: UpdateSurveyItemRequestDTO = updateSurveyItemRequest;
@@ -232,7 +221,7 @@ const ServeyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const createSurvey = async () => {
         let reqDTO: CreateSurveyRequestDTO = createSurveyRequest;
@@ -242,7 +231,7 @@ const ServeyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const createSurveyItem = async () => {
         let reqDTO: CreateSurveyItemRequestDTO = createSurveyItemRequest;
@@ -252,7 +241,7 @@ const ServeyManagerListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const handleSearch = () => {
         fixedFilters = {
@@ -282,19 +271,19 @@ const ServeyManagerListTable = () => {
         fetchSurveyDetail(row.surveyId);
         setIsEdit(true);
         setModal(true);
-    }
+    };
 
     const handleCloseSurveyDetail = () => {
         setModal(false);
         setSelectedSurveys(null);
         setUpdateSurveyRequest(null);
-    }
+    };
 
     const handleUpdateSurvey = async () => {
         await updateSurvey();
         await fetchSurveysData();
         handleCloseSurveyDetail();
-    }
+    };
 
     const handleClickCreateSurvey = async () => {
         await fetchSurveysDataCopy();
@@ -307,86 +296,84 @@ const ServeyManagerListTable = () => {
             copiedSurveyId: null,
         });
         setModal(true);
-    }
+    };
 
     const handleCreateSurvey = async () => {
         await createSurvey();
         await fetchSurveysData();
         handleCloseSurveyDetail();
-    }   
+    };
 
     const handleCloseCreateSurvey = () => {
         setModal(false);
         setCreateSurveyRequest(null);
-    }   
+    };
 
-    
     const handleClickSurveyManage = async (row: Surveys) => {
         await fetchSurveyItems(row.surveyId);
         setSelectedSurveys(row);
         setModal1(true);
-    }
+    };
 
     const handleCloseSurveyManage = () => {
         setModal1(false);
         setSelectedSurveys(null);
-    }
+    };
 
     const handleSurveyItemOrderUp = async (row: SurveyItems) => {
         await updateSurveyItemOrderUp(row.surveyItemId);
         await fetchSurveyItems(selectedSurveys.surveyId);
-    }
+    };
 
     const handleSurveyItemOrderDown = async (row: SurveyItems) => {
         await updateSurveyItemOrderDown(row.surveyItemId);
         await fetchSurveyItems(selectedSurveys.surveyId);
-    }
+    };
 
     const handleClickSurveyItemDetail = async (row: SurveyItems) => {
         await fetchSurveyItemDetail(row.surveyItemId);
         setSelectedSurveyItem(row);
         setIsEdit(true);
         setPopup(true);
-    }
+    };
 
     const handleCloseSurveyItemDetail = () => {
         setPopup(false);
         setSelectedSurveyItem(null);
         setUpdateSurveyItemRequest(null);
         setCreateSurveyItemRequest(null);
-    }
+    };
 
     const handleUpdateSurveyItem = async () => {
         await updateSurveyItem();
         await fetchSurveyItems(selectedSurveys.surveyId);
         handleCloseSurveyItemDetail();
-    }
+    };
 
     const handleClickCreateSurveyItem = async () => {
         setCreateSurveyItemRequest({
             surveyId: selectedSurveys?.surveyId,
             respType: 0,
-            respTypeNm: "",
-            activeFlag: "Y",
-            duplicateRespFlag: "N",
-            itemQuestion: "",
+            respTypeNm: '',
+            activeFlag: 'Y',
+            duplicateRespFlag: 'N',
+            itemQuestion: '',
             surveyItemOptionList: [],
         });
         setIsEdit(false);
         setPopup(true);
-    }
+    };
 
     const handleCloseCreateSurveyItem = () => {
         setPopup(false);
         setCreateSurveyItemRequest(null);
-    }
+    };
 
     const handleCreateSurveyItem = async () => {
         await createSurveyItem();
         await fetchSurveyItems(selectedSurveys.surveyId);
         handleCloseCreateSurveyItem();
-    }
-
+    };
 
     useEffect(() => {
         fetchSurveysData();
@@ -413,17 +400,22 @@ const ServeyManagerListTable = () => {
                 <div className="mb-4 flex flex-wrap gap-4">
                     <button
                         type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
                         onClick={() => setShowFilters(!showFilters)}
                     >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="2"
+                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                            />
                         </svg>
                         {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
                     </button>
 
                     {showFilters && (
-                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                        <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
                             <div className="flex flex-col gap-4">
                                 <div className="flex items-center">
                                     <label className="w-32 text-sm font-medium">설문제목</label>
@@ -437,23 +429,15 @@ const ServeyManagerListTable = () => {
                                     />
                                 </div>
 
-                                <div className="flex justify-end gap-2 mt-4">
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline-danger"
-                                        onClick={resetFilters}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div className="mt-4 flex justify-end gap-2">
+                                    <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
+                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                         </svg>
                                         초기화
                                     </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-primary"
-                                        onClick={handleSearch}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <button type="button" className="btn btn-primary" onClick={handleSearch}>
+                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                         </svg>
                                         검색
@@ -492,22 +476,14 @@ const ServeyManagerListTable = () => {
                                 title: '시작일',
                                 width: 75,
                                 textAlign: 'center',
-                                render: (row) => (
-                                    <div className="text-center">
-                                        {row.postingStartDate.split('T')[0]}
-                                    </div>
-                                ),
+                                render: (row) => <div className="text-center">{row.postingStartDate.split('T')[0]}</div>,
                             },
                             {
                                 accessor: 'postingEndDate',
                                 title: '종료일',
                                 width: 75,
                                 textAlign: 'center',
-                                render: (row) => (
-                                    <div className="text-center">
-                                        {row.postingEndDate.split('T')[0]}
-                                    </div>
-                                ),
+                                render: (row) => <div className="text-center">{row.postingEndDate.split('T')[0]}</div>,
                             },
                             {
                                 accessor: 'activeFlag',
@@ -583,25 +559,18 @@ const ServeyManagerListTable = () => {
                                                     <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
                                                         설문제목
                                                     </label>
-                                                    <input 
-                                                        id="surveyTitle" 
-                                                        type="text" 
-                                                        className="form-input" 
-                                                        placeholder="설문제목" 
-                                                        readOnly={true} 
-                                                        value={`${selectedSurveys?.title}`}
-                                                    />
+                                                    <input id="surveyTitle" type="text" className="form-input" placeholder="설문제목" readOnly={true} value={`${selectedSurveys?.title}`} />
                                                 </div>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
                                                         게시기간
                                                     </label>
-                                                    <input 
-                                                        id="period" 
-                                                        type="text" 
-                                                        className="form-input" 
-                                                        placeholder="게시기간 표출" 
-                                                        readOnly={true} 
+                                                    <input
+                                                        id="period"
+                                                        type="text"
+                                                        className="form-input"
+                                                        placeholder="게시기간 표출"
+                                                        readOnly={true}
                                                         value={`${selectedSurveys?.postingStartDate.split('T')[0]} ~ ${selectedSurveys?.postingEndDate.split('T')[0]}`}
                                                     />
                                                 </div>
@@ -659,15 +628,15 @@ const ServeyManagerListTable = () => {
                                                                 sortable: false,
                                                                 textAlign: 'center',
                                                                 render: (row) => (
-                                                                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto justify-center">
+                                                                    <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
                                                                         <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleSurveyItemOrderDown(row)}>
-                                                                            {"↓" as ReactNode}
+                                                                            {'↓' as ReactNode}
                                                                         </div>
                                                                         <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleSurveyItemOrderUp(row)}>
-                                                                            {"↑" as ReactNode}
+                                                                            {'↑' as ReactNode}
                                                                         </div>
                                                                     </div>
-                                                            ),
+                                                                ),
                                                             },
                                                         ]}
                                                         highlightOnHover
@@ -734,22 +703,20 @@ const ServeyManagerListTable = () => {
                                         </button>
                                         {isEdit ? (
                                             <>
-                                                <div className="flex flex-col md:flex-row md:items-start gap-10 mx-2">
-                                                    <div className='flex w-64'>
-                                                        <div className="flex items-center w-28 font-medium">문장형식</div>
-                                                        <select
-                                                            className="form-select w-40"
-                                                            value={updateSurveyItemRequest?.respType}
-                                                            disabled={isEdit}
-                                                        >
+                                                <div className="mx-2 flex flex-col gap-10 md:flex-row md:items-start">
+                                                    <div className="flex w-64">
+                                                        <div className="flex w-28 items-center font-medium">문장형식</div>
+                                                        <select className="form-select w-40" value={updateSurveyItemRequest?.respType} disabled={isEdit}>
                                                             {Object.entries(respTypeList).map(([key, value]) => (
-                                                                <option key={key} value={key}>{value.respTypeNm}</option>
+                                                                <option key={key} value={key}>
+                                                                    {value.respTypeNm}
+                                                                </option>
                                                             ))}
                                                         </select>
                                                     </div>
-                                                
-                                                    <div className='flex w-64'>
-                                                        <div className="flex items-center w-28 font-medium">보기개수</div>
+
+                                                    <div className="flex w-64">
+                                                        <div className="flex w-28 items-center font-medium">보기개수</div>
                                                         <select
                                                             className="form-select w-40"
                                                             value={updateSurveyItemRequest?.surveyItemOptionList.length}
@@ -761,7 +728,7 @@ const ServeyManagerListTable = () => {
 
                                                                 if (selectedValue <= currentLength) {
                                                                     // 선택한 값이 현재 길이보다 작거나 같을 경우
-                                                                    setUpdateSurveyItemRequest(prev => ({
+                                                                    setUpdateSurveyItemRequest((prev) => ({
                                                                         ...prev,
                                                                         surveyItemOptionList: prev.surveyItemOptionList.slice(0, selectedValue),
                                                                     }));
@@ -770,11 +737,11 @@ const ServeyManagerListTable = () => {
                                                                     const newOptions = Array.from({ length: selectedValue - currentLength }, (_, index) => ({
                                                                         surveyItemId: updateSurveyItemRequest?.surveyItemId,
                                                                         num: currentLength + index + 1, // 순서에 맞춰 num 설정
-                                                                        content: "",
-                                                                        activeFlag: "Y",
-                                                                        inputFlag: "N",
+                                                                        content: '',
+                                                                        activeFlag: 'Y',
+                                                                        inputFlag: 'N',
                                                                     }));
-                                                                    setUpdateSurveyItemRequest(prev => ({
+                                                                    setUpdateSurveyItemRequest((prev) => ({
                                                                         ...prev,
                                                                         surveyItemOptionList: [...prev.surveyItemOptionList, ...newOptions],
                                                                     }));
@@ -788,35 +755,35 @@ const ServeyManagerListTable = () => {
                                                         </select>
                                                     </div>
 
-                                                    <div className='flex flex-col gap-2 w-80'>
+                                                    <div className="flex w-80 flex-col gap-2">
                                                         <div className="flex items-center">
                                                             <div className="w-32 font-medium">상태</div>
                                                             <div className="flex gap-4">
                                                                 <label className="inline-flex items-center">
-                                                                    <input 
-                                                                        type="radio" 
-                                                                        name="activeFlag" 
-                                                                        className="form-radio" 
-                                                                        checked={updateSurveyItemRequest?.activeFlag === "Y"}
+                                                                    <input
+                                                                        type="radio"
+                                                                        name="activeFlag"
+                                                                        className="form-radio"
+                                                                        checked={updateSurveyItemRequest?.activeFlag === 'Y'}
                                                                         onChange={(e) => {
-                                                                            setUpdateSurveyItemRequest(prev => ({
+                                                                            setUpdateSurveyItemRequest((prev) => ({
                                                                                 ...prev,
-                                                                                activeFlag: "Y",
+                                                                                activeFlag: 'Y',
                                                                             }));
                                                                         }}
                                                                     />
                                                                     <span className="ml-2">사용</span>
                                                                 </label>
                                                                 <label className="inline-flex items-center">
-                                                                    <input 
-                                                                        type="radio" 
-                                                                        name="activeFlag" 
-                                                                        className="form-radio" 
-                                                                        checked={updateSurveyItemRequest?.activeFlag === "N"}
+                                                                    <input
+                                                                        type="radio"
+                                                                        name="activeFlag"
+                                                                        className="form-radio"
+                                                                        checked={updateSurveyItemRequest?.activeFlag === 'N'}
                                                                         onChange={(e) => {
-                                                                            setUpdateSurveyItemRequest(prev => ({
+                                                                            setUpdateSurveyItemRequest((prev) => ({
                                                                                 ...prev,
-                                                                                activeFlag: "N",
+                                                                                activeFlag: 'N',
                                                                             }));
                                                                         }}
                                                                     />
@@ -829,30 +796,30 @@ const ServeyManagerListTable = () => {
                                                             <div className="w-32 font-medium">중복응답설정</div>
                                                             <div className="flex gap-4">
                                                                 <label className="inline-flex items-center">
-                                                                    <input 
-                                                                        type="radio" 
-                                                                        name="duplicateRespFlag" 
-                                                                        className="form-radio" 
-                                                                        checked={updateSurveyItemRequest?.duplicateRespFlag === "Y"}
+                                                                    <input
+                                                                        type="radio"
+                                                                        name="duplicateRespFlag"
+                                                                        className="form-radio"
+                                                                        checked={updateSurveyItemRequest?.duplicateRespFlag === 'Y'}
                                                                         onChange={(e) => {
-                                                                            setUpdateSurveyItemRequest(prev => ({
+                                                                            setUpdateSurveyItemRequest((prev) => ({
                                                                                 ...prev,
-                                                                                duplicateRespFlag: "Y",
+                                                                                duplicateRespFlag: 'Y',
                                                                             }));
                                                                         }}
                                                                     />
                                                                     <span className="ml-2">사용</span>
                                                                 </label>
                                                                 <label className="inline-flex items-center">
-                                                                    <input 
-                                                                        type="radio" 
-                                                                        name="duplicateRespFlag" 
-                                                                        className="form-radio" 
-                                                                        checked={updateSurveyItemRequest?.duplicateRespFlag === "N"}
+                                                                    <input
+                                                                        type="radio"
+                                                                        name="duplicateRespFlag"
+                                                                        className="form-radio"
+                                                                        checked={updateSurveyItemRequest?.duplicateRespFlag === 'N'}
                                                                         onChange={(e) => {
-                                                                            setUpdateSurveyItemRequest(prev => ({
+                                                                            setUpdateSurveyItemRequest((prev) => ({
                                                                                 ...prev,
-                                                                                duplicateRespFlag: "N",
+                                                                                duplicateRespFlag: 'N',
                                                                             }));
                                                                         }}
                                                                     />
@@ -865,14 +832,14 @@ const ServeyManagerListTable = () => {
 
                                                 <div className="mt-4">
                                                     <div className="flex gap-5">
-                                                        <div className="w-24 font-medium mt-1">설문항목</div>
-                                                        <textarea 
-                                                            className="form-textarea flex-1" 
-                                                            rows={5} 
+                                                        <div className="mt-1 w-24 font-medium">설문항목</div>
+                                                        <textarea
+                                                            className="form-textarea flex-1"
+                                                            rows={5}
                                                             placeholder="해당 설문항목의 질문 입력"
                                                             value={updateSurveyItemRequest?.itemQuestion}
                                                             onChange={(e) => {
-                                                                setUpdateSurveyItemRequest(prev => ({
+                                                                setUpdateSurveyItemRequest((prev) => ({
                                                                     ...prev,
                                                                     itemQuestion: e.target.value,
                                                                 }));
@@ -880,30 +847,30 @@ const ServeyManagerListTable = () => {
                                                         />
                                                     </div>
                                                 </div>
-                                                
+
                                                 {updateSurveyItemRequest?.respType === 805 && (
                                                     <>
                                                         <div className="mt-4 w-full">
-                                                            <div className="flex gap-5 w-full">
-                                                                <div className="w-24 font-medium mt-1 shrink-0">보기(선다형)</div>
-                                                                <div className='flex flex-col w-full gap-4'>
+                                                            <div className="flex w-full gap-5">
+                                                                <div className="mt-1 w-24 shrink-0 font-medium">보기(선다형)</div>
+                                                                <div className="flex w-full flex-col gap-4">
                                                                     {updateSurveyItemRequest?.surveyItemOptionList.map((item, index) => (
-                                                                        <div className='flex flex-col gap-2'>
-                                                                            <hr className="w-full border-t border-gray-300 my-4" />
+                                                                        <div className="flex flex-col gap-2">
+                                                                            <hr className="my-4 w-full border-t border-gray-300" />
                                                                             <div className="flex items-center">
-                                                                                <div className="w-32 font-medium shrink-0">보기-{index + 1}</div>
+                                                                                <div className="w-32 shrink-0 font-medium">보기-{index + 1}</div>
                                                                                 <div className="flex gap-4">
                                                                                     <input
-                                                                                        type="text" 
+                                                                                        type="text"
                                                                                         className="form-input flex-1"
                                                                                         name={`optionContent-${index}`}
-                                                                                        placeholder="설문항목 입력" 
-                                                                                        value={item.content} 
+                                                                                        placeholder="설문항목 입력"
+                                                                                        value={item.content}
                                                                                         onChange={(e) => {
-                                                                                            const newSurveyItem = updateSurveyItemRequest?.surveyItemOptionList.map((option, idx) => 
+                                                                                            const newSurveyItem = updateSurveyItemRequest?.surveyItemOptionList.map((option, idx) =>
                                                                                                 idx === index ? { ...option, content: e.target.value } : option
                                                                                             );
-                                                                                            setUpdateSurveyItemRequest(prev => ({
+                                                                                            setUpdateSurveyItemRequest((prev) => ({
                                                                                                 ...prev,
                                                                                                 surveyItemOptionList: newSurveyItem,
                                                                                             }));
@@ -913,19 +880,19 @@ const ServeyManagerListTable = () => {
                                                                             </div>
 
                                                                             <div className="flex items-center">
-                                                                                <div className="w-32 font-medium shrink-0">사용여부</div>
+                                                                                <div className="w-32 shrink-0 font-medium">사용여부</div>
                                                                                 <div className="flex gap-4">
                                                                                     <label className="inline-flex items-center">
-                                                                                        <input 
-                                                                                            type="radio" 
-                                                                                            name={`optionActiveFlag-${index}`} 
-                                                                                            className="form-radio" 
-                                                                                            checked={item.activeFlag === "Y"}
+                                                                                        <input
+                                                                                            type="radio"
+                                                                                            name={`optionActiveFlag-${index}`}
+                                                                                            className="form-radio"
+                                                                                            checked={item.activeFlag === 'Y'}
                                                                                             onChange={(e) => {
-                                                                                                const newSurveyItem = updateSurveyItemRequest?.surveyItemOptionList.map((option, idx) => 
-                                                                                                    idx === index ? { ...option, activeFlag: "Y" } : option
+                                                                                                const newSurveyItem = updateSurveyItemRequest?.surveyItemOptionList.map((option, idx) =>
+                                                                                                    idx === index ? { ...option, activeFlag: 'Y' } : option
                                                                                                 );
-                                                                                                setUpdateSurveyItemRequest(prev => ({
+                                                                                                setUpdateSurveyItemRequest((prev) => ({
                                                                                                     ...prev,
                                                                                                     surveyItemOptionList: newSurveyItem,
                                                                                                 }));
@@ -934,16 +901,16 @@ const ServeyManagerListTable = () => {
                                                                                         <span className="ml-2">사용</span>
                                                                                     </label>
                                                                                     <label className="inline-flex items-center">
-                                                                                            <input 
-                                                                                            type="radio" 
-                                                                                            name={`optionActiveFlag-${index}`} 
-                                                                                            className="form-radio" 
-                                                                                            checked={item.activeFlag === "N"}
+                                                                                        <input
+                                                                                            type="radio"
+                                                                                            name={`optionActiveFlag-${index}`}
+                                                                                            className="form-radio"
+                                                                                            checked={item.activeFlag === 'N'}
                                                                                             onChange={(e) => {
-                                                                                                const newSurveyItem = updateSurveyItemRequest?.surveyItemOptionList.map((option, idx) => 
-                                                                                                    idx === index ? { ...option, activeFlag: "N" } : option
+                                                                                                const newSurveyItem = updateSurveyItemRequest?.surveyItemOptionList.map((option, idx) =>
+                                                                                                    idx === index ? { ...option, activeFlag: 'N' } : option
                                                                                                 );
-                                                                                                setUpdateSurveyItemRequest(prev => ({
+                                                                                                setUpdateSurveyItemRequest((prev) => ({
                                                                                                     ...prev,
                                                                                                     surveyItemOptionList: newSurveyItem,
                                                                                                 }));
@@ -955,19 +922,19 @@ const ServeyManagerListTable = () => {
                                                                             </div>
 
                                                                             <div className="flex items-center">
-                                                                                <div className="w-32 font-medium shrink-0">기타인 경우</div>
+                                                                                <div className="w-32 shrink-0 font-medium">기타인 경우</div>
                                                                                 <div className="flex gap-4">
                                                                                     <label className="inline-flex items-center">
-                                                                                        <input 
-                                                                                            type="radio" 
-                                                                                            name={`inputFlag-${index}`} 
-                                                                                            className="form-radio" 
-                                                                                            checked={item.inputFlag === "Y"}
+                                                                                        <input
+                                                                                            type="radio"
+                                                                                            name={`inputFlag-${index}`}
+                                                                                            className="form-radio"
+                                                                                            checked={item.inputFlag === 'Y'}
                                                                                             onChange={(e) => {
-                                                                                                const newSurveyItem = updateSurveyItemRequest?.surveyItemOptionList.map((option, idx) => 
-                                                                                                    idx === index ? { ...option, inputFlag: "Y" } : option
+                                                                                                const newSurveyItem = updateSurveyItemRequest?.surveyItemOptionList.map((option, idx) =>
+                                                                                                    idx === index ? { ...option, inputFlag: 'Y' } : option
                                                                                                 );
-                                                                                                setUpdateSurveyItemRequest(prev => ({
+                                                                                                setUpdateSurveyItemRequest((prev) => ({
                                                                                                     ...prev,
                                                                                                     surveyItemOptionList: newSurveyItem,
                                                                                                 }));
@@ -976,16 +943,16 @@ const ServeyManagerListTable = () => {
                                                                                         <span className="ml-2">Yes</span>
                                                                                     </label>
                                                                                     <label className="inline-flex items-center">
-                                                                                        <input 
-                                                                                            type="radio" 
-                                                                                            name={`inputFlag-${index}`} 
-                                                                                            className="form-radio" 
-                                                                                            checked={item.inputFlag === "N"}
+                                                                                        <input
+                                                                                            type="radio"
+                                                                                            name={`inputFlag-${index}`}
+                                                                                            className="form-radio"
+                                                                                            checked={item.inputFlag === 'N'}
                                                                                             onChange={(e) => {
-                                                                                                const newSurveyItem = updateSurveyItemRequest?.surveyItemOptionList.map((option, idx) => 
-                                                                                                    idx === index ? { ...option, inputFlag: "N" } : option
+                                                                                                const newSurveyItem = updateSurveyItemRequest?.surveyItemOptionList.map((option, idx) =>
+                                                                                                    idx === index ? { ...option, inputFlag: 'N' } : option
                                                                                                 );
-                                                                                                setUpdateSurveyItemRequest(prev => ({
+                                                                                                setUpdateSurveyItemRequest((prev) => ({
                                                                                                     ...prev,
                                                                                                     surveyItemOptionList: newSurveyItem,
                                                                                                 }));
@@ -1005,30 +972,32 @@ const ServeyManagerListTable = () => {
                                             </>
                                         ) : (
                                             <>
-                                                <div className="flex flex-col md:flex-row md:items-start gap-10 mx-2">
-                                                    <div className='flex w-64'>
-                                                        <div className="flex items-center w-28 font-medium">문장형식</div>
+                                                <div className="mx-2 flex flex-col gap-10 md:flex-row md:items-start">
+                                                    <div className="flex w-64">
+                                                        <div className="flex w-28 items-center font-medium">문장형식</div>
                                                         <select
                                                             className="form-select w-40"
                                                             value={createSurveyItemRequest?.respType}
                                                             onChange={(e) => {
                                                                 const selectedValue = parseInt(e.target.value);
-                                                                setCreateSurveyItemRequest(prev => ({
+                                                                setCreateSurveyItemRequest((prev) => ({
                                                                     ...prev,
                                                                     respType: selectedValue,
                                                                     respTypeNm: respTypeList[selectedValue].respTypeNm,
-                                                                    surveyItemOptionList: []
+                                                                    surveyItemOptionList: [],
                                                                 }));
                                                             }}
                                                         >
                                                             {Object.entries(respTypeList).map(([key, value]) => (
-                                                                <option key={key} value={key}>{value.respTypeNm}</option>
+                                                                <option key={key} value={key}>
+                                                                    {value.respTypeNm}
+                                                                </option>
                                                             ))}
                                                         </select>
                                                     </div>
-                                                
-                                                    <div className='flex w-64'>
-                                                        <div className="flex items-center w-28 font-medium">보기개수</div>
+
+                                                    <div className="flex w-64">
+                                                        <div className="flex w-28 items-center font-medium">보기개수</div>
                                                         <select
                                                             className="form-select w-40"
                                                             value={createSurveyItemRequest?.surveyItemOptionList.length}
@@ -1039,7 +1008,7 @@ const ServeyManagerListTable = () => {
 
                                                                 if (selectedValue <= currentLength) {
                                                                     // 선택한 값이 현재 길이보다 작거나 같을 경우
-                                                                    setCreateSurveyItemRequest(prev => ({
+                                                                    setCreateSurveyItemRequest((prev) => ({
                                                                         ...prev,
                                                                         surveyItemOptionList: prev.surveyItemOptionList.slice(0, selectedValue),
                                                                     }));
@@ -1048,11 +1017,11 @@ const ServeyManagerListTable = () => {
                                                                     const newOptions = Array.from({ length: selectedValue - currentLength }, (_, index) => ({
                                                                         surveyItemId: createSurveyItemRequest?.surveyItemId,
                                                                         num: currentLength + index + 1, // 순서에 맞춰 num 설정
-                                                                        content: "",
-                                                                        activeFlag: "Y",
-                                                                        inputFlag: "N",
+                                                                        content: '',
+                                                                        activeFlag: 'Y',
+                                                                        inputFlag: 'N',
                                                                     }));
-                                                                    setCreateSurveyItemRequest(prev => ({
+                                                                    setCreateSurveyItemRequest((prev) => ({
                                                                         ...prev,
                                                                         surveyItemOptionList: [...prev.surveyItemOptionList, ...newOptions],
                                                                     }));
@@ -1066,35 +1035,35 @@ const ServeyManagerListTable = () => {
                                                         </select>
                                                     </div>
 
-                                                    <div className='flex flex-col gap-2 w-80'>
+                                                    <div className="flex w-80 flex-col gap-2">
                                                         <div className="flex items-center">
                                                             <div className="w-32 font-medium">상태</div>
                                                             <div className="flex gap-4">
                                                                 <label className="inline-flex items-center">
-                                                                    <input 
-                                                                        type="radio" 
-                                                                        name="activeFlag" 
-                                                                        className="form-radio" 
-                                                                        checked={createSurveyItemRequest?.activeFlag === "Y"}
+                                                                    <input
+                                                                        type="radio"
+                                                                        name="activeFlag"
+                                                                        className="form-radio"
+                                                                        checked={createSurveyItemRequest?.activeFlag === 'Y'}
                                                                         onChange={(e) => {
-                                                                            setCreateSurveyItemRequest(prev => ({
+                                                                            setCreateSurveyItemRequest((prev) => ({
                                                                                 ...prev,
-                                                                                activeFlag: "Y",
+                                                                                activeFlag: 'Y',
                                                                             }));
                                                                         }}
                                                                     />
                                                                     <span className="ml-2">사용</span>
                                                                 </label>
                                                                 <label className="inline-flex items-center">
-                                                                    <input 
-                                                                        type="radio" 
-                                                                        name="activeFlag" 
-                                                                        className="form-radio" 
-                                                                        checked={createSurveyItemRequest?.activeFlag === "N"}
+                                                                    <input
+                                                                        type="radio"
+                                                                        name="activeFlag"
+                                                                        className="form-radio"
+                                                                        checked={createSurveyItemRequest?.activeFlag === 'N'}
                                                                         onChange={(e) => {
-                                                                            setCreateSurveyItemRequest(prev => ({
+                                                                            setCreateSurveyItemRequest((prev) => ({
                                                                                 ...prev,
-                                                                                activeFlag: "N",
+                                                                                activeFlag: 'N',
                                                                             }));
                                                                         }}
                                                                     />
@@ -1107,30 +1076,30 @@ const ServeyManagerListTable = () => {
                                                             <div className="w-32 font-medium">중복응답설정</div>
                                                             <div className="flex gap-4">
                                                                 <label className="inline-flex items-center">
-                                                                    <input 
-                                                                        type="radio" 
-                                                                        name="duplicateRespFlag" 
-                                                                        className="form-radio" 
-                                                                        checked={createSurveyItemRequest?.duplicateRespFlag === "Y"}
+                                                                    <input
+                                                                        type="radio"
+                                                                        name="duplicateRespFlag"
+                                                                        className="form-radio"
+                                                                        checked={createSurveyItemRequest?.duplicateRespFlag === 'Y'}
                                                                         onChange={(e) => {
-                                                                            setCreateSurveyItemRequest(prev => ({
+                                                                            setCreateSurveyItemRequest((prev) => ({
                                                                                 ...prev,
-                                                                                duplicateRespFlag: "Y",
+                                                                                duplicateRespFlag: 'Y',
                                                                             }));
                                                                         }}
                                                                     />
                                                                     <span className="ml-2">사용</span>
                                                                 </label>
                                                                 <label className="inline-flex items-center">
-                                                                    <input 
-                                                                        type="radio" 
-                                                                        name="duplicateRespFlag" 
-                                                                        className="form-radio" 
-                                                                        checked={createSurveyItemRequest?.duplicateRespFlag === "N"}
+                                                                    <input
+                                                                        type="radio"
+                                                                        name="duplicateRespFlag"
+                                                                        className="form-radio"
+                                                                        checked={createSurveyItemRequest?.duplicateRespFlag === 'N'}
                                                                         onChange={(e) => {
-                                                                            setCreateSurveyItemRequest(prev => ({
+                                                                            setCreateSurveyItemRequest((prev) => ({
                                                                                 ...prev,
-                                                                                duplicateRespFlag: "N",
+                                                                                duplicateRespFlag: 'N',
                                                                             }));
                                                                         }}
                                                                     />
@@ -1143,14 +1112,14 @@ const ServeyManagerListTable = () => {
 
                                                 <div className="mt-4">
                                                     <div className="flex gap-5">
-                                                        <div className="w-24 font-medium mt-1">설문항목</div>
-                                                        <textarea 
-                                                            className="form-textarea flex-1" 
-                                                            rows={5} 
+                                                        <div className="mt-1 w-24 font-medium">설문항목</div>
+                                                        <textarea
+                                                            className="form-textarea flex-1"
+                                                            rows={5}
                                                             placeholder="해당 설문항목의 질문 입력"
                                                             value={createSurveyItemRequest?.itemQuestion}
                                                             onChange={(e) => {
-                                                                setCreateSurveyItemRequest(prev => ({
+                                                                setCreateSurveyItemRequest((prev) => ({
                                                                     ...prev,
                                                                     itemQuestion: e.target.value,
                                                                 }));
@@ -1158,30 +1127,30 @@ const ServeyManagerListTable = () => {
                                                         />
                                                     </div>
                                                 </div>
-                                                
+
                                                 {createSurveyItemRequest?.respType === 805 && (
                                                     <>
                                                         <div className="mt-4 w-full">
-                                                            <div className="flex gap-5 w-full">
-                                                                <div className="w-24 font-medium mt-1 shrink-0">보기(선다형)</div>
-                                                                <div className='flex flex-col w-full gap-4'>
+                                                            <div className="flex w-full gap-5">
+                                                                <div className="mt-1 w-24 shrink-0 font-medium">보기(선다형)</div>
+                                                                <div className="flex w-full flex-col gap-4">
                                                                     {createSurveyItemRequest?.surveyItemOptionList.map((item, index) => (
-                                                                        <div className='flex flex-col gap-2'>
-                                                                            <hr className="w-full border-t border-gray-300 my-4" />
+                                                                        <div className="flex flex-col gap-2">
+                                                                            <hr className="my-4 w-full border-t border-gray-300" />
                                                                             <div className="flex items-center">
-                                                                                <div className="w-32 font-medium shrink-0">보기-{index + 1}</div>
+                                                                                <div className="w-32 shrink-0 font-medium">보기-{index + 1}</div>
                                                                                 <div className="flex gap-4">
                                                                                     <input
-                                                                                        type="text" 
+                                                                                        type="text"
                                                                                         className="form-input flex-1"
                                                                                         name={`optionContent-${index}`}
-                                                                                        placeholder="설문항목 입력" 
-                                                                                        value={item.content} 
+                                                                                        placeholder="설문항목 입력"
+                                                                                        value={item.content}
                                                                                         onChange={(e) => {
-                                                                                            const newSurveyItem = createSurveyItemRequest?.surveyItemOptionList.map((option, idx) => 
+                                                                                            const newSurveyItem = createSurveyItemRequest?.surveyItemOptionList.map((option, idx) =>
                                                                                                 idx === index ? { ...option, content: e.target.value } : option
                                                                                             );
-                                                                                            setCreateSurveyItemRequest(prev => ({
+                                                                                            setCreateSurveyItemRequest((prev) => ({
                                                                                                 ...prev,
                                                                                                 surveyItemOptionList: newSurveyItem,
                                                                                             }));
@@ -1191,19 +1160,19 @@ const ServeyManagerListTable = () => {
                                                                             </div>
 
                                                                             <div className="flex items-center">
-                                                                                <div className="w-32 font-medium shrink-0">사용여부</div>
+                                                                                <div className="w-32 shrink-0 font-medium">사용여부</div>
                                                                                 <div className="flex gap-4">
                                                                                     <label className="inline-flex items-center">
-                                                                                        <input 
-                                                                                            type="radio" 
-                                                                                            name={`optionActiveFlag-${index}`} 
-                                                                                            className="form-radio" 
-                                                                                            checked={item.activeFlag === "Y"}
+                                                                                        <input
+                                                                                            type="radio"
+                                                                                            name={`optionActiveFlag-${index}`}
+                                                                                            className="form-radio"
+                                                                                            checked={item.activeFlag === 'Y'}
                                                                                             onChange={(e) => {
-                                                                                                const newSurveyItem = createSurveyItemRequest?.surveyItemOptionList.map((option, idx) => 
-                                                                                                    idx === index ? { ...option, activeFlag: "Y" } : option
+                                                                                                const newSurveyItem = createSurveyItemRequest?.surveyItemOptionList.map((option, idx) =>
+                                                                                                    idx === index ? { ...option, activeFlag: 'Y' } : option
                                                                                                 );
-                                                                                                setCreateSurveyItemRequest(prev => ({
+                                                                                                setCreateSurveyItemRequest((prev) => ({
                                                                                                     ...prev,
                                                                                                     surveyItemOptionList: newSurveyItem,
                                                                                                 }));
@@ -1212,16 +1181,16 @@ const ServeyManagerListTable = () => {
                                                                                         <span className="ml-2">사용</span>
                                                                                     </label>
                                                                                     <label className="inline-flex items-center">
-                                                                                            <input 
-                                                                                            type="radio" 
-                                                                                            name={`optionActiveFlag-${index}`} 
-                                                                                            className="form-radio" 
-                                                                                            checked={item.activeFlag === "N"}
+                                                                                        <input
+                                                                                            type="radio"
+                                                                                            name={`optionActiveFlag-${index}`}
+                                                                                            className="form-radio"
+                                                                                            checked={item.activeFlag === 'N'}
                                                                                             onChange={(e) => {
-                                                                                                const newSurveyItem = createSurveyItemRequest?.surveyItemOptionList.map((option, idx) => 
-                                                                                                    idx === index ? { ...option, activeFlag: "N" } : option
+                                                                                                const newSurveyItem = createSurveyItemRequest?.surveyItemOptionList.map((option, idx) =>
+                                                                                                    idx === index ? { ...option, activeFlag: 'N' } : option
                                                                                                 );
-                                                                                                setCreateSurveyItemRequest(prev => ({
+                                                                                                setCreateSurveyItemRequest((prev) => ({
                                                                                                     ...prev,
                                                                                                     surveyItemOptionList: newSurveyItem,
                                                                                                 }));
@@ -1233,19 +1202,19 @@ const ServeyManagerListTable = () => {
                                                                             </div>
 
                                                                             <div className="flex items-center">
-                                                                                <div className="w-32 font-medium shrink-0">기타인 경우</div>
+                                                                                <div className="w-32 shrink-0 font-medium">기타인 경우</div>
                                                                                 <div className="flex gap-4">
                                                                                     <label className="inline-flex items-center">
-                                                                                        <input 
-                                                                                            type="radio" 
-                                                                                            name={`inputFlag-${index}`} 
-                                                                                            className="form-radio" 
-                                                                                            checked={item.inputFlag === "Y"}
+                                                                                        <input
+                                                                                            type="radio"
+                                                                                            name={`inputFlag-${index}`}
+                                                                                            className="form-radio"
+                                                                                            checked={item.inputFlag === 'Y'}
                                                                                             onChange={(e) => {
-                                                                                                const newSurveyItem = createSurveyItemRequest?.surveyItemOptionList.map((option, idx) => 
-                                                                                                    idx === index ? { ...option, inputFlag: "Y" } : option
+                                                                                                const newSurveyItem = createSurveyItemRequest?.surveyItemOptionList.map((option, idx) =>
+                                                                                                    idx === index ? { ...option, inputFlag: 'Y' } : option
                                                                                                 );
-                                                                                                setCreateSurveyItemRequest(prev => ({
+                                                                                                setCreateSurveyItemRequest((prev) => ({
                                                                                                     ...prev,
                                                                                                     surveyItemOptionList: newSurveyItem,
                                                                                                 }));
@@ -1254,16 +1223,16 @@ const ServeyManagerListTable = () => {
                                                                                         <span className="ml-2">Yes</span>
                                                                                     </label>
                                                                                     <label className="inline-flex items-center">
-                                                                                        <input 
-                                                                                            type="radio" 
-                                                                                            name={`inputFlag-${index}`} 
-                                                                                            className="form-radio" 
-                                                                                            checked={item.inputFlag === "N"}
+                                                                                        <input
+                                                                                            type="radio"
+                                                                                            name={`inputFlag-${index}`}
+                                                                                            className="form-radio"
+                                                                                            checked={item.inputFlag === 'N'}
                                                                                             onChange={(e) => {
-                                                                                                const newSurveyItem = createSurveyItemRequest?.surveyItemOptionList.map((option, idx) => 
-                                                                                                    idx === index ? { ...option, inputFlag: "N" } : option
+                                                                                                const newSurveyItem = createSurveyItemRequest?.surveyItemOptionList.map((option, idx) =>
+                                                                                                    idx === index ? { ...option, inputFlag: 'N' } : option
                                                                                                 );
-                                                                                                setCreateSurveyItemRequest(prev => ({
+                                                                                                setCreateSurveyItemRequest((prev) => ({
                                                                                                     ...prev,
                                                                                                     surveyItemOptionList: newSurveyItem,
                                                                                                 }));
@@ -1331,7 +1300,7 @@ const ServeyManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                         <button
                                             type="button"
                                             onClick={() => handleCloseSurveyDetail()}
@@ -1352,13 +1321,19 @@ const ServeyManagerListTable = () => {
                                                             className="form-input"
                                                             placeholder="설문제목"
                                                             value={isEdit ? `${updateSurveyRequest?.title}` : `${createSurveyRequest?.title}`}
-                                                            onChange={isEdit ? (e) => setUpdateSurveyRequest({
-                                                                ...updateSurveyRequest,
-                                                                title: e.target.value,
-                                                            }) : (e) => setCreateSurveyRequest({
-                                                                ...createSurveyRequest,
-                                                                title: e.target.value,
-                                                            })}
+                                                            onChange={
+                                                                isEdit
+                                                                    ? (e) =>
+                                                                          setUpdateSurveyRequest({
+                                                                              ...updateSurveyRequest,
+                                                                              title: e.target.value,
+                                                                          })
+                                                                    : (e) =>
+                                                                          setCreateSurveyRequest({
+                                                                              ...createSurveyRequest,
+                                                                              title: e.target.value,
+                                                                          })
+                                                            }
                                                         />
                                                     </div>
 
@@ -1376,13 +1351,19 @@ const ServeyManagerListTable = () => {
                                                                     disableMobile: true,
                                                                 }}
                                                                 className="form-input w-40"
-                                                                onChange={isEdit ? (date) => setUpdateSurveyRequest({
-                                                                    ...updateSurveyRequest,
-                                                                    postingStartDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                                                                }) : (date) => setCreateSurveyRequest({
-                                                                    ...createSurveyRequest,
-                                                                    postingStartDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                                                                })}
+                                                                onChange={
+                                                                    isEdit
+                                                                        ? (date) =>
+                                                                              setUpdateSurveyRequest({
+                                                                                  ...updateSurveyRequest,
+                                                                                  postingStartDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                                                                              })
+                                                                        : (date) =>
+                                                                              setCreateSurveyRequest({
+                                                                                  ...createSurveyRequest,
+                                                                                  postingStartDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                                                                              })
+                                                                }
                                                                 placeholder="시작일"
                                                             />
                                                             <Flatpickr
@@ -1394,13 +1375,19 @@ const ServeyManagerListTable = () => {
                                                                     disableMobile: true,
                                                                 }}
                                                                 className="form-input w-40"
-                                                                onChange={isEdit ? (date) => setUpdateSurveyRequest({
-                                                                    ...updateSurveyRequest,
-                                                                    postingEndDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                                                                }) : (date) => setCreateSurveyRequest({
-                                                                    ...createSurveyRequest,
-                                                                    postingEndDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                                                                })}
+                                                                onChange={
+                                                                    isEdit
+                                                                        ? (date) =>
+                                                                              setUpdateSurveyRequest({
+                                                                                  ...updateSurveyRequest,
+                                                                                  postingEndDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                                                                              })
+                                                                        : (date) =>
+                                                                              setCreateSurveyRequest({
+                                                                                  ...createSurveyRequest,
+                                                                                  postingEndDate: new Date(date[0].getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                                                                              })
+                                                                }
                                                                 placeholder="종료일"
                                                             />
                                                         </div>
@@ -1411,34 +1398,48 @@ const ServeyManagerListTable = () => {
                                                         </label>
                                                         <div className="flex gap-4">
                                                             <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                                <input type="radio"
+                                                                <input
+                                                                    type="radio"
                                                                     className="form-radio"
                                                                     name="type"
                                                                     value="Y"
                                                                     checked={isEdit ? updateSurveyRequest?.activeFlag === 'Y' : createSurveyRequest?.activeFlag === 'Y'}
-                                                                    onChange={isEdit ? (e) => setUpdateSurveyRequest({
-                                                                        ...updateSurveyRequest,
-                                                                        activeFlag: e.target.value,
-                                                                    }) : (e) => setCreateSurveyRequest({
-                                                                        ...createSurveyRequest,
-                                                                        activeFlag: e.target.value,
-                                                                    })}
+                                                                    onChange={
+                                                                        isEdit
+                                                                            ? (e) =>
+                                                                                  setUpdateSurveyRequest({
+                                                                                      ...updateSurveyRequest,
+                                                                                      activeFlag: e.target.value,
+                                                                                  })
+                                                                            : (e) =>
+                                                                                  setCreateSurveyRequest({
+                                                                                      ...createSurveyRequest,
+                                                                                      activeFlag: e.target.value,
+                                                                                  })
+                                                                    }
                                                                 />
                                                                 <span className="ltr:pl-2 rtl:pr-2">사용</span>
                                                             </label>
                                                             <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
-                                                                <input type="radio"
+                                                                <input
+                                                                    type="radio"
                                                                     className="form-radio"
                                                                     name="type"
                                                                     value="N"
                                                                     checked={isEdit ? updateSurveyRequest?.activeFlag === 'N' : createSurveyRequest?.activeFlag === 'N'}
-                                                                    onChange={isEdit ? (e) => setUpdateSurveyRequest({
-                                                                        ...updateSurveyRequest,
-                                                                        activeFlag: e.target.value,
-                                                                    }) : (e) => setCreateSurveyRequest({
-                                                                        ...createSurveyRequest,
-                                                                        activeFlag: e.target.value,
-                                                                    })}
+                                                                    onChange={
+                                                                        isEdit
+                                                                            ? (e) =>
+                                                                                  setUpdateSurveyRequest({
+                                                                                      ...updateSurveyRequest,
+                                                                                      activeFlag: e.target.value,
+                                                                                  })
+                                                                            : (e) =>
+                                                                                  setCreateSurveyRequest({
+                                                                                      ...createSurveyRequest,
+                                                                                      activeFlag: e.target.value,
+                                                                                  })
+                                                                    }
                                                                 />
                                                                 <span className="ltr:pl-2 rtl:pr-2">미사용</span>
                                                             </label>
@@ -1449,7 +1450,7 @@ const ServeyManagerListTable = () => {
                                                             <label htmlFor="active" className="w-24 shrink-0 sm:w-32">
                                                                 기존데이터 복사
                                                             </label>
-                                                            <div className="w-full flex flex-wrap gap-2">
+                                                            <div className="flex w-full flex-wrap gap-2">
                                                                 <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                                                                     <select
                                                                         className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
@@ -1462,12 +1463,12 @@ const ServeyManagerListTable = () => {
                                                                             </option>
                                                                         ))}
                                                                     </select>
-                                                                    <input 
-                                                                        type="text" 
-                                                                        className="form-input rounded-md" 
-                                                                        placeholder="검색어 입력" 
-                                                                        value={surveySearchCopy} 
-                                                                        onChange={(e) => setSurveySearchCopy(e.target.value)} 
+                                                                    <input
+                                                                        type="text"
+                                                                        className="form-input rounded-md"
+                                                                        placeholder="검색어 입력"
+                                                                        value={surveySearchCopy}
+                                                                        onChange={(e) => setSurveySearchCopy(e.target.value)}
                                                                         onKeyDown={(e) => {
                                                                             if (e.key === 'Enter') {
                                                                                 handleSurveySearchCopy();
@@ -1475,17 +1476,17 @@ const ServeyManagerListTable = () => {
                                                                         }}
                                                                     />
 
-                                                                    <button 
-                                                                        type="button" 
-                                                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-outline-primary text-nowrap rounded-md bg-blue-500 text-white"
                                                                         onClick={() => {
                                                                             handleSurveySearchCopy();
                                                                         }}
                                                                     >
-                                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                        검색
+                                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                                                        </svg>
+                                                                        검색
                                                                     </button>
                                                                 </div>
                                                                 <div className="datatables w-full">
@@ -1508,21 +1509,13 @@ const ServeyManagerListTable = () => {
                                                                                 accessor: 'postingStartDate',
                                                                                 title: '시작일',
                                                                                 sortable: false,
-                                                                                render: (row) => (
-                                                                                    <div className="text-center">
-                                                                                        {new Date(row.postingStartDate).toISOString().split('T')[0]}
-                                                                                    </div>
-                                                                                ),
+                                                                                render: (row) => <div className="text-center">{new Date(row.postingStartDate).toISOString().split('T')[0]}</div>,
                                                                             },
                                                                             {
                                                                                 accessor: 'postingEndDate',
                                                                                 title: '종료일',
                                                                                 sortable: false,
-                                                                                render: (row) => (
-                                                                                    <div className="text-center">
-                                                                                        {new Date(row.postingEndDate).toISOString().split('T')[0]}
-                                                                                    </div>
-                                                                                ),
+                                                                                render: (row) => <div className="text-center">{new Date(row.postingEndDate).toISOString().split('T')[0]}</div>,
                                                                             },
                                                                             {
                                                                                 accessor: 'select',
@@ -1530,13 +1523,15 @@ const ServeyManagerListTable = () => {
                                                                                 sortable: false,
                                                                                 render: (row) => (
                                                                                     <div className="text-center">
-                                                                                        <input 
-                                                                                            type="radio" 
-                                                                                            checked={createSurveyRequest?.copiedSurveyId === row.surveyId} 
-                                                                                            onChange={() => setCreateSurveyRequest({
-                                                                                                ...createSurveyRequest,
-                                                                                                copiedSurveyId: createSurveyRequest?.copiedSurveyId === row.surveyId ? 0 : row.surveyId,
-                                                                                            })} 
+                                                                                        <input
+                                                                                            type="radio"
+                                                                                            checked={createSurveyRequest?.copiedSurveyId === row.surveyId}
+                                                                                            onChange={() =>
+                                                                                                setCreateSurveyRequest({
+                                                                                                    ...createSurveyRequest,
+                                                                                                    copiedSurveyId: createSurveyRequest?.copiedSurveyId === row.surveyId ? 0 : row.surveyId,
+                                                                                                })
+                                                                                            }
                                                                                         />
                                                                                     </div>
                                                                                 ),
@@ -1594,11 +1589,11 @@ const ServeyManagerListTable = () => {
                     align-items: center !important;
                     gap: 8px !important;
                 }
-                
+
                 :global(.flatpickr-current-month .cur-month) {
                     order: 2 !important;
                 }
-                
+
                 :global(.flatpickr-current-month .numInputWrapper) {
                     order: 1 !important;
                 }

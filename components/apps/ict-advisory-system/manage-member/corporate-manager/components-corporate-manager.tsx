@@ -12,6 +12,7 @@ import { z } from 'zod';
 import CheckModal from '@/components/common/modal/check-modal';
 import { DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { UpdateCmsManagerStatusSchema } from '@/types/apps/ict-advisory-system/manage-member/corporate-manager/schema';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
 
 const defaultFilters = {
     name: '',
@@ -584,7 +585,7 @@ const ComponentsCorporateManager = () => {
                                     >
                                         <Dialog.Panel
                                             as="div"
-                                            className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark md:px-10 lg:px-36"
+                                            className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark md:px-10 lg:px-36"
                                         >
                                             {compManager?.activeStatusNm === '담당자변경신청' ? (
                                                 <div className="p-4 sm:p-6">
@@ -596,7 +597,7 @@ const ComponentsCorporateManager = () => {
                                                         value={rejectReason}
                                                         onChange={(e) => setRejectReason(e.target.value)}
                                                     />
-                                                    {errors && <span className="mt-1 text-sm text-red-500">{errors.notes}</span>}
+                                                    {errors && <ErrorMessage message={errors.notes} />}
                                                     <div className="mt-4 flex justify-center sm:mt-6">
                                                         <UpdateFormButton
                                                             type="button"
@@ -618,7 +619,7 @@ const ComponentsCorporateManager = () => {
                                                         value={rejectReason}
                                                         onChange={(e) => setRejectReason(e.target.value)}
                                                     />
-                                                    {errors && <span className="mt-1 text-sm text-red-500">{errors.notes}</span>}
+                                                    {errors && <ErrorMessage message={errors.notes} />}
                                                     <div className="mt-4 flex justify-center sm:mt-6">
                                                         <UpdateFormButton
                                                             type="button"

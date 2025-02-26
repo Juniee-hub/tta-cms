@@ -33,7 +33,7 @@ const defaultFilters = {
     permitFlag: '',
     searchType: cols[0].accessor,
     keyword: '',
-}
+};
 
 let fixedFilters = defaultFilters;
 
@@ -85,12 +85,11 @@ const IPblockManagerListTable = () => {
     };
 
     const fetchIpData = async (permitFlag: string | null) => {
-
         const request = {
             searchType: fixedFilters.searchType,
             keyword: fixedFilters.keyword,
             permitFlag: permitFlag,
-        }
+        };
 
         try {
             const response = await postGetIps(request, page - 1, pageSize);
@@ -129,7 +128,7 @@ const IPblockManagerListTable = () => {
 
     const handleUpdateClick = async () => {
         try {
-            const isValid = validateForm(UpdateIpSchema, formData)
+            const isValid = validateForm(UpdateIpSchema, formData);
             if (!isValid) return;
             const response = await postUpdateIpInfo({
                 ipId: idIPs,
@@ -159,7 +158,7 @@ const IPblockManagerListTable = () => {
 
     const handleCreateClick = async () => {
         try {
-            const isValid = validateForm(CreateIpSchema, formData)
+            const isValid = validateForm(CreateIpSchema, formData);
             if (!isValid) return;
             const response = await postCreateIpInfo({
                 name: formData.name,
@@ -239,9 +238,7 @@ const IPblockManagerListTable = () => {
             title: '허용/차단',
             width: 100,
             textAlign: 'center',
-            render: (record) => (
-                <span>{record.permitFlag === 'Y' ? '허용' : '차단'}</span>
-            ),
+            render: (record) => <span>{record.permitFlag === 'Y' ? '허용' : '차단'}</span>,
         },
         {
             accessor: 'actions',
@@ -257,21 +254,16 @@ const IPblockManagerListTable = () => {
         },
     ] as DataTableColumn<GetIpsItem>[];
 
-
     return (
         <div className="panel mt-6">
-            <SearchFilter
-                onSearch={handleSearch}
-                onReset={resetFilters}
-                initialFilters={defaultFilters}
-            >
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                 <ButtonFilter
                     label="허용/차단"
                     value={filters.permitFlag}
                     options={[
                         { label: '전체', value: '' },
                         { label: '허용', value: 'Y' },
-                        { label: '차단', value: 'N' }
+                        { label: '차단', value: 'N' },
                     ]}
                     onChange={(value) => {
                         setFilters({ ...filters, permitFlag: value });
@@ -291,26 +283,18 @@ const IPblockManagerListTable = () => {
 
             <RegisterButton onClick={handleOpen} text="IP 등록" />
 
-            <DataTableWrapper
-                data={recordsData}
-                columns={columns}
-                totalRecords={totalRecords}
-                page={page}
-                pageSize={pageSize}
-                onPageChange={setPage}
-            />
+            <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
             <Transition appear show={modal3} as={Fragment}>
-                <Dialog as="div" open={modal3} onClose={() => {setModal3(false); setErrors({});}}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                <Dialog
+                    as="div"
+                    open={modal3}
+                    onClose={() => {
+                        setModal3(false);
+                        setErrors({});
+                    }}
+                >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
@@ -324,51 +308,76 @@ const IPblockManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <div>
-                                        <div className="grid grid-cols-5 gap-px bg-gray-200">
-                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">관리용 이름</div>
-                                            <div className="col-span-4 border-r border-t bg-white p-2">
-                                                <input
-                                                    type="text"
-                                                    name="name"
-                                                    value={formData.name}
-                                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                                    className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                    placeholder="기존 관리용 이름"
-                                                />
-                                                {errors.name && <p className="text-red-500 text-sm">{errors.name}</p>}
+                                        <div className="">
+                                            <div className="mb-4 items-start justify-between gap-6 sm:flex">
+                                                <div className="w-28 shrink-0 md:pt-4">관리용 이름</div>
+                                                <div className="flex-1">
+                                                    <input
+                                                        type="text"
+                                                        name="name"
+                                                        value={formData.name}
+                                                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                                        className="form-input"
+                                                        placeholder="기존 관리용 이름"
+                                                    />
+                                                    {errors.name && <p className="text-sm text-red-500">{errors.name}</p>}
+                                                </div>
                                             </div>
-                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">IP주소</div>
-                                            <div className="col-span-4 border-r border-t bg-white p-2">
-                                                <input
-                                                    type="text"
-                                                    name="ipAddr"
-                                                    value={formData.ipAddr}
-                                                    onChange={(e) => setFormData({ ...formData, ipAddr: e.target.value })}
-                                                    className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                    placeholder="IP 주소"
-                                                />
-                                                {errors.ipAddr && <p className="text-red-500 text-sm">{errors.ipAddr}</p>}
+                                            <div className="mb-4 items-start justify-between gap-6 sm:flex">
+                                                <div className="w-28 shrink-0 md:pt-4">IP주소</div>
+                                                <div className="flex-1">
+                                                    <input
+                                                        type="text"
+                                                        name="ipAddr"
+                                                        value={formData.ipAddr}
+                                                        onChange={(e) => setFormData({ ...formData, ipAddr: e.target.value })}
+                                                        className="form-input"
+                                                        placeholder="IP 주소"
+                                                    />
+                                                    {errors.ipAddr && <p className="text-sm text-red-500">{errors.ipAddr}</p>}
+                                                </div>
                                             </div>
-                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">허용/차단 여부</div>
-                                            <div className="col-span-4 flex items-center border-b border-r bg-white p-2">
-                                                <label className="ml-2 mr-4">
-                                                    <input type="radio" name="permitFlag" value="Y" checked={formData.permitFlag === 'Y'} onChange={() => setFormData({ ...formData, permitFlag: 'Y' })} />
-                                                    허용
-                                                </label>
-                                                <label>
-                                                    <input type="radio" name="permitFlag" value="N" checked={formData.permitFlag === 'N'} onChange={() => setFormData({ ...formData, permitFlag: 'N' })} />
-                                                    차단
-                                                </label>
-                                                {errors.permitFlag && <p className="text-red-500 text-sm">{errors.permitFlag}</p>}
+                                            <div className="mb-4 items-start justify-between gap-6 sm:flex">
+                                                <div className="w-28 shrink-0">허용/차단 여부</div>
+                                                <div className="flex flex-1 gap-1">
+                                                    <label className="ml-2 mr-4">
+                                                        <input
+                                                            type="radio"
+                                                            name="permitFlag"
+                                                            value="Y"
+                                                            checked={formData.permitFlag === 'Y'}
+                                                            onChange={() => setFormData({ ...formData, permitFlag: 'Y' })}
+                                                        />
+                                                        허용
+                                                    </label>
+                                                    <label>
+                                                        <input
+                                                            type="radio"
+                                                            name="permitFlag"
+                                                            value="N"
+                                                            checked={formData.permitFlag === 'N'}
+                                                            onChange={() => setFormData({ ...formData, permitFlag: 'N' })}
+                                                        />
+                                                        차단
+                                                    </label>
+                                                    {errors.permitFlag && <p className="text-sm text-red-500">{errors.permitFlag}</p>}
+                                                </div>
                                             </div>
                                         </div>
                                         <div className={`mt-8 flex items-center justify-end gap-2`}>
                                             <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={isEdit ? handleUpdateClick : handleCreateClick}>
                                                 {isEdit ? '수정' : '등록'}
                                             </button>
-                                            <button type="button" className="btn btn-outline-dark gap-2" onClick={() => {setModal3(false); setErrors({});}}>
+                                            <button
+                                                type="button"
+                                                className="btn btn-outline-dark gap-2"
+                                                onClick={() => {
+                                                    setModal3(false);
+                                                    setErrors({});
+                                                }}
+                                            >
                                                 목록
                                             </button>
                                         </div>

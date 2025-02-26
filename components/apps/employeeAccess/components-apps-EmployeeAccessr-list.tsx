@@ -115,7 +115,6 @@ const EmployeeAccessListTable = () => {
     };
 
     const fetchAuths = async (page: number = DetailPage) => {
-
         const requestData = {
             searchType: fixedFilters2.searchType,
             keyword: fixedFilters2.keyword,
@@ -341,7 +340,7 @@ const EmployeeAccessListTable = () => {
                 </Tippy>
             ),
         },
-    ] as DataTableColumn<UserInfo>[]
+    ] as DataTableColumn<UserInfo>[];
 
     const sub_columns = [
         {
@@ -370,14 +369,10 @@ const EmployeeAccessListTable = () => {
             title: '선택',
             width: 50,
             render: (record) => (
-                <input
-                    type="checkbox"
-                    checked={checkboxState[record.authId]?.checked || false}
-                    onChange={(e) => handleCheckboxChange(record.authId, record.authName, e.target.checked)}
-                />
+                <input type="checkbox" checked={checkboxState[record.authId]?.checked || false} onChange={(e) => handleCheckboxChange(record.authId, record.authName, e.target.checked)} />
             ),
         },
-    ] as DataTableColumn<AuthInfo>[]
+    ] as DataTableColumn<AuthInfo>[];
 
     return (
         <div className="panel mt-6">
@@ -422,10 +417,10 @@ const EmployeeAccessListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <>
                                             <div>
-                                                <div className="p-5">
+                                                <div className="">
                                                     <FormField.Input label="회원 ID" id="title" value={formData.loginId} className="pointer-events-none" required maxLength={100} />
                                                     <FormField.Input label="성명" id="username" value={formData.username} className="pointer-events-none" required maxLength={100} />
                                                     <FormField.Input label="부서" id="department" value={formData.department} className="pointer-events-none" required maxLength={100} />
@@ -450,13 +445,24 @@ const EmployeeAccessListTable = () => {
                                                 <h5 className="text-md mb-5 font-semibold dark:text-white-light">권한 추가</h5>
                                                 <div className="mb-4 w-full">
                                                     <SearchFilter onSearch={handleSearch2} onReset={resetFilters2} initialFilters={defaultFilters2}>
-                                                        <TextFilter label="권한명" value={filters2.keyword} onChange={(value) => setFilters2({ ...filters2, keyword: value })} placeholder="권한명 검색어 입력" onKeyPress={handleKeyPress2} />
-                                                   </SearchFilter>
-
+                                                        <TextFilter
+                                                            label="권한명"
+                                                            value={filters2.keyword}
+                                                            onChange={(value) => setFilters2({ ...filters2, keyword: value })}
+                                                            placeholder="권한명 검색어 입력"
+                                                            onKeyPress={handleKeyPress2}
+                                                        />
+                                                    </SearchFilter>
                                                 </div>
 
-                                                <DataTableWrapper data={auths} columns={sub_columns} totalRecords={DetailTotalRecords} page={DetailPage} pageSize={pageSize} onPageChange={setDetailPage} />
-
+                                                <DataTableWrapper
+                                                    data={auths}
+                                                    columns={sub_columns}
+                                                    totalRecords={DetailTotalRecords}
+                                                    page={DetailPage}
+                                                    pageSize={pageSize}
+                                                    onPageChange={setDetailPage}
+                                                />
                                             </div>
                                             <div className="mt-4 flex items-center justify-center gap-2">
                                                 <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleEditPermission()}>

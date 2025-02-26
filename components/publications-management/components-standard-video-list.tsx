@@ -33,9 +33,7 @@ const category_list = [
     { accessor: '47', title: '동향조사', hidden: false },
 ];
 
-const cols = [
-    { accessor: 'title', title: '제목' },
-];
+const cols = [{ accessor: 'title', title: '제목' }];
 
 const defaultFilters = {
     searchType: cols[0].accessor,
@@ -64,7 +62,7 @@ const ComponentsStandardVideoList = () => {
     const [totalRecords, setTotalRecords] = useState(0);
     const { postGetVideos, postGetVideo, postCreateVideo, postUpdateVideo, postDeleteVideo, postGetVideoTypes } = useApiPortals();
     const [videos, setVideos] = useState<Video[]>([]);
-    const [videoTypes, setVideoTypes] = useState<VideoTypesResponse[]>([{videoTypeId: 0, videoTypeNm: '전체', rowNum: 0}]);
+    const [videoTypes, setVideoTypes] = useState<VideoTypesResponse[]>([{ videoTypeId: 0, videoTypeNm: '전체', rowNum: 0 }]);
 
     const [formData, setFormData] = useState<UpdateVideoRequest>(defaultValue);
     const [editmode, setEditmode] = useState(false);
@@ -125,7 +123,7 @@ const ComponentsStandardVideoList = () => {
             const data = {
                 ...defaultValue,
                 ...response,
-                videoType: videoTypes.find((type) => type.videoTypeNm === response.videoType)?.videoTypeId || 0
+                videoType: videoTypes.find((type) => type.videoTypeNm === response.videoType)?.videoTypeId || 0,
             };
 
             setFormData(data);
@@ -248,7 +246,7 @@ const ComponentsStandardVideoList = () => {
     useEffect(() => {
         fetchVideos(page);
     }, [fixedFilters.videoType]);
-    
+
     const handleSearch = () => {
         fixedFilters = {
             searchType: filters.searchType,
@@ -296,8 +294,8 @@ const ComponentsStandardVideoList = () => {
             width: 250,
             textAlign: 'left',
             render: (video: Video) => (
-                <div className="flex justify-left">
-                    <UnderlineButton onClick={() => handleTitleClick(video)} text={video.title}/>
+                <div className="justify-left flex">
+                    <UnderlineButton onClick={() => handleTitleClick(video)} text={video.title} />
                 </div>
             ),
         },
@@ -326,7 +324,7 @@ const ComponentsStandardVideoList = () => {
                 return <Image className="mx-auto" src={thumbnailUrl} alt="YouTube Thumbnail" width={110} height={62} />;
             },
         },
-    ] as DataTableColumn<Video>[]
+    ] as DataTableColumn<Video>[];
 
     return (
         <div className="panel mt-6">
@@ -334,10 +332,7 @@ const ComponentsStandardVideoList = () => {
                 <SelectFilter
                     label="분류"
                     value={filters.videoType}
-                    options={[
-                        { label: '전체', value: '' },
-                        ...videoTypes.map((type) => ({ label: type.videoTypeNm, value: type.videoTypeId.toString() })),
-                    ]}
+                    options={[{ label: '전체', value: '' }, ...videoTypes.map((type) => ({ label: type.videoTypeNm, value: type.videoTypeId.toString() }))]}
                     onChange={(value) => {
                         setFilters({ ...filters, videoType: value });
                         fixedFilters.videoType = value;
@@ -349,13 +344,7 @@ const ComponentsStandardVideoList = () => {
 
             <RegisterButton onClick={handleRegisterClick} />
 
-            <DataTableWrapper
-                data={videos}
-                columns={columns}
-                totalRecords={totalRecords}
-                page={page}
-                pageSize={pageSize}
-            />
+            <DataTableWrapper data={videos} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} />
 
             <Transition appear show={modalOpen} as={Fragment}>
                 <Dialog
@@ -399,7 +388,7 @@ const ComponentsStandardVideoList = () => {
                                     <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
                                         {editmode ? '표준동영상 상세' : '표준동영상 등록'}
                                     </div>
-                                    <div className="p-5">
+                                    <div className="">
                                         <form onSubmit={onSubmit}>
                                             {videoTypes ? (
                                                 <FormField.Select
@@ -416,10 +405,10 @@ const ComponentsStandardVideoList = () => {
                                                     value={formData.videoType}
                                                     onChange={(value) => {
                                                         const selectedType = videoTypes.find((type) => type.videoTypeNm === value);
-                                                        setFormData((prev) => ({ 
-                                                            ...prev, 
+                                                        setFormData((prev) => ({
+                                                            ...prev,
                                                             videoType: value,
-                                                            videoTypeId: selectedType?.videoTypeId || 0
+                                                            videoTypeId: selectedType?.videoTypeId || 0,
                                                         }));
                                                         setValue('videoType', value);
                                                     }}
@@ -441,7 +430,7 @@ const ComponentsStandardVideoList = () => {
                                                         const selectedDate = selectedDates[0] || new Date();
                                                         setFormData((prev) => ({
                                                             ...prev,
-                                                            publishedDate: selectedDate.toISOString()
+                                                            publishedDate: selectedDate.toISOString(),
                                                         }));
                                                     }}
                                                 />
@@ -503,7 +492,6 @@ const ComponentsStandardVideoList = () => {
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={createVideo} type="create" />
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => updateVideo(formData?.videoId || 0)} type="update" />
             <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={deleteVideo} type="delete" />
-
         </div>
     );
 };

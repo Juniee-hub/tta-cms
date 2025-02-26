@@ -16,13 +16,7 @@ interface RegisterProps {
     isEdit?: boolean;
 }
 
-const ComponentsDataRoomRegister = ({
-    isOpen,
-    onClose,
-    onSubmit,
-    initialData,
-    isEdit
-}: RegisterProps) => {
+const ComponentsDataRoomRegister = ({ isOpen, onClose, onSubmit, initialData, isEdit }: RegisterProps) => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
     const [files, setFiles] = useState<File[]>([]);
     const [selectedFileNames, setSelectedFileNames] = useState<string[]>([]);
@@ -30,16 +24,16 @@ const ComponentsDataRoomRegister = ({
     const fileDisplayRef = useRef<HTMLInputElement>(null);
     const [formData, setFormData] = useState<Partial<DataRoomFormType>>({
         ...initialData,
-        files: initialData?.files || undefined
+        files: initialData?.files || undefined,
     });
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     const { getFieldConfigs, generateFormField } = useZodForm(DataRoomFormSchema);
 
     const handleChange = (field: keyof DataRoomFormType) => (value: any) => {
-        setFormData(prev => ({
+        setFormData((prev) => ({
             ...prev,
-            [field]: value
+            [field]: value,
         }));
     };
 
@@ -49,24 +43,24 @@ const ComponentsDataRoomRegister = ({
             const newFiles = Array.from(fileList);
             const updatedFiles = [...files, ...newFiles];
             setFiles(updatedFiles);
-            setSelectedFileNames(prevNames => [...prevNames, ...newFiles.map(file => file.name)]);
-            
-            const fileData = updatedFiles.map(file => ({
+            setSelectedFileNames((prevNames) => [...prevNames, ...newFiles.map((file) => file.name)]);
+
+            const fileData = updatedFiles.map((file) => ({
                 fileName: file.name,
                 fileSize: file.size,
-                file: file
+                file: file,
             }));
 
-            setFormData(prev => ({
+            setFormData((prev) => ({
                 ...prev,
-                files: fileData
+                files: fileData,
             }));
 
             if (fileInputRef.current) {
                 fileInputRef.current.value = '';
             }
 
-            setErrors(prev => {
+            setErrors((prev) => {
                 const { files: _, ...rest } = prev;
                 return rest;
             });
@@ -74,20 +68,20 @@ const ComponentsDataRoomRegister = ({
     };
 
     const handleFileRemove = (index: number) => {
-        setFiles(prevFiles => prevFiles.filter((_, i) => i !== index));
-        setSelectedFileNames(prevNames => prevNames.filter((_, i) => i !== index));
-        
+        setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
+        setSelectedFileNames((prevNames) => prevNames.filter((_, i) => i !== index));
+
         const updatedFileData = files
             .filter((_, i) => i !== index)
-            .map(file => ({
+            .map((file) => ({
                 fileName: file.name,
                 fileSize: file.size,
-                file: file
+                file: file,
             }));
 
-        setFormData(prev => ({
+        setFormData((prev) => ({
             ...prev,
-            files: updatedFileData.length > 0 ? updatedFileData : undefined
+            files: updatedFileData.length > 0 ? updatedFileData : undefined,
         }));
 
         if (fileDisplayRef.current) {
@@ -99,7 +93,7 @@ const ComponentsDataRoomRegister = ({
         additionalProps: {
             content: {
                 type: 'textarea',
-                placeholder: '자료 상세설명을 입력해주세요'
+                placeholder: '자료 상세설명을 입력해주세요',
             },
             files: {
                 type: 'file',
@@ -111,19 +105,19 @@ const ComponentsDataRoomRegister = ({
                 onFileRemove: handleFileRemove,
                 fileInputRef,
                 fileDisplayRef,
-                selectedFileNames
-            }
-        }
+                selectedFileNames,
+            },
+        },
     });
 
     const handleSubmit = async (data: DataRoomFormType) => {
         try {
             const editorContent = (window as any).DEXT5.getBodyValue('content');
-            
+
             const submitData = {
                 ...data,
                 content: editorContent,
-                binaryFiles: files
+                binaryFiles: files,
             };
             await onSubmit(submitData);
             handleReset();
@@ -145,20 +139,20 @@ const ComponentsDataRoomRegister = ({
         }
         setErrors({});
         onClose();
-    }
+    };
 
     const renderFormFields = () => {
         return Object.entries(fieldConfigs).map(([fieldName, config]) => {
             const key = fieldName as keyof DataRoomFormType;
-            
+
             if (key === 'content') {
                 return (
                     <div key={key} className="mb-4 items-start justify-between gap-5 sm:flex md:gap-10">
                         <label className="w-24 shrink-0 pt-2">
                             내용
-                            <span className="text-red-500 ml-1">*</span>
+                            <span className="ml-1 text-red-500">*</span>
                         </label>
-                        <div className="flex grow flex-col max-w-[calc(100%-136px)]">
+                        <div className="flex max-w-[calc(100%-136px)] grow flex-col">
                             <DEXT5Editor
                                 id="content"
                                 name="content"
@@ -170,9 +164,9 @@ const ComponentsDataRoomRegister = ({
                                 }}
                                 onEditorChange={(editor) => {
                                     const content = editor.getBodyValue();
-                                    setFormData(prev => ({
+                                    setFormData((prev) => ({
                                         ...prev,
-                                        content: content
+                                        content: content,
                                     }));
                                     const contentInput = document.querySelector('input[name="content"]') as HTMLInputElement;
                                     if (contentInput) {
@@ -184,30 +178,20 @@ const ComponentsDataRoomRegister = ({
                                     ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
                                 }}
                             />
-                            <input 
-                                type="hidden" 
-                                name="content" 
-                                defaultValue={formData.content || ''} 
-                            />
-                            {errors.content && (
-                                <span className="text-red-500 text-sm mt-1">{errors.content}</span>
-                            )}
+                            <input type="hidden" name="content" defaultValue={formData.content || ''} />
+                            {errors.content && <span className="mt-1 text-sm text-red-500">{errors.content}</span>}
                         </div>
                     </div>
                 );
             }
-            
+
             return (
                 <div key={key}>
                     {generateFormField(
                         fieldName,
                         config,
-                        key === 'files' ? selectedFileNames.join(', ') : (formData[key] || ''),
-                        key === 'files' 
-                            ? handleFileChange 
-                            : (e: any) => handleChange(key)(
-                                e?.target?.value !== undefined ? e.target.value : e
-                            ),
+                        key === 'files' ? selectedFileNames.join(', ') : formData[key] || '',
+                        key === 'files' ? handleFileChange : (e: any) => handleChange(key)(e?.target?.value !== undefined ? e.target.value : e),
                         errors[key],
                         key === 'files' ? handleFileRemove : undefined
                     )}
@@ -219,15 +203,7 @@ const ComponentsDataRoomRegister = ({
     return (
         <Transition appear show={isOpen} as={Fragment}>
             <Dialog as="div" open={isOpen} onClose={handleReset} className="relative z-50">
-                <Transition.Child
-                    as={Fragment}
-                    enter="ease-out duration-300"
-                    enterFrom="opacity-0"
-                    enterTo="opacity-100"
-                    leave="ease-in duration-200"
-                    leaveFrom="opacity-100"
-                    leaveTo="opacity-0"
-                >
+                <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                     <div className="fixed inset-0 bg-[black]/60" />
                 </Transition.Child>
 
@@ -243,24 +219,12 @@ const ComponentsDataRoomRegister = ({
                             leaveTo="opacity-0 scale-95"
                         >
                             <Dialog.Panel className="panel w-full max-w-6xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                <button
-                                    type="button"
-                                    onClick={handleReset}
-                                    className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                >
+                                <button type="button" onClick={handleReset} className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
                                     <IconX />
                                 </button>
-                                <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                    자료실 등록
-                                </div>
-                                <div className="p-5">
-                                    <BaseForm
-                                        schema={DataRoomFormSchema}
-                                        onSubmit={handleSubmit}
-                                        className="space-y-4"
-                                        onError={setErrors}
-                                        fieldConfigs={fieldConfigs}
-                                    >
+                                <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">자료실 등록</div>
+                                <div className="">
+                                    <BaseForm schema={DataRoomFormSchema} onSubmit={handleSubmit} className="space-y-4" onError={setErrors} fieldConfigs={fieldConfigs}>
                                         {renderFormFields()}
                                         <div className="mt-8 flex items-center justify-end gap-2">
                                             <button type="submit" className="btn btn-primary">
@@ -281,4 +245,4 @@ const ComponentsDataRoomRegister = ({
     );
 };
 
-export default ComponentsDataRoomRegister; 
+export default ComponentsDataRoomRegister;

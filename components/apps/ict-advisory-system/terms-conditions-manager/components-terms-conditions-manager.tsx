@@ -8,7 +8,16 @@ import { GetMainManagerContent, GetMainManagerResponse, GetPolicyResponse, Polic
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
-import { CreatePolicyRequest, DeleteMainManagerRequest, DeletePolicyRequest, GetMainManagerRequest, GetMainManagersRequest, GetPoliciesRequest, GetPolicyRequest, UpdatePolicyRequest } from '@/types/advisorySystem/parameters';
+import {
+    CreatePolicyRequest,
+    DeleteMainManagerRequest,
+    DeletePolicyRequest,
+    GetMainManagerRequest,
+    GetMainManagersRequest,
+    GetPoliciesRequest,
+    GetPolicyRequest,
+    UpdatePolicyRequest,
+} from '@/types/advisorySystem/parameters';
 import { TextFilter } from '@/components/common/search/text-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { UnderlineButton } from '@/components/common/datatable/button';
@@ -31,7 +40,7 @@ const defaultFormData: GetPolicyResponse = {
     displayOrder: 0,
     startDate: '',
     endDate: '',
-}
+};
 
 const type_config = [
     { label: '전체', value: '', hidden: true },
@@ -39,40 +48,38 @@ const type_config = [
     { label: '전문가', value: '전문가' },
     { label: '자문신청서', value: '자문신청서' },
     { label: '경비신청서', value: '경비신청서' },
-]
+];
 
 const defaultFilters = {
     type: '',
     startDate: new Date().toISOString(),
     endDate: new Date().toISOString(),
-}
+};
 
-let fixedFilters = defaultFilters
+let fixedFilters = defaultFilters;
 
 const TermsConditionsManagerTab = () => {
-
     let today = new Date();
     let tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
-    tomorrow.setHours(0, 0, 0, 0);  // 시간을 00:00:00으로 설정
+    tomorrow.setHours(0, 0, 0, 0); // 시간을 00:00:00으로 설정
     tomorrow = new Date(tomorrow.getTime() + 9 * 60 * 60 * 1000);
-    
-    const minDate = tomorrow.toISOString()
-    
+
+    const minDate = tomorrow.toISOString();
 
     const { getPolicies, getPolicy, createPolicy, updatePolicy, deletePolicy } = useApiAdvisorySystem();
 
-    const [policiesData, setPoliciesData] = useState<PoliciesContent[]>([])
-    const [totalRecords, setTotalRecords] = useState<number>(0)
+    const [policiesData, setPoliciesData] = useState<PoliciesContent[]>([]);
+    const [totalRecords, setTotalRecords] = useState<number>(0);
 
-    const [pastPoliciesData, setPastPoliciesData] = useState<PoliciesContent[]>([])
-    const [pastTotalRecords, setPastTotalRecords] = useState<number>(0)
+    const [pastPoliciesData, setPastPoliciesData] = useState<PoliciesContent[]>([]);
+    const [pastTotalRecords, setPastTotalRecords] = useState<number>(0);
 
-    const [page, setPage] = useState<number>(1)
-    const [pastPage, setPastPage] = useState<number>(1)
-    const pageSize = 10
+    const [page, setPage] = useState<number>(1);
+    const [pastPage, setPastPage] = useState<number>(1);
+    const pageSize = 10;
 
-    const [filters, setFilters] = useState(defaultFilters)
+    const [filters, setFilters] = useState(defaultFilters);
 
     const [modal, setModal] = useState(false);
     const [isEdit, setIsEdit] = useState(false);
@@ -87,21 +94,20 @@ const TermsConditionsManagerTab = () => {
     const [modalKey, setModalKey] = useState(0);
 
     const handleGetPolicies = async () => {
-
         const request: GetPoliciesRequest = {
             type: fixedFilters.type,
             startDate: fixedFilters.startDate,
             endDate: fixedFilters.endDate,
-        }
+        };
 
         try {
-            const response = await getPolicies(request, page-1, pageSize);
+            const response = await getPolicies(request, page - 1, pageSize);
             setPoliciesData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
             console.error(error);
         }
-    }
+    };
 
     const handleGetPolicy = async (policyId: number) => {
         setIsEdit(true);
@@ -109,7 +115,7 @@ const TermsConditionsManagerTab = () => {
 
         const request: GetPolicyRequest = {
             policyId: policyId,
-        }
+        };
 
         try {
             const response = await getPolicy(request);
@@ -119,7 +125,7 @@ const TermsConditionsManagerTab = () => {
         }
 
         setModal(true);
-    }
+    };
 
     const handleCreatePolicy = async () => {
         const request: CreatePolicyRequest = {
@@ -129,7 +135,7 @@ const TermsConditionsManagerTab = () => {
             displayOrder: formData.displayOrder,
             startDate: formData.startDate,
             endDate: formData.endDate,
-        }
+        };
 
         try {
             const response = await createPolicy(request);
@@ -137,7 +143,7 @@ const TermsConditionsManagerTab = () => {
         } catch (error) {
             console.error(error);
         }
-    }
+    };
 
     const handleUpdatePolicy = async () => {
         const request: UpdatePolicyRequest = {
@@ -148,35 +154,34 @@ const TermsConditionsManagerTab = () => {
             displayOrder: formData.displayOrder,
             startDate: formData.startDate,
             endDate: formData.endDate,
-        }
+        };
 
         try {
             const response = await updatePolicy(request);
         } catch (error) {
             console.error(error);
         }
-    }
+    };
 
     const handleDeletePolicy = async () => {
         const request: DeletePolicyRequest = {
             policyId: formData.policyId,
-        }
+        };
 
         try {
             const response = await deletePolicy(request);
         } catch (error) {
             console.error(error);
         }
-    }
-
+    };
 
     const handleCloseModal = () => {
-        setModal(false)
-        setFormData(defaultFormData)
+        setModal(false);
+        setFormData(defaultFormData);
         setIsEdit(false);
         setPastPoliciesData([]);
         setPastTotalRecords(0);
-    }
+    };
 
     const handleCreate = () => {
         console.log('create');
@@ -184,8 +189,8 @@ const TermsConditionsManagerTab = () => {
         setIsCreateModalOpen(false);
         handleCreatePolicy();
         handleCloseModal();
-    }
-    
+    };
+
     const handleEditBanner = () => {
         console.log('edit');
         handleEditorChange();
@@ -193,7 +198,7 @@ const TermsConditionsManagerTab = () => {
         handleUpdatePolicy();
         handleCloseModal();
         setSelectedPolicyId(0);
-    }
+    };
 
     const handleDeleteBanner = () => {
         console.log('delete');
@@ -201,7 +206,7 @@ const TermsConditionsManagerTab = () => {
         handleDeletePolicy();
         handleCloseModal();
         setSelectedPolicyId(0);
-    }
+    };
 
     const handleInputChange = (e: any) => {
         const { id, value } = e.target;
@@ -225,36 +230,36 @@ const TermsConditionsManagerTab = () => {
 
         if (type === 'startDate') {
             if (newDate < today) {
-                setFormData(prev => ({
+                setFormData((prev) => ({
                     ...prev,
-                    startDate: today.toISOString()
+                    startDate: today.toISOString(),
                 }));
                 return;
             }
 
             if (formData.endDate && new Date(value) > new Date(formData.endDate)) {
-                setFormData(prev => ({
+                setFormData((prev) => ({
                     ...prev,
                     startDate: value,
-                    endDate: value
+                    endDate: value,
                 }));
             } else {
-                setFormData(prev => ({
+                setFormData((prev) => ({
                     ...prev,
-                    startDate: value
+                    startDate: value,
                 }));
             }
         } else {
             if (formData.startDate && new Date(value) < new Date(formData.startDate)) {
-                setFormData(prev => ({
+                setFormData((prev) => ({
                     ...prev,
                     startDate: value,
-                    endDate: value
+                    endDate: value,
                 }));
             } else {
-                setFormData(prev => ({
+                setFormData((prev) => ({
                     ...prev,
-                    endDate: value
+                    endDate: value,
                 }));
             }
         }
@@ -268,52 +273,46 @@ const TermsConditionsManagerTab = () => {
         handleGetPolicies();
     }, [fixedFilters.type]);
 
-
     const handleGetPoliciesForPastVersion = async () => {
-
         const request: GetPoliciesRequest = {
             type: formData.type,
             startDate: '',
             endDate: '',
-        }
+        };
 
         try {
-            const response = await getPolicies(request, pastPage-1, pageSize);
+            const response = await getPolicies(request, pastPage - 1, pageSize);
             setPastPoliciesData(response.content);
             setPastTotalRecords(response.totalElements);
         } catch (error) {
             console.error(error);
         }
-    }
-    
-    const handleGetPolicyForPastVersion = async (policyId: number) => {
+    };
 
+    const handleGetPolicyForPastVersion = async (policyId: number) => {
         let today = new Date();
         let tomorrow = new Date(today);
         tomorrow.setDate(tomorrow.getDate() + 1);
-        tomorrow.setHours(0, 0, 0, 0);  // 시간을 00:00:00으로 설정
+        tomorrow.setHours(0, 0, 0, 0); // 시간을 00:00:00으로 설정
         tomorrow = new Date(tomorrow.getTime() + 9 * 60 * 60 * 1000);
-        
+
         const request: GetPolicyRequest = {
             policyId: policyId,
-        }
-        
+        };
+
         try {
             const response = await getPolicy(request);
-            setFormData((prev) => (
-                { 
-                    ...prev, 
-                    ...response,
-                    startDate: tomorrow.toISOString(),
-                    endDate: "9999-12-31T00:00:00"
-                }));
-
-            
+            setFormData((prev) => ({
+                ...prev,
+                ...response,
+                startDate: tomorrow.toISOString(),
+                endDate: '9999-12-31T00:00:00',
+            }));
         } catch (error) {
             console.error(error);
         }
-        setModalKey(prev => prev + 1);
-    }
+        setModalKey((prev) => prev + 1);
+    };
 
     useEffect(() => {
         if (modal) {
@@ -345,7 +344,6 @@ const TermsConditionsManagerTab = () => {
         handleGetPolicies();
     };
 
-
     const columns = [
         {
             accessor: 'rowNum',
@@ -371,8 +369,8 @@ const TermsConditionsManagerTab = () => {
             width: 150,
             textAlign: 'center',
             render: (record) => (
-                <div className="flex justify-left">
-                    <UnderlineButton onClick={() => handleGetPolicy(record.policyId)} text={record.title}/>
+                <div className="justify-left flex">
+                    <UnderlineButton onClick={() => handleGetPolicy(record.policyId)} text={record.title} />
                 </div>
             ),
         },
@@ -387,7 +385,7 @@ const TermsConditionsManagerTab = () => {
                 </div>
             ),
         },
-    ] as DataTableColumn<PoliciesContent>[]
+    ] as DataTableColumn<PoliciesContent>[];
 
     const PastVersion_columns = [
         {
@@ -413,11 +411,7 @@ const TermsConditionsManagerTab = () => {
             title: '이용약관명',
             width: 150,
             textAlign: 'center',
-            render: (record) => (
-                <div className="flex justify-left">
-                    {record.title}
-                </div>
-            ),
+            render: (record) => <div className="justify-left flex">{record.title}</div>,
         },
         {
             accessor: 'displayPeriod',
@@ -426,7 +420,7 @@ const TermsConditionsManagerTab = () => {
             textAlign: 'center',
             render: (record) => (
                 <div className="text-center">
-                    {record.startDate ? record.startDate.split('T')[0] : ''} ~ {record.endDate ? record.endDate.split('T')[0] : ''  }
+                    {record.startDate ? record.startDate.split('T')[0] : ''} ~ {record.endDate ? record.endDate.split('T')[0] : ''}
                 </div>
             ),
         },
@@ -442,17 +436,13 @@ const TermsConditionsManagerTab = () => {
                     </button>
                 </div>
             ),
-        }
-    ] as DataTableColumn<PoliciesContent>[]
+        },
+    ] as DataTableColumn<PoliciesContent>[];
 
     return (
         <div className="panel mt-6">
             <>
-                <SearchFilter
-                    onSearch={handleSearch}
-                    onReset={resetFilters}
-                    initialFilters={defaultFilters}
-                >
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <ButtonFilter
                         label="구분"
                         value={filters.type}
@@ -465,7 +455,7 @@ const TermsConditionsManagerTab = () => {
                             fixedFilters.type = value;
                         }}
                     />
-                    
+
                     <DatePickerPeriodFilter
                         label="표출 기간"
                         startDate={filters.startDate}
@@ -475,17 +465,14 @@ const TermsConditionsManagerTab = () => {
                     />
                 </SearchFilter>
 
-
-                <RegisterButton onClick={() => { setModal(true); console.log(pastPoliciesData);}} />
-
-                <DataTableWrapper
-                    columns={columns}
-                    data={policiesData}
-                    totalRecords={totalRecords}
-                    pageSize={pageSize}
-                    page={page}
-                    onPageChange={setPage}
+                <RegisterButton
+                    onClick={() => {
+                        setModal(true);
+                        console.log(pastPoliciesData);
+                    }}
                 />
+
+                <DataTableWrapper columns={columns} data={policiesData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog as="div" open={modal} onClose={handleCloseModal}>
@@ -500,22 +487,18 @@ const TermsConditionsManagerTab = () => {
                         >
                             <div className="fixed inset-0" />
                         </Transition.Child>
-                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                                <div className="flex min-h-screen items-center justify-center px-4">
-                                    <Transition.Child
-                                        as={Fragment}
-                                        enter="ease-out duration-300"
-                                        enterFrom="opacity-0 scale-95"
-                                        enterTo="opacity-100 scale-100"
-                                        leave="ease-in duration-200"
-                                        leaveFrom="opacity-100 scale-100"
-                                        leaveTo="opacity-0 scale-95"
-                                    >
-                                    <Dialog.Panel 
-                                        key={modalKey} 
-                                        as="div" 
-                                        className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark"
-                                    >
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <button
                                             type="button"
                                             onClick={handleCloseModal}
@@ -524,15 +507,8 @@ const TermsConditionsManagerTab = () => {
                                             <IconX />
                                         </button>
 
-                                        <div className="p-5">
-                                            <FormField.Select
-                                                label="구분값"
-                                                name="type"
-                                                options={type_config}
-                                                onChange={handleSelectChange}
-                                                value={formData.type}
-                                                required
-                                            />
+                                        <div className="">
+                                            <FormField.Select label="구분값" name="type" options={type_config} onChange={handleSelectChange} value={formData.type} required />
 
                                             <FormField.Input
                                                 label="표출 순서"
@@ -569,12 +545,12 @@ const TermsConditionsManagerTab = () => {
                                                 id="content"
                                                 value={formData.content}
                                                 editorConfig={{
-                                                    id: "content",
+                                                    id: 'content',
                                                     initData: formData.content,
                                                     config: {
                                                         HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
                                                         ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL || '',
-                                                    }
+                                                    },
                                                 }}
                                             />
 
@@ -588,7 +564,7 @@ const TermsConditionsManagerTab = () => {
                                                         }}
                                                     />
                                                 )}
-                                                
+
                                                 {isEdit && (
                                                     <UpdateFormButton
                                                         type="button"
@@ -610,13 +586,8 @@ const TermsConditionsManagerTab = () => {
                                                     />
                                                 )}
 
-                                                <ListFormButton
-                                                    type="button"
-                                                    text="목록"
-                                                    onClick={() => setModal(false)}
-                                                />
+                                                <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
                                             </div>
-
 
                                             <h2 className="mb-4 text-xl font-bold">이전버전 불러오기</h2>
 
@@ -628,7 +599,6 @@ const TermsConditionsManagerTab = () => {
                                                 onPageChange={setPastPage}
                                                 totalRecords={pastTotalRecords}
                                             />
-
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
@@ -655,8 +625,6 @@ const TermsConditionsManagerTab = () => {
                     }}
                     type="delete"
                 />
-
-                
             </>
         </div>
     );

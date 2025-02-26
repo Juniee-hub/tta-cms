@@ -19,6 +19,7 @@ import ChangeFile from './components-tab2/change-file';
 import HierarchyLevels from './components-tab2/classify-setting';
 import ModifierData from './components-tab2/modifier-data';
 import { ManageData, useDateTable } from './makeDataTab2';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
 
 interface ManageDataWithId extends ManageData {
     id: string;
@@ -594,7 +595,7 @@ const ComponentsTab2 = () => {
                                         </option>
                                     ))}
                                 </select>
-                                {errors.techDivId && <span className="mt-1 text-sm text-red-500">{errors.techDivId}</span>}
+                                {errors.techDivId && <ErrorMessage message={errors.techDivId} />}
                             </div>
                         );
                     }
@@ -669,7 +670,7 @@ const ComponentsTab2 = () => {
                                                 readOnly
                                                 className={`block w-full rounded border px-2 py-1 text-center ${errors.csvfile ? 'border-red-500' : ''}`}
                                             />
-                                            {errors.csvfile && <span className="mt-1 text-sm text-red-500">{errors.csvfile}</span>}
+                                            {errors.csvfile && <ErrorMessage message={errors.csvfile} />}
                                         </div>
                                         <input ref={fileInputRef} id="fileInput" type="file" accept=".csv" onChange={handleFileSelect} className="hidden" />
                                         <Button
@@ -748,7 +749,7 @@ const ComponentsTab2 = () => {
                             ) : (
                                 <div>
                                     <p className="whitespace-nowrap text-gray-500">파일을 첨부해주세요</p>
-                                    {errors.iconfile && <span className="mt-1 text-sm text-red-500">{errors.iconfile}</span>}
+                                    {errors.iconfile && <ErrorMessage message={errors.iconfile} />}
                                 </div>
                             )}
 

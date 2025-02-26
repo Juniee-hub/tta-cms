@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { IconPdf, IconX, IconFile, IconFileSpreadsheet, IconPhoto } from '@tabler/icons-react';
+import ErrorMessage from './ErrorMessage';
 
 interface FileAttachmentFormProps {
     files: any[];
@@ -98,7 +99,7 @@ const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, handleSetFil
                             className={`form-input rounded-md ${!readOnly ? 'rounded-l-none' : ''}`}
                         />
                     </div>
-                    {files.length === 0 && <span className="mt-1 text-sm text-red-500">{error}</span>}
+                    {files.length === 0 && <ErrorMessage message={error} />}
                 </div>
             </div>
             <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">

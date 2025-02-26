@@ -4,6 +4,7 @@ import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } 
 import { UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
@@ -476,7 +477,7 @@ const TTAStaffManagerListTable = () => {
                                         leaveFrom="opacity-100 scale-100"
                                         leaveTo="opacity-0 scale-95"
                                     >
-                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                             <div className="flex items-center justify-center py-12 dark:bg-[#121c2c]">
                                                 <h5 className="text-center text-lg font-bold">
                                                     TTA 직원 검색 모달 <br />
@@ -554,7 +555,7 @@ const TTAStaffManagerListTable = () => {
                                             <IconX />
                                         </button>
                                         <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">TTA 직원 삭제</div>
-                                        <div className="p-5">
+                                        <div className="">
                                             <p>{`해당 '${loginId}'의 아이디를 직원에서 삭제하시겠습니까?`}</p>
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <DeleteFormButton type="button" onClick={handleDeleteUser} text="삭제" />
@@ -600,7 +601,7 @@ const TTAStaffManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <div>
                                             <div className="grid grid-cols-5 gap-px bg-gray-200">
                                                 <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">회원 ID</div>
@@ -646,7 +647,7 @@ const TTAStaffManagerListTable = () => {
                                                         onChange={(e) => setFormData((prev) => ({ ...prev, department: e.target.value }))}
                                                         onBlur={(e) => setFormData((prev) => ({ ...prev, department: e.target.value }))}
                                                     />
-                                                    {errors && <span className="mt-1 text-sm text-red-500">{errors.department}</span>}
+                                                    {errors && <ErrorMessage message={errors.department} />}
                                                 </div>
 
                                                 <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">직위</div>
@@ -659,7 +660,7 @@ const TTAStaffManagerListTable = () => {
                                                         onChange={(e) => setFormData((prev) => ({ ...prev, position: e.target.value }))}
                                                         onBlur={(e) => setFormData((prev) => ({ ...prev, position: e.target.value }))}
                                                     />
-                                                    {errors && <span className="mt-1 text-sm text-red-500">{errors.position}</span>}
+                                                    {errors && <ErrorMessage message={errors.position} />}
                                                 </div>
                                             </div>
                                             <div className="mt-4 flex justify-end gap-2">
@@ -682,19 +683,19 @@ const TTAStaffManagerListTable = () => {
                     </Dialog>
                 </Transition>
             </>
-            
+
             {/* 수정 확인 모달 */}
             <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateUser} type="update" />
 
             {/* 삭제 확인 모달 */}
-            <CheckModal 
-                isOpen={isDeleteModalOpen} 
-                onClose={() => setIsDeleteModalOpen(false)} 
-                onConfirm={handleDeleteUser} 
-                type="delete" 
+            <CheckModal
+                isOpen={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={handleDeleteUser}
+                type="delete"
                 message={
                     <>
-                      해당 <strong>{loginId}</strong>의 아이디를 직원에서 삭제하시겠습니까?
+                        해당 <strong>{loginId}</strong>의 아이디를 직원에서 삭제하시겠습니까?
                     </>
                 }
             />

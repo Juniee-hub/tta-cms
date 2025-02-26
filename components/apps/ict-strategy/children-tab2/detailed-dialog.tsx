@@ -44,7 +44,7 @@ const DetailedDialog = ({ showDetailed, setShowDetailed, standardItems, setStand
                                     <IconX />
                                 </button>
                                 <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">로드맵 전략맵 키워드 연결 상세</div>
-                                <div className="p-5">
+                                <div className="">
                                     <form>
                                         <div className="mb-4">
                                             <div className="flex items-center gap-5">

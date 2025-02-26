@@ -443,7 +443,7 @@ const MainBannerListTable = () => {
         {
             accessor: 'updatedDate',
             title: '등록일',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
         },
@@ -523,16 +523,14 @@ const MainBannerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-8">
-                                    <button
-                                        type="button"
-                                        onClick={handleCloseModal}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                    >
-                                        <IconX />
-                                    </button>
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
+                                    <div className="flex w-full justify-end">
+                                        <button type="button" onClick={handleCloseModal} className=" text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
+                                            <IconX />
+                                        </button>
+                                    </div>
 
-                                    <div className="p-4 md:p-5">
+                                    <div className="pr-4 pt-4">
                                         <form onSubmit={onSubmit}>
                                             <FormField.Select
                                                 label="배너그룹"
@@ -618,7 +616,7 @@ const MainBannerListTable = () => {
                                             </div>
 
                                             <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-start sm:gap-5 md:gap-10">
-                                                <label htmlFor="image" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
+                                                <label htmlFor="image" className="w-full shrink-0 text-left sm:w-24">
                                                     이미지
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>

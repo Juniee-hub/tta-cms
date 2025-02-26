@@ -49,7 +49,7 @@ const rowData2 = [
 
 const defaultFilters = {
     title: '',
-}
+};
 
 let fixedFilters = defaultFilters;
 
@@ -248,7 +248,7 @@ const CodeManagerListTable = () => {
             textAlign: 'center',
             width: 200,
             render: (record) => (
-                <div className="flex justify-center break-words whitespace-normal text-left">
+                <div className="flex justify-center whitespace-normal break-words text-left">
                     <button
                         onClick={() => {
                             setModal2(true);
@@ -267,11 +267,7 @@ const CodeManagerListTable = () => {
             width: 200,
             textAlign: 'center',
             hidden: hideCols.includes('classifycode_desc'),
-            render: (record) => (
-                <div className="break-words whitespace-normal text-left">
-                    {record.classifycode_desc}
-                </div>
-            ),
+            render: (record) => <div className="whitespace-normal break-words text-left">{record.classifycode_desc}</div>,
         },
         {
             accessor: 'manage',
@@ -349,11 +345,7 @@ const CodeManagerListTable = () => {
     return (
         <div className="panel mt-6">
             <>
-                <SearchFilter
-                    onSearch={handleSearch}
-                    onReset={resetFilters}
-                    initialFilters={defaultFilters}
-                >
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <TextFilter
                         label="분류코드명"
                         value={filters.title}
@@ -365,15 +357,7 @@ const CodeManagerListTable = () => {
 
                 <RegisterButton onClick={() => setModal3(true)} />
 
-                <DataTableWrapper
-                    data={recordsData}
-                    columns={main_columns}
-                    paginationBool={true}
-                    totalRecords={initialRecords.length}
-                    page={page}
-                    pageSize={pageSize}
-                    onPageChange={setPage}
-                />
+                <DataTableWrapper data={recordsData} columns={main_columns} paginationBool={true} totalRecords={initialRecords.length} page={page} pageSize={pageSize} onPageChange={setPage} />
 
                 <Transition appear show={modal3} as={Fragment}>
                     <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
@@ -399,7 +383,7 @@ const CodeManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <div>
                                             <div className="grid grid-cols-5 gap-px bg-gray-200">
                                                 <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">공통코드ID</div>
@@ -472,7 +456,7 @@ const CodeManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-10 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-10 text-black dark:text-white-dark">
                                         <div>
                                             <button
                                                 type="button"
@@ -527,16 +511,10 @@ const CodeManagerListTable = () => {
 
                                                     <div className="w-full">
                                                         <div className="flex">
-                                                            <input
-                                                                type="text"
-                                                                className="form-input rounded-md"
-                                                                placeholder="검색어 입력"
-                                                                value={search}
-                                                                onChange={(e) => setSearch(e.target.value)}
-                                                            />
+                                                            <input type="text" className="form-input rounded-md" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-                                                            <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md">
-                                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <button type="button" className="btn btn-outline-primary text-nowrap rounded-md bg-blue-500 text-white">
+                                                                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                                                 </svg>
                                                                 검색
@@ -557,7 +535,15 @@ const CodeManagerListTable = () => {
                                                     <span>등록</span>
                                                 </button>
                                             </div>
-                                            <DataTableWrapper data={recordsData2} columns={sub_columns} paginationBool={true} totalRecords={initialRecords.length} page={page} pageSize={pageSize} onPageChange={setPage} />
+                                            <DataTableWrapper
+                                                data={recordsData2}
+                                                columns={sub_columns}
+                                                paginationBool={true}
+                                                totalRecords={initialRecords.length}
+                                                page={page}
+                                                pageSize={pageSize}
+                                                onPageChange={setPage}
+                                            />
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
@@ -589,7 +575,7 @@ const CodeManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <div>
                                             <div className="grid grid-cols-5 gap-px bg-gray-200">
                                                 <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">공통코드</div>
@@ -661,24 +647,9 @@ const CodeManagerListTable = () => {
             </>
 
             {/* 확인 모달들 */}
-            <CheckModal 
-                isOpen={isCreateModalOpen} 
-                onClose={() => setIsCreateModalOpen(false)} 
-                onConfirm={handleCreate} 
-                type="create" 
-            />
-            <CheckModal 
-                isOpen={isUpdateModalOpen} 
-                onClose={() => setIsUpdateModalOpen(false)} 
-                onConfirm={handleUpdate} 
-                type="update" 
-            />
-            <CheckModal 
-                isOpen={isDeleteModalOpen} 
-                onClose={() => setIsDeleteModalOpen(false)} 
-                onConfirm={handleDelete} 
-                type="delete" 
-            />
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdate} type="update" />
+            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDelete} type="delete" />
         </div>
     );
 };

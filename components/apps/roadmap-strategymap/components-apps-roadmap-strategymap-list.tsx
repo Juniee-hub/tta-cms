@@ -547,7 +547,7 @@ const RoadmapStrategyMapList = () => {
                                         <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
                                             {isEdit ? '로드맵/전략맵 상위 수정' : '활용맵 상위 등록'}
                                         </div>
-                                        <div className="p-5">
+                                        <div className="">
                                             <form onSubmit={onSubmit}>
                                                 <FormField.Input label="버전" id="version" value={formData.version} required readOnly />
 
