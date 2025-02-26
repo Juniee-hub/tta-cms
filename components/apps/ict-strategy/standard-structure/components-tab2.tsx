@@ -118,6 +118,17 @@ const ComponentsTab2 = () => {
     const [techDivName, setTechDivName] = useState<string>('');
     const [errors, setErrors] = useState<Record<string, string>>({});
 
+    // rowNum을 추적하기 위한 state 추가
+    const [lastRowNum, setLastRowNum] = useState(0);
+
+    // 컴포넌트 마운트 시 현재 데이터의 최대 rowNum을 설정
+    useEffect(() => {
+        if (data.length > 0) {
+            const maxRowNum = Math.max(...data.map(row => Number(row.id) || 0));
+            setLastRowNum(maxRowNum);
+        }
+    }, [data]);
+
     const loadKeywordLinks = async (page=currentPage, pageSize=itemsPerPage, 
         Fieldtype=fieldtype, Typetype=typetype, Searchtype=searchtype, Search=search) => {
         
@@ -356,9 +367,11 @@ const ComponentsTab2 = () => {
         const day = String(today.getDate()).padStart(2, '0');
         const currentDate = `${year}-${month}-${day}`;
 
-        const newRowId = generateUUID();
+        const newRowNum = lastRowNum + 1;
+        setLastRowNum(newRowNum);
+
         const newRow = {
-            id: newRowId,
+            id: String(newRowNum), // UUID 대신 rowNum 사용
             modelId: 0,
             techDivId: 0,
             techDivName: '',
@@ -373,8 +386,8 @@ const ComponentsTab2 = () => {
             actions: false
         };
 
-        setData((prevData) => [...prevData, newRow]);
-        setNewRowIds((prev) => [...prev, newRowId]);
+        setData(prevData => [...prevData, newRow]);
+        setNewRowIds(prev => [...prev, String(newRowNum)]);
     };
 
     const handleCreateModel = async (row: ManageDataWithId) => {
@@ -400,10 +413,9 @@ const ComponentsTab2 = () => {
     };
 
     const handleCancelNewRow = (rowId: string) => {
-        // 데이터에서 해당 행 제거
         setData(prevData => prevData.filter(row => row.id !== rowId));
-        // 새로운 행 ID 목록에서 제거
         setNewRowIds(prev => prev.filter(id => id !== rowId));
+        setLastRowNum(prev => prev - 1); // rowNum 감소
     };
 
     const handleDeleteRow = async (rowId: string) => {
@@ -434,7 +446,7 @@ const ComponentsTab2 = () => {
             } catch (error) {
                 console.error('Failed to update color:', error);
             }
-        } 
+        }
     };
 
     const handleBackCurrent = () => {
@@ -872,6 +884,30 @@ const ComponentsTab2 = () => {
             console.error('Failed to update display order:', error);
         }
     };
+
+    // 초기 데이터 로드를 위한 useEffect 추가
+    useEffect(() => {
+        const loadInitialData = async () => {
+            const response = await getModels({upCodeId: 112});
+            const formattedData = response.map(item => ({
+                id: generateUUID(),
+                modelId: item.modelId,
+                techDivId: item.techDivId,
+                techDivName: item.techDivName || '',
+                fileName: item.fileName,
+                filePath: item.filePath || '',
+                csvUpdatedDate: item.csvUpdatedDate.split("T")[0],
+                iconName: item.iconName,
+                iconPath: item.iconPath || '',
+                displayOrder: item.displayOrder,
+                color: item.color,
+                activeFlag: item.activeFlag,
+                actions: true,
+            }));
+            setData(formattedData);
+        };
+        loadInitialData();
+    }, []);
 
     return (
         <>

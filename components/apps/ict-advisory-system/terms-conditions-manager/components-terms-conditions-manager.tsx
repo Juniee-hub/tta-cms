@@ -1,252 +1,494 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
 import IconX from '@/components/icon/icon-x';
-import { IRootState } from '@/store';
-import { Dialog, Transition } from '@headlessui/react';
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { Fragment, ReactNode, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 
-interface TableRecord {
-    number: string;
-    termsName: string;
-    termsContents: string;
-    registrationDate: string;
+import { Fragment, useEffect, useState } from 'react';
+import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { GetMainManagerContent, GetMainManagerResponse, GetPolicyResponse, PoliciesContent } from '@/types/advisorySystem/types';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import { Dialog, Transition } from '@headlessui/react';
+import { DataTableColumn } from 'mantine-datatable';
+import { CreatePolicyRequest, DeleteMainManagerRequest, DeletePolicyRequest, GetMainManagerRequest, GetMainManagersRequest, GetPoliciesRequest, GetPolicyRequest, UpdatePolicyRequest } from '@/types/advisorySystem/parameters';
+import { TextFilter } from '@/components/common/search/text-filter';
+import SearchFilter from '@/components/common/search/search-form';
+import { UnderlineButton } from '@/components/common/datatable/button';
+import { FormField } from '@/components/common/form/FormField';
+import FileAttachmentForm from '@/components/common/form/FileAttachmentForm';
+
+import RegisterButton from '@/components/common/datatable/register-button';
+import { CreateFormButton, UpdateFormButton, ListFormButton, DeleteFormButton } from '@/components/common/button/form';
+import CheckModal from '@/components/common/modal/check-modal';
+import { ButtonFilter } from '@/components/common/search/button-filter';
+import { DatePickerPeriodFilter } from '@/components/common/search/datepicker-filter';
+
+import { DEXT5Editor } from 'dext5editor-react';
+
+const defaultFormData: GetPolicyResponse = {
+    policyId: 0,
+    title: '',
+    content: '',
+    type: '',
+    displayOrder: 0,
+    startDate: '',
+    endDate: '',
 }
 
-const rowData = [
-    {
-        number: "번호",
-        termsName: "이용약관명",
-        termsContents: "이용약관내용",
-        registrationDate: "등록일자",
-    },
-    {
-        number: "번호",
-        termsName: "이용약관명",
-        termsContents: "이용약관내용",
-        registrationDate: "등록일자",
-    }, {
-        number: "번호",
-        termsName: "이용약관명",
-        termsContents: "이용약관내용",
-        registrationDate: "등록일자",
-    }, {
-        number: "번호",
-        termsName: "이용약관명",
-        termsContents: "이용약관내용",
-        registrationDate: "등록일자",
-    }, {
-        number: "번호",
-        termsName: "이용약관명",
-        termsContents: "이용약관내용",
-        registrationDate: "등록일자",
-    }, {
-        number: "번호",
-        termsName: "이용약관명",
-        termsContents: "이용약관내용",
-        registrationDate: "등록일자",
-    }, {
-        number: "번호",
-        termsName: "이용약관명",
-        termsContents: "이용약관내용",
-        registrationDate: "등록일자",
-    }, {
-        number: "번호",
-        termsName: "이용약관명",
-        termsContents: "이용약관내용",
-        registrationDate: "등록일자",
-    }, {
-        number: "번호",
-        termsName: "이용약관명",
-        termsContents: "이용약관내용",
-        registrationDate: "등록일자",
-    },
-];
+const type_config = [
+    { label: '전체', value: '', hidden: true },
+    { label: '기업', value: '기업' },
+    { label: '전문가', value: '전문가' },
+    { label: '자문신청서', value: '자문신청서' },
+    { label: '경비신청서', value: '경비신청서' },
+]
 
-const TermsConditionsManagerListTable = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
+const defaultFilters = {
+    type: '',
+    startDate: new Date().toISOString(),
+    endDate: new Date().toISOString(),
+}
 
-    // show/hide
-    const [page, setPage] = useState(1);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
-    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-    const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'number'));
-    const [recordsData, setRecordsData] = useState(initialRecords);
-    const [search, setSearch] = useState('');
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'no',
-        direction: 'asc',
-    });
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
+let fixedFilters = defaultFilters
+
+const TermsConditionsManagerTab = () => {
+
+    let today = new Date();
+    let tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(0, 0, 0, 0);  // 시간을 00:00:00으로 설정
+    tomorrow = new Date(tomorrow.getTime() + 9 * 60 * 60 * 1000);
+    
+    const minDate = tomorrow.toISOString()
+    
+
+    const { getPolicies, getPolicy, createPolicy, updatePolicy, deletePolicy } = useApiAdvisorySystem();
+
+    const [policiesData, setPoliciesData] = useState<PoliciesContent[]>([])
+    const [totalRecords, setTotalRecords] = useState<number>(0)
+
+    const [pastPoliciesData, setPastPoliciesData] = useState<PoliciesContent[]>([])
+    const [pastTotalRecords, setPastTotalRecords] = useState<number>(0)
+
+    const [page, setPage] = useState<number>(1)
+    const [pastPage, setPastPage] = useState<number>(1)
+    const pageSize = 10
+
+    const [filters, setFilters] = useState(defaultFilters)
+
     const [modal, setModal] = useState(false);
-    const [selectedCompany, setSelectedCompany] = useState<TableRecord | null>(null);
-    const [isReadOnly, setIsReadOnly] = useState(true);
+    const [isEdit, setIsEdit] = useState(false);
+    const [formData, setFormData] = useState<GetPolicyResponse>(defaultFormData);
 
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+    const [selectedPolicyId, setSelectedPolicyId] = useState<number>(0);
+
+    const [modalKey, setModalKey] = useState(0);
+
+    const handleGetPolicies = async () => {
+
+        const request: GetPoliciesRequest = {
+            type: fixedFilters.type,
+            startDate: fixedFilters.startDate,
+            endDate: fixedFilters.endDate,
+        }
+
+        try {
+            const response = await getPolicies(request, page-1, pageSize);
+            setPoliciesData(response.content);
+            setTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    const handleGetPolicy = async (policyId: number) => {
+        setIsEdit(true);
+        setSelectedPolicyId(policyId);
+
+        const request: GetPolicyRequest = {
+            policyId: policyId,
+        }
+
+        try {
+            const response = await getPolicy(request);
+            setFormData(response);
+        } catch (error) {
+            console.error(error);
+        }
+
+        setModal(true);
+    }
+
+    const handleCreatePolicy = async () => {
+        const request: CreatePolicyRequest = {
+            title: formData.title,
+            content: formData.content,
+            type: formData.type,
+            displayOrder: formData.displayOrder,
+            startDate: formData.startDate,
+            endDate: formData.endDate,
+        }
+
+        try {
+            const response = await createPolicy(request);
+            setFormData(response);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    const handleUpdatePolicy = async () => {
+        const request: UpdatePolicyRequest = {
+            policyId: formData.policyId,
+            title: formData.title,
+            content: formData.content,
+            type: formData.type,
+            displayOrder: formData.displayOrder,
+            startDate: formData.startDate,
+            endDate: formData.endDate,
+        }
+
+        try {
+            const response = await updatePolicy(request);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    const handleDeletePolicy = async () => {
+        const request: DeletePolicyRequest = {
+            policyId: formData.policyId,
+        }
+
+        try {
+            const response = await deletePolicy(request);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+
+    const handleCloseModal = () => {
+        setModal(false)
+        setFormData(defaultFormData)
+        setIsEdit(false);
+        setPastPoliciesData([]);
+        setPastTotalRecords(0);
+    }
+
+    const handleCreate = () => {
+        console.log('create');
+        handleEditorChange();
+        setIsCreateModalOpen(false);
+        handleCreatePolicy();
+        handleCloseModal();
+    }
+    
+    const handleEditBanner = () => {
+        console.log('edit');
+        handleEditorChange();
+        setIsUpdateModalOpen(false);
+        handleUpdatePolicy();
+        handleCloseModal();
+        setSelectedPolicyId(0);
+    }
+
+    const handleDeleteBanner = () => {
+        console.log('delete');
+        setIsDeleteModalOpen(false);
+        handleDeletePolicy();
+        handleCloseModal();
+        setSelectedPolicyId(0);
+    }
+
+    const handleInputChange = (e: any) => {
+        const { id, value } = e.target;
+        setFormData((prev) => ({ ...prev, [id]: value }));
+    };
+
+    const handleSelectChange = (value: string) => {
+        setFormData((prev) => ({ ...prev, type: value }));
+    };
+
+    const handleEditorChange = () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+        console.log(formData.content);
+    };
+
+    const handleDateChange = (type: 'startDate' | 'endDate', value: string) => {
+        const newDate = new Date(value);
+        const today = new Date(new Date().getTime() + 9 * 60 * 60 * 1000);
+        today.setHours(0, 0, 0, 0);
+
+        if (type === 'startDate') {
+            if (newDate < today) {
+                setFormData(prev => ({
+                    ...prev,
+                    startDate: today.toISOString()
+                }));
+                return;
+            }
+
+            if (formData.endDate && new Date(value) > new Date(formData.endDate)) {
+                setFormData(prev => ({
+                    ...prev,
+                    startDate: value,
+                    endDate: value
+                }));
+            } else {
+                setFormData(prev => ({
+                    ...prev,
+                    startDate: value
+                }));
+            }
         } else {
-            setHideCols([...hideCols, col]);
+            if (formData.startDate && new Date(value) < new Date(formData.startDate)) {
+                setFormData(prev => ({
+                    ...prev,
+                    startDate: value,
+                    endDate: value
+                }));
+            } else {
+                setFormData(prev => ({
+                    ...prev,
+                    endDate: value
+                }));
+            }
         }
     };
 
-    const handleRegisterClick = () => {
-        setSelectedCompany(null);
-        setIsReadOnly(false);
-        setModal(true);
+    useEffect(() => {
+        handleGetPolicies();
+    }, [page]);
+
+    useEffect(() => {
+        handleGetPolicies();
+    }, [fixedFilters.type]);
+
+
+    const handleGetPoliciesForPastVersion = async () => {
+
+        const request: GetPoliciesRequest = {
+            type: formData.type,
+            startDate: '',
+            endDate: '',
+        }
+
+        try {
+            const response = await getPolicies(request, pastPage-1, pageSize);
+            setPastPoliciesData(response.content);
+            setPastTotalRecords(response.totalElements);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+    
+    const handleGetPolicyForPastVersion = async (policyId: number) => {
+
+        let today = new Date();
+        let tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        tomorrow.setHours(0, 0, 0, 0);  // 시간을 00:00:00으로 설정
+        tomorrow = new Date(tomorrow.getTime() + 9 * 60 * 60 * 1000);
+        
+        const request: GetPolicyRequest = {
+            policyId: policyId,
+        }
+        
+        try {
+            const response = await getPolicy(request);
+            setFormData((prev) => (
+                { 
+                    ...prev, 
+                    ...response,
+                    startDate: tomorrow.toISOString(),
+                    endDate: "9999-12-31T00:00:00"
+                }));
+
+            
+        } catch (error) {
+            console.error(error);
+        }
+        setModalKey(prev => prev + 1);
+    }
+
+    useEffect(() => {
+        if (modal) {
+            handleGetPoliciesForPastVersion();
+        }
+    }, [formData.type, modal, pastPage]);
+
+    const handleSearch = () => {
+        fixedFilters = {
+            type: filters.type,
+            startDate: filters.startDate,
+            endDate: filters.endDate,
+        };
+
+        setPage(1);
+        handleGetPolicies();
     };
 
-    const handleRowClick = (rowData) => {
-        setSelectedCompany(rowData);
-        setIsReadOnly(true);
-        setModal(true);
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
     };
 
-    const cols = [
-        { accessor: 'number', title: '번호' },
-        { accessor: 'name', title: '성명' },
-        { accessor: 'id', title: '아이디' },
-        { accessor: 'department_name', title: '부서명' },
-        { accessor: 'contact', title: '연락처' },
-        { accessor: 'selected', title: '선택' },
-    ];
-
-    useEffect(() => {
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
         setPage(1);
-    }, [pageSize]);
+        handleGetPolicies();
+    };
 
-    useEffect(() => {
-        const from = (page - 1) * pageSize;
-        const to = from + pageSize;
-        setRecordsData([...initialRecords.slice(from, to)]);
-    }, [page, pageSize, initialRecords]);
 
-    useEffect(() => {
-        const data = sortBy(initialRecords, sortStatus.columnAccessor);
-        setInitialRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
-        setPage(1);
-    }, [sortStatus]);
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '순번',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'displayOrder',
+            title: '표출 순서',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'type',
+            title: '구분',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: '이용약관명',
+            width: 150,
+            textAlign: 'center',
+            render: (record) => (
+                <div className="flex justify-left">
+                    <UnderlineButton onClick={() => handleGetPolicy(record.policyId)} text={record.title}/>
+                </div>
+            ),
+        },
+        {
+            accessor: 'displayPeriod',
+            title: '표출 기간',
+            width: 100,
+            textAlign: 'center',
+            render: (record) => (
+                <div className="text-center">
+                    {record.startDate ? record.startDate.split('T')[0] : ''} ~ {record.endDate ? record.endDate.split('T')[0] : ''}
+                </div>
+            ),
+        },
+    ] as DataTableColumn<PoliciesContent>[]
+
+    const PastVersion_columns = [
+        {
+            accessor: 'rowNum',
+            title: '순번',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'displayOrder',
+            title: '표출 순서',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'type',
+            title: '구분',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: '이용약관명',
+            width: 150,
+            textAlign: 'center',
+            render: (record) => (
+                <div className="flex justify-left">
+                    {record.title}
+                </div>
+            ),
+        },
+        {
+            accessor: 'displayPeriod',
+            title: '표출 기간',
+            width: 100,
+            textAlign: 'center',
+            render: (record) => (
+                <div className="text-center">
+                    {record.startDate ? record.startDate.split('T')[0] : ''} ~ {record.endDate ? record.endDate.split('T')[0] : ''  }
+                </div>
+            ),
+        },
+        {
+            accessor: 'action',
+            title: '선택',
+            width: 50,
+            textAlign: 'center',
+            render: (record) => (
+                <div className="flex justify-center">
+                    <button type="button" className="btn btn-success" onClick={() => handleGetPolicyForPastVersion(record.policyId)}>
+                        선택
+                    </button>
+                </div>
+            ),
+        }
+    ] as DataTableColumn<PoliciesContent>[]
 
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                    <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                        <div className="dropdown">
-                            <Dropdown
-                                placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                button={
-                                    <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                        <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                        <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                    </div>
-                                }
-                            >
-                                <ul className="!min-w-[140px]">
-                                    {cols.map((col, i) => (
-                                        <li
-                                            key={i}
-                                            className="flex flex-col"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                            }}
-                                        >
-                                            <div className="flex items-center px-4 py-1">
-                                                <label className="mb-0 cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={!hideCols.includes(col.accessor)}
-                                                        className="form-checkbox"
-                                                        defaultValue={col.accessor}
-                                                        onChange={(event) => {
-                                                            setHideCols(event.target.value);
-                                                            showHideColumns(col.accessor, event.target.checked);
-                                                        }}
-                                                    />
-                                                    <span>{col.title}</span>
-                                                </label>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </Dropdown>
-                        </div>
-
-                        <div className="w-full">
-                            <div className="flex">
-                                <input
-                                    type="text"
-                                    className="form-input rounded-md"
-                                    placeholder="검색어 입력"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                />
-
-                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md">
-                                    검색
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div className="datatables">
-                    <DataTable
-                        className="table-hover whitespace-nowrap"
-                        records={recordsData}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'number',
-                                title: '번호',
-                                 // sortable: true,
-                            },
-                            {
-                                accessor: 'termsName',
-                                title: '이용약관명',
-                                 // sortable: true,
-                                render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                                        {row.termsName as ReactNode}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'termsContents',
-                                title: '이용약관내용',
-                                 // sortable: true,
-                            },
-                            {
-                                accessor: 'registrationDate',
-                                title: '등록일자',
-                                 // sortable: true,
-                            },
-                        ]}
-                        highlightOnHover
-                        totalRecords={initialRecords.length}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        onRecordsPerPageChange={setPageSize}
-                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                        sortStatus={sortStatus}
-                        onSortStatusChange={setSortStatus}
-                        minHeight={200}
-                        withTableBorder={true}
+                <SearchFilter
+                    onSearch={handleSearch}
+                    onReset={resetFilters}
+                    initialFilters={defaultFilters}
+                >
+                    <ButtonFilter
+                        label="구분"
+                        value={filters.type}
+                        options={type_config.map((type) => ({
+                            label: type.label,
+                            value: type.value,
+                        }))}
+                        onChange={(value) => {
+                            setFilters({ ...filters, type: value });
+                            fixedFilters.type = value;
+                        }}
                     />
-                    <div className="mb-4 flex items-center justify-end gap-2">
-                        <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleRegisterClick}>
-                            등록
-                        </button>
-                    </div>
-                </div>
+                    
+                    <DatePickerPeriodFilter
+                        label="표출 기간"
+                        startDate={filters.startDate}
+                        endDate={filters.endDate}
+                        startDateChange={(value) => setFilters({ ...filters, startDate: value })}
+                        endDateChange={(value) => setFilters({ ...filters, endDate: value })}
+                    />
+                </SearchFilter>
+
+
+                <RegisterButton onClick={() => { setModal(true); console.log(pastPoliciesData);}} />
+
+                <DataTableWrapper
+                    columns={columns}
+                    data={policiesData}
+                    totalRecords={totalRecords}
+                    pageSize={pageSize}
+                    page={page}
+                    onPageChange={setPage}
+                />
 
                 <Transition appear show={modal} as={Fragment}>
-                    <Dialog as="div" open={modal} onClose={() => setModal(false)}>
+                    <Dialog as="div" open={modal} onClose={handleCloseModal}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -258,107 +500,166 @@ const TermsConditionsManagerListTable = () => {
                         >
                             <div className="fixed inset-0" />
                         </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                            <div className="flex min-h-screen items-center justify-center px-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
+                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                                <div className="flex min-h-screen items-center justify-center px-4">
+                                    <Transition.Child
+                                        as={Fragment}
+                                        enter="ease-out duration-300"
+                                        enterFrom="opacity-0 scale-95"
+                                        enterTo="opacity-100 scale-100"
+                                        leave="ease-in duration-200"
+                                        leaveFrom="opacity-100 scale-100"
+                                        leaveTo="opacity-0 scale-95"
+                                    >
+                                    <Dialog.Panel 
+                                        key={modalKey} 
+                                        as="div" 
+                                        className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark"
+                                    >
                                         <button
                                             type="button"
-                                            onClick={() => setModal(false)}
+                                            onClick={handleCloseModal}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
                                         </button>
-                                        <>
-                                            <> {isReadOnly ? (
-                                                <h1 className="mt-6 text-center text-2xl font-bold">세부 사항</h1>
-                                            ) : (
-                                                <h1 className="mt-6 text-center text-2xl font-bold">추가하다</h1>
-                                            )}
-                                            </>
-                                            <form className="py-10">
-                                                {isReadOnly && (
-                                                    <>
-                                                        <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                                등록일
-                                                            </label>
-                                                            <input id="programCode" type="text" className="form-input" value={selectedCompany?.termsName} placeholder="등록일자 표출" readOnly={true} />
-                                                        </div>
-                                                        <div className="mb-4 gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-32">
-                                                                이용약관내용
-                                                            </label>
-                                                            <textarea
-                                                                id="codeDesc"
-                                                                className="form-textarea "
-                                                                rows={20}
-                                                                placeholder="약관 전문 입력 (텍스트 박스)"
-                                                                readOnly={isReadOnly}
-                                                            />
-                                                        </div>
-                                                        <div className="mb-4 mt-6 flex items-center justify-center gap-2">
-                                                            <button type="button" className="btn btn-primary text-nowrap text-white" >
-                                                                수정
-                                                            </button>
-                                                            <button type="button" className="btn btn-danger text-nowrap text-white" onClick={() => setModal(false)}>
-                                                                삭제
-                                                            </button>
-                                                            <button type="button" className="btn btn-outline-dark text-nowrap">
-                                                                목록
-                                                            </button>
-                                                        </div>
-                                                    </>
+
+                                        <div className="p-5">
+                                            <FormField.Select
+                                                label="구분값"
+                                                name="type"
+                                                options={type_config}
+                                                onChange={handleSelectChange}
+                                                value={formData.type}
+                                                required
+                                            />
+
+                                            <FormField.Input
+                                                label="표출 순서"
+                                                id="displayOrder"
+                                                type="number"
+                                                value={formData.displayOrder}
+                                                onChange={(e) => {
+                                                    handleInputChange(e);
+                                                }}
+                                            />
+
+                                            <FormField.Input
+                                                label="이용약관명"
+                                                id="title"
+                                                value={formData.title}
+                                                onChange={(e) => {
+                                                    handleInputChange(e);
+                                                }}
+                                            />
+
+                                            <FormField.DatePickerPeriod
+                                                label="표출기간"
+                                                startDate={formData.startDate}
+                                                endDate={formData.endDate}
+                                                onStartDateChange={(value) => handleDateChange('startDate', value)}
+                                                onEndDateChange={(value) => handleDateChange('endDate', value)}
+                                                startPlaceholder="시작일"
+                                                endPlaceholder="종료일"
+                                                minDate={isEdit ? undefined : minDate}
+                                            />
+
+                                            <FormField.WebEditor
+                                                label="내용"
+                                                id="content"
+                                                value={formData.content}
+                                                editorConfig={{
+                                                    id: "content",
+                                                    initData: formData.content,
+                                                    config: {
+                                                        HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
+                                                        ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL || '',
+                                                    }
+                                                }}
+                                            />
+
+                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                {!isEdit && (
+                                                    <CreateFormButton
+                                                        type="button"
+                                                        text="등록"
+                                                        onClick={() => {
+                                                            setIsCreateModalOpen(true);
+                                                        }}
+                                                    />
                                                 )}
-                                                {!isReadOnly && (
-                                                    <>
-                                                        <div className="mb-4 items-center gap-2 sm:flex md:gap-10">
-                                                            <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                                이용약관명
-                                                            </label>
-                                                            <input id="programCode" type="text" className="form-input" placeholder="FAQ 질문 입력 (입력폼)" readOnly={true} />
-                                                        </div>
-                                                        <div className="mb-4 gap-5 sm:flex md:gap-10">
-                                                            <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-32">
-                                                                이용약관내용
-                                                            </label>
-                                                            <textarea
-                                                                id="codeDesc"
-                                                                className="form-textarea "
-                                                                rows={20}
-                                                                placeholder="공지 직접입력 시 사용, 웹 에디터"
-                                                                readOnly={isReadOnly}
-                                                            />
-                                                        </div>
-                                                        <div className="mb-4 mt-6 flex items-center justify-center gap-2">
-                                                            <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => setModal(false)}>
-                                                                목록
-                                                            </button>
-                                                            <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal(false)}>
-                                                                저장
-                                                            </button>
-                                                        </div>
-                                                    </>
+                                                
+                                                {isEdit && (
+                                                    <UpdateFormButton
+                                                        type="button"
+                                                        text="수정"
+                                                        onClick={() => {
+                                                            setIsUpdateModalOpen(true);
+                                                        }}
+                                                    />
                                                 )}
-                                            </form>
-                                        </>
+
+                                                {isEdit && (
+                                                    <DeleteFormButton
+                                                        type="button"
+                                                        text="삭제"
+                                                        onClick={() => {
+                                                            setSelectedPolicyId(formData.policyId);
+                                                            setIsDeleteModalOpen(true);
+                                                        }}
+                                                    />
+                                                )}
+
+                                                <ListFormButton
+                                                    type="button"
+                                                    text="목록"
+                                                    onClick={() => setModal(false)}
+                                                />
+                                            </div>
+
+
+                                            <h2 className="mb-4 text-xl font-bold">이전버전 불러오기</h2>
+
+                                            <DataTableWrapper
+                                                data={pastPoliciesData}
+                                                columns={PastVersion_columns}
+                                                pageSize={pageSize}
+                                                page={pastPage}
+                                                onPageChange={setPastPage}
+                                                totalRecords={pastTotalRecords}
+                                            />
+
+                                        </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
                             </div>
                         </div>
                     </Dialog>
                 </Transition>
+
+                {/* 등록 확인 모달 */}
+                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
+
+                {/* 수정 확인 모달 */}
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditBanner} type="update" />
+
+                {/* 삭제 확인 모달 */}
+                <CheckModal
+                    isOpen={isDeleteModalOpen}
+                    onClose={() => setIsDeleteModalOpen(false)}
+                    onConfirm={() => {
+                        if (selectedPolicyId) {
+                            handleDeletePolicy();
+                            setIsDeleteModalOpen(false);
+                        }
+                    }}
+                    type="delete"
+                />
+
+                
             </>
         </div>
     );
 };
 
-export default TermsConditionsManagerListTable;
+export default TermsConditionsManagerTab;

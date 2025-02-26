@@ -165,9 +165,9 @@ export const menuData = [
                 ],
             },
             {
-                label: '콘텐츠 관리',
+                label: '콘텐츠관리',
                 subSubmenu: [
-                    { label: '메뉴리스트 관리', href: '/apps/ict-advisory-system/manage-menu-list' },
+                    { label: '메뉴 관리', href: '/apps/ict-advisory-system/manage-menu-list' },
                     { label: '약관관리', href: '/apps/ict-advisory-system/terms-conditions-manager' },
                     { label: '메인관리', href: '/apps/ict-advisory-system/main-manager' },
                 ],

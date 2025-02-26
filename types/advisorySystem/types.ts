@@ -1198,3 +1198,88 @@ export interface GetQnAResponse {
         fileName: string;
     }[];
 }
+
+export interface GetCnsutsStatisticsResponse {
+    year: number;
+    month: number;
+    cnsutCount: number;
+    corpRsltCount: number;
+    expertRsltCount: number;
+}
+
+export interface GetSurveysStatisticsResponse {
+    surveyStatistics: {
+        surveyItemId: number;
+        itemQuestion: string;
+        type: string;
+        totalItemResponses: number;
+        statisticDetails: {
+            optionId: number;
+            optionResNumber: number;
+            content: string;
+            responsesCount: number;
+            responsePercentage: number;
+        }[];
+    }[];
+    surveyTextResponses: {
+        itemQuestion: string;
+        content: string;
+        optionId: number;
+        optionResNumber: number;
+        surveyTextDetails: {
+            textRes: string;
+        }[];
+    }[];
+}
+
+export interface GetMainManagersResponse extends PageableResponse {
+    content: GetMainManagerContent[];
+}
+
+export interface GetMainManagerContent {
+    rowNum: number;
+    bannerId: number;
+    title: string;
+    typeNm: string;
+    typeCd: number;
+    displayOrder: number;
+    activeFlag: string;
+    createdDate: string;
+}
+
+
+export interface GetMainManagerResponse {
+    bannerId: number;
+    title: string;
+    typeName: string;
+    subTypeName: string;
+    activeFlag: string;
+    mainBannerFileInfos: {
+        fileId: number;
+        fileName: string;
+    }[]
+}
+
+export interface GetPoliciesResponse extends PageableResponse {
+    content: PoliciesContent[];
+}
+
+export interface PoliciesContent {
+    rowNum: number;
+    policyId: number;
+    title: string;
+    type: number;
+    displayOrder: number;
+    startDate: string;
+    endDate: string;
+}
+
+export interface GetPolicyResponse {
+    policyId: number;
+    title: string;
+    content: string;
+    type: string;
+    displayOrder: number;
+    startDate: string;
+    endDate: string;
+}

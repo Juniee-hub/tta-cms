@@ -57,9 +57,7 @@ import {
     GetBannerResponse,
     GetSchedulesStatisticsResponse,
     GetCnsutsAppStatisticsResponse,
-    GetAdminInfoResponse,
     GetRegionStatisticsResponse,
-    GetMailTemplatesResponse,
     GetFAQsResponse,
     GetMailTemplatesResponse,
     GetAdminInfoResponse,
@@ -67,7 +65,13 @@ import {
     GetContentResponse,
     GetFAQResponse,
     GetQnAsResponse,
-    GetQnAResponse
+    GetQnAResponse,
+    GetCnsutsStatisticsResponse,
+    GetSurveysStatisticsResponse,
+    GetMainManagersResponse,
+    GetMainManagerResponse,
+    GetPoliciesResponse,
+    GetPolicyResponse
 } from '@/types/advisorySystem/types';
 import {
     GetCompsRequestDTO,
@@ -175,6 +179,16 @@ import {
     DeleteQnARequest,
     CreateQnARequest,
     UpdateQnARequest,
+    GetCnsutsStatisticsRequest,
+    GetSurveysStatisticsRequest,
+    GetMainManagersRequest,
+    GetMainManagerRequest,
+    DeleteMainManagerRequest,
+    GetPoliciesRequest,
+    GetPolicyRequest,
+    CreatePolicyRequest,
+    DeletePolicyRequest,
+    UpdatePolicyRequest,
 } from '@/types/advisorySystem/parameters';
 import { useApi } from './apiServiceAdvisorySystem';
 
@@ -1021,7 +1035,62 @@ export const useApiAdvisorySystem = () => {
         return postDataBlob<Blob>(url, request);
     };
 
-    
+    const getCnsutsStatistics = async (request: GetCnsutsStatisticsRequest): Promise<GetCnsutsStatisticsResponse[]> => {
+        const url = `/api/v1/cnsut/cms/data/get-cnsuts-statistics`;
+        return postData<GetCnsutsStatisticsResponse[]>(url, request);
+    };
+
+    const getSurveysStatistics = async (request: GetSurveysStatisticsRequest): Promise<GetSurveysStatisticsResponse> => {
+        const url = `/api/v1/cnsut/cms/data/get-surveys-statistics`;
+        return postData<GetSurveysStatisticsResponse>(url, request);
+    };
+
+    // 콘텐츠관리 - 메인관리
+    const getMainManagers = async (request: GetMainManagersRequest, page = 0, size = 20): Promise<GetMainManagersResponse> => {
+        const url = `/api/v1/cnsut/cms/main/get-mains?page=${page}&size=${size}`;
+        return postData<GetMainManagersResponse>(url, request);
+    };
+
+    const getMainManager = async (request: GetMainManagerRequest): Promise<GetMainManagerResponse> => {
+        const url = `/api/v1/cnsut/cms/main/get-main`
+        return postData<GetMainManagerResponse>(url, request)
+    };
+
+    const deleteMainManager = async (request: DeleteMainManagerRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/main/delete-main`
+        return postData<any>(url, request)
+    };
+
+    const getDownloadMainFile = async (fileId: number): Promise<Blob> => {
+        const url = `/api/v1/cnsut/cms/main/file/download/${fileId}`;
+        return getImageFile<Blob>(url);
+    };  
+
+    // 콘텐츠관리 - 약관관리
+    const getPolicies = async (request: GetPoliciesRequest, page = 0, size = 20): Promise<GetPoliciesResponse> => {
+        const url = `/api/v1/cnsut/cms/policys/get-policys?page=${page}&size=${size}`;
+        return postData<GetPoliciesResponse>(url, request);
+    };
+
+    const getPolicy = async (request: GetPolicyRequest): Promise<GetPolicyResponse> => {
+        const url = `/api/v1/cnsut/cms/policys/get-policy`;
+        return postData<GetPolicyResponse>(url, request);
+    };
+
+    const createPolicy = async (request: CreatePolicyRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/policys/create-policy`;
+        return postData<any>(url, request);
+    };
+
+    const updatePolicy = async (request: UpdatePolicyRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/policys/update-policy`;
+        return postData<any>(url, request);
+    };
+
+    const deletePolicy = async (request: DeletePolicyRequest): Promise<any> => {
+        const url = `/api/v1/cnsut/cms/policys/delete-policy`;
+        return postData<any>(url, request);
+    };
     return {
         getImageFile,
         postGetComps,
@@ -1172,5 +1241,16 @@ export const useApiAdvisorySystem = () => {
         postDownloadExpertRslts,
         postDownloadSurveyResponse,
         postDownloadCnsuts,
+        getCnsutsStatistics,
+        getSurveysStatistics,
+        getMainManagers,
+        getMainManager,
+        deleteMainManager,
+        getDownloadMainFile,
+        getPolicies,
+        getPolicy,
+        createPolicy,
+        updatePolicy,
+        deletePolicy,
     };
 };

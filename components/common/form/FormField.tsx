@@ -2,6 +2,8 @@ import { InputHTMLAttributes, TextareaHTMLAttributes, useState, useRef } from 'r
 import { getOracleLength, truncateByteLength } from '@/utils/string';
 import IconPdf from '@/components/icon/icon-pdf';
 import IconX from '@/components/icon/icon-x';
+import { DEXT5Editor } from 'dext5editor-react';
+import DatePicker from '@/components/common/datepicker/date-picker';
 
 interface BaseFieldProps {
     label: string;
@@ -25,12 +27,40 @@ interface FileFieldProps extends InputFieldProps {
 
 interface TextAreaFieldProps extends BaseFieldProps, TextareaHTMLAttributes<HTMLTextAreaElement> {}
 
+interface WebEditorConfig {
+    id: string;
+    initData?: string;
+    config: {
+        HandlerUrl: string;
+        ImageBaseUrl: string;
+    };
+}
+
+interface WebEditorFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
+    label: string;
+    error?: string;
+    className?: string;
+    required?: boolean;
+    editorConfig: WebEditorConfig;
+}
+
 interface SelectFieldProps extends BaseFieldProps {
     options: { label: string; value: any; hidden?: boolean }[];
     value?: any;
     onChange?: (value: any) => void;
     placeholder?: string;
     name: string;
+    readOnly?: boolean
+}
+
+interface DatePickerPeriodFieldProps extends BaseFieldProps {
+    startDate: string;
+    endDate: string;
+    onStartDateChange: (value: string) => void;
+    onEndDateChange: (value: string) => void;
+    startPlaceholder?: string;
+    endPlaceholder?: string;
+    minDate?: string;
 }
 
 const CharacterCount = ({ current, max }: { current: number; max?: number }) => <div className="mt-1 text-body-xs text-gray-500">{max ? `${current}/${max}자` : `${current}자`}</div>;
@@ -65,7 +95,7 @@ export const FormField = {
                 </label>
                 <div className="flex grow flex-col">
                     <input 
-                        className={`form-input ${error ? 'border-red-500' : ''} ${props.readOnly ? 'bg-[#f1f2f3] cursor-not-allowed' : ''}`} 
+                        className={`form-input ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed' : ''}`} 
                         {...props} 
                         value={props.value || ''} 
                         onChange={handleChange} 
@@ -103,10 +133,31 @@ export const FormField = {
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
-                    <textarea className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${props.readOnly ? 'bg-[#f1f2f3] cursor-not-allowed' : ''}`} {...props} value={props.value || ''} onChange={handleChange} />
+                    <textarea className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed' : ''}`} {...props} value={props.value || ''} onChange={handleChange} />
                     <div className="mt-1 flex items-center justify-between">
                         <ErrorMessage message={error} />
                         <CharacterCount current={length} max={maxLength} />
+                    </div>
+                </div>
+            </div>
+        );
+    },
+
+    WebEditor: ({ label, error, className = '', required, editorConfig, ...props }: WebEditorFieldProps) => {
+        return (
+            <div className={`mb-4 justify-between gap-6 sm:flex ${className}`}>
+                <label className="w-28 shrink-0 pt-2">
+                    {label}
+                    {required && <RequiredMark />}
+                </label>
+                <div className="flex grow flex-col">
+                    <DEXT5Editor
+                        id={editorConfig.id}
+                        initData={editorConfig.initData}
+                        config={editorConfig.config}
+                    />
+                    <div className="mt-1 flex items-center justify-between">
+                        <ErrorMessage message={error} />
                     </div>
                 </div>
             </div>
@@ -218,6 +269,7 @@ export const FormField = {
         error,
         className = '',
         required,
+        readOnly,
     }: {
         label: string;
         options: { label: string; value: 'Y' | 'N' }[];
@@ -227,6 +279,7 @@ export const FormField = {
         error?: string;
         className?: string;
         required?: boolean;
+        readOnly?: boolean;
     }) => (
         <div className={`mb-4 items-start gap-6 sm:flex ${className}`}>
             <label className="w-28 shrink-0 pt-2">
@@ -237,18 +290,31 @@ export const FormField = {
                 <div className="flex gap-4">
                     {options.map((option) => (
                         <div key={option.value} className="flex">
-                            {/* <div className="flex items-center justify-center border border-[#e0e6ed] bg-[#f1f2f3] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0"> */}
-                            <div className="flex items-center justify-center border border-[#e0e6ed] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            <div className={`flex items-center justify-center border border-[#e0e6ed] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0 ${
+                                readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''
+                            }`}>
                                 <input
                                     type="radio"
-                                    className="form-radio border-[#e0e6ed] text-info dark:border-white-dark ltr:mr-0 rtl:ml-0"
+                                    className={`form-radio border-[#e0e6ed] text-info dark:border-white-dark ltr:mr-0 rtl:ml-0 ${
+                                        value === option.value && readOnly ? 'bg-blue-500 checked:bg-blue-500' : ''
+                                    }`}
                                     name={name}
                                     value={option.value}
                                     checked={value === option.value}
-                                    onChange={(e) => onChange?.(e.target.value as 'Y' | 'N')}
+                                    onChange={(e) => !readOnly && onChange?.(e.target.value as 'Y' | 'N')}
+                                    disabled={readOnly}
                                 />
                             </div>
-                            <input type="text" readOnly value={option.label} className={`form-input rounded-md rounded-l-none bg-white dark:bg-[#1b2e4b] ${error ? 'border-red-500' : ''}`} />
+                            <input 
+                                type="text" 
+                                readOnly 
+                                value={option.label} 
+                                className={`form-input rounded-md rounded-l-none ${error ? 'border-red-500' : ''} ${
+                                    readOnly 
+                                        ? `cursor-not-allowed ${value === option.value ? 'bg-blue-50 text-blue-900 dark:bg-blue-900 dark:text-blue-50' : 'bg-[#f1f2f3]'}`
+                                        : 'bg-white dark:bg-[#1b2e4b]'
+                                }`} 
+                            />
                         </div>
                     ))}
                 </div>
@@ -257,13 +323,14 @@ export const FormField = {
         </div>
     ),
 
-    Select: ({ label, options, value, name, onChange, error, className = '', required, placeholder }: SelectFieldProps) => {
-        // console.log(value,options);
+    Select: ({ label, options, value, name, onChange, error, className = '', required, placeholder, readOnly }: SelectFieldProps) => {
         const [selectedValue, setSelectedValue] = useState(value);
 
         const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-            setSelectedValue(e.target.value);
-            onChange?.(e.target.value);
+            if (!readOnly) {
+                setSelectedValue(e.target.value);
+                onChange?.(e.target.value);
+            }
         };
 
         return (
@@ -274,7 +341,12 @@ export const FormField = {
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
-                    <select className={`selectize form-select ${error ? 'border-red-500' : ''}`} value={selectedValue || ''} onChange={handleChange}>
+                    <select 
+                        className={`selectize form-select ${error ? 'border-red-500' : ''} ${readOnly ? 'cursor-not-allowed' : ''}`} 
+                        value={selectedValue || ''} 
+                        onChange={handleChange}
+                        disabled={readOnly}
+                    >
                         {placeholder && (
                             <option value="" disabled>
                                 {placeholder}
@@ -293,4 +365,46 @@ export const FormField = {
     },
 
     Hidden: ({ name, value, ...props }: InputHTMLAttributes<HTMLInputElement>) => <input type="hidden" name={name} value={value || ''} {...props} />,
+
+    DatePickerPeriod: ({ 
+        label, 
+        error, 
+        className = '', 
+        required,
+        startDate,
+        endDate,
+        onStartDateChange,
+        onEndDateChange,
+        startPlaceholder = "시작일",
+        endPlaceholder = "종료일",
+        minDate
+    }: DatePickerPeriodFieldProps) => {
+        console.log(1111, startDate);
+        return (
+            <div className={`mb-4 items-start justify-between gap-6 sm:flex ${className}`}>
+                <label className="w-28 shrink-0 pt-2">
+                    {label}
+                    {required && <RequiredMark />}
+                </label>
+                <div className="flex grow flex-col">
+                    <div className="flex items-center gap-2">
+                        <DatePicker
+                            value={startDate || ''}
+                            onChange={(date) => onStartDateChange(date.toISOString())}
+                            placeholder={startPlaceholder}
+                            minDate={minDate ? new Date(minDate) : undefined}
+                        />
+                        <span className="px-2">~</span>
+                        <DatePicker
+                            value={endDate || ''}
+                            onChange={(date) => onEndDateChange(date.toISOString())}
+                            placeholder={endPlaceholder}
+                            minDate={minDate ? new Date(minDate) : undefined}
+                        />
+                    </div>
+                    <ErrorMessage message={error} />
+                </div>
+            </div>
+        );
+    },
 };

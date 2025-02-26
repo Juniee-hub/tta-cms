@@ -690,3 +690,58 @@ export interface DownloadSurveyResponseRequest {
     endDate: string;
     id: number;
 }
+
+export interface GetCnsutsStatisticsRequest {
+    startDate: string;
+    endDate: string;
+}
+
+export interface GetSurveysStatisticsRequest {
+    id: number;
+}
+
+// 콘텐츠 관리 - 메인관리
+export interface GetMainManagersRequest {
+    type: number | null;
+}
+
+export interface GetMainManagerRequest {
+    bannerId: number;
+}
+
+export interface DeleteMainManagerRequest {
+    bannerId: number;
+}
+
+export interface GetPoliciesRequest {
+    type: string | null;
+    startDate: string | null;
+    endDate: string | null;
+}
+
+export interface GetPolicyRequest {
+    policyId: number;
+}
+
+export interface CreatePolicyRequest {
+    title: string;
+    content: string;
+    type: string;
+    displayOrder: number;
+    startDate: string;
+    endDate: string;
+}
+
+export interface UpdatePolicyRequest {
+    policyId: number;
+    title: string;
+    content: string;
+    type: string;
+    displayOrder: number;
+    startDate: string;
+    endDate: string;
+}
+
+export interface DeletePolicyRequest {
+    policyId: number;
+}

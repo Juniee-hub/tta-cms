@@ -4,11 +4,14 @@ import { IconPdf, IconX, IconFile, IconFileSpreadsheet, IconPhoto } from '@table
 interface FileAttachmentFormProps {
     files: any[];
     setFiles: (files: any[]) => void;
-    setActiveDeleteFile: (active: boolean) => void;
-    activeDeleteFile: boolean;
+    setActiveDeleteFile?: (active: boolean) => void;
+    activeDeleteFile?: boolean;
     handleSetFileDeleteIds?: (fileId: number) => void;
     error?: string;
     required?: boolean;
+    readOnly?: boolean;
+    isView?: boolean;
+    downloadHandler?: (any) => void;
 }
 
 const getFileIcon = (fileName: string) => {
@@ -37,7 +40,7 @@ const getFileIcon = (fileName: string) => {
     }
 };
 
-const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, handleSetFileDeleteIds, error, required }: FileAttachmentFormProps) => {
+const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, handleSetFileDeleteIds, error, required, readOnly, isView, downloadHandler }: FileAttachmentFormProps) => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const handleUploadClick = () => {
@@ -53,7 +56,9 @@ const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, handleSetFil
             // Convert FileList to Array and add all selected files
             const newFiles = Array.from(selectedFiles);
             setFiles([...files, ...newFiles]);
-            setActiveDeleteFile(true);
+            if (setActiveDeleteFile) {
+                setActiveDeleteFile(true);
+            }
             if (fileInputRef.current) {
                 fileInputRef.current.value = '';
             }
@@ -63,7 +68,9 @@ const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, handleSetFil
     const handleRemoveFile = (indexToRemove: number) => {
         setFiles([...files.filter((_, index) => index !== indexToRemove)]);
         if (files.length - 1 === 0) {
-            setActiveDeleteFile(false);
+            if (setActiveDeleteFile) {
+                setActiveDeleteFile(false);
+            }
         }
     };
 
@@ -76,9 +83,11 @@ const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, handleSetFil
                 </label>
                 <div className="flex-1">
                     <div className="flex grow">
-                        <button type="button" className="btn btn-info shrink-0 rounded-md rounded-r-none" onClick={handleUploadClick}>
-                            파일선택
-                        </button>
+                        {!readOnly && (
+                            <button type="button" className="btn btn-info shrink-0 rounded-md rounded-r-none" onClick={handleUploadClick}>
+                                파일선택
+                            </button>
+                        )}
                         <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" multiple />
                         <input
                             type="text"
@@ -86,7 +95,7 @@ const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, handleSetFil
                             placeholder="선택된 파일이 없습니다."
                             value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
                             readOnly
-                            className="form-input rounded-md rounded-l-none"
+                            className={`form-input rounded-md ${!readOnly ? 'rounded-l-none' : ''}`}
                         />
                     </div>
                     {files.length === 0 && <span className="mt-1 text-sm text-red-500">{error}</span>}
@@ -99,15 +108,22 @@ const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, handleSetFil
                         files.map((file: any, index: number) => (
                             <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
                                 {getFileIcon(file.fileName || file.name)}
-                                <span>{file.fileName || file.name}</span>
-                                {file.fileId && handleSetFileDeleteIds ? (
-                                    <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)} className="text-red-500 hover:text-red-700">
-                                        <IconX className="!h-4 !w-4" />
-                                    </button>
-                                ) : (
-                                    <button type="button" onClick={() => handleRemoveFile(index)} className="text-red-500 hover:text-red-700">
-                                        <IconX className="!h-4 !w-4" />
-                                    </button>
+                                <span 
+                                    className={isView ? "cursor-pointer text-blue-600 hover:text-blue-800" : ""}
+                                    onClick={() => isView && downloadHandler && downloadHandler(file)}
+                                >
+                                    {file.fileName || file.name}
+                                </span>
+                                {!readOnly && (
+                                    file.fileId && handleSetFileDeleteIds ? (
+                                        <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)} className="text-red-500 hover:text-red-700">
+                                            <IconX className="!h-4 !w-4" />
+                                        </button>
+                                    ) : (
+                                        <button type="button" onClick={() => handleRemoveFile(index)} className="text-red-500 hover:text-red-700">
+                                            <IconX className="!h-4 !w-4" />
+                                        </button>
+                                    )
                                 )}
                             </div>
                         ))}
