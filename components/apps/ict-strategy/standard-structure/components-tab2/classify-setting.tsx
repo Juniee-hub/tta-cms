@@ -8,6 +8,8 @@ import { useApiPortals } from '@/services/icts';
 import { ClassificationLevelsResponse } from '@/types/icts/types';
 import { getClassificationLevelsRequest, updateClassificationRequest } from '@/types/parameters';
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react';
+import { z } from 'zod';
+import { ClassificationLevelsResponseSchema } from '@/types/apps/ict-strategy/standard-structure/components-tab2/classify-setting/schema';
 
 type HierarchyLevelsProps = {
     setOpenCalssify: (value: boolean) => void;
@@ -48,6 +50,25 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     const [newItemIsClassification, setNewItemIsClassification] = useState<'Y' | 'N'>('N');
     const [lastDisplayOrder, setLastDisplayOrder] = useState(0);
     const [deleteList, setDeleteList] = useState<number[]>([]);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+
+    const validateForm = (schema, data) => {
+        try {
+            schema.parse(data);
+            setErrors({});
+            return true;
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                const formattedErrors = err.errors.reduce((acc, e) => {
+                    acc[e.path[0]] = e.message;
+                    return acc;
+                }, {});
+                setErrors(formattedErrors);
+                //console.log('error132: ', formattedErrors);
+            }
+            return false;
+        }
+    };
 
     const getClassificationLevelsData = async () => {
         const request: getClassificationLevelsRequest = {
@@ -307,14 +328,12 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     };
 
     const addNewItem = async () => {
-        if (!newItemName.trim() || selectedAddLevel === null) return;
-
         const newItem: ClassificationLevelsResponseWithChildren = {
             modelId: modelId,
             levelId: Date.now(),
             name: newItemName,
-            lv: selectedAddLevel,
-            upLevelId: selectedAddLevel === 1 ? null : selectedParentId,
+            lv: selectedAddLevel?selectedAddLevel:1,
+            upLevelId: selectedAddLevel === 1 ? null : selectedParentId?selectedParentId:0,
             children: [],
             displayOrder: lastDisplayOrder,
             isClassification: 'N'
@@ -325,10 +344,13 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
             levelId: newItem.levelId,
             name: newItem.name,
             lv: newItem.lv,
-            upLevelId: selectedAddLevel === 1 ? null : selectedParentId,
+            upLevelId: selectedAddLevel === 1 ? null : selectedParentId?selectedParentId:0,
             displayOrder: newItem.displayOrder,
             isClassification: "N" as "Y" | "N"
         };
+
+        const isValid = validateForm(ClassificationLevelsResponseSchema, newItem);
+        if (!isValid) return;
 
         if (selectedAddLevel === 1) {
             // Level 1인 경우 최상위 레벨에 추가
@@ -765,9 +787,10 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                 <label htmlFor="parentLevel" className="w-24 shrink-0 sm:w-32">
                                                     상위 레벨
                                                 </label>
+                                                <div className='flex flex-col items-start w-full'>
                                                 <select 
                                                     id="parentLevel" 
-                                                    className="form-select"
+                                                    className={`form-select ${errors.upLevelId?'border !border-red-500':""}`}
                                                     value={selectedParentId ?? ''}
                                                     onChange={(e) => setSelectedParentId(Number(e.target.value))}
                                                 >
@@ -777,18 +800,24 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                             {item.title}
                                                         </option>
                                                     ))}
-                                                </select>
+                                                </select>      
+                                                {errors.upLevelId && <span className="mt-1 text-sm justify-start text-red-500">{errors.upLevelId}</span>}
+                                                </div>
+
                                             </div>
 
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
                                                 <label className="w-24 shrink-0 sm:w-32">항목 이름</label>
+                                                <div className='flex flex-col items-start w-full'>
                                                 <input
                                                     type="text"
-                                                    className="form-input"
+                                                    className={`form-input ${errors.name?'border !border-red-500':""}`}
                                                     placeholder="새 항목 이름 입력"
                                                     value={newItemName}
                                                     onChange={(e) => setNewItemName(e.target.value)}
                                                 />
+                                                {errors.name && <span className="mt-1 text-sm justify-start text-red-500">{errors.name}</span>}
+                                                </div>
                                             </div>
 
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
