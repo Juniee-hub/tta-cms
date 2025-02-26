@@ -1,27 +1,24 @@
 import ColorPicker from '@/components/colorPicker';
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
+import { CreateModelDataSchema } from '@/types/apps/ict-strategy/standard-structure/components-tab2-schema';
 import { CodeIdResponse, DataModelsResponse, GetViewModelsResponse, IctPlanDetailResponse, IctPlanVersionsResponse, KeywordLinkItem } from '@/types/icts/types';
-import { DeleteKeywordLinkRequest, UpdateActiveFlagRequest, UpdateColorRequest, CreateModelRequest, DeleteModelRequest } from '@/types/parameters';
+import { CreateModelRequest, DeleteKeywordLinkRequest, DeleteModelRequest, UpdateActiveFlagRequest, UpdateColorRequest } from '@/types/parameters';
 import { Button } from '@headlessui/react';
 import { Box } from '@mantine/core';
 import { MantineReactTable, MRT_ColumnDef, MRT_Row } from 'mantine-react-table';
-import Image from 'next/image';
+import Papa from 'papaparse';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import ClassifyDialog from '../children-tab2/classify-dialog';
+import { z } from 'zod';
 import DetailedDialog from '../children-tab2/detailed-dialog';
 import RoadmapDialog from '../children-tab2/roadmap-dialog';
 import TableAIUpdate from '../children-tab2/table-AI-update';
+import LoadingDialog from '../loadding';
 import ChangeFile from './components-tab2/change-file';
-import ModifierData from './components-tab2/modifier-data';
-import { ManageData, tableData, useDateTable } from './makeDataTab2';
 import HierarchyLevels from './components-tab2/classify-setting';
-import { IconX } from '@tabler/icons-react';
-import { z } from 'zod';
-import { CreateModelDataSchema } from '@/types/apps/ict-strategy/standard-structure/components-tab2-schema';
+import ModifierData from './components-tab2/modifier-data';
+import { ManageData, useDateTable } from './makeDataTab2';
 
 interface ManageDataWithId extends ManageData {
     id: string;
@@ -70,7 +67,7 @@ const ComponentsTab2 = () => {
     const [ictPlanMastersData, setIctPlanMastersdData] = useState<IctPlanVersionsResponse>();
     const [ictPlanDetailsData, setIctPlanDetailsdData] = useState<IctPlanDetailResponse>();
     const [levels, setLevels] = useState<any>([]);
-    
+
     const [showRoadMap, setShowRoadMap] = useState(false);
     const [showDialog, setShowDialog] = useState(false);
     const [currentPage, setCurrentPage] = useState<number>(1);
@@ -85,7 +82,7 @@ const ComponentsTab2 = () => {
     const { data: initialData, loading } = useDateTable(10);
     const [modelId, setModelId] = useState<number>(0);
     const [viewModels, setViewModels] = useState<GetViewModelsResponse>([]);
-    
+
     const [data, setData] = useState<ManageDataWithId[]>([]);
     const [changeFile, setChangeFile] = useState<boolean>(false);
     const [modifierData, setModifierData] = useState<boolean>(false);
@@ -94,7 +91,7 @@ const ComponentsTab2 = () => {
     const [showTaleAI, setShowTaleAI] = useState(false);
     const [selectedRow, setSelectedRow] = useState<KeywordLinkItem | null>(null);
     const [showDetailed, setShowDetailed] = useState(false);
-    const [standardItems, setStandardItems] = useState([{ id: 1, title: '예시 중점 항목 1', pageStart: '21', pageEnd: '31' }]);
+    const [standardItems, setStandardItems] = useState<any>([{ id: 1, title: '예시 중점 항목 1', pageStart: '21', pageEnd: '31' }]);
     const [selectedType, setSelectedType] = useState('');
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [file, setFile] = useState<File | null>(null);
@@ -108,7 +105,7 @@ const ComponentsTab2 = () => {
         '로드맵/전략맵': false,
         활용맵: false,
     });
-        
+
     const [fieldtype, setFieldType] = useState<any>(Dropdown_Field[0].value);
     const [typetype, setTypeType] = useState<any>(Dropdown_Type[0].value);
     const [searchtype, setSearchType] = useState<any>(Dropdown_Searchtype[0].value);
@@ -117,7 +114,7 @@ const ComponentsTab2 = () => {
     const [techDivCode, setTechDivCode] = useState<CodeIdResponse>([]);
     const [techDivName, setTechDivName] = useState<string>('');
     const [errors, setErrors] = useState<Record<string, string>>({});
-
+    const [isLoading, setIsLoading] = useState(false);
     // rowNum을 추적하기 위한 state 추가
     const [lastRowNum, setLastRowNum] = useState(0);
 
@@ -128,10 +125,10 @@ const ComponentsTab2 = () => {
             setLastRowNum(maxRowNum);
         }
     }, [data]);
+    
+    const loadKeywordLinks = async (page = currentPage, pageSize = itemsPerPage,
+        Fieldtype = fieldtype, Typetype = typetype, Searchtype = searchtype, Search = search) => {
 
-    const loadKeywordLinks = async (page=currentPage, pageSize=itemsPerPage, 
-        Fieldtype=fieldtype, Typetype=typetype, Searchtype=searchtype, Search=search) => {
-        
         if (Typetype === 'all') {
             Typetype = ''
         }
@@ -217,24 +214,24 @@ const ComponentsTab2 = () => {
     //     console.log('response api update model', response)
     // };
 
-    const validateForm = (schema, data) => {
+    const validateForm = (schema, data, files) => {
+        const errors: any = {};
         try {
             schema.parse(data);
-            setErrors({});
-            return true;
         } catch (err) {
             if (err instanceof z.ZodError) {
-                const formattedErrors = err.errors.reduce((acc, e) => {
-                    acc[e.path[0]] = e.message;
-                    return acc;
-                }, {});
-                setErrors(formattedErrors);
-                console.log("er ", formattedErrors)
+                err.errors.forEach(e => {
+                    errors[e.path[0]] = e.message;
+                });
             }
-            return false;
         }
+        if (!files.csvfile) errors.csvfile = "csv 파일이 없습니다.";
+        if (!files.iconfile) errors.iconfile = "아이콘 이미지 파일이 없습니다.";
+        setErrors(errors);
+        return Object.keys(errors).length === 0;
     };
-    
+
+
     const handleUpdateViewModel = async () => {
         try {
             const request = viewModels.map(model => ({
@@ -308,7 +305,7 @@ const ComponentsTab2 = () => {
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const uploadedFile = e.target.files?.[0];
-        
+
         if (uploadedFile) {
             setFile(uploadedFile);
         }
@@ -317,7 +314,7 @@ const ComponentsTab2 = () => {
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }
-        
+
     };
 
     const handleUploadClick = () => {
@@ -351,7 +348,7 @@ const ComponentsTab2 = () => {
             modelId: newData[index].modelId,
             activeFlag: checked ? 'Y' : 'N',
         };
-        
+
         try {
             await updateActiveFlag(request);
         } catch (error) {
@@ -397,18 +394,20 @@ const ComponentsTab2 = () => {
                 color: row.color || '#000000',
                 activeFlag: 'Y'
             };
-            const isValid = validateForm(CreateModelDataSchema, reqDTO)
+            const isValid = validateForm(CreateModelDataSchema, reqDTO, { csvfile, iconfile });
             if (!isValid) return;
-            console.log("1231")
+            setIsLoading(true);
             await createModel(reqDTO, csvfile, iconfile);
             fetchGetModels();
 
             setNewRowIds(prev => prev.filter(id => id !== row.id));
             setIconFile(null);
             setCsvFile(null);
-            
+
         } catch (error) {
             console.error('Failed to create model:', error);
+        }finally{
+            setIsLoading(false);
         }
     };
 
@@ -442,7 +441,7 @@ const ComponentsTab2 = () => {
         if (columnId === 'color' && modelId !== 0) {
             try {
                 await updateColor(request);
-                
+
             } catch (error) {
                 console.error('Failed to update color:', error);
             }
@@ -515,9 +514,9 @@ const ComponentsTab2 = () => {
 
 
     const fetchGetModels = async () => {
-        
+
         // 전체 데이터를 다시 불러오기 위해 useDateTable hook의 loadData 함수를 호출
-        const modelsResponse = (await getModels({upCodeId: 112})) as unknown as DataModelsResponse[];
+        const modelsResponse = (await getModels({ upCodeId: 112 })) as unknown as DataModelsResponse[];
 
         // 새로운 데이터로 포맷팅
         const formattedData: ManageData[] = modelsResponse
@@ -535,7 +534,7 @@ const ComponentsTab2 = () => {
                 color: item.color,
                 activeFlag: item.activeFlag,
                 actions: true,
-        }));
+            }));
 
         // 데이터 상태 업데이트
         setData(formattedData.map(item => ({
@@ -548,9 +547,9 @@ const ComponentsTab2 = () => {
         const response = await getTechDivCode({
             upCodeId: 112
         })
-        setTechDivCode(response); 
+        setTechDivCode(response);
     }
-    
+
     useEffect(() => {
         fetchGetTechDivCode();
     }, []);
@@ -577,26 +576,26 @@ const ComponentsTab2 = () => {
                     if (!rowData.actions) {
                         return (
                             <div className="w-32 flex flex-col items-center justify-center">
-                            <select
-                                value={rowData.techDivId || '-'}
-                                onChange={(e) => {
-                                    const selectedItem = techDivCode.find(item => item.codeId === Number(e.target.value));
-                                    if (selectedItem) {
-                                        handleCellChange(row.index, 'techDivName', selectedItem.codeKrName);
-                                        handleCellChange(row.index, 'techDivId', String(selectedItem.codeId));
-                                    }
-                                }}
-                                className={`rounded border px-2 py-1 text-center w-full ${errors.techDivId ? 'border-red-500' : ''}`}
-                            >
-                                <option value="" hidden={true}>선택</option>
-                                {techDivCode.map((item) => (
-                                    <option key={item.codeId} value={item.codeId}>
-                                        {item.codeKrName}
-                                    </option>
-                                ))}
-                            </select>
-                            {errors.techDivId && <span className="mt-1 text-sm text-red-500">{errors.techDivId}</span>}
-                        </div>
+                                <select
+                                    value={rowData.techDivId || '-'}
+                                    onChange={(e) => {
+                                        const selectedItem = techDivCode.find(item => item.codeId === Number(e.target.value));
+                                        if (selectedItem) {
+                                            handleCellChange(row.index, 'techDivName', selectedItem.codeKrName);
+                                            handleCellChange(row.index, 'techDivId', String(selectedItem.codeId));
+                                        }
+                                    }}
+                                    className={`rounded border px-2 py-1 text-center w-full ${errors.techDivId ? 'border-red-500' : ''}`}
+                                >
+                                    <option value="" hidden={true}>선택</option>
+                                    {techDivCode.map((item) => (
+                                        <option key={item.codeId} value={item.codeId}>
+                                            {item.codeKrName}
+                                        </option>
+                                    ))}
+                                </select>
+                                {errors.techDivId && <span className="mt-1 text-sm text-red-500">{errors.techDivId}</span>}
+                            </div>
                         );
                     }
 
@@ -611,15 +610,33 @@ const ComponentsTab2 = () => {
                 accessorKey: 'fileName',
                 header: '데이터',
                 Cell: ({ cell, row }) => {
-                    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+                    const fileInputRef = useRef<HTMLInputElement | null>(null);
 
                     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
                         const file = e.target.files?.[0] || null;
                         setCsvFile(file);
 
                         if (file) {
-                            setSelectedFile(file);
-                            handleFileChange(e);
+                            Papa.parse(file, {
+                                complete: (results) => {
+                                    if (results.errors.length > 0) {
+                                        const errorMessages = results.errors.map(err =>
+                                            `Error at line ${err.row + 1}: ${err.message}`
+                                        ).join("\n");
+
+                                        alert(`CSV Error:\n${errorMessages}`);
+                                        if (fileInputRef.current) {
+                                            fileInputRef.current.value = "";
+                                        }
+                                        setCsvFile(null)
+                                        handleFileChange(e);
+                                    } else {
+                                        setCsvFile(file);
+                                        handleFileChange(e);
+                                    }
+                                },
+                                skipEmptyLines: true,
+                            });
                         }
                     };
 
@@ -632,10 +649,10 @@ const ComponentsTab2 = () => {
                                         <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={() => { setModelId(row.original.modelId); setChangeFile(true) }}>
                                             파일변경
                                         </Button>
-                                        <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={() => {handleDownloadClick(row)}}>
+                                        <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={() => { handleDownloadClick(row) }}>
                                             다운로드
                                         </Button>
-                                        <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={() => { setModelId(row.original.modelId); setShowTaleAI(true)}}>
+                                        <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={() => { setModelId(row.original.modelId); setShowTaleAI(true) }}>
                                             AI업데이트
                                         </Button>
                                     </Box>
@@ -648,13 +665,17 @@ const ComponentsTab2 = () => {
                                                 type="text"
                                                 id="attachment"
                                                 placeholder="파일을 첨부해주세요"
-                                                value={selectedFile?.name || ''}
+                                                value={csvfile?.name || ''}
                                                 readOnly
-                                                className="block w-full rounded border px-2 py-1 text-center"
+                                                className={`block w-full rounded border px-2 py-1 text-center ${errors.csvfile ? 'border-red-500' : ''}`}
                                             />
+                                            {errors.csvfile && <span className="mt-1 text-sm text-red-500">{errors.csvfile}</span>}
                                         </div>
                                         <input ref={fileInputRef} id="fileInput" type="file" accept=".csv" onChange={handleFileSelect} className="hidden" />
-                                        <Button className="btn btn-primary h-auto text-nowrap px-3 py-1 text-[8px]" onClick={handleUploadClick}>
+                                        <Button
+                                            className="btn btn-primary h-auto text-nowrap px-3 py-1 text-[8px]"
+                                            onClick={() => fileInputRef.current?.click()}
+                                        >
                                             파일첨부
                                         </Button>
                                     </form>
@@ -672,7 +693,7 @@ const ComponentsTab2 = () => {
                     <div className="text-center">
                         {cell.getValue() as string || '-'}
                     </div>
-                ),            
+                ),
             },
             {
                 accessorKey: 'iconName',
@@ -680,29 +701,29 @@ const ComponentsTab2 = () => {
                 Cell: ({ cell, row }) => {
                     const fileInputRef = React.useRef<HTMLInputElement>(null);
                     const [fileName, setFileName] = React.useState(row.original.iconName || '');
-            
+
                     const handleUpdateIconImg = async (file: File) => {
                         if (!file) return;
-                        
+
                         if (row.original.modelId === 0) {
                             return;
                         }
-                
+
                         const reqDTO = {
                             modelId: row.original.modelId,
                         };
-                        
+
                         try {
                             const response = await updateIconImg(file, reqDTO);
                             console.log('API 호출 결과:', response);
-                            
+
                             fetchGetModels();
 
                         } catch (error) {
                             console.error('API 호출 오류:', error);
                         }
                     };
-                    
+
                     // 파일 선택 이벤트 처리
                     const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
                         const file = e.target.files?.[0] || null;
@@ -714,20 +735,23 @@ const ComponentsTab2 = () => {
                             await handleUpdateIconImg(file);
                         }
                     };
-            
+
                     // 파일 선택 창 열기
                     const handleChangeClick = () => {
                         fileInputRef.current?.click();
                     };
-            
+
                     return (
                         <div className="flex w-full items-center justify-between gap-3">
                             {fileName ? (
                                 <p className="whitespace-nowrap">{fileName}</p>
                             ) : (
-                                <p className="whitespace-nowrap text-gray-500">파일을 첨부해주세요</p>
+                                <div>
+                                    <p className="whitespace-nowrap text-gray-500">파일을 첨부해주세요</p>
+                                    {errors.iconfile && <span className="mt-1 text-sm text-red-500">{errors.iconfile}</span>}
+                                </div>
                             )}
-                        
+
                             <input
                                 type="file"
                                 ref={fileInputRef}
@@ -747,7 +771,7 @@ const ComponentsTab2 = () => {
                 },
                 size: 200,
             },
-            
+
             {
                 accessorKey: 'color',
                 header: '색상',
@@ -772,12 +796,12 @@ const ComponentsTab2 = () => {
                 header: '표시',
                 Cell: ({ row }) => (
                     <label className="flex justify-center">
-                        <input 
-                            type="checkbox" 
+                        <input
+                            type="checkbox"
                             className="form-checkbox"
-                            checked={row.original.activeFlag ? row.original.activeFlag==='Y' : false} 
-                            onChange={(e) => handleCheckboxChange(row.index, e.target.checked)} 
-                            defaultChecked 
+                            checked={row.original.activeFlag ? row.original.activeFlag === 'Y' : false}
+                            onChange={(e) => handleCheckboxChange(row.index, e.target.checked)}
+                            defaultChecked
                         />
                     </label>
                 ),
@@ -787,18 +811,18 @@ const ComponentsTab2 = () => {
                 header: '관리',
                 Cell: ({ row }) => {
                     const isNewRow = newRowIds.includes((row.original as ManageDataWithId).id);
-            
+
                     return (
                         <Box className="flex gap-1" style={{ justifyContent: 'center' }}>
                             {!row.original.actions ? (
                                 <>
-                                    <Button 
-                                        className="btn btn-success h-auto text-nowrap px-5 py-1 text-[8px]" 
+                                    <Button
+                                        className="btn btn-success h-auto text-nowrap px-5 py-1 text-[8px]"
                                         onClick={() => handleCreateModel(row.original as ManageDataWithId)}
                                     >
                                         저장
                                     </Button>
-                                    <Button 
+                                    <Button
                                         className="btn btn-secondary h-auto text-nowrap px-5 py-1 text-[8px]"
                                         onClick={() => handleCancelNewRow((row.original as ManageDataWithId).id)}
                                     >
@@ -807,24 +831,24 @@ const ComponentsTab2 = () => {
                                 </>
                             ) : (
                                 <>
-                                    <Button 
-                                        className="btn btn-success h-auto text-nowrap px-3 py-1 text-[8px]" 
-                                        onClick={() => { 
+                                    <Button
+                                        className="btn btn-success h-auto text-nowrap px-3 py-1 text-[8px]"
+                                        onClick={() => {
                                             setFieldType(row.original.techDivId);
-                                            setTechDivId(row.original.techDivId); 
-                                            setModelId(row.original.modelId); 
+                                            setTechDivId(row.original.techDivId);
+                                            setModelId(row.original.modelId);
                                             setTechDivName(row.original.techDivName);
-                                            setOpenCalssify(true); 
+                                            setOpenCalssify(true);
                                         }}
                                     >
                                         분류설정
                                     </Button>
-                                    <Button 
+                                    <Button
                                         onClick={() => {
                                             setModelId(row.original.modelId);
                                             setCurrentPage(1);
                                             setFieldType(row.original.techDivId);
-                                            setTechDivId(row.original.techDivId); 
+                                            setTechDivId(row.original.techDivId);
                                             loadKeywordLinks(currentPage, itemsPerPage, row.original.techDivId, '', '', '')
                                             setShowRoadMap(true);
                                         }}
@@ -832,7 +856,7 @@ const ComponentsTab2 = () => {
                                     >
                                         로드맵 전략맵 키워드 연결
                                     </Button>
-                                    <Button 
+                                    <Button
                                         className="btn btn-danger h-auto text-nowrap px-3 py-1 text-[8px]"
                                         onClick={() => handleDeleteRow(String((row.original as ManageDataWithId).modelId))}
                                     >
@@ -847,11 +871,11 @@ const ComponentsTab2 = () => {
                 enableFiltering: false,
             },
         ],
-        [data]
+        [data, errors, csvfile, iconfile]
     );
 
     const fetchViewModels = async () => {
-        const response = await getViewModels({upCodeId: 151});
+        const response = await getViewModels({ upCodeId: 151 });
         setViewModels(response)
     }
 
@@ -983,7 +1007,7 @@ const ComponentsTab2 = () => {
                                     </div>
                                 ))}
                             </div>
-                            
+
                             <div className="grid grid-cols-4 border-b">
                                 <div className="border-l border-r p-4">
                                     <div className="flex flex-col items-center justify-center">출력여부</div>
@@ -993,13 +1017,13 @@ const ComponentsTab2 = () => {
                                     <div key={model.codeId} className="flex flex-col items-center border-r p-4">
                                         <div className="flex items-center gap-4">
                                             <label className="inline-flex items-center">
-                                                <input 
-                                                    type="radio" 
+                                                <input
+                                                    type="radio"
                                                     name={`block-${model.codeId}`}
                                                     className="form-radio text-blue-600"
                                                     checked={model.flag === 'Y'}
                                                     onChange={() => setViewModels(prevViewModels =>
-                                                        prevViewModels.map(vm => 
+                                                        prevViewModels.map(vm =>
                                                             vm.codeId === model.codeId ? { ...vm, flag: 'Y' } : vm
                                                         )
                                                     )}
@@ -1007,13 +1031,13 @@ const ComponentsTab2 = () => {
                                                 <span className="ml-2">출력</span>
                                             </label>
                                             <label className="inline-flex items-center">
-                                                <input 
+                                                <input
                                                     type="radio"
                                                     name={`block-${model.codeId}`}
                                                     className="form-radio text-blue-600"
                                                     checked={model.flag === 'N'}
                                                     onChange={() => setViewModels(prevViewModels =>
-                                                        prevViewModels.map(vm => 
+                                                        prevViewModels.map(vm =>
                                                             vm.codeId === model.codeId ? { ...vm, flag: 'N' } : vm
                                                         )
                                                     )}
@@ -1094,7 +1118,7 @@ const ComponentsTab2 = () => {
                                     <option value="itemName">중점 표준화 항목명</option>
                                 ) : (
                                     Dropdown_Searchtype.map((col, i) => (
-                                        <option key={i} value={col.value} hidden={col.value === ''} disabled style={{color: '#999'}}>
+                                        <option key={i} value={col.value} hidden={col.value === ''} disabled style={{ color: '#999' }}>
                                             {col.accessor}
                                         </option>
                                     ))
@@ -1117,8 +1141,8 @@ const ComponentsTab2 = () => {
                                         }}
                                     />
 
-                                    <button 
-                                        type="button" 
+                                    <button
+                                        type="button"
                                         className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
                                         onClick={() => { setCurrentPage(1); loadKeywordLinks(currentPage, itemsPerPage, fieldtype, typetype, searchtype, search); }}
                                     >
@@ -1207,7 +1231,7 @@ const ComponentsTab2 = () => {
 
                     <div className="flex justify-between items-center mt-4">
                         <div className="flex items-center gap-2">
-                            <button 
+                            <button
                                 className="btn px-4 bg-blue-600 text-white hover:bg-blue-600 focus:ring-2 focus:ring-blue-400"
                                 onClick={() => setShowRoadMap(false)}
                             >
@@ -1216,15 +1240,15 @@ const ComponentsTab2 = () => {
                         </div>
 
                         <div className="flex items-center gap-2">
-                            <button 
+                            <button
                                 className="btn btn-outline-primary px-3"
                                 onClick={() => handlePageChange(currentPage - 1)}
                                 disabled={currentPage === 1}
                             >
                                 &lt;
                             </button>
-                            
-                            {Array.from({length: totalPages}, (_, i) => i + 1).map(page => (
+
+                            {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
                                 <button
                                     key={page}
                                     className={`btn ${currentPage === page ? 'btn-primary' : 'btn-outline-primary'} px-3`}
@@ -1233,8 +1257,8 @@ const ComponentsTab2 = () => {
                                     {page}
                                 </button>
                             ))}
-                            
-                            <button 
+
+                            <button
                                 className="btn btn-outline-primary px-3"
                                 onClick={() => handlePageChange(currentPage + 1)}
                                 disabled={currentPage === totalPages}
@@ -1259,10 +1283,10 @@ const ComponentsTab2 = () => {
                     </div>
                 </div>
             )}
-            {changeFile && <ChangeFile onBack={handleBackCurrent} modelId={modelId} setData={setData}/>}
+            {changeFile && <ChangeFile onBack={handleBackCurrent} modelId={modelId} setData={setData} />}
             {modifierData && <ModifierData onBack={handleBackCurrent} />}
             {openCalssify && <HierarchyLevels onBack={handleBackCurrent} setOpenCalssify={setOpenCalssify} modelId={modelId} techDivName={techDivName} />}
-            
+
             <RoadmapDialog
                 showDialog={showDialog}
                 setShowDialog={setShowDialog}
@@ -1287,7 +1311,8 @@ const ComponentsTab2 = () => {
                 removeStandardItem={removeStandardItem}
                 labelStyle={labelStyle}
             />
-            <TableAIUpdate showTaleAI={showTaleAI} setShowTaleAI={setShowTaleAI} modelId={modelId}/>
+            <TableAIUpdate showTaleAI={showTaleAI} setShowTaleAI={setShowTaleAI} modelId={modelId} />
+            <LoadingDialog isOpen={isLoading} />
         </>
     );
 };
