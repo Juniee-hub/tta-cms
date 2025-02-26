@@ -374,13 +374,13 @@ const ConsultScheduleListTable = () => {
     };
 
     const onSubmit = handleSubmit((data) => {
-        if (cnsutSchedule.launchFlag !== 'Y') {
-            setErrorsCustom((prev) => ({
-                ...prev,
-                launchFlag: '체크박스를 선택해주세요!',
-            }));
-            return;
-        }
+        // if (cnsutSchedule.launchFlag !== 'Y') {
+        //     setErrorsCustom((prev) => ({
+        //         ...prev,
+        //         launchFlag: '체크박스를 선택해주세요!',
+        //     }));
+        //     return;
+        // }
 
         setIsCreateModalOpen(true);
     });
