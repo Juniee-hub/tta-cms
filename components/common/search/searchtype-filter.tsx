@@ -1,4 +1,4 @@
-import DatePicker from "../datepicker/date-picker";
+import DatePicker from '../datepicker/date-picker';
 
 interface SearchConditionOption {
     accessor: string;
@@ -25,17 +25,13 @@ export const SearchConditionFilter = ({
     onSearchTypeChange,
     onKeywordChange,
     onKeyPress,
-    placeholder = "검색어 입력",
-    DateParams
+    placeholder = '검색어 입력',
+    DateParams,
 }: SearchConditionFilterProps) => {
     return (
         <div className="flex items-center">
-            <label className="w-32 text-label-md">{label}</label>
-            <select
-                className="form-select w-full sm:w-[150px]"
-                value={searchType}
-                onChange={(e) => onSearchTypeChange(e.target.value)}
-            >
+            <label className="w-32 text-label-sm md:text-label-md">{label}</label>
+            <select className="form-select w-full sm:w-[150px]" value={searchType} onChange={(e) => onSearchTypeChange(e.target.value)}>
                 {options.map((option) => (
                     <option key={option.accessor} value={option.accessor}>
                         {option.title}
@@ -43,21 +39,9 @@ export const SearchConditionFilter = ({
                 ))}
             </select>
             {!DateParams?.includes(searchType) && (
-                <input
-                    type="text"
-                    className="form-input flex-1 ml-2"
-                    value={keyword}
-                    onChange={(e) => onKeywordChange(e.target.value)}
-                    onKeyPress={onKeyPress}
-                    placeholder={placeholder}
-                />
+                <input type="text" className="form-input ml-2 flex-1" value={keyword} onChange={(e) => onKeywordChange(e.target.value)} onKeyPress={onKeyPress} placeholder={placeholder} />
             )}
-            {DateParams?.includes(searchType) && (
-                <DatePicker
-                    value={keyword}
-                    onChange={(date) => onKeywordChange(date.toISOString())}
-                />
-            )}
+            {DateParams?.includes(searchType) && <DatePicker value={keyword} onChange={(date) => onKeywordChange(date.toISOString())} />}
         </div>
     );
 };

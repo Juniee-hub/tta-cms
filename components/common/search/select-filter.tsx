@@ -7,7 +7,7 @@ interface SelectFilterProps {
 
 export const SelectFilter = ({ label, value, onChange, options }: SelectFilterProps) => (
     <div className="flex items-center">
-        <label className="w-32 text-label-md">{label}</label>
+        <label className="w-32 text-label-sm md:text-label-md">{label}</label>
         <select className="form-select sm:w-[150px]" value={value} onChange={(e) => onChange(e.target.value)}>
             {options.map((option) => (
                 <option key={option.value} value={option.value}>
