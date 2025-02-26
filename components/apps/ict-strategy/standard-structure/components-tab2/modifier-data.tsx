@@ -4,6 +4,8 @@ import ClassificationSystem from './classification-system';
 import { useApiPortals } from '@/services/icts';
 import { UpdateEntryRequest } from '@/types/parameters';
 import { CodeIdFusionResponse } from '@/types/icts/types';
+import { z } from 'zod';
+import { UpdateEntrySchema } from '@/types/apps/ict-strategy/standard-structure/components-tab2/modifier-data/schema';
 
 interface LevelInfo {
     levelId: number;
@@ -45,6 +47,29 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
     const [activeClassification, setActiveClassification] = useState<boolean>(false);
     const [levels, setLevels] = useState<any>([]);
     const [mainCodeList, setMainCodeList] = useState<CodeIdFusionResponse>([]);
+    const [errors, setErrors] = useState<any>({});
+    
+    const validateForm = (schema, data, rowId) => {
+        try {
+            schema.parse(data);
+            setErrors(prevErrors => {
+                const newErrors = { ...prevErrors };
+                delete newErrors[rowId];
+                return newErrors;
+            });
+            return true;
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                const formattedErrors: Record<string, string> = err.errors.reduce((acc, e) => {
+                    acc[e.path[0]] = e.message;
+                    return acc;
+                }, {});
+                setErrors(prevErrors => ({ ...prevErrors, [rowId]: formattedErrors }));
+            }
+            return false;
+        }
+    };
+    
 
     const handleSearch = async (key: string) => {
         if (key.trim() === '') {
@@ -75,23 +100,27 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
             fusionServiceValue = selectedCode?.codeId || null;
         }
 
+        const cleanValue = (value: string | null | undefined) => {
+            if (!value || value.trim() === "" || value.trim() === "\n") return "";
+            return value.trim();
+        };
+        
         const request: UpdateEntryRequest = {
             entryId: currentRecord.entryId,
-            stdOrg1: currentRecord.stdOrg && currentRecord.stdOrg.split(' ')[0] ? currentRecord.stdOrg.split(' ')[0] : null,
-            stdOrg2: currentRecord.stdOrg && currentRecord.stdOrg.split(' ').length > 1 ? currentRecord.stdOrg.split(' ')[1] : null,
-            stdOrg3: currentRecord.stdOrg && currentRecord.stdOrg.split(' ').length > 2 ? currentRecord.stdOrg.split(' ')[2] : null,
-            stdNum: currentRecord.stdNum,
-            stdName: currentRecord.stdName,
-            stdDesc: currentRecord.stdDesc,
-            url: currentRecord.url ? currentRecord.url : null,
-            acceptedYear: currentRecord.acceptedYear,
+            stdOrg1: cleanValue(currentRecord.stdOrg1),
+            stdOrg2: cleanValue(currentRecord.stdOrg2),
+            stdOrg3: cleanValue(currentRecord.stdOrg3),
+            stdNum: cleanValue(currentRecord.stdNum),
+            stdName: cleanValue(currentRecord.stdName),
+            stdDesc: cleanValue(currentRecord.stdDesc),
+            url: cleanValue(currentRecord.url),
+            acceptedYear: cleanValue(currentRecord.acceptedYear),
             fusionService: fusionServiceValue,
         };
 
+        const isValid = validateForm(UpdateEntrySchema, request, row.entryId);
+        if (!isValid) return;
         const response = await updateEntry(request);
-
-        console.log('response api update entry', response)
-
         handleSearch(search);
     };
 
@@ -188,6 +217,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                                                 {index === row.levelInfos.filter(item => item.flag === 'N').length - 1 ? item.name : `${item.name} >`}
                                                             </div>
                                                         ))}
+                                                        {errors.entryId && <span className="mt-1 text-sm text-red-500">{errors.entryId}</span>}
                                                 </div>
                                             )}
                                         </div>
@@ -211,6 +241,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                                         ))}
                                                 </div>
                                             )}
+                                            {errors.levelId && <span className="mt-1 text-sm text-red-500">{errors.levelId}</span>}
                                         </div>
                                     ),
                                 },
@@ -222,6 +253,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                     render: (row: EntryData) => (
                                         <div className="w-full overflow-auto bg-gray-100">
                                             {row.stdOrg || ''}
+                                            {errors.stdOrg && <span className="mt-1 text-sm text-red-500">{errors.stdOrg}</span>}
                                         </div>
                                     )
                                 },
@@ -229,54 +261,48 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                     accessor: 'stdOrg1',
                                     title: '표준화기구 구분1',
                                     textAlign: 'center',
-                                    render: (row: EntryData) => (
-                                        <div
-                                            className="w-full overflow-auto"
-                                            contentEditable
-                                            suppressContentEditableWarning={true}
-                                            onBlur={(e) => {
-                                                const updatedRecords = recordsData.map((record) => {
-                                                    if (record.entryId === row.entryId) {
-                                                        const newRecord = { ...record, stdOrg1: e.target.innerText };
-                                                        // 표준화기구 값 업데이트
-                                                        const orgParts = [
-                                                            newRecord.stdOrg1,
-                                                            newRecord.stdOrg2,
-                                                            newRecord.stdOrg3
-                                                        ].filter(part => part && part.trim());
-                                                        newRecord.stdOrg = orgParts.join(' ');
-                                                        return newRecord;
-                                                    }
-                                                    return record;
-                                                });
-                                                setRecordsData(updatedRecords);
-                                            }}
-                                        >
-                                            {row.stdOrg1 || ''}
-                                        </div>
-                                    )
+                                    render: (row: EntryData) => {
+                                        const rowError = errors[row.entryId]?.stdOrg1;
+                                        return (
+                                            <div className="w-full">
+                                                <div
+                                                    className={`overflow-auto border p-1 ${
+                                                        rowError ? 'border-red-500' : 'border-none'
+                                                    }`}
+                                                    contentEditable
+                                                    suppressContentEditableWarning={true}
+                                                    onBlur={(e) => {
+                                                        const updatedRecords = recordsData.map((record) =>
+                                                            record.entryId === row.entryId
+                                                                ? { ...record, stdOrg1: e.target.innerText || null }
+                                                                : record
+                                                        );
+                                                        setRecordsData(updatedRecords);
+                                                    }}
+                                                >
+                                                    {row.stdOrg1 || ''}
+                                                </div>
+                                                {rowError && <span className="mt-1 text-sm text-red-500">{rowError}</span>}
+                                            </div>
+                                        );
+                                    }
                                 },
                                 {
                                     accessor: 'stdOrg2',
                                     title: '표준화기구 구분2',
                                     textAlign: 'center',
                                     render: (row: EntryData) => (
+                                        <>
                                         <div
-                                            className="w-full overflow-auto"
+                                            className={`w-full overflow-auto border p-1 ${
+                                                errors[row.entryId]?.stdOrg2 ? 'border-red-500' : 'border-none'
+                                            }`}
                                             contentEditable
                                             suppressContentEditableWarning={true}
                                             onBlur={(e) => {
                                                 const updatedRecords = recordsData.map((record) => {
                                                     if (record.entryId === row.entryId) {
-                                                        const newRecord = { ...record, stdOrg2: e.target.innerText };
-                                                        // 표준화기구 값 업데이트
-                                                        const orgParts = [
-                                                            newRecord.stdOrg1,
-                                                            newRecord.stdOrg2,
-                                                            newRecord.stdOrg3
-                                                        ].filter(part => part && part.trim());
-                                                        newRecord.stdOrg = orgParts.join(' ');
-                                                        return newRecord;
+                                                        return { ...record, stdOrg2: e.target.innerText || null };
                                                     }
                                                     return record;
                                                 });
@@ -285,6 +311,8 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                         >
                                             {row.stdOrg2 || ''}
                                         </div>
+                                        {errors[row.entryId]?.stdOrg2 && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdOrg2}</span>}
+                                        </>
                                     )
                                 },
                                 {
@@ -292,22 +320,17 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                     title: '표준화기구 구분3',
                                     textAlign: 'center',
                                     render: (row: EntryData) => (
+                                        <>
                                         <div
-                                            className="w-full overflow-auto"
+                                        className={`w-full overflow-auto border p-1 ${
+                                            errors[row.entryId]?.stdOrg3 ? 'border-red-500' : 'border-none'
+                                        }`}
                                             contentEditable
                                             suppressContentEditableWarning={true}
                                             onBlur={(e) => {
                                                 const updatedRecords = recordsData.map((record) => {
                                                     if (record.entryId === row.entryId) {
-                                                        const newRecord = { ...record, stdOrg3: e.target.innerText };
-                                                        // 표준화기구 값 업데이트
-                                                        const orgParts = [
-                                                            newRecord.stdOrg1,
-                                                            newRecord.stdOrg2,
-                                                            newRecord.stdOrg3
-                                                        ].filter(part => part && part.trim());
-                                                        newRecord.stdOrg = orgParts.join(' ');
-                                                        return newRecord;
+                                                        return { ...record, stdOrg3: e.target.innerText || null };
                                                     }
                                                     return record;
                                                 });
@@ -316,6 +339,8 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                         >
                                             {row.stdOrg3 || ''}
                                         </div>
+                                        {errors[row.entryId]?.stdOrg3 && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdOrg3}</span>}
+                                        </>
                                     )
                                 },
                                 { 
@@ -323,8 +348,11 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                     title: '표준번호',
                                     textAlign: 'center',
                                     render: (row: EntryData) => (
+                                        <>
                                         <div
-                                            className="w-full overflow-auto"
+                                            className={`w-full overflow-auto border p-1 ${
+                                                errors[row.entryId]?.stdNum ? 'border-red-500' : 'border-none'
+                                            }`}
                                             contentEditable
                                             suppressContentEditableWarning={true}
                                             onBlur={(e) => {
@@ -336,6 +364,8 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                         >
                                             {row.stdNum || ''}
                                         </div>
+                                        {errors[row.entryId]?.stdNum && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdNum}</span>}
+                                        </>
                                     )
                                 },
                                 { 
@@ -343,7 +373,11 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                     title: '표준명',
                                     textAlign: 'center',
                                     render: (row: EntryData) => (
-                                        <div
+                                        <>
+                                        <div 
+                                            className={`w-full overflow-auto border p-1 ${
+                                                errors[row.entryId]?.stdName ? 'border-red-500' : 'border-none'
+                                            }`}
                                             style={{ lineHeight: '1.5', minWidth: '150px' }}
                                             contentEditable
                                             suppressContentEditableWarning={true}
@@ -356,6 +390,8 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                         >
                                             {row.stdName || ''}
                                         </div>
+                                        {errors[row.entryId]?.stdName && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdName}</span>}
+                                        </>
                                     )
                                 },
                                 { 
@@ -363,7 +399,11 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                     title: '주요내용',
                                     textAlign: 'center',
                                     render: (row: EntryData) => (
+                                        <>
                                         <div
+                                            className={`w-full overflow-auto border p-1 ${
+                                                errors[row.entryId]?.stdDesc ? 'border-red-500' : 'border-none'
+                                            }`}
                                             style={{ lineHeight: '1.5', minWidth: '150px' }}
                                             contentEditable
                                             suppressContentEditableWarning={true}
@@ -376,6 +416,8 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                         >
                                             {row.stdDesc || ''}
                                         </div>
+                                        {errors[row.entryId]?.stdDesc && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdDesc}</span>}
+                                        </>
                                     )
                                 },
                                 { 
@@ -383,7 +425,11 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                     title: '표준URL',
                                     textAlign: 'center',
                                     render: (row: EntryData) => (
+                                        <>
                                         <div
+                                            className={`w-full overflow-auto border p-1 ${
+                                                errors[row.entryId]?.url ? 'border-red-500' : 'border-none'
+                                            }`}
                                             style={{ lineHeight: '1.5' }}
                                             contentEditable
                                             suppressContentEditableWarning={true}
@@ -396,6 +442,8 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                         >
                                             {row.url || ''}
                                         </div>
+                                        {errors[row.entryId]?.url && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.url}</span>}
+                                        </>
                                     )
                                 },
                                 { 
@@ -403,7 +451,11 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                     title: '채택연도',
                                     textAlign: 'center',
                                     render: (row: EntryData) => (
+                                        <>
                                         <div
+                                            className={`w-full overflow-auto border p-1 ${
+                                                errors[row.entryId]?.acceptedYear ? 'border-red-500' : 'border-none'
+                                            }`}
                                             style={{ lineHeight: '1.5' }}
                                             contentEditable
                                             suppressContentEditableWarning={true}
@@ -416,6 +468,8 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                         >
                                             {row.acceptedYear || ''}
                                         </div>
+                                        {errors[row.entryId]?.acceptedYear && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.acceptedYear}</span>}
+                                        </>
                                     )
                                 },
                                 { 
@@ -424,6 +478,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                     textAlign: 'center',
                                     render: (row: EntryData) => {
                                         return (
+                                            <>
                                             <select
                                                 className="form-select min-w-[200px]"
                                                 value={mainCodeList && mainCodeList.length > 0 ? mainCodeList.find(code => code.codeId === row.fusionService)?.codeNameKR || row.fusionService || '' : ''}
@@ -446,6 +501,8 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                                                     <option value="" disabled>...</option>
                                                 )}
                                             </select>
+                                            {errors[row.entryId]?.fusionService && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.fusionService}</span>}
+                                            </>
                                         );
                                     }
                                 },
