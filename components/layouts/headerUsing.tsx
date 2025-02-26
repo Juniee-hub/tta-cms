@@ -208,15 +208,23 @@ const Header = ({ breadcrumbs, activeMenuName }: BreadProp) => {
                     </div>
 
                     <div className="flex items-center space-x-1.5 dark:text-[#d0d2d6] sm:flex-1 lg:space-x-2 ltr:ml-auto ltr:sm:ml-0 rtl:mr-auto rtl:space-x-reverse sm:rtl:mr-0">
-                        <div className="ml-auto mr-4 flex gap-4 items-center">
-                            <p className="text-base mr-4"><strong>사용자:</strong> {user?.username}</p>
-                            <p className="text-base mr-4"><strong>접속시간:</strong> {formatTime(timeSpent)}</p>
-                            <button className="text-base cursor-pointer border p-2 rounded-full mr-4" onClick={handleSignOut}>로그아웃</button>
+                        <div className="ml-auto flex items-center gap-2 md:mr-4 md:gap-4">
+                            <div className="flex flex-col items-center gap-2 md:flex-row">
+                                <p className="text-body-xs md:mr-4 md:text-body-md">
+                                    <strong>사용자:</strong> {user?.username}
+                                </p>
+                                <p className="text-body-xs md:mr-4 md:text-body-md">
+                                    <strong>접속시간:</strong> {formatTime(timeSpent)}
+                                </p>
+                            </div>
+                            <button className="cursor-pointer rounded-full border p-2 text-body-xs md:text-body-md" onClick={handleSignOut}>
+                                로그아웃
+                            </button>
                         </div>
                     </div>
                 </div>
                 <div className="flex border bg-white">
-                    <div className="flex items-center border-r px-6 py-3">{activeMenuName}</div>
+                    <div className="flex items-center border-r px-6 py-3 text-body-xs font-medium md:text-body-md">{activeMenuName}</div>
                     <div className="ml-auto flex gap-2 border-l p-2">
                         {/* <Link href="/" className="main-logo flex shrink-0 items-center gap-2">
                             <IconHome /> {' > '}

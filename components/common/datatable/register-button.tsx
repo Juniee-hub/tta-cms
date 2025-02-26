@@ -5,13 +5,10 @@ interface RegisterButtonProps {
     text?: string;
 }
 
-const RegisterButton = ({ onClick, text = "등록" }: RegisterButtonProps) => {
+const RegisterButton = ({ onClick, text = '등록' }: RegisterButtonProps) => {
     return (
         <div className="mb-4 flex items-center justify-end">
-            <button 
-                onClick={onClick} 
-                className="mt-4 flex gap-2 rounded-md border btn-primary px-4 py-2 text-white"
-            >
+            <button onClick={onClick} className="tta-btn tta-btn-primary tta-btn--md">
                 <IconPlus />
                 <span>{text}</span>
             </button>

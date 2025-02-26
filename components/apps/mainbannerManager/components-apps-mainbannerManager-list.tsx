@@ -290,12 +290,12 @@ const MainBannerListTable = () => {
         }
     };
 
-    const handleResetData = () => {
-        setFormData(defaultData);
-        setFile(null);
-        setDeleteIds([]);
-        setImagePreview(null);
-    };
+    // const handleResetData = () => {
+    //     setFormData(defaultData);
+    //     setFile(null);
+    //     setDeleteIds([]);
+    //     setImagePreview(null);
+    // };
 
     const handleInputChange = (e: any) => {
         const { id, value } = e.target;
@@ -305,7 +305,7 @@ const MainBannerListTable = () => {
     const handleRemoveFile = () => {
         setFile(null);
         setImagePreview(null);
-        setValue('file', null); // form validation을 위해 file 값도 null로 설정
+        setValue('file', ''); // form validation을 위해 file 값도 null로 설정
     };
 
     const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -457,17 +457,7 @@ const MainBannerListTable = () => {
 
                 return (
                     <div className="relative mx-auto h-32 w-52">
-                        {base64Image ? (
-                            <Image 
-                                src={base64Image} 
-                                alt={title} 
-                                fill 
-                                className="object-scale-down" 
-                                sizes="(max-width: 768px) 100vw, 200px"
-                            />
-                        ) : (
-                            <p>Loading...</p>
-                        )}
+                        {base64Image ? <Image src={base64Image} alt={title} fill className="object-scale-down" sizes="(max-width: 768px) 100vw, 200px" /> : <p>Loading...</p>}
                     </div>
                 );
             },
@@ -523,7 +513,7 @@ const MainBannerListTable = () => {
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                        <div className="flex min-h-screen items-center justify-center px-4">
+                        <div className="flex min-h-screen items-center justify-center md:px-4">
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -533,7 +523,7 @@ const MainBannerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-8">
                                     <button
                                         type="button"
                                         onClick={handleCloseModal}
@@ -542,7 +532,7 @@ const MainBannerListTable = () => {
                                         <IconX />
                                     </button>
 
-                                    <div className="p-5">
+                                    <div className="p-4 md:p-5">
                                         <form onSubmit={onSubmit}>
                                             <FormField.Select
                                                 label="배너그룹"
@@ -615,30 +605,26 @@ const MainBannerListTable = () => {
                                                                 onChange={(e) => handleChange(e, index)}
                                                             />
                                                             {index >= 3 ? (
-                                                                <button
-                                                                    type="button"
-                                                                    className="btn-danger shrink-0 rounded border px-1.5 text-white hover:bg-red-600"
-                                                                    onClick={() => removeTextField(index)}
-                                                                >
+                                                                <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={() => removeTextField(index)}>
                                                                     삭제
                                                                 </button>
                                                             ) : null}
                                                         </div>
                                                     ))}
                                                 </div>
-                                                <div className="btn-primary mb-4 cursor-pointer items-center justify-between gap-5 rounded-md p-2 sm:flex md:gap-10" onClick={addTextField}>
-                                                    <h1 className="btn-primary flex w-full items-center justify-center text-center">텍스트 추가 +</h1>
-                                                </div>
+                                                <button type="button" className="tta-btn tta-btn--md tta-btn-secondary mt-4 md:mt-0" onClick={addTextField}>
+                                                    <span className="">텍스트 추가 +</span>
+                                                </button>
                                             </div>
 
                                             <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-start sm:gap-5 md:gap-10">
-                                                <label htmlFor="image" className="w-full shrink-0 pt-2 text-center sm:w-24 sm:text-left">
+                                                <label htmlFor="image" className="w-full shrink-0 text-center sm:w-24 sm:text-left">
                                                     이미지
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
                                                 <div className="flex grow flex-col gap-2">
                                                     {/* 이미지 미리보기 */}
-                                                    <div className="flex h-72 w-full items-center justify-center border p-4">
+                                                    <div className="flex h-72 w-full items-center justify-center rounded-md border border-tta-color/border-input-fill p-4">
                                                         {imagePreview ? (
                                                             <div className="relative h-full w-full">
                                                                 <Image src={imagePreview} alt="Preview" fill className="object-contain" sizes="(max-width: 768px) 100vw, 700px" priority />
@@ -668,7 +654,7 @@ const MainBannerListTable = () => {
                                                                 placeholder="현재 등록된 파일이 없습니다."
                                                                 value={file?.name ? '이미지 업로드 완료' : imagePreview ? '이미지 업로드 완료' : ''}
                                                                 readOnly
-                                                                className={`form-input rounded-md ${errors.file ? 'border-red-500' : ''}`}
+                                                                className={`form-input rounded-md rounded-l-none ${errors.file ? 'border-red-500' : ''}`}
                                                             />
                                                         </div>
                                                         {(file || imagePreview) && (

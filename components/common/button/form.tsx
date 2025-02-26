@@ -7,7 +7,7 @@ interface CreateFormButtonProps {
     className?: string;
 }
 
-const CreateFormButton = ({ onClick, text = '등록', type = 'submit', disabled = false, className = 'btn btn-primary' }: CreateFormButtonProps) => {
+const CreateFormButton = ({ onClick, text = '등록', type = 'submit', disabled = false, className = 'tta-btn tta-btn--md tta-btn-primary' }: CreateFormButtonProps) => {
     return (
         <button type={type} onClick={onClick} className={className} disabled={disabled}>
             <span>{text}</span>
@@ -24,7 +24,7 @@ interface UpdateFormButtonProps {
     className?: string;
 }
 
-const UpdateFormButton = ({ onClick, text = '수정', type = 'submit', disabled = false, className = 'btn btn-primary' }: UpdateFormButtonProps) => {
+const UpdateFormButton = ({ onClick, text = '수정', type = 'submit', disabled = false, className = 'tta-btn tta-btn--md tta-btn-primary' }: UpdateFormButtonProps) => {
     return (
         <button type={type} onClick={onClick} className={className} disabled={disabled}>
             <span>{text}</span>
@@ -41,7 +41,7 @@ interface DeleteFormButtonProps {
     className?: string;
 }
 
-const DeleteFormButton = ({ onClick, text = '삭제', type = 'button', disabled = false, className = 'btn btn-danger' }: DeleteFormButtonProps) => {
+const DeleteFormButton = ({ onClick, text = '삭제', type = 'button', disabled = false, className = 'tta-btn tta-btn--md tta-btn-delete' }: DeleteFormButtonProps) => {
     return (
         <button type={type} onClick={onClick} className={className} disabled={disabled}>
             <span>{text}</span>
@@ -58,7 +58,7 @@ interface ListFormButtonProps {
     className?: string;
 }
 
-const ListFormButton = ({ onClick, text = '목록', type = 'button', disabled = false, className = 'btn btn-outline-dark' }: ListFormButtonProps) => {
+const ListFormButton = ({ onClick, text = '목록', type = 'button', disabled = false, className = 'tta-btn tta-btn--md tta-btn-tertiary' }: ListFormButtonProps) => {
     return (
         <button type={type} onClick={onClick} className={className} disabled={disabled}>
             <span>{text}</span>
