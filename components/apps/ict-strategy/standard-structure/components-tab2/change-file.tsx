@@ -3,6 +3,7 @@ import { useApiPortals } from '@/services/icts';
 import { DataModelsResponse } from '@/types/icts/types';
 import { ManageData } from '../makeDataTab2';
 import { generateUUID } from '../components-tab2';
+import LoadingDialog from '../../loadding';
 
 type ChangeFileProp = {
     onBack: () => void;
@@ -14,6 +15,7 @@ const ChangeFile = ({ onBack, modelId, setData }: ChangeFileProp) => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [file, setFile] = useState<File | null>(null);
     const { updateCSVFile, getModels } = useApiPortals();
+    const [isLoading, setIsLoading] = useState(false);
 
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -30,6 +32,7 @@ const ChangeFile = ({ onBack, modelId, setData }: ChangeFileProp) => {
 
     const handleBackCurrent = async () => {
         if (file && modelId) {
+            setIsLoading(true)
             const reqDTO = {
                 modelId: modelId,
             };
@@ -58,7 +61,7 @@ const ChangeFile = ({ onBack, modelId, setData }: ChangeFileProp) => {
                 ...item,
                 id: generateUUID()
             })));
-
+            setIsLoading(false)
         };
 
         setFile(null);
@@ -103,6 +106,7 @@ const ChangeFile = ({ onBack, modelId, setData }: ChangeFileProp) => {
                     확인
                 </button>
             </div>
+            <LoadingDialog isOpen={isLoading} />
         </div>
     );
 };
