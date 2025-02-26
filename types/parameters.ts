@@ -852,3 +852,22 @@ export interface GetStandardVariationTrendRequest {
     startYear: number;
     endYear: number;
 }
+
+
+export interface GetLoginLogsRequest {
+    // searchType: string | '';
+    // keyword: string | '';
+    // startDate: string | '';
+    // endDate: string | '';
+}
+
+export interface GetSystemErrorLogsRequest {
+    searchType: string | '';
+    keyword: string | '';
+    startDate: string | '';
+    endDate: string | '';
+}
+
+export interface GetSystemErrorLogRequest {
+    errorId: number;
+}

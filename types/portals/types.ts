@@ -615,3 +615,89 @@ export interface GetMenuAuthResponse {
     status: number;
     result: MenuAuth[];
 }
+
+export interface GetVisitorStatsResponse {
+    x: string[];
+    y: number[];
+}
+
+export interface GetOsStatsResponse {
+    os: string;
+    totalCount: number;
+}
+
+export interface GetBrowserStatsResponse {
+    browser: string;
+    totalCount: number;
+}
+
+export interface GetSystemStatusResponse {
+    cpu: {
+        total: number;
+        usage: number;
+        unit: string;
+    },
+    memory: {
+        total: number;
+        usage: number;
+        unit: string;
+    },
+    disk: {
+        total: number;
+        usage: number;
+        unit: string;
+    }
+}
+
+export interface GetLoginLogsResponse {
+    content: LoginLog[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    sort: Sort;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
+export interface LoginLog {
+    rowNum: number;
+    logId: number;
+    loginId: string;
+    name: string;
+    loginDate: string;
+    logoutDate: string | null;
+}
+
+export interface GetSystemErrorLogsResponse {
+    content: SystemErrorLog[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    sort: Sort;
+    size: number;
+    number: number;
+    empty: boolean;
+}
+
+export interface SystemErrorLog {
+    rowNum: number;
+    errorId: number;
+    className: string;
+    reason: string;
+    createdDate: string;
+}
+
+export interface GetSystemErrorLogResponse {
+    errorId: number;
+    className: string;
+    reason: string;
+    createdDate: string;
+    stackTrace: string;
+}

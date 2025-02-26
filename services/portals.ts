@@ -56,6 +56,9 @@ import {
     VideoRequest,
     VideosRequest,
     PopupGetRequest,
+    GetLoginLogsRequest,
+    GetSystemErrorLogRequest,
+    GetSystemErrorLogsRequest,
 } from '@/types/parameters';
 import {
     Answer,
@@ -100,11 +103,18 @@ import {
     VideosResponse,
     PopupGetInfo,
     VideoTypesResponse,
+    GetVisitorStatsResponse,
+    GetOsStatsResponse,
+    GetBrowserStatsResponse,
+    GetSystemStatusResponse,
+    GetLoginLogsResponse,
+    GetSystemErrorLogsResponse,
+    GetSystemErrorLogResponse,
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
 export const useApiPortals = () => {
-    const { postData, getImageFile } = useApi();
+    const { postData, getImageFile, getData } = useApi();
 
     //get-banners
     const postBanners = async (request: BannerRequest): Promise<BannerResponse> => {
@@ -560,6 +570,84 @@ export const useApiPortals = () => {
         return postData<GetMenuAuthResponse>('/api/v1/portal/cms/menus/auth/get-menus', params);
     };
 
+
+    // 대시보드
+
+    // 접속자 통계
+    const postGetVisitorStatsDaily = async (params: {}): Promise<GetVisitorStatsResponse> => {
+        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/daily`
+        return postData<GetVisitorStatsResponse>(url, params);
+    };
+
+    const postGetVisitorStatsWeekly = async (params: {}): Promise<GetVisitorStatsResponse> => {
+        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/weekly`
+        return postData<GetVisitorStatsResponse>(url, params);
+    };
+
+    const postGetVisitorStatsMonthly = async (params: {}): Promise<GetVisitorStatsResponse> => {
+        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/monthly`
+        return postData<GetVisitorStatsResponse>(url, params);
+    };
+
+
+    // 접속자 통계 csv 다운로드
+    const postGetVisitorStatsDailyCsv = async (params: {}): Promise<any> => {
+        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/daily/csv`
+        return getData<any>(url, params);
+    };
+
+    const postGetVisitorStatsWeeklyCsv = async (params: {}): Promise<any> => {
+        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/weekly/csv`
+        return getData<any>(url, params);
+    };
+
+    const postGetVisitorStatsMonthlyCsv = async (params: {}): Promise<any> => {
+        const url = `api/v1/portal/cms/dashboards/get-visitor-stats/monthly/csv`
+        return getData<any>(url, params);
+    };
+
+    // 정보성 데이터 카드 뷰
+
+    const postGetOsStats = async (params: {}): Promise<GetOsStatsResponse[]> => {
+        const url = `api/v1/portal/cms/dashboards/get-os-stats`
+        return postData<GetOsStatsResponse[]>(url, params);
+    };
+
+    const postGetBrowserStats = async (params: {}): Promise<GetBrowserStatsResponse[]> => {
+        const url = `api/v1/portal/cms/dashboards/get-browser-stats`
+        return postData<GetBrowserStatsResponse[]>(url, params);
+    };
+
+    const postGetSystemStatus = async (params: {}): Promise<GetSystemStatusResponse> => {
+        const url = `api/v1/portal/cms/dashboards/get-system-status`
+        return postData<GetSystemStatusResponse>(url, params);
+    };
+    
+    // 로그인 이력
+    // const postGetLoginLogs = async (data: GetLoginLogsRequest, page: number, size: number): Promise<GetLoginLogsResponse> => {
+    //     const url = `api/v1/portal/cms/dashboards/get-login-logs?page=${page}&size=${size}`
+    //     return postData<GetLoginLogsResponse>(url, data);
+    // };
+    const postGetLoginLogs = async (data: GetLoginLogsRequest | {}, page: number = 0, size: number = 10): Promise<GetLoginLogsResponse> => {
+        const url = `api/v1/portal/cms/dashboards/get-login-logs?page=${page}&size=${size}`
+        return postData<GetLoginLogsResponse>(url, data);
+    };
+
+    // 시스템 에러  
+    const postGetErrorLogs = async (data: GetSystemErrorLogsRequest | {}, page: number = 0, size: number = 10): Promise<GetSystemErrorLogsResponse> => {
+        const url = `api/v1/portal/cms/dashboards/get-error-logs?page=${page}&size=${size}`
+        return postData<GetSystemErrorLogsResponse>(url, data);
+    };
+
+    const postGetErrorLog = async (data: GetSystemErrorLogRequest): Promise<GetSystemErrorLogResponse> => {
+        const url = `api/v1/portal/cms/dashboards/get-error-log`
+        return postData<GetSystemErrorLogResponse>(url, data);
+    };
+
+
+
+
+    
     return {
         postBanners,
         postBanner,
@@ -638,5 +726,17 @@ export const useApiPortals = () => {
         postUpdateMenu,
         postGetMenuAuths,
         postGetVideoTypes,
+        postGetVisitorStatsDaily,
+        postGetVisitorStatsWeekly,
+        postGetVisitorStatsMonthly,
+        postGetVisitorStatsDailyCsv,
+        postGetVisitorStatsWeeklyCsv,
+        postGetVisitorStatsMonthlyCsv,
+        postGetOsStats,
+        postGetBrowserStats,
+        postGetSystemStatus,
+        postGetLoginLogs,
+        postGetErrorLogs,
+        postGetErrorLog,
     };
 };

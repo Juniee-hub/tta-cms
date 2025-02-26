@@ -2,7 +2,7 @@ import ManageMenuListTable from '@/components/apps/ict-advisory-system/manage-me
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Manage Menu List',
+    title: 'ICT자문 - 메뉴 관리',
 };
 
 const ManageMenuList = () => {

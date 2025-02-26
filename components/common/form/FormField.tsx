@@ -11,6 +11,7 @@ interface BaseFieldProps {
     className?: string;
     maxLength?: number; // 자 수 기준 최대 길이
     required?: boolean;
+    count?: boolean;
 }
 
 interface InputFieldProps extends BaseFieldProps, InputHTMLAttributes<HTMLInputElement> {
@@ -25,7 +26,9 @@ interface FileFieldProps extends InputFieldProps {
     accept?: string;
 }
 
-interface TextAreaFieldProps extends BaseFieldProps, TextareaHTMLAttributes<HTMLTextAreaElement> {}
+interface TextAreaFieldProps extends BaseFieldProps, TextareaHTMLAttributes<HTMLTextAreaElement> {
+    rows?: number;
+}
 
 interface WebEditorConfig {
     id: string;
@@ -70,7 +73,7 @@ const RequiredMark = () => <span className="ml-1 text-red-500">*</span>;
 const ErrorMessage = ({ message }: { message?: string }) => (message ? <span className="mt-1 text-sm text-red-500">{message}</span> : null);
 
 export const FormField = {
-    Input: ({ label, error, className = '', maxLength, required, ...props }: InputFieldProps) => {
+    Input: ({ label, error, className = '', maxLength, required, count = true, ...props }: InputFieldProps) => {
         const [length, setLength] = useState(props.value ? getOracleLength(props.value.toString()) : 0);
 
         const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -102,14 +105,14 @@ export const FormField = {
                     />
                     <div className="mt-1 flex items-center justify-between">
                         <ErrorMessage message={error} />
-                        {(props.type === 'text' || !props.type) && <CharacterCount current={length} max={maxLength} />}
+                        {(props.type === 'text' || !props.type) && count && <CharacterCount current={length} max={maxLength} />}
                     </div>
                 </div>
             </div>
         );
     },
 
-    TextArea: ({ label, error, className = '', maxLength, required, ...props }: TextAreaFieldProps) => {
+    TextArea: ({ label, error, className = '', maxLength, required, count = true, rows = 3, ...props }: TextAreaFieldProps) => {
         const [length, setLength] = useState(props.value ? getOracleLength(props.value.toString()) : 0);
 
         const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -133,10 +136,10 @@ export const FormField = {
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
-                    <textarea className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed' : ''}`} {...props} value={props.value || ''} onChange={handleChange} />
+                    <textarea rows={rows} className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed' : ''}`} {...props} value={props.value || ''} onChange={handleChange} />
                     <div className="mt-1 flex items-center justify-between">
                         <ErrorMessage message={error} />
-                        <CharacterCount current={length} max={maxLength} />
+                        {count && <CharacterCount current={length} max={maxLength} />}
                     </div>
                 </div>
             </div>

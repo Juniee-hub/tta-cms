@@ -2,7 +2,7 @@ import TermsConditionsManagerListTable from '@/components/apps/ict-advisory-syst
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Terms Conditions Manager List',
+    title: 'ICT자문 - 약관관리',
 };
 
 const TermsConditionsManagerList = () => {

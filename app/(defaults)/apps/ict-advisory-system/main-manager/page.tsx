@@ -2,7 +2,7 @@ import MainManagerListTable from '@/components/apps/ict-advisory-system/main-man
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Main Manager List',
+    title: 'ICT자문 - 메인관리',
 };
 
 const MainManagerList = () => {

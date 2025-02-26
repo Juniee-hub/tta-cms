@@ -1,4 +1,4 @@
-import ComponentsDashboardSales from '@/components/dashboard/components-dashboard-sales';
+import ComponentsDashboardSales from '@/components/dashboard/components-dashboard';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
