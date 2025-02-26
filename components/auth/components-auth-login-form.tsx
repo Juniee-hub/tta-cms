@@ -46,7 +46,7 @@ const ComponentsAuthLoginForm = () => {
 
     return (
         <form className="space-y-5 dark:text-white" onSubmit={handleSubmit}>
-            <div>
+            <div className="grid gap-1">
                 <label htmlFor="username">아이디</label>
                 <div className="relative text-white-dark">
                     <input
@@ -63,7 +63,7 @@ const ComponentsAuthLoginForm = () => {
                     </span>
                 </div>
             </div>
-            <div>
+            <div className="grid gap-1">
                 <label htmlFor="Password">비밀번호</label>
                 <div className="relative text-white-dark">
                     <input
@@ -80,8 +80,8 @@ const ComponentsAuthLoginForm = () => {
                     </span>
                 </div>
             </div>
-            {loginError && <p className="text-red-600 text-center mt-0 mb-0">{loginError}</p>}
-            <button type="submit" className="btn btn-gradient !mt-6 w-full border-0 uppercase shadow-[0_10px_20px_-10px_rgba(67,97,238,0.44)]">
+            {loginError && <p className="mb-0 mt-0 text-center text-red-600">{loginError}</p>}
+            <button type="submit" className="btn btn-gradient !mt-6 w-full border-0 text-body-sm uppercase shadow-[0_10px_20px_-10px_rgba(67,97,238,0.44)] md:text-body-md">
                 로그인
             </button>
             {/* <div className="text-center">

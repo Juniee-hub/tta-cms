@@ -19,7 +19,7 @@ const DataTableWrapper = <T extends object>({
     page,
     pageSize,
     onPageChange,
-    noRecordsText = "등록된 데이터가 없습니다."
+    noRecordsText = '등록된 데이터가 없습니다.',
 }: DataTableWrapperProps<T>) => {
     return (
         <div className="datatables">
@@ -39,7 +39,7 @@ const DataTableWrapper = <T extends object>({
                     onPageChange: onPageChange,
                     noRecordsText: noRecordsText,
                     paginationWithEdges: true,
-                    paginationActiveBackgroundColor: "blue"
+                    paginationActiveBackgroundColor: 'blue',
                 })}
             />
         </div>

@@ -6,7 +6,7 @@ interface FileAttachmentButtonProps {
 
 const FileAttachmentButton = ({ onClick, text = '파일 선택' }: FileAttachmentButtonProps) => {
     return (
-        <button type="button" onClick={onClick} className="btn btn-info shrink-0 rounded-md rounded-r-none">
+        <button type="button" onClick={onClick} className="tta-btn tta-btn--md tta-btn-secondary shrink-0 rounded-r-none">
             <span>{text}</span>
         </button>
     );

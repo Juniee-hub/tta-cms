@@ -7,15 +7,8 @@ interface TextFilterProps {
 }
 
 export const TextFilter = ({ label, value, onChange, placeholder, onKeyPress }: TextFilterProps) => (
-    <div className="flex items-center">
-        <label className="w-32 text-sm font-medium">{label}</label>
-        <input
-            type="text"
-            className="form-input flex-1"
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            onKeyPress={onKeyPress}
-            placeholder={placeholder}
-        />
+    <div className="flex flex-col gap-1 md:flex-row md:items-center">
+        <label className="mb-0 w-28 text-body-sm md:text-body-md">{label}</label>
+        <input type="text" className="tta-input tta-input--md md:flex-1" value={value} onChange={(e) => onChange(e.target.value)} onKeyPress={onKeyPress} placeholder={placeholder} />
     </div>
 );

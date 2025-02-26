@@ -18,7 +18,7 @@ interface SearchConditionFilterProps {
 }
 
 export const SearchConditionFilter = ({
-    label = "검색 조건",
+    label = '검색 조건',
     searchType,
     keyword,
     options,
@@ -30,9 +30,9 @@ export const SearchConditionFilter = ({
 }: SearchConditionFilterProps) => {
     return (
         <div className="flex items-center">
-            <label className="w-32 text-sm font-medium">{label}</label>
+            <label className="w-32 text-label-md">{label}</label>
             <select
-                className="form-select h-10 w-full rounded-md border-gray-300 sm:w-[150px]"
+                className="form-select w-full sm:w-[150px]"
                 value={searchType}
                 onChange={(e) => onSearchTypeChange(e.target.value)}
             >

@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        /* primary */
+        --tta-cms-color-fill-primary: #4361ee;
+        --tta-cms-color-fill-primary-hover: #153aea;
+        --tta-cms-color-fill-primary-focus: #112fbb;
+
+        /* secondary */
+        --tta-cms-color-fill-secondary: #d0d8fb;
+        --tta-cms-color-fill-secondary-hover: #a1b0f7;
+        --tta-cms-color-fill-secondary-focus: #7389f2;
+
+        /* tertiary */
+        --tta-cms-color-fill-tertiary: #ffffff;
+        --tta-cms-color-fill-tertiary-hover: #e6e6e6;
+        --tta-cms-color-fill-tertiary-focus: #cccccc;
+
+        /* delete */
+        --tta-cms-color-fill-delete: #e02c37;
+        --tta-cms-color-fill-delete-hover: #bf1c26;
+        --tta-cms-color-fill-delete-focus: #93161d;
+
+        /* open */
+        --tta-cms-color-fill-open: #ffffff;
+        --tta-cms-color-fill-open-hover: #e6e6e6;
+        --tta-cms-color-fill-open-focus: #cccccc;
+
+        /* text */
+        --tta-cms-color-text-primary: #112fbb;
+        --tta-cms-color-text-disabled: #888ea8;
+        --tta-cms-color-text-tertiary: #414558;
+        --tta-cms-color-text-open: #115519;
+        --tta-cms-color-text-basic: #171a1c;
+        --tta-cms-color-text-placeholder: #a7abbe;
+        --tta-cms-color-text-subtitle: #464c53;
+        --tta-cms-color-text-button-fill: #112fbb;
+        --tta-cms-color-text-button-fill-hover: #0d238c;
+
+        /* color */
+        --tta-cms-color-disabled-fill: #c4c7d4;
+        --tta-cms-color-border: #888ea8;
+        --tta-cms-color-border-open-fill: #576fd9;
+        --tta-cms-color-border-light: #c4c7d4;
+        --tta-cms-color-border-disabled: #a7abbe;
+        --tta-cms-color-border-input-fill: #6c7393;
+        --tta-cms-color-border-input-fill-focus: #112fbb;
+        --tta-cms-color-border-input-radio: #256ef4;
+
+        --tta-cms-color-success: #007a3d;
+        --tta-cms-color-error: #e02c37;
+    }
+}
+
+@layer components {
+    /* button */
+
+    .tta-btn {
+        border-radius: 6px;
+        font-weight: 400;
+        @apply inline-flex items-center justify-center gap-1 border;
+    }
+
+    .tta-btn--lg {
+        height: 58px;
+        min-width: 80px;
+        padding: 7px 24px;
+        @apply text-label-lg;
+    }
+
+    .tta-btn--md {
+        min-width: 70px;
+        padding: 7px 16px;
+        @apply h-10 text-label-sm md:h-12 md:text-label-md;
+    }
+
+    .tta-btn--sm {
+        height: 40px;
+        min-width: 60px;
+        padding: 7px 10px;
+        @apply text-label-sm;
+    }
+    .tta-btn-primary {
+        @apply border-tta-bg/primary bg-tta-bg/primary text-white hover:bg-tta-bg/primary-hover focus:bg-tta-bg/primary-focus;
+    }
+
+    .tta-btn-secondary {
+        @apply border-tta-bg/secondary bg-tta-bg/secondary text-tta-text/primary hover:bg-tta-bg/secondary-hover focus:bg-tta-bg/secondary-focus;
+    }
+
+    .tta-btn-tertiary {
+        @apply border-tta-color/border bg-tta-bg/tertiary text-tta-text/tertiary hover:bg-tta-bg/tertiary-hover focus:bg-tta-bg/tertiary-focus;
+    }
+
+    .tta-btn-delete {
+        @apply border-tta-bg/delete bg-tta-bg/delete text-white hover:bg-tta-bg/delete-hover focus:bg-tta-bg/delete-focus;
+    }
+
+    .tta-btn-open {
+        @apply border-tta-color/border-open-fill bg-tta-bg/open text-tta-text/primary hover:bg-tta-bg/open-hover focus:bg-tta-bg/open-focus;
+    }
+
+    /* input, select */
+
+    .tta-input,
+    .tta-select {
+        border-radius: 6px;
+        padding: 5px 16px;
+        outline: none;
+        @apply border border-tta-color/border-input-fill text-tta-text/subtitle placeholder:text-tta-text/placeholder focus:border-tta-color/border-input-fill-focus;
+    }
+
+    .tta-input--lg {
+        height: 58px;
+        @apply text-label-lg;
+    }
+
+    .tta-input--md,
+    .tta-select--md {
+        @apply h-10 text-label-sm md:h-12 md:text-label-md;
+    }
+
+    .tta-input--sm,
+    .tta-select-sm {
+        height: 40px;
+        @apply text-label-sm;
+    }
+}

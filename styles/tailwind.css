@@ -41,6 +41,10 @@
 
 /* Select2*/
 @import './select2.css';
+
+/* Common*/
+@import './common.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -144,6 +148,9 @@
     }
 
     /* Sidebar */
+    .sidebar {
+        @apply text-nav-depth-sm md:text-nav-depth-md;
+    }
     .sidebar:hover .nav-item > a {
         @apply w-auto;
     }
@@ -339,27 +346,28 @@
 
     /* Buttons */
     .btn {
-        @apply relative flex items-center justify-center rounded-md border px-5 py-2 text-sm font-semibold shadow-[0_10px_20px_-10px] outline-none transition duration-300 hover:shadow-none;
+        @apply relative flex items-center justify-center rounded-md border px-5 py-2 text-sm outline-none transition duration-300 hover:shadow-none;
+        @apply h-10 text-body-sm md:h-12 md:text-body-md;
     }
     .btn-lg {
-        @apply px-7 py-2.5 text-base;
+        @apply px-7 py-2.5 text-body-lg;
     }
     .btn-sm {
-        @apply px-2.5 py-1.5 text-xs;
+        @apply px-2.5 py-1.5 text-body-sm;
     }
     .btn[disabled] {
         @apply cursor-not-allowed opacity-60;
     }
 
     .btn-primary {
-        @apply border-primary bg-primary text-white shadow-primary/60;
+        @apply border-tta-bg/primary bg-tta-bg/primary text-white hover:bg-tta-bg/primary-hover focus:bg-tta-bg/primary-focus;
     }
     .btn-outline-primary {
         @apply border-primary text-primary shadow-none hover:bg-primary hover:text-white;
     }
 
     .btn-secondary {
-        @apply border-secondary bg-secondary text-white shadow-secondary/60;
+        @apply border-tta-bg/secondary bg-tta-bg/secondary text-tta-text/primary hover:bg-tta-bg/secondary-hover focus:bg-tta-bg/secondary-focus;
     }
     .btn-outline-secondary {
         @apply border-secondary text-secondary shadow-none hover:bg-secondary hover:text-white;
@@ -387,7 +395,7 @@
     }
 
     .btn-info {
-        @apply border-info bg-info text-white shadow-info/60;
+        @apply border-tta-bg/secondary bg-tta-bg/secondary text-tta-text/primary shadow-none hover:bg-tta-bg/secondary-hover focus:bg-tta-bg/secondary-focus;
     }
     .btn-outline-info {
         @apply border-info text-info shadow-none hover:bg-info hover:text-white;
@@ -398,7 +406,7 @@
     }
 
     .btn-outline-dark {
-        @apply border-dark text-dark shadow-none hover:bg-dark hover:text-white;
+        @apply border-tta-color/border bg-tta-bg/tertiary text-tta-text/tertiary shadow-none hover:bg-tta-bg/tertiary-hover focus:bg-tta-bg/tertiary-focus;
     }
 
     .btn-gradient {
@@ -436,11 +444,17 @@
     .form-textarea,
     .form-select,
     .form-multiselect {
-        @apply w-full rounded-md border border-white-light bg-white px-4 py-2 text-sm font-semibold text-black !outline-none focus:border-primary focus:ring-transparent dark:border-[#17263c] dark:bg-[#121e32] dark:text-white-dark dark:focus:border-primary;
+        @apply w-full rounded-md border border-tta-color/border-input-fill bg-white px-4 py-2 text-body-sm text-black !outline-none placeholder:text-tta-text/placeholder focus:border-tta-color/border-input-fill-focus focus:ring-transparent dark:border-[#17263c] dark:bg-[#121e32] dark:text-white-dark dark:focus:border-primary md:text-body-md;
     }
 
     .form-input:read-only {
-        @apply border-white-light text-gray-500;
+        @apply border-tta-color/border-input-fill text-gray-500;
+    }
+
+    .form-input,
+    .form-select,
+    .form-multiselect {
+        @apply h-12;
     }
 
     .form-input-lg,
@@ -449,6 +463,13 @@
     .form-multiselect-lg {
         @apply py-2.5 text-base;
     }
+
+    .form-input-lg,
+    .form-select-lg,
+    .form-multiselect-lg {
+        @apply h-[3.625rem];
+    }
+
     .form-input-sm,
     .form-textarea-sm,
     .form-select-sm,
@@ -456,7 +477,7 @@
         @apply py-1.5 text-xs;
     }
     label {
-        @apply mb-1.5 block font-semibold;
+        @apply mb-1.5 block pt-0 text-body-sm font-medium md:mb-0 md:text-body-md;
     }
     [dir='rtl'] select {
         background-position: left 0.5rem center;
@@ -506,7 +527,7 @@
     /* checkbox & radio */
     .form-radio,
     .form-checkbox {
-        @apply h-5 w-5 cursor-pointer rounded border-2 border-white-light bg-transparent text-primary !shadow-none !outline-none !ring-0 !ring-offset-0 checked:bg-[length:90%_90%] disabled:cursor-not-allowed disabled:bg-[#eee] dark:border-[#253b5c] dark:checked:border-transparent
+        @apply h-5 w-5 cursor-pointer rounded border-2 border-white-light bg-transparent text-primary !shadow-none !outline-none !ring-0 !ring-offset-0 checked:bg-[length:100%] disabled:cursor-not-allowed disabled:bg-[#eee] dark:border-[#253b5c] dark:checked:border-transparent
       dark:disabled:bg-[#1b2e4b] ltr:mr-1.5 rtl:ml-1.5;
     }
 
@@ -539,8 +560,26 @@
         background-image: url("data:image/svg+xml,<svg viewBox='0 0 16 16' fill='%233b3f5c' xmlns='http://www.w3.org/2000/svg'><path d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/></svg>");
     }
 
+    .form-radio:checked {
+        background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23256EF4' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
+    }
+
     .form-radio {
         @apply rounded-full;
+    }
+
+    .form-radio,
+    .form-checkbox {
+        @apply border-tta-color/border-input-fill;
+    }
+
+    .form-checkbox:checked,
+    .form-radio:checked,
+    .form-checkbox:checked:hover,
+    .form-checkbox:checked:focus,
+    .form-radio:checked:hover,
+    .form-radio:checked:focus {
+        @apply border-tta-color/border-input-radio;
     }
 
     .form-radio.outline-primary:checked {
@@ -597,7 +636,7 @@
     table thead tr th,
     table tfoot tr th,
     table tbody tr td {
-        @apply px-4 py-3;
+        @apply px-4 py-3 text-body-sm md:text-body-md;
     }
     table thead tr th,
     table tfoot tr th {

@@ -70,7 +70,24 @@ const CharacterCount = ({ current, max }: { current: number; max?: number }) => 
 
 const RequiredMark = () => <span className="ml-1 text-red-500">*</span>;
 
-const ErrorMessage = ({ message }: { message?: string }) => (message ? <span className="mt-1 text-sm text-red-500">{message}</span> : null);
+const ErrorMessage = ({ message }: { message?: string }) =>
+    message ? (
+        <span className="mt-1 inline-flex gap-1 text-sm text-red-500">
+            <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M1.33337 7.99984C1.33337 11.6817 4.31814 14.6665 8.00004 14.6665C11.6819 14.6665 14.6667 11.6817 14.6667 7.99984C14.6667 4.31794 11.6819 1.33317 8.00004 1.33317C4.31814 1.33317 1.33337 4.31794 1.33337 7.99984Z"
+                    fill="#DE3412"
+                />
+                <path
+                    fillRule="evenodd"
+                    clipRule="evenodd"
+                    d="M6.37664 5.62301C6.16836 5.41473 5.83068 5.41473 5.6224 5.62301C5.41412 5.83129 5.41412 6.16897 5.6224 6.37725L7.24579 8.00065L5.62344 9.62301C5.41516 9.83129 5.41516 10.169 5.62344 10.3773C5.83172 10.5855 6.1694 10.5855 6.37768 10.3773L8.00004 8.7549L9.6224 10.3773C9.83068 10.5855 10.1684 10.5855 10.3766 10.3773C10.5849 10.169 10.5849 9.83129 10.3766 9.62301L8.75429 8.00065L10.3777 6.37725C10.586 6.16897 10.586 5.83129 10.3777 5.62301C10.1694 5.41473 9.83172 5.41473 9.62344 5.62301L8.00004 7.2464L6.37664 5.62301Z"
+                    fill="white"
+                />
+            </svg>
+            {message}
+        </span>
+    ) : null;
 
 export const FormField = {
     Input: ({ label, error, className = '', maxLength, required, count = true, ...props }: InputFieldProps) => {
@@ -92,16 +109,16 @@ export const FormField = {
 
         return (
             <div className={`mb-4 items-start justify-between gap-6 sm:flex ${className}`}>
-                <label className="w-28 shrink-0 pt-2" htmlFor={props.id}>
+                <label className="w-28 shrink-0 md:pt-4" htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
-                    <input 
-                        className={`form-input ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed' : ''}`} 
-                        {...props} 
-                        value={props.value || ''} 
-                        onChange={handleChange} 
+                    <input
+                        className={`form-input ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
+                        {...props}
+                        value={props.value || ''}
+                        onChange={handleChange}
                     />
                     <div className="mt-1 flex items-center justify-between">
                         <ErrorMessage message={error} />
@@ -131,12 +148,17 @@ export const FormField = {
 
         return (
             <div className={`mb-4 justify-between gap-6 sm:flex ${className}`}>
-                <label className="w-28 shrink-0 pt-2" htmlFor={props.id}>
+                <label className="w-28 shrink-0 md:pt-4" htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
-                    <textarea rows={rows} className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed' : ''}`} {...props} value={props.value || ''} onChange={handleChange} />
+                    <textarea
+                        className={`form-textarea min-h-[130px] resize-none ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
+                        {...props}
+                        value={props.value || ''}
+                        onChange={handleChange}
+                    />
                     <div className="mt-1 flex items-center justify-between">
                         <ErrorMessage message={error} />
                         {count && <CharacterCount current={length} max={maxLength} />}
@@ -224,7 +246,7 @@ export const FormField = {
 
         return (
             <div className={`mb-4 items-start justify-between gap-6 sm:flex ${className}`}>
-                <label className="w-28 shrink-0">
+                <label className="w-28 shrink-0 md:pt-4">
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -285,40 +307,37 @@ export const FormField = {
         readOnly?: boolean;
     }) => (
         <div className={`mb-4 items-start gap-6 sm:flex ${className}`}>
-            <label className="w-28 shrink-0 pt-2">
+            <label className="w-28 shrink-0">
                 {label}
                 {required && <RequiredMark />}
             </label>
             <div className="flex grow flex-col">
                 <div className="flex gap-4">
                     {options.map((option) => (
-                        <div key={option.value} className="flex">
-                            <div className={`flex items-center justify-center border border-[#e0e6ed] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0 ${
-                                readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''
-                            }`}>
-                                <input
-                                    type="radio"
-                                    className={`form-radio border-[#e0e6ed] text-info dark:border-white-dark ltr:mr-0 rtl:ml-0 ${
-                                        value === option.value && readOnly ? 'bg-blue-500 checked:bg-blue-500' : ''
-                                    }`}
-                                    name={name}
-                                    value={option.value}
-                                    checked={value === option.value}
-                                    onChange={(e) => !readOnly && onChange?.(e.target.value as 'Y' | 'N')}
-                                    disabled={readOnly}
-                                />
-                            </div>
-                            <input 
-                                type="text" 
-                                readOnly 
-                                value={option.label} 
-                                className={`form-input rounded-md rounded-l-none ${error ? 'border-red-500' : ''} ${
-                                    readOnly 
-                                        ? `cursor-not-allowed ${value === option.value ? 'bg-blue-50 text-blue-900 dark:bg-blue-900 dark:text-blue-50' : 'bg-[#f1f2f3]'}`
-                                        : 'bg-white dark:bg-[#1b2e4b]'
-                                }`} 
+                        // <div key={option.value} className="flex">
+                        //     <div className="flex items-center justify-center border border-tta-color/border-input-fill px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                        //         <input
+                        //             type="radio"
+                        //             className="form-radio border-tta-color/border-input-fill text-tta-bg/primary dark:border-white-dark ltr:mr-0 rtl:ml-0"
+                        //             name={name}
+                        //             value={option.value}
+                        //             checked={value === option.value}
+                        //             onChange={(e) => onChange?.(e.target.value as 'Y' | 'N')}
+                        //         />
+                        //     </div>
+                        //     <input type="text" readOnly value={option.label} className={`form-input rounded-md rounded-l-none bg-white dark:bg-[#1b2e4b] ${error ? 'border-red-500' : ''}`} />
+                        // </div>
+                        <label key={option.value} className="inline-flex">
+                            <input
+                                type="radio"
+                                name={name}
+                                value={option.value}
+                                checked={value === option.value}
+                                onChange={(e) => onChange?.(e.target.value as 'Y' | 'N')}
+                                className="form-radio border text-white"
                             />
-                        </div>
+                            <span>{option.label}</span>
+                        </label>
                     ))}
                 </div>
                 <ErrorMessage message={error} />
@@ -339,17 +358,12 @@ export const FormField = {
         return (
             <div className={`mb-4 items-start justify-between gap-6 sm:flex ${className}`}>
                 <input type="hidden" name={name} value={selectedValue} />
-                <label className="w-28 shrink-0 pt-2">
+                <label className="w-28 shrink-0 md:pt-4">
                     {label}
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
-                    <select 
-                        className={`selectize form-select ${error ? 'border-red-500' : ''} ${readOnly ? 'cursor-not-allowed' : ''}`} 
-                        value={selectedValue || ''} 
-                        onChange={handleChange}
-                        disabled={readOnly}
-                    >
+                    <select className={`selectize tta-select form-select ${error ? 'border-red-500' : ''}`} value={selectedValue || ''} onChange={handleChange}>
                         {placeholder && (
                             <option value="" disabled>
                                 {placeholder}
