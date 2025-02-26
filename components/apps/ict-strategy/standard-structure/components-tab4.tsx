@@ -1,10 +1,12 @@
 import React, { useState, Fragment, useEffect } from 'react';
 import Chart from 'react-apexcharts';
 import { ApexOptions } from 'apexcharts';
-import { DataTable } from 'mantine-datatable';
+import { DataTableColumn } from 'mantine-datatable';
 import { Dialog, Transition } from '@headlessui/react';
 import { useApiPortals } from '@/services/icts';
-import { GetStandardVariationTrendResponse } from '@/types/icts/types';
+import { GetStandardVariationTrendResponse, PopularityEntrys } from '@/types/icts/types';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+
 
 interface ProgressTableRow {
     no: number;
@@ -55,14 +57,21 @@ const yearOptions = [
 ];
 
 const ComponentsTab4: React.FC = () => {
+
+    let today = new Date(new Date().toISOString())
+    
     const [showDialog, setShowDialog] = useState(false);
     const [selectedStandard, setSelectedStandard] = useState<StandardRecord | null>(null);
 
     const [startYear, setStartYear] = useState<number>(new Date().getFullYear() - 1);
     const [endYear, setEndYear] = useState<number>(new Date().getFullYear());
-    const [data, setData] = useState<GetStandardVariationTrendResponse[]>([]);
 
-    const { getStandardVariationTrend } = useApiPortals();
+    const [data, setData] = useState<GetStandardVariationTrendResponse[]>([]);
+    const [StatisticData, setStatisticData] = useState<PopularityEntrys[]>([]);
+
+    const { getStandardVariationTrend, getPopularityEntrys } = useApiPortals();
+
+    const [useType, setUseType] = useState<string>('day');
 
     const fetchStandardVariationTrendData = async () => {
         try {
@@ -77,138 +86,35 @@ const ComponentsTab4: React.FC = () => {
             console.error('Error fetching data:', error);
         }
     };
-
+    
     useEffect(() => {
         fetchStandardVariationTrendData();
     }, [startYear, endYear]); // 초기 로딩시 한번만 실행
+    
+    const fetchPopularityEntrysData = async () => {
+
+        const request = {
+            type: useType,
+            date: today.toISOString().split('T')[0].replace(/-/g, ''),
+        }
+
+        try {
+            const response = await getPopularityEntrys(request);
+            setStatisticData(response);
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchPopularityEntrysData();
+    }, [useType]);
 
     const handleShowDetails = (record: StandardRecord) => {
         setSelectedStandard(record);
         setShowDialog(true);
     };
 
-    const recordsData = [
-        {
-            standard_number: 'TTAS.KO-10.0267',
-            standard_name: '지능형 로봇을 위한 영상인식 컨텐트를 API',
-            views: 10,
-            details: {
-                표준화기구: 'IEEE RS/SC',
-                표준번호: 'IEEE P7009',
-                표준명: 'Standard for Fail-Safe Design of Autonomous and Semi-Autonomous Systems',
-                내용요약: '자율 및 반자율 시스템에서 효과적인 안전 장치 메커니즘의 개발, 구현 및 사용을 위한 특정 방법론',
-                표준URL: 'https://standards.ieee.org',
-                제택연도: '2023',
-                progressTable: [
-                    { no: 1, 종류: '로드맵', 분야: '인공지능', 버전: 'Ver.2024', 표준화대상기술명: '기술명 1', 중점표준화항목명: '-' },
-                    { no: 2, 종류: '전략맵', 분야: '인공지능', 버전: 'Ver.2025', 표준화대상기술명: '기술명 1', 중점표준화항목명: '항목명' },
-                    { no: 3, 종류: '전략맵', 분야: '인공지능', 버전: 'Ver.2026', 표준화대상기술명: '기술명 1', 중점표준화항목명: '항목명' },
-                    { no: 4, 종류: '전략맵', 분야: '인공지능', 버전: 'Ver.2027', 표준화대상기술명: '기술명 1', 중점표준화항목명: '항목명' },
-                ],
-                resultTable: [
-                    {
-                        no: 1,
-                        사업명: '한국전자통신연구원개발지원',
-                        과제명: '준지도학습형 언어지능 원천기술 및 이에 기반한 외국인 지원용 한국어 튜터링 서비스 개발',
-                        기획연도: '2019년',
-                        성과유형: '표준안개발',
-                        성과제택연도: '2022년',
-                        표준특허: '비추진',
-                    },
-                ],
-            },
-        },
-        {
-            standard_number: 'TTAS.KO-10.0957',
-            standard_name: '딥러닝 기반 비디오 콘텐츠 식별 참조 모델',
-            views: 7,
-            details: {
-                표준화기구: 'IEEE RS/SC',
-                표준번호: 'IEEE P7009',
-                표준명: 'Standard for Fail-Safe Design of Autonomous and Semi-Autonomous Systems',
-                내용요약: '자율 및 반자율 시스템에서 효과적인 안전 장치 메커니즘의 개발, 구현 및 사용을 위한 특정 방법론',
-                표준URL: 'https://standards.ieee.org',
-                제택연도: '2023',
-                progressTable: [
-                    { no: 1, 종류: '로드맵', 분야: '인공지능', 버전: 'Ver.2024', 표준화대상기술명: '기술명 1', 중점표준화항목명: '-' },
-                    { no: 2, 종류: '전략맵', 분야: '인공지능', 버전: 'Ver.2025', 표준화대상기술명: '기술명 1', 중점표준화항목명: '항목명' },
-                    { no: 3, 종류: '전략맵', 분야: '인공지능', 버전: 'Ver.2026', 표준화대상기술명: '기술명 1', 중점표준화항목명: '항목명' },
-                    { no: 4, 종류: '전략맵', 분야: '인공지능', 버전: 'Ver.2027', 표준화대상기술명: '기술명 1', 중점표준화항목명: '항목명' },
-                ],
-                resultTable: [
-                    {
-                        no: 1,
-                        사업명: '한국전자통신연구원개발지원',
-                        과제명: '준지도학습형 언어지능 원천기술 및 이에 기반한 외국인 지원용 한국어 튜터링 서비스 개발',
-                        기획연도: '2019년',
-                        성과유형: '표준안개발',
-                        성과제택연도: '2022년',
-                        표준특허: '비추진',
-                    },
-                ],
-            },
-        },
-        {
-            standard_number: 'TTAS.KO-10.0849',
-            standard_name: '기기 간 자동 협업을 위한 메타서식 표현방법',
-            views: 2,
-            details: {
-                표준화기구: 'IEEE RS/SC',
-                표준번호: 'IEEE P7009',
-                표준명: 'Standard for Fail-Safe Design of Autonomous and Semi-Autonomous Systems',
-                내용요약: '자율 및 반자율 시스템에서 효과적인 안전 장치 메커니즘의 개발, 구현 및 사용을 위한 특정 방법론',
-                표준URL: 'https://standards.ieee.org',
-                제택연도: '2023',
-                progressTable: [
-                    { no: 1, 종류: '로드맵', 분야: '인공지능', 버전: 'Ver.2024', 표준화대상기술명: '기술명 1', 중점표준화항목명: '-' },
-                    { no: 2, 종류: '전략맵', 분야: '인공지능', 버전: 'Ver.2025', 표준화대상기술명: '기술명 1', 중점표준화항목명: '항목명' },
-                    { no: 3, 종류: '전략맵', 분야: '인공지능', 버전: 'Ver.2026', 표준화대상기술명: '기술명 1', 중점표준화항목명: '항목명' },
-                    { no: 4, 종류: '전략맵', 분야: '인공지능', 버전: 'Ver.2027', 표준화대상기술명: '기술명 1', 중점표준화항목명: '항목명' },
-                ],
-                resultTable: [
-                    {
-                        no: 1,
-                        사업명: '한국전자통신연구원개발지원',
-                        과제명: '준지도학습형 언어지능 원천기술 및 이에 기반한 외국인 지원용 한국어 튜터링 서비스 개발',
-                        기획연도: '2019년',
-                        성과유형: '표준안개발',
-                        성과제택연도: '2022년',
-                        표준특허: '비추진',
-                    },
-                ],
-            },
-        },
-        {
-            standard_number: 'GR ENI 032',
-            standard_name: 'Experiential Networked Intelligence (ENI): In-situ Flow Information Telemetry (IFIT)',
-            views: 1,
-            details: {
-                표준화기구: 'IEEE RS/SC',
-                표준번호: 'IEEE P7009',
-                표준명: 'Standard for Fail-Safe Design of Autonomous and Semi-Autonomous Systems',
-                내용요약: '자율 및 반자율 시스템에서 효과적인 안전 장치 메커니즘의 개발, 구현 및 사용을 위한 특정 방법론',
-                표준URL: 'https://standards.ieee.org',
-                제택연도: '2023',
-                progressTable: [
-                    { no: 1, 종류: '로드맵', 분야: '인공지능', 버전: 'Ver.2024', 표준화대상기술명: '기술명 1', 중점표준화항목명: '-' },
-                    { no: 2, 종류: '전략맵', 분야: '인공지능', 버전: 'Ver.2025', 표준화대상기술명: '기술명 1', 중점표준화항목명: '항목명' },
-                    { no: 3, 종류: '전략맵', 분야: '인공지능', 버전: 'Ver.2026', 표준화대상기술명: '기술명 1', 중점표준화항목명: '항목명' },
-                    { no: 4, 종류: '전략맵', 분야: '인공지능', 버전: 'Ver.2027', 표준화대상기술명: '기술명 1', 중점표준화항목명: '항목명' },
-                ],
-                resultTable: [
-                    {
-                        no: 1,
-                        사업명: '한국전자통신연구원개발지원',
-                        과제명: '준지도학습형 언어지능 원천기술 및 이에 기반한 외국인 지원용 한국어 튜터링 서비스 개발',
-                        기획연도: '2019년',
-                        성과유형: '표준안개발',
-                        성과제택연도: '2022년',
-                        표준특허: '비추진',
-                    },
-                ],
-            },
-        },
-    ];
 
     const processChartData = (data: GetStandardVariationTrendResponse[]) => {
         if (!data || data.length === 0) return { series: [], categories: [], maxValue: 0 };
@@ -360,6 +266,27 @@ const ComponentsTab4: React.FC = () => {
         document.body.removeChild(link);
     };
 
+    const columns = [
+        {
+            accessor: 'stdNum',
+            title: '표준번호',
+            textAlign: 'center',
+            width: 100,
+        },
+        {
+            accessor: 'stdName',
+            title: '표준명',
+            textAlign: 'center',
+            width: 200,
+        },
+        {
+            accessor: 'count',
+            title: '조회수',
+            textAlign: 'center',
+            width: 100,
+        },
+    ] as DataTableColumn<PopularityEntrys>[]
+
     return (
         <>
             <div className="pt-5">
@@ -423,41 +350,13 @@ const ComponentsTab4: React.FC = () => {
                 </button>
             </div>
             <div className="mt-6">
-                <DataTable
-                    className="table-hover whitespace-nowrap"
-                    records={recordsData}
-                    noRecordsText="등록된 데이터가 없습니다."
-                    columns={[
-                        {
-                            accessor: 'standard_number',
-                            title: '표준번호',
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'standard_name',
-                            title: '표준명',
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'views',
-                            title: '조회수',
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'action',
-                            title: '바로가기',
-                            textAlign: 'center',
-                            render: (record: StandardRecord) => (
-                                <button type="button" className="btn btn-primary mx-auto" onClick={() => handleShowDetails(record)}>
-                                    확인
-                                </button>
-                            ),
-                        },
-                    ]}
-                    minHeight={250}
+                <DataTableWrapper
+                    columns={columns}
+                    data={StatisticData}
+                    paginationBool={false}
                 />
 
-                <Transition appear show={showDialog} as={Fragment}>
+                {/* <Transition appear show={showDialog} as={Fragment}>
                     <Dialog as="div" open={showDialog} onClose={() => setShowDialog(false)} className="relative z-50">
                         <Transition.Child
                             as={Fragment}
@@ -576,9 +475,9 @@ const ComponentsTab4: React.FC = () => {
                             </div>
                         </div>
                     </Dialog>
-                </Transition>
+                </Transition> */}
                 <div className="mt-4 flex justify-center">
-                    <button type="button" className="btn btn-primary" onClick={handleDownloadClick}>
+                    <button type="button" className="btn btn-primary">
                         데이터 다운로드
                     </button>
                 </div>

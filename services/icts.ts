@@ -37,6 +37,11 @@ import {
     ClassificationLevelsResponse,
     GetStandardStructureDataDashboardResponse,
     GetStandardVariationTrendResponse,
+    UserActivity,
+    DataReport,
+    VisitorAffiliation,
+    Purpose,
+    PopularityEntrys,
 } from '@/types/icts/types';
 import {
     CreateEntryRequest,
@@ -105,6 +110,11 @@ import {
     updateClassificationRequest,
     GetStandardStructureDataDashboardRequest,
     GetStandardVariationTrendRequest,
+    GetStatisticsUserActivityRequest,
+    GetStatisticsDataReportRequest,
+    GetStatisticsVisitorAffiliationRequest,
+    GetStatisticsPurposeRequest,
+    GetPopularityEntrysRequest,
 } from '@/types/parameters';
 import { useApi } from './apiService';
 
@@ -531,6 +541,32 @@ export const useApiPortals = () => {
         return formData;
     };
 
+
+    // 표준구조모델 > 접속자 통계
+    const getUserActivity = async (request: GetStatisticsUserActivityRequest): Promise<UserActivity[]> => {
+        return postData<UserActivity[]>('/api/v1/strategy/cms/statistics/get-user-activity', request);
+    };
+
+    // 표준구조모델 > 데이터 통계
+    const getDataReport = async (request: GetStatisticsDataReportRequest): Promise<DataReport[]> => {
+        return postData<DataReport[]>('/api/v1/strategy/cms/statistics/get-data-report', request);
+    };
+
+    // 표준구조모델 > 방문자 소속 조직 조회
+    const getVisitorAffiliation = async (request: GetStatisticsVisitorAffiliationRequest): Promise<VisitorAffiliation[]> => {
+        return postData<VisitorAffiliation[]>('/api/v1/strategy/cms/statistics/get-visitor-Affiliation', request);
+    };
+
+    // 표준구조모델 > 방문자 목적
+    const getPurpose = async (request: GetStatisticsPurposeRequest): Promise<Purpose[]> => {
+        return postData<Purpose[]>('/api/v1/strategy/cms/statistics/get-purpose', request);
+    };
+
+    // 표준구조모델 > 인기 표준 데이터 조회
+    const getPopularityEntrys = async (request: GetPopularityEntrysRequest): Promise<PopularityEntrys[]> => {
+        return postData<PopularityEntrys[]>('/api/v1/strategy/cms/statistics/get-popularity-entrys', request);
+    };
+
     return {
         postRoadmaps,
         postRoadmap,
@@ -610,5 +646,10 @@ export const useApiPortals = () => {
         postCreateMaintenance,
         getStandardStructureDataDashboard,
         getStandardVariationTrend,
+        getUserActivity,
+        getDataReport,
+        getVisitorAffiliation,
+        getPurpose,
+        getPopularityEntrys,
     };
 };
