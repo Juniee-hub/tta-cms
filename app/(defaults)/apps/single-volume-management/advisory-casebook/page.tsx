@@ -10,7 +10,7 @@ const AdvisoryCasebookPage = async () => {
     return (
         <div>
             <div className="panel overflow-x-hidden pt-5">
-                <ComponentsChartsList />
+                <ComponentsChartsList mainSectionId={35} subSectionId={41} />
                 <ComponentsConsultingCasesList />
             </div>
         </div>

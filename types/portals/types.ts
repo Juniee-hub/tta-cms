@@ -291,6 +291,11 @@ export interface PublicationsResponse {
     files: PublicationFile[]; // Array of file IDs
 }
 
+export interface GetPublicationStatsResponse {
+    x: string[];
+    y: number[];
+}
+
 export interface Video {
     videoId: number;
     videoType: string;
@@ -383,6 +388,15 @@ export interface PublicationUpdateRequestDTO {
 
 export interface PublicationDeleteRequestDTO {
     publicationId: number;
+}
+
+
+export interface GetPublicationStatsRequest {
+    mainSectionId: number;
+    subSectionId: number;
+    usage: string;
+    startDate: string;
+    endDate: string;
 }
 
 export interface UserInfo {

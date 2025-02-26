@@ -10,7 +10,7 @@ const ICTStandardTrendInformationPage = async () => {
     return (
         <div>
             <div className="panel overflow-x-hidden pt-5">
-                <ComponentsChartsList />
+                <ComponentsChartsList mainSectionId={34} subSectionId={39} />
                 <ComponentsPublicationList />
             </div>
         </div>

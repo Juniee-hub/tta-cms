@@ -1,0 +1,400 @@
+'use client';
+import { useEffect, useState } from 'react';
+import ReactApexChart from 'react-apexcharts';
+import DatePicker from '@/components/common/datepicker/date-picker';
+import { useApiPortals } from '@/services/portals';
+import { GetPublicationStatsResponse } from '@/types/portals/types';
+import { ApexOptions } from 'apexcharts';
+
+interface ChartProps {
+    mainSectionId?: number;
+    subSectionId?: number;
+    type: string;
+}
+
+let today = new Date();
+today.setHours(9, 0, 0, 0);
+
+let SearchStartDateDaily = new Date(today);
+SearchStartDateDaily.setDate(today.getDate() - 6);
+let SearchEndDateDaily = new Date(today);
+
+let SearchStartDateWeekly = new Date(today);
+SearchStartDateWeekly.setDate(today.getDate() - 7 * 7);
+let SearchEndDateWeekly = new Date(today);
+
+let SearchStartDateMonthly = new Date(today);
+SearchStartDateMonthly.setMonth(today.getMonth() - 5);
+let SearchEndDateMonthly = new Date(today);
+
+interface StatisticsStat {
+    date: string;
+    count: number;
+}
+
+const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' }: ChartProps) => {
+    
+    const [isMounted, setIsMounted] = useState(false);
+
+    const { postGetPublicationStatsDaily, postGetPublicationStatsWeekly, postGetPublicationStatsMonthly, 
+        postGetPublicationStatsDailyCsv, postGetPublicationStatsWeeklyCsv, postGetPublicationStatsMonthlyCsv } = useApiPortals();
+
+    const [showDownloads, setShowDownloads] = useState(true);
+
+    const [Tab, setTab] = useState('daily');
+
+    const [Stats, setStats] = useState<StatisticsStat[]>([]);
+
+    const typeTitle = type === 'download' ? 'PDF 다운로드' : type === 'pdf-viewer' ? 'PDF 웹뷰어' : 'HTML 웹뷰어';
+
+    let SearchStartDate = Tab === 'daily' ? SearchStartDateDaily : Tab === 'weekly' ? SearchStartDateWeekly : SearchStartDateMonthly;
+    let SearchEndDate = today;
+
+    const fetchPDFViewerStats = async () => {
+        const request = {
+            mainSectionId: mainSectionId,
+            subSectionId: subSectionId,
+            startDate: SearchStartDate.toISOString(),
+            endDate: SearchEndDate.toISOString(),
+            usage: 'pdf-viewer'
+        }
+
+        try {
+            let response: GetPublicationStatsResponse = {} as GetPublicationStatsResponse;
+            if (Tab === 'daily') {
+                response = await postGetPublicationStatsDaily(request);
+            } else if (Tab === 'weekly') {
+                response = await postGetPublicationStatsWeekly(request);
+            } else if (Tab === 'monthly') {
+                response = await postGetPublicationStatsMonthly(request);
+            }
+            setStats(response.x.map((date, index) => ({
+                date,
+                count: response.y[index]
+            })));
+        } catch (error) {
+            console.error('Error fetching PDF viewer stats:', error);
+        }
+    }
+
+    const fetchHtmlViewerStats = async () => {
+        const request = {
+            mainSectionId: mainSectionId,
+            subSectionId: subSectionId,
+            startDate: SearchStartDate.toISOString(),
+            endDate: SearchEndDate.toISOString(),
+            usage: 'html-viewer'
+        }
+        try {
+            let response: GetPublicationStatsResponse = {} as GetPublicationStatsResponse;
+            if (Tab === 'daily') {
+                response = await postGetPublicationStatsDaily(request);
+            } else if (Tab === 'weekly') {
+                response = await postGetPublicationStatsWeekly(request);
+            } else if (Tab === 'monthly') {
+                response = await postGetPublicationStatsMonthly(request);
+            }
+            setStats(response.x.map((date, index) => ({
+                date,
+                count: response.y[index]
+            })));
+        } catch (error) {
+            console.error('Error fetching HTML viewer stats:', error);
+        }
+    }
+    
+    const fetchPDFdownloadStats = async () => {
+        const request = {
+            mainSectionId: mainSectionId,
+            subSectionId: subSectionId,
+            startDate: SearchStartDate.toISOString(),
+            endDate: SearchEndDate.toISOString(),
+            usage: 'download'
+        }
+        try {
+            let response: GetPublicationStatsResponse = {} as GetPublicationStatsResponse;
+            if (Tab === 'daily') {
+                response = await postGetPublicationStatsDaily(request);
+            } else if (Tab === 'weekly') {
+                response = await postGetPublicationStatsWeekly(request);
+            } else if (Tab === 'monthly') {
+                response = await postGetPublicationStatsMonthly(request);
+            }
+
+            if (response?.x && response?.y) {
+                setStats(response.x.map((date, index) => ({
+                    date,
+                    count: response.y[index]
+                })));
+            }
+        } catch (error) {
+            console.error('Error fetching PDF download stats:', error);
+        }
+    };
+    
+    useEffect(() => {
+        DateChecker(Tab);
+        fetchStats(type);
+    }, []);
+    
+    useEffect(() => {
+        DateChecker(Tab);
+        fetchStats(type);
+    }, [Tab]);
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
+
+    const fetchStats = async (type: string) => {
+        
+        DateChecker(Tab);
+
+        if (type === 'download') {
+            await fetchPDFdownloadStats();
+        } else if (type === 'pdf-viewer') {
+            await fetchPDFViewerStats();
+        } else if (type === 'html-viewer') {
+            await fetchHtmlViewerStats();
+        } else if (type === 'all') {
+            await fetchPDFViewerStats();
+            await fetchHtmlViewerStats();
+            await fetchPDFdownloadStats();
+        }
+    }
+
+    const DateChecker = (tab: string) => {
+        if (tab === 'daily') {
+            SearchStartDate = SearchStartDateDaily
+            SearchEndDate = SearchEndDateDaily
+        } else if (tab === 'weekly') {
+            SearchStartDate = SearchStartDateWeekly
+            SearchEndDate = SearchEndDateWeekly
+        } else if (tab === 'monthly') {
+            SearchStartDate = SearchStartDateMonthly
+            SearchEndDate = SearchEndDateMonthly
+        }
+    }
+
+    const handleDownload = async (type: string) => {
+        let fileName = ''
+
+        if (type === 'download') {
+            fileName = 'PDF 다운로드'
+        } else if (type === 'pdf-viewer') {
+            fileName = 'PDF 웹뷰어'
+        } else if (type === 'html-viewer') {
+            fileName = 'HTML 웹뷰어'
+        }
+
+        const request = {
+            mainSectionId: mainSectionId,
+            subSectionId: subSectionId,
+            startDate: SearchStartDate.toISOString(),
+            endDate: SearchEndDate.toISOString(),
+            usage: type
+        }
+
+        if (Tab === 'daily') {
+            const response = await postGetPublicationStatsDailyCsv(request);
+            console.log('response', response)
+            downloadCsv(response, fileName);
+        } else if (Tab === 'weekly') {
+            const response = await postGetPublicationStatsWeeklyCsv(request);
+            console.log('response', response)
+            downloadCsv(response, fileName);
+        } else if (Tab === 'monthly') {
+            const response = await postGetPublicationStatsMonthlyCsv(request);
+            console.log('response', response)
+            downloadCsv(response, fileName);
+        }
+    }
+
+    const downloadCsv = (res: Blob, fileName: string) => {
+        const TabType = Tab === 'daily' ? '일별' : Tab === 'weekly' ? '주별' : '월별';
+        const blob = new Blob([res], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `${fileName} ${TabType} ${SearchStartDate.toISOString().split('T')[0]} ~ ${SearchEndDate.toISOString().split('T')[0]}.csv`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+    }
+        
+    const LineChart = (type: string) => {
+
+        let data: StatisticsStat[] = [];
+        let color: string[] = [];
+        let title: string = '';
+        
+        data = Stats;
+        if (type === 'download') {
+            color = ['#ff6b6b'];
+            title = 'PDF 다운로드 수';
+        } else if (type === 'pdf-viewer') {
+            color = ['#4287f5'];
+            title = 'PDF 웹뷰어 실행 수';
+        } else if (type === 'html-viewer') {
+            color = ['#2ecc71'];
+            title = 'HTML 웹뷰어 실행 수';
+        }
+
+        return {
+            series: [
+                {
+                    name: title,
+                    data: data.map((stat: StatisticsStat) => stat.count) || [],
+                },
+            ],
+            options: {
+                chart: {
+                    height: 250,
+                    type: 'line',
+                    fontFamily: 'Nunito, sans-serif',
+                    zoom: {
+                        enabled: false
+                    },
+                    toolbar: {
+                        show: false
+                    }
+                },
+                stroke: {
+                    curve: 'straight',
+                    width: 5,
+                },
+                markers: {
+                    size: 5,
+                    hover: {
+                        size: 7
+                    }
+                },
+                dataLabels: {
+                    enabled: false
+                },
+                colors: color,
+                labels: data.map((stat: StatisticsStat) => stat.date) || [],
+                yaxis: {
+                    min: 0,
+                    title: {
+                    }
+                },
+                grid: {
+                    padding: {
+                        top: 0,
+                        right: 0,
+                        bottom: 0,
+                        left: 0,
+                    },
+                },
+                fill: {
+                    opacity: 0.8,
+                }
+            },
+        }
+    };
+
+    const typeButton = (activeTab: string, setActiveTab: (tab: string) => void) => {
+        return (
+            <ul className="flex gap-3">
+                <li
+                    className={`cursor-pointer rounded-sm px-3 py-1 ${activeTab === "daily" ? "bg-primary text-white" : "bg-gray-100 dark:bg-gray-800"}`}
+                    onClick={() => setActiveTab("daily")}
+                >
+                    일별
+                </li>
+                <li
+                    className={`cursor-pointer rounded-sm px-3 py-1 ${activeTab === "weekly" ? "bg-primary text-white" : "bg-gray-100 dark:bg-gray-800"}`}
+                    onClick={() => setActiveTab("weekly")}
+                >
+                    주별
+                </li>
+                <li
+                    className={`cursor-pointer rounded-sm px-3 py-1 ${activeTab === "monthly" ? "bg-primary text-white" : "bg-gray-100 dark:bg-gray-800"}`}
+                    onClick={() => setActiveTab("monthly")}
+                >
+                    월별
+                </li>
+            </ul>
+        )
+    }
+
+    // const datePickerType = (type: string, startDate: Date, setStartDate: (date: Date) => void, endDate: Date, setEndDate: (date: Date) => void) => {
+    const datePickerType = (type: string) => {
+        return (
+            <div className="flex flex-row gap-3 sm:flex-row items-center justify-center">
+                <span>기간 설정</span>
+                <DatePicker
+                    className="w-32"
+                    onChange={(date) => 
+                        SearchStartDate = date
+                    }
+                    value={SearchStartDate.toISOString()}
+                />
+                <span>~</span>
+                <DatePicker
+                    className="w-32"
+                    onChange={(date) => 
+                        SearchEndDate = date
+                    }
+                    value={SearchEndDate.toISOString()}
+                />
+                <button type="button" className="btn btn-success" onClick={() => {
+                    fetchStats(type)
+                }}>
+                    조회
+                </button>
+            </div>
+)
+    }
+
+    return (
+        <div className="rounded-lg border border-gray-300 bg-white p-6 dark:bg-black">
+            <>
+                <button 
+                    onClick={() => setShowDownloads(!showDownloads)}
+                    className="btn btn-outline-info mt-4 mb-4"
+                >
+                    {typeTitle} {showDownloads ? '통계 접기' : '통계 보기'}
+                </button>
+            </>
+
+            {showDownloads && (
+                <>
+                    <div className="mb-3 flex flex-col items-center justify-between gap-3 sm:flex-row">
+
+                        {typeButton(Tab, setTab)}
+
+                        {/* {datePickerType('download', PDFdownloadStartDate, setPDFdownloadStartDate, PDFdownloadEndDate, setPDFdownloadEndDate)} */}
+                        {datePickerType(type)}
+                        <div className="flex flex-col gap-3 sm:flex-row">
+                            <button type="button" className="btn btn-success" onClick={() => handleDownload(type)}>
+                                CSV 다운로드
+                            </button>
+                        </div>
+                    </div>
+                    <div className="mb-6 grid gap-y-6 sm:gap-x-6 sm:gap-y-0">
+                        <div className="h-full rounded border border-gray-300 p-0">
+                            <div className="w-full p-5 border-b border-gray-300 bg-gray-100 dark:bg-gray-800">
+                                <h5 className="text-xl font-semibold dark:text-white-light ltr:text-left rtl:text-right">
+                                    {typeTitle}
+                                </h5>
+                            </div>
+
+                            <div className="p-5">
+                                {isMounted && (
+                                    <ReactApexChart 
+                                        series={LineChart(type).series} 
+                                        options={LineChart(type).options as ApexOptions} 
+                                        type="line" 
+                                        height={270} 
+                                    />
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </>
+            )}
+        </div>
+    );
+};
+
+export default ComponentsCharts;

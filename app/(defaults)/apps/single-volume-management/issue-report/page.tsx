@@ -10,7 +10,7 @@ const PromotionSystemAnalysisReportPage = async () => {
     return (
         <div>
             <div className="panel overflow-x-hidden pt-5">
-                <ComponentsChartsList />
+                <ComponentsChartsList mainSectionId={35} subSectionId={42} />
                 <ComponentsIssueReportList />
             </div>
         </div>

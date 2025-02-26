@@ -110,11 +110,13 @@ import {
     GetLoginLogsResponse,
     GetSystemErrorLogsResponse,
     GetSystemErrorLogResponse,
+    GetPublicationStatsRequest,
+    GetPublicationStatsResponse,
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
 export const useApiPortals = () => {
-    const { postData, getImageFile, getData } = useApi();
+    const { postData, getImageFile, getData, postCSVData } = useApi();
 
     //get-banners
     const postBanners = async (request: BannerRequest): Promise<BannerResponse> => {
@@ -624,10 +626,6 @@ export const useApiPortals = () => {
     };
     
     // 로그인 이력
-    // const postGetLoginLogs = async (data: GetLoginLogsRequest, page: number, size: number): Promise<GetLoginLogsResponse> => {
-    //     const url = `api/v1/portal/cms/dashboards/get-login-logs?page=${page}&size=${size}`
-    //     return postData<GetLoginLogsResponse>(url, data);
-    // };
     const postGetLoginLogs = async (data: GetLoginLogsRequest | {}, page: number = 0, size: number = 10): Promise<GetLoginLogsResponse> => {
         const url = `api/v1/portal/cms/dashboards/get-login-logs?page=${page}&size=${size}`
         return postData<GetLoginLogsResponse>(url, data);
@@ -644,9 +642,36 @@ export const useApiPortals = () => {
         return postData<GetSystemErrorLogResponse>(url, data);
     };
 
+    // 발간물 통계 관련
+    const postGetPublicationStatsDaily = async (data: GetPublicationStatsRequest): Promise<GetPublicationStatsResponse> => {
+        const url = `/api/v1/portal/cms/publications/statistic/daily`
+        return postData<GetPublicationStatsResponse>(url, data);
+    };
 
+    const postGetPublicationStatsWeekly = async (data: GetPublicationStatsRequest): Promise<GetPublicationStatsResponse> => {
+        const url = `/api/v1/portal/cms/publications/statistic/weekly`
+        return postData<GetPublicationStatsResponse>(url, data);
+    };
 
+    const postGetPublicationStatsMonthly = async (data: GetPublicationStatsRequest): Promise<GetPublicationStatsResponse> => {
+        const url = `/api/v1/portal/cms/publications/statistic/monthly`
+        return postData<GetPublicationStatsResponse>(url, data);
+    };
 
+    const postGetPublicationStatsDailyCsv = async (data: GetPublicationStatsRequest): Promise<Blob> => {
+        const url = `/api/v1/portal/cms/publications/statistic/daily/csv`
+        return postCSVData<Blob>(url, data);
+    };
+
+    const postGetPublicationStatsWeeklyCsv = async (data: GetPublicationStatsRequest): Promise<Blob> => {
+        const url = `/api/v1/portal/cms/publications/statistic/weekly/csv`
+        return postCSVData<Blob>(url, data);
+    };
+
+    const postGetPublicationStatsMonthlyCsv = async (data: GetPublicationStatsRequest): Promise<Blob> => {
+        const url = `/api/v1/portal/cms/publications/statistic/monthly/csv`
+        return postCSVData<Blob>(url, data);
+    };
     
     return {
         postBanners,
@@ -738,5 +763,11 @@ export const useApiPortals = () => {
         postGetLoginLogs,
         postGetErrorLogs,
         postGetErrorLog,
+        postGetPublicationStatsDaily,
+        postGetPublicationStatsWeekly,
+        postGetPublicationStatsMonthly,
+        postGetPublicationStatsDailyCsv,
+        postGetPublicationStatsWeeklyCsv,
+        postGetPublicationStatsMonthlyCsv,
     };
 };

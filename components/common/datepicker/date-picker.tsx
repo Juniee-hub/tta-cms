@@ -48,7 +48,7 @@ const DatePicker = ({ value, onChange, placeholder = 'YYYY-MM-DD', dateFormat = 
                         onChange(selectedDate);
                     }
                 }}
-                className={`form-input w-full pr-10 ${className} ${readOnly ? 'bg-[#f1f2f3] cursor-not-allowed' : ''}`}
+                className={`form-input ${className || 'w-full pr-10'} ${readOnly ? 'bg-[#f1f2f3] cursor-not-allowed' : ''}`}
                 placeholder={placeholder}
             />
             <style jsx global>{`

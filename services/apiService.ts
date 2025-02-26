@@ -106,6 +106,24 @@ export const useApi = () => {
     }
   };
 
+  const postCSVData = async <T>(
+    url: string,
+    data: Record<string, any> | FormData,
+  ): Promise<Blob> => {
+    try {
+        const response = await axiosInstance.post(url, data);
+
+        const blob = new Blob([response.data], { 
+            type: 'text/csv'
+        });
+
+        return blob;
+    } catch (error) {
+        handleApiError(error);
+        throw error;
+    }
+  };
+
   // Generic PUT Request
   const putData = async <T>(
     url: string,
@@ -173,6 +191,7 @@ export const useApi = () => {
     getPdfFile,
     getData,
     postData,
+    postCSVData,
     putData,
     deleteData,
   };
