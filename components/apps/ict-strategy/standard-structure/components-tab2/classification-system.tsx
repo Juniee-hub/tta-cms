@@ -4,6 +4,8 @@ import Select from 'react-select';
 import { useApiPortals } from '@/services/icts';
 import { ModelDropDownResponse, LevelDropDownResponse, LevelEntrysResponse, CodeIdFusionResponse } from '@/types/icts/types';
 import { UpdateEntryRequest, UpdateLevelEntrysDisplayOrderRequest } from '@/types/parameters';
+import { z } from 'zod';
+import { UpdateEntrySchema } from '@/types/apps/ict-strategy/standard-structure/components-tab2/classification-system/schema';
 
 type LevelEntry = {
     entryId: number;
@@ -33,6 +35,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
     const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize] = useState(PAGE_SIZES[0]);
     const [editRow, setEditRow] = useState<number | null>(null);
+    const [errors, setErrors] = useState<any>({});
 
     const [recordsData, setRecordsData] = useState<LevelEntrysResponse>([]);
     const [modelDropDown, setModelDropDown] = useState<ModelDropDownResponse>([]);
@@ -57,6 +60,28 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
     const [level4Value, setLevel4Value] = useState<number>(0);
     const [level5Value, setLevel5Value] = useState<number>(0);
 
+    const validateForm = (schema, data, rowId) => {
+        try {
+            schema.parse(data);
+            setErrors(prevErrors => {
+                const newErrors = { ...prevErrors };
+                delete newErrors[rowId];
+                return newErrors;
+            });
+            return true;
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                const formattedErrors: Record<string, string> = err.errors.reduce((acc, e) => {
+                    acc[e.path[0]] = e.message;
+                    return acc;
+                }, {});
+                setErrors(prevErrors => ({ ...prevErrors, [rowId]: formattedErrors }));
+                console.log("formattedErrors ", formattedErrors)
+            }
+            return false;
+        }
+    };
+
     const handleDeleteRow = async (row: LevelEntry) => {
         const response = await deleteEntry({
             entryId: row.entryId
@@ -78,19 +103,25 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
             fusionServiceValue = selectedCode?.codeId || null;
         }
 
-        const request: UpdateEntryRequest = {
-            entryId: currentRecord.entryId,
-            stdOrg1: currentRecord.stdOrg && currentRecord.stdOrg.split(' ')[0] ? currentRecord.stdOrg.split(' ')[0] : null,
-            stdOrg2: currentRecord.stdOrg && currentRecord.stdOrg.split(' ').length > 1 ? currentRecord.stdOrg.split(' ')[1] : null,
-            stdOrg3: currentRecord.stdOrg && currentRecord.stdOrg.split(' ').length > 2 ? currentRecord.stdOrg.split(' ')[2] : null,
-            stdNum: currentRecord.stdNum,
-            stdName: currentRecord.stdName,
-            stdDesc: currentRecord.stdDesc,
-            url: currentRecord.url ? currentRecord.url : null,
-            acceptedYear: currentRecord.acceptedYear,
-            fusionService: fusionServiceValue,
+        const cleanValue = (value: string | null | undefined) => {
+            if (!value || value.trim() === "" || value.trim() === "\n") return "";
+            return value.trim();
         };
 
+        const request: UpdateEntryRequest = {
+            entryId: currentRecord.entryId,
+            stdOrg1: cleanValue(currentRecord.stdOrg1),
+            stdOrg2: cleanValue(currentRecord.stdOrg2),
+            stdOrg3: cleanValue(currentRecord.stdOrg3),
+            stdNum: cleanValue(currentRecord.stdNum),
+            stdName: cleanValue(currentRecord.stdName),
+            stdDesc: cleanValue(currentRecord.stdDesc),
+            url: cleanValue(currentRecord.url),
+            acceptedYear: cleanValue(currentRecord.acceptedYear),
+            fusionService: fusionServiceValue,
+        };
+        const isValid = validateForm(UpdateEntrySchema, request, row.entryId);
+        if (!isValid) return;
         const response = await updateEntry(request);
         console.log('response api update entry', response);
         GetLevelEntrys(levelvalue);
@@ -502,30 +533,26 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             title: '표준화기구 구분1',
                             textAlign: 'center',
                             render: (row: LevelEntry) => (
+                                <>
                                 <div
-                                    className="w-full overflow-auto"
+                                    className={`w-full overflow-auto border p-1 ${
+                                        errors[row.entryId]?.stdOrg1 ? 'border-red-500' : 'border-none'
+                                    }`}
                                     contentEditable
                                     suppressContentEditableWarning={true}
                                     onBlur={(e) => {
-                                        const updatedRecords = recordsData.map((record) => {
-                                            if (record.entryId === row.entryId) {
-                                                const newRecord = { ...record, stdOrg1: e.target.innerText };
-                                                // 표준화기구 값 업데이트
-                                                const orgParts = [
-                                                    newRecord.stdOrg1,
-                                                    newRecord.stdOrg2,
-                                                    newRecord.stdOrg3
-                                                ].filter(part => part && part.trim());
-                                                newRecord.stdOrg = orgParts.join(' ');
-                                                return newRecord;
-                                            }
-                                            return record;
-                                        });
+                                        const updatedRecords = recordsData.map((record) =>
+                                            record.entryId === row.entryId
+                                                ? { ...record, stdOrg1: e.target.innerText || null }
+                                                : record
+                                        );
                                         setRecordsData(updatedRecords);
                                     }}
                                 >
                                     {row.stdOrg1 || ''}
                                 </div>
+                                {errors[row.entryId]?.stdOrg1 && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdOrg1}</span>}
+                                </>
                             )
                         },
                         {
@@ -533,30 +560,26 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             title: '표준화기구 구분2',
                             textAlign: 'center',
                             render: (row: LevelEntry) => (
+                                <>
                                 <div
-                                    className="w-full overflow-auto"
+                                className={`w-full overflow-auto border p-1 ${
+                                    errors[row.entryId]?.stdOrg1 ? 'border-red-500' : 'border-none'
+                                }`}
                                     contentEditable
                                     suppressContentEditableWarning={true}
                                     onBlur={(e) => {
-                                        const updatedRecords = recordsData.map((record) => {
-                                            if (record.entryId === row.entryId) {
-                                                const newRecord = { ...record, stdOrg2: e.target.innerText };
-                                                // 표준화기구 값 업데이트
-                                                const orgParts = [
-                                                    newRecord.stdOrg1,
-                                                    newRecord.stdOrg2,
-                                                    newRecord.stdOrg3
-                                                ].filter(part => part && part.trim());
-                                                newRecord.stdOrg = orgParts.join(' ');
-                                                return newRecord;
-                                            }
-                                            return record;
-                                        });
+                                        const updatedRecords = recordsData.map((record) =>
+                                            record.entryId === row.entryId
+                                                ? { ...record, stdOrg2: e.target.innerText || null }
+                                                : record
+                                        );
                                         setRecordsData(updatedRecords);
                                     }}
                                 >
                                     {row.stdOrg2 || ''}
                                 </div>
+                                {errors[row.entryId]?.stdOrg2 && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdOrg2}</span>}
+                                </>
                             )
                         },
                         {
@@ -564,30 +587,26 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             title: '표준화기구 구분3',
                             textAlign: 'center',
                             render: (row: LevelEntry) => (
+                                <>
                                 <div
-                                    className="w-full overflow-auto"
+                                    className={`w-full overflow-auto border p-1 ${
+                                        errors[row.entryId]?.stdOrg3 ? 'border-red-500' : 'border-none'
+                                    }`}
                                     contentEditable
                                     suppressContentEditableWarning={true}
                                     onBlur={(e) => {
-                                        const updatedRecords = recordsData.map((record) => {
-                                            if (record.entryId === row.entryId) {
-                                                const newRecord = { ...record, stdOrg3: e.target.innerText };
-                                                // 표준화기구 값 업데이트
-                                                const orgParts = [
-                                                    newRecord.stdOrg1,
-                                                    newRecord.stdOrg2,
-                                                    newRecord.stdOrg3
-                                                ].filter(part => part && part.trim());
-                                                newRecord.stdOrg = orgParts.join(' ');
-                                                return newRecord;
-                                            }
-                                            return record;
-                                        });
+                                        const updatedRecords = recordsData.map((record) =>
+                                            record.entryId === row.entryId
+                                                ? { ...record, stdOrg3: e.target.innerText || null }
+                                                : record
+                                        );
                                         setRecordsData(updatedRecords);
                                     }}
                                 >
                                     {row.stdOrg3 || ''}
                                 </div>
+                                {errors[row.entryId]?.stdOrg3 && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdOrg3}</span>}
+                                </>
                             )
                         },
                         { 
@@ -595,8 +614,11 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             title: '표준번호',
                             textAlign: 'center',
                             render: (row: LevelEntry) => (
+                                <>
                                 <div
-                                    className="w-full overflow-auto"
+                                    className={`w-full overflow-auto border p-1 ${
+                                        errors[row.entryId]?.stdNum ? 'border-red-500' : 'border-none'
+                                    }`}
                                     contentEditable
                                     suppressContentEditableWarning={true}
                                     onBlur={(e) => {
@@ -608,6 +630,8 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                 >
                                     {row.stdNum || ''}
                                 </div>
+                                {errors[row.entryId]?.stdNum && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdNum}</span>}
+                                </>
                             )
                         },
                         { 
@@ -615,8 +639,11 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             title: '표준명',
                             textAlign: 'center',
                             render: (row: LevelEntry) => (
+                                <>
                                 <div
-                                    className="w-full overflow-auto"
+                                    className={`w-full overflow-auto border p-1 ${
+                                        errors[row.entryId]?.stdName ? 'border-red-500' : 'border-none'
+                                    }`}
                                     style={{ lineHeight: '1.5', minWidth: '150px' }}
                                     contentEditable
                                     suppressContentEditableWarning={true}
@@ -629,6 +656,8 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                 >
                                     {row.stdName || ''}
                                 </div>
+                                {errors[row.entryId]?.stdName && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdName}</span>}
+                                </>
                             )
                         },
                         { 
@@ -636,7 +665,11 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             title: '주요내용',
                             textAlign: 'center',
                             render: (row: LevelEntry) => (
+                                <>
                                 <div
+                                    className={`w-full overflow-auto border p-1 ${
+                                        errors[row.entryId]?.stdDesc ? 'border-red-500' : 'border-none'
+                                    }`}
                                     style={{ lineHeight: '1.5', minWidth: '200px' }}
                                     contentEditable
                                     suppressContentEditableWarning={true}
@@ -649,6 +682,8 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                 >
                                     {row.stdDesc || ''}
                                 </div>
+                                {errors[row.entryId]?.stdDesc && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.stdDesc}</span>}
+                                </>
                             )
                         },
                         { 
@@ -656,7 +691,11 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             title: '표준URL',
                             textAlign: 'center',
                             render: (row: LevelEntry) => (
+                                <>
                                 <div
+                                className={`w-full overflow-auto border p-1 ${
+                                    errors[row.entryId]?.url ? 'border-red-500' : 'border-none'
+                                }`}
                                     style={{ lineHeight: '1.5', maxWidth: '200px' }}
                                     contentEditable
                                     suppressContentEditableWarning={true}
@@ -669,6 +708,8 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                 >
                                     {row.url || ''}
                                 </div>
+                                {errors[row.entryId]?.url && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.url}</span>}
+                                </>
                             )
                         },
                         { 
@@ -676,7 +717,11 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                             title: '채택연도',
                             textAlign: 'center',
                             render: (row: LevelEntry) => (
+                                <>
                                 <div
+                                    className={`w-full overflow-auto border p-1 ${
+                                        errors[row.entryId]?.acceptedYear ? 'border-red-500' : 'border-none'
+                                    }`}
                                     style={{ lineHeight: '1.5' }}
                                     contentEditable
                                     suppressContentEditableWarning={true}
@@ -689,6 +734,8 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                                 >
                                     {row.acceptedYear || ''}
                                 </div>
+                                {errors[row.entryId]?.acceptedYear && <span className="mt-1 text-sm text-red-500">{errors[row.entryId]?.acceptedYear}</span>}
+                                </>
                             )
                         },
                         { 
