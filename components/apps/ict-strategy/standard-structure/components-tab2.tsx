@@ -1,29 +1,24 @@
 import ColorPicker from '@/components/colorPicker';
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
+import { CreateModelDataSchema } from '@/types/apps/ict-strategy/standard-structure/components-tab2-schema';
 import { CodeIdResponse, DataModelsResponse, GetViewModelsResponse, IctPlanDetailResponse, IctPlanVersionsResponse, KeywordLinkItem } from '@/types/icts/types';
-import { DeleteKeywordLinkRequest, UpdateActiveFlagRequest, UpdateColorRequest, CreateModelRequest, DeleteModelRequest } from '@/types/parameters';
+import { CreateModelRequest, DeleteKeywordLinkRequest, DeleteModelRequest, UpdateActiveFlagRequest, UpdateColorRequest } from '@/types/parameters';
 import { Button } from '@headlessui/react';
 import { Box } from '@mantine/core';
 import { MantineReactTable, MRT_ColumnDef, MRT_Row } from 'mantine-react-table';
-import Image from 'next/image';
+import Papa from 'papaparse';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import ClassifyDialog from '../children-tab2/classify-dialog';
+import { z } from 'zod';
 import DetailedDialog from '../children-tab2/detailed-dialog';
 import RoadmapDialog from '../children-tab2/roadmap-dialog';
 import TableAIUpdate from '../children-tab2/table-AI-update';
-import ChangeFile from './components-tab2/change-file';
-import ModifierData from './components-tab2/modifier-data';
-import { ManageData, tableData, useDateTable } from './makeDataTab2';
-import HierarchyLevels from './components-tab2/classify-setting';
-import { IconX } from '@tabler/icons-react';
-import { z } from 'zod';
-import { CreateModelDataSchema } from '@/types/apps/ict-strategy/standard-structure/components-tab2-schema';
-import Papa from 'papaparse';
 import LoadingDialog from '../loadding';
+import ChangeFile from './components-tab2/change-file';
+import HierarchyLevels from './components-tab2/classify-setting';
+import ModifierData from './components-tab2/modifier-data';
+import { ManageData, useDateTable } from './makeDataTab2';
 
 interface ManageDataWithId extends ManageData {
     id: string;
