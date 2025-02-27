@@ -3,7 +3,7 @@ import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
 import { CreateModelDataSchema } from '@/types/apps/ict-strategy/standard-structure/components-tab2-schema';
 import { CodeIdResponse, DataModelsResponse, GetViewModelsResponse, IctPlanDetailResponse, IctPlanVersionsResponse, KeywordLinkItem } from '@/types/icts/types';
-import { CreateModelRequest, DeleteKeywordLinkRequest, DeleteModelRequest, UpdateActiveFlagRequest, UpdateColorRequest } from '@/types/parameters';
+import { CreateModelRequest, DeleteKeywordLinkRequest, DeleteModelRequest, RequestCodeId, UpdateActiveFlagRequest, UpdateColorRequest } from '@/types/parameters';
 import { Button } from '@headlessui/react';
 import { Box } from '@mantine/core';
 import { MantineReactTable, MRT_ColumnDef, MRT_Row } from 'mantine-react-table';
@@ -35,15 +35,15 @@ export const generateUUID = () => {
     });
 };
 
-export const Dropdown_Field = [
-    { accessor: '분야', value: '' },
-    { accessor: '인공지능', value: 113 },
-    { accessor: '데이터', value: 114 },
-    { accessor: '이동통신', value: 115 },
-    { accessor: '차세대보안', value: 116 },
-    { accessor: '디지털콘텐츠', value: 117 },
-    { accessor: '양자정보통신', value: 118 },
-]
+// export const Dropdown_Field = [
+//     { accessor: '분야', value: '' },
+//     { accessor: '인공지능', value: 113 },
+//     { accessor: '데이터', value: 114 },
+//     { accessor: '이동통신', value: 115 },
+//     { accessor: '차세대보안', value: 116 },
+//     { accessor: '디지털콘텐츠', value: 117 },
+//     { accessor: '양자정보통신', value: 118 },
+// ]
 
 export const Dropdown_Type = [
     { accessor: '종류', value: '' },
@@ -58,11 +58,29 @@ const Dropdown_Searchtype = [
     { accessor: '중점 표준화 항목명', value: 'focused_std_item_name' },
 ]
 
+export let Dropdown_Field: any[] = [{ accessor: '분야', value: '' }];
 
 const ComponentsTab2 = () => {
     const { getKeywordLinks, deleteKeywordLink, getIctPlanVersions, getIctPlanDetails, getViewModels,
         getKeywordLink, updateViewModel, updateIconImg, updateColor, updateActiveFlag,
         getModels, DownloadCSVFile, updateDisplayOrder, createModel, getLevelDropDown, getTechDivCode, DeleteModels } = useApiPortals();
+
+
+    useEffect(() => {
+        const reqDTO: RequestCodeId = {
+            upCodeId: 112
+        }
+    
+        getTechDivCode(reqDTO).then(response => {
+            Dropdown_Field.push(...response.map(item => ({
+                accessor: item.codeKrName,
+                value: item.codeId
+            })));
+            setTechDivCode(response);
+        });
+    }, []);
+
+
     const [keywordsData, setKeywordsData] = useState<KeywordLinkItem[]>([]);
     const [keywordData, setKeywordData] = useState<KeywordLinkItem | null>(null);
     const [ictPlanMastersData, setIctPlanMastersdData] = useState<IctPlanVersionsResponse>();
@@ -543,17 +561,6 @@ const ComponentsTab2 = () => {
             id: generateUUID()
         })));
     }
-
-    const fetchGetTechDivCode = async () => {
-        const response = await getTechDivCode({
-            upCodeId: 112
-        })
-        setTechDivCode(response);
-    }
-
-    useEffect(() => {
-        fetchGetTechDivCode();
-    }, []);
 
 
     const columns = useMemo<MRT_ColumnDef<ManageData>[]>(

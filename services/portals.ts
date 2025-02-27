@@ -59,6 +59,7 @@ import {
     GetLoginLogsRequest,
     GetSystemErrorLogRequest,
     GetSystemErrorLogsRequest,
+    GetManagersAuthsRequest,
 } from '@/types/parameters';
 import {
     Answer,
@@ -112,6 +113,7 @@ import {
     GetSystemErrorLogResponse,
     GetPublicationStatsRequest,
     GetPublicationStatsResponse,
+    ManagerAuthResponse,
 } from '@/types/portals/types';
 import { useApi } from './apiService';
 
@@ -560,9 +562,10 @@ export const useApiPortals = () => {
         return postData<ManagerAuth[]>('/api/v1/portal/cms/managers/get-manager-auths', params);
     };
 
-    // const postGetManagersAuths = async (params: GetManagersAuthsRequest): Promise<ManagerAuth[]> => {
-    //     return postData<ManagerAuth[]>('/api/v1/portal/cms/managers/get-managers-auths', params);
-    // };
+    const postGetManagersAuths = async (params: GetManagersAuthsRequest, page = 0, size = 20): Promise<ManagerAuthResponse> => {
+        const url = `/api/v1/portal/cms/managers/get-managers-auths?page=${page}&size=${size}`;
+        return postData<ManagerAuthResponse>(url, params);
+    };
 
     const postCreateManagerAuths = async (params: ManagerAuthsRequest): Promise<void> => {
         return postData<void>('/api/v1/portal/cms/managers/create-manager-auths', params);
@@ -749,6 +752,7 @@ export const useApiPortals = () => {
         postUpdateAuth,
         postGetMenus,
         postGetManagerAuths,
+        postGetManagersAuths,
         postCreateManagerAuths,
         postDeleteManagerAuths,
         postGetMenuDetails,

@@ -162,9 +162,12 @@ const RoadmapDialog = ({
     };
 
     const loadIctPlanDetails = async () => {
+
+        const ictPlanMasterId = ictPlanMasters.find(item => item.version === formData.version)?.ictPlanMasterId || 0;
+
         try {
             const response = await getIctPlanDetails({
-                ictPlanMasterId: formData.version || 0,
+                ictPlanMasterId: ictPlanMasterId || 0,
                 subCodeNm: typeNm || '',
                 techFieldNm: fieldNm || '',
             });
@@ -812,7 +815,7 @@ const RoadmapDialog = ({
                                                             선택
                                                         </option>
                                                         {ictPlanMasters.map((item: any, index: number) => (
-                                                            <option key={index} value={item.ictPlanMasterId}>
+                                                            <option key={index} value={item.version}>
                                                                 {item.version}
                                                             </option>
                                                         ))}

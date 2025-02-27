@@ -6,7 +6,7 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { useApiPortals } from '@/services/portals';
 import { DetailEmployeeAccessSchema, DetailEmployeeAccessType } from '@/types/apps/employeeAccess/schema';
-import { AuthInfo, ManagerAuth, UserInfo, UserInfoDetail } from '@/types/portals/types';
+import { AuthInfo, ManagerAuth, ManagersAuth, UserInfo, UserInfoDetail } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Tippy from '@tippyjs/react';
@@ -14,8 +14,15 @@ import { Fragment, useEffect, useState } from 'react';
 import { DataTableColumn } from 'mantine-datatable';
 import { useForm } from 'react-hook-form';
 import 'tippy.js/dist/tippy.css';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 
-const cols = [{ accessor: 'name', title: '이름' }];
+const cols = [
+    { accessor: 'name', title: '이름' },
+    { accessor: 'loginId', title: 'ID' },
+    { accessor: 'department', title: '소속' },
+];
+
+
 const cols2 = [{ accessor: 'auth_name', title: '권한명' }];
 
 const defaultFilters = {
@@ -46,7 +53,7 @@ let fixedFilters = defaultFilters;
 let fixedFilters2 = defaultFilters2;
 
 const EmployeeAccessListTable = () => {
-    const [recordsData, setRecordsData] = useState<UserInfo[]>([]);
+    const [recordsData, setRecordsData] = useState<ManagersAuth[]>([]);
     const [auths, setAuths] = useState<AuthInfo[]>([]);
     const [modal3, setModal3] = useState(false);
     const [checkboxState, setCheckboxState] = useState<{ [key: string]: { checked: boolean; name?: string } }>({});
@@ -61,7 +68,7 @@ const EmployeeAccessListTable = () => {
     const [DetailTotalRecords, setDetailTotalRecords] = useState(0);
     const [DeleteAuths, setDeleteAuths] = useState<number[]>([]);
     const [CreateAuths, setCreateAuths] = useState<number[]>([]);
-    const { postUserInfos, postUserInfoDetail, postGetManagerAuths, postGetAuths, postDeleteManagerAuths, postCreateManagerAuths } = useApiPortals();
+    const { postUserInfoDetail, postGetManagerAuths, postGetManagersAuths, postGetAuths, postDeleteManagerAuths, postCreateManagerAuths } = useApiPortals();
 
     const [tooltipAuthNames, setTooltipAuthNames] = useState<{ [key: string]: ManagerAuth[] }>({});
 
@@ -70,7 +77,6 @@ const EmployeeAccessListTable = () => {
     const [filters, setFilters] = useState(defaultFilters);
     const [filters2, setFilters2] = useState(defaultFilters2);
     const [formData, setFormData] = useState<UserInfoDetail>(defaultData);
-    const cols = [{ accessor: 'auth_name', title: '권한명' }];
 
     const [searchtype, setSearchType] = useState<any>('');
 
@@ -89,10 +95,9 @@ const EmployeeAccessListTable = () => {
         </div>
     );
 
-    const FetchTooltipContent = async (loginId: string) => {
+    const FetchTooltipContent = async (record: ManagersAuth) => {
         try {
-            const response = await postGetManagerAuths({ targetLoginId: loginId });
-            setTooltipAuthNames((prev) => ({ ...prev, [loginId]: response }));
+            setTooltipAuthNames((prev) => ({ ...prev, [record.loginId]: record.auths }));
         } catch (err) {
             console.error(err);
         }
@@ -102,11 +107,10 @@ const EmployeeAccessListTable = () => {
         const requestData = {
             searchType: fixedFilters.searchType,
             keyword: fixedFilters.keyword,
-            ttaStaffFlag: 'Y',
         };
 
         try {
-            const response = await postUserInfos(requestData, page - 1, pageSize);
+            const response = await postGetManagersAuths(requestData, page - 1, pageSize);
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
@@ -115,6 +119,7 @@ const EmployeeAccessListTable = () => {
     };
 
     const fetchAuths = async (page: number = DetailPage) => {
+
         const requestData = {
             searchType: fixedFilters2.searchType,
             keyword: fixedFilters2.keyword,
@@ -156,7 +161,7 @@ const EmployeeAccessListTable = () => {
     const handleOpenDetail = async (loginId: string) => {
         setDetailPage(1);
         setSearch('');
-        setSearchType(cols[0].accessor);
+        setSearchType(cols2[0].accessor);
 
         await fetchDetail(loginId);
         await fetchAuths(1);
@@ -324,23 +329,23 @@ const EmployeeAccessListTable = () => {
             title: '부여된 권한명',
             width: 100,
             textAlign: 'center',
-            render: (record: UserInfo) => (
+            render: (record: ManagersAuth) => (
                 <Tippy
                     content={<TooltipContent managerAuths={tooltipAuthNames[record.loginId] || []} />}
                     placement="bottom"
                     theme="custom-white"
                     interactive
                     onShow={() => {
-                        FetchTooltipContent(record.loginId);
+                        FetchTooltipContent(record);
                     }}
                 >
                     <span>
-                        <UnderlineButton onClick={() => handleOpenDetail(record.loginId)} text={record.position} />
+                        <UnderlineButton onClick={() => handleOpenDetail(record.loginId)} text={record.auths?.map((auth) => auth.authName).join(', ')} />
                     </span>
                 </Tippy>
             ),
         },
-    ] as DataTableColumn<UserInfo>[];
+    ] as DataTableColumn<ManagersAuth>[]
 
     const sub_columns = [
         {
@@ -372,13 +377,21 @@ const EmployeeAccessListTable = () => {
                 <input type="checkbox" checked={checkboxState[record.authId]?.checked || false} onChange={(e) => handleCheckboxChange(record.authId, record.authName, e.target.checked)} />
             ),
         },
-    ] as DataTableColumn<AuthInfo>[];
+    ] as DataTableColumn<AuthInfo>[]
 
     return (
         <div className="panel mt-6">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <TextFilter label="이름" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="이름 검색어 입력" onKeyPress={handleKeyPress} />
+                    <SearchConditionFilter 
+                        label="검색 조건"
+                        searchType={filters.searchType}
+                        keyword={filters.keyword}
+                        options={cols}
+                        onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
+                        onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
+                        onKeyPress={handleKeyPress}
+                    />
                 </SearchFilter>
 
                 {/* <h5 className="mb-5 text-lg font-semibold dark:text-white-light">

@@ -6,8 +6,8 @@ import { Dialog, Transition } from '@headlessui/react';
 import { useApiPortals } from '@/services/icts';
 import { GetStandardVariationTrendResponse, PopularityEntrys } from '@/types/icts/types';
 import DataTableWrapper from '@/components/common/datatable/data-table';
-
-
+import { FIXED_COLORS } from '@/components/common/color/color';
+import Tab4TableStatistic from '../children-tab4/table-statistic';
 interface ProgressTableRow {
     no: number;
     종류: string;
@@ -164,8 +164,7 @@ const ComponentsTab4: React.FC = () => {
                 show: false,
             },
         },
-        colors: ['#3b82f6', '#1e3a8a', '#15803d', '#eab308', '#665191', '#dc2626', '#2563eb', 
-                 '#9333ea', '#db2777', '#0891b2', '#4f46e5', '#84cc16', '#f97316'],
+        colors: FIXED_COLORS,
         stroke: {
             width: [0, ...Array(12).fill(2)], // 첫 번째는 컬럼(0), 나머지는 라인(2)
             curve: 'smooth',
@@ -206,7 +205,7 @@ const ComponentsTab4: React.FC = () => {
             },
             tickPlacement: 'between',
             title: {
-                text: '연도',
+                // text: '연도',
                 offsetY: 10,
             },
             type: 'category',
@@ -222,7 +221,7 @@ const ComponentsTab4: React.FC = () => {
                 }
             },
             title: {
-                text: '건수'
+                // text: '건수'
             },
             axisBorder: {
                 show: true
@@ -349,14 +348,17 @@ const ComponentsTab4: React.FC = () => {
                     그래프 다운로드
                 </button>
             </div>
-            <div className="mt-6">
+            <div className="mt-10">
+                <Tab4TableStatistic />
+            </div>
+            {/* <div className="mt-6">
                 <DataTableWrapper
                     columns={columns}
                     data={StatisticData}
                     paginationBool={false}
                 />
 
-                {/* <Transition appear show={showDialog} as={Fragment}>
+                <Transition appear show={showDialog} as={Fragment}>
                     <Dialog as="div" open={showDialog} onClose={() => setShowDialog(false)} className="relative z-50">
                         <Transition.Child
                             as={Fragment}
@@ -475,13 +477,13 @@ const ComponentsTab4: React.FC = () => {
                             </div>
                         </div>
                     </Dialog>
-                </Transition> */}
+                </Transition>
                 <div className="mt-4 flex justify-center">
                     <button type="button" className="btn btn-primary">
                         데이터 다운로드
                     </button>
                 </div>
-            </div>
+            </div> */}
         </>
     );
 };

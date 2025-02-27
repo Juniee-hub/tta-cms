@@ -611,6 +611,25 @@ export interface GetMenuDetailsResponse {
     updater: string;
 }
 
+export type ManagerAuthResponse = {
+    content: ManagersAuth[];
+    pageable: Pageable;
+    totalPages: number;
+    totalElements: number;
+    last: boolean;
+    first: boolean;
+    numberOfElements: number;
+    size: number;
+};
+
+export interface ManagersAuth {
+    rowNum: number;
+    loginId: string;
+    name: string;
+    department: string;
+    auths: ManagerAuth[];
+}
+
 export type ManagerAuth = {
     authId: number;
     authName: string;

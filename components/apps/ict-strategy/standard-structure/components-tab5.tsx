@@ -1,4 +1,4 @@
-import Tab5PieChart from "@/components/apps/ict-strategy/children-tab4/Piechart-statistic";
+import Tab5PieChart from "@/components/apps/ict-strategy/children-tab5/Piechart-statistic";
 
 
 const ComponentsTab5: React.FC = () => {

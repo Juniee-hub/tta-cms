@@ -779,6 +779,11 @@ export interface GetManagerAuthsRequest {
     targetLoginId: string; // Login ID of the target manager
 }
 
+export interface GetManagersAuthsRequest {
+    searchType: string; // Login ID of the target manager
+    keyword: string; // Login ID of the target manager
+}
+
 export interface ManagerAuthsRequest {
     targetLoginId: string; // Login ID of the manager whose authorizations are to be deleted
     authIds: number[]; // List of authorization IDs to be removed

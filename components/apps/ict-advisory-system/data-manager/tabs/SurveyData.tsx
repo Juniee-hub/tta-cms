@@ -11,40 +11,13 @@ import { TextFilter } from '@/components/common/search/text-filter';
 import DatePicker from '@/components/common/datepicker/date-picker';
 import { DownloadSurveyResponseRequest } from '@/types/advisorySystem/parameters';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import { FIXED_COLORS } from '@/components/common/color/color';
 
 const defaultFilters = {
     title: '',
 };
 
 let fixedFilters = defaultFilters;
-
-// 고정된 색상 배열 생성
-const FIXED_COLORS = [
-    '#4318FF', // 파랑
-    '#00B7D5', // 하늘
-    '#6AD01F', // 초록
-    '#FF784B', // 주황
-    '#FDB528', // 노랑
-    '#E74694', // 분홍
-    '#8E72FF', // 보라
-    '#43CBFF', // 밝은 파랑
-    '#96E1A6', // 밝은 초록
-    '#FF9AD5', // 밝은 분홍
-    '#FF6B6B', // 빨강
-    '#4ECDC4', // 청록
-    '#45B7D1', // 하늘청록
-    '#96CEB4', // 민트
-    '#FFEEAD', // 연노랑
-    '#D4A5A5', // 연분홍
-    '#9B59B6', // 진보라
-    '#3498DB', // 밝은파랑
-    '#1ABC9C', // 에메랄드
-    '#F1C40F', // 골드
-    '#E67E22', // 주황갈색
-    '#E74C3C', // 밝은빨강
-    '#2ECC71', // 밝은초록
-    '#34495E', // 남색
-];
 
 // 랜덤 색상 생성 함수를 optionResNumber 기반 색상 선택 함수로 변경
 const getOptionColor = (optionResNumber: number) => {
