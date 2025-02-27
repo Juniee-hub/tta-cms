@@ -12,6 +12,7 @@ interface BaseFieldProps {
     maxLength?: number; // 자 수 기준 최대 길이
     required?: boolean;
     count?: boolean;
+    disabled?: boolean;
 }
 
 interface InputFieldProps extends BaseFieldProps, InputHTMLAttributes<HTMLInputElement> {
@@ -341,7 +342,7 @@ export const FormField = {
         </div>
     ),
 
-    Select: ({ label, options, value, name, onChange, error, className = '', required, placeholder, readOnly }: SelectFieldProps) => {
+    Select: ({ label, options, value, name, onChange, error, className = '', required, placeholder, readOnly, disabled }: SelectFieldProps) => {
         const [selectedValue, setSelectedValue] = useState(value);
 
         const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -359,7 +360,12 @@ export const FormField = {
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
-                    <select className={`selectize tta-select form-select ${error ? 'border-red-500' : ''}`} value={selectedValue || ''} onChange={handleChange}>
+                    <select 
+                        className={`selectize tta-select form-select ${error ? 'border-red-500' : ''} ${disabled ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`} 
+                        value={selectedValue || ''} 
+                        onChange={handleChange}
+                        disabled={disabled}
+                    >
                         {placeholder && (
                             <option value="" disabled>
                                 {placeholder}
