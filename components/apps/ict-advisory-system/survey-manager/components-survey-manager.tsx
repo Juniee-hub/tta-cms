@@ -546,13 +546,15 @@ const ServeyManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel  w-full max-w-screen-2xl overflow-hidden rounded-lg border-0 p-10 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => setModal1(false)}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => setModal1(false)}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
                                         <>
                                             <div className="panel mt-6">
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
@@ -694,13 +696,15 @@ const ServeyManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel  w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-10 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => handleCloseSurveyItemDetail()}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleCloseSurveyItemDetail()}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
                                         {isEdit ? (
                                             <>
                                                 <div className="mx-2 flex flex-col gap-10 md:flex-row md:items-start">
@@ -1300,14 +1304,16 @@ const ServeyManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => handleCloseSurveyDetail()}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleCloseSurveyDetail()}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
                                         <>
                                             <div className="p-5 sm:p-8">
                                                 <form>

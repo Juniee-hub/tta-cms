@@ -477,8 +477,8 @@ const TTAStaffManagerListTable = () => {
                                         leaveFrom="opacity-100 scale-100"
                                         leaveTo="opacity-0 scale-95"
                                     >
-                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
-                                            <div className="flex items-center justify-center py-12 dark:bg-[#121c2c]">
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                            <div className="mb-6 flex items-center justify-center dark:bg-[#121c2c]">
                                                 <h5 className="text-center text-lg font-bold">
                                                     TTA 직원 검색 모달 <br />
                                                     (통합홈페이지 계정 검색)
@@ -547,14 +547,16 @@ const TTAStaffManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => setModalDel(false)}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">TTA 직원 삭제</div>
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => setModalDel(false)}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
+                                        <div className="mb-6 text-heading-md font-bold">TTA 직원 삭제</div>
                                         <div className="">
                                             <p>{`해당 '${loginId}'의 아이디를 직원에서 삭제하시겠습니까?`}</p>
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>

@@ -584,16 +584,18 @@ const PopupWindownManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-20 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setModal2(false);
-                                                handleResetData();
-                                            }}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setModal2(false);
+                                                    handleResetData();
+                                                }}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
                                         {isEditMode ? <h1 className="mt-6 text-center text-2xl font-bold">팝업창 수정</h1> : <h1 className="mt-6 text-center text-2xl font-bold">팝업창 등록</h1>}
                                         <div className="mb-4 mt-10 flex flex-col md:flex-row md:items-center">
                                             <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">제목</label>
@@ -865,17 +867,19 @@ const PopupWindownManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-2xl overflow-hidden rounded-lg border-0 p-0 px-20 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setPreviewModal(false);
-                                                handleResetData();
-                                            }}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setPreviewModal(false);
+                                                    handleResetData();
+                                                }}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
 
                                         <h1 className="mb-10 mt-6 text-center text-2xl font-bold">팝업 미리보기</h1>
                                         <div className="flex flex-col gap-4">

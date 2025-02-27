@@ -361,14 +361,14 @@
     }
 
     .btn-primary {
-        @apply border-tta-bg/primary bg-tta-bg/primary text-white hover:bg-tta-bg/primary-hover focus:bg-tta-bg/primary-focus;
+        @apply border-tta-bg/primary bg-tta-bg/primary text-white hover:bg-tta-bg/primary-hover focus-visible:bg-tta-bg/primary-focus;
     }
     .btn-outline-primary {
         @apply border-primary text-primary shadow-none hover:bg-primary hover:text-white;
     }
 
     .btn-secondary {
-        @apply border-tta-bg/secondary bg-tta-bg/secondary text-tta-text/primary hover:bg-tta-bg/secondary-hover focus:bg-tta-bg/secondary-focus;
+        @apply border-tta-bg/secondary bg-tta-bg/secondary text-tta-text/primary hover:bg-tta-bg/secondary-hover focus-visible:bg-tta-bg/secondary-focus;
     }
     .btn-outline-secondary {
         @apply border-secondary text-secondary shadow-none hover:bg-secondary hover:text-white;
@@ -382,7 +382,7 @@
     }
 
     .btn-danger {
-        @apply border-tta-bg/delete bg-tta-bg/delete text-white shadow-none hover:bg-tta-bg/delete-hover focus:bg-tta-bg/delete-focus;
+        @apply border-tta-bg/delete bg-tta-bg/delete text-white shadow-none hover:bg-tta-bg/delete-hover focus-visible:bg-tta-bg/delete-focus;
     }
     .btn-outline-danger {
         @apply border-danger text-danger shadow-none hover:bg-danger hover:text-white;
@@ -396,7 +396,7 @@
     }
 
     .btn-info {
-        @apply border-tta-bg/secondary bg-tta-bg/secondary text-tta-text/primary shadow-none hover:bg-tta-bg/secondary-hover focus:bg-tta-bg/secondary-focus;
+        @apply border-tta-bg/secondary bg-tta-bg/secondary text-tta-text/primary shadow-none hover:bg-tta-bg/secondary-hover focus-visible:bg-tta-bg/secondary-focus;
     }
     .btn-outline-info {
         @apply border-info text-info shadow-none hover:bg-info hover:text-white;
@@ -407,7 +407,7 @@
     }
 
     .btn-outline-dark {
-        @apply border-tta-color/border bg-tta-bg/tertiary text-tta-text/tertiary shadow-none hover:bg-tta-bg/tertiary-hover focus:bg-tta-bg/tertiary-focus;
+        @apply border-tta-color/border bg-tta-bg/tertiary text-tta-text/tertiary shadow-none hover:bg-tta-bg/tertiary-hover focus-visible:bg-tta-bg/tertiary-focus;
     }
 
     .btn-gradient {

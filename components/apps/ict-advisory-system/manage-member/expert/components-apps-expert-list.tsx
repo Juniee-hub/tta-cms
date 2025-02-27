@@ -465,7 +465,7 @@ const ExpertListTable = () => {
                         <div className="mb-4 flex items-center justify-end gap-2">
                             <button
                                 type="button"
-                                className={`btn text-nowrap text-white ${notApproveFlag ? 'btn-primary' : 'bg-gray-400'}`}
+                                className={`tta-btn tta-btn--md tta-btn-secondary`}
                                 onClick={() => {
                                     setNotApproveFlag(notApproveFlag === null ? 'Y' : null);
                                     setPage(1);
@@ -473,7 +473,7 @@ const ExpertListTable = () => {
                             >
                                 {notApproveFlag === null ? '미승인 전문가만 보기' : '미승인 전문가만 보기 해제'}
                             </button>
-                            <button type="button" className="btn btn-success text-nowrap text-white" onClick={handleDownload}>
+                            <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={handleDownload}>
                                 다운로드
                             </button>
                         </div>
@@ -649,7 +649,7 @@ const ExpertListTable = () => {
                                             leaveFrom="opacity-100 scale-100"
                                             leaveTo="opacity-0 scale-95"
                                         >
-                                            <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
+                                            <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                                 <div className="flex items-center justify-center py-5 dark:bg-[#121c2c]">
                                                     <h1 className="text-center text-xl font-bold">관리자 이관 내역</h1>
                                                 </div>
@@ -1013,10 +1013,7 @@ const ExpertListTable = () => {
                                         leaveFrom="opacity-100 scale-100"
                                         leaveTo="opacity-0 scale-95"
                                     >
-                                        <Dialog.Panel
-                                            as="div"
-                                            className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark md:px-10 lg:px-36"
-                                        >
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                             <div className="p-4 sm:p-6">
                                                 <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 입력</h1>
                                                 <textarea

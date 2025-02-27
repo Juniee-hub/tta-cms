@@ -40,6 +40,9 @@ import {
     CnsutsExcelRequestDTO,
 } from '@/types/advisorySystem/parameters';
 import { useReactToPrint } from 'react-to-print';
+import { ButtonFilter } from '@/components/common/search/button-filter';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
 
 export interface TableRecord {
     id: number;
@@ -766,90 +769,40 @@ const AppConsultManagerListTable = () => {
                     <div className="mb-6 flex gap-6">
                         {/* 왼쪽 검색 필터 영역 (3) */}
                         <div className="w-3/4">
-                            <button
-                                type="button"
-                                className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
-                                onClick={() => setShowFilters(!showFilters)}
-                            >
-                                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth="2"
-                                        d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                                    />
-                                </svg>
-                                {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                            </button>
-
-                            {showFilters && (
-                                <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
-                                    <div className="flex flex-col gap-4">
-                                        <div className="flex items-center">
-                                            <label className="w-32 text-sm font-medium">자문연도</label>
-                                            <select className="form-select flex-1" value={filters.cnsutDate} onChange={(e) => setFilters({ ...filters, cnsutDate: e.target.value })}>
-                                                {yearCols.map((year) => (
-                                                    <option key={year.accessor} value={year.accessor}>
-                                                        {year.title}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                        <div className="flex items-center">
-                                            <label className="w-32 text-sm font-medium">기업명</label>
-                                            <input
-                                                type="text"
-                                                className="form-input flex-1"
-                                                value={filters.compName}
-                                                onChange={(e) => setFilters({ ...filters, compName: e.target.value })}
-                                                onKeyPress={handleKeyPress}
-                                                placeholder="기업명 검색어 입력"
-                                            />
-                                        </div>
-
-                                        <div className="flex items-center">
-                                            <label className="w-32 text-sm font-medium">신청주제</label>
-                                            <input
-                                                type="text"
-                                                className="form-input flex-1"
-                                                value={filters.applicationTitle}
-                                                onChange={(e) => setFilters({ ...filters, applicationTitle: e.target.value })}
-                                                onKeyPress={handleKeyPress}
-                                                placeholder="신청주제 검색어 입력"
-                                            />
-                                        </div>
-
-                                        <div className="flex items-center">
-                                            <label className="w-32 text-sm font-medium">담당관리자</label>
-                                            <input
-                                                type="text"
-                                                className="form-input flex-1"
-                                                value={filters.adminName}
-                                                onChange={(e) => setFilters({ ...filters, adminName: e.target.value })}
-                                                onKeyPress={handleKeyPress}
-                                                placeholder="담당관리자 검색어 입력"
-                                            />
-                                        </div>
-
-                                        <div className="mt-4 flex justify-end gap-2">
-                                            <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
-                                                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                                </svg>
-                                                초기화
-                                            </button>
-                                            <button type="button" className="btn btn-primary" onClick={handleSearch}>
-                                                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                                </svg>
-                                                검색
-                                            </button>
-                                        </div>
-                                    </div>
+                            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                                <div className="flex flex-col gap-1 md:flex-row md:items-center">
+                                    <label className="mb-0 w-28 text-body-sm md:text-body-md">자문연도</label>
+                                    <select className="form-select flex-1" value={filters.cnsutDate} onChange={(e) => setFilters({ ...filters, cnsutDate: e.target.value })}>
+                                        {yearCols.map((year) => (
+                                            <option key={year.accessor} value={year.accessor}>
+                                                {year.title}
+                                            </option>
+                                        ))}
+                                    </select>
                                 </div>
-                            )}
+                                <TextFilter
+                                    label="기업명"
+                                    value={filters.compName}
+                                    onChange={(value) => setFilters({ ...filters, compName: value })}
+                                    placeholder="기업명 검색어 입력"
+                                    onKeyPress={handleKeyPress}
+                                />
+                                <TextFilter
+                                    label="신청주제"
+                                    value={filters.applicationTitle}
+                                    onChange={(value) => setFilters({ ...filters, applicationTitle: value })}
+                                    placeholder="신청주제 검색어 입력"
+                                    onKeyPress={handleKeyPress}
+                                />
+                                <TextFilter
+                                    label="담당관리자"
+                                    value={filters.adminName}
+                                    onChange={(value) => setFilters({ ...filters, adminName: value })}
+                                    placeholder="담당관리자 검색어 입력"
+                                    onKeyPress={handleKeyPress}
+                                />
+                            </SearchFilter>
                         </div>
-
                         {/* 오른쪽 통계표 영역 (2) */}
                         <div className="w-1/4">
                             <div className="min-h-[22.25rem] rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
@@ -883,7 +836,7 @@ const AppConsultManagerListTable = () => {
                     </div>
 
                     <div className="mb-4 flex items-center justify-end">
-                        <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={() => downloadCnsutExcel()}>
+                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => downloadCnsutExcel()}>
                             다운로드
                         </button>
                     </div>
@@ -1059,13 +1012,15 @@ const AppConsultManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-2xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <button
-                                        type="button"
-                                        onClick={() => setModal(false)}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                    >
-                                        <IconX />
-                                    </button>
+                                    <div className="flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => setModal(false)}
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                    </div>
                                     <TabGroup className="panel">
                                         <div className="overflow-x-auto">
                                             <TabList className="mt-3 flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
@@ -1088,7 +1043,7 @@ const AppConsultManagerListTable = () => {
                                         <TabPanels>
                                             <TabPanel>
                                                 <>
-                                                    <div className="p-6">
+                                                    <div className="pt-4">
                                                         <div className="rounded border" ref={contentRef}>
                                                             <div className="grid grid-cols-1 divide-y">
                                                                 <div className="flex">
@@ -1302,34 +1257,42 @@ const AppConsultManagerListTable = () => {
                                                                             </div>
                                                                         </div>
                                                                         <div className="grid grid-cols-5 divide-x border-t">
-                                                                            <div className=" flex items-center bg-gray-100 p-2">자문 전문가</div>
-                                                                            <input type="text" className="form-input w-full" placeholder="" value={cnsutAppDetail?.expertNm} disabled={true} />
+                                                                            <div className="flex items-center bg-gray-100 p-2">자문 전문가</div>
+                                                                            <div className="col-span-4 p-2">
+                                                                                <input
+                                                                                    type="text"
+                                                                                    className="form-input w-full"
+                                                                                    placeholder=""
+                                                                                    value={cnsutAppDetail?.expertNm ?? '아직 전문가가 없습니다'}
+                                                                                    disabled={true}
+                                                                                />
+                                                                            </div>
                                                                         </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div className="mb-4 mt-4 flex items-center justify-end gap-1">
+                                                        <div className="mt-4 flex items-center justify-end gap-1">
                                                             <button
                                                                 type="button"
-                                                                className="btn btn-outline-dark text-nowrap"
+                                                                className="tta-btn tta-btn--md tta-btn-secondary"
                                                                 onClick={() => cnsutAppDetail?.cnsutId && downloadCnsutUnitExcel(cnsutAppDetail.cnsutId)}
                                                             >
                                                                 다운로드
                                                             </button>
-                                                            <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => reactToPrintFn()}>
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => reactToPrintFn()}>
                                                                 인쇄
                                                             </button>
                                                             <button
                                                                 type="button"
-                                                                className="btn btn-outline-dark text-nowrap"
+                                                                className="tta-btn tta-btn--md tta-btn-primary"
                                                                 onClick={() => cnsutAppDetail?.cnsutId && handleUpdateCnsutStatus(cnsutAppDetail.cnsutId, 387, null)}
                                                             >
                                                                 자문승인
                                                             </button>
                                                             <button
                                                                 type="button"
-                                                                className="btn btn-outline-dark text-nowrap"
+                                                                className="tta-btn tta-btn--md tta-btn-primary"
                                                                 onClick={() => {
                                                                     setRejectType(0);
                                                                     setModal2(true);
@@ -1339,7 +1302,7 @@ const AppConsultManagerListTable = () => {
                                                             </button>
                                                             <button
                                                                 type="button"
-                                                                className="btn btn-outline-dark text-nowrap"
+                                                                className="tta-btn tta-btn--md tta-btn-primary"
                                                                 onClick={() => {
                                                                     setRejectType(1);
                                                                     setModal2(true);
@@ -1351,7 +1314,7 @@ const AppConsultManagerListTable = () => {
                                                             {/* <button type="button" className="btn btn-outline-dark text-nowrap">
                                                                 수정저장
                                                             </button> */}
-                                                            <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => handleCloseAppDetail()}>
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
                                                                 목록
                                                             </button>
                                                         </div>
@@ -1382,7 +1345,7 @@ const AppConsultManagerListTable = () => {
                                                                     >
                                                                         <Dialog.Panel
                                                                             as="div"
-                                                                            className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark md:px-10 lg:px-36"
+                                                                            className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark"
                                                                         >
                                                                             <div className="p-4 sm:p-6">
                                                                                 {rejectType === 0 ? (
@@ -1523,12 +1486,12 @@ const AppConsultManagerListTable = () => {
                                                     <div className="mb-4 mt-4 flex items-center justify-end gap-1">
                                                         <button
                                                             type="button"
-                                                            className="btn btn-outline-dark text-nowrap"
+                                                            className="tta-btn tta-btn--md tta-btn-secondary"
                                                             onClick={() => cnsutAppDetaildownloadCnsutCompExcel(cnsutAppDetail?.cnsutId)}
                                                         >
                                                             다운로드
                                                         </button>
-                                                        <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => reactToPrintFn()}>
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => reactToPrintFn()}>
                                                             인쇄
                                                         </button>
                                                         {/* <button type="button" className="btn btn-outline-dark text-nowrap">
@@ -1543,7 +1506,7 @@ const AppConsultManagerListTable = () => {
                                                         <button type="button" className="btn btn-outline-dark text-nowrap">
                                                             수정저장
                                                         </button> */}
-                                                        <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => handleCloseAppDetail()}>
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
                                                             목록
                                                         </button>
                                                     </div>
@@ -1895,13 +1858,15 @@ const AppConsultManagerListTable = () => {
                                                                                 as="div"
                                                                                 className="panel my-8 w-full max-w-xl overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark"
                                                                             >
-                                                                                <button
-                                                                                    type="button"
-                                                                                    onClick={() => handleCloseCreateSchedule()}
-                                                                                    className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                                                                >
-                                                                                    <IconX />
-                                                                                </button>
+                                                                                <div className="flex justify-end">
+                                                                                    <button
+                                                                                        type="button"
+                                                                                        onClick={() => handleCloseCreateSchedule()}
+                                                                                        className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                                                                    >
+                                                                                        <IconX />
+                                                                                    </button>
+                                                                                </div>
                                                                                 <form className="py-10">
                                                                                     <>
                                                                                         <div className="space-y-4 p-4">
@@ -2124,16 +2089,18 @@ const AppConsultManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            handleSelectCancelExpert();
-                                        }}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                    >
-                                        <IconX />
-                                    </button>
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                    <div className="flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                handleSelectCancelExpert();
+                                            }}
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                    </div>
                                     <>
                                         <div className="space-y-6 py-10">
                                             <div>
@@ -2366,7 +2333,7 @@ const AppConsultManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark md:px-10 lg:px-36">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <div className="p-4 sm:p-6">
                                         <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 조회</h1>
                                         <textarea

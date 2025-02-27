@@ -22,7 +22,7 @@ export const ButtonFilter = ({ label, value, options, onChange, onChangeComplete
                         onChange(option.value);
                         onChangeComplete?.();
                     }}
-                    className={`tta-btn tta-btn--md ${value === option.value ? 'tta-btn-primary' : 'tta-btn-tertiary'}`}
+                    className={`tta-btn tta-btn--md ${value === option.value ? 'tta-btn-secondary' : 'tta-btn-tertiary'}`}
                 >
                     {option.label}
                 </button>

@@ -11,17 +11,8 @@ import { Dialog, Transition } from '@headlessui/react';
 import IconX from '@/components/icon/icon-x';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { 
-    GetInterruptionCnsutResponse,
-    GetInterruptionCnsutDetailResponse,
-    GetAllMainCateResponse,
-    InterruptionCnsuts
-} from '@/types/advisorySystem/types';
-import { 
-    GetInterruptionCnsutRequestDTO,
-    CnsutIdRequestDTO,
-    GetAllMainCateRequestDTO
-} from '@/types/advisorySystem/parameters';
+import { GetInterruptionCnsutResponse, GetInterruptionCnsutDetailResponse, GetAllMainCateResponse, InterruptionCnsuts } from '@/types/advisorySystem/types';
+import { GetInterruptionCnsutRequestDTO, CnsutIdRequestDTO, GetAllMainCateRequestDTO } from '@/types/advisorySystem/parameters';
 
 interface TableRecord {
     no: number;
@@ -50,7 +41,7 @@ const defaultFilters = {
     compName: '',
     title: '',
     year: '',
-}
+};
 
 let fixedFilters = defaultFilters;
 
@@ -86,14 +77,9 @@ const CompanyListTable = () => {
         }
     };
 
-    const { 
-        postDownloadInterruptionCnsutExcel,
-        postGetInterruptionCnsut,
-        postGetInterruptionCnsutDetail,
-        postGetAllMainCate
-    } = useApiAdvisorySystem();
+    const { postDownloadInterruptionCnsutExcel, postGetInterruptionCnsut, postGetInterruptionCnsutDetail, postGetAllMainCate } = useApiAdvisorySystem();
 
-    const yearCols: { accessor: string; title: string; }[] = [];
+    const yearCols: { accessor: string; title: string }[] = [];
     const currentYear = new Date().getFullYear();
     yearCols.push({ accessor: '', title: '전체년도' });
     for (let year = currentYear; year >= 2010; year--) {
@@ -106,7 +92,7 @@ const CompanyListTable = () => {
     ];
 
     const [cnsutSearch, setCnsutSearch] = useState<string>('');
-    const [cnsutSearchType, setCnsutSearchType] = useState<string|null>(cols[0].accessor);
+    const [cnsutSearchType, setCnsutSearchType] = useState<string | null>(cols[0].accessor);
     const [cnsutYear, setCnsutYear] = useState<string>('');
 
     const fetchInterruptionCnsutData = async () => {
@@ -117,13 +103,13 @@ const CompanyListTable = () => {
         };
 
         try {
-            const response = await postGetInterruptionCnsut(reqDTO, page-1, pageSize);
+            const response = await postGetInterruptionCnsut(reqDTO, page - 1, pageSize);
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchInterruptionCnsutDetailData = async (cnsutId: number) => {
         let reqDTO: CnsutIdRequestDTO = {
@@ -140,7 +126,7 @@ const CompanyListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const downloadInterruptionCnsutExcel = async () => {
         let reqDTO: GetInterruptionCnsutRequestDTO = {
@@ -162,13 +148,13 @@ const CompanyListTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const handleCnsutSearch = () => {
         setPage(1);
         fetchInterruptionCnsutData();
         setCheckedCnsut([]);
-    }
+    };
 
     const handleClickDetail = (rowData: InterruptionCnsuts) => {
         setSelectedCnsut(rowData);
@@ -181,7 +167,6 @@ const CompanyListTable = () => {
         setSelectedCnsut(null);
         setCnsutDetail(null);
     };
-
 
     const [resetfilters, setResetfilters] = useState(false);
     const [showFilters, setShowFilters] = useState(true);
@@ -205,7 +190,7 @@ const CompanyListTable = () => {
             handleSearch();
         }
     };
-    
+
     // 필터 초기화
     const resetFilters = () => {
         setFilters(defaultFilters);
@@ -213,7 +198,7 @@ const CompanyListTable = () => {
         setResetfilters(true);
         setPage(1);
     };
-    
+
     // // 필터나 페이지 변경 시 API 호출
     // useEffect(() => {
     //     fetchInterruptionCnsutData();
@@ -240,27 +225,30 @@ const CompanyListTable = () => {
                 <div className="mb-4 flex flex-wrap gap-4">
                     <button
                         type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
                         onClick={() => setShowFilters(!showFilters)}
                     >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="2"
+                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                            />
                         </svg>
                         {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
                     </button>
 
                     {showFilters && (
-                        <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                        <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
                             <div className="flex flex-col gap-4">
-                                <div className='flex items-center'>
+                                <div className="flex items-center">
                                     <label className="w-32 text-sm font-medium">자문연도</label>
-                                    <select
-                                        className="form-select flex-1"
-                                        value={filters.year}
-                                        onChange={(e) => setFilters({ ...filters, year: e.target.value })}
-                                    >
+                                    <select className="form-select flex-1" value={filters.year} onChange={(e) => setFilters({ ...filters, year: e.target.value })}>
                                         {yearCols.map((year) => (
-                                            <option key={year.accessor} value={year.accessor}>{year.title}</option>
+                                            <option key={year.accessor} value={year.accessor}>
+                                                {year.title}
+                                            </option>
                                         ))}
                                     </select>
                                 </div>
@@ -289,23 +277,15 @@ const CompanyListTable = () => {
                                     />
                                 </div>
 
-                                <div className="flex justify-end gap-2 mt-4">
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline-danger"
-                                        onClick={resetFilters}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div className="mt-4 flex justify-end gap-2">
+                                    <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
+                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                         </svg>
                                         초기화
                                     </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-primary"
-                                        onClick={handleSearch}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <button type="button" className="btn btn-primary" onClick={handleSearch}>
+                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                         </svg>
                                         검색
@@ -315,7 +295,6 @@ const CompanyListTable = () => {
                         </div>
                     )}
                 </div>
-
 
                 <div className="mb-4 flex items-center justify-end">
                     <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={() => downloadInterruptionCnsutExcel()}>
@@ -360,11 +339,7 @@ const CompanyListTable = () => {
                                 title: '신청일',
                                 width: 100,
                                 textAlign: 'center',
-                                render: (row) => (
-                                    <div className="text-center">
-                                        {new Date(row.createdDate).toISOString().split('T')[0]}
-                                    </div>
-                                ),
+                                render: (row) => <div className="text-center">{new Date(row.createdDate).toISOString().split('T')[0]}</div>,
                             },
                             {
                                 accessor: 'beforeProgressStatusNm',
@@ -383,11 +358,7 @@ const CompanyListTable = () => {
                                 title: '구분',
                                 width: 100,
                                 textAlign: 'center',
-                                render: (row) => (
-                                    <div className="text-center">
-                                        {row.cnsutCateList.length > 0 ? row.cnsutCateList.map(cate => cate.cateNm).join(", ") : ""}
-                                    </div>
-                                ),
+                                render: (row) => <div className="text-center">{row.cnsutCateList.length > 0 ? row.cnsutCateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
                             },
                             // {
                             //     accessor: 'activate',
@@ -396,9 +367,9 @@ const CompanyListTable = () => {
                             //     textAlign: 'center',
                             //     render: (row) => (
                             //         <div className="flex items-center justify-center">
-                            //             <input 
-                            //                 type="checkbox" 
-                            //                 className="h-4 w-4 cursor-pointer" 
+                            //             <input
+                            //                 type="checkbox"
+                            //                 className="h-4 w-4 cursor-pointer"
                             //                 checked={checkedCnsut.includes(row.cnsutId)}
                             //                 onChange={() => {
                             //                     if (checkedCnsut.includes(row.cnsutId)) {
@@ -426,7 +397,7 @@ const CompanyListTable = () => {
                                 else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
                                 else if (control === 'previous') setPage(page - 1);
                                 else if (control === 'next') setPage(page + 1);
-                            }
+                            },
                         })}
                     />
                 </div>
@@ -455,14 +426,16 @@ const CompanyListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-2xl overflow-hidden rounded-lg border-0 p-0 px-10 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => handleCloseDetail()}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleCloseDetail()}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
                                         <>
                                             <div className="p-6">
                                                 <div className="rounded border">
@@ -474,9 +447,16 @@ const CompanyListTable = () => {
                                                                     {[
                                                                         { label: '문서번호', value: cnsutDetail?.cnsutDocumentNumber || '' },
                                                                         { label: '신청주제', value: cnsutDetail?.applicationTitle || '' },
-                                                                        { label: '자문내용 구분', value: cnsutDetail?.cateList?.map(cate => cate.cateNm).join(", ") || '' },
-                                                                        { label: '기술구분', value: cnsutDetail?.cnsutTechMainCateReqDTOList?.map(mainCate => mainCate.mainCateNm).join(", ") || ''},
-                                                                        { label: '세부기술 구분', value: cnsutDetail?.cnsutTechMainCateReqDTOList?.flatMap(mainCate => mainCate.cnsutTechSubCateReqDTOS)?.map(subCate => subCate.subCateNm).join(", ") || ''},
+                                                                        { label: '자문내용 구분', value: cnsutDetail?.cateList?.map((cate) => cate.cateNm).join(', ') || '' },
+                                                                        { label: '기술구분', value: cnsutDetail?.cnsutTechMainCateReqDTOList?.map((mainCate) => mainCate.mainCateNm).join(', ') || '' },
+                                                                        {
+                                                                            label: '세부기술 구분',
+                                                                            value:
+                                                                                cnsutDetail?.cnsutTechMainCateReqDTOList
+                                                                                    ?.flatMap((mainCate) => mainCate.cnsutTechSubCateReqDTOS)
+                                                                                    ?.map((subCate) => subCate.subCateNm)
+                                                                                    .join(', ') || '',
+                                                                        },
                                                                     ].map(({ label, value }, index) => (
                                                                         <div key={index} className="flex">
                                                                             <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
@@ -491,9 +471,14 @@ const CompanyListTable = () => {
                                                             <div className="flex-1">
                                                                 <div className="grid grid-cols-1 divide-x divide-y">
                                                                     {[
-                                                                        { label: '자문희망일', value: `${cnsutDetail?.desiredDateFirst ? cnsutDetail.desiredDateFirst.split('T')[0] : ''}, ${cnsutDetail?.desiredDateSecond ? cnsutDetail.desiredDateSecond.split('T')[0] : ''}` },
+                                                                        {
+                                                                            label: '자문희망일',
+                                                                            value: `${cnsutDetail?.desiredDateFirst ? cnsutDetail.desiredDateFirst.split('T')[0] : ''}, ${
+                                                                                cnsutDetail?.desiredDateSecond ? cnsutDetail.desiredDateSecond.split('T')[0] : ''
+                                                                            }`,
+                                                                        },
                                                                         { label: '참석 예정인원', value: `${cnsutDetail?.expectedParticipantsCnt || ''}명` },
-                                                                        { label: '자문 신청배경 및 목적', value: cnsutDetail?.applicationBackground || ''},
+                                                                        { label: '자문 신청배경 및 목적', value: cnsutDetail?.applicationBackground || '' },
                                                                         { label: '자문요청사항', value: cnsutDetail?.requestDetails || '' },
                                                                         {
                                                                             label: '자문으로 기획 또는 구현하고자 하는 기술/제품/서비스 및 관련 표준',
@@ -514,7 +499,12 @@ const CompanyListTable = () => {
                                                             <div className="flex-1">
                                                                 <div className="grid grid-cols-1 divide-x divide-y">
                                                                     {[
-                                                                        { label: '자문전문가', value: `${cnsutDetail?.expertSelectionList?.map(expert => `${expert.selectExpertNm} (${expert.typeNm})`).join(", ") || '' }` }
+                                                                        {
+                                                                            label: '자문전문가',
+                                                                            value: `${
+                                                                                cnsutDetail?.expertSelectionList?.map((expert) => `${expert.selectExpertNm} (${expert.typeNm})`).join(', ') || ''
+                                                                            }`,
+                                                                        },
                                                                     ].map(({ label, value }, index) => (
                                                                         <div key={index} className="flex">
                                                                             <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
