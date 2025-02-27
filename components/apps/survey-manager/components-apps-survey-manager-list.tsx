@@ -69,6 +69,7 @@ const SurveyManager = () => {
     const [deletedQuestionIdList, setDeletedQuestionIdList] = useState<number[]>([]);
     const [deletedOptionIdList, setDeletedOptionIdList] = useState<number[]>([]);
 
+    const [surveyName, setSurveyName] = useState('');
     const [guideTextForPreview, setGuideTextForPreview] = useState('');
     const [surveypreviewModal, setSurveyPreviewModal] = useState(false);
     const [surveyCategory, setSurveyCategory] = useState<any>([
@@ -555,6 +556,7 @@ const SurveyManager = () => {
                 surveyId: surveyId,
             });
 
+            setSurveyName(response.surveyName);
             setGuideTextForPreview(response.guideText);
         } catch (error) {
             console.error('Error get survey:', error);
@@ -820,7 +822,7 @@ const SurveyManager = () => {
                                         <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
                                             {isEdit ? '설문조사 상세' : '설문조사 등록'}
                                         </div>
-                                        <div className="">
+                                        <div className="p-5">
                                             <form>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="activate" className="w-24 shrink-0 text-center sm:w-32">
@@ -1224,7 +1226,7 @@ const SurveyManager = () => {
                                                     )}
                                                     <button
                                                         type="button"
-                                                        className="tta-btn tta-btn--md tta-btn-secondary"
+                                                        className="btn btn-info mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3"
                                                         onClick={() => {
                                                             handleGuideText();
                                                             setSurveyPreviewModal(true);
@@ -1298,55 +1300,99 @@ const SurveyManager = () => {
                                         </button>
                                         <div className="py-4 text-center text-2xl font-bold ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">미리보기</div>
                                         <div className="flex h-[calc(100vh-200px)] flex-col">
-                                            <div className="flex-1 overflow-y-auto p-5">
+                                            <div className="flex flex-col gap-4 overflow-y-auto p-[15px]">
+                                                <h2 className="flex items-center px-2.5 text-[32px] font-semibold leading-none tracking-tight text-[#0053a0]">{surveyName}</h2>
                                                 {Array.isArray(surveyDetail.questions) &&
                                                     surveyDetail.questions
                                                         .sort((a, b) => a.questionNum - b.questionNum)
                                                         .map((question) => (
-                                                            <form
-                                                                key={`${question.questionNum}-${refreshKey}`}
-                                                                className="mb-6 overflow-x-auto text-nowrap rounded-md border border-gray-300 p-4 shadow-sm"
-                                                            >
-                                                                <div className="mb-6 flex items-center justify-between gap-5 sm:flex md:gap-10">
-                                                                    <label className="flex w-full">
+                                                            <form key={`${question.questionNum}-${refreshKey}`} className="rounded-lg border border-[#f3f4f5;] p-6 shadow-md">
+                                                                <div className="flex items-center justify-between gap-5 text-[19px] sm:flex md:gap-10">
+                                                                    <label className="mb-0 flex w-full font-normal">
                                                                         {question.questionNum}. {question.content}
                                                                     </label>
                                                                 </div>
 
                                                                 {surveyQuestionOptions.find((option) => option.codeId === question.type)?.codeKrName == '객관식' && (
-                                                                    <div className="mb-6 flex items-center justify-between gap-5 sm:flex md:gap-10">
-                                                                        <div className="flex w-full flex-col gap-2">
+                                                                    <div className="flex items-center justify-between gap-5 py-2.5 sm:flex md:gap-10">
+                                                                        <div className="flex w-full flex-col gap-[5px] text-[17px]">
                                                                             {question.options &&
                                                                                 question.options.map((option) => (
-                                                                                    <label key={`${option.optionId}-${refreshKey}`} className="flex items-center gap-2">
-                                                                                        <input type="radio" className="form-radio" name={`questionType-${question.questionNum}`} disabled />
+                                                                                    <label key={`${option.optionId}-${refreshKey}`} className="mb-0 flex items-center gap-2 font-normal">
+                                                                                        <input
+                                                                                            type={`${question.multiYn === 'Y' ? 'checkbox' : 'radio'}`}
+                                                                                            className={`${
+                                                                                                question.multiYn === 'Y' ? 'rounded-sm' : 'rounded-full'
+                                                                                            } h-[13px] w-[13px] cursor-pointer appearance-none border border-[#8a949a] bg-white disabled:cursor-not-allowed`}
+                                                                                            name={`questionType-${question.questionNum}`}
+                                                                                            disabled
+                                                                                        />
                                                                                         {/* <span>{option.num}. {option.content}</span> */}
                                                                                         <span>{option.content}</span>
                                                                                     </label>
                                                                                 ))}
                                                                             {question.etcYn === 'Y' && (
-                                                                                <label className="flex items-center gap-2">
-                                                                                    <input type="radio" className="form-radio" name={`questionType-${question.questionNum}`} disabled />
-                                                                                    <input type="text" className="form-input" placeholder="기타 (직접 입력)" disabled />
-                                                                                </label>
+                                                                                <div className="flex items-center gap-2">
+                                                                                    <input
+                                                                                        type="radio"
+                                                                                        className={`${
+                                                                                            question.multiYn === 'Y' ? 'rounded-sm' : 'rounded-full'
+                                                                                        } h-[13px] w-[13px] cursor-pointer appearance-none border border-[#8a949a] bg-white disabled:cursor-not-allowed`}
+                                                                                        name={`questionType-${question.questionNum}`}
+                                                                                        disabled
+                                                                                    />
+                                                                                    <label className="m-0 font-normal">기타 답변</label>
+                                                                                    <input type="text" className="flex-1 rounded-lg border border-[#8a949a] bg-white px-1.5 py-0.5" disabled />
+                                                                                </div>
                                                                             )}
                                                                         </div>
                                                                     </div>
                                                                 )}
 
                                                                 {surveyQuestionOptions.find((option) => option.codeId === question.type)?.codeKrName == '주관식' && (
-                                                                    <div className="mb-4 gap-5 sm:flex md:gap-10">
-                                                                        <textarea className="form-input w-full" placeholder="" value={''} readOnly />
+                                                                    <div className="gap-5 py-2.5 sm:flex md:gap-10">
+                                                                        <textarea
+                                                                            className="w-full appearance-none rounded-lg border border-[#8a949a] bg-white p-2.5"
+                                                                            placeholder=""
+                                                                            value={''}
+                                                                            disabled
+                                                                        />
                                                                     </div>
                                                                 )}
 
                                                                 {surveyQuestionOptions.find((option) => option.codeId === question.type)?.codeKrName == '만족도' && (
-                                                                    <div className="mb-4">
+                                                                    <div className="py-2.5">
                                                                         <div className="flex w-full items-center justify-between">
-                                                                            <span className="text-sm text-gray-500">매우 불만족</span>
-
-                                                                            <div className="mx-4 flex flex-1 justify-between">
-                                                                                {Array.from({ length: question.satisfactionLv || 10 }, (_, i) => (
+                                                                            {/* <span className="text-sm text-gray-500">매우 불만족</span> */}
+                                                                            <div className="flex w-full flex-col gap-1 border-gray-200">
+                                                                                <div className="grid grid-cols-10">
+                                                                                    {Array.from({ length: question.satisfactionLv || 10 }, (_, i) => (
+                                                                                        <div key={i + 1} className="relative flex flex-col items-start justify-center">
+                                                                                            {i !== (question.satisfactionLv ?? 0) - 1 && (
+                                                                                                <div className="absolute top-1/2 h-[3px] w-full bg-[#8a949a]" />
+                                                                                            )}
+                                                                                            <input
+                                                                                                type="radio"
+                                                                                                name={`rating-${question.questionNum}`}
+                                                                                                disabled
+                                                                                                className={`${
+                                                                                                    i === (question.satisfactionLv || 10) - 1
+                                                                                                        ? 'border-[#0053a0] bg-[#0053a0]'
+                                                                                                        : 'border-[#8a949a] bg-[#8a949a]'
+                                                                                                } h-6 w-6 appearance-none
+                                                                                                     rounded-full border opacity-100`}
+                                                                                            />
+                                                                                        </div>
+                                                                                    ))}
+                                                                                </div>
+                                                                                <div className="grid grid-cols-10">
+                                                                                    {Array.from({ length: question.satisfactionLv || 10 }, (_, i) => (
+                                                                                        <div key={i + 1} className="flex w-6 flex-col items-center justify-center">
+                                                                                            <span className="text-center text-body-xs">{i + 1}</span>
+                                                                                        </div>
+                                                                                    ))}
+                                                                                </div>
+                                                                                {/* {Array.from({ length: question.satisfactionLv || 10 }, (_, i) => (
                                                                                     <div
                                                                                         key={i}
                                                                                         className="flex flex-col items-center"
@@ -1361,22 +1407,23 @@ const SurveyManager = () => {
                                                                                             disabled
                                                                                         />
                                                                                     </div>
-                                                                                ))}
+                                                                                ))} */}
                                                                             </div>
 
-                                                                            <span className="text-sm text-gray-500">매우 만족</span>
+                                                                            {/* <span className="text-sm text-gray-500">매우 만족</span> */}
                                                                         </div>
                                                                     </div>
                                                                 )}
 
-                                                                <div className="flex flex-col">
+                                                                {/* <div className="flex flex-col">
                                                                     {question.multiYn === 'Y' && <span className="mt-1 text-xs text-gray-500">* 중복허용</span>}
                                                                     {question.requiredYn === 'Y' && <span className="mt-2 text-xs text-gray-500">* 필수 응답</span>}
-                                                                </div>
+                                                                </div> */}
                                                             </form>
                                                         ))}
+                                                <hr className="border-b border-[#f3f4f5]"></hr>
 
-                                                <div className="mt-4 flex justify-center text-black">
+                                                <div className="mt-2.5 flex justify-center text-[13px] text-[#222]">
                                                     <span>{guideTextForPreview}</span>
                                                 </div>
                                             </div>
