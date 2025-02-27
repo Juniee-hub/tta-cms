@@ -30,7 +30,7 @@ export const SearchConditionFilter = ({
 }: SearchConditionFilterProps) => {
     return (
         <div className="flex items-center">
-            <label className="w-28 text-label-sm md:text-label-md">{label}</label>
+            <label className="w-32 text-label-sm md:text-label-md">{label}</label>
             <select className="form-select w-full sm:w-[150px]" value={searchType} onChange={(e) => onSearchTypeChange(e.target.value)}>
                 {options.map((option) => (
                     <option key={option.accessor} value={option.accessor}>

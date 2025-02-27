@@ -5,12 +5,16 @@ import IconX from '@/components/icon/icon-x';
 import { IRootState } from '@/store';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
-import { DataTable } from 'mantine-datatable';
+import { DataTable, DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { ReactSortable } from 'react-sortablejs';
 import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.css';
+import RegisterButton from '@/components/common/datatable/register-button';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
 interface Data {
     id: number;
     category: string;
@@ -227,109 +231,55 @@ const CodeManagerICT = () => {
         }
     }, [resetfilters]);
 
+    const columns = [
+        {
+            accessor: 'id',
+            title: '번호',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'category',
+            title: '버전',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: '정책명',
+            title: '정책명',
+            width: 250,
+            render: (row) => (
+                <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
+                    {row.policyName}
+                </div>
+            ),
+            textAlign: 'center',
+        },
+        {
+            accessor: 'createdDate',
+            title: '생성일',
+            width: 75,
+            textAlign: 'center',
+        },
+    ] as DataTableColumn<Data>[];
+
     return (
-        <>
-            <div className="panel mt-6">
-                <div className="mb-4 flex flex-wrap gap-4">
-                    <button
-                        type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
-                        onClick={() => setShowFilters(!showFilters)}
-                    >
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                            />
-                        </svg>
-                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                    </button>
-
-                    {showFilters && (
-                        <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">제목</label>
-                                    <input
-                                        type="text"
-                                        className="form-input flex-1"
-                                        value={filters.surveyName}
-                                        onChange={(e) => setFilters({ ...filters, surveyName: e.target.value })}
-                                        onKeyPress={handleKeyPress}
-                                        placeholder="검색어 입력"
-                                    />
-                                </div>
-
-                                <div className="mt-4 flex justify-end gap-2">
-                                    <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
-                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        초기화
-                                    </button>
-                                    <button type="button" className="btn btn-primary" onClick={handleSearch}>
-                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                        검색
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                <div className="datatables">
-                    <DataTable
-                        className="table-hover whitespace-nowrap"
-                        records={recordsData}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'id',
-                                title: '번호',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'category',
-                                title: '버전',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: '정책명',
-                                title: '정책명',
-                                width: 250,
-                                render: (row) => (
-                                    <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
-                                        {row.policyName}
-                                    </div>
-                                ),
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'createdDate',
-                                title: '생성일',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                        ]}
-                        totalRecords={rowData.length}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        minHeight={250}
-                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
+        <div className="panel mt-6">
+            <>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                    <TextFilter
+                        label="정책명"
+                        value={filters.surveyName}
+                        onChange={(value) => setFilters({ ...filters, surveyName: value })}
+                        placeholder="정책명 검색어 입력"
+                        onKeyPress={handleKeyPress}
                     />
-                    <div className="absolute bottom-8 right-5 items-center justify-end">
-                        <button type="button" className=" btn btn-primary text-nowrap" onClick={openAddDialog}>
-                            <span>등록</span>
-                        </button>
-                    </div>
-                </div>
+                </SearchFilter>
+
+                <RegisterButton onClick={openAddDialog} />
+
+                <DataTableWrapper data={recordsData} columns={columns} totalRecords={rowData.length} page={page} pageSize={pageSize} onPageChange={setPage} />
+
                 <Transition appear show={showDialog} as={Fragment}>
                     <Dialog as="div" open={showDialog} onClose={() => setShowDialog(false)} className="relative z-50">
                         <Transition.Child
@@ -547,8 +497,8 @@ const CodeManagerICT = () => {
                         </div>
                     </Dialog>
                 </Transition>
-            </div>
-        </>
+            </>
+        </div>
     );
 };
 

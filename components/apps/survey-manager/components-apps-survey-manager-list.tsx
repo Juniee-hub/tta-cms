@@ -11,6 +11,10 @@ import { z } from 'zod';
 import { CreateCmsSurveySchema, UpdateCmsSurveyDetailSchema, UpdateCmsSurveySchema } from '@/types/apps/survey-manager/schema';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
+import SearchFilter from '@/components/common/search/search-form';
+import { ButtonFilter } from '@/components/common/search/button-filter';
+import { TextFilter } from '@/components/common/search/text-filter';
+import { SelectFilter } from '@/components/common/search/select-filter';
 
 const defaultFormData = {
     surveyId: 0,
@@ -45,7 +49,7 @@ let fixedFilters = defaultFilters;
 
 const SurveyManager = () => {
     const [page, setPage] = useState(1);
-    const PAGE_SIZES = [2, 10, 20, 30, 50, 100];
+    const PAGE_SIZES = [10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [recordsData, setRecordsData] = useState<SurveysItem[]>([]);
@@ -67,19 +71,14 @@ const SurveyManager = () => {
     const [surveyName, setSurveyName] = useState('');
     const [guideTextForPreview, setGuideTextForPreview] = useState('');
     const [surveypreviewModal, setSurveyPreviewModal] = useState(false);
-    const [surveyCategory, setSurveyCategory] = useState<any>([
-        {
-            codeId: '',
-            codeKrName: '전체',
-        },
-    ]);
+    const [surveyCategory, setSurveyCategory] = useState<any[]>([]);
     const [surveyQuestionOptions, setSurveyQuestionOptions] = useState<any>([]);
 
     const [refreshKey, setRefreshKey] = useState(0);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(true);
+    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const validateForm = (schema, data) => {
@@ -131,7 +130,13 @@ const SurveyManager = () => {
 
         try {
             const response = await getSurveyCategory(request);
-            setSurveyCategory((prev) => [...prev, ...response]);
+            setSurveyCategory([
+                {
+                    codeId: '',
+                    codeKrName: '전체',
+                },
+                ...response,
+            ]);
         } catch (error) {
             console.error('Error fetching survey category:', error);
         }
@@ -684,7 +689,7 @@ const SurveyManager = () => {
     return (
         <>
             <div className="panel mt-6">
-                <div className="mb-4 flex flex-wrap gap-4">
+                {/* <div className="mb-4 flex flex-wrap gap-4">
                     <button
                         type="button"
                         className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
@@ -771,7 +776,40 @@ const SurveyManager = () => {
                             </div>
                         </div>
                     )}
-                </div>
+                </div> */}
+                    
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                    <SelectFilter
+                        label="구분"
+                        value={filters.category}
+                        options={surveyCategory.map((item) => ({ label: item.codeKrName, value: item.codeId }))}
+                        onChange={(value) => {
+                            setFilters({ ...filters, category: value });
+                            fixedFilters.category = value;
+                        }}
+                        onChangeComplete={() => fetchSurveyData(page)}
+                    />
+
+                    <SelectFilter
+                        label="활성 여부"
+                        value={filters.activeFlag}
+                        options={activeflags.map((item) => ({ label: item.title, value: item.accessor }))}
+                        onChange={(value) => {
+                            setFilters({ ...filters, activeFlag: value });
+                            fixedFilters.activeFlag = value;
+                        }}
+                        onChangeComplete={() => fetchSurveyData(page)}
+                    />
+
+                    <TextFilter
+                        label="설문명"
+                        value={filters.surveyName}
+                        onChange={(value) => setFilters({ ...filters, surveyName: value })}
+                        placeholder="설문명 입력"
+                        onKeyPress={handleKeyPress}
+                    />
+
+                </SearchFilter>
 
                 <RegisterButton onClick={openAddDialog} />
                 <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
