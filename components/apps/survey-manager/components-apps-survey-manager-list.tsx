@@ -981,143 +981,144 @@ const SurveyManager = () => {
                                             <IconX />
                                         </button>
                                         <div className="py-4 text-center text-2xl font-bold ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">2024년도 로드맵/전략맵 설문조사</div>
-                                        <div className="flex h-[calc(100vh-200px)] flex-col">
+                                        <div className="flex flex-col h-[calc(100vh-200px)]">
                                             <div className="flex-1 overflow-y-auto p-5">
-                                                {Array.isArray(surveyDetail.questions) &&
-                                                    surveyDetail.questions
-                                                        .sort((a, b) => a.questionNum - b.questionNum)
-                                                        .map((question) => (
-                                                            <form
-                                                                key={`${question.questionNum}-${refreshKey}`}
-                                                                className="mb-6 overflow-x-auto text-nowrap rounded-md border border-gray-300 p-4 shadow-sm"
-                                                            >
-                                                                <div className="mb-6 flex items-center justify-between gap-5 sm:flex md:gap-10">
-                                                                    <label className="w-24 shrink-0 overflow-x-auto sm:w-32">질문 {question.questionNum}</label>
+                                                {Array.isArray(surveyDetail.questions) && surveyDetail.questions
+                                                    .sort((a, b) => a.questionNum - b.questionNum)
+                                                    .map((question) => (
+                                                        <form
+                                                            key={`${question.questionNum}-${refreshKey}`}
+                                                            className="overflow-x-auto text-nowrap border border-gray-300 rounded-md p-4 mb-6 shadow-sm"
+                                                        >
+                                                            <div className="mb-6 flex items-center justify-between gap-5 sm:flex md:gap-10">
+                                                                <label className="overflow-x-auto w-24 shrink-0 sm:w-32">
+                                                                    질문 {question.questionNum}
+                                                                </label>
+                                                                <div className="flex flex-col w-full">
                                                                     <input
                                                                         type="text"
-                                                                        className="form-input"
-                                                                        value={question.content || ''}
-                                                                        onChange={(e) => handleQuestionChange(question.questionNum, 'content', e.target.value)}
-                                                                        placeholder={(surveyQuestionOptions.find((option) => option.codeId === question.type)?.codeKrName || '') + ' 질문을 입력하세요'}
+                                                                        className={`form-input border p-2 rounded-md ${errors[`questions[${question.questionNum - 1}].content`]?"border-red-500":""}`}
+                                                                        value={question.content || ""}
+                                                                        onChange={(e) =>
+                                                                            handleQuestionChange(question.questionNum, "content", e.target.value)
+                                                                        }
+                                                                        placeholder={
+                                                                            (surveyQuestionOptions.find(
+                                                                                (option) => option.codeId === question.type
+                                                                            )?.codeKrName || "") + " 질문을 입력하세요"
+                                                                        }
                                                                     />
-                                                                    {surveyDetail.updatableFlag === 'Y' && (
-                                                                        <button type="button" className="text-red-500 hover:underline" onClick={() => deleteQuestion(question.questionNum)}>
-                                                                            X
-                                                                        </button>
+                                                                    {errors[`questions[${question.questionNum - 1}].content`] && (
+                                                                        <p className="text-red-500 text-sm mt-1">
+                                                                            {errors[`questions[${question.questionNum - 1}].content`]}
+                                                                        </p>
                                                                     )}
                                                                 </div>
+                                                                {surveyDetail.updatableFlag === "Y" && (
+                                                                    <button
+                                                                        type="button"
+                                                                        className="text-red-500 hover:underline"
+                                                                        onClick={() => deleteQuestion(question.questionNum)}
+                                                                    >
+                                                                        X
+                                                                    </button>
+                                                                )}
+                                                            </div>
 
-                                                                <div className="mb-6 flex items-center justify-between gap-5 sm:flex md:gap-10">
-                                                                    <label className="w-24 shrink-0 sm:w-32">질문 유형</label>
-                                                                    <div className="flex w-full items-center gap-4">
-                                                                        <label className="flex items-center gap-2">
-                                                                            <input
-                                                                                type="radio"
-                                                                                className={`form-radio disabled:cursor-not-allowed ${
-                                                                                    surveyQuestionOptions.find((option) => option.codeId === question.type)?.codeKrName == '객관식' &&
-                                                                                    surveyDetail.updatableFlag === 'N'
-                                                                                        ? 'disabled:border-gray-500 disabled:bg-gray-500 disabled:opacity-70'
-                                                                                        : ''
-                                                                                }`}
-                                                                                name={`questionType-${question.questionNum}`}
-                                                                                // checked={question.type === 1}
-                                                                                checked={surveyQuestionOptions.find((option) => option.codeId === question.type)?.codeKrName == '객관식'}
-                                                                                // onChange={() => handleQuestionChange(question.num, 'type', 1)}
-                                                                                onChange={() =>
-                                                                                    handleQuestionChange(
-                                                                                        question.questionNum,
-                                                                                        'type',
-                                                                                        surveyQuestionOptions.find((option) => option.codeKrName == '객관식')?.codeId
-                                                                                    )
-                                                                                }
-                                                                                disabled={surveyDetail.updatableFlag === 'N'}
-                                                                            />
-                                                                            <span>객관식</span>
-                                                                        </label>
-                                                                        <label className="flex items-center gap-2">
-                                                                            <input
-                                                                                type="radio"
-                                                                                className={`form-radio disabled:cursor-not-allowed ${
-                                                                                    surveyQuestionOptions.find((option) => option.codeId === question.type)?.codeKrName == '주관식' &&
-                                                                                    surveyDetail.updatableFlag === 'N'
-                                                                                        ? 'disabled:border-gray-500 disabled:bg-gray-500 disabled:opacity-70'
-                                                                                        : ''
-                                                                                }`}
-                                                                                name={`questionType-${question.questionNum}`}
-                                                                                // checked={question.type === 2}
-                                                                                checked={surveyQuestionOptions.find((option) => option.codeId === question.type)?.codeKrName == '주관식'}
-                                                                                // onChange={() => handleQuestionChange(question.num, 'type', 2)}
-                                                                                onChange={() =>
-                                                                                    handleQuestionChange(
-                                                                                        question.questionNum,
-                                                                                        'type',
-                                                                                        surveyQuestionOptions.find((option) => option.codeKrName == '주관식')?.codeId
-                                                                                    )
-                                                                                }
-                                                                                disabled={surveyDetail.updatableFlag === 'N'}
-                                                                            />
-                                                                            <span>주관식</span>
-                                                                        </label>
-                                                                        <label className="flex items-center gap-2">
-                                                                            <input
-                                                                                type="radio"
-                                                                                className={`form-radio disabled:cursor-not-allowed ${
-                                                                                    surveyQuestionOptions.find((option) => option.codeId === question.type)?.codeKrName == '만족도' &&
-                                                                                    surveyDetail.updatableFlag === 'N'
-                                                                                        ? 'disabled:border-gray-500 disabled:bg-gray-500 disabled:opacity-70'
-                                                                                        : ''
-                                                                                }`}
-                                                                                name={`questionType-${question.questionNum}`}
-                                                                                // checked={question.type === 3}
-                                                                                checked={surveyQuestionOptions.find((option) => option.codeId === question.type)?.codeKrName == '만족도'}
-                                                                                // onChange={() => handleQuestionChange(question.num, 'type', 3)}
-                                                                                onChange={() =>
-                                                                                    handleQuestionChange(
-                                                                                        question.questionNum,
-                                                                                        'type',
-                                                                                        surveyQuestionOptions.find((option) => option.codeKrName == '만족도')?.codeId
-                                                                                    )
-                                                                                }
-                                                                                disabled={surveyDetail.updatableFlag === 'N'}
-                                                                            />
-                                                                            <span>만족도</span>
-                                                                            {/* {question.type === 3 && ( */}
-                                                                            {surveyQuestionOptions.find((option) => option.codeId === question.type)?.codeKrName == '만족도' && (
-                                                                                <div className="ml-2 flex items-center gap-2">
-                                                                                    <span className="text-sm text-gray-600">만족도 수준:</span>
-                                                                                    <select
-                                                                                        className="form-select ml-2 w-20"
-                                                                                        value={question.satisfactionLv ?? 5}
-                                                                                        onChange={(e) => handleQuestionChange(question.questionNum, 'satisfactionLv', e.target.value)}
-                                                                                        disabled={surveyDetail.updatableFlag === 'N'}
-                                                                                    >
-                                                                                        <option value={5}>5</option>
-                                                                                        <option value={10}>10</option>
-                                                                                        {/* <option value={50}>50</option>
+
+                                                            <div className="mb-6 flex items-center justify-between gap-5 sm:flex md:gap-10">
+                                                                <label className="w-24 shrink-0 sm:w-32">질문 유형</label>
+                                                                <div className="flex items-center gap-4 w-full">
+                                                                    <label className="flex items-center gap-2">
+                                                                        <input
+                                                                            type="radio"
+                                                                            className={`form-radio disabled:cursor-not-allowed ${
+                                                                                surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "객관식" && surveyDetail.updatableFlag === 'N' 
+                                                                                    ? 'disabled:opacity-70 disabled:border-gray-500 disabled:bg-gray-500'
+                                                                                    : ''
+                                                                            }`}
+                                                                            name={`questionType-${question.questionNum}`}
+                                                                            // checked={question.type === 1}
+                                                                            checked={surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "객관식"}
+                                                                            // onChange={() => handleQuestionChange(question.num, 'type', 1)}
+                                                                            onChange={() => handleQuestionChange(question.questionNum, 'type', surveyQuestionOptions.find(option => option.codeKrName == "객관식")?.codeId)}
+                                                                            disabled={surveyDetail.updatableFlag === 'N'}
+                                                                        />
+                                                                        <span>객관식</span>
+                                                                    </label>
+                                                                    <label className="flex items-center gap-2">
+                                                                        <input
+                                                                            type="radio"
+                                                                            className={`form-radio disabled:cursor-not-allowed ${
+                                                                                surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "주관식" && surveyDetail.updatableFlag === 'N' 
+                                                                                    ? 'disabled:opacity-70 disabled:border-gray-500 disabled:bg-gray-500'
+                                                                                    : ''
+                                                                            }`}
+                                                                            name={`questionType-${question.questionNum}`}
+                                                                            // checked={question.type === 2}
+                                                                            checked={surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "주관식"}
+                                                                            // onChange={() => handleQuestionChange(question.num, 'type', 2)}
+                                                                            onChange={() => handleQuestionChange(question.questionNum, 'type', surveyQuestionOptions.find(option => option.codeKrName == "주관식")?.codeId)}
+                                                                            disabled={surveyDetail.updatableFlag === 'N'}
+                                                                        />
+                                                                        <span>주관식</span>
+                                                                    </label>
+                                                                    <label className="flex items-center gap-2">
+                                                                        <input
+                                                                            type="radio"
+                                                                            className={`form-radio disabled:cursor-not-allowed ${
+                                                                                surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "만족도" && surveyDetail.updatableFlag === 'N' 
+                                                                                    ? 'disabled:opacity-70 disabled:border-gray-500 disabled:bg-gray-500'
+                                                                                    : ''
+                                                                            }`}
+                                                                            name={`questionType-${question.questionNum}`}
+                                                                            // checked={question.type === 3}
+                                                                            checked={surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "만족도"}
+                                                                            // onChange={() => handleQuestionChange(question.num, 'type', 3)}
+                                                                            onChange={() => handleQuestionChange(question.questionNum, 'type', surveyQuestionOptions.find(option => option.codeKrName == "만족도")?.codeId)}
+                                                                            disabled={surveyDetail.updatableFlag === 'N'}
+                                                                        />
+                                                                        <span>만족도</span>
+                                                                        {/* {question.type === 3 && ( */}
+                                                                        {surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "만족도" && (
+                                                                            <div className="flex items-center gap-2 ml-2">
+                                                                                <span className="text-gray-600 text-sm">만족도 수준:</span>
+                                                                                <select
+                                                                                    className="form-select ml-2 w-20"
+                                                                                    value={question.satisfactionLv ?? 5}
+                                                                                    onChange={(e) => handleQuestionChange(question.questionNum, 'satisfactionLv', e.target.value)}
+                                                                                    disabled={surveyDetail.updatableFlag === 'N'}
+                                                                                >
+                                                                                    <option value={5}>5</option>
+                                                                                    <option value={10}>10</option>
+                                                                                    {/* <option value={50}>50</option>
                                                                                     <option value={100}>100</option> */}
-                                                                                    </select>
-                                                                                </div>
-                                                                            )}
-                                                                        </label>
-                                                                    </div>
+                                                                                </select>
+                                                                            </div>
+                                                                        )}
+                                                                    </label>
                                                                 </div>
+                                                            </div>
 
-                                                                {surveyQuestionOptions.find((option) => option.codeId === question.type)?.codeKrName == '객관식' && (
-                                                                    <>
-                                                                        <div className="mb-6 flex items-center justify-between gap-5 sm:flex md:gap-10">
-                                                                            <label className="w-24 shrink-0 sm:w-32">답변 선택지</label>
-                                                                            <div className="flex w-full flex-col gap-4">
-                                                                                {question.options &&
-                                                                                    question.options.map((option, index) => (
-                                                                                        <div key={`${option.optionId}-${refreshKey}`} className="flex items-center gap-2">
+                                                            {surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "객관식" && (
+                                                                <>
+                                                                    <div className="mb-6 flex items-center justify-between gap-5 sm:flex md:gap-10">
+                                                                        <label className="w-24 shrink-0 sm:w-32">답변 선택지</label>
+                                                                        <div className="flex w-full flex-col gap-4">
+                                                                        {question.options &&
+                                                                                question.options.map((option, index) => (
+                                                                                    <div key={`${option.optionId}-${refreshKey}`} className="flex flex-col gap-1">
+                                                                                        <div className="flex items-center gap-2">
                                                                                             <input
                                                                                                 type="text"
-                                                                                                className="form-input"
-                                                                                                value={option.content || ''}
-                                                                                                onChange={(e) => handleAnswerChange(question.questionNum, index, e.target.value)}
+                                                                                                className={`form-input border p-2 rounded-md ${errors[`questions[${question.questionNum - 1}].options[${index}].content`]?"border-red-500":""}`}
+                                                                                                value={option.content || ""}
+                                                                                                onChange={(e) =>
+                                                                                                    handleAnswerChange(question.questionNum, index, e.target.value)
+                                                                                                }
                                                                                                 placeholder={`선택지 ${index + 1}`}
                                                                                             />
-                                                                                            {surveyDetail.updatableFlag === 'Y' && (
+                                                                                            {surveyDetail.updatableFlag === "Y" && (
                                                                                                 <button
                                                                                                     type="button"
                                                                                                     className="text-red-500 hover:underline"
@@ -1127,69 +1128,75 @@ const SurveyManager = () => {
                                                                                                 </button>
                                                                                             )}
                                                                                         </div>
-                                                                                    ))}
-                                                                                {question.etcYn === 'Y' && (
-                                                                                    <div className="flex items-center gap-2">
-                                                                                        <input
-                                                                                            type="text"
-                                                                                            className="form-input bg-gray-100"
-                                                                                            value={'기타 답변 (직접 입력)'}
-                                                                                            onChange={(e) => handleQuestionChange(question.questionNum, 'etcYnContent', e.target.value)}
-                                                                                            placeholder={`기타 답변`}
-                                                                                            disabled
-                                                                                        />
-                                                                                        {surveyDetail.updatableFlag === 'Y' && (
-                                                                                            <button
-                                                                                                type="button"
-                                                                                                className="text-red-500 hover:underline"
-                                                                                                onClick={() => handleQuestionChange(question.questionNum, 'etcYn', 'N')}
-                                                                                            >
-                                                                                                X
-                                                                                            </button>
+                                                                                        {errors[`questions[${question.questionNum - 1}].options[${index}].content`] && (
+                                                                                            <p className="text-red-500 text-sm mt-1">
+                                                                                                {errors[`questions[${question.questionNum - 1}].options[${index}].content`]}
+                                                                                            </p>
                                                                                         )}
                                                                                     </div>
-                                                                                )}
-                                                                                {surveyDetail.updatableFlag === 'Y' && (
-                                                                                    <button
-                                                                                        type="button"
-                                                                                        className="text-l flex h-8 w-24 items-center justify-center rounded-md bg-success text-white"
-                                                                                        onClick={() => addAnswer(question.questionNum)}
-                                                                                    >
-                                                                                        + 답변 추가
-                                                                                    </button>
-                                                                                )}
-                                                                                <div className="mb-4 gap-5 sm:flex md:gap-10">
-                                                                                    <label className="flex items-start gap-2">
-                                                                                        <input
-                                                                                            type="checkbox"
-                                                                                            className={`form-checkbox disabled:cursor-not-allowed ${
-                                                                                                question.etcYn === 'Y' && surveyDetail.updatableFlag === 'N'
-                                                                                                    ? 'disabled:border-gray-500 disabled:bg-gray-500 disabled:opacity-70'
-                                                                                                    : ''
-                                                                                            }`}
-                                                                                            checked={question.etcYn === 'Y'}
-                                                                                            disabled={surveyDetail.updatableFlag === 'N'}
-                                                                                            onChange={(e) => handleQuestionChange(question.questionNum, 'etcYn', e.target.checked ? 'Y' : 'N')}
-                                                                                        />
-                                                                                        <span>기타 답변 (직접 입력) 추가</span>
-                                                                                    </label>
+                                                                                ))}
+                                                                            {question.etcYn === 'Y' && (
+                                                                                <div className="flex items-center gap-2">
+                                                                                    <input
+                                                                                        type="text"
+                                                                                        className="form-input bg-gray-100"
+                                                                                        value={"기타 답변 (직접 입력)"}
+                                                                                        onChange={(e) => handleQuestionChange(question.questionNum, 'etcYnContent', e.target.value)}
+                                                                                        placeholder={`기타 답변`}
+                                                                                        disabled
+                                                                                    />
+                                                                                    {surveyDetail.updatableFlag === 'Y' && (
+                                                                                        <button
+                                                                                            type="button"
+                                                                                            className="text-red-500 hover:underline"
+                                                                                            onClick={() => handleQuestionChange(question.questionNum, 'etcYn', 'N')}
+                                                                                        >
+                                                                                            X
+                                                                                        </button>
+                                                                                    )}
                                                                                 </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </>
-                                                                )}
-
-                                                                <div className="mb-4 gap-5 sm:flex md:gap-10">
-                                                                    <label className="w-24 shrink-0 sm:w-32">기타 옵션</label>
-                                                                    <div className="flex items-center gap-5">
-                                                                        <div className="flex flex-col gap-2">
-                                                                            {surveyQuestionOptions.find((option) => option.codeId === question.type)?.codeKrName == '객관식' && (
+                                                                            )}
+                                                                            {surveyDetail.updatableFlag === 'Y' && (
+                                                                                <button
+                                                                                    type="button"
+                                                                                    className="flex h-8 w-24 items-center justify-center rounded-md bg-success text-l text-white"
+                                                                                onClick={() => addAnswer(question.questionNum)}
+                                                                                >
+                                                                                    + 답변 추가
+                                                                                </button>
+                                                                            )}
+                                                                            <div className="mb-4 gap-5 sm:flex md:gap-10">
                                                                                 <label className="flex items-start gap-2">
                                                                                     <input
                                                                                         type="checkbox"
                                                                                         className={`form-checkbox disabled:cursor-not-allowed ${
-                                                                                            question.multiYn === 'Y' && surveyDetail.updatableFlag === 'N'
-                                                                                                ? 'disabled:border-gray-500 disabled:bg-gray-500 disabled:opacity-70'
+                                                                                            question.etcYn === 'Y' && surveyDetail.updatableFlag === 'N' 
+                                                                                                ? 'disabled:opacity-70 disabled:border-gray-500 disabled:bg-gray-500'
+                                                                                                : ''
+                                                                                        }`}
+                                                                                        checked={question.etcYn === 'Y'}
+                                                                                        disabled={surveyDetail.updatableFlag === 'N'}
+                                                                                        onChange={(e) => handleQuestionChange(question.questionNum, 'etcYn', e.target.checked ? 'Y' : 'N')}
+                                                                                    />
+                                                                                    <span>기타 답변 (직접 입력) 추가</span>
+                                                                                </label>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </>
+                                                            )}
+
+                                                            <div className="mb-4 gap-5 sm:flex md:gap-10">
+                                                                <label className="w-24 shrink-0 sm:w-32">기타 옵션</label>
+                                                                <div className="flex items-center gap-5">
+                                                                    <div className="flex flex-col gap-2">
+                                                                        {surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "객관식" && (
+                                                                                <label className="flex items-start gap-2">
+                                                                                    <input
+                                                                                        type="checkbox"
+                                                                                        className={`form-checkbox disabled:cursor-not-allowed ${
+                                                                                            question.multiYn === 'Y' && surveyDetail.updatableFlag === 'N' 
+                                                                                                ? 'disabled:opacity-70 disabled:border-gray-500 disabled:bg-gray-500'
                                                                                                 : ''
                                                                                         }`}
                                                                                         checked={question.multiYn === 'Y'}
@@ -1199,24 +1206,24 @@ const SurveyManager = () => {
                                                                                     <span>복수 선택 허용</span>
                                                                                 </label>
                                                                             )}
-                                                                            <label className="flex items-start gap-2">
-                                                                                <input
-                                                                                    type="checkbox"
-                                                                                    className={`form-checkbox disabled:cursor-not-allowed ${
-                                                                                        question.requiredYn === 'Y' && surveyDetail.updatableFlag === 'N'
-                                                                                            ? 'disabled:border-gray-500 disabled:bg-gray-500 disabled:opacity-70'
-                                                                                            : ''
-                                                                                    }`}
-                                                                                    checked={question.requiredYn === 'Y'}
-                                                                                    disabled={surveyDetail.updatableFlag === 'N'}
-                                                                                    onChange={(e) => handleQuestionChange(question.questionNum, 'requiredYn', e.target.checked ? 'Y' : 'N')}
-                                                                                />
-                                                                                <span>필수 응답</span>
-                                                                            </label>
-                                                                        </div>
+                                                                        <label className="flex items-start gap-2">
+                                                                            <input
+                                                                                type="checkbox"
+                                                                                className={`form-checkbox disabled:cursor-not-allowed ${
+                                                                                    question.requiredYn === 'Y' && surveyDetail.updatableFlag === 'N' 
+                                                                                        ? 'disabled:opacity-70 disabled:border-gray-500 disabled:bg-gray-500'
+                                                                                        : ''
+                                                                                }`}
+                                                                                checked={question.requiredYn === 'Y'}
+                                                                                disabled={surveyDetail.updatableFlag === 'N'}
+                                                                                onChange={(e) => handleQuestionChange(question.questionNum, 'requiredYn', e.target.checked ? 'Y' : 'N')}
+                                                                            />
+                                                                            <span>필수 응답</span>
+                                                                        </label>
                                                                     </div>
                                                                 </div>
-                                                                {/* {surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "주관식" && (
+                                                            </div>
+                                                            {/* {surveyQuestionOptions.find(option => option.codeId === question.type)?.codeKrName == "주관식" && (
                                                                 <div className="mb-4 gap-5 sm:flex md:gap-10">
                                                                     <label className="w-24 shrink-0 sm:w-32">기타 옵션</label>
                                                                     <label className="flex items-start gap-2">
@@ -1230,8 +1237,8 @@ const SurveyManager = () => {
                                                                     </label>
                                                                 </div>
                                                             )} */}
-                                                            </form>
-                                                        ))}
+                                                        </form>
+                                                    ))}
                                                 {/* <div className="flex items-center justify-center sm:flex-row pr-4">
                                                     {surveyDetail.updatableFlag === 'Y' && (
                                                         <button type="button" className="btn btn-success mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={addQuestion}>
@@ -1240,22 +1247,16 @@ const SurveyManager = () => {
                                                     )}
                                                 </div> */}
                                             </div>
-
-                                            <div className="sticky bottom-0 mt-auto border-t border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800 ">
+    
+                                            
+                                            <div className="sticky bottom-0 bg-white dark:bg-gray-800 p-6 border-t border-gray-200 dark:border-gray-700 mt-auto ">
                                                 <div className="flex flex-col items-center justify-center sm:flex-row">
                                                     {surveyDetail.updatableFlag === 'Y' && (
                                                         <button type="button" className="btn btn-success mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={addQuestion}>
                                                             질문 추가
                                                         </button>
                                                     )}
-                                                    <button
-                                                        type="button"
-                                                        className="tta-btn tta-btn--md tta-btn-secondary"
-                                                        onClick={() => {
-                                                            handleGuideText();
-                                                            setSurveyPreviewModal(true);
-                                                        }}
-                                                    >
+                                                    <button type="button" className="btn btn-info mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => { handleGuideText(); setSurveyPreviewModal(true);}}>
                                                         미리보기
                                                     </button>
                                                     {isEdit && (
@@ -1269,14 +1270,7 @@ const SurveyManager = () => {
                                                             등록
                                                         </button>
                                                     )}
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-outline-dark mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3"
-                                                        onClick={() => {
-                                                            setSurveyPreviewModal(false);
-                                                            setViewer(false);
-                                                        }}
-                                                    >
+                                                    <button type="button" className="btn btn-outline-dark mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => { setSurveyPreviewModal(false); setViewer(false); setErrors({})}}>
                                                         목록
                                                     </button>
                                                 </div>
