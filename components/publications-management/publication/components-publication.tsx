@@ -100,7 +100,12 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
 
     const validateForm = (schema, data) => {
         try {
-            schema.parse(data);
+            // category_list가 비어있으면 category 필드를 제외한 새로운 스키마 생성
+            const finalSchema = category_list.length === 0 
+                ? schema.omit({ category: true })
+                : schema;
+    
+            finalSchema.parse(data);
             setErrors({});
             return true;
         } catch (err) {
@@ -157,7 +162,9 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const openCreateValidModel = () => {
         const paramsPrefix = {
             ...params,
-            category: Number(category_list.find((item) => item.title === params.category)?.accessor) || 0,
+            category: category_list.length > 0 
+                ? Number(category_list.find((item) => item.title === params.category)?.accessor) || 0
+                : undefined,
             year: Number(params.year),
             files,
         };
@@ -165,11 +172,14 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         if (!isValid) return;
         setIsCreateModalOpen(true);
     };
-
+    
+    
     const openEditValidModel = () => {
         const paramsPrefix = {
             ...params,
-            category: Number(category_list.find((item) => item.title === params.category)?.accessor) || 0,
+            category: category_list.length > 0 
+                ? Number(category_list.find((item) => item.title === params.category)?.accessor) || 0
+                : undefined,
             year: Number(params.year),
             files,
         };
@@ -177,7 +187,8 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         if (!isValid) return;
         setIsUpdateModalOpen(true);
     };
-
+    
+    
     const handleCreatePublication = async () => {
         setDeleteMode(false);
         setCreateMode(false);
