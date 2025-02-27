@@ -7,6 +7,8 @@ import 'flatpickr/dist/flatpickr.css';
 import { DataTable } from 'mantine-datatable';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { SurveyDetail, SurveyDetailOptions } from '@/types/icts/types';
+import { z } from 'zod';
+import { CreateCmsSurveySchema, UpdateCmsSurveyDetailSchema, UpdateCmsSurveySchema } from '@/types/apps/survey-manager/schema';
 
 const defaultFormData = {
     surveyId: 0,
@@ -49,19 +51,10 @@ const SurveyManager = () => {
     const [viewer, setViewer] = useState(false);
     const [isEdit, setIsEdit] = useState(false);
     const [download, setDownload] = useState(false);
-    const [category, setCategory] = useState<number>(1);
-    const {
-        getSurveys,
-        getSurvey,
-        postDeleteSurvey,
-        postUpdateSurvey,
-        postCreateSurvey,
-        getSurveyCategory,
-        postCreateSurveyDetail,
-        postUpdateSurveyDetail,
-        getSurveyQuestionOptions,
-        getSurveyDetail,
-    } = useApiPortals();
+    const [category, setCategory] = useState<number>(0);
+    const { getSurveys, getSurvey, postDeleteSurvey, postUpdateSurvey, postCreateSurvey, getSurveyCategory,
+                postCreateSurveyDetail, postUpdateSurveyDetail, getSurveyQuestionOptions, getSurveyDetail} = useApiPortals();
+
 
     const [formData, setFormData] = useState(defaultFormData);
     const [surveyId, setSurveyId] = useState<number>(0);
@@ -80,10 +73,32 @@ const SurveyManager = () => {
     const [surveyQuestionOptions, setSurveyQuestionOptions] = useState<any>([]);
 
     const [refreshKey, setRefreshKey] = useState(0);
+    const [errors, setErrors] = useState<Record<string, string>>({});
 
     const [resetfilters, setResetfilters] = useState(false);
     const [showFilters, setShowFilters] = useState(true);
     const [filters, setFilters] = useState(defaultFilters);
+
+    const validateForm = (schema, data) => {
+        try {
+            schema.parse(data);
+            setErrors({});
+            return true;
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                const formattedErrors = err.errors.reduce((acc, e) => {
+                    const field = e.path
+                        .map((part) => (typeof part === "number" ? `[${part}]` : `.${part}`))
+                        .join("")
+                        .replace(/^\./, "");
+                    acc[field] = e.message;
+                    return acc;
+                }, {});
+                setErrors(formattedErrors);
+            }
+            return false;
+        }
+    };
 
     const fetchSurveyData = async (page: number) => {
         const requestData = {
@@ -163,42 +178,45 @@ const SurveyManager = () => {
     };
 
     const handleCreateSurvey = async () => {
-        setShowDialog(false);
-
         const request = {
             category: category,
             activeFlag: formData.activeFlag,
-            surveyName: formData.title || null,
-            guideText: formData.guideText || null,
-        };
+            surveyName: formData.title || "",
+            guideText: formData.guideText || "",
+        }
+
+        const isValid = validateForm(CreateCmsSurveySchema, request);
+        if (!isValid) return;
 
         try {
             const response = await postCreateSurvey(request);
         } catch (error) {
             console.error('Error creating survey:', error);
         }
-
+        
         fetchSurveyData(page);
         setFormData(defaultFormData);
+        setCategory(defaultFormData.category)
+        setShowDialog(false);
     };
 
     const handleUpdateSurvey = async () => {
-        setShowDialog(false);
-
         const request = {
             surveyId: surveyId,
-            category: category,
+            category: category?category:formData.category,
             activeFlag: formData.activeFlag,
             surveyName: formData.title,
             guideText: formData.guideText,
-        };
-
+        }
+        const isValid = validateForm(UpdateCmsSurveySchema, request);
+        if (!isValid) return;
         try {
             const response = await postUpdateSurvey(request);
         } catch (error) {
             console.error('Error delete survey details:', error);
         }
         fetchSurveyData(page);
+        setShowDialog(false);
         setFormData(defaultFormData);
     };
 
@@ -218,7 +236,9 @@ const SurveyManager = () => {
     const handleCancelSurvey = async () => {
         setShowDialog(false);
         setFormData(defaultFormData);
+        setCategory(defaultFormData.category)
         setIsEdit(false);
+        setErrors({})
         fetchSurveyData(page);
     };
 
@@ -317,6 +337,7 @@ const SurveyManager = () => {
         setDeletedOptionIdList([]);
         setIsEdit(false);
         setSurveyId(0);
+        setErrors({})
         setRefreshKey(0);
     };
 
@@ -366,8 +387,11 @@ const SurveyManager = () => {
             const updateList = {
                 surveyId: surveyId,
                 questions: surveyUpdateDetails,
-            };
-
+            }
+            
+            const isValid = validateForm(UpdateCmsSurveyDetailSchema, updateList);
+            if (!isValid) return;
+            
             const response = await postUpdateSurveyDetail({
                 updateList: updateList,
                 deletedOptionIdList: currentDeletedOptionIds,
@@ -826,9 +850,10 @@ const SurveyManager = () => {
                                                     <label htmlFor="activate" className="w-24 shrink-0 text-center sm:w-32">
                                                         구분
                                                     </label>
-                                                    <select
-                                                        className="form-select"
-                                                        value={surveyCategory.find((cat) => cat.codeKrName === formData.categoryName)?.codeId || ''}
+                                                    <div className='w-full'>
+                                                    <select 
+                                                        className={`form-select ${errors.category?"!border-red-500":""}`}
+                                                        value={surveyCategory.find(cat => cat.codeKrName === formData.categoryName)?.codeId || ''} 
                                                         onChange={(e) => {
                                                             const selectedCategory = surveyCategory.find((cat) => cat.codeId === Number(e.target.value));
                                                             setCategory(Number(e.target.value));
@@ -846,25 +871,26 @@ const SurveyManager = () => {
                                                             </option>
                                                         ))}
                                                     </select>
+                                                    {errors.category && <span className="mt-1 text-sm text-red-500">{errors.category}</span>}
+                                                    </div>
                                                 </div>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0 text-center sm:w-32" htmlFor="title">
                                                         설문명
                                                     </label>
-                                                    <input id="title" type="text" className="form-input" placeholder="텍스트 입력폼" value={formData.title} onChange={handleInputChange} />
+                                                    <div className='w-full'>
+                                                    <input id="title" type="text" className={`form-input ${errors.surveyName?"!border-red-500":""}`} placeholder="텍스트 입력폼" value={formData.title} onChange={handleInputChange} />
+                                                    {errors.surveyName && <span className="mt-1 text-sm text-red-500">{errors.surveyName}</span>}
+                                                    </div>
                                                 </div>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0 text-center sm:w-32" htmlFor="guideText">
                                                         안내문구
                                                     </label>
-                                                    <input
-                                                        id="guideText"
-                                                        type="text"
-                                                        className="form-input"
-                                                        placeholder="텍스트 입력폼"
-                                                        value={formData.guideText || ''}
-                                                        onChange={handleInputChange}
-                                                    />
+                                                    <div className='w-full'>
+                                                    <input id="guideText" type="text" className={`form-input ${errors.guideText?"!border-red-500":""}`} placeholder="텍스트 입력폼" value={formData.guideText || ''} onChange={handleInputChange} />
+                                                    {errors.guideText && <span className="mt-1 text-sm text-red-500">{errors.guideText}</span>}
+                                                    </div>
                                                 </div>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="activate" className="w-24 shrink-0 text-center sm:w-32">
@@ -949,7 +975,7 @@ const SurveyManager = () => {
                                     <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
                                         <button
                                             type="button"
-                                            onClick={() => setViewer(false)}
+                                            onClick={() => {setViewer(false), setErrors({})}}
                                             className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
