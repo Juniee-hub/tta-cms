@@ -13,6 +13,7 @@ interface BaseFieldProps {
     required?: boolean;
     count?: boolean;
     disabled?: boolean;
+    minWidth?: string;
 }
 
 interface InputFieldProps extends BaseFieldProps, InputHTMLAttributes<HTMLInputElement> {
@@ -46,6 +47,7 @@ interface WebEditorFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputEl
     className?: string;
     required?: boolean;
     editorConfig: WebEditorConfig;
+    minWidth?: string;
 }
 
 interface SelectFieldProps extends BaseFieldProps {
@@ -91,7 +93,7 @@ const ErrorMessage = ({ message }: { message?: string }) =>
     ) : null;
 
 export const FormField = {
-    Input: ({ label, error, className = '', maxLength, required, count = true, ...props }: InputFieldProps) => {
+    Input: ({ label, error, className = '', maxLength, required, count = true, minWidth = 'min-w-[6.25rem]', ...props }: InputFieldProps) => {
         const [length, setLength] = useState(props.value ? getOracleLength(props.value.toString()) : 0);
 
         const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -110,7 +112,7 @@ export const FormField = {
 
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
-                <label className="min-w-[6.25rem] shrink-0 md:pt-2" htmlFor={props.id}>
+                <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -130,7 +132,7 @@ export const FormField = {
         );
     },
 
-    TextArea: ({ label, error, className = '', maxLength, required, count = true, rows = 3, ...props }: TextAreaFieldProps) => {
+    TextArea: ({ label, error, className = '', maxLength, required, count = true, rows = 3, minWidth = 'min-w-[6.25rem]', ...props }: TextAreaFieldProps) => {
         const [length, setLength] = useState(props.value ? getOracleLength(props.value.toString()) : 0);
 
         const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -149,7 +151,7 @@ export const FormField = {
 
         return (
             <div className={`mb-4 justify-between gap-6 sm:flex ${className}`}>
-                <label className="min-w-[6.25rem] shrink-0 md:pt-2" htmlFor={props.id}>
+                <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -169,10 +171,10 @@ export const FormField = {
         );
     },
 
-    WebEditor: ({ label, error, className = '', required, editorConfig, ...props }: WebEditorFieldProps) => {
+    WebEditor: ({ label, error, className = '', required, editorConfig, minWidth = 'min-w-[6.25rem]', ...props }: WebEditorFieldProps) => {
         return (
             <div className={`mb-4 justify-between gap-6 sm:flex ${className}`}>
-                <label className="min-w-[6.25rem] shrink-0 pt-2">
+                <label className={`${minWidth} shrink-0 pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -199,6 +201,7 @@ export const FormField = {
         accept,
         fileInputRef,
         fileDisplayRef,
+        minWidth = 'min-w-[6.25rem]',
         ...props
     }: FileFieldProps & {
         fileInputRef?: React.RefObject<HTMLInputElement>;
@@ -243,7 +246,7 @@ export const FormField = {
 
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
-                <label className="min-w-[6.25rem] shrink-0 md:pt-2">
+                <label className={`min-w-[${minWidth}] shrink-0 md:pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -292,6 +295,8 @@ export const FormField = {
         className = '',
         required,
         readOnly,
+        minWidth = 'min-w-[6.25rem]',
+        ...props
     }: {
         label: string;
         options: { label: string; value: 'Y' | 'N' }[];
@@ -302,9 +307,11 @@ export const FormField = {
         className?: string;
         required?: boolean;
         readOnly?: boolean;
+        minWidth?: string;
+        props?: any;
     }) => (
         <div className={`mb-4 items-start gap-4 sm:flex ${className}`}>
-            <label className="min-w-[6.25rem] shrink-0">
+            <label className={`${minWidth} shrink-0`} htmlFor={props.id}>
                 {label}
                 {required && <RequiredMark />}
             </label>
@@ -342,7 +349,7 @@ export const FormField = {
         </div>
     ),
 
-    Select: ({ label, options, value, name, onChange, error, className = '', required, placeholder, readOnly, disabled }: SelectFieldProps) => {
+    Select: ({ label, options, value, name, onChange, error, className = '', required, placeholder, readOnly, disabled, minWidth = 'min-w-[6.25rem]', ...props }: SelectFieldProps) => {
         const [selectedValue, setSelectedValue] = useState(value);
 
         const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -355,7 +362,7 @@ export const FormField = {
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
                 <input type="hidden" name={name} value={selectedValue} />
-                <label className="min-w-[6.25rem] shrink-0 md:pt-2">
+                <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -397,11 +404,13 @@ export const FormField = {
         startPlaceholder = '시작일',
         endPlaceholder = '종료일',
         minDate,
+        minWidth = 'min-w-[6.25rem]',
+        ...props
     }: DatePickerPeriodFieldProps) => {
         console.log(1111, startDate);
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
-                <label className="min-w-[6.25rem] shrink-0 pt-2">
+                <label className={`${minWidth} shrink-0 pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>

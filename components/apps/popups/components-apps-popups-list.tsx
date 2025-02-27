@@ -451,6 +451,7 @@ const PopUpsListTable = () => {
                                                 }}
                                                 error={errors.displayOrder?.message}
                                                 required
+                                                minWidth="min-w-[7.00rem]"
                                             />
 
                                             <FormField.Input
@@ -464,10 +465,11 @@ const PopUpsListTable = () => {
                                                 error={errors.title?.message}
                                                 required
                                                 maxLength={100}
+                                                minWidth="min-w-[7.00rem]"
                                             />
 
                                             <div className="mb-4 flex flex-col items-start gap-4 sm:flex-row sm:items-start">
-                                                <label htmlFor="image" className="shrink-0 pt-2 text-left sm:min-w-[6.25rem]">
+                                                <label htmlFor="image" className="shrink-0 pt-2 text-left sm:min-w-[7.00rem]">
                                                     이미지
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
@@ -520,7 +522,7 @@ const PopUpsListTable = () => {
                                             </div>
 
                                             <div className="mb-4 flex flex-col items-start gap-4 sm:flex-row">
-                                                <label htmlFor="displayPeriod" className="shrink-0 text-left sm:min-w-[6.25rem]">
+                                                <label htmlFor="displayPeriod" className="shrink-0 text-left sm:min-w-[7.00rem]">
                                                     표출기간
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
@@ -558,6 +560,7 @@ const PopUpsListTable = () => {
                                                 }}
                                                 error={errors.activeFlag?.message}
                                                 required
+                                                minWidth="min-w-[7.00rem]"
                                             />
 
                                             <FormField.Radio
@@ -574,6 +577,7 @@ const PopUpsListTable = () => {
                                                 }}
                                                 error={errors.notAgainFlag?.message}
                                                 required
+                                                minWidth="min-w-[7.00rem]"
                                             />
 
                                             <div className="mt-8 flex flex-row items-center justify-end gap-2">
