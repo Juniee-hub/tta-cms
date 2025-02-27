@@ -137,8 +137,11 @@ const TopManagerListTable = () => {
             searchType: filters.searchType,
         };
 
-        setPage(1);
-        fetchUserData(1);
+        if (page === 1) {
+            fetchUserData(1);
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

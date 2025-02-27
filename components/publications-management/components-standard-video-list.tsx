@@ -253,8 +253,12 @@ const ComponentsStandardVideoList = () => {
             keyword: filters.keyword,
             videoType: filters.videoType,
         };
-        setPage(1);
-        fetchVideos(page);
+
+        if (page === 1) {
+            fetchVideos(page);
+        } else {
+            setPage(1);
+        }
     };
     const handleKeyPress = (e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {

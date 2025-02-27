@@ -606,8 +606,12 @@ const SurveyManager = () => {
             category: filters.category,
             surveyName: filters.surveyName,
         };
-        setPage(1);
-        fetchSurveyData(page);
+
+        if (page === 1) {
+            fetchSurveyData(page);
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

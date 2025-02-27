@@ -158,7 +158,11 @@ const SystemAdminListTable = () => {
             surveyName: filters.surveyName,
         };
 
-        setPage(1);
+        if (page === 1) {
+            // fetchData
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

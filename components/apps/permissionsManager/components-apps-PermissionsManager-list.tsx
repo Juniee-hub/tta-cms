@@ -200,8 +200,11 @@ const PermissionsManagerListTable = () => {
             keyword: filters.keyword,
         };
 
-        setPage(1);
-        fetchAuths(currentPage);
+        if (currentPage === 1) {
+            fetchAuths(currentPage);
+        } else {
+            setCurrentPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

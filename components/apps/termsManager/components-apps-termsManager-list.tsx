@@ -85,8 +85,11 @@ const TermsManagerListTable = () => {
             title: filters.title,
         };
 
-        setPage(1);
-        fetchPrivacys(searchtype, filters.title);
+        if (page === 1) {
+            fetchPrivacys(searchtype, filters.title);
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -124,7 +127,7 @@ const TermsManagerListTable = () => {
     };
 
     useEffect(() => {
-        fetchPrivacys(searchtype, '', page);
+        fetchPrivacys(searchtype, fixedFilters.title);
     }, [page]);
 
     const handleRowClick = async (privacyPolicyId: number) => {

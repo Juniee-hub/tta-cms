@@ -186,8 +186,11 @@ const IPblockManagerListTable = () => {
             keyword: filters.keyword,
         };
 
-        setPage(1);
-        fetchIpData(permitFlag);
+        if (page === 1) {
+            fetchIpData(permitFlag);
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

@@ -153,8 +153,11 @@ const MemberManagerListTable = () => {
             ttaStaffFlag: filters.ttaStaffFlag,
         };
 
-        setCurrentPage(1);
-        fetchUserData(1);
+        if (currentPage === 1) {
+            fetchUserData(1);
+        } else {
+            setCurrentPage(1);
+        }
     };
 
     const onSubmit = handleSubmit(async () => {

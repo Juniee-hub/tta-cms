@@ -317,8 +317,12 @@ const UtilizationMap = () => {
             keyword: filters.keyword,
             category: filters.category,
         };
-        setPage(1);
-        fetchUtilizationmaps(page);
+
+        if (page === 1) {
+            fetchUtilizationmaps(page);
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

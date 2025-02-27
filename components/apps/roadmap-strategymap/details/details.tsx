@@ -425,8 +425,12 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             keyword: filters.keyword,
             category: filters.category,
         };
-        setPageDetail(1);
-        fetchDetailRoadmaps(pageDetail);
+
+        if (pageDetail === 1) {
+            fetchDetailRoadmaps(pageDetail);
+        } else {
+            setPageDetail(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

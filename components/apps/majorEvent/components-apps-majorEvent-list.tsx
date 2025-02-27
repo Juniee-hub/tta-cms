@@ -62,7 +62,6 @@ const MajorEventListTable = () => {
 
     const { postGetStdScheduleSites, postGetStdScheduleSite, postUpdateStdScheduleSite, postGetStdSchedules, postGetStdSchedule, postUpdateStdSchedule } = useApiPortals();
 
-    const [search, setSearch] = useState('');
     const [formData, setFormData] = useState<StdScheduleSiteResponse>(defaultValue);
     const [formDataSchedule, setFormDataSchedule] = useState<StdScheduleResponse>(defaultValueSchedule);
     const [resetfilters, setResetfilters] = useState(false);
@@ -151,9 +150,11 @@ const MajorEventListTable = () => {
             title: filters.title,
         };
 
-        setPage(1);
-        setSearch(search);
-        handleOpenSiteCode(siteCodeIdItem);
+        if (page === 1) {
+            handleOpenSiteCode(siteCodeIdItem);
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

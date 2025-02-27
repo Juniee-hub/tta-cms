@@ -327,8 +327,11 @@ const TermsConditionsManagerTab = () => {
             endDate: filters.endDate,
         };
 
-        setPage(1);
-        handleGetPolicies();
+        if (page === 1) {
+            handleGetPolicies();
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

@@ -248,8 +248,11 @@ const ServeyManagerListTable = () => {
             keyword: filters.keyword,
         };
 
-        setPage(1);
-        fetchSurveysData();
+        if (page === 1) {
+            fetchSurveysData();
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

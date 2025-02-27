@@ -181,10 +181,13 @@ const CompanyListTable = () => {
             year: filters.year,
         };
 
-        setPage(1);
+        if (page === 1) {
+            fetchInterruptionCnsutData();
+        } else {
+            setPage(1);
+        }
         setCnsutSearch(cnsutSearch);
         setCheckedCnsut([]);
-        fetchInterruptionCnsutData();
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

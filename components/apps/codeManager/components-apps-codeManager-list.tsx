@@ -193,15 +193,17 @@ const CodeManagerListTable = () => {
     };
 
     const handleSearch = () => {
-        setPage(1);
 
         fixedFilters = {
             title: filters.title,
         };
-
-        setPage(1);
-        // 데이터 fetch 함수 호출
-        // fetchData(searchtype, filters.title);
+        
+        if (page === 1) {
+            // 데이터 fetch 함수 호출
+            // fetchData(searchtype, filters.title);
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

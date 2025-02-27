@@ -118,8 +118,11 @@ const ComponentsTab3 = () => {
             keyword: filters.keyword,
         };
 
-        setPage(1);
-        handleGetFusionServiceEntry();
+        if (page === 1) {
+            handleGetFusionServiceEntry();
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

@@ -128,11 +128,14 @@ const SurveyDataTab = () => {
     };
 
     const handleSearch = () => {
-        setPage(1);
         fixedFilters = {
             title: filters.title,
         };
-        handleSurveySearch();
+        if (page === 1) {
+            handleSurveySearch();
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

@@ -433,8 +433,12 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             keyword: filters.keyword,
             category: filters.category,
         };
-        setPage(1);
-        fetchDetails(page);
+
+        if (page === 1) {
+            fetchDetails(page);
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

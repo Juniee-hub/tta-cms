@@ -306,8 +306,11 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             category: filters.category,
         };
 
-        setPage(1);
-        fetchPublications(1);
+        if (page === 1) {
+            fetchPublications(1);
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

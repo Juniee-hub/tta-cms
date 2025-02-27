@@ -141,9 +141,13 @@ const ManagerListTable = () => {
             phoneNumber: filters.phoneNumber,
         };
 
-        setPage(1);
+        if (page === 1) {
+            fetchAdminsData();
+        } else {
+            setPage(1);
+        }
+
         setSelectedAdmin(null);
-        fetchAdminsData();
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -184,10 +188,14 @@ const ManagerListTable = () => {
             phoneNumber: filtersTarget.phoneNumber,
         };
 
-        setTargetPage(1);
+        if (targetPage === 1) {
+            fetchAdminsDataTarget();
+        } else {
+            setTargetPage(1);
+        }
+
         setTargetSearch(targetSearch);
         setTargetAdmin(null);
-        fetchAdminsDataTarget();
     };
 
     const handleKeyPressTarget = (e: React.KeyboardEvent) => {

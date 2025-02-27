@@ -64,8 +64,11 @@ const SubbannerManagerListTable = () => {
     };
 
     const handleSearch = () => {
-        setPage(1);
-        fetchGetBanners();
+        if (page === 1) {
+            fetchGetBanners();
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

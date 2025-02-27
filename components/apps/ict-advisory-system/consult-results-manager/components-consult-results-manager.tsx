@@ -581,8 +581,11 @@ const AppConsultResultManagerListTable = () => {
             adminNm: filters.adminNm,
         };
 
-        setPage(1);
-        fetchCnsutResultData();
+        if (page === 1) {
+            fetchCnsutResultData();
+        } else {
+            setPage(1);
+        }
         setCheckedCnsutResult([]);
         // fetchCnsutAppData();
     };

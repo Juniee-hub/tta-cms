@@ -179,7 +179,11 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             // title: filters.title,
         };
 
-        setPage(1);
+        if (page === 1) {
+            handleGetMainManagers();
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
