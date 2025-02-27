@@ -290,22 +290,22 @@ const SiteManagerListTable = () => {
                                                 {formData.contentType > 0 && (
                                                     <div className="">
                                                         <div className="mb-4 items-start justify-between gap-6 sm:flex ">
-                                                            <div className="w-28 shrink-0 md:pt-4">사이트ID</div>
+                                                            <div className="w-28 shrink-0 md:pt-2">사이트ID</div>
                                                             <input type="text" defaultValue={formData.contentType} className="form-input flex-1" readOnly />
                                                         </div>
 
                                                         <div className="mb-4 items-start justify-between gap-6 sm:flex ">
-                                                            <div className="w-28 shrink-0 md:pt-4 ">사이트명</div>
+                                                            <div className="w-28 shrink-0 md:pt-2 ">사이트명</div>
                                                             <input type="text" defaultValue={formData.contentTypeName} className="form-input flex-1" readOnly />
                                                         </div>
 
                                                         <div className="mb-4 items-start justify-between gap-6 sm:flex ">
-                                                            <div className="w-28 shrink-0 md:pt-4">제작자</div>
+                                                            <div className="w-28 shrink-0 md:pt-2">제작자</div>
                                                             <input type="text" defaultValue={formData.creator} className="form-input flex-1" readOnly />
                                                         </div>
 
                                                         <div className="mb-4 items-start justify-between gap-6 sm:flex ">
-                                                            <div className="w-28 shrink-0 md:pt-4">내용</div>
+                                                            <div className="w-28 shrink-0 md:pt-2">내용</div>
                                                             <div className="flex-1">
                                                                 <DEXT5Editor
                                                                     id="content"

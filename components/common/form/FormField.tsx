@@ -53,7 +53,7 @@ interface SelectFieldProps extends BaseFieldProps {
     onChange?: (value: any) => void;
     placeholder?: string;
     name: string;
-    readOnly?: boolean
+    readOnly?: boolean;
 }
 
 interface DatePickerPeriodFieldProps extends BaseFieldProps {
@@ -109,7 +109,7 @@ export const FormField = {
 
         return (
             <div className={`mb-4 items-start justify-between gap-6 sm:flex ${className}`}>
-                <label className="w-28 shrink-0 md:pt-4" htmlFor={props.id}>
+                <label className="w-28 shrink-0 md:pt-2" htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -148,7 +148,7 @@ export const FormField = {
 
         return (
             <div className={`mb-4 justify-between gap-6 sm:flex ${className}`}>
-                <label className="w-28 shrink-0 md:pt-4" htmlFor={props.id}>
+                <label className="w-28 shrink-0 md:pt-2" htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -176,11 +176,7 @@ export const FormField = {
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
-                    <DEXT5Editor
-                        id={editorConfig.id}
-                        initData={editorConfig.initData}
-                        config={editorConfig.config}
-                    />
+                    <DEXT5Editor id={editorConfig.id} initData={editorConfig.initData} config={editorConfig.config} />
                     <div className="mt-1 flex items-center justify-between">
                         <ErrorMessage message={error} />
                     </div>
@@ -246,7 +242,7 @@ export const FormField = {
 
         return (
             <div className={`mb-4 items-start justify-between gap-6 sm:flex ${className}`}>
-                <label className="w-28 shrink-0 md:pt-4">
+                <label className="w-28 shrink-0 md:pt-2">
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -358,7 +354,7 @@ export const FormField = {
         return (
             <div className={`mb-4 items-start justify-between gap-6 sm:flex ${className}`}>
                 <input type="hidden" name={name} value={selectedValue} />
-                <label className="w-28 shrink-0 md:pt-4">
+                <label className="w-28 shrink-0 md:pt-2">
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -383,18 +379,18 @@ export const FormField = {
 
     Hidden: ({ name, value, ...props }: InputHTMLAttributes<HTMLInputElement>) => <input type="hidden" name={name} value={value || ''} {...props} />,
 
-    DatePickerPeriod: ({ 
-        label, 
-        error, 
-        className = '', 
+    DatePickerPeriod: ({
+        label,
+        error,
+        className = '',
         required,
         startDate,
         endDate,
         onStartDateChange,
         onEndDateChange,
-        startPlaceholder = "시작일",
-        endPlaceholder = "종료일",
-        minDate
+        startPlaceholder = '시작일',
+        endPlaceholder = '종료일',
+        minDate,
     }: DatePickerPeriodFieldProps) => {
         console.log(1111, startDate);
         return (
@@ -412,12 +408,7 @@ export const FormField = {
                             minDate={minDate ? new Date(minDate) : undefined}
                         />
                         <span className="px-2">~</span>
-                        <DatePicker
-                            value={endDate || ''}
-                            onChange={(date) => onEndDateChange(date.toISOString())}
-                            placeholder={endPlaceholder}
-                            minDate={minDate ? new Date(minDate) : undefined}
-                        />
+                        <DatePicker value={endDate || ''} onChange={(date) => onEndDateChange(date.toISOString())} placeholder={endPlaceholder} minDate={minDate ? new Date(minDate) : undefined} />
                     </div>
                     <ErrorMessage message={error} />
                 </div>

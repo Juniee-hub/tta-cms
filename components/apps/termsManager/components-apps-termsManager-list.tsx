@@ -321,7 +321,7 @@ const TermsManagerListTable = () => {
                                     <div>
                                         <div className="">
                                             <div className="mb-4 items-start justify-between gap-6 sm:flex">
-                                                <div className="w-28 shrink-0 md:pt-4">표출 우선순위</div>
+                                                <div className="w-28 shrink-0 md:pt-2">표출 우선순위</div>
                                                 <div className="flex-1">
                                                     <input
                                                         type="number"
@@ -336,7 +336,7 @@ const TermsManagerListTable = () => {
                                             </div>
 
                                             <div className="mb-4 items-start justify-between gap-6 sm:flex">
-                                                <div className="w-28 shrink-0 md:pt-4">타이틀</div>
+                                                <div className="w-28 shrink-0 md:pt-2">타이틀</div>
                                                 <div className="flex-1">
                                                     <input
                                                         type="text"
@@ -352,7 +352,7 @@ const TermsManagerListTable = () => {
 
                                             {showEditForm ? (
                                                 <div className="mb-4 items-start justify-between gap-6 sm:flex">
-                                                    <div className="w-28 shrink-0 md:pt-4">등록일</div>
+                                                    <div className="w-28 shrink-0 md:pt-2">등록일</div>
                                                     <div className="flex-1">
                                                         <input
                                                             type="text"
@@ -368,7 +368,7 @@ const TermsManagerListTable = () => {
 
                                             {showEditForm ? (
                                                 <div className="mb-4 items-start justify-between gap-6 sm:flex">
-                                                    <div className="w-28 shrink-0 md:pt-4">등록자</div>
+                                                    <div className="w-28 shrink-0 md:pt-2">등록자</div>
                                                     <div className="flex-1">
                                                         <input type="text" name="displayPeriod" defaultValue={formData.creator} className="form-input" placeholder="김표준 (단순표출)" readOnly />
                                                     </div>
@@ -377,7 +377,7 @@ const TermsManagerListTable = () => {
 
                                             {showEditForm ? (
                                                 <div className="mb-4 items-start justify-between gap-6 sm:flex">
-                                                    <div className="w-28 shrink-0 md:pt-4">마지막 수정일</div>
+                                                    <div className="w-28 shrink-0 md:pt-2">마지막 수정일</div>
                                                     <div className="flex-1">
                                                         <input
                                                             type="text"
@@ -393,7 +393,7 @@ const TermsManagerListTable = () => {
 
                                             {showEditForm ? (
                                                 <div className="mb-4 items-start justify-between gap-6 sm:flex">
-                                                    <div className="w-28 shrink-0 md:pt-4">마지막 수정자</div>
+                                                    <div className="w-28 shrink-0 md:pt-2">마지막 수정자</div>
                                                     <div className="flex-1">
                                                         <input type="text" name="displayPeriod" defaultValue={formData.updater} className="form-input" placeholder="김표준 (단순표출)" readOnly />
                                                     </div>
@@ -427,7 +427,7 @@ const TermsManagerListTable = () => {
                                                 </div>
                                             </div>
                                             <div className="mb-4 items-start justify-between gap-6 sm:flex">
-                                                <div className="w-28 shrink-0 md:pt-4">내용</div>
+                                                <div className="w-28 shrink-0 md:pt-2">내용</div>
                                                 <div className="flex-1">
                                                     <DEXT5Editor
                                                         id="content"

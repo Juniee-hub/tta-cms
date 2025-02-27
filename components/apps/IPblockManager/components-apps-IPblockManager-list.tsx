@@ -312,7 +312,7 @@ const IPblockManagerListTable = () => {
                                     <div>
                                         <div className="">
                                             <div className="mb-4 items-start justify-between gap-6 sm:flex">
-                                                <div className="w-28 shrink-0 md:pt-4">관리용 이름</div>
+                                                <div className="w-28 shrink-0 md:pt-2">관리용 이름</div>
                                                 <div className="flex-1">
                                                     <input
                                                         type="text"
@@ -326,7 +326,7 @@ const IPblockManagerListTable = () => {
                                                 </div>
                                             </div>
                                             <div className="mb-4 items-start justify-between gap-6 sm:flex">
-                                                <div className="w-28 shrink-0 md:pt-4">IP주소</div>
+                                                <div className="w-28 shrink-0 md:pt-2">IP주소</div>
                                                 <div className="flex-1">
                                                     <input
                                                         type="text"
