@@ -233,7 +233,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             title: params.title,
             writer: params.writer,
             department: params.department,
-            summary: params.summary,
+            summary: params.summary || '',
             deleteFileIds: deleteFileIds,
         };
 
