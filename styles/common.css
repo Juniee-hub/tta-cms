@@ -101,10 +101,9 @@
         @apply border-tta-color/border-open-fill bg-tta-bg/open text-tta-text/primary hover:bg-tta-bg/open-hover focus-visible:bg-tta-bg/open-focus;
     }
 
-    /* input, select */
+    /* input */
 
-    .tta-input,
-    .tta-select {
+    .tta-input {
         border-radius: 6px;
         padding: 5px 16px;
         outline: none;
@@ -115,13 +114,101 @@
         @apply h-10 text-label-lg md:h-12;
     }
 
-    .tta-input--md,
-    .tta-select--md {
+    .tta-input--md {
         @apply h-8 text-label-sm md:h-10 md:text-label-md;
     }
 
-    .tta-input--sm,
-    .tta-select-sm {
+    .tta-input--sm {
         @apply h-8 text-label-sm;
+    }
+
+    /* checkbox */
+    .tta-checkbox {
+        display: block;
+        position: relative;
+        padding-left: 35px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        font-size: 22px;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+    }
+
+    /* Hide the browser's default checkbox */
+    .tta-checkbox input {
+        position: absolute;
+        opacity: 0;
+        cursor: pointer;
+        height: 0;
+        width: 0;
+    }
+
+    /* Create a custom checkbox */
+    .tta-checkbox--checkmark {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 20px;
+        width: 20px;
+        background-color: #fff;
+        border: 2px solid #888ea8;
+        border-radius: 4px;
+    }
+
+    .tta-checkbox--lg .tta-checkbox--checkmark {
+        height: 24px;
+        width: 24px;
+    }
+
+    .tta-checkbox--md .tta-checkbox--checkmark {
+        height: 20px;
+        width: 20px;
+    }
+
+    .tta-checkbox:hover input ~ .tta-checkbox--checkmark {
+        @apply border-tta-bg/primary;
+    }
+
+    /* When the checkbox is checked */
+    .tta-checkbox input:checked ~ .tta-checkbox--checkmark {
+        @apply border-tta-bg/primary bg-tta-bg/primary;
+    }
+
+    /* Create the checkmark/indicator (hidden when not checked) */
+    .tta-checkbox--checkmark:after {
+        content: '';
+        position: absolute;
+        display: none;
+    }
+
+    /* Show the checkmark when checked */
+    .tta-checkbox input:checked ~ .tta-checkbox--checkmark:after {
+        display: block;
+    }
+
+    /* Style the checkmark/indicator */
+    .tta-checkbox .tta-checkbox--checkmark:after {
+        left: 6px;
+        top: 2px;
+        width: 6px;
+        height: 9px;
+        border: solid white;
+        border-width: 0 2px 2px 0;
+        -webkit-transform: rotate(45deg);
+        -ms-transform: rotate(45deg);
+        transform: rotate(45deg);
+    }
+
+    .tta-checkbox--lg .tta-checkbox--checkmark:after {
+        left: 7px;
+        top: 3px;
+    }
+
+    /* select */
+    .tta-select {
+        min-width: 150px !important;
+        @apply z-10 w-full text-body-sm md:w-auto md:text-body-md;
     }
 }

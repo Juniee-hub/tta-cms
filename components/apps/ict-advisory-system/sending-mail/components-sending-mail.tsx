@@ -470,18 +470,21 @@ const SendingMailTable = () => {
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="flex items-center justify-center">
-                                        <input
-                                            type="checkbox"
-                                            className="h-4 w-4 cursor-pointer"
-                                            checked={checkedMembers.some((member) => member.memberId === row.memberId)}
-                                            onChange={() => {
-                                                if (checkedMembers.some((member) => member.memberId === row.memberId)) {
-                                                    setCheckedMembers(checkedMembers.filter((member) => member !== row));
-                                                } else {
-                                                    setCheckedMembers([...checkedMembers, row]);
-                                                }
-                                            }}
-                                        />
+                                        <label className="tta-checkbox">
+                                            <input
+                                                type="checkbox"
+                                                className="h-4 w-4 cursor-pointer"
+                                                checked={checkedMembers.some((member) => member.memberId === row.memberId)}
+                                                onChange={() => {
+                                                    if (checkedMembers.some((member) => member.memberId === row.memberId)) {
+                                                        setCheckedMembers(checkedMembers.filter((member) => member !== row));
+                                                    } else {
+                                                        setCheckedMembers([...checkedMembers, row]);
+                                                    }
+                                                }}
+                                            />
+                                            <span className="tta-checkbox--checkmark"></span>
+                                        </label>
                                     </div>
                                 ),
                             },
