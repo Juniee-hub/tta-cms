@@ -652,7 +652,7 @@ const AdvisoryCaseManagerListTable = () => {
                                         <IconX />
                                     </button>
                                     <>
-                                        <div className="mb-6">
+                                        <div className="mb-6 text-heading-md font-bold">
                                             <div className="mb-4 flex flex-col sm:flex-row">
                                                 <label className="mb-2 flex w-full items-center justify-center text-center text-sm sm:mb-0 sm:w-24">
                                                     제목
@@ -757,16 +757,18 @@ const AdvisoryCaseManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark md:px-10 lg:px-20">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setModal(false);
-                                            handleResetData();
-                                        }}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                    >
-                                        <IconX />
-                                    </button>
+                                    <div className="flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setModal(false);
+                                                handleResetData();
+                                            }}
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                    </div>
                                     <>
                                         <h1 className="mt-6 text-center text-2xl font-bold">{isEdit ? '자문사례 수정' : '자문사례 등록'}</h1>
                                         <form className="py-10">

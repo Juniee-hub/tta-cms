@@ -504,17 +504,19 @@ const QnAManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-8 text-black dark:text-white-dark md:px-10 lg:px-20">
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setModal(false);
-                                                resetDataformat();
-                                            }}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setModal(false);
+                                                    resetDataformat();
+                                                }}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
                                         <>
                                             <h1 className="mt-6 text-center text-2xl font-bold">세부 사항</h1>
 
@@ -697,7 +699,7 @@ const QnAManagerListTable = () => {
                                         <button
                                             type="button"
                                             onClick={() => setIsAnswerEditing(false)}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
                                         </button>

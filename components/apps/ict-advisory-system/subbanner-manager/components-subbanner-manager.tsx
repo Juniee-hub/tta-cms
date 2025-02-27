@@ -11,14 +11,13 @@ import { Dialog, Transition } from '@headlessui/react';
 import IconX from '@/components/icon/icon-x';
 import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.css';
-import { Korean } from "flatpickr/dist/l10n/ko.js";
+import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DEXT5Editor } from 'dext5editor-react';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetBannersRequestDTO, UpdateBannerRequestDTO } from '@/types/advisorySystem/parameters';
 import { Banners, GetBannerResponse } from '@/types/advisorySystem/types';
 
-
-const defaultFormData : (GetBannerResponse & UpdateBannerRequestDTO) =  {
+const defaultFormData: GetBannerResponse & UpdateBannerRequestDTO = {
     bannerId: 0,
     siteCodeId: 4,
     siteCodeIdName: '',
@@ -28,7 +27,7 @@ const defaultFormData : (GetBannerResponse & UpdateBannerRequestDTO) =  {
     displayOrder: 1,
     imageInfoList: [],
     deleteFileIds: [],
-}
+};
 
 const SubbannerManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -44,7 +43,7 @@ const SubbannerManagerListTable = () => {
 
     const [formData, setFormData] = useState(defaultFormData);
 
-    const {postGetBanners, postGetBanner, postCreateBanner, postUpdateBanner, postDeleteBanner} = useApiAdvisorySystem();
+    const { postGetBanners, postGetBanner, postCreateBanner, postUpdateBanner, postDeleteBanner } = useApiAdvisorySystem();
 
     // 필터 상태 추가
     const [showFilters, setShowFilters] = useState(true);
@@ -82,7 +81,7 @@ const SubbannerManagerListTable = () => {
         };
 
         try {
-            const response = await postGetBanners(request, page-1, pageSize);
+            const response = await postGetBanners(request, page - 1, pageSize);
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
@@ -97,8 +96,7 @@ const SubbannerManagerListTable = () => {
 
         try {
             const response = await postGetBanner(request);
-            setFormData({...response, deleteFileIds: []});
-
+            setFormData({ ...response, deleteFileIds: [] });
         } catch (error) {
             console.error(error);
         }
@@ -121,7 +119,7 @@ const SubbannerManagerListTable = () => {
         } catch (error) {
             console.error(error);
         }
-    }   
+    };
 
     const handleUpdateBanner = async () => {
         const request = {
@@ -131,7 +129,7 @@ const SubbannerManagerListTable = () => {
             activeFlag: formData.activeFlag,
             displayOrder: formData.displayOrder,
             deleteFileIds: formData.deleteFileIds,
-        }
+        };
 
         try {
             const response = await postUpdateBanner(selectedFile, request);
@@ -141,12 +139,12 @@ const SubbannerManagerListTable = () => {
         } catch (error) {
             console.error(error);
         }
-    }   
+    };
 
     const handleDeleteBanner = async () => {
         const request = {
             bannerId: formData.bannerId,
-        }
+        };
 
         try {
             const response = await postDeleteBanner(request);
@@ -156,12 +154,12 @@ const SubbannerManagerListTable = () => {
         } catch (error) {
             console.error(error);
         }
-    }
+    };
 
     const handleResetData = () => {
         setFormData(defaultFormData);
         setSelectedFile(null);
-    }
+    };
 
     useEffect(() => {
         fetchGetBanners();
@@ -170,7 +168,6 @@ const SubbannerManagerListTable = () => {
     useEffect(() => {
         setPage(1);
     }, [pageSize]);
-
 
     const handleRowClick = (row: Banners) => {
         setIsEditMode(true);
@@ -187,27 +184,31 @@ const SubbannerManagerListTable = () => {
         const file = e.target.files?.[0];
         if (file) {
             setSelectedFile(file);
-            
+
             // 편집 모드이고 기존 이미지가 있는 경우
             if (isEditMode && formData.imageInfoList?.[0]) {
                 // 기존 이미지 ID를 deleteFileIds에 추가
-                const imageId = parseInt(formData.imageInfoList[0].imageApi.split("/").pop() || '0');
+                const imageId = parseInt(formData.imageInfoList[0].imageApi.split('/').pop() || '0');
                 setFormData({
                     ...formData,
                     deleteFileIds: [...formData.deleteFileIds, imageId],
-                    imageInfoList: [{
-                        imageName: file.name,
-                        imageApi: '',
-                    }]
+                    imageInfoList: [
+                        {
+                            imageName: file.name,
+                            imageApi: '',
+                        },
+                    ],
                 });
             } else {
                 // 새로운 파일 정보로 업데이트
                 setFormData({
                     ...formData,
-                    imageInfoList: [{
-                        imageName: file.name,
-                        imageApi: '',
-                    }]
+                    imageInfoList: [
+                        {
+                            imageName: file.name,
+                            imageApi: '',
+                        },
+                    ],
                 });
             }
         }
@@ -218,18 +219,18 @@ const SubbannerManagerListTable = () => {
             // 기존 이미지를 삭제하는 경우 deleteFileIds에 추가
             setFormData({
                 ...formData,
-                deleteFileIds: [...formData.deleteFileIds, parseInt(formData.imageInfoList[0].imageApi.split("/").pop() || '0')],
-                imageInfoList: []
+                deleteFileIds: [...formData.deleteFileIds, parseInt(formData.imageInfoList[0].imageApi.split('/').pop() || '0')],
+                imageInfoList: [],
             });
         } else {
             // 새로 업로드한 이미지를 삭제하는 경우
             setSelectedFile(null);
             setFormData({
                 ...formData,
-                imageInfoList: []
+                imageInfoList: [],
             });
         }
-        
+
         // 파일 입력창 초기화
         const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
         if (fileInput) {
@@ -244,17 +245,22 @@ const SubbannerManagerListTable = () => {
                     <div className="flex flex-wrap gap-4">
                         <button
                             type="button"
-                            className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                            className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
                             onClick={() => setShowFilters(!showFilters)}
                         >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth="2"
+                                    d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                                />
                             </svg>
                             {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
                         </button>
 
                         {showFilters && (
-                            <div className="w-full bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                            <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
                                 <div className="flex flex-col gap-4">
                                     <div className="flex items-center">
                                         <label className="w-32 text-sm font-medium">제목</label>
@@ -280,26 +286,18 @@ const SubbannerManagerListTable = () => {
                                         />
                                     </div>
 
-                                    <div className="flex justify-end gap-2 mt-4">
-                                        <button
-                                            type="button"
-                                            className="btn btn-outline-danger"
-                                            onClick={resetFilters}
-                                        >
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        초기화
+                                    <div className="mt-4 flex justify-end gap-2">
+                                        <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
+                                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
+                                            초기화
                                         </button>
-                                        <button
-                                            type="button"
-                                            className="btn btn-primary"
-                                            onClick={handleSearch}
-                                        >
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                        검색
+                                        <button type="button" className="btn btn-primary" onClick={handleSearch}>
+                                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                            </svg>
+                                            검색
                                         </button>
                                     </div>
                                 </div>
@@ -345,18 +343,13 @@ const SubbannerManagerListTable = () => {
                                 title: 'URL',
                                 textAlign: 'center',
                                 width: 75,
-                                render: (row) => (
-                                    <div className="text-center break-words">
-                                        {row.url}
-                                    </div>
-                                ),
+                                render: (row) => <div className="break-words text-center">{row.url}</div>,
                             },
                             {
                                 accessor: 'displayOrder',
                                 title: '표출 순서',
                                 textAlign: 'center',
                                 width: 75,
-
                             },
                             {
                                 accessor: 'activeFlag',
@@ -378,7 +371,7 @@ const SubbannerManagerListTable = () => {
                                 else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
                                 else if (control === 'previous') setPage(page - 1);
                                 else if (control === 'next') setPage(page + 1);
-                            }
+                            },
                         })}
                     />
                 </div>
@@ -389,10 +382,14 @@ const SubbannerManagerListTable = () => {
                 </div>
 
                 <Transition appear show={modal} as={Fragment}>
-                    <Dialog as="div" open={modal} onClose={() => {
-                        setModal(false);
-                        handleResetData();
-                    }}>
+                    <Dialog
+                        as="div"
+                        open={modal}
+                        onClose={() => {
+                            setModal(false);
+                            handleResetData();
+                        }}
+                    >
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -415,26 +412,26 @@ const SubbannerManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-3xl overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setModal(false);
-                                                handleResetData();
-                                            }}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setModal(false);
+                                                    handleResetData();
+                                                }}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
 
-                                        <h1 className="mt-6 text-center text-2xl font-bold">
-                                            {isEditMode ? '배너 상세' : '배너 등록'}
-                                        </h1>
+                                        <h1 className="mt-6 text-center text-2xl font-bold">{isEditMode ? '배너 상세' : '배너 등록'}</h1>
 
                                         <div className="flex flex-col gap-4 p-4 md:p-6">
                                             <div className="flex flex-col gap-4">
                                                 <div className="flex flex-col md:flex-row md:items-center">
-                                                    <label className="w-32 font-medium mb-1 md:mb-0">배너명</label>
+                                                    <label className="mb-1 w-32 font-medium md:mb-0">배너명</label>
                                                     <input
                                                         type="text"
                                                         className="form-input flex-1"
@@ -445,7 +442,7 @@ const SubbannerManagerListTable = () => {
                                                 </div>
 
                                                 <div className="flex flex-col md:flex-row md:items-center">
-                                                    <label className="w-32 font-medium mb-1 md:mb-0">링크 URL</label>
+                                                    <label className="mb-1 w-32 font-medium md:mb-0">링크 URL</label>
                                                     <input
                                                         type="text"
                                                         className="form-input flex-1"
@@ -456,7 +453,7 @@ const SubbannerManagerListTable = () => {
                                                 </div>
 
                                                 <div className="flex flex-col md:flex-row md:items-center">
-                                                    <label className="w-32 font-medium mb-1 md:mb-0">표출 순서</label>
+                                                    <label className="mb-1 w-32 font-medium md:mb-0">표출 순서</label>
                                                     <input
                                                         type="text"
                                                         className="form-input flex-1"
@@ -467,8 +464,8 @@ const SubbannerManagerListTable = () => {
                                                 </div>
 
                                                 <div className="flex flex-col md:flex-row md:items-center">
-                                                    <label className="w-32 font-medium mb-1 md:mb-0">표시 여부</label>
-                                                    <div className="flex gap-4 flex-1">
+                                                    <label className="mb-1 w-32 font-medium md:mb-0">표시 여부</label>
+                                                    <div className="flex flex-1 gap-4">
                                                         <label className="inline-flex cursor-pointer">
                                                             <input
                                                                 type="radio"
@@ -476,10 +473,12 @@ const SubbannerManagerListTable = () => {
                                                                 name="fixedStatus"
                                                                 value="Y"
                                                                 checked={formData.activeFlag === 'Y'}
-                                                                onChange={(e) => setFormData({
-                                                                    ...formData,
-                                                                    activeFlag: e.target.value
-                                                                })}
+                                                                onChange={(e) =>
+                                                                    setFormData({
+                                                                        ...formData,
+                                                                        activeFlag: e.target.value,
+                                                                    })
+                                                                }
                                                             />
                                                             <span className="ml-2">사용</span>
                                                         </label>
@@ -490,17 +489,19 @@ const SubbannerManagerListTable = () => {
                                                                 name="fixedStatus"
                                                                 value="N"
                                                                 checked={formData.activeFlag === 'N'}
-                                                                onChange={(e) => setFormData({
-                                                                    ...formData,
-                                                                    activeFlag: e.target.value
-                                                                })}
+                                                                onChange={(e) =>
+                                                                    setFormData({
+                                                                        ...formData,
+                                                                        activeFlag: e.target.value,
+                                                                    })
+                                                                }
                                                             />
                                                             <span className="ml-2">미사용</span>
                                                         </label>
                                                     </div>
                                                 </div>
                                                 <div className="flex flex-col md:flex-row md:items-center">
-                                                    <label className="w-32 font-medium mb-1 md:mb-0">이미지 첨부</label>
+                                                    <label className="mb-1 w-32 font-medium md:mb-0">이미지 첨부</label>
                                                     <div className="flex flex-1 gap-2">
                                                         {formData.imageInfoList?.[0] ? (
                                                             <div className="flex flex-1 items-center gap-2">
@@ -518,17 +519,8 @@ const SubbannerManagerListTable = () => {
                                                                     readOnly
                                                                     placeholder="이미지 배너 파일 업로드 및 선택"
                                                                 />
-                                                                <input
-                                                                    type="file"
-                                                                    className="hidden"
-                                                                    accept="image/*"
-                                                                    onChange={handleFileChange}
-                                                                />
-                                                                <button
-                                                                    type="button"
-                                                                    className="btn btn-danger"
-                                                                    onClick={handleDeleteImage}
-                                                                >
+                                                                <input type="file" className="hidden" accept="image/*" onChange={handleFileChange} />
+                                                                <button type="button" className="btn btn-danger" onClick={handleDeleteImage}>
                                                                     삭제
                                                                 </button>
                                                             </div>
@@ -548,18 +540,9 @@ const SubbannerManagerListTable = () => {
                                                                     readOnly
                                                                     placeholder="이미지 배너 파일 업로드 및 선택"
                                                                 />
-                                                                <input
-                                                                    type="file"
-                                                                    className="hidden"
-                                                                    accept="image/*"
-                                                                    onChange={handleFileChange}
-                                                                />
+                                                                <input type="file" className="hidden" accept="image/*" onChange={handleFileChange} />
                                                                 {selectedFile && (
-                                                                    <button
-                                                                        type="button"
-                                                                        className="btn btn-danger"
-                                                                        onClick={handleDeleteImage}
-                                                                    >
+                                                                    <button type="button" className="btn btn-danger" onClick={handleDeleteImage}>
                                                                         삭제
                                                                     </button>
                                                                 )}
@@ -570,11 +553,15 @@ const SubbannerManagerListTable = () => {
                                             </div>
                                         </div>
 
-                                        <div className="mb-4 flex items-center justify-center gap-2 mt-4">
+                                        <div className="mb-4 mt-4 flex items-center justify-center gap-2">
                                             {isEditMode ? (
-                                                <button type="button" className="btn btn-primary text-white" onClick={handleUpdateBanner}>수정</button>
+                                                <button type="button" className="btn btn-primary text-white" onClick={handleUpdateBanner}>
+                                                    수정
+                                                </button>
                                             ) : (
-                                                <button type="button" className="btn btn-primary text-white" onClick={handleCreateBanner}>등록</button>
+                                                <button type="button" className="btn btn-primary text-white" onClick={handleCreateBanner}>
+                                                    등록
+                                                </button>
                                             )}
                                             <button
                                                 type="button"
@@ -587,7 +574,9 @@ const SubbannerManagerListTable = () => {
                                                 목록
                                             </button>
                                             {isEditMode && (
-                                                <button type="button" className="btn btn-danger text-white" onClick={handleDeleteBanner}>삭제</button>
+                                                <button type="button" className="btn btn-danger text-white" onClick={handleDeleteBanner}>
+                                                    삭제
+                                                </button>
                                             )}
                                         </div>
                                     </Dialog.Panel>

@@ -8,19 +8,11 @@ import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IRootState } from '@/store';
 import 'flatpickr/dist/flatpickr.css';
-import { Korean } from "flatpickr/dist/l10n/ko.js";
+import { Korean } from 'flatpickr/dist/l10n/ko.js';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { 
-    GetMembersResponse,
-    Members,
-    GetAllMainCateResponse
-} from '@/types/advisorySystem/types';
-import { 
-    GetMembersRequestDTO,
-    GetAllMainCateRequestDTO,
-    GetMailTemplatesRequestDTO
-} from '@/types/advisorySystem/parameters';
+import { GetMembersResponse, Members, GetAllMainCateResponse } from '@/types/advisorySystem/types';
+import { GetMembersRequestDTO, GetAllMainCateRequestDTO, GetMailTemplatesRequestDTO } from '@/types/advisorySystem/parameters';
 
 const defaultFilters = {
     isCompany: '',
@@ -30,7 +22,7 @@ const defaultFilters = {
     name: '',
     email: '',
     mainCateList: [],
-}
+};
 
 let fixedFilters = defaultFilters;
 
@@ -45,7 +37,7 @@ const SendingMailTable = () => {
     const [selectedMembers, setSelectedMembers] = useState<Members | null>(null);
     const [checkedMembers, setCheckedMembers] = useState<Members[]>([]);
 
-    const [allMainCateList, setAllMainCateList] = useState<GetAllMainCateResponse[]|null>(null);
+    const [allMainCateList, setAllMainCateList] = useState<GetAllMainCateResponse[] | null>(null);
 
     const [modal, setModal] = useState(false);
     const [mailTemplates, setMailTemplates] = useState<any>([]);
@@ -55,15 +47,9 @@ const SendingMailTable = () => {
 
     const [adminInfo, setAdminInfo] = useState<any>(null);
     const [adminInfos, setAdminInfos] = useState<any>([]);
-    const [selectedEmail, setSelectedEmail] = useState("");
+    const [selectedEmail, setSelectedEmail] = useState('');
 
-    const { 
-        postGetMembers,
-        postGetAllMainCate,
-        postGetMailTemplates,
-        getAdminInfo,
-        getAdminInfos,
-    } = useApiAdvisorySystem();
+    const { postGetMembers, postGetAllMainCate, postGetMailTemplates, getAdminInfo, getAdminInfos } = useApiAdvisorySystem();
 
     const colsSortNm = [
         { accessor: 'createdDate', title: '가입일시' },
@@ -98,7 +84,6 @@ const SendingMailTable = () => {
     const [mainCateList, setMainCateList] = useState<any[]>([]);
     const [checkedMainCateList, setCheckedMainCateList] = useState<[]>([]);
     const [checkedSubCateList, setCheckedSubCateList] = useState<any[]>([]);
-    
 
     const [showFilters, setShowFilters] = useState(true);
     const [filters, setFilters] = useState(defaultFilters);
@@ -115,13 +100,13 @@ const SendingMailTable = () => {
         };
 
         try {
-            const response = await postGetMembers(reqDTO, page-1, pageSize);
+            const response = await postGetMembers(reqDTO, page - 1, pageSize);
             setMembersList(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const fetchAllMainCateData = async () => {
         let reqDTO: GetAllMainCateRequestDTO = {
@@ -134,7 +119,7 @@ const SendingMailTable = () => {
         } catch (error) {
             console.error('Error:', error);
         }
-    }
+    };
 
     const handleMembersSearch = () => {
         fixedFilters = filters;
@@ -143,38 +128,35 @@ const SendingMailTable = () => {
         handleInitMainCateList();
         setCheckedMainCateList([]);
         setCheckedSubCateList([]);
-    }
+    };
 
     const handleInitMainCateList = () => {
         setMainCateList([]);
-    }
+    };
 
     const handleSetMainCateList = () => {
-        checkedSubCateList.forEach(item => {
+        checkedSubCateList.forEach((item) => {
             if (checkedMainCateList.includes(item.mainCateId)) {
-                const existingMainCate = mainCateList.find(mainCate => mainCate.mainCateId === item.mainCateId);
+                const existingMainCate = mainCateList.find((mainCate) => mainCate.mainCateId === item.mainCateId);
                 if (existingMainCate) {
                     existingMainCate.subCateInfoList.push({ subCateId: item.subCateId });
                 } else {
-                    setMainCateList(prev => [
-                        ...prev,
-                        { mainCateId: item.mainCateId, subCateInfoList: [{ subCateId: item.subCateId }] }
-                    ]);
+                    setMainCateList((prev) => [...prev, { mainCateId: item.mainCateId, subCateInfoList: [{ subCateId: item.subCateId }] }]);
                 }
             }
         });
-    }
+    };
 
     const handleClickSendMail = async () => {
         try {
             const request: GetMailTemplatesRequestDTO = {
-                isCompany: "",
-                memberId: "",
-                name: "",
-                email: "",
-                sortNm: "",
-                sort: "",
-                mainCateInfoList: []
+                isCompany: '',
+                memberId: '',
+                name: '',
+                email: '',
+                sortNm: '',
+                sort: '',
+                mainCateInfoList: [],
             };
             const response = await postGetMailTemplates(request);
             setMailTemplates(response.content);
@@ -191,14 +173,14 @@ const SendingMailTable = () => {
             //console.log("Admin Infosss:", adminInfoResponses);
             setSelectedEmail(adminInfoResponse.name);
         } catch (error) {
-            console.error("Error fetching mail templates", error);
+            console.error('Error fetching mail templates', error);
         }
         setModal(true);
-    }
+    };
 
     const handleTemplateChange = (event) => {
         const selectedTemplateId = event.target.value;
-        const selected = mailTemplates.find(template => template.mailTemplateId === Number(selectedTemplateId));
+        const selected = mailTemplates.find((template) => template.mailTemplateId === Number(selectedTemplateId));
         setSelectedTemplate(selected);
     };
     const handleChange = (e) => {
@@ -207,7 +189,7 @@ const SendingMailTable = () => {
 
     const handleCloseSendMail = () => {
         setModal(false);
-    }
+    };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {
@@ -235,58 +217,69 @@ const SendingMailTable = () => {
                 <div className="mb-4 flex flex-wrap gap-4">
                     <button
                         type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
                         onClick={() => setShowFilters(!showFilters)}
                     >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="2"
+                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                            />
                         </svg>
                         {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
                     </button>
 
                     {showFilters && (
-                        <div className="w-full bg-white dark:bg-gray-800 rounded-lg shadow-md">
-                            <div className="p-6 space-y-6">
+                        <div className="w-full rounded-lg bg-white shadow-md dark:bg-gray-800">
+                            <div className="space-y-6 p-6">
                                 {/* 기본 검색 영역 */}
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                                     {/* 구분 선택 */}
                                     <div className="search-field-container">
-                                        <label className="block text-sm font-semibold mb-2">구분</label>
+                                        <label className="mb-2 block text-sm font-semibold">구분</label>
                                         <select
                                             className="form-select w-full rounded-lg border-gray-300 focus:border-primary focus:ring-primary"
                                             value={filters.isCompany}
                                             onChange={(e) => setFilters({ ...filters, isCompany: e.target.value })}
                                         >
                                             {colsIsComp.map((col, i) => (
-                                                <option key={i} value={col.accessor}>{col.title}</option>
+                                                <option key={i} value={col.accessor}>
+                                                    {col.title}
+                                                </option>
                                             ))}
                                         </select>
                                     </div>
 
                                     {/* 정렬 기준 */}
                                     <div className="search-field-container">
-                                        <label className="block text-sm font-semibold mb-2">정렬 기준</label>
+                                        <label className="mb-2 block text-sm font-semibold">정렬 기준</label>
                                         <select
                                             className="form-select w-full rounded-lg border-gray-300 focus:border-primary focus:ring-primary"
                                             value={filters.sortNm}
                                             onChange={(e) => setFilters({ ...filters, sortNm: e.target.value })}
                                         >
                                             {colsSortNm.map((col, i) => (
-                                                <option key={i} value={col.accessor}>{col.title}</option>
+                                                <option key={i} value={col.accessor}>
+                                                    {col.title}
+                                                </option>
                                             ))}
                                         </select>
                                     </div>
 
                                     {/* 정렬 방식 */}
                                     <div className="search-field-container">
-                                        <label className="block text-sm font-semibold mb-2">정렬 방식</label>
+                                        <label className="mb-2 block text-sm font-semibold">정렬 방식</label>
                                         <select
                                             className="form-select w-full rounded-lg border-gray-300 focus:border-primary focus:ring-primary"
                                             value={filters.sort}
                                             onChange={(e) => setFilters({ ...filters, sort: e.target.value })}
                                         >
                                             {colsSort.map((col, i) => (
-                                                <option key={i} value={col.accessor}>{col.title}</option>
+                                                <option key={i} value={col.accessor}>
+                                                    {col.title}
+                                                </option>
                                             ))}
                                         </select>
                                     </div>
@@ -326,24 +319,24 @@ const SendingMailTable = () => {
 
                                 {/* 활동분야 선택 */}
                                 <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium pt-2">활동분야</label>
+                                    <label className="w-32 pt-2 text-sm font-medium">활동분야</label>
                                     <div className="flex-1">
-                                        <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                                        <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
                                             <div className="flex flex-wrap gap-4">
                                                 {allMainCateList?.map((item, index) => (
-                                                    <label key={index} className="flex items-center cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600 p-2 rounded-md transition-colors">
-                                                        <input 
-                                                            type="checkbox" 
-                                                            className="form-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary"
-                                                            checked={filters.mainCateList.some(mainCate => mainCate.mainCateId === item.mainCateCd)}
+                                                    <label key={index} className="flex cursor-pointer items-center rounded-md p-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-600">
+                                                        <input
+                                                            type="checkbox"
+                                                            className="form-checkbox h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                                                            checked={filters.mainCateList.some((mainCate) => mainCate.mainCateId === item.mainCateCd)}
                                                             onChange={(e) => {
                                                                 const updatedMainCateList = e.target.checked
                                                                     ? [...filters.mainCateList, { mainCateId: item.mainCateCd, subCateInfoList: [] }]
-                                                                    : filters.mainCateList.filter(mainCate => mainCate.mainCateId !== item.mainCateCd);
-                                                                
-                                                                setFilters(prev => ({
+                                                                    : filters.mainCateList.filter((mainCate) => mainCate.mainCateId !== item.mainCateCd);
+
+                                                                setFilters((prev) => ({
                                                                     ...prev,
-                                                                    mainCateList: updatedMainCateList
+                                                                    mainCateList: updatedMainCateList,
                                                                 }));
                                                             }}
                                                         />
@@ -355,52 +348,54 @@ const SendingMailTable = () => {
 
                                         {/* 서브 카테고리 선택 */}
                                         {filters.mainCateList.length > 0 && (
-                                            <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg mt-4 space-y-4">
-                                                {allMainCateList?.filter(mainCate => 
-                                                    filters.mainCateList.some(item => item.mainCateId === mainCate.mainCateCd)
-                                                ).map((mainCate, index) => (
-                                                    <div key={index} className="space-y-2">
-                                                        <h4 className="font-medium text-sm text-gray-700 dark:text-gray-300">{mainCate.mainCateNm} 세부 항목</h4>
-                                                        <div className="flex flex-wrap gap-4 pl-4">
-                                                            {mainCate.subCateList.map((subCate, subIndex) => (
-                                                                <label key={subIndex} className="flex items-center cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600 p-2 rounded-md transition-colors">
-                                                                    <input 
-                                                                        type="checkbox" 
-                                                                        className="form-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary"
-                                                                        checked={filters.mainCateList
-                                                                            .find(item => item.mainCateId === mainCate.mainCateCd)
-                                                                            ?.subCateInfoList.some(sub => sub.subCateId === subCate.subCateCd) || false}
-                                                                        onChange={(e) => {
-                                                                            const mainCateIndex = filters.mainCateList.findIndex(
-                                                                                item => item.mainCateId === mainCate.mainCateCd
-                                                                            );
-
-                                                                            const updatedMainCateList = [...filters.mainCateList];
-                                                                            if (mainCateIndex !== -1) {
-                                                                                if (e.target.checked) {
-                                                                                    updatedMainCateList[mainCateIndex].subCateInfoList.push({
-                                                                                        subCateId: subCate.subCateCd
-                                                                                    });
-                                                                                } else {
-                                                                                    updatedMainCateList[mainCateIndex].subCateInfoList = 
-                                                                                        updatedMainCateList[mainCateIndex].subCateInfoList.filter(
-                                                                                            sub => sub.subCateId !== subCate.subCateCd
-                                                                                        );
-                                                                                }
+                                            <div className="mt-4 space-y-4 rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
+                                                {allMainCateList
+                                                    ?.filter((mainCate) => filters.mainCateList.some((item) => item.mainCateId === mainCate.mainCateCd))
+                                                    .map((mainCate, index) => (
+                                                        <div key={index} className="space-y-2">
+                                                            <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">{mainCate.mainCateNm} 세부 항목</h4>
+                                                            <div className="flex flex-wrap gap-4 pl-4">
+                                                                {mainCate.subCateList.map((subCate, subIndex) => (
+                                                                    <label
+                                                                        key={subIndex}
+                                                                        className="flex cursor-pointer items-center rounded-md p-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-600"
+                                                                    >
+                                                                        <input
+                                                                            type="checkbox"
+                                                                            className="form-checkbox h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                                                                            checked={
+                                                                                filters.mainCateList
+                                                                                    .find((item) => item.mainCateId === mainCate.mainCateCd)
+                                                                                    ?.subCateInfoList.some((sub) => sub.subCateId === subCate.subCateCd) || false
                                                                             }
+                                                                            onChange={(e) => {
+                                                                                const mainCateIndex = filters.mainCateList.findIndex((item) => item.mainCateId === mainCate.mainCateCd);
 
-                                                                            setFilters(prev => ({
-                                                                                ...prev,
-                                                                                mainCateList: updatedMainCateList
-                                                                            }));
-                                                                        }}
-                                                                    />
-                                                                    <span className="ml-2 text-sm">{subCate.subCateNm}</span>
-                                                                </label>
-                                                            ))}
+                                                                                const updatedMainCateList = [...filters.mainCateList];
+                                                                                if (mainCateIndex !== -1) {
+                                                                                    if (e.target.checked) {
+                                                                                        updatedMainCateList[mainCateIndex].subCateInfoList.push({
+                                                                                            subCateId: subCate.subCateCd,
+                                                                                        });
+                                                                                    } else {
+                                                                                        updatedMainCateList[mainCateIndex].subCateInfoList = updatedMainCateList[mainCateIndex].subCateInfoList.filter(
+                                                                                            (sub) => sub.subCateId !== subCate.subCateCd
+                                                                                        );
+                                                                                    }
+                                                                                }
+
+                                                                                setFilters((prev) => ({
+                                                                                    ...prev,
+                                                                                    mainCateList: updatedMainCateList,
+                                                                                }));
+                                                                            }}
+                                                                        />
+                                                                        <span className="ml-2 text-sm">{subCate.subCateNm}</span>
+                                                                    </label>
+                                                                ))}
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                ))}
+                                                    ))}
                                             </div>
                                         )}
                                     </div>
@@ -410,23 +405,19 @@ const SendingMailTable = () => {
                                 <div className="flex justify-end gap-3 pt-4">
                                     <button
                                         type="button"
-                                        className="btn btn-outline-danger px-6 py-2 rounded-lg flex items-center gap-2"
+                                        className="btn btn-outline-danger flex items-center gap-2 rounded-lg px-6 py-2"
                                         onClick={() => {
                                             setFilters(defaultFilters);
                                             handleMembersSearch();
                                         }}
                                     >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                         </svg>
                                         초기화
                                     </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-primary px-6 py-2 rounded-lg flex items-center gap-2"
-                                        onClick={handleMembersSearch}
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <button type="button" className="btn btn-primary flex items-center gap-2 rounded-lg px-6 py-2" onClick={handleMembersSearch}>
+                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                         </svg>
                                         검색
@@ -470,11 +461,7 @@ const SendingMailTable = () => {
                                 title: '상태',
                                 width: 75,
                                 textAlign: 'center',
-                                render: (row) => (
-                                    <div className="text-center">
-                                        {`${row.createdDate.split('T')[0]} ${row.createdDate.split('T')[1].split('.')[0]}`}
-                                    </div>
-                                ),
+                                render: (row) => <div className="text-center">{`${row.createdDate.split('T')[0]} ${row.createdDate.split('T')[1].split('.')[0]}`}</div>,
                             },
                             {
                                 accessor: 'activate',
@@ -483,17 +470,17 @@ const SendingMailTable = () => {
                                 textAlign: 'center',
                                 render: (row) => (
                                     <div className="flex items-center justify-center">
-                                        <input 
-                                            type="checkbox" 
-                                            className="h-4 w-4 cursor-pointer" 
-                                            checked={checkedMembers.some(member => member.memberId === row.memberId)}
+                                        <input
+                                            type="checkbox"
+                                            className="h-4 w-4 cursor-pointer"
+                                            checked={checkedMembers.some((member) => member.memberId === row.memberId)}
                                             onChange={() => {
-                                                if (checkedMembers.some(member => member.memberId === row.memberId)) {
-                                                    setCheckedMembers(checkedMembers.filter(member => member !== row));
+                                                if (checkedMembers.some((member) => member.memberId === row.memberId)) {
+                                                    setCheckedMembers(checkedMembers.filter((member) => member !== row));
                                                 } else {
                                                     setCheckedMembers([...checkedMembers, row]);
                                                 }
-                                            }} 
+                                            }}
                                         />
                                     </div>
                                 ),
@@ -512,10 +499,10 @@ const SendingMailTable = () => {
                                 else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
                                 else if (control === 'previous') setPage(page - 1);
                                 else if (control === 'next') setPage(page + 1);
-                            }
+                            },
                         })}
                     />
-                <div className="mb-4 flex items-center justify-end gap-2">
+                    <div className="mb-4 flex items-center justify-end gap-2">
                         <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={() => handleClickSendMail()}>
                             메일발송예약
                         </button>
@@ -524,15 +511,7 @@ const SendingMailTable = () => {
             </>
             <Transition appear show={modal} as={Fragment}>
                 <Dialog as="div" open={modal} onClose={() => handleCloseSendMail()}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
@@ -547,36 +526,38 @@ const SendingMailTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
-                                    <button
-                                        type="button"
-                                        onClick={() => handleCloseSendMail()}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                    >
-                                        <IconX />
-                                    </button>
+                                    <div className="flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleCloseSendMail()}
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                    </div>
                                     <form className="py-4 sm:py-6">
                                         {/* Form Groups */}
                                         <div className="mb-5">
                                             <label className="mb-2 flex flex-col sm:flex-row sm:items-center">
-                                                <span className="whitespace-nowrap w-full sm:w-32 mb-2 sm:mb-0">보낸 메일:</span>
-                                            <select className="form-select w-full flex-1" value={selectedEmail} onChange={handleChange}>
-                                                <option value={adminInfo?.email}>
-                                                    {adminInfo?.name} ({adminInfo?.email})
-                                                </option>
-                                                {adminInfos.map((admin, index) => (
-                                                    <option key={index} value={admin.email}>
-                                                        {admin.name} ({admin.email})
+                                                <span className="mb-2 w-full whitespace-nowrap sm:mb-0 sm:w-32">보낸 메일:</span>
+                                                <select className="form-select w-full flex-1" value={selectedEmail} onChange={handleChange}>
+                                                    <option value={adminInfo?.email}>
+                                                        {adminInfo?.name} ({adminInfo?.email})
                                                     </option>
-                                                ))}
-                                            </select>
+                                                    {adminInfos.map((admin, index) => (
+                                                        <option key={index} value={admin.email}>
+                                                            {admin.name} ({admin.email})
+                                                        </option>
+                                                    ))}
+                                                </select>
                                             </label>
                                         </div>
 
                                         <div className="mb-5">
                                             <label className="mb-2 flex flex-col sm:flex-row sm:items-center">
-                                                <span className="whitespace-nowrap w-full sm:w-32 mb-2 sm:mb-0">발송 폼:</span>
+                                                <span className="mb-2 w-full whitespace-nowrap sm:mb-0 sm:w-32">발송 폼:</span>
                                                 <select className="form-select w-full flex-1" onChange={handleTemplateChange}>
-                                                    {mailTemplates.map(template => (
+                                                    {mailTemplates.map((template) => (
                                                         <option key={template.mailTemplateId} value={template.mailTemplateId}>
                                                             {template.title}
                                                         </option>
@@ -587,19 +568,15 @@ const SendingMailTable = () => {
 
                                         <div className="mb-5">
                                             <label className="mb-2 flex flex-col sm:flex-row sm:items-center">
-                                                <span className="whitespace-nowrap w-full sm:w-32 mb-2 sm:mb-0">폼 제목:</span>
-                                                <textarea
-                                                    className="form-input w-full flex-1 h-[2.3rem]"
-                                                    value={selectedTemplate ? selectedTemplate.content : ""}
-                                                    readOnly
-                                                />
+                                                <span className="mb-2 w-full whitespace-nowrap sm:mb-0 sm:w-32">폼 제목:</span>
+                                                <textarea className="form-input h-[2.3rem] w-full flex-1" value={selectedTemplate ? selectedTemplate.content : ''} readOnly />
                                             </label>
                                         </div>
 
                                         <div className="mb-5">
                                             <label className="mb-2 flex flex-col sm:flex-row sm:items-start">
-                                                <span className="whitespace-nowrap w-full sm:w-32 mb-2 sm:mb-0">발송 타입:</span>
-                                                <div className="flex items-center flex-wrap">
+                                                <span className="mb-2 w-full whitespace-nowrap sm:mb-0 sm:w-32">발송 타입:</span>
+                                                <div className="flex flex-wrap items-center">
                                                     <label className="flex items-center">
                                                         <input type="radio" name="sendType" className="form-radio" />
                                                         <span className="ml-2">개별발송</span>
@@ -614,15 +591,15 @@ const SendingMailTable = () => {
 
                                         <div className="mb-5">
                                             <label className="mb-2 flex flex-col sm:flex-row sm:items-center">
-                                                <span className="whitespace-nowrap w-full sm:w-32 mb-2 sm:mb-0">발송 대상:</span>
+                                                <span className="mb-2 w-full whitespace-nowrap sm:mb-0 sm:w-32">발송 대상:</span>
                                                 <span>0명</span>
                                             </label>
                                         </div>
 
                                         <div className="mb-5">
                                             <label className="mb-2 flex flex-col sm:flex-row sm:items-center">
-                                                <span className="whitespace-nowrap w-full sm:w-32 mb-2 sm:mb-0">발송 일자:</span>
-                                                <div className="flex flex-col sm:flex-row gap-2 w-full sm:flex-1">
+                                                <span className="mb-2 w-full whitespace-nowrap sm:mb-0 sm:w-32">발송 일자:</span>
+                                                <div className="flex w-full flex-col gap-2 sm:flex-1 sm:flex-row">
                                                     <Flatpickr
                                                         value={selectedDate}
                                                         options={{
@@ -632,11 +609,11 @@ const SendingMailTable = () => {
                                                             defaultDate: new Date(),
                                                             locale: Korean,
                                                             disableMobile: true,
-                                                            onReady: function(selectedDates, dateStr, instance) {
-                                                                instance.monthElements.forEach(month => {
+                                                            onReady: function (selectedDates, dateStr, instance) {
+                                                                instance.monthElements.forEach((month) => {
                                                                     month.style.order = '2';
                                                                 });
-                                                                instance.yearElements.forEach(year => {
+                                                                instance.yearElements.forEach((year) => {
                                                                     year.style.order = '1';
                                                                 });
                                                             },
@@ -657,15 +634,15 @@ const SendingMailTable = () => {
 
                                         <div className="mb-5">
                                             <label className="mb-2 flex flex-col sm:flex-row sm:items-start">
-                                                <span className="whitespace-nowrap w-full sm:w-32 mb-2 sm:mb-0 sm:mt-2">첨부:</span>
-                                                <div className="flex-1 w-full">
-                                                    <div className="flex items-center gap-2 mb-2 flex-wrap sm:flex-nowrap">
+                                                <span className="mb-2 w-full whitespace-nowrap sm:mb-0 sm:mt-2 sm:w-32">첨부:</span>
+                                                <div className="w-full flex-1">
+                                                    <div className="mb-2 flex flex-wrap items-center gap-2 sm:flex-nowrap">
                                                         <input type="text" className="form-input flex-1" placeholder="파일 선택" readOnly />
-                                                        <div className="flex gap-2 w-full sm:w-auto">
-                                                            <button type="button" className="btn btn-success p-2 w-full sm:w-auto">
+                                                        <div className="flex w-full gap-2 sm:w-auto">
+                                                            <button type="button" className="btn btn-success w-full p-2 sm:w-auto">
                                                                 +
                                                             </button>
-                                                            <button type="button" className="btn btn-danger p-2 w-full sm:w-auto">
+                                                            <button type="button" className="btn btn-danger w-full p-2 sm:w-auto">
                                                                 -
                                                             </button>
                                                         </div>
@@ -675,11 +652,11 @@ const SendingMailTable = () => {
                                             </label>
                                         </div>
 
-                                        <div className="flex flex-col sm:flex-row justify-center gap-4 mt-8">
-                                            <button type="button" className="btn bg-primary text-white w-full sm:w-auto sm:min-w-[100px]">
+                                        <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
+                                            <button type="button" className="btn w-full bg-primary text-white sm:w-auto sm:min-w-[100px]">
                                                 발송
                                             </button>
-                                            <button type="button" className="btn bg-gray-400 text-white w-full sm:w-auto sm:min-w-[100px]" onClick={() => handleCloseSendMail()}>
+                                            <button type="button" className="btn w-full bg-gray-400 text-white sm:w-auto sm:min-w-[100px]" onClick={() => handleCloseSendMail()}>
                                                 닫기
                                             </button>
                                         </div>
@@ -697,11 +674,11 @@ const SendingMailTable = () => {
                     align-items: center !important;
                     gap: 8px !important;
                 }
-                
+
                 :global(.flatpickr-current-month .cur-month) {
                     order: 2 !important;
                 }
-                
+
                 :global(.flatpickr-current-month .numInputWrapper) {
                     order: 1 !important;
                 }
@@ -709,12 +686,12 @@ const SendingMailTable = () => {
                 .search-field-container {
                     @apply transition-all duration-300;
                 }
-                
+
                 .form-checkbox:checked {
                     background-color: #4361ee;
                     border-color: #4361ee;
                 }
-                
+
                 .form-checkbox:focus {
                     box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.3);
                 }

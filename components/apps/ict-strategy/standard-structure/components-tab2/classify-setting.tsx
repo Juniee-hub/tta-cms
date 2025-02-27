@@ -29,13 +29,13 @@ const DefaultCell = {
     lv: 0,
     name: '',
     displayOrder: 0,
-    isClassification: "N",
-    haveChildren: false
-}
+    isClassification: 'N',
+    haveChildren: false,
+};
 
 const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, modelId, onBack, techDivName }) => {
     const { getClassificationLevels, updateClassification } = useApiPortals();
-    
+
     const MAX_LEVELS = 7;
     const [classificationLevels, setClassificationLevels] = useState<ClassificationLevelsResponse[]>([]);
     const [classificationLevelsWithChildren, setClassificationLevelsWithChildren] = useState<ClassificationLevelsResponseWithChildren[]>([]);
@@ -73,7 +73,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     const getClassificationLevelsData = async () => {
         const request: getClassificationLevelsRequest = {
             modelId: modelId,
-        }
+        };
 
         try {
             const response = await getClassificationLevels(request);
@@ -82,34 +82,34 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
 
             const maxLevel = findMaxLevel(response);
             setTotalLevels(maxLevel);
-            
         } catch (error) {
             console.error(error);
         }
-    }
+    };
 
     const findMaxLevel = (response: ClassificationLevelsResponse[]) => {
         let maxLevel = 0;
-        response.forEach(item => {
+        response.forEach((item) => {
             if (item && item.lv > 0) {
                 maxLevel = Math.max(maxLevel, item.lv);
             }
         });
         return maxLevel;
-    }
+    };
 
     const handleUpdateClassification = async () => {
         // 하위 항목이 있는 경우 isClassification을 'N'으로 설정하고
         // 임시 ID를 null로 변경하는 함수
         const processItems = (items: ClassificationLevelsResponseWithChildren[]): any[] => {
-            return items.map(item => {
+            return items.map((item) => {
                 const processedItem = { ...item };
-                
+
                 // 임시 ID 체크 (Date.now()로 생성된 ID인 경우)
-                if (String(item.levelId).length === 13) { // Date.now()는 13자리 숫자
+                if (String(item.levelId).length === 13) {
+                    // Date.now()는 13자리 숫자
                     processedItem.levelId = null;
                 }
-                
+
                 // 상위 레벨 ID도 같은 방식으로 체크
                 if (String(item.upLevelId).length === 13) {
                     processedItem.upLevelId = null;
@@ -129,8 +129,8 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
 
         const request: updateClassificationRequest = {
             updateList: processedList,
-            deleteLevelList: deleteList
-        }
+            deleteLevelList: deleteList,
+        };
 
         try {
             const response = await updateClassification(request);
@@ -143,27 +143,25 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
         setClassificationLevelsWithChildren([]);
         setClassificationLevels([]);
         setSelectedCell(DefaultCell);
-    }
+    };
 
     const handleDeleteItem = (item: ClassificationLevelsResponseWithChildren) => {
         const collectDeleteIds = (item: ClassificationLevelsResponseWithChildren): number[] => {
             let ids = [item.levelId];
-            item.children.forEach(child => {
+            item.children.forEach((child) => {
                 ids = [...ids, ...collectDeleteIds(child)];
             });
             return ids;
         };
 
         const idsToDelete = collectDeleteIds(item);
-        setDeleteList(prev => [...prev, ...idsToDelete]);
+        setDeleteList((prev) => [...prev, ...idsToDelete]);
 
-        setClassificationLevels(prev => 
-            prev.filter(level => !idsToDelete.includes(level.levelId))
-        );
+        setClassificationLevels((prev) => prev.filter((level) => !idsToDelete.includes(level.levelId)));
 
-        setClassificationLevelsWithChildren(prev => {
+        setClassificationLevelsWithChildren((prev) => {
             const removeItem = (items: ClassificationLevelsResponseWithChildren[]): ClassificationLevelsResponseWithChildren[] => {
-                return items.filter(level => {
+                return items.filter((level) => {
                     if (level.levelId === item.levelId) return false;
                     level.children = removeItem(level.children);
                     return true;
@@ -180,12 +178,12 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     const buildHierarchy = (levels: ClassificationLevelsResponse[]) => {
         const levelMap = new Map<number, ClassificationLevelsResponseWithChildren>();
         const rootLevels: ClassificationLevelsResponseWithChildren[] = [];
-    
-        levels.forEach(level => {
+
+        levels.forEach((level) => {
             levelMap.set(level.levelId!, { ...level, children: [] });
         });
-    
-        levels.forEach(level => {
+
+        levels.forEach((level) => {
             if (level.upLevelId !== null) {
                 const parent = levelMap.get(level.upLevelId);
                 if (parent) {
@@ -199,16 +197,16 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
         console.log('rootLevels', rootLevels);
         setClassificationLevelsWithChildren(rootLevels);
     };
-    
+
     const toggleNode = (levelId: number) => {
         const newExpanded = new Set(expandedNodes);
-        
+
         if (newExpanded.has(levelId)) {
             // 닫을 때: 현재 노드와 모든 하위 노드를 제거
             const removeDescendants = (currentId: number) => {
                 newExpanded.delete(currentId);
-                const childNodes = classificationLevels.filter(item => item.upLevelId === currentId);
-                childNodes.forEach(child => {
+                const childNodes = classificationLevels.filter((item) => item.upLevelId === currentId);
+                childNodes.forEach((child) => {
                     removeDescendants(child.levelId);
                 });
             };
@@ -216,28 +214,28 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
         } else {
             // 열 때: 현재 노드만 추가하고 이전에 열려있던 하위 노드들은 모두 제거
             const removeAllDescendants = (currentId: number) => {
-                const descendants = classificationLevels.filter(item => {
+                const descendants = classificationLevels.filter((item) => {
                     let parent = item;
                     while (parent && parent.upLevelId !== null) {
                         if (parent.upLevelId === currentId) return true;
-                        const nextParent = classificationLevels.find(p => p.levelId === parent.upLevelId);
+                        const nextParent = classificationLevels.find((p) => p.levelId === parent.upLevelId);
                         if (!nextParent) break;
                         parent = nextParent;
                     }
                     return false;
                 });
-                descendants.forEach(desc => newExpanded.delete(desc.levelId));
+                descendants.forEach((desc) => newExpanded.delete(desc.levelId));
             };
-            
+
             removeAllDescendants(levelId);
             newExpanded.add(levelId);
         }
-        
+
         setExpandedNodes(newExpanded);
     };
 
     const handleCellClick = (item: ClassificationLevelsResponseWithChildren, level: number) => {
-        const hasChildren = classificationLevels.some(level => level.upLevelId === item.levelId);
+        const hasChildren = classificationLevels.some((level) => level.upLevelId === item.levelId);
         setSelectedCell({
             modelId: item.modelId,
             upLevelId: item.upLevelId ?? 0,
@@ -245,15 +243,15 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
             lv: item.lv,
             name: item.name,
             displayOrder: item.displayOrder,
-            isClassification: hasChildren ? "N" : "Y",
-            haveChildren: hasChildren
+            isClassification: hasChildren ? 'N' : 'Y',
+            haveChildren: hasChildren,
         });
         setIsModalOpen(true);
     };
 
     const handleAddLevel = () => {
         if (totalLevels < MAX_LEVELS) {
-            setTotalLevels(prev => prev + 1);
+            setTotalLevels((prev) => prev + 1);
         }
     };
 
@@ -266,33 +264,33 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
         if (selectedAddLevel === null) {
             return [];
         }
-        
+
         if (selectedAddLevel === 1) {
-            return [{'id': modelId, 'title': techDivName}];
+            return [{ id: modelId, title: techDivName }];
         } else {
             const previousLevel = selectedAddLevel - 1;
 
             // 이전 레벨에서 열려있는 항목만 필터링
             const getVisibleItems = (items: ClassificationLevelsResponseWithChildren[]): ClassificationLevelsResponseWithChildren[] => {
                 let visibleItems: ClassificationLevelsResponseWithChildren[] = [];
-                
-                items.forEach(item => {
+
+                items.forEach((item) => {
                     visibleItems.push(item);
                     if (expandedNodes.has(item.levelId) && item.children.length > 0) {
                         visibleItems = [...visibleItems, ...getVisibleItems(item.children)];
                     }
                 });
-                
+
                 return visibleItems;
             };
 
             const visibleItems = getVisibleItems(classificationLevelsWithChildren);
-            
+
             return visibleItems
-                .filter(item => item.lv === previousLevel)
-                .map(item => ({
+                .filter((item) => item.lv === previousLevel)
+                .map((item) => ({
                     id: item.levelId,
-                    title: item.name
+                    title: item.name,
                 }));
         }
     };
@@ -300,10 +298,10 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     useEffect(() => {
         if (selectedAddLevel === 1) {
             const lastdisplayOrder = classificationLevels
-                .filter(item => item.lv === 1)
+                .filter((item) => item.lv === 1)
                 .sort((a, b) => a.displayOrder - b.displayOrder)
                 .pop()?.displayOrder;
-            
+
             if (lastdisplayOrder) {
                 setLastDisplayOrder(lastdisplayOrder + 1);
             }
@@ -312,9 +310,9 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
 
     const handleRemoveLevel = (levelId: number) => {
         console.log('levelId', levelId);
-        setClassificationLevelsWithChildren(prevLevels => {
+        setClassificationLevelsWithChildren((prevLevels) => {
             const removeChildren = (levels: ClassificationLevelsResponseWithChildren[], id: number): ClassificationLevelsResponseWithChildren[] => {
-                return levels.filter(level => {
+                return levels.filter((level) => {
                     if (level.lv === id) {
                         return false;
                     }
@@ -324,7 +322,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
             };
             return removeChildren(prevLevels, levelId);
         });
-        setTotalLevels(prev => prev - 1);
+        setTotalLevels((prev) => prev - 1);
     };
 
     const addNewItem = async () => {
@@ -332,11 +330,11 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
             modelId: modelId,
             levelId: Date.now(),
             name: newItemName,
-            lv: selectedAddLevel?selectedAddLevel:1,
-            upLevelId: selectedAddLevel === 1 ? null : selectedParentId?selectedParentId:0,
+            lv: selectedAddLevel ? selectedAddLevel : 1,
+            upLevelId: selectedAddLevel === 1 ? null : selectedParentId ? selectedParentId : 0,
             children: [],
             displayOrder: lastDisplayOrder,
-            isClassification: 'N'
+            isClassification: 'N',
         };
 
         const newItemWithId: ClassificationLevelsResponse = {
@@ -344,9 +342,9 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
             levelId: newItem.levelId,
             name: newItem.name,
             lv: newItem.lv,
-            upLevelId: selectedAddLevel === 1 ? null : selectedParentId?selectedParentId:0,
+            upLevelId: selectedAddLevel === 1 ? null : selectedParentId ? selectedParentId : 0,
             displayOrder: newItem.displayOrder,
-            isClassification: "N" as "Y" | "N"
+            isClassification: 'N' as 'Y' | 'N',
         };
 
         const isValid = validateForm(ClassificationLevelsResponseSchema, newItem);
@@ -354,25 +352,25 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
 
         if (selectedAddLevel === 1) {
             // Level 1인 경우 최상위 레벨에 추가
-            setClassificationLevelsWithChildren(prev => [...prev, newItem]);
-            setClassificationLevels(prev => [...prev, newItemWithId]);
+            setClassificationLevelsWithChildren((prev) => [...prev, newItem]);
+            setClassificationLevels((prev) => [...prev, newItemWithId]);
         } else {
             // 상위 레벨의 children으로 추가
-            setClassificationLevels(prev => [...prev, newItemWithId]);
-            setClassificationLevelsWithChildren(prev => {
+            setClassificationLevels((prev) => [...prev, newItemWithId]);
+            setClassificationLevelsWithChildren((prev) => {
                 const addToChildren = (items: ClassificationLevelsResponseWithChildren[]): ClassificationLevelsResponseWithChildren[] => {
-                    return items.map(item => {
+                    return items.map((item) => {
                         if (item.levelId === selectedParentId) {
-                            setExpandedNodes(prev => new Set([...prev, item.levelId]));
+                            setExpandedNodes((prev) => new Set([...prev, item.levelId]));
                             return {
                                 ...item,
-                                children: [...item.children, newItem]
+                                children: [...item.children, newItem],
                             };
                         }
                         if (item.children.length > 0) {
                             return {
                                 ...item,
-                                children: addToChildren(item.children)
+                                children: addToChildren(item.children),
                             };
                         }
                         return item;
@@ -389,20 +387,20 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
     };
 
     const handleUpdateCell = () => {
-        setClassificationLevelsWithChildren(prev => {
+        setClassificationLevelsWithChildren((prev) => {
             const updateInChildren = (items: ClassificationLevelsResponseWithChildren[]): ClassificationLevelsResponseWithChildren[] => {
-                return items.map(item => {
+                return items.map((item) => {
                     if (item.levelId === selectedCell.levelId) {
                         return {
                             ...item,
                             name: selectedCell.name,
-                            isClassification: selectedCell.isClassification as "Y" | "N"
+                            isClassification: selectedCell.isClassification as 'Y' | 'N',
                         };
                     }
                     if (item.children.length > 0) {
                         return {
                             ...item,
-                            children: updateInChildren(item.children)
+                            children: updateInChildren(item.children),
                         };
                     }
                     return item;
@@ -411,12 +409,8 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
             return updateInChildren(prev);
         });
 
-        setClassificationLevels(prev => 
-            prev.map(item => 
-                item.levelId === selectedCell.levelId 
-                    ? { ...item, name: selectedCell.name, isClassification: selectedCell.isClassification as "Y" | "N" }
-                    : item
-            )
+        setClassificationLevels((prev) =>
+            prev.map((item) => (item.levelId === selectedCell.levelId ? { ...item, name: selectedCell.name, isClassification: selectedCell.isClassification as 'Y' | 'N' } : item))
         );
 
         setIsModalOpen(false);
@@ -446,7 +440,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
         moveItem(classificationLevelsWithChildren, item.levelId.toString()!);
         setClassificationLevelsWithChildren([...classificationLevelsWithChildren]);
     };
-    
+
     const moveItemDown = (item: ClassificationLevelsResponseWithChildren) => {
         const moveItem = (array: ClassificationLevelsResponseWithChildren[], itemId: string): boolean => {
             for (let i = 0; i < array.length; i++) {
@@ -469,7 +463,6 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
         moveItem(classificationLevelsWithChildren, item.levelId.toString()!);
         setClassificationLevelsWithChildren([...classificationLevelsWithChildren]);
     };
-    
 
     const renderTreeTable = () => {
         const renderRow = (item: ClassificationLevelsResponseWithChildren, level: number = 0, parentExpanded: boolean = true) => {
@@ -479,49 +472,28 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                 const currentRow = (
                     <tr key={item.levelId} className="border-b">
                         {Array.from({ length: totalLevels }, (_, index) => (
-                            <td 
-                                key={index} 
-                                className={`p-2 w-[${100/totalLevels}%] text-center ${index === level ? 'bg-gray-50' : ''}`}
-                            >
+                            <td key={index} className={`p-2 w-[${100 / totalLevels}%] text-center ${index === level ? 'bg-gray-50' : ''}`}>
                                 {index === level && (
-                                    <div className={`border-b flex items-center justify-center px-3 py-1 mx-2 rounded-full bg-white border ${isMoved ? 'bg-yellow-100' : ''}`}>
-                                            <div className="flex items-center">
-                                            <button
-                                                onClick={() => moveItemUp(item)}
-                                                className="ml-2 p-1 hover:bg-gray-100 rounded"
-                                                title="Move Up"
-                                            >
-                                                <IconArrowUp className="w-4 h-4" />
+                                    <div className={`mx-2 flex items-center justify-center rounded-full border border-b bg-white px-3 py-1 ${isMoved ? 'bg-yellow-100' : ''}`}>
+                                        <div className="flex items-center">
+                                            <button onClick={() => moveItemUp(item)} className="ml-2 rounded p-1 hover:bg-gray-100" title="Move Up">
+                                                <IconArrowUp className="h-4 w-4" />
                                             </button>
-                                            <button
-                                                onClick={() => moveItemDown(item)}
-                                                className="ml-2 p-1 hover:bg-gray-100 rounded"
-                                                title="Move Down"
-                                            >
-                                                <IconArrowDown className="w-4 h-4" />
+                                            <button onClick={() => moveItemDown(item)} className="ml-2 rounded p-1 hover:bg-gray-100" title="Move Down">
+                                                <IconArrowDown className="h-4 w-4" />
                                             </button>
                                         </div>
-                                        <div className="flex-1 px-2 py-1 cursor-pointer">
-                                            <span 
-                                                className="truncate cursor-pointer hover:bg-gray-200"
-                                                onClick={() => handleCellClick(item, level)}
-                                            >
+                                        <div className="flex-1 cursor-pointer px-2 py-1">
+                                            <span className="cursor-pointer truncate hover:bg-gray-200" onClick={() => handleCellClick(item, level)}>
                                                 {item.name}
                                             </span>
                                         </div>
                                         <div className="flex items-center">
-                                            <button
-                                                onClick={() => handleDeleteItem(item)}
-                                                className="ml-2 p-1 hover:bg-red-100 rounded text-red-500"
-                                                title="항목 삭제"
-                                            >
-                                                <IconX className="w-4 h-4" />
+                                            <button onClick={() => handleDeleteItem(item)} className="ml-2 rounded p-1 text-red-500 hover:bg-red-100" title="항목 삭제">
+                                                <IconX className="h-4 w-4" />
                                             </button>
                                             {item.children.length > 0 && (
-                                                <button
-                                                    onClick={() => toggleNode(item.levelId!)}
-                                                    className="ml-2 p-1 hover:bg-gray-100 rounded"
-                                                >
+                                                <button onClick={() => toggleNode(item.levelId!)} className="ml-2 rounded p-1 hover:bg-gray-100">
                                                     {expandedNodes.has(item.levelId!) ? <IconMinus /> : <IconPlus />}
                                                 </button>
                                             )}
@@ -532,45 +504,37 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                         ))}
                     </tr>
                 );
-    
+
                 rows.push(currentRow);
-    
+
                 if (expandedNodes.has(item.levelId!) && item.children.length > 0) {
-                    item.children.forEach(child => {
+                    item.children.forEach((child) => {
                         rows.push(...renderRow(child, level + 1, true));
                     });
                 }
             }
-    
+
             return rows;
         };
-    
+
         return (
             <div className="overflow-x-auto">
-                <div className="mb-4 flex justify-end items-center">
+                <div className="mb-4 flex items-center justify-end">
                     <div className="flex gap-2">
                         <button
                             onClick={handleAddLevel}
-                            className={`px-4 py-2 text-white rounded-md flex items-center ${
-                                totalLevels >= MAX_LEVELS 
-                                ? 'bg-blue-300 cursor-not-allowed' 
-                                : 'bg-blue-500 hover:bg-blue-600'
-                            }`}
+                            className={`flex items-center rounded-md px-4 py-2 text-white ${totalLevels >= MAX_LEVELS ? 'cursor-not-allowed bg-blue-300' : 'bg-blue-500 hover:bg-blue-600'}`}
                             disabled={totalLevels >= MAX_LEVELS}
                         >
-                            <IconPlus className="w-4 h-4 mr-1" />
+                            <IconPlus className="mr-1 h-4 w-4" />
                             레벨 추가 (현재: {totalLevels})
                         </button>
                         <button
                             onClick={() => handleRemoveLevel(totalLevels)}
-                            className={`px-4 py-2 text-white rounded-md flex items-center ${
-                                totalLevels <= 1 
-                                ? 'bg-red-300 cursor-not-allowed' 
-                                : 'bg-red-500 hover:bg-red-600'
-                            }`}
+                            className={`flex items-center rounded-md px-4 py-2 text-white ${totalLevels <= 1 ? 'cursor-not-allowed bg-red-300' : 'bg-red-500 hover:bg-red-600'}`}
                             disabled={totalLevels <= 1}
                         >
-                            <IconMinus className="w-4 h-4 mr-1" />
+                            <IconMinus className="mr-1 h-4 w-4" />
                             레벨 제거 (현재: {totalLevels})
                         </button>
                     </div>
@@ -579,30 +543,19 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                     <thead>
                         <tr className="bg-gray-100">
                             {Array.from({ length: totalLevels }, (_, index) => (
-                                <th 
-                                    key={index} 
-                                    className={`p-2 text-center border-b relative`}
-                                    style={{ width: `${100/totalLevels}%` }}
-                                >
+                                <th key={index} className={`relative border-b p-2 text-center`} style={{ width: `${100 / totalLevels}%` }}>
                                     Level {index + 1}
                                 </th>
                             ))}
                         </tr>
                     </thead>
                     <tbody>
-                        {classificationLevelsWithChildren.map(item => renderRow(item, 0, true))}
+                        {classificationLevelsWithChildren.map((item) => renderRow(item, 0, true))}
                         <tr>
                             {Array.from({ length: totalLevels }, (_, index) => (
-                                <td 
-                                    key={index} 
-                                    className="p-2 text-center"
-                                    style={{ width: `${100/totalLevels}%` }}
-                                >
-                                    <button
-                                        onClick={() => handleAddItem(index + 1)}
-                                        className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center mx-auto"
-                                    >
-                                        <IconPlus className="w-4 h-4 mr-1" />
+                                <td key={index} className="p-2 text-center" style={{ width: `${100 / totalLevels}%` }}>
+                                    <button onClick={() => handleAddItem(index + 1)} className="mx-auto flex items-center justify-center rounded-full bg-gray-100 px-3 py-1 text-sm hover:bg-gray-200">
+                                        <IconPlus className="mr-1 h-4 w-4" />
                                         항목 추가
                                     </button>
                                 </td>
@@ -619,33 +572,17 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
             {renderTreeTable()}
 
             <div className="mt-6 flex justify-center gap-4">
-                <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={handleUpdateClassification}
-                >
+                <button type="button" className="btn btn-primary" onClick={handleUpdateClassification}>
                     수정
                 </button>
-                <button
-                    type="button"
-                    className="btn btn-outline-primary"
-                    onClick={onBack}
-                >
+                <button type="button" className="btn btn-outline-primary" onClick={onBack}>
                     목록
                 </button>
             </div>
 
             <Transition appear show={isModalOpen} as={Fragment}>
                 <Dialog as="div" className="relative z-50" onClose={() => setIsModalOpen(false)}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0 bg-black bg-opacity-25" />
                     </Transition.Child>
 
@@ -661,33 +598,24 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <button
-                                        type="button"
-                                        onClick={() => setIsModalOpen(false)}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                    >
-                                        <IconX />
-                                    </button>
-                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        항목 수정 : {selectedCell.name}
+                                    <div className="flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsModalOpen(false)}
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
                                     </div>
+                                    <div className="mb-6 text-heading-md font-bold">항목 수정 : {selectedCell.name}</div>
                                     <div className="p-5 sm:p-8">
                                         <form>
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
-                                                <label className="w-24 shrink-0 sm:w-32">
-                                                    항목 이름
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    className="form-input"
-                                                    value={selectedCell.name}
-                                                    onChange={(e) => setSelectedCell({ ...selectedCell, name: e.target.value })}
-                                                />
+                                                <label className="w-24 shrink-0 sm:w-32">항목 이름</label>
+                                                <input type="text" className="form-input" value={selectedCell.name} onChange={(e) => setSelectedCell({ ...selectedCell, name: e.target.value })} />
                                             </div>
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
-                                                <label className="w-24 shrink-0 sm:w-32">
-                                                    분류 항목 여부
-                                                </label>
+                                                <label className="w-24 shrink-0 sm:w-32">분류 항목 여부</label>
                                                 <div>
                                                     <div className="flex gap-5">
                                                         <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
@@ -696,7 +624,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                                 name="classification"
                                                                 value="Y"
                                                                 checked={selectedCell.isClassification === 'Y'}
-                                                                onChange={(e) => setSelectedCell({ ...selectedCell, isClassification: e.target.value as "Y" | "N" })}
+                                                                onChange={(e) => setSelectedCell({ ...selectedCell, isClassification: e.target.value as 'Y' | 'N' })}
                                                                 className="mr-2"
                                                                 disabled={selectedCell.haveChildren}
                                                             />
@@ -708,31 +636,21 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                                 name="classification"
                                                                 value="N"
                                                                 checked={selectedCell.isClassification === 'N' || selectedCell.haveChildren}
-                                                                onChange={(e) => setSelectedCell({ ...selectedCell, isClassification: e.target.value as "Y" | "N" })}
+                                                                onChange={(e) => setSelectedCell({ ...selectedCell, isClassification: e.target.value as 'Y' | 'N' })}
                                                                 className="mr-2"
                                                                 disabled={selectedCell.haveChildren}
-                                                                />
+                                                            />
                                                             아니오
                                                         </label>
                                                     </div>
                                                 </div>
                                             </div>
-                                            {selectedCell.haveChildren ? (
-                                                <div className="text-red-500 text-sm text-center">* 하위 항목이 있는 경우는 분류 항목으로 설정될 수 없습니다.</div>
-                                            ) : null}
+                                            {selectedCell.haveChildren ? <div className="text-center text-sm text-red-500">* 하위 항목이 있는 경우는 분류 항목으로 설정될 수 없습니다.</div> : null}
                                             <div className="mt-8 flex justify-end gap-4">
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-primary"
-                                                    onClick={handleUpdateCell}
-                                                >
+                                                <button type="button" className="btn btn-primary" onClick={handleUpdateCell}>
                                                     수정
                                                 </button>
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-outline-danger"
-                                                    onClick={() => setIsModalOpen(false)}
-                                                >
+                                                <button type="button" className="btn btn-outline-danger" onClick={() => setIsModalOpen(false)}>
                                                     취소
                                                 </button>
                                             </div>
@@ -747,15 +665,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
 
             <Transition appear show={isAddItemModal} as={Fragment}>
                 <Dialog as="div" className="relative z-50" onClose={() => setIsAddItemModal(false)}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0 bg-black bg-opacity-25" />
                     </Transition.Child>
 
@@ -771,59 +681,58 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <button
-                                        type="button"
-                                        onClick={() => setIsAddItemModal(false)}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                    >
-                                        <IconX />
-                                    </button>
-                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                        Level {selectedAddLevel !== null ? selectedAddLevel : ''} 항목 추가
+                                    <div className="flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsAddItemModal(false)}
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
                                     </div>
+                                    <div className="mb-6 text-heading-md font-bold">Level {selectedAddLevel !== null ? selectedAddLevel : ''} 항목 추가</div>
                                     <div className="p-5 sm:p-8">
                                         <form>
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
                                                 <label htmlFor="parentLevel" className="w-24 shrink-0 sm:w-32">
                                                     상위 레벨
                                                 </label>
-                                                <div className='flex flex-col items-start w-full'>
-                                                <select 
-                                                    id="parentLevel" 
-                                                    className={`form-select ${errors.upLevelId?'border !border-red-500':""}`}
-                                                    value={selectedParentId ?? ''}
-                                                    onChange={(e) => setSelectedParentId(Number(e.target.value))}
-                                                >
-                                                    <option value="" hidden={true}>상위 레벨을 선택하세요</option>
-                                                    {getPreviousLevelItems().map((item) => (
-                                                        <option key={item.id} value={item.id}>
-                                                            {item.title}
+                                                <div className="flex w-full flex-col items-start">
+                                                    <select
+                                                        id="parentLevel"
+                                                        className={`form-select ${errors.upLevelId ? 'border !border-red-500' : ''}`}
+                                                        value={selectedParentId ?? ''}
+                                                        onChange={(e) => setSelectedParentId(Number(e.target.value))}
+                                                    >
+                                                        <option value="" hidden={true}>
+                                                            상위 레벨을 선택하세요
                                                         </option>
-                                                    ))}
-                                                </select>      
-                                                {errors.upLevelId && <span className="mt-1 text-sm justify-start text-red-500">{errors.upLevelId}</span>}
+                                                        {getPreviousLevelItems().map((item) => (
+                                                            <option key={item.id} value={item.id}>
+                                                                {item.title}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                    {errors.upLevelId && <span className="mt-1 justify-start text-sm text-red-500">{errors.upLevelId}</span>}
                                                 </div>
-
                                             </div>
 
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
                                                 <label className="w-24 shrink-0 sm:w-32">항목 이름</label>
-                                                <div className='flex flex-col items-start w-full'>
-                                                <input
-                                                    type="text"
-                                                    className={`form-input ${errors.name?'border !border-red-500':""}`}
-                                                    placeholder="새 항목 이름 입력"
-                                                    value={newItemName}
-                                                    onChange={(e) => setNewItemName(e.target.value)}
-                                                />
-                                                {errors.name && <span className="mt-1 text-sm justify-start text-red-500">{errors.name}</span>}
+                                                <div className="flex w-full flex-col items-start">
+                                                    <input
+                                                        type="text"
+                                                        className={`form-input ${errors.name ? 'border !border-red-500' : ''}`}
+                                                        placeholder="새 항목 이름 입력"
+                                                        value={newItemName}
+                                                        onChange={(e) => setNewItemName(e.target.value)}
+                                                    />
+                                                    {errors.name && <span className="mt-1 justify-start text-sm text-red-500">{errors.name}</span>}
                                                 </div>
                                             </div>
 
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-5">
-                                                <label className="w-24 shrink-0 sm:w-32">
-                                                    분류 항목 여부
-                                                </label>
+                                                <label className="w-24 shrink-0 sm:w-32">분류 항목 여부</label>
                                                 <div>
                                                     <div className="flex gap-5">
                                                         <label className={`flex items-center ${selectedCell.haveChildren ? 'opacity-50' : ''}`}>
@@ -832,7 +741,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                                 name="classification"
                                                                 value="Y"
                                                                 checked={newItemIsClassification === 'Y'}
-                                                                onChange={(e) => setNewItemIsClassification(e.target.value as "Y" | "N")}
+                                                                onChange={(e) => setNewItemIsClassification(e.target.value as 'Y' | 'N')}
                                                                 className="mr-2"
                                                             />
                                                             예
@@ -843,9 +752,9 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                                 name="classification"
                                                                 value="N"
                                                                 checked={newItemIsClassification === 'N'}
-                                                                onChange={(e) => setNewItemIsClassification(e.target.value as "Y" | "N")}
+                                                                onChange={(e) => setNewItemIsClassification(e.target.value as 'Y' | 'N')}
                                                                 className="mr-2"
-                                                                />
+                                                            />
                                                             아니오
                                                         </label>
                                                     </div>
@@ -853,18 +762,10 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                             </div>
 
                                             <div className="mt-8 flex justify-end gap-4">
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-primary"
-                                                    onClick={addNewItem}
-                                                >
+                                                <button type="button" className="btn btn-primary" onClick={addNewItem}>
                                                     저장
                                                 </button>
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-outline-danger"
-                                                    onClick={() => setIsAddItemModal(false)}
-                                                >
+                                                <button type="button" className="btn btn-outline-danger" onClick={() => setIsAddItemModal(false)}>
                                                     취소
                                                 </button>
                                             </div>
@@ -881,4 +782,3 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
 };
 
 export default HierarchyLevels;
-

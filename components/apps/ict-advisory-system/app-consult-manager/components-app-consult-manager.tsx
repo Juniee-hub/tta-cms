@@ -1059,13 +1059,15 @@ const AppConsultManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-2xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <button
-                                        type="button"
-                                        onClick={() => setModal(false)}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                    >
-                                        <IconX />
-                                    </button>
+                                    <div className="flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => setModal(false)}
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                    </div>
                                     <TabGroup className="panel">
                                         <div className="overflow-x-auto">
                                             <TabList className="mt-3 flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
@@ -1382,7 +1384,7 @@ const AppConsultManagerListTable = () => {
                                                                     >
                                                                         <Dialog.Panel
                                                                             as="div"
-                                                                            className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark md:px-10 lg:px-36"
+                                                                            className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark"
                                                                         >
                                                                             <div className="p-4 sm:p-6">
                                                                                 {rejectType === 0 ? (
@@ -1895,13 +1897,15 @@ const AppConsultManagerListTable = () => {
                                                                                 as="div"
                                                                                 className="panel my-8 w-full max-w-xl overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark"
                                                                             >
-                                                                                <button
-                                                                                    type="button"
-                                                                                    onClick={() => handleCloseCreateSchedule()}
-                                                                                    className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                                                                >
-                                                                                    <IconX />
-                                                                                </button>
+                                                                                <div className="flex justify-end">
+                                                                                    <button
+                                                                                        type="button"
+                                                                                        onClick={() => handleCloseCreateSchedule()}
+                                                                                        className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                                                                    >
+                                                                                        <IconX />
+                                                                                    </button>
+                                                                                </div>
                                                                                 <form className="py-10">
                                                                                     <>
                                                                                         <div className="space-y-4 p-4">
@@ -2124,16 +2128,18 @@ const AppConsultManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            handleSelectCancelExpert();
-                                        }}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                    >
-                                        <IconX />
-                                    </button>
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                    <div className="flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                handleSelectCancelExpert();
+                                            }}
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                    </div>
                                     <>
                                         <div className="space-y-6 py-10">
                                             <div>
@@ -2366,7 +2372,7 @@ const AppConsultManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark md:px-10 lg:px-36">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <div className="p-4 sm:p-6">
                                         <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 조회</h1>
                                         <textarea

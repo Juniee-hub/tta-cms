@@ -36,36 +36,31 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI, modelId }: AIUPdateTablelogP
         } catch (error) {
             console.error('Failed to get org list:', error);
         }
-    }
+    };
 
     const fetchUpdateList = async () => {
-        
         const request: GetAiNavigatorRequest = {
             modelId: modelId,
-            stdOrg: strOrg
-        }
+            stdOrg: strOrg,
+        };
 
         try {
             const response = await getAiNavigator(request);
             setUpdateList(response.updatedList);
             setCurrentList(response.currList);
-            const maxLvValues = Math.max(...response.currList.map(item => 
-                Math.max(...item.levelInfos.map(levelInfo => levelInfo.lv))
-            ));
+            const maxLvValues = Math.max(...response.currList.map((item) => Math.max(...item.levelInfos.map((levelInfo) => levelInfo.lv))));
             setMaxLvValues(maxLvValues);
-
         } catch (error) {
             console.error('Failed to get update list:', error);
         }
-    }
+    };
 
-    
     useEffect(() => {
         getOrgList();
     }, []);
-    
+
     useEffect(() => {
-        if (modelId && strOrg) {    
+        if (modelId && strOrg) {
             fetchUpdateList();
         }
     }, [modelId, strOrg]);
@@ -97,20 +92,22 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI, modelId }: AIUPdateTablelogP
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-auto overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowTaleAI(false)}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                    >
-                                        <IconX />
-                                    </button>
+                                    <div className="flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowTaleAI(false)}
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                    </div>
                                     <div className="space-y-8">
                                         <h1 className="text-center text-2xl font-bold">AI 업데이트</h1>
                                         <div className="flex items-center space-x-4">
                                             <h3 className="text-lg font-semibold">표준화기구</h3>
                                             <select
                                                 id="orgList"
-                                                className="p-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                                className="rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-500 dark:focus:ring-blue-500"
                                                 onChange={(e) => setStrOrg(e.target.value)}
                                             >
                                                 {orgList.map((org, index) => (
@@ -127,12 +124,12 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI, modelId }: AIUPdateTablelogP
                                                 <table className="w-full table-fixed border-collapse">
                                                     <thead>
                                                         <tr className="bg-gray-100">
-                                                            <th className="text-nowrap border p-2 w-[5%]">
+                                                            <th className="w-[5%] text-nowrap border p-2">
                                                                 <Tippy content="번호">
                                                                     <div className="truncate">번호</div>
                                                                 </Tippy>
                                                             </th>
-                                                            <th className="text-nowrap border p-2 w-[10%]">
+                                                            <th className="w-[10%] text-nowrap border p-2">
                                                                 <Tippy content="표준화기구">
                                                                     <div className="truncate">표준화기구</div>
                                                                 </Tippy>
@@ -152,17 +149,17 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI, modelId }: AIUPdateTablelogP
                                                                     <div className="truncate">주요내용</div>
                                                                 </Tippy>
                                                             </th>
-                                                            <th className="text-nowrap border p-2 w-[10%]">
+                                                            <th className="w-[10%] text-nowrap border p-2">
                                                                 <Tippy content="표준URL">
                                                                     <div className="truncate">표준URL</div>
                                                                 </Tippy>
                                                             </th>
-                                                            <th className="text-nowrap border p-2 w-[10%]">
+                                                            <th className="w-[10%] text-nowrap border p-2">
                                                                 <Tippy content="채택연도">
                                                                     <div className="truncate">채택연도</div>
                                                                 </Tippy>
                                                             </th>
-                                                            <th className="text-nowrap border p-2 w-[10%]">
+                                                            <th className="w-[10%] text-nowrap border p-2">
                                                                 <Tippy content="신규/수정">
                                                                     <div className="truncate">신규/수정</div>
                                                                 </Tippy>
@@ -178,13 +175,12 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI, modelId }: AIUPdateTablelogP
                                                                         <div className="truncate">{item.rowNum}</div>
                                                                     </Tippy>
                                                                 </td>
-                                                                <td className="text-nowrap border p-2 text-center" style={{backgroundColor: item.flag === '신규' ? '#fff9c2' : '#e5eef7'}}>
+                                                                <td className="text-nowrap border p-2 text-center" style={{ backgroundColor: item.flag === '신규' ? '#fff9c2' : '#e5eef7' }}>
                                                                     <Tippy content={item.stdOrg}>
                                                                         <div className="truncate">{item.stdOrg}</div>
                                                                     </Tippy>
-
                                                                 </td>
-                                                                <td className="text-nowrap border p-2 text-center" style={{backgroundColor: item.flag === '신규' ? '#fff9c2' : '#e5eef7'}}>
+                                                                <td className="text-nowrap border p-2 text-center" style={{ backgroundColor: item.flag === '신규' ? '#fff9c2' : '#e5eef7' }}>
                                                                     <Tippy content={item.stdNum}>
                                                                         <div className="truncate">{item.stdNum}</div>
                                                                     </Tippy>
@@ -209,7 +205,7 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI, modelId }: AIUPdateTablelogP
                                                                         <div className="truncate">{item.acceptedYear}</div>
                                                                     </Tippy>
                                                                 </td>
-                                                                <td className="text-nowrap border p-2 text-center" style={{backgroundColor: item.flag === '신규' ? '#fff9c2' : '#e5eef7'}}>
+                                                                <td className="text-nowrap border p-2 text-center" style={{ backgroundColor: item.flag === '신규' ? '#fff9c2' : '#e5eef7' }}>
                                                                     <Tippy content={item.flag}>
                                                                         <div className="truncate">{item.flag}</div>
                                                                     </Tippy>
@@ -227,12 +223,12 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI, modelId }: AIUPdateTablelogP
                                                 <table className="w-full table-fixed border-collapse">
                                                     <thead>
                                                         <tr className="bg-gray-100">
-                                                            <th className="text-nowrap border p-2 w-[5%]">
+                                                            <th className="w-[5%] text-nowrap border p-2">
                                                                 <Tippy content="번호">
                                                                     <div className="truncate">번호</div>
                                                                 </Tippy>
                                                             </th>
-                                                            {Array.from({ length: maxLvValues-1 }, (_, index) => (
+                                                            {Array.from({ length: maxLvValues - 1 }, (_, index) => (
                                                                 <th key={index} className="text-nowrap border p-2">
                                                                     <Tippy content={`분류${index + 1}`}>
                                                                         <div className="truncate">분류{index + 1}</div>
@@ -269,12 +265,12 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI, modelId }: AIUPdateTablelogP
                                                                     <div className="truncate">표준URL</div>
                                                                 </Tippy>
                                                             </th>
-                                                            <th className="text-nowrap border p-2 w-[10%]">
+                                                            <th className="w-[10%] text-nowrap border p-2">
                                                                 <Tippy content="채택연도">
                                                                     <div className="truncate">채택연도</div>
                                                                 </Tippy>
                                                             </th>
-                                                            <th className="text-nowrap border p-2 w-[10%]">
+                                                            <th className="w-[10%] text-nowrap border p-2">
                                                                 <Tippy content="응합서비스">
                                                                     <div className="truncate">응합서비스</div>
                                                                 </Tippy>
@@ -289,7 +285,7 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI, modelId }: AIUPdateTablelogP
                                                                         <div className="truncate">{item.rowNum}</div>
                                                                     </Tippy>
                                                                 </td>
-                                                                {Array.from({ length: maxLvValues-1 }, (_, index) => (
+                                                                {Array.from({ length: maxLvValues - 1 }, (_, index) => (
                                                                     <td key={index} className="text-nowrap border p-2 text-center">
                                                                         <Tippy content={item.levelInfos[index]?.name}>
                                                                             <div className="truncate">{item.levelInfos[index]?.name}</div>
@@ -297,8 +293,8 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI, modelId }: AIUPdateTablelogP
                                                                     </td>
                                                                 ))}
                                                                 <td className="text-nowrap border p-2 text-center">
-                                                                    <Tippy content={item.levelInfos[maxLvValues-1]?.name}>
-                                                                        <div className="truncate">{item.levelInfos[maxLvValues-1]?.name}</div>
+                                                                    <Tippy content={item.levelInfos[maxLvValues - 1]?.name}>
+                                                                        <div className="truncate">{item.levelInfos[maxLvValues - 1]?.name}</div>
                                                                     </Tippy>
                                                                 </td>
                                                                 <td className="text-nowrap border p-2 text-center">

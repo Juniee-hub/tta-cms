@@ -925,13 +925,15 @@ const AppConsultResultManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-2xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <button
-                                        type="button"
-                                        onClick={() => handleCloseAppDetail()}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                    >
-                                        <IconX />
-                                    </button>
+                                    <div className="flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleCloseAppDetail()}
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                    </div>
                                     <TabGroup className="panel mt-10">
                                         <div className="overflow-x-auto">
                                             <TabList className="mt-3 flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
@@ -1439,15 +1441,17 @@ const AppConsultResultManagerListTable = () => {
                                                                 >
                                                                     <Dialog.Panel
                                                                         as="div"
-                                                                        className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-8 text-black dark:text-white-dark md:px-10 lg:px-20"
+                                                                        className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark"
                                                                     >
-                                                                        <button
-                                                                            type="button"
-                                                                            onClick={() => handleCloseSurvey()}
-                                                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                                                        >
-                                                                            <IconX />
-                                                                        </button>
+                                                                        <div className="flex justify-end">
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() => handleCloseSurvey()}
+                                                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                                                            >
+                                                                                <IconX />
+                                                                            </button>
+                                                                        </div>
                                                                         <>
                                                                             <div className="mt-6 border bg-white p-6 ">
                                                                                 <div>
@@ -1649,15 +1653,17 @@ const AppConsultResultManagerListTable = () => {
                                                                 >
                                                                     <Dialog.Panel
                                                                         as="div"
-                                                                        className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-8 text-black dark:text-white-dark md:px-10 lg:px-20"
+                                                                        className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark"
                                                                     >
-                                                                        <button
-                                                                            type="button"
-                                                                            onClick={() => setModal2(false)}
-                                                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                                                        >
-                                                                            <IconX />
-                                                                        </button>
+                                                                        <div className="flex justify-end">
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() => setModal2(false)}
+                                                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                                                            >
+                                                                                <IconX />
+                                                                            </button>
+                                                                        </div>
                                                                         <>
                                                                             <h1 className="mt-6 py-6 text-center text-2xl font-bold">담당관리자 변경 이력</h1>
                                                                             <DataTable<GetCnsutChangeManagerResponse>

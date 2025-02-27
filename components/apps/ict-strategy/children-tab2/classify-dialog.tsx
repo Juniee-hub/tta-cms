@@ -115,13 +115,15 @@ const ClassifyDialog: React.FC<ClassifyDialogProps> = ({ openCalssify, setOpenCa
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-full max-w-7xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <button
-                                        type="button"
-                                        onClick={() => setOpenCalssify(false)}
-                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                    >
-                                        <IconX />
-                                    </button>
+                                    <div className="flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => setOpenCalssify(false)}
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                    </div>
                                     {showTableAI && <h1 className="mt-6 text-center text-2xl font-bold">AI 업데이트 미리보기</h1>}
                                     <div className="">
                                         <div className="p-4">
@@ -273,13 +275,15 @@ const ClassifyDialog: React.FC<ClassifyDialogProps> = ({ openCalssify, setOpenCa
                     <div className="fixed inset-0 z-[999] overflow-y-auto">
                         <div className="flex min-h-screen items-center justify-center px-4">
                             <Dialog.Panel className="panel w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsAddBoxModal(false)}
-                                    className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                >
-                                    <IconX />
-                                </button>
+                                <div className="flex justify-end">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsAddBoxModal(false)}
+                                        className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                    >
+                                        <IconX />
+                                    </button>
+                                </div>
                                 <div className="bg-[#fbfbfb] py-3 text-lg font-medium dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">{selectedLevel}에 새로운 상자 추가</div>
                                 <div className="">
                                     <div className="mb-5">

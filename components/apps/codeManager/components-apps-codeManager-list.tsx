@@ -458,13 +458,15 @@ const CodeManagerListTable = () => {
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-10 text-black dark:text-white-dark">
                                         <div>
-                                            <button
-                                                type="button"
-                                                onClick={() => setModal2(false)}
-                                                className="absolute top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
+                                            <div className="flex justify-end">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setModal2(false)}
+                                                    className="absolute top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                                >
+                                                    <IconX />
+                                                </button>
+                                            </div>
                                             <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                                                 <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
                                                     {/* Dropdown */}
