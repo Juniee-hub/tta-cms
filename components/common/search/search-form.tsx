@@ -13,7 +13,7 @@ const SearchFilter = ({ onSearch, onReset, initialFilters, children }: SearchFil
 
     return (
         <div className="mb-4 flex flex-wrap gap-4">
-            <button type="button" className={`tta-btn tta-btn--md ${showFilters ? 'tta-btn-open' : 'tta-btn-primary'}`} onClick={() => setShowFilters(!showFilters)}>
+            <button type="button" className={`tta-btn tta-btn--md ${showFilters ? 'tta-btn-open' : 'tta-btn-secondary'}`} onClick={() => setShowFilters(!showFilters)}>
                 <IconFilter />
                 {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
             </button>

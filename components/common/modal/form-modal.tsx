@@ -28,10 +28,12 @@ const FormModal = ({ isOpen, onClose, children, title }: FormModalProps) => {
                             leaveTo="opacity-0 scale-95"
                         >
                             <Dialog.Panel as="div" className="panel my-8 w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                <button type="button" onClick={onClose} className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                    <IconX />
-                                </button>
-                                {title && <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">{title}</div>}
+                                <div className="flex justify-end">
+                                    <button type="button" onClick={onClose} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
+                                        <IconX />
+                                    </button>
+                                </div>
+                                {title && <div className="mb-6 text-heading-md font-bold">{title}</div>}
                                 <div className="">{children}</div>
                             </Dialog.Panel>
                         </Transition.Child>

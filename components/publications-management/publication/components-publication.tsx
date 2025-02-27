@@ -453,7 +453,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <div className="flex items-center justify-between bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 rtl:pr-5">
                                         <div>{editmode ? `${titleModal} 상세` : `${titleModal} 등록`}</div>
                                         <button type="button" onClick={() => handleCloseModal()} className="text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 ltr:mr-5 rtl:ml-5">

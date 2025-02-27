@@ -831,19 +831,19 @@ const SurveyManager = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                handleCancelSurvey();
-                                            }}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                            {isEdit ? '설문조사 상세' : '설문조사 등록'}
+                                    <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    handleCancelSurvey();
+                                                }}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
                                         </div>
+                                        <div className="mb-6 text-heading-md font-bold">{isEdit ? '설문조사 상세' : '설문조사 등록'}</div>
                                         <div className="">
                                             <form>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
@@ -972,14 +972,16 @@ const SurveyManager = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => {setViewer(false), setErrors({})}}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
+                                    <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => setViewer(false)}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
                                         <div className="py-4 text-center text-2xl font-bold ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">2024년도 로드맵/전략맵 설문조사</div>
                                         <div className="flex flex-col h-[calc(100vh-200px)]">
                                             <div className="flex-1 overflow-y-auto p-5">
@@ -1308,14 +1310,16 @@ const SurveyManager = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => setSurveyPreviewModal(false)}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
+                                    <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => setSurveyPreviewModal(false)}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
                                         <div className="py-4 text-center text-2xl font-bold ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">미리보기</div>
                                         <div className="flex h-[calc(100vh-200px)] flex-col">
                                             <div className="flex-1 overflow-y-auto p-5">

@@ -829,10 +829,7 @@ const EnterpriseListTable = () => {
                                         leaveFrom="opacity-100 scale-100"
                                         leaveTo="opacity-0 scale-95"
                                     >
-                                        <Dialog.Panel
-                                            as="div"
-                                            className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark md:px-10 lg:px-36"
-                                        >
+                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                             <div className="p-4 sm:p-6">
                                                 <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 입력</h1>
                                                 <textarea

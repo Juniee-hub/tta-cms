@@ -273,13 +273,11 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={handleCloseModal}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
+                                        <div className="flex justify-end">
+                                            <button type="button" onClick={handleCloseModal} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
+                                                <IconX />
+                                            </button>
+                                        </div>
 
                                         <div className="">
                                             {/* <FormField.Select

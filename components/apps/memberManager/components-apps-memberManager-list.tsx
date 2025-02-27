@@ -277,7 +277,7 @@ const MemberManagerListTable = () => {
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     {/* Section 1 */}
-                                    <div className="mb-6">
+                                    <div className="mb-6 text-heading-md font-bold">
                                         <h2 className="mb-4 text-lg font-semibold">TTA 통합회원정보</h2>
                                         <div className="grid grid-cols-8 gap-4 rounded bg-[#dde7ee] p-6">
                                             <label className="flex items-center">회원ID</label>
@@ -313,7 +313,7 @@ const MemberManagerListTable = () => {
                                     </div>
 
                                     {/* Section 2 */}
-                                    <div className="mb-6">
+                                    <div className="mb-6 text-heading-md font-bold">
                                         <h2 className="mb-4 text-lg font-semibold">표준화 포탈 회원정보</h2>
                                         <div className="grid grid-cols-8 gap-4 rounded bg-[#dde7ee] p-6">
                                             <label className="flex items-center">연락처</label>

@@ -82,23 +82,23 @@
         @apply h-8 text-label-sm;
     }
     .tta-btn-primary {
-        @apply border-tta-bg/primary bg-tta-bg/primary text-white hover:bg-tta-bg/primary-hover focus:bg-tta-bg/primary-focus;
+        @apply border-tta-bg/primary bg-tta-bg/primary text-white hover:bg-tta-bg/primary-hover focus-visible:bg-tta-bg/primary-focus;
     }
 
     .tta-btn-secondary {
-        @apply border-tta-bg/secondary bg-tta-bg/secondary text-tta-text/primary hover:bg-tta-bg/secondary-hover focus:bg-tta-bg/secondary-focus;
+        @apply border-tta-bg/secondary bg-tta-bg/secondary text-tta-text/primary hover:bg-tta-bg/secondary-hover focus-visible:bg-tta-bg/secondary-focus;
     }
 
     .tta-btn-tertiary {
-        @apply border-tta-color/border bg-tta-bg/tertiary text-tta-text/tertiary hover:bg-tta-bg/tertiary-hover focus:bg-tta-bg/tertiary-focus;
+        @apply border-tta-color/border bg-tta-bg/tertiary text-tta-text/tertiary hover:bg-tta-bg/tertiary-hover focus-visible:bg-tta-bg/tertiary-focus;
     }
 
     .tta-btn-delete {
-        @apply border-tta-bg/delete bg-tta-bg/delete text-white hover:bg-tta-bg/delete-hover focus:bg-tta-bg/delete-focus;
+        @apply border-tta-bg/delete bg-tta-bg/delete text-white hover:bg-tta-bg/delete-hover focus-visible:bg-tta-bg/delete-focus;
     }
 
     .tta-btn-open {
-        @apply border-tta-color/border-open-fill bg-tta-bg/open text-tta-text/primary hover:bg-tta-bg/open-hover focus:bg-tta-bg/open-focus;
+        @apply border-tta-color/border-open-fill bg-tta-bg/open text-tta-text/primary hover:bg-tta-bg/open-hover focus-visible:bg-tta-bg/open-focus;
     }
 
     /* input, select */
