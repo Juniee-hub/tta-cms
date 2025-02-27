@@ -465,7 +465,7 @@ const ExpertListTable = () => {
                         <div className="mb-4 flex items-center justify-end gap-2">
                             <button
                                 type="button"
-                                className={`btn text-nowrap text-white ${notApproveFlag ? 'btn-primary' : 'bg-gray-400'}`}
+                                className={`tta-btn tta-btn--md tta-btn-secondary`}
                                 onClick={() => {
                                     setNotApproveFlag(notApproveFlag === null ? 'Y' : null);
                                     setPage(1);
@@ -473,7 +473,7 @@ const ExpertListTable = () => {
                             >
                                 {notApproveFlag === null ? '미승인 전문가만 보기' : '미승인 전문가만 보기 해제'}
                             </button>
-                            <button type="button" className="btn btn-success text-nowrap text-white" onClick={handleDownload}>
+                            <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={handleDownload}>
                                 다운로드
                             </button>
                         </div>
