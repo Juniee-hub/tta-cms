@@ -411,7 +411,8 @@
     }
 
     .btn-gradient {
-        @apply bg-gradient-to-r from-[#EF1262] to-[#4361EE] text-white hover:from-[#4361EE] hover:to-[#EF1262];
+        @apply bg-gradient-to-r from-[#0070D7] to-[#002B53] text-white hover:from-[#002B53] hover:to-[#0070D7];
+        /* @apply bg-gradient-to-r from-[#EF1262] to-[#4361EE] text-white hover:from-[#4361EE] hover:to-[#EF1262]; */
     }
 
     /* Badge */
