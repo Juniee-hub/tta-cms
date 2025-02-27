@@ -245,7 +245,7 @@ const TopManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                     <div className="flex items-center justify-center py-12 dark:bg-[#121c2c]">
                                         <h5 className="text-center text-lg font-bold">TTA 직원 검색 모달</h5>
                                     </div>
@@ -321,7 +321,7 @@ const TopManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                     <div className="flex items-center justify-center py-12 dark:bg-[#121c2c]">
                                         <h5 className="text-center text-lg font-bold">최고관리자 변경확인</h5>
                                     </div>

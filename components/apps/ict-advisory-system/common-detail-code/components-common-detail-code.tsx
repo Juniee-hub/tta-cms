@@ -183,7 +183,7 @@ const CommonDetailCodeListTable = () => {
                             <div className="flex">
                                 <input type="text" className="form-input rounded-md" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-                                <button type="button" className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md">
+                                <button type="button" className="btn btn-outline-primary text-nowrap rounded-md bg-blue-500 text-white">
                                     검색
                                 </button>
                             </div>
@@ -200,12 +200,12 @@ const CommonDetailCodeListTable = () => {
                             {
                                 accessor: 'number',
                                 title: '번호',
-                                 // sortable: true,
+                                // sortable: true,
                             },
                             {
                                 accessor: 'codeId',
                                 title: '코드ID',
-                                 // sortable: true,
+                                // sortable: true,
                                 render: (row) => (
                                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
                                         {row.codeId as ReactNode}
@@ -215,17 +215,17 @@ const CommonDetailCodeListTable = () => {
                             {
                                 accessor: 'upCode',
                                 title: '상세코드',
-                                 // sortable: true,
+                                // sortable: true,
                             },
                             {
                                 accessor: 'codeName',
                                 title: '코드이름',
-                                 // sortable: true,
+                                // sortable: true,
                             },
                             {
                                 accessor: 'isActive',
                                 title: '사용여부',
-                                 // sortable: true,
+                                // sortable: true,
                             },
                         ]}
                         highlightOnHover
@@ -271,7 +271,7 @@ const CommonDetailCodeListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                         <button
                                             type="button"
                                             onClick={() => setModal(false)}

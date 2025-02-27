@@ -275,7 +275,7 @@ const MemberManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     {/* Section 1 */}
                                     <div className="mb-6">
                                         <h2 className="mb-4 text-lg font-semibold">TTA 통합회원정보</h2>
@@ -437,7 +437,6 @@ const MemberManagerListTable = () => {
 
             {/* 저장 확인 모달 */}
             <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleRegisterAuditLog} type="save" />
-
         </div>
     );
 };

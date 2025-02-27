@@ -115,7 +115,7 @@ const ComponentsAnnouncementsList = () => {
         });
         // console.log('response api get update data levels', response);
     };
-    
+
     const handleGetBoard = async () => {
         const response = await postGetBoard({
             boardId: 2,
@@ -183,11 +183,11 @@ const ComponentsAnnouncementsList = () => {
             console.error('Error fetching notice site show:', error);
         }
     };
-    
+
     const openAddPublication = () => {
         setAddContactModal(!addContactModal);
     };
-    
+
     const onUpdateNoticeSite = async () => {
         setModalCheck(false);
         if (noticeSiteDetail) {
@@ -249,14 +249,14 @@ const ComponentsAnnouncementsList = () => {
         {
             accessor: 'showFlagId',
             title: '순번',
-             // sortable: true,
+            // sortable: true,
             // hidden: hideCols.includes('turn'),
             textAlign: 'center',
         },
         {
             accessor: 'siteNameEng',
             title: '사이트명',
-             // sortable: true,
+            // sortable: true,
             textAlign: 'center',
             render: (row: NoticeSiteShow) => {
                 const matchingRow = rowData.find((item) => item.title === row.siteNameEng);
@@ -273,30 +273,26 @@ const ComponentsAnnouncementsList = () => {
         {
             accessor: 'showFlag',
             title: '표출여부',
-             // sortable: true,
+            // sortable: true,
             textAlign: 'center',
             // hidden: hideCols.includes('activate'),
         },
         {
             accessor: 'detail',
             title: '상세',
-             // sortable: true,
+            // sortable: true,
             textAlign: 'center',
             render: (row: NoticeSiteShow) => (
                 <div className="flex justify-center">
-                    <UpdateFormButton
-                        text="상세"
-                        className="btn btn-success"
-                        onClick={() => handleTitleClick(row.showFlagId)}
-                    />
+                    <UpdateFormButton text="상세" className="btn btn-success" onClick={() => handleTitleClick(row.showFlagId)} />
                 </div>
             ),
         },
-    ] as DataTableColumn<NoticeSiteShow>[]
+    ] as DataTableColumn<NoticeSiteShow>[];
 
     return (
         <div className="mt-6">
-            <DataTableWrapper data={noticeSiteShows} columns={columns} paginationBool={false}/>
+            <DataTableWrapper data={noticeSiteShows} columns={columns} paginationBool={false} />
 
             <Transition appear show={addContactModal} as={Fragment}>
                 <Dialog as="div" open={addContactModal} onClose={openAddPublication} className="relative z-50">
@@ -325,7 +321,7 @@ const ComponentsAnnouncementsList = () => {
                                     </button>
                                     <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">사이트 상세</div>
                                     {noticeSiteDetail && (
-                                        <div className="p-5">
+                                        <div className="">
                                             <form>
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="title" className="w-24 shrink-0">
@@ -351,11 +347,11 @@ const ComponentsAnnouncementsList = () => {
                                                                 className="form-radio"
                                                                 name="type"
                                                                 value="Y"
-                                                                checked={noticeSiteDetail.showFlag === 'Y'} 
+                                                                checked={noticeSiteDetail.showFlag === 'Y'}
                                                                 onChange={(e) => {
                                                                     setNoticeSiteDetail({
                                                                         ...noticeSiteDetail,
-                                                                        showFlag: e.target.value
+                                                                        showFlag: e.target.value,
                                                                     });
                                                                 }}
                                                             />
@@ -371,7 +367,7 @@ const ComponentsAnnouncementsList = () => {
                                                                 onChange={(e) => {
                                                                     setNoticeSiteDetail({
                                                                         ...noticeSiteDetail,
-                                                                        showFlag: e.target.value
+                                                                        showFlag: e.target.value,
                                                                     });
                                                                 }}
                                                             />
@@ -380,14 +376,8 @@ const ComponentsAnnouncementsList = () => {
                                                     </div>
                                                 </div>
                                                 <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                    <UpdateFormButton
-                                                        text="수정"
-                                                        onClick={() => setModalCheck(true)}
-                                                    />
-                                                    <ListFormButton
-                                                        text="목록"
-                                                        onClick={openAddPublication}
-                                                    />
+                                                    <UpdateFormButton text="수정" onClick={() => setModalCheck(true)} />
+                                                    <ListFormButton text="목록" onClick={openAddPublication} />
                                                 </div>
                                             </form>
                                         </div>
@@ -400,62 +390,59 @@ const ComponentsAnnouncementsList = () => {
             </Transition>
 
             <Transition appear show={checkmodal} as={Fragment}>
-                    <Dialog as="div" open={checkmodal} onClose={() => { setModalCheck(false); }}>
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                        >
-                            <div className="fixed inset-0" />
-                        </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                            <div className="flex min-h-screen items-center justify-center px-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => setModalCheck(false)}
-                                            className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                        <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 text-center mt-2">
-                                            수정 요청 확인
-                                        </div>
-                                        <div className="p-5">
-                                            <p className="text-center">
-                                                표출여부 수정을 진행하시겠습니까?
-                                            </p>
-                                            <div className="mt-8 flex items-center justify-end">
-                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
+                <Dialog
+                    as="div"
+                    open={checkmodal}
+                    onClose={() => {
+                        setModalCheck(false);
+                    }}
+                >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
+                        <div className="fixed inset-0" />
+                    </Transition.Child>
+                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                        <div className="flex min-h-screen items-center justify-center px-4">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
+                            >
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                    <button
+                                        type="button"
+                                        onClick={() => setModalCheck(false)}
+                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                    >
+                                        <IconX />
+                                    </button>
+                                    <div className="mt-2 bg-[#fbfbfb] py-4 text-center text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">수정 요청 확인</div>
+                                    <div className="">
+                                        <p className="text-center">표출여부 수정을 진행하시겠습니까?</p>
+                                        <div className="mt-8 flex items-center justify-end">
+                                            <button
+                                                type="button"
+                                                className="btn btn-primary ltr:ml-4 rtl:mr-4"
+                                                onClick={() => {
                                                     onUpdateNoticeSite();
-                                                }}>
-                                                    확인
-                                                </button>
-                                                <button type="button" className="btn btn-outline-danger ltr:ml-2 rtl:mr-2" onClick={() => setModalCheck(false)}>
-                                                    취소
-                                                </button>
-                                            </div>
+                                                }}
+                                            >
+                                                확인
+                                            </button>
+                                            <button type="button" className="btn btn-outline-danger ltr:ml-2 rtl:mr-2" onClick={() => setModalCheck(false)}>
+                                                취소
+                                            </button>
                                         </div>
-                                    </Dialog.Panel>
-                                </Transition.Child>
-                            </div>
+                                    </div>
+                                </Dialog.Panel>
+                            </Transition.Child>
                         </div>
-                    </Dialog>
-                </Transition>
-
+                    </div>
+                </Dialog>
+            </Transition>
         </div>
     );
 };

@@ -317,139 +317,133 @@ const TermsManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <div>
-                                        <div className="grid grid-cols-5 gap-px bg-gray-200">
-                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출 우선순위</div>
-                                            <div className="col-span-4 bg-white p-2">
-                                                <input
-                                                    type="number"
-                                                    name="displayOrder"
-                                                    value={formData.displayOrder || ''}
-                                                    className={`form-input ${errors.displayOrder ? 'border-red-500' : ''}`}
-                                                    placeholder="표출 우선순위"
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, displayOrder: Number(e.target.value) }))}
-                                                />
-                                                {errors.displayOrder && <p className="text-sm text-red-500">{errors.displayOrder}</p>}
+                                        <div className="">
+                                            <div className="mb-4 items-start justify-between gap-6 sm:flex">
+                                                <div className="w-28 shrink-0 md:pt-4">표출 우선순위</div>
+                                                <div className="flex-1">
+                                                    <input
+                                                        type="number"
+                                                        name="displayOrder"
+                                                        value={formData.displayOrder || ''}
+                                                        className={`form-input ${errors.displayOrder ? 'border-red-500' : ''}`}
+                                                        placeholder="표출 우선순위"
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, displayOrder: Number(e.target.value) }))}
+                                                    />
+                                                    {errors.displayOrder && <p className="mt-1 text-sm text-red-500">{errors.displayOrder}</p>}
+                                                </div>
                                             </div>
 
-                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">타이틀</div>
-                                            <div className="col-span-4 bg-white p-2">
-                                                <input
-                                                    type="text"
-                                                    name="title"
-                                                    defaultValue={showEditForm ? formData.title : ''}
-                                                    className={`form-input ${errors.title ? 'border-red-500' : ''}`}
-                                                    placeholder="개인정보 수집 및 이용 동의"
-                                                    onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-                                                />
-                                                {errors.title && <p className="text-sm text-red-500">{errors.title}</p>}
+                                            <div className="mb-4 items-start justify-between gap-6 sm:flex">
+                                                <div className="w-28 shrink-0 md:pt-4">타이틀</div>
+                                                <div className="flex-1">
+                                                    <input
+                                                        type="text"
+                                                        name="title"
+                                                        defaultValue={showEditForm ? formData.title : ''}
+                                                        className={`form-input ${errors.title ? 'border-red-500' : ''}`}
+                                                        placeholder="개인정보 수집 및 이용 동의"
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
+                                                    />
+                                                    {errors.title && <p className="mt-1 text-sm text-red-500">{errors.title}</p>}
+                                                </div>
                                             </div>
 
                                             {showEditForm ? (
-                                                <>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록일</div>
-                                                    <div className="col-span-4 bg-white p-2">
+                                                <div className="mb-4 items-start justify-between gap-6 sm:flex">
+                                                    <div className="w-28 shrink-0 md:pt-4">등록일</div>
+                                                    <div className="flex-1">
                                                         <input
                                                             type="text"
                                                             name="displayPeriod"
                                                             defaultValue={formData.createdDate?.split('T')[0].split(' ')[0]}
-                                                            className="h-8 w-full rounded border bg-gray-100 p-1 ps-2 focus:outline-none"
+                                                            className="form-input"
                                                             placeholder="2024. 07. 21 (단순표출)"
                                                             readOnly
                                                         />
                                                     </div>
-                                                </>
+                                                </div>
                                             ) : null}
 
                                             {showEditForm ? (
-                                                <>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">등록자</div>
-                                                    <div className="col-span-4 bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="displayPeriod"
-                                                            defaultValue={formData.creator}
-                                                            className="h-8 w-full rounded border bg-gray-100 p-1 ps-2 focus:outline-none"
-                                                            placeholder="김표준 (단순표출)"
-                                                            readOnly
-                                                        />
+                                                <div className="mb-4 items-start justify-between gap-6 sm:flex">
+                                                    <div className="w-28 shrink-0 md:pt-4">등록자</div>
+                                                    <div className="flex-1">
+                                                        <input type="text" name="displayPeriod" defaultValue={formData.creator} className="form-input" placeholder="김표준 (단순표출)" readOnly />
                                                     </div>
-                                                </>
+                                                </div>
                                             ) : null}
 
                                             {showEditForm ? (
-                                                <>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정일</div>
-                                                    <div className="col-span-4 bg-white p-2">
+                                                <div className="mb-4 items-start justify-between gap-6 sm:flex">
+                                                    <div className="w-28 shrink-0 md:pt-4">마지막 수정일</div>
+                                                    <div className="flex-1">
                                                         <input
                                                             type="text"
                                                             name="displayPeriod"
                                                             defaultValue={formData.updatedDate?.split('T')[0].split(' ')[0]}
-                                                            className="h-8 w-full rounded border bg-gray-100 p-1 ps-2 focus:outline-none"
+                                                            className="form-input"
                                                             placeholder="2024. 10. 10 (단순표출)"
                                                             readOnly
                                                         />
                                                     </div>
-                                                </>
+                                                </div>
                                             ) : null}
 
                                             {showEditForm ? (
-                                                <>
-                                                    <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">마지막 수정자</div>
-                                                    <div className="col-span-4 bg-white p-2">
-                                                        <input
-                                                            type="text"
-                                                            name="displayPeriod"
-                                                            defaultValue={formData.updater}
-                                                            className="h-8 w-full rounded border bg-gray-100 p-1 ps-2 focus:outline-none"
-                                                            placeholder="김표준 (단순표출)"
-                                                            readOnly
-                                                        />
+                                                <div className="mb-4 items-start justify-between gap-6 sm:flex">
+                                                    <div className="w-28 shrink-0 md:pt-4">마지막 수정자</div>
+                                                    <div className="flex-1">
+                                                        <input type="text" name="displayPeriod" defaultValue={formData.updater} className="form-input" placeholder="김표준 (단순표출)" readOnly />
                                                     </div>
-                                                </>
+                                                </div>
                                             ) : null}
 
-                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">표출여부</div>
-                                            <div className="col-span-4 flex items-center border-r bg-white p-2">
-                                                <label className="ml-2 mr-4">
-                                                    <input
-                                                        type="radio"
-                                                        name="activeFlag"
-                                                        defaultValue={formData.activeFlag}
-                                                        checked={formData.activeFlag === 'Y'}
-                                                        onChange={() => setFormData((prev) => ({ ...prev, activeFlag: 'Y' }))}
-                                                    />
-                                                    표출함
-                                                </label>
-                                                <label>
-                                                    <input
-                                                        type="radio"
-                                                        name="activeFlag"
-                                                        defaultValue={formData.activeFlag}
-                                                        checked={formData.activeFlag === 'N'}
-                                                        onChange={() => setFormData((prev) => ({ ...prev, activeFlag: 'N' }))}
-                                                    />{' '}
-                                                    표출안함
-                                                </label>
-                                                {errors.activeFlag && <p className="text-sm text-red-500">{errors.activeFlag}</p>}
+                                            <div className="mb-4 items-start justify-between gap-6 sm:flex">
+                                                <div className="w-28 shrink-0">표출여부</div>
+                                                <div className="flex flex-1 gap-3">
+                                                    <label className="ml-2 mr-4 inline-flex gap-1">
+                                                        <input
+                                                            type="radio"
+                                                            name="activeFlag"
+                                                            defaultValue={formData.activeFlag}
+                                                            checked={formData.activeFlag === 'Y'}
+                                                            onChange={() => setFormData((prev) => ({ ...prev, activeFlag: 'Y' }))}
+                                                        />
+                                                        표출함
+                                                    </label>
+                                                    <label>
+                                                        <input
+                                                            type="radio"
+                                                            name="activeFlag"
+                                                            defaultValue={formData.activeFlag}
+                                                            checked={formData.activeFlag === 'N'}
+                                                            onChange={() => setFormData((prev) => ({ ...prev, activeFlag: 'N' }))}
+                                                        />{' '}
+                                                        표출안함
+                                                    </label>
+                                                    {errors.activeFlag && <p className="mt-1 text-sm text-red-500">{errors.activeFlag}</p>}
+                                                </div>
                                             </div>
-                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
-                                            <div className="col-span-4 bg-white p-2">
-                                                <DEXT5Editor
-                                                    id="content"
-                                                    initData={formData.content}
-                                                    onEditorLoaded={(editor) => {
-                                                        if (formData.content) {
-                                                            editor.setBodyValue(formData.content);
-                                                        }
-                                                    }}
-                                                    config={{
-                                                        HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
-                                                        ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
-                                                    }}
-                                                />
-                                                {errors.content && <p className="text-sm text-red-500">{errors.content}</p>}
+                                            <div className="mb-4 items-start justify-between gap-6 sm:flex">
+                                                <div className="w-28 shrink-0 md:pt-4">내용</div>
+                                                <div className="flex-1">
+                                                    <DEXT5Editor
+                                                        id="content"
+                                                        initData={formData.content}
+                                                        onEditorLoaded={(editor) => {
+                                                            if (formData.content) {
+                                                                editor.setBodyValue(formData.content);
+                                                            }
+                                                        }}
+                                                        config={{
+                                                            HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
+                                                            ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+                                                        }}
+                                                    />
+                                                    {errors.content && <p className="mt-1 text-sm text-red-500">{errors.content}</p>}
+                                                </div>
                                             </div>
                                         </div>
 

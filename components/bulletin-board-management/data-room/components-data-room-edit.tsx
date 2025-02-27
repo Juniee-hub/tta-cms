@@ -15,51 +15,45 @@ interface EditProps {
     onDelete: (boardId: number) => void;
 }
 
-const ComponentsDataRoomEdit = ({
-    isOpen,
-    onClose,
-    onSubmit,
-    initialData,
-    onDelete,
-}: EditProps) => {
+const ComponentsDataRoomEdit = ({ isOpen, onClose, onSubmit, initialData, onDelete }: EditProps) => {
     const [formData, setFormData] = useState<DataRoomUpdateFormType>(initialData);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [newFiles, setNewFiles] = useState<File[]>([]);
     const [deleteModal, setDeleteModal] = useState(false);
-    
+
     const { getFieldConfigs, generateFormField } = useZodForm(DataRoomUpdateFormSchema);
 
     const handleChange = (field: keyof DataRoomUpdateFormType) => (value: any) => {
         const newValue = value?.target?.value !== undefined ? value.target.value : value;
-        setFormData(prev => ({
+        setFormData((prev) => ({
             ...prev,
-            [field]: newValue
+            [field]: newValue,
         }));
-        setErrors(prev => ({
+        setErrors((prev) => ({
             ...prev,
-            [field]: ''
+            [field]: '',
         }));
     };
 
     const handleFileAdd = (files: File[]) => {
-        setNewFiles(prev => [...prev, ...files]);
+        setNewFiles((prev) => [...prev, ...files]);
     };
 
     const handleFileRemove = (file: any) => {
         if (file instanceof File) {
-            setNewFiles(prev => prev.filter(f => f !== file));
+            setNewFiles((prev) => prev.filter((f) => f !== file));
         } else {
-            setFormData(prev => ({
+            setFormData((prev) => ({
                 ...prev,
-                files: prev.files?.filter(f => f.fileId !== file.fileId) || []
+                files: prev.files?.filter((f) => f.fileId !== file.fileId) || [],
             }));
         }
     };
 
     const handleDeleteIdChange = (deleteFileIds: string) => {
-        setFormData(prev => ({
+        setFormData((prev) => ({
             ...prev,
-            deleteFileId: deleteFileIds
+            deleteFileId: deleteFileIds,
         }));
     };
 
@@ -67,7 +61,7 @@ const ComponentsDataRoomEdit = ({
         additionalProps: {
             boardId: {
                 type: 'hidden',
-                value: initialData.boardId
+                value: initialData.boardId,
             },
             title: {
                 type: 'text',
@@ -79,9 +73,9 @@ const ComponentsDataRoomEdit = ({
             },
             deleteFileId: {
                 type: 'hidden',
-                value: initialData.deleteFileId
-            }
-        }
+                value: initialData.deleteFileId,
+            },
+        },
     });
 
     const handleDelete = () => {
@@ -95,20 +89,20 @@ const ComponentsDataRoomEdit = ({
 
     const handleSubmit = async (data: DataRoomUpdateFormType) => {
         try {
-            const fileData = newFiles.map(file => ({
+            const fileData = newFiles.map((file) => ({
                 fileName: file.name,
                 fileSize: file.size,
-                file: file
+                file: file,
             }));
-            
+
             const editorContent = (window as any).DEXT5.getBodyValue('content');
-            
+
             const submitData = {
                 ...data,
                 content: editorContent,
-                files: fileData
+                files: fileData,
             };
-            
+
             await onSubmit(submitData);
         } catch (error) {
             console.error('Form submission error:', error);
@@ -126,9 +120,9 @@ const ComponentsDataRoomEdit = ({
                             <div key={key} className="mb-4 items-start justify-between gap-5 sm:flex md:gap-10">
                                 <label className="w-24 shrink-0 pt-2">
                                     내용
-                                    <span className="text-red-500 ml-1">*</span>
+                                    <span className="ml-1 text-red-500">*</span>
                                 </label>
-                                <div className="flex grow flex-col max-w-[calc(100%-136px)]">
+                                <div className="flex max-w-[calc(100%-136px)] grow flex-col">
                                     <DEXT5Editor
                                         id="content"
                                         name="content"
@@ -140,9 +134,9 @@ const ComponentsDataRoomEdit = ({
                                         }}
                                         onEditorChange={(editor) => {
                                             const content = editor.getBodyValue();
-                                            setFormData(prev => ({
+                                            setFormData((prev) => ({
                                                 ...prev,
-                                                content: content
+                                                content: content,
                                             }));
                                             const contentInput = document.querySelector('input[name="content"]') as HTMLInputElement;
                                             if (contentInput) {
@@ -154,33 +148,19 @@ const ComponentsDataRoomEdit = ({
                                             ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
                                         }}
                                     />
-                                    <input 
-                                        type="hidden" 
-                                        name="content" 
-                                        defaultValue={formData.content || ''} 
-                                    />
-                                    {errors.content && (
-                                        <span className="text-red-500 text-sm mt-1">{errors.content}</span>
-                                    )}
+                                    <input type="hidden" name="content" defaultValue={formData.content || ''} />
+                                    {errors.content && <span className="mt-1 text-sm text-red-500">{errors.content}</span>}
                                 </div>
                             </div>
                         );
                     }
                     return (
                         <div key={key}>
-                            {generateFormField(
-                                fieldName,
-                                config,
-                                formData[key] || '',
-                                (e: any) => handleChange(key)(
-                                    e?.target?.value !== undefined ? e.target.value : e
-                                ),
-                                errors[key]
-                            )}
+                            {generateFormField(fieldName, config, formData[key] || '', (e: any) => handleChange(key)(e?.target?.value !== undefined ? e.target.value : e), errors[key])}
                         </div>
                     );
                 })}
-                
+
                 <FileAttachment
                     files={formData.files || []}
                     newFiles={newFiles}
@@ -211,127 +191,99 @@ const ComponentsDataRoomEdit = ({
 
     return (
         <>
-        <Transition appear show={isOpen} as={Fragment}>
-            <Dialog as="div" open={isOpen} onClose={onClose} className="relative z-50">
-                <Transition.Child
-                    as={Fragment}
-                    enter="ease-out duration-300"
-                    enterFrom="opacity-0"
-                    enterTo="opacity-100"
-                    leave="ease-in duration-200"
-                    leaveFrom="opacity-100"
-                    leaveTo="opacity-0"
-                >
-                    <div className="fixed inset-0 bg-[black]/60" />
-                </Transition.Child>
+            <Transition appear show={isOpen} as={Fragment}>
+                <Dialog as="div" open={isOpen} onClose={onClose} className="relative z-50">
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
+                        <div className="fixed inset-0 bg-[black]/60" />
+                    </Transition.Child>
 
-                <div className="fixed inset-0 overflow-y-auto">
-                    <div className="flex min-h-full items-center justify-center px-4 py-8">
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0 scale-95"
-                            enterTo="opacity-100 scale-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100 scale-100"
-                            leaveTo="opacity-0 scale-95"
-                        >
-                            <Dialog.Panel className="panel w-full max-w-6xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                <button
-                                    type="button"
-                                    onClick={handleCancel}
-                                    className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                >
-                                    <IconX />
-                                </button>
-                                <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">
-                                    자료실 수정
-                                </div>
-                                <div className="p-5">
-                                    <BaseForm
-                                        schema={DataRoomUpdateFormSchema}
-                                        onSubmit={handleSubmit}
-                                        className="space-y-4"
-                                        onError={setErrors}
-                                        fieldConfigs={fieldConfigs}
+                    <div className="fixed inset-0 overflow-y-auto">
+                        <div className="flex min-h-full items-center justify-center px-4 py-8">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
+                            >
+                                <Dialog.Panel className="panel w-full max-w-6xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                    <button
+                                        type="button"
+                                        onClick={handleCancel}
+                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                     >
-                                        {renderFormFields()}
+                                        <IconX />
+                                    </button>
+                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">자료실 수정</div>
+                                    <div className="">
+                                        <BaseForm schema={DataRoomUpdateFormSchema} onSubmit={handleSubmit} className="space-y-4" onError={setErrors} fieldConfigs={fieldConfigs}>
+                                            {renderFormFields()}
 
-                                        <div className="mt-8 flex items-center justify-end gap-2">
-                                            <button type="submit" className="btn btn-primary">
-                                                수정
+                                            <div className="mt-8 flex items-center justify-end gap-2">
+                                                <button type="submit" className="btn btn-primary">
+                                                    수정
+                                                </button>
+                                                <button type="button" className="btn btn-danger" onClick={handleDelete}>
+                                                    삭제
+                                                </button>
+                                                <button type="button" className="btn btn-outline-dark" onClick={handleCancel}>
+                                                    취소
+                                                </button>
+                                            </div>
+                                        </BaseForm>
+                                    </div>
+                                </Dialog.Panel>
+                            </Transition.Child>
+                        </div>
+                    </div>
+                </Dialog>
+            </Transition>
+            <Transition appear show={deleteModal} as={Fragment}>
+                <Dialog as="div" open={deleteModal} onClose={() => setDeleteModal(false)}>
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
+                        <div className="fixed inset-0" />
+                    </Transition.Child>
+                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                        <div className="flex min-h-screen items-center justify-center px-4">
+                            <Transition.Child
+                                as={Fragment}
+                                enter="ease-out duration-300"
+                                enterFrom="opacity-0 scale-95"
+                                enterTo="opacity-100 scale-100"
+                                leave="ease-in duration-200"
+                                leaveFrom="opacity-100 scale-100"
+                                leaveTo="opacity-0 scale-95"
+                            >
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                    <button
+                                        type="button"
+                                        onClick={() => setDeleteModal(false)}
+                                        className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                    >
+                                        <IconX />
+                                    </button>
+                                    <div className="mt-2 bg-[#fbfbfb] py-4 text-center text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5">삭제 확인</div>
+                                    <div className="">
+                                        <p className="text-center">해당 자료를 삭제하시겠습니까?</p>
+                                        <div className="mt-8 flex items-center justify-end">
+                                            <button type="button" className="btn btn-danger ltr:ml-4 rtl:mr-4" onClick={handleConfirmDelete}>
+                                                확인
                                             </button>
-                                            <button type="button" className="btn btn-danger" onClick={handleDelete}>
-                                                삭제
-                                            </button>
-                                            <button type="button" className="btn btn-outline-dark" onClick={handleCancel}>
+                                            <button type="button" className="btn btn-outline-dark ltr:ml-2 rtl:mr-2" onClick={() => setDeleteModal(false)}>
                                                 취소
                                             </button>
                                         </div>
-                                    </BaseForm>
-                                </div>
-                            </Dialog.Panel>
-                        </Transition.Child>
-                    </div>
-                </div>
-            </Dialog>
-        </Transition>
-        <Transition appear show={deleteModal} as={Fragment}>
-            <Dialog as="div" open={deleteModal} onClose={() => setDeleteModal(false)}>
-                <Transition.Child
-                    as={Fragment}
-                    enter="ease-out duration-300"
-                    enterFrom="opacity-0"
-                    enterTo="opacity-100"
-                    leave="ease-in duration-200"
-                    leaveFrom="opacity-100"
-                    leaveTo="opacity-0"
-                >
-                    <div className="fixed inset-0" />
-                </Transition.Child>
-                <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                    <div className="flex min-h-screen items-center justify-center px-4">
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0 scale-95"
-                            enterTo="opacity-100 scale-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100 scale-100"
-                            leaveTo="opacity-0 scale-95"
-                        >
-                            <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                <button
-                                    type="button"
-                                    onClick={() => setDeleteModal(false)}
-                                    className="absolute top-4 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                >
-                                    <IconX />
-                                </button>
-                                <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 text-center mt-2">
-                                    삭제 확인
-                                </div>
-                                <div className="p-5">
-                                    <p className="text-center">
-                                        해당 자료를 삭제하시겠습니까?
-                                    </p>
-                                    <div className="mt-8 flex items-center justify-end">
-                                        <button type="button" className="btn btn-danger ltr:ml-4 rtl:mr-4" onClick={handleConfirmDelete}>
-                                            확인
-                                        </button>
-                                        <button type="button" className="btn btn-outline-dark ltr:ml-2 rtl:mr-2" onClick={() => setDeleteModal(false)}>
-                                            취소
-                                        </button>
                                     </div>
-                                </div>
-                            </Dialog.Panel>
-                        </Transition.Child>
+                                </Dialog.Panel>
+                            </Transition.Child>
+                        </div>
                     </div>
-                </div>
-            </Dialog>
-        </Transition>
+                </Dialog>
+            </Transition>
         </>
     );
 };
 
-export default ComponentsDataRoomEdit; 
+export default ComponentsDataRoomEdit;

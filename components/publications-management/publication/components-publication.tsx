@@ -24,6 +24,7 @@ import { SearchConditionFilter } from '@/components/common/search/searchtype-fil
 import { SelectFilter } from '@/components/common/search/select-filter';
 import RegisterButton from '@/components/common/datatable/register-button';
 import DatePicker from '@/components/common/datepicker/date-picker';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
 
 interface Category {
     accessor: string;
@@ -62,8 +63,6 @@ type PublicationProps = {
     cols: Column[];
     titleModal: string;
 };
-
-
 
 const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, category_list, cols, titleModal }: PublicationProps) => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -309,11 +308,11 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const resetFilters = () => {
         setFilters({
             ...defaultFilters,
-            category: ''
+            category: '',
         });
         fixedFilters = {
             ...defaultFilters,
-            category: ''
+            category: '',
         };
         setResetfilters(true);
         fetchPublications(page);
@@ -406,8 +405,8 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             width: 100,
             textAlign: 'center',
         },
-    ] as DataTableColumn<Publication>[]
-    
+    ] as DataTableColumn<Publication>[];
+
     return (
         <div className="panel mt-6">
             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
@@ -434,32 +433,12 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
 
             <RegisterButton onClick={onOpenModalCreate} />
 
-            <DataTableWrapper 
-                data={publications} 
-                columns={columns} 
-                totalRecords={totalRecords} 
-                page={page} 
-                pageSize={pageSize} 
-                onPageChange={setPage} 
-            />
+            <DataTableWrapper data={publications} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
             {/* Modal Create,Edit,Delete */}
             <Transition appear show={modal} as={Fragment}>
-                <Dialog
-                    as="div"
-                    open={modal}
-                    onClose={() => handleCloseModal()}
-                    className="relative z-50"
-                >
-                    <Transition.Child 
-                        as={Fragment} 
-                        enter="ease-out duration-300" 
-                        enterFrom="opacity-0" 
-                        enterTo="opacity-100" 
-                        leave="ease-in duration-200" 
-                        leaveFrom="opacity-100" 
-                        leaveTo="opacity-0"
-                    >
+                <Dialog as="div" open={modal} onClose={() => handleCloseModal()} className="relative z-50">
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0 bg-[black]/60" />
                     </Transition.Child>
 
@@ -475,20 +454,26 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-full max-w-4xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 rtl:pr-5 flex justify-between items-center">
+                                    <div className="flex items-center justify-between bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 rtl:pr-5">
                                         <div>{editmode ? `${titleModal} 상세` : `${titleModal} 등록`}</div>
-                                        <button 
-                                            type="button"
-                                            onClick={() => handleCloseModal()}
-                                            className="text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 ltr:mr-5 rtl:ml-5"
-                                        >
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <button type="button" onClick={() => handleCloseModal()} className="text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 ltr:mr-5 rtl:ml-5">
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                width="24"
+                                                height="24"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
                                                 <line x1="18" y1="6" x2="6" y2="18"></line>
                                                 <line x1="6" y1="6" x2="18" y2="18"></line>
                                             </svg>
                                         </button>
                                     </div>
-                                    <div className="p-5">
+                                    <div className="">
                                         <form>
                                             {category_list.length > 0 && (
                                                 <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -509,7 +494,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                                 </option>
                                                             ))}
                                                         </select>
-                                                        {errors && <span className="mt-1 text-sm text-red-500">{errors.category}</span>}
+                                                        {errors && <ErrorMessage message={errors.category} />}
                                                     </div>
                                                 </div>
                                             )}
@@ -528,11 +513,11 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                         onChange={(selectedDate) => {
                                                             setParams((prev) => ({
                                                                 ...prev,
-                                                                publishedDate: selectedDate.toISOString()
+                                                                publishedDate: selectedDate.toISOString(),
                                                             }));
                                                         }}
                                                     />
-                                                    {errors && <span className="mt-1 text-sm text-red-500">{errors.publishedDate}</span>}
+                                                    {errors && <ErrorMessage message={errors.publishedDate} />}
                                                 </div>
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -549,7 +534,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                         value={params.title || ''}
                                                         onChange={(e) => setParams((prev) => ({ ...prev, title: e.target.value }))}
                                                     />
-                                                    {errors && <span className="mt-1 text-sm text-red-500">{errors.title}</span>}
+                                                    {errors && <ErrorMessage message={errors.title} />}
                                                 </div>
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -566,7 +551,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                         value={params.writer || ''}
                                                         onChange={(e) => setParams((prev) => ({ ...prev, writer: e.target.value }))}
                                                     />
-                                                    {errors && <span className="mt-1 text-sm text-red-500">{errors.writer}</span>}
+                                                    {errors && <ErrorMessage message={errors.writer} />}
                                                 </div>
                                             </div>
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
@@ -582,7 +567,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                         value={params.department || ''}
                                                         onChange={(e) => setParams((prev) => ({ ...prev, department: e.target.value }))}
                                                     />
-                                                    {errors && <span className="mt-1 text-sm text-red-500">{errors.department}</span>}
+                                                    {errors && <ErrorMessage message={errors.department} />}
                                                 </div>
                                             </div>
                                             <FileAttachmentForm
@@ -607,7 +592,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                         value={params.summary || ''}
                                                         onChange={(e) => setParams((prev) => ({ ...prev, summary: e.target.value }))}
                                                     ></textarea>
-                                                    {errors && <span className="mt-1 text-sm text-red-500">{errors.summary}</span>}
+                                                    {errors && <ErrorMessage message={errors.summary} />}
                                                 </div>
                                             </div>
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
@@ -616,11 +601,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                         <button type="button" className="btn btn-primary" onClick={openEditValidModel}>
                                                             수정
                                                         </button>
-                                                        <button
-                                                            type="button"
-                                                            className="btn btn-danger"
-                                                            onClick={handleDeleteConfirm}
-                                                        >
+                                                        <button type="button" className="btn btn-danger" onClick={handleDeleteConfirm}>
                                                             삭제
                                                         </button>
                                                     </div>
@@ -654,28 +635,13 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             </Transition>
 
             {/* 등록 확인 모달 */}
-            <CheckModal 
-                isOpen={isCreateModalOpen} 
-                onClose={() => setIsCreateModalOpen(false)} 
-                onConfirm={handleCreatePublication} 
-                type="create" 
-            />
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreatePublication} type="create" />
 
             {/* 수정 확인 모달 */}
-            <CheckModal 
-                isOpen={isUpdateModalOpen} 
-                onClose={() => setIsUpdateModalOpen(false)} 
-                onConfirm={handleUpdatePublication} 
-                type="update" 
-            />
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdatePublication} type="update" />
 
             {/* 삭제 확인 모달 */}
-            <CheckModal
-                isOpen={isDeleteModalOpen}
-                onClose={() => setIsDeleteModalOpen(false)}
-                onConfirm={handleDeletePublication}
-                type="delete"
-            />
+            <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeletePublication} type="delete" />
         </div>
     );
 };

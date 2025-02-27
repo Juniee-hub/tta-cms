@@ -24,29 +24,25 @@ interface MainManagerTabProps {
 }
 
 const type_config = [
-    { label: "전체", value: '', hidden: true},
+    { label: '전체', value: '', hidden: true },
     { label: 'TTA ICT 표준활용정석', value: '1021' },
     { label: '메인화면 동영상', value: '1022' },
-]
+];
 
+const defaultFilters = {};
 
-const defaultFilters = {
-
-}
-
-let fixedFilters = defaultFilters
+let fixedFilters = defaultFilters;
 
 const MainManagerTab = ({ type }: MainManagerTabProps) => {
-
     const { getMainManagers, getMainManager, deleteMainManager, getDownloadMainFile } = useApiAdvisorySystem();
 
-    const [mainManagerData, setMainManagerData] = useState<GetMainManagerContent[]>([])
-    const [totalRecords, setTotalRecords] = useState<number>(0)
+    const [mainManagerData, setMainManagerData] = useState<GetMainManagerContent[]>([]);
+    const [totalRecords, setTotalRecords] = useState<number>(0);
 
-    const [page, setPage] = useState<number>(1)
-    const pageSize = 10
+    const [page, setPage] = useState<number>(1);
+    const pageSize = 10;
 
-    const [filters, setFilters] = useState(defaultFilters)
+    const [filters, setFilters] = useState(defaultFilters);
 
     const [modal, setModal] = useState(false);
     const [isEdit, setIsEdit] = useState(false);
@@ -62,22 +58,20 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
     const [selectedBannerId, setSelectedBannerId] = useState<number>(0);
 
     const handleGetMainManagers = async () => {
-
         const request: GetMainManagersRequest = {
             type: type,
-        }
+        };
 
         try {
-            const response = await getMainManagers(request, page-1, pageSize);
+            const response = await getMainManagers(request, page - 1, pageSize);
             setMainManagerData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
             console.error(error);
         }
-    }
+    };
 
-
-    const handleGetMainManager = async (bannerId : number) => {
+    const handleGetMainManager = async (bannerId: number) => {
         setIsEdit(true);
         setSelectedBannerId(bannerId);
 
@@ -88,10 +82,10 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         try {
             const response = await getMainManager(request);
             setFormData(response);
-            
+
             // mainBannerFileInfos가 존재할 경우 파일 목록 설정
             if (response.mainBannerFileInfos && response.mainBannerFileInfos.length > 0) {
-                const fileList = response.mainBannerFileInfos.map(file => ({
+                const fileList = response.mainBannerFileInfos.map((file) => ({
                     fileId: file.fileId,
                     fileName: file.fileName,
                 }));
@@ -99,10 +93,10 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             }
         } catch (error) {
             console.error(error);
-        };
+        }
 
         setModal(true);
-    }
+    };
 
     const handleDeleteMainManager = async (bannerId: number) => {
         const request: DeleteMainManagerRequest = {
@@ -116,13 +110,13 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         }
         handleCloseModal();
         handleGetMainManagers();
-    }
+    };
 
     const handleCloseModal = () => {
-        setModal(false)
-        setFormData({} as GetMainManagerResponse)
-        setFiles([])
-    }
+        setModal(false);
+        setFormData({} as GetMainManagerResponse);
+        setFiles([]);
+    };
 
     const handleFileDownload = async (file: any) => {
         if (file.fileId) {
@@ -142,14 +136,14 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         console.log('create');
         handleCloseModal();
         setIsCreateModalOpen(false);
-    }
-    
+    };
+
     const handleEditBanner = () => {
         console.log('edit');
         handleCloseModal();
         setIsUpdateModalOpen(false);
         setSelectedBannerId(0); // closeModal에 넣으면 안됨
-    }
+    };
 
     const handleDeleteBanner = () => {
         console.log('delete');
@@ -157,7 +151,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
         handleDeleteMainManager(selectedBannerId);
         setIsDeleteModalOpen(false);
         setSelectedBannerId(0);
-    }
+    };
 
     // const handleInputChange = (e: any) => {
     //     const { id, value } = e.target;
@@ -175,13 +169,6 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
     //     setDeleteFileIds([...deleteFileIds, fileId]);
     //     setFiles((prevFiles) => prevFiles.filter((file: any) => file.fileId !== fileId));
     // };
-
-
-
-
-
-
-
 
     useEffect(() => {
         handleGetMainManagers();
@@ -220,8 +207,8 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             width: 150,
             textAlign: 'center',
             render: (record) => (
-                <div className="flex justify-left">
-                    <UnderlineButton onClick={() => handleGetMainManager(record.bannerId)} text={record.title}/>
+                <div className="justify-left flex">
+                    <UnderlineButton onClick={() => handleGetMainManager(record.bannerId)} text={record.title} />
                 </div>
             ),
         },
@@ -236,13 +223,9 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
             title: '등록일',
             width: 100,
             textAlign: 'center',
-            render: (record) => (
-                <div className="text-center">
-                    {record.createdDate.split('T')[0]}
-                </div>
-            ),
-        }
-    ] as DataTableColumn<GetMainManagerContent>[]
+            render: (record) => <div className="text-center">{record.createdDate.split('T')[0]}</div>,
+        },
+    ] as DataTableColumn<GetMainManagerContent>[];
 
     return (
         <div className="panel mt-6">
@@ -261,21 +244,10 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                     />
                 </SearchFilter> */}
 
-
-
                 {/* <RegisterButton onClick={() => setModal(true)} /> */}
 
-                <DataTableWrapper
-                    columns={columns}
-                    data={mainManagerData}
-                    totalRecords={totalRecords}
-                    pageSize={pageSize}
-                    page={page}
-                    onPageChange={setPage}
-                />
+                <DataTableWrapper columns={columns} data={mainManagerData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 
-
-                        
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog as="div" open={modal} onClose={handleCloseModal}>
                         <Transition.Child
@@ -289,18 +261,18 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                         >
                             <div className="fixed inset-0" />
                         </Transition.Child>
-                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                                <div className="flex min-h-screen items-center justify-center px-4">
-                                    <Transition.Child
-                                        as={Fragment}
-                                        enter="ease-out duration-300"
-                                        enterFrom="opacity-0 scale-95"
-                                        enterTo="opacity-100 scale-100"
-                                        leave="ease-in duration-200"
-                                        leaveFrom="opacity-100 scale-100"
-                                        leaveTo="opacity-0 scale-95"
-                                    >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <button
                                             type="button"
                                             onClick={handleCloseModal}
@@ -309,7 +281,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                             <IconX />
                                         </button>
 
-                                        <div className="p-5">
+                                        <div className="">
                                             {/* <FormField.Select
                                                 label="구분값"
                                                 name="type"
@@ -322,7 +294,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                             <FormField.Input
                                                 label="구분값"
                                                 name="type"
-                                                value={(!isEdit ? type?.toString() : type_config.find(item => item.label === formData.typeName)?.label) || ''}
+                                                value={(!isEdit ? type?.toString() : type_config.find((item) => item.label === formData.typeName)?.label) || ''}
                                                 readOnly
                                             />
 
@@ -350,15 +322,8 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                 readOnly
                                             />
 
-                                            <FileAttachmentForm
-                                                files={files}
-                                                setFiles={setFiles}
-                                                activeDeleteFile={false}
-                                                required={true}
-                                                downloadHandler={handleFileDownload}
-                                                isView={true}
-                                            />
-                                            
+                                            <FileAttachmentForm files={files} setFiles={setFiles} activeDeleteFile={false} required={true} downloadHandler={handleFileDownload} isView={true} />
+
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 {!isEdit && (
                                                     <CreateFormButton
@@ -369,7 +334,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                         }}
                                                     />
                                                 )}
-                                                
+
                                                 {isEdit && (
                                                     <UpdateFormButton
                                                         type="button"
@@ -391,12 +356,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                                     />
                                                 )}
 
-                                                <ListFormButton
-                                                    type="button"
-                                                    text="목록"
-                                                    onClick={() => setModal(false)}
-                                                />
-
+                                                <ListFormButton type="button" text="목록" onClick={() => setModal(false)} />
                                             </div>
                                         </div>
                                     </Dialog.Panel>

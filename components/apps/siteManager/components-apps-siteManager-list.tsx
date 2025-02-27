@@ -238,11 +238,9 @@ const SiteManagerListTable = () => {
             render: (record: ContentVersion) => (
                 <>
                     <div className="flex h-full items-center justify-center">
-                        <div className="flex h-8 w-12 items-center justify-center rounded-md bg-green-500 shadow-md transition-colors duration-200 hover:bg-green-600">
-                            <button type="button" className="btn btn-success text-nowrap" onClick={() => onOpenDetailContentVersion(record.contentId)}>
-                                선택
-                            </button>
-                        </div>
+                        <button type="button" className="tta-btn tta-btn--sm tta-btn-secondary" onClick={() => onOpenDetailContentVersion(record.contentId)}>
+                            선택
+                        </button>
                     </div>
                 </>
             ),
@@ -285,55 +283,48 @@ const SiteManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                    <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <form onSubmit={onSubmit}>
                                             <h2 className="mb-4 text-xl font-bold">사이트 수정</h2>
                                             <div className="mt-6 rounded border border-gray-300 bg-white p-4">
                                                 {formData.contentType > 0 && (
-                                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
-                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">사이트ID</div>
-                                                        <input
-                                                            type="text"
-                                                            defaultValue={formData.contentType}
-                                                            className="col-span-5 cursor-not-allowed rounded border border-gray-300 p-2 text-gray-400 focus:outline-none"
-                                                            readOnly
-                                                        />
+                                                    <div className="">
+                                                        <div className="mb-4 items-start justify-between gap-6 sm:flex ">
+                                                            <div className="w-28 shrink-0 md:pt-4">사이트ID</div>
+                                                            <input type="text" defaultValue={formData.contentType} className="form-input flex-1" readOnly />
+                                                        </div>
 
-                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold ">사이트명</div>
-                                                        <input
-                                                            type="text"
-                                                            defaultValue={formData.contentTypeName}
-                                                            className="col-span-5 cursor-not-allowed rounded border border-gray-300 p-2 text-gray-400 focus:outline-none"
-                                                            readOnly
-                                                        />
+                                                        <div className="mb-4 items-start justify-between gap-6 sm:flex ">
+                                                            <div className="w-28 shrink-0 md:pt-4 ">사이트명</div>
+                                                            <input type="text" defaultValue={formData.contentTypeName} className="form-input flex-1" readOnly />
+                                                        </div>
 
-                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">제작자</div>
-                                                        <input
-                                                            type="text"
-                                                            defaultValue={formData.creator}
-                                                            className="col-span-5 cursor-not-allowed rounded border border-gray-300 p-2 text-gray-400 focus:outline-none"
-                                                            readOnly
-                                                        />
+                                                        <div className="mb-4 items-start justify-between gap-6 sm:flex ">
+                                                            <div className="w-28 shrink-0 md:pt-4">제작자</div>
+                                                            <input type="text" defaultValue={formData.creator} className="form-input flex-1" readOnly />
+                                                        </div>
 
-                                                        <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
-                                                        <div className="flex max-w-[calc(100%-136px)] grow flex-col">
-                                                            <DEXT5Editor
-                                                                id="content"
-                                                                name="content"
-                                                                initData={formData.content}
-                                                                config={{
-                                                                    HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
-                                                                    ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
-                                                                }}
-                                                            />
-                                                            {error && <span className="mt-1 whitespace-nowrap text-sm text-red-500">{'컨텐츠 내용은 필수 입력값입니다'}</span>}
+                                                        <div className="mb-4 items-start justify-between gap-6 sm:flex ">
+                                                            <div className="w-28 shrink-0 md:pt-4">내용</div>
+                                                            <div className="flex-1">
+                                                                <DEXT5Editor
+                                                                    id="content"
+                                                                    name="content"
+                                                                    initData={formData.content}
+                                                                    config={{
+                                                                        HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
+                                                                        ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+                                                                    }}
+                                                                />
+                                                                {error && <span className="mt-1 whitespace-nowrap text-sm text-red-500">{'컨텐츠 내용은 필수 입력값입니다'}</span>}
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 )}
                                             </div>
                                             <div className="flex flex-wrap justify-end gap-2">
                                                 <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                    <button type="button" className="btn btn-success" onClick={onOpenPreviewContentVersion}>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={onOpenPreviewContentVersion}>
                                                         미리보기
                                                     </button>
                                                     <UpdateFormButton type="submit" />
@@ -549,7 +540,7 @@ const SiteManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                         {contentDetail && (
                                             <>
                                                 <div className="flex items-center justify-center bg-[#fbfbfb] py-12 dark:bg-[#121c2c]">

@@ -25,7 +25,6 @@ const rowData = [
     },
 ];
 
-
 const treeData = [
     {
         id: 'folder1',
@@ -36,7 +35,8 @@ const treeData = [
                 name: '폴더형 트리구조',
                 children: [
                     {
-                        id: 'file1-1-1-3', name: '폴더형 트리구조',
+                        id: 'file1-1-1-3',
+                        name: '폴더형 트리구조',
                         children: [
                             { id: 'file-1-1-0', name: '폴더형 트리구조' },
                             { id: 'file-1-2', name: '폴더형 트리구조' },
@@ -48,16 +48,15 @@ const treeData = [
             {
                 id: 'folder1-2',
                 name: '폴더형 트리구조',
-                children: [
-                    { id: 'file1-2-1', name: 'Coming Soon' },
-                ],
+                children: [{ id: 'file1-2-1', name: 'Coming Soon' }],
             },
             {
                 id: 'folder1-3',
                 name: '폴더형 트리구조',
                 children: [
                     {
-                        id: 'file1-3-1', name: '폴더형 트리구조',
+                        id: 'file1-3-1',
+                        name: '폴더형 트리구조',
                         children: [
                             { id: 'file1-2-1', name: '폴더형 트리구조' },
                             { id: 'file1-2-1', name: '폴더형 트리구조' },
@@ -66,10 +65,9 @@ const treeData = [
                         ],
                     },
                     {
-                        id: 'file1-3-2', name: '폴더형 트리구조',
-                        children: [
-                            { id: 'file1-2-1', name: 'Coming Soon' },
-                        ],
+                        id: 'file1-3-2',
+                        name: '폴더형 트리구조',
+                        children: [{ id: 'file1-2-1', name: 'Coming Soon' }],
                     },
                 ],
             },
@@ -93,29 +91,17 @@ const ManageMenuListTable = () => {
             <li key={node.id} className="py-[8px]">
                 {node.children ? (
                     <>
-                        <button
-                            type="button"
-                            onClick={() => toggleNode(node.id)}
-                            className="flex items-center space-x-3 text-left text-gray-700 hover:text-blue-600 transition-colors duration-200"
-                        >
-                            {expandedNodes[node.id] ? (
-                                <IconFolderPlus className="text-gray-500" />
-                            ) : (
-                                <IconFolderMinus className="text-gray-500" />
-                            )}
+                        <button type="button" onClick={() => toggleNode(node.id)} className="flex items-center space-x-3 text-left text-gray-700 transition-colors duration-200 hover:text-blue-600">
+                            {expandedNodes[node.id] ? <IconFolderPlus className="text-gray-500" /> : <IconFolderMinus className="text-gray-500" />}
                             <span className="font-medium">{node.name}</span>
                         </button>
-                        <AnimateHeight
-                            duration={300}
-                            height={expandedNodes[node.id] ? 'auto' : 0}
-                            easing="ease-in-out"
-                        >
+                        <AnimateHeight duration={300} height={expandedNodes[node.id] ? 'auto' : 0} easing="ease-in-out">
                             <ul className="ml-2.5 border-l border-gray-300 pl-4">{renderTree(node.children)}</ul>
                         </AnimateHeight>
                     </>
                 ) : (
-                    <span className="relative pl-8 text-gray-500 flex items-center cursor-pointer hover:text-blue-600" onClick={() => setModal(true)}>
-                        <div className="absolute left-[-15px] w-[40px] h-[1px] bg-gray-300"></div>
+                    <span className="relative flex cursor-pointer items-center pl-8 text-gray-500 hover:text-blue-600" onClick={() => setModal(true)}>
+                        <div className="absolute left-[-15px] h-[1px] w-[40px] bg-gray-300"></div>
                         {node.name}
                     </span>
                 )}
@@ -124,20 +110,12 @@ const ManageMenuListTable = () => {
 
     return (
         <>
-            <div className="p-6 bg-white border rounded-lg shadow-md w-full max-w-lg">
+            <div className="w-full max-w-lg rounded-lg border bg-white p-6 shadow-md">
                 <ul className="font-medium">{renderTree(treeData)}</ul>
             </div>
             <Transition appear show={modal} as={Fragment}>
                 <Dialog as="div" open={modal} onClose={() => setModal(false)}>
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
@@ -151,7 +129,7 @@ const ManageMenuListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-36 text-black dark:text-white-dark">
                                     <button
                                         type="button"
                                         onClick={() => setModal(false)}
@@ -166,27 +144,13 @@ const ManageMenuListTable = () => {
                                                     <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
                                                         메뉴명
                                                     </label>
-                                                    <input
-                                                        id="policyName"
-                                                        type="text"
-                                                        className="form-input"
-                                                        placeholder="텍스트 입력폼"
-                                                        value={'메뉴명(입력폼)'}
-                                                        readOnly
-                                                    />
+                                                    <input id="policyName" type="text" className="form-input" placeholder="텍스트 입력폼" value={'메뉴명(입력폼)'} readOnly />
                                                 </div>
                                                 <div className="mb-4 items-center justify-between sm:flex">
                                                     <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
                                                         메뉴순서
                                                     </label>
-                                                    <input
-                                                        id="policyName"
-                                                        type="text"
-                                                        className="form-input"
-                                                        placeholder="텍스트 입력폼"
-                                                        value={'페이지에 표출될 순서 입력(입력폼)'}
-                                                        readOnly
-                                                    />
+                                                    <input id="policyName" type="text" className="form-input" placeholder="텍스트 입력폼" value={'페이지에 표출될 순서 입력(입력폼)'} readOnly />
                                                 </div>
                                                 <div className="mb-4 items-center justify-start sm:flex">
                                                     <label htmlFor="active" className="w-24 shrink-0 sm:w-32">
@@ -243,10 +207,7 @@ const ManageMenuListTable = () => {
                                                                     render: (record) => (
                                                                         <div className="flex gap-2">
                                                                             {record.function.map((action, index) => (
-                                                                                <div
-                                                                                    key={index}
-                                                                                    className='text-nowrap'
-                                                                                >
+                                                                                <div key={index} className="text-nowrap">
                                                                                     {action}
                                                                                 </div>
                                                                             ))}
@@ -269,12 +230,7 @@ const ManageMenuListTable = () => {
                                                     <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-32">
                                                         코드 설명
                                                     </label>
-                                                    <textarea
-                                                        id="codeDesc"
-                                                        className="form-textarea"
-                                                        rows={5}
-                                                        placeholder="상세코드에 대한 설명 표출"
-                                                    />
+                                                    <textarea id="codeDesc" className="form-textarea" rows={5} placeholder="상세코드에 대한 설명 표출" />
                                                 </div>
                                                 <div className="mb-4 mt-6 flex items-center justify-end gap-2">
                                                     <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal(false)}>

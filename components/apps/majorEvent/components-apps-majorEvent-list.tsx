@@ -70,7 +70,6 @@ const MajorEventListTable = () => {
     const [isUpdateSiteModalOpen, setIsUpdateSiteModalOpen] = useState(false);
     const [isUpdateScheduleModalOpen, setIsUpdateScheduleModalOpen] = useState(false);
 
-
     const {
         handleSubmit,
         formState: { errors },
@@ -215,17 +214,17 @@ const MajorEventListTable = () => {
         setPage(1);
     }, [pageSize]);
 
-    const filterSchedules = (schedules, keyword) => {
-        if (!keyword) return schedules;
-        return schedules.filter((schedule) => schedule.title.toLowerCase().includes(keyword.toLowerCase()));
-    };
+    // const filterSchedules = (schedules, keyword) => {
+    //     if (!keyword) return schedules;
+    //     return schedules.filter((schedule) => schedule.title.toLowerCase().includes(keyword.toLowerCase()));
+    // };
 
     const handleOpenDetailSchedule = async (stdScheduleId: number) => {
         setStdScheduleIdItem(stdScheduleId);
         const requestData: StdScheduleRequest = {
             stdScheduleId,
         };
-        
+
         try {
             const response = await postGetStdSchedule(requestData);
             console.log('Fetched Standard Schedule:', response);
@@ -235,7 +234,7 @@ const MajorEventListTable = () => {
         }
         setScheduleListModal(true);
     };
-    
+
     const updateStdSchedule = async () => {
         setScheduleListModal(true);
         setSiteListModal(false);
@@ -351,7 +350,13 @@ const MajorEventListTable = () => {
         <div className="panel mt-6">
             <DataTableWrapper data={stdScheduleSites} columns={site_columns} paginationBool={false} />
             <Transition appear show={siteDisplayFlagModal} as={Fragment}>
-                <Dialog as="div" open={siteDisplayFlagModal} onClose={() => setSiteDisplayFlagModal(false)}>
+                <Dialog
+                    as="div"
+                    open={siteDisplayFlagModal}
+                    onClose={() => {
+                        return;
+                    }}
+                >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
@@ -366,10 +371,10 @@ const MajorEventListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     {formData && (
                                         <div>
-                                            <div className="p-5">
+                                            <div className="">
                                                 <form onSubmit={onSubmit}>
                                                     <FormField.Input
                                                         label="사이트명"
@@ -419,7 +424,7 @@ const MajorEventListTable = () => {
                     as="div"
                     open={siteListModal}
                     onClose={() => {
-                        setSiteListModal(false);
+                        return;
                     }}
                 >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
@@ -436,7 +441,7 @@ const MajorEventListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <div className="datatables">
                                         <button onClick={() => setSiteListModal(false)} type="button" className="btn btn-primary">
                                             <IconArrowBackward />
@@ -487,26 +492,12 @@ const MajorEventListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
-                                    <div className="p-5">
-                                        <FormField.Input 
-                                            label="행사명"
-                                            id="title"
-                                            value={formDataSchedule.title}
-                                            readOnly
-                                            required
-                                            maxLength={100}
-                                        />
-                                        
-                                        <FormField.Input 
-                                            label="구분"
-                                            id="relatedOrg"
-                                            value={formDataSchedule.relatedOrg}
-                                            readOnly
-                                            required
-                                            maxLength={100}
-                                        />
-                                        
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                    <div className="">
+                                        <FormField.Input label="행사명" id="title" value={formDataSchedule.title} readOnly required maxLength={100} />
+
+                                        <FormField.Input label="구분" id="relatedOrg" value={formDataSchedule.relatedOrg} readOnly required maxLength={100} />
+
                                         <FormField.Radio
                                             label="표출여부"
                                             name="potShowFlag"
@@ -540,12 +531,7 @@ const MajorEventListTable = () => {
                                                     </div>
                                                     <span className="mx-2 text-gray-500">~</span>
                                                     <div className="pointer-events-none relative w-full cursor-not-allowed sm:w-1/2">
-                                                        <DatePicker
-                                                            value={formDataSchedule.endDate}
-                                                            onChange={(date) => handleDateChange(date, 'endDate')}
-                                                            placeholder="2024.10.25"
-                                                            readOnly={true}
-                                                        />
+                                                        <DatePicker value={formDataSchedule.endDate} onChange={(date) => handleDateChange(date, 'endDate')} placeholder="2024.10.25" readOnly={true} />
                                                     </div>
                                                 </div>
                                             </div>
@@ -555,7 +541,9 @@ const MajorEventListTable = () => {
                                     </div>
                                     <div className={`mt-8 flex items-center justify-end gap-2`}>
                                         <UpdateFormButton text="수정" onClick={() => setIsUpdateScheduleModalOpen(true)} />
-                                        <ListFormButton text="목록" onClick={() => {
+                                        <ListFormButton
+                                            text="목록"
+                                            onClick={() => {
                                                 setScheduleListModal(false);
                                                 setSiteListModal(true);
                                             }}
@@ -573,7 +561,6 @@ const MajorEventListTable = () => {
 
             {/* 수정 확인 모달 (사이트 내 행사 출력 여부) */}
             <CheckModal isOpen={isUpdateScheduleModalOpen} onClose={() => setIsUpdateScheduleModalOpen(false)} onConfirm={updateStdSchedule} type="update" />
-
         </div>
     );
 };

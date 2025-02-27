@@ -15,43 +15,42 @@ import { DataRoom, GetRepositoryLinkResponse, GetDataRoomDetailResponse, GetCode
 import { UpdateRepositoryLinkRequestDTO, CreateRepositoryRequestDTO, UpdateRepositoryRequestDTO } from '@/types/advisorySystem/parameters';
 import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.css';
-import { Korean } from "flatpickr/dist/l10n/ko.js";
+import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DEXT5Editor } from 'dext5editor-react';
 
 const menuTabs = [
     {
         label: '표준인포그래픽',
-        mainCate: '367'
+        mainCate: '367',
     },
     {
         label: '표준동영상',
-        mainCate: '366'
+        mainCate: '366',
     },
     {
         label: '표준해설서',
-        mainCate: '382'
+        mainCate: '382',
     },
     {
         label: '간행물',
-        mainCate: '383'
+        mainCate: '383',
     },
     {
         label: '활용맵',
-        mainCate: '384'
+        mainCate: '384',
     },
     {
         label: '전략맵',
-        mainCate: '385'
+        mainCate: '385',
     },
 ];
-
 
 const cols = [
     { accessor: 'title', title: '제목' },
     { accessor: 'content', title: '내용' },
 ];
 
-const defaultFormData : (GetDataRoomDetailResponse & UpdateRepositoryRequestDTO) = {
+const defaultFormData: GetDataRoomDetailResponse & UpdateRepositoryRequestDTO = {
     boardId: 0,
     mainCate: 0,
     mainCateName: '',
@@ -64,9 +63,9 @@ const defaultFormData : (GetDataRoomDetailResponse & UpdateRepositoryRequestDTO)
     imageInfos: [],
     deleteFileIds: [],
     downloadFlag: 'N',
-}
+};
 
-const defaultLinkFormData : GetRepositoryLinkResponse = {
+const defaultLinkFormData: GetRepositoryLinkResponse = {
     boardId: 0,
     siteCodeId: 4,
     siteCodeIdName: '',
@@ -75,12 +74,12 @@ const defaultLinkFormData : GetRepositoryLinkResponse = {
     mainCate: 0,
     mainCateName: '',
     url: '',
-}
+};
 
 const defaultFilters = {
     searchType: cols[0].accessor,
     keyword: '',
-}
+};
 
 let fixedFilters = defaultFilters;
 
@@ -105,18 +104,15 @@ const DataRoomListTable = () => {
     const [isEditing, setIsEditing] = useState(false);
     const [activeTab, setActiveTab] = useState(0);
 
-
     const [formData, setFormData] = useState<GetDataRoomDetailResponse & UpdateRepositoryRequestDTO>(defaultFormData);
     const [linkFormData, setLinkFormData] = useState<GetRepositoryLinkResponse>(defaultLinkFormData);
 
     const [mainCateId, setMainCateId] = useState<number>(Number(menuTabs[0].mainCate));
     const [mainCateCEId, setMainCateCEId] = useState<number>(Number(menuTabs[0].mainCate)); // create, edit
     const [subCateId, setSubCateId] = useState<number | null>(null);
-    
+
     const [mainCodeInfos, setMainCodeInfos] = useState<GetCodeInfosResponse>([]);
     const [subCodeInfos, setSubCodeInfos] = useState<GetCodeInfosResponse>([]);
-
-
 
     const [files, setFiles] = useState<any>([]);
 
@@ -127,10 +123,7 @@ const DataRoomListTable = () => {
     const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
     const [imageFiles, setImageFiles] = useState<File[]>([]);
 
-    const { postGetDataRoom, postGetRepositoryLink, 
-        postUpdateRepositoryLink, postGetDataRoomDetail, postGetCodeInfos,
-        postCreateRepository, postUpdateRepository
-    } = useApiAdvisorySystem();
+    const { postGetDataRoom, postGetRepositoryLink, postUpdateRepositoryLink, postGetDataRoomDetail, postGetCodeInfos, postCreateRepository, postUpdateRepository } = useApiAdvisorySystem();
 
     const [showFilters, setShowFilters] = useState(true);
     const [filters, setFilters] = useState(defaultFilters);
@@ -138,7 +131,6 @@ const DataRoomListTable = () => {
     const [resetfilters, setResetfilters] = useState(false);
 
     const fetchGetDataRoom = async (mainCate: number = mainCateId) => {
-
         const request = {
             siteCodeId: 4,
             boardType: 15,
@@ -146,16 +138,16 @@ const DataRoomListTable = () => {
             subCate: subCateId || null,
             searchType: fixedFilters.searchType,
             keyword: fixedFilters.keyword,
-        }
+        };
 
         try {
-            const response = await postGetDataRoom(request, page-1, pageSize);
+            const response = await postGetDataRoom(request, page - 1, pageSize);
             setRecordsData(response.content);
             setTotalRecords(response.totalElements);
         } catch (error) {
-            console.log(error, "error");
+            console.log(error, 'error');
         }
-    }
+    };
 
     const fetchGetRepositoryLink = async () => {
         const response = await postGetRepositoryLink({
@@ -167,9 +159,9 @@ const DataRoomListTable = () => {
         try {
             setLinkFormData(response);
         } catch (error) {
-            console.log(error, "error");
+            console.log(error, 'error');
         }
-    }
+    };
 
     const fetchUpdateRepositoryLink = async (boardId: number, url: string) => {
         const response = await postUpdateRepositoryLink({
@@ -180,14 +172,14 @@ const DataRoomListTable = () => {
         try {
             fetchGetRepositoryLink();
         } catch (error) {
-            console.log(error, "error");
+            console.log(error, 'error');
         }
-    }
+    };
 
     const fetchGetDataRoomDetail = async (boardId: number) => {
         const request = {
             boardId: boardId,
-        }
+        };
         try {
             const response = await postGetDataRoomDetail(request);
             setFormData(response as GetDataRoomDetailResponse & UpdateRepositoryRequestDTO);
@@ -195,14 +187,14 @@ const DataRoomListTable = () => {
             setSubCateId(response.subCate);
             setModal2(true);
         } catch (error) {
-            console.log(error, "error");
+            console.log(error, 'error');
         }
-    }
+    };
 
     const fetchGetCodeInfos = async (upCodeId: number, type: string) => {
-        const request = {   
+        const request = {
             upCodeId: upCodeId,
-        }
+        };
 
         try {
             const response = await postGetCodeInfos(request);
@@ -213,14 +205,13 @@ const DataRoomListTable = () => {
             }
             return response;
         } catch (error) {
-            console.log(error, "error");
+            console.log(error, 'error');
         }
-    }
+    };
 
     const handleRowClick = (row: DataRoom) => {
         fetchGetDataRoomDetail(row.boardId);
         setIsEditing(true);
-        ;
     };
 
     const handleCreateClick = () => {
@@ -242,19 +233,18 @@ const DataRoomListTable = () => {
             title: formData.title,
             content: formData.content,
             downloadFlag: formData.downloadFlag,
-        }
+        };
 
         try {
             const response = await postCreateRepository(files, request);
-            console.log(response, "response");
+            console.log(response, 'response');
         } catch (error) {
-            console.log(error, "error");
+            console.log(error, 'error');
         }
         handleResetForm();
         fetchGetDataRoom();
-    }
+    };
 
-    
     const fetchUpdateRepository = async () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
@@ -268,30 +258,27 @@ const DataRoomListTable = () => {
             content: formData.content,
             downloadFlag: formData.downloadFlag,
             deleteFileIds: formData.deleteFileIds,
-        }
+        };
 
         try {
             const response = await postUpdateRepository(files, request);
-            console.log(response, "response");
+            console.log(response, 'response');
         } catch (error) {
-            console.log(error, "error");
+            console.log(error, 'error');
         }
         handleResetForm();
         fetchGetDataRoom();
-    }
+    };
 
-    
     const handleCreate = () => {
         fetchCreateRepository();
         setModal2(false);
-    }
-    
+    };
+
     const handleUpdate = () => {
         fetchUpdateRepository();
         setModal2(false);
-    }
-
-
+    };
 
     const handleResetForm = () => {
         setModal2(false);
@@ -316,7 +303,7 @@ const DataRoomListTable = () => {
             handleSearch();
         }
     };
-    
+
     // 필터 초기화
     const resetFilters = () => {
         setFilters(defaultFilters);
@@ -333,7 +320,6 @@ const DataRoomListTable = () => {
         }
     }, [resetfilters]);
 
-
     useEffect(() => {
         resetFilters();
         setMainCateId(Number(menuTabs[activeTab].mainCate));
@@ -342,7 +328,7 @@ const DataRoomListTable = () => {
     useEffect(() => {
         setSubCateId(null);
         fixedFilters = defaultFilters;
-        
+
         if (activeTab === 0) {
             fetchGetDataRoom(367);
         } else if (activeTab === 1) {
@@ -352,13 +338,13 @@ const DataRoomListTable = () => {
         }
 
         // 표준인포그래픽, 표준동영상 세부분류 조회
-        if (activeTab === 0) { // 표준인포그래픽
+        if (activeTab === 0) {
+            // 표준인포그래픽
             fetchGetCodeInfos(371, 'sub');
-            
-        } else if (activeTab === 1) { // 표준동영상
+        } else if (activeTab === 1) {
+            // 표준동영상
             fetchGetCodeInfos(368, 'sub');
         }
-
     }, [activeTab, page]);
 
     useEffect(() => {
@@ -371,13 +357,13 @@ const DataRoomListTable = () => {
         }
 
         // 표준인포그래픽, 표준동영상 세부분류 조회
-        if (activeTab === 0) { // 표준인포그래픽
+        if (activeTab === 0) {
+            // 표준인포그래픽
             fetchGetCodeInfos(371, 'sub');
-
-        } else if (activeTab === 1) { // 표준동영상
+        } else if (activeTab === 1) {
+            // 표준동영상
             fetchGetCodeInfos(368, 'sub');
         }
-
     }, [subCateId]);
 
     useEffect(() => {
@@ -396,7 +382,7 @@ const DataRoomListTable = () => {
         } else if (mainCateId == 367) {
             fetchGetCodeInfos(371, 'sub');
         } else {
-            setSubCodeInfos([])
+            setSubCodeInfos([]);
         }
     }, [mainCateId]);
 
@@ -404,7 +390,6 @@ const DataRoomListTable = () => {
     useEffect(() => {
         setFiles([...attachedFiles, ...imageFiles]);
     }, [attachedFiles, imageFiles]);
-
 
     // useEffect(() => {
     //     let previousContent = '';
@@ -425,14 +410,12 @@ const DataRoomListTable = () => {
     //     return () => clearInterval(interval); // Clean up on unmount
     // }, []);
 
-
-
     return (
         <>
             <div className="panel mt-6">
                 <>
                     <TabGroup className="panel" onChange={(index) => setActiveTab(index)}>
-                        <div className="overflow-x-auto margin-top">
+                        <div className="margin-top overflow-x-auto">
                             <TabList className="mt-3 flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
                                 {menuTabs.map((item, i) => (
                                     <Tab as={Fragment} key={`tab-ict-${i}`}>
@@ -451,21 +434,26 @@ const DataRoomListTable = () => {
 
                         <TabPanels>
                             <TabPanel>
-                                <div className="mb-4 flex flex-wrap gap-4 mt-6">
+                                <div className="mb-4 mt-6 flex flex-wrap gap-4">
                                     <button
                                         type="button"
-                                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
                                         onClick={() => setShowFilters(!showFilters)}
                                     >
-                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth="2"
+                                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                                            />
                                         </svg>
                                         {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
                                     </button>
 
                                     {showFilters && (
-                                        <div className="w-full bg-white dark:bg-gray-800 rounded-lg shadow-md">
-                                            <div className="p-6 space-y-6">
+                                        <div className="w-full rounded-lg bg-white shadow-md dark:bg-gray-800">
+                                            <div className="space-y-6 p-6">
                                                 <div className="flex flex-col gap-4">
                                                     <div className="flex items-center">
                                                         <label className="w-32 text-sm font-medium">검색 조건</label>
@@ -492,22 +480,14 @@ const DataRoomListTable = () => {
                                                 </div>
 
                                                 <div className="flex justify-end gap-3 pt-4">
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-outline-danger px-6 py-2 rounded-lg flex items-center gap-2"
-                                                        onClick={resetFilters}
-                                                    >
-                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <button type="button" className="btn btn-outline-danger flex items-center gap-2 rounded-lg px-6 py-2" onClick={resetFilters}>
+                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                                         </svg>
                                                         초기화
                                                     </button>
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-primary px-6 py-2 rounded-lg flex items-center gap-2"
-                                                        onClick={handleSearch}
-                                                    >
-                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <button type="button" className="btn btn-primary flex items-center gap-2 rounded-lg px-6 py-2" onClick={handleSearch}>
+                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                                         </svg>
                                                         검색
@@ -566,9 +546,7 @@ const DataRoomListTable = () => {
                                                 textAlign: 'center',
                                                 render: (row) => {
                                                     // return !hideCols.includes('files') && row.files && row.files.length > 0 ? (
-                                                    return row.files && row.files.length > 0 ? (
-                                                        <IconPdf className="!mx-auto" />
-                                                    ) : null;
+                                                    return row.files && row.files.length > 0 ? <IconPdf className="!mx-auto" /> : null;
                                                 },
                                             },
                                         ]}
@@ -585,11 +563,11 @@ const DataRoomListTable = () => {
                                                 else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
                                                 else if (control === 'previous') setPage(page - 1);
                                                 else if (control === 'next') setPage(page + 1);
-                                            }
+                                            },
                                         })}
                                     />
                                 </div>
-                                <div className="mb-4 flex items-center justify-end gap-2 mt-6">
+                                <div className="mb-4 mt-6 flex items-center justify-end gap-2">
                                     {/* <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1> */}
                                     <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleCreateClick}>
                                         등록
@@ -598,21 +576,26 @@ const DataRoomListTable = () => {
                             </TabPanel>
 
                             <TabPanel>
-                                <div className="mb-4 flex flex-wrap gap-4 mt-6">
+                                <div className="mb-4 mt-6 flex flex-wrap gap-4">
                                     <button
                                         type="button"
-                                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} px-4 py-2 rounded-lg flex items-center gap-2`}
+                                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
                                         onClick={() => setShowFilters(!showFilters)}
                                     >
-                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth="2"
+                                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                                            />
                                         </svg>
                                         {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
                                     </button>
 
                                     {showFilters && (
-                                        <div className="w-full bg-white dark:bg-gray-800 rounded-lg shadow-md">
-                                            <div className="p-6 space-y-6">
+                                        <div className="w-full rounded-lg bg-white shadow-md dark:bg-gray-800">
+                                            <div className="space-y-6 p-6">
                                                 <div className="flex flex-col gap-4">
                                                     <div className="flex items-center">
                                                         <label className="w-32 text-sm font-medium">검색 조건</label>
@@ -639,22 +622,14 @@ const DataRoomListTable = () => {
                                                 </div>
 
                                                 <div className="flex justify-end gap-3 pt-4">
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-outline-danger px-6 py-2 rounded-lg flex items-center gap-2"
-                                                        onClick={resetFilters}
-                                                    >
-                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <button type="button" className="btn btn-outline-danger flex items-center gap-2 rounded-lg px-6 py-2" onClick={resetFilters}>
+                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                                         </svg>
                                                         초기화
                                                     </button>
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-primary px-6 py-2 rounded-lg flex items-center gap-2"
-                                                        onClick={handleSearch}
-                                                    >
-                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <button type="button" className="btn btn-primary flex items-center gap-2 rounded-lg px-6 py-2" onClick={handleSearch}>
+                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                                         </svg>
                                                         검색
@@ -712,9 +687,7 @@ const DataRoomListTable = () => {
                                                 width: 75,
                                                 render: (row) => {
                                                     // return !hideCols.includes('files') && row.files && row.files.length > 0 ? (
-                                                    return row.files && row.files.length > 0 ? (
-                                                        <IconPdf className="!mx-auto" />
-                                                    ) : null;
+                                                    return row.files && row.files.length > 0 ? <IconPdf className="!mx-auto" /> : null;
                                                 },
                                                 textAlign: 'center',
                                             },
@@ -732,11 +705,11 @@ const DataRoomListTable = () => {
                                                 else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
                                                 else if (control === 'previous') setPage(page - 1);
                                                 else if (control === 'next') setPage(page + 1);
-                                            }
+                                            },
                                         })}
                                     />
                                 </div>
-                                <div className="mb-4 flex items-center justify-end gap-2 mt-6">
+                                <div className="mb-4 mt-6 flex items-center justify-end gap-2">
                                     {/* <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1> */}
                                     <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleCreateClick}>
                                         등록
@@ -747,12 +720,11 @@ const DataRoomListTable = () => {
                             <TabPanel>
                                 <form className="py-4">
                                     <>
-
-                                        <div className="flex flex-col md:flex-row md:items-center mb-4">
-                                            <label className="w-full md:w-20 font-medium mb-1 md:mb-0">링크</label>
+                                        <div className="mb-4 flex flex-col md:flex-row md:items-center">
+                                            <label className="mb-1 w-full font-medium md:mb-0 md:w-20">링크</label>
                                             <input
                                                 type="text"
-                                                className="form-input w-full md:flex-1 bg-gray-100 border-gray-300 rounded"
+                                                className="form-input w-full rounded border-gray-300 bg-gray-100 md:flex-1"
                                                 placeholder="시작일, 종료일 데이트피커"
                                                 value={linkFormData?.url}
                                                 onChange={(e) => setLinkFormData({ ...linkFormData, url: e.target.value })}
@@ -760,7 +732,11 @@ const DataRoomListTable = () => {
                                         </div>
 
                                         <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                            <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)}>
+                                            <button
+                                                type="button"
+                                                className="btn btn-primary text-nowrap text-white"
+                                                onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)}
+                                            >
                                                 적용
                                             </button>
                                         </div>
@@ -771,12 +747,11 @@ const DataRoomListTable = () => {
                             <TabPanel>
                                 <form className="py-4">
                                     <>
-
-                                        <div className="flex flex-col md:flex-row md:items-center mb-4">
-                                            <label className="w-full md:w-20 font-medium mb-1 md:mb-0">링크</label>
+                                        <div className="mb-4 flex flex-col md:flex-row md:items-center">
+                                            <label className="mb-1 w-full font-medium md:mb-0 md:w-20">링크</label>
                                             <input
                                                 type="text"
-                                                className="form-input w-full md:flex-1 bg-gray-100 border-gray-300 rounded"
+                                                className="form-input w-full rounded border-gray-300 bg-gray-100 md:flex-1"
                                                 placeholder="시작일, 종료일 데이트피커"
                                                 value={linkFormData?.url}
                                                 onChange={(e) => setLinkFormData({ ...linkFormData, url: e.target.value })}
@@ -784,7 +759,11 @@ const DataRoomListTable = () => {
                                         </div>
 
                                         <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                            <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)}>
+                                            <button
+                                                type="button"
+                                                className="btn btn-primary text-nowrap text-white"
+                                                onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)}
+                                            >
                                                 적용
                                             </button>
                                         </div>
@@ -795,12 +774,11 @@ const DataRoomListTable = () => {
                             <TabPanel>
                                 <form className="py-4">
                                     <>
-
-                                        <div className="flex flex-col md:flex-row md:items-center mb-4">
-                                            <label className="w-full md:w-20 font-medium mb-1 md:mb-0">링크</label>
+                                        <div className="mb-4 flex flex-col md:flex-row md:items-center">
+                                            <label className="mb-1 w-full font-medium md:mb-0 md:w-20">링크</label>
                                             <input
                                                 type="text"
-                                                className="form-input w-full md:flex-1 bg-gray-100 border-gray-300 rounded"
+                                                className="form-input w-full rounded border-gray-300 bg-gray-100 md:flex-1"
                                                 placeholder="시작일, 종료일 데이트피커"
                                                 value={linkFormData?.url}
                                                 onChange={(e) => setLinkFormData({ ...linkFormData, url: e.target.value })}
@@ -808,7 +786,11 @@ const DataRoomListTable = () => {
                                         </div>
 
                                         <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                            <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)}>
+                                            <button
+                                                type="button"
+                                                className="btn btn-primary text-nowrap text-white"
+                                                onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)}
+                                            >
                                                 적용
                                             </button>
                                         </div>
@@ -819,12 +801,11 @@ const DataRoomListTable = () => {
                             <TabPanel>
                                 <form className="py-4">
                                     <>
-
-                                        <div className="flex flex-col md:flex-row md:items-center mb-4">
-                                            <label className="w-full md:w-20 font-medium mb-1 md:mb-0">링크</label>
+                                        <div className="mb-4 flex flex-col md:flex-row md:items-center">
+                                            <label className="mb-1 w-full font-medium md:mb-0 md:w-20">링크</label>
                                             <input
                                                 type="text"
-                                                className="form-input w-full md:flex-1 bg-gray-100 border-gray-300 rounded"
+                                                className="form-input w-full rounded border-gray-300 bg-gray-100 md:flex-1"
                                                 placeholder="시작일, 종료일 데이트피커"
                                                 value={linkFormData?.url}
                                                 onChange={(e) => setLinkFormData({ ...linkFormData, url: e.target.value })}
@@ -832,7 +813,11 @@ const DataRoomListTable = () => {
                                         </div>
 
                                         <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                            <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)}>
+                                            <button
+                                                type="button"
+                                                className="btn btn-primary text-nowrap text-white"
+                                                onClick={() => fetchUpdateRepositoryLink(linkFormData?.boardId, linkFormData?.url)}
+                                            >
                                                 적용
                                             </button>
                                         </div>
@@ -841,7 +826,6 @@ const DataRoomListTable = () => {
                             </TabPanel>
                         </TabPanels>
                     </TabGroup>
-
                 </>
             </div>
 
@@ -870,7 +854,7 @@ const DataRoomListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 px-4 md:px-10 lg:px-36 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark md:px-10 lg:px-36">
                                         <button
                                             type="button"
                                             onClick={handleResetForm}
@@ -881,27 +865,24 @@ const DataRoomListTable = () => {
                                         <form className="py-10">
                                             <>
                                                 {isEditing ? (
-                                                    <h1 className="mt-6 mb-6 text-center text-2xl font-bold">자료실 수정</h1>
+                                                    <h1 className="mb-6 mt-6 text-center text-2xl font-bold">자료실 수정</h1>
                                                 ) : (
-                                                    <h1 className="mt-6 mb-6 text-center text-2xl font-bold">자료실 등록</h1>
+                                                    <h1 className="mb-6 mt-6 text-center text-2xl font-bold">자료실 등록</h1>
                                                 )}
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <div className='flex gap-10'>
-                                                        <div className="w-24 shrink-0 sm:w-20 flex items-center font-bold">
-                                                            구분
-                                                        </div>
+                                                    <div className="flex gap-10">
+                                                        <div className="flex w-24 shrink-0 items-center font-bold sm:w-20">구분</div>
                                                         {/* <select id="mainCode" className="form-select w-40" value={mainCateId} onChange={(e) => setMainCateId(Number(e.target.value))}> */}
-                                                        
-                                                        <select 
-                                                            id="mainCode" 
-                                                            className="form-select w-40" 
-                                                            value={!isEditing ? menuTabs[activeTab].mainCate : mainCateId} 
+
+                                                        <select
+                                                            id="mainCode"
+                                                            className="form-select w-40"
+                                                            value={!isEditing ? menuTabs[activeTab].mainCate : mainCateId}
                                                             onChange={(e) => {
-                                                                setFormData(prev => ({ ...prev, 'mainCate': Number(e.target.value) }));
+                                                                setFormData((prev) => ({ ...prev, mainCate: Number(e.target.value) }));
                                                             }}
                                                             disabled={!isEditing}
                                                         >
-
                                                             {mainCodeInfos.map((info) => (
                                                                 <option key={info.codeId} value={info.codeId}>
                                                                     {info.codeNameKr}
@@ -912,16 +893,14 @@ const DataRoomListTable = () => {
                                                 </div>
 
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <div className='flex gap-10'>
-                                                        <div className="w-24 shrink-0 sm:w-20 flex items-center font-bold">
-                                                            세부구분
-                                                        </div>
-                                                        <select 
-                                                            id="subCode" 
-                                                            className="form-select w-40" 
-                                                            value={formData.subCate ? formData.subCate : subCateId? subCateId : ''} 
+                                                    <div className="flex gap-10">
+                                                        <div className="flex w-24 shrink-0 items-center font-bold sm:w-20">세부구분</div>
+                                                        <select
+                                                            id="subCode"
+                                                            className="form-select w-40"
+                                                            value={formData.subCate ? formData.subCate : subCateId ? subCateId : ''}
                                                             onChange={(e) => {
-                                                                setFormData(prev => ({ ...prev, 'subCate': Number(e.target.value) }));
+                                                                setFormData((prev) => ({ ...prev, subCate: Number(e.target.value) }));
                                                             }}
                                                         >
                                                             <option value="">세부 분류</option>
@@ -934,29 +913,26 @@ const DataRoomListTable = () => {
                                                     </div>
                                                 </div>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <div className="w-24 shrink-0 sm:w-20 flex items-center font-bold">
-                                                        발행일
-                                                    </div>
+                                                    <div className="flex w-24 shrink-0 items-center font-bold sm:w-20">발행일</div>
                                                     <div className="flex-1">
                                                         <Flatpickr
                                                             value={formData.publishedDate ? new Date(formData.publishedDate) : new Date()}
-                                                            options={{ 
-                                                                dateFormat: 'Y-m', 
+                                                            options={{
+                                                                dateFormat: 'Y-m',
                                                                 position: isRtl ? 'auto right' : 'auto left',
                                                                 defaultDate: new Date(),
                                                                 locale: Korean,
                                                                 disableMobile: true,
-                                                                onReady: function(selectedDates, dateStr, instance) {
-                                                                    instance.monthElements.forEach(month => {
+                                                                onReady: function (selectedDates, dateStr, instance) {
+                                                                    instance.monthElements.forEach((month) => {
                                                                         month.style.order = '2';
                                                                     });
-                                                                    instance.yearElements.forEach(year => {
+                                                                    instance.yearElements.forEach((year) => {
                                                                         year.style.order = '1';
                                                                     });
                                                                 },
                                                             }}
-                                                        
-                                                            onChange={(date) => setFormData(prev => ({ ...prev, 'pu.publishedDate': date[0].toISOString() }))}
+                                                            onChange={(date) => setFormData((prev) => ({ ...prev, 'pu.publishedDate': date[0].toISOString() }))}
                                                             className="form-input w-full pr-10"
                                                             placeholder="2024.10.10"
                                                         />
@@ -976,14 +952,21 @@ const DataRoomListTable = () => {
                                                     <label htmlFor="programCode" className="w-24 shrink-0 sm:w-20">
                                                         제목
                                                     </label>
-                                                    <input id="programCode" type="text" className="form-input" placeholder="제목 입력(입력폼)" value={formData.title} onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))} />
+                                                    <input
+                                                        id="programCode"
+                                                        type="text"
+                                                        className="form-input"
+                                                        placeholder="제목 입력(입력폼)"
+                                                        value={formData.title}
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
+                                                    />
                                                 </div>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-20">
                                                         내용
                                                     </label>
-                                                    <DEXT5Editor 
-                                                        id="content" 
+                                                    <DEXT5Editor
+                                                        id="content"
                                                         initData={formData.content}
                                                         config={{
                                                             HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
@@ -993,7 +976,7 @@ const DataRoomListTable = () => {
                                                 </div>
 
                                                 <div className="mb-4 gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="fileUpload" className="w-24 shrink-0 sm:w-20 mt-2">
+                                                    <label htmlFor="fileUpload" className="mt-2 w-24 shrink-0 sm:w-20">
                                                         첨부파일
                                                     </label>
                                                     <div className="flex-1">
@@ -1014,35 +997,31 @@ const DataRoomListTable = () => {
                                                                 }}
                                                                 multiple
                                                             />
-                                                            <button 
-                                                                type="button" 
-                                                                className="btn btn-outline-primary w-[120px]"
-                                                                onClick={() => fileInputRef.current?.click()}
-                                                            >
+                                                            <button type="button" className="btn btn-outline-primary w-[120px]" onClick={() => fileInputRef.current?.click()}>
                                                                 파일 선택
                                                             </button>
                                                         </div>
                                                         <div className="flex flex-wrap gap-2 pl-0">
                                                             {formData.files?.map((file, index) => (
-                                                                <div key={`existing-file-${index}`} className="flex items-center gap-1 bg-gray-100 rounded px-2 py-1">
+                                                                <div key={`existing-file-${index}`} className="flex items-center gap-1 rounded bg-gray-100 px-2 py-1">
                                                                     <span className="text-sm">{file.fileName}</span>
                                                                     <button
                                                                         type="button"
                                                                         className="text-red-500 hover:text-red-700"
                                                                         onClick={() => {
-                                                                            setFormData(prev => ({
+                                                                            setFormData((prev) => ({
                                                                                 ...prev,
                                                                                 files: prev.files.filter((_, i) => i !== index),
-                                                                                deleteFileIds: [...(prev.deleteFileIds || []), file.fileId]
+                                                                                deleteFileIds: [...(prev.deleteFileIds || []), file.fileId],
                                                                             }));
                                                                         }}
                                                                     >
-                                                                        <IconX className="w-4 h-4" />
+                                                                        <IconX className="h-4 w-4" />
                                                                     </button>
                                                                 </div>
                                                             ))}
                                                             {attachedFiles.map((file: File, index: number) => (
-                                                                <div key={`new-file-${file.name}-${index}`} className="flex items-center gap-1 bg-gray-100 rounded px-2 py-1">
+                                                                <div key={`new-file-${file.name}-${index}`} className="flex items-center gap-1 rounded bg-gray-100 px-2 py-1">
                                                                     <span className="text-sm">{file.name}</span>
                                                                     <button
                                                                         type="button"
@@ -1052,7 +1031,7 @@ const DataRoomListTable = () => {
                                                                             setAttachedFiles(newFiles);
                                                                         }}
                                                                     >
-                                                                        <IconX className="w-4 h-4" />
+                                                                        <IconX className="h-4 w-4" />
                                                                     </button>
                                                                 </div>
                                                             ))}
@@ -1061,7 +1040,7 @@ const DataRoomListTable = () => {
                                                 </div>
 
                                                 <div className="mb-4 gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="imageUpload" className="w-24 shrink-0 sm:w-20 mt-2">
+                                                    <label htmlFor="imageUpload" className="mt-2 w-24 shrink-0 sm:w-20">
                                                         이미지등록
                                                     </label>
                                                     <div className="flex-1">
@@ -1083,36 +1062,32 @@ const DataRoomListTable = () => {
                                                                 }}
                                                                 multiple
                                                             />
-                                                            <button 
-                                                                type="button" 
-                                                                className="btn btn-outline-primary w-[120px]"
-                                                                onClick={() => imageInputRef.current?.click()}
-                                                            >
+                                                            <button type="button" className="btn btn-outline-primary w-[120px]" onClick={() => imageInputRef.current?.click()}>
                                                                 이미지 선택
                                                             </button>
                                                         </div>
                                                         <div className="flex flex-wrap gap-2 pl-0">
                                                             {formData.imageInfos?.map((image, index) => (
-                                                                <div key={`existing-image-${index}`} className="flex items-center gap-1 bg-gray-100 rounded px-2 py-1">
+                                                                <div key={`existing-image-${index}`} className="flex items-center gap-1 rounded bg-gray-100 px-2 py-1">
                                                                     <span className="text-sm">{image.imageName}</span>
                                                                     <button
                                                                         type="button"
                                                                         className="text-red-500 hover:text-red-700"
                                                                         onClick={() => {
-                                                                            const imageId = image.imageApi.split("/").pop();
-                                                                            setFormData(prev => ({
+                                                                            const imageId = image.imageApi.split('/').pop();
+                                                                            setFormData((prev) => ({
                                                                                 ...prev,
                                                                                 imageInfos: prev.imageInfos.filter((_, i) => i !== index),
-                                                                                deleteFileIds: [...(prev.deleteFileIds || []), Number(imageId)]
+                                                                                deleteFileIds: [...(prev.deleteFileIds || []), Number(imageId)],
                                                                             }));
                                                                         }}
                                                                     >
-                                                                        <IconX className="w-4 h-4" />
+                                                                        <IconX className="h-4 w-4" />
                                                                     </button>
                                                                 </div>
                                                             ))}
                                                             {imageFiles.map((file: File, index: number) => (
-                                                                <div key={`new-image-${file.name}-${index}`} className="flex items-center gap-1 bg-gray-100 rounded px-2 py-1">
+                                                                <div key={`new-image-${file.name}-${index}`} className="flex items-center gap-1 rounded bg-gray-100 px-2 py-1">
                                                                     <span className="text-sm">{file.name}</span>
                                                                     <button
                                                                         type="button"
@@ -1122,7 +1097,7 @@ const DataRoomListTable = () => {
                                                                             setImageFiles(newFiles);
                                                                         }}
                                                                     >
-                                                                        <IconX className="w-4 h-4" />
+                                                                        <IconX className="h-4 w-4" />
                                                                     </button>
                                                                 </div>
                                                             ))}
@@ -1145,22 +1120,20 @@ const DataRoomListTable = () => {
 
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <div className="gap-5 sm:flex md:gap-10">
-                                                        <div className="w-24 shrink-0 sm:w-20 flex items-center font-bold text-nowrap">
-                                                            다운로드여부
-                                                        </div>
-                                                        <label className="flex items-center cursor-pointer">
+                                                        <div className="flex w-24 shrink-0 items-center text-nowrap font-bold sm:w-20">다운로드여부</div>
+                                                        <label className="flex cursor-pointer items-center">
                                                             <input
                                                                 type="checkbox"
                                                                 className="form-checkbox"
                                                                 checked={formData.downloadFlag === 'Y'}
                                                                 onChange={(e) => {
-                                                                    setFormData(prev => ({
+                                                                    setFormData((prev) => ({
                                                                         ...prev,
-                                                                        downloadFlag: e.target.checked ? 'Y' : 'N'
+                                                                        downloadFlag: e.target.checked ? 'Y' : 'N',
                                                                     }));
                                                                 }}
                                                             />
-                                                            <span className="text-sm ml-2">다운로드 허용</span>
+                                                            <span className="ml-2 text-sm">다운로드 허용</span>
                                                         </label>
                                                     </div>
                                                 </div>
@@ -1194,11 +1167,11 @@ const DataRoomListTable = () => {
                         align-items: center !important;
                         gap: 8px !important;
                     }
-                    
+
                     :global(.flatpickr-current-month .cur-month) {
                         order: 2 !important;
                     }
-                    
+
                     :global(.flatpickr-current-month .numInputWrapper) {
                         order: 1 !important;
                     }
