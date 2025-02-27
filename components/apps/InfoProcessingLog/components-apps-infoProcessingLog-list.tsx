@@ -60,6 +60,7 @@ const InfoProcessingLogListTable = () => {
         setShowAuditLogs(response.content);
         setTotalRecords(response.totalElements);
     };
+    
     const handleSearch = () => {
         fixedFilters = {
             taskType: filters.taskType,
@@ -67,8 +68,11 @@ const InfoProcessingLogListTable = () => {
             keyword: filters.keyword,
         };
 
-        setPage(1);
-        fetchUserInfoAuditLogs(1);
+        if (page === 1) {
+            fetchUserInfoAuditLogs(1);
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

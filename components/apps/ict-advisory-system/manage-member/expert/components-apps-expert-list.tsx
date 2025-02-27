@@ -20,6 +20,7 @@ import {
 } from '@/types/advisorySystem/parameters';
 import { Experts, GetAllMainCateResponse, GetExpertAppResponse } from '@/types/advisorySystem/types';
 import { DEXT5Editor } from 'dext5editor-react';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 
 const defaultFilters = {
     name: '',
@@ -282,6 +283,11 @@ const ExpertListTable = () => {
 
         try {
             const response = await postUpdateExpertStatus(reqDTO);
+            setExpertApp(prev => ({
+                ...prev,
+                statusCd: status
+            }));
+            
         } catch (error) {
             console.error('Error:', error);
         }
@@ -354,10 +360,14 @@ const ExpertListTable = () => {
             notApproveFlag: null,
         };
 
-        setPage(1);
+        if (page === 1) {
+            fetchExpertsData();
+        } else {
+            setPage(1);
+        }
+
         setSearch(search);
         setCheckedExperts([]);
-        fetchExpertsData();
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -437,6 +447,127 @@ const ExpertListTable = () => {
         return () => clearInterval(interval); // Clean up on unmount
     }, []);
 
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'name',
+            title: '성명',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                    {row.name as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'username',
+            title: '아이디',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'currentWorkplace',
+            title: '소속',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'position',
+            title: '직위',
+            width: 75,
+            textAlign: 'center',
+        },
+
+        {
+            accessor: 'cateNm',
+            title: '대분류',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'category',
+            title: '휴대폰',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div className="break-words text-center">{`${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`}</div>,
+        },
+        {
+            accessor: 'email',
+            title: '이메일',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => <div className="break-words text-left">{`${row.emailHead}@${row.emailTail}`}</div>,
+        },
+        {
+            accessor: 'approvalDate',
+            title: '승인일자',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'publicFlag',
+            title: '외부공개여부',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'expertType',
+            title: '전문가',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'typeNm',
+            title: '구분',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'historyManagement',
+            title: '이력관리',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => (
+                <div
+                    className="cursor-pointer font-bold text-primary hover:text-blue-700"
+                    onClick={() => {
+                        handleRowClickLog(row);
+                    }}
+                >
+                    {'이력관리' as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'selection',
+            title: '선택',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex items-center justify-center">
+                    <input
+                        type="checkbox"
+                        className="h-4 w-4 cursor-pointer"
+                        checked={checkedExperts.includes(row.username)}
+                        onChange={() => {
+                            if (checkedExperts.includes(row.username)) {
+                                setCheckedExperts(checkedExperts.filter((username) => username !== row.username));
+                            } else {
+                                setCheckedExperts([...checkedExperts, row.username]);
+                            }
+                        }}
+                    />
+                </div>
+            ),
+        },
+    ];
+
     return (
         <>
             {!showDetails ? (
@@ -477,153 +608,14 @@ const ExpertListTable = () => {
                                 다운로드
                             </button>
                         </div>
-                        <div className="datatables">
-                            <DataTable<Experts>
-                                className="table-hover whitespace-nowrap"
-                                withTableBorder={true}
-                                withColumnBorders
-                                striped
-                                highlightOnHover
-                                records={experts}
-                                noRecordsText="등록된 데이터가 없습니다."
-                                columns={[
-                                    {
-                                        accessor: 'rowNum',
-                                        title: '번호',
-                                        width: 50,
-                                        textAlign: 'center',
-                                    },
-                                    {
-                                        accessor: 'name',
-                                        title: '성명',
-                                        width: 100,
-                                        textAlign: 'center',
-                                        render: (row) => (
-                                            <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                                                {row.name as ReactNode}
-                                            </div>
-                                        ),
-                                    },
-                                    {
-                                        accessor: 'username',
-                                        title: '아이디',
-                                        width: 75,
-                                        textAlign: 'center',
-                                    },
-                                    {
-                                        accessor: 'currentWorkplace',
-                                        title: '소속',
-                                        width: 75,
-                                        textAlign: 'center',
-                                    },
-                                    {
-                                        accessor: 'position',
-                                        title: '직위',
-                                        width: 75,
-                                        textAlign: 'center',
-                                    },
-
-                                    {
-                                        accessor: 'cateNm',
-                                        title: '대분류',
-                                        width: 75,
-                                        textAlign: 'center',
-                                    },
-                                    {
-                                        accessor: 'category',
-                                        title: '휴대폰',
-                                        width: 75,
-                                        textAlign: 'center',
-                                        render: (row) => <div className="break-words text-center">{`${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`}</div>,
-                                    },
-                                    {
-                                        accessor: 'email',
-                                        title: '이메일',
-                                        width: 100,
-                                        textAlign: 'center',
-                                        render: (row) => <div className="break-words text-left">{`${row.emailHead}@${row.emailTail}`}</div>,
-                                    },
-                                    {
-                                        accessor: 'approvalDate',
-                                        title: '승인일자',
-                                        width: 75,
-                                        textAlign: 'center',
-                                    },
-                                    {
-                                        accessor: 'publicFlag',
-                                        title: '외부공개여부',
-                                        width: 75,
-                                        textAlign: 'center',
-                                    },
-                                    {
-                                        accessor: 'expertType',
-                                        title: '전문가',
-                                        width: 75,
-                                        textAlign: 'center',
-                                    },
-                                    {
-                                        accessor: 'typeNm',
-                                        title: '구분',
-                                        width: 75,
-                                        textAlign: 'center',
-                                    },
-                                    {
-                                        accessor: 'historyManagement',
-                                        title: '이력관리',
-                                        width: 75,
-                                        textAlign: 'center',
-                                        render: (row) => (
-                                            <div
-                                                className="cursor-pointer font-bold text-primary hover:text-blue-700"
-                                                onClick={() => {
-                                                    handleRowClickLog(row);
-                                                }}
-                                            >
-                                                {'이력관리' as ReactNode}
-                                            </div>
-                                        ),
-                                    },
-                                    {
-                                        accessor: 'selection',
-                                        title: '선택',
-                                        width: 75,
-                                        textAlign: 'center',
-                                        render: (row) => (
-                                            <div className="flex items-center justify-center">
-                                                <input
-                                                    type="checkbox"
-                                                    className="h-4 w-4 cursor-pointer"
-                                                    checked={checkedExperts.includes(row.username)}
-                                                    onChange={() => {
-                                                        if (checkedExperts.includes(row.username)) {
-                                                            setCheckedExperts(checkedExperts.filter((username) => username !== row.username));
-                                                        } else {
-                                                            setCheckedExperts([...checkedExperts, row.username]);
-                                                        }
-                                                    }}
-                                                />
-                                            </div>
-                                        ),
-                                    },
-                                ]}
-                                totalRecords={totalRecords}
-                                recordsPerPage={pageSize}
-                                page={page}
-                                onPageChange={setPage}
-                                minHeight={250}
-                                paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                                paginationWithEdges
-                                paginationActiveBackgroundColor="blue"
-                                getPaginationControlProps={(control) => ({
-                                    onClick: () => {
-                                        if (control === 'first') setPage(1);
-                                        else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                        else if (control === 'previous') setPage(page - 1);
-                                        else if (control === 'next') setPage(page + 1);
-                                    },
-                                })}
-                            />
-                        </div>
+                        
+                        <DataTableWrapper
+                            columns={columns}
+                            data={experts}
+                            totalRecords={totalRecords}
+                            pageSize={pageSize}
+                            page={page}
+                        />
 
                         <Transition appear show={modal} as={Fragment}>
                             <Dialog as="div" open={modal} onClose={() => setModal(false)}>
@@ -874,12 +866,16 @@ const ExpertListTable = () => {
                                 </div>
                             </div>
                             <div className="mb-4 mt-4 flex items-center justify-end gap-2">
-                                <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => handleUpdateExpertStatus(expertApp.expertId, 296, ' ')}>
-                                    승인
-                                </button>
-                                <button type="button" className="btn btn-danger text-nowrap text-white" onClick={() => setModal2(true)}>
-                                    반려
-                                </button>
+                                {expertApp.statusCd === 295 && (    
+                                    <>
+                                        <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => handleUpdateExpertStatus(expertApp.expertId, 296, ' ')}>
+                                            승인
+                                        </button>
+                                        <button type="button" className="btn btn-danger text-nowrap text-white" onClick={() => setModal2(true)}>
+                                            반려
+                                        </button>
+                                    </>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -922,17 +918,23 @@ const ExpertListTable = () => {
                                     ))}
                                 </div>
 
-                                <div className="mt-4 flex flex-col md:flex-row md:items-center">
-                                    <label className="mb-1 w-full font-medium md:mb-0 md:w-40">추가정보</label>
-                                    <DEXT5Editor
-                                        id="content"
-                                        initData={expertApp?.additionalInfo}
-                                        config={{
-                                            HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
-                                            ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
-                                        }}
-                                    />
-                                    {errorsCustom.content && <p className="text-sm text-red-500">{errorsCustom.content}</p>}
+                                <div className="mt-3 space-y-3 md:mt-4 md:space-y-4">
+                                    <div className="flex flex-col md:flex-row md:items-center">
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">
+                                            추가정보
+                                        </label>
+                                        <div className="w-full md:flex-1">
+                                            <DEXT5Editor
+                                                id="content"
+                                                initData={expertApp?.additionalInfo}
+                                            config={{
+                                                HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
+                                                ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
+                                            }}
+                                            />
+                                            {errorsCustom.content && <p className="text-sm text-red-500">{errorsCustom.content}</p>}
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <div className="mt-3 space-y-3 md:mt-4 md:space-y-4">

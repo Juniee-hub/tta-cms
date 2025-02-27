@@ -1,7 +1,7 @@
 'use client';
 
 import { Dialog, Transition } from '@headlessui/react';
-import { DataTable } from 'mantine-datatable';
+import { DataTable, DataTableColumn } from 'mantine-datatable';
 import Image from 'next/image';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 
@@ -15,6 +15,7 @@ import { UpdateCmsCompRejectReasonSchema } from '@/types/apps/ict-advisory-syste
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 
 const defaultStats = {
     seoul: 0,
@@ -283,10 +284,15 @@ const EnterpriseListTable = () => {
             notApproveFlag: filters.notApproveFlag,
         };
 
-        setPage(1);
+        if (page === 1) {
+            fetchCompsData();
+        } else {
+            setPage(1);
+        }
+
         setSearch(search);
         setCheckedComps([]);
-        fetchCompsData();
+        // fetchCompsData();
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -335,6 +341,91 @@ const EnterpriseListTable = () => {
         }
     }, [logPage, logPageSize]);
 
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'compName',
+            title: '기업명',
+            width: 150,
+            textAlign: 'center',
+            render: (row) =>
+                notApproveFlag === null ? (
+                    <div>{row.compName as ReactNode}</div>
+                ) : (
+                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                        {row.compName as ReactNode}
+                    </div>
+                ),
+        },
+        {
+            accessor: 'compNum',
+            title: '사업자등록번호',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'cnsutCnt',
+            title: '자문받은횟수',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'createDate',
+            title: '등록일',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'historyManagement',
+            title: '이력관리',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => (
+                <div
+                    className="cursor-pointer font-bold text-primary hover:text-blue-700"
+                    onClick={() => {
+                        handleRowClickLog(row);
+                    }}
+                >
+                    {'이력관리' as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'statusNm',
+            title: '승인여부',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'select',
+            title: '선택',
+            width: 50,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex items-center justify-center">
+                    <input
+                        type="checkbox"
+                        className="h-4 w-4 cursor-pointer"
+                        checked={checkedComps.includes(row.compId)}
+                        onChange={() => {
+                            if (checkedComps.includes(row.compId)) {
+                                setCheckedComps(checkedComps.filter((compId) => compId !== row.compId));
+                            } else {
+                                setCheckedComps([...checkedComps, row.compId]);
+                            }
+                        }}
+                    />
+                </div>
+            ),
+        },
+    ] as DataTableColumn[];
+
     return (
         <>
             {!showDetails ? (
@@ -372,117 +463,16 @@ const EnterpriseListTable = () => {
                                 다운로드
                             </button>
                         </div>
-                        <div className="datatables">
-                            <DataTable<Comps>
-                                className="table-hover whitespace-nowrap"
-                                withTableBorder={true}
-                                withColumnBorders
-                                striped
-                                highlightOnHover
-                                records={comps}
-                                noRecordsText="등록된 데이터가 없습니다."
-                                columns={[
-                                    {
-                                        accessor: 'rowNum',
-                                        title: '번호',
-                                        width: 50,
-                                        textAlign: 'center',
-                                    },
-                                    {
-                                        accessor: 'compName',
-                                        title: '기업명',
-                                        width: 150,
-                                        textAlign: 'center',
-                                        render: (row) =>
-                                            notApproveFlag === null ? (
-                                                <div>{row.compName as ReactNode}</div>
-                                            ) : (
-                                                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                                                    {row.compName as ReactNode}
-                                                </div>
-                                            ),
-                                    },
-                                    {
-                                        accessor: 'compNum',
-                                        title: '사업자등록번호',
-                                        width: 100,
-                                        textAlign: 'center',
-                                    },
-                                    {
-                                        accessor: 'cnsutCnt',
-                                        title: '자문받은횟수',
-                                        width: 75,
-                                        textAlign: 'center',
-                                    },
-                                    {
-                                        accessor: 'createDate',
-                                        title: '등록일',
-                                        width: 75,
-                                        textAlign: 'center',
-                                    },
-                                    {
-                                        accessor: 'historyManagement',
-                                        title: '이력관리',
-                                        width: 75,
-                                        textAlign: 'center',
-                                        render: (row) => (
-                                            <div
-                                                className="cursor-pointer font-bold text-primary hover:text-blue-700"
-                                                onClick={() => {
-                                                    handleRowClickLog(row);
-                                                }}
-                                            >
-                                                {'이력관리' as ReactNode}
-                                            </div>
-                                        ),
-                                    },
-                                    {
-                                        accessor: 'statusNm',
-                                        title: '승인여부',
-                                        width: 75,
-                                        textAlign: 'center',
-                                    },
-                                    {
-                                        accessor: 'select',
-                                        title: '선택',
-                                        width: 50,
-                                        textAlign: 'center',
-                                        render: (row) => (
-                                            <div className="flex items-center justify-center">
-                                                <input
-                                                    type="checkbox"
-                                                    className="h-4 w-4 cursor-pointer"
-                                                    checked={checkedComps.includes(row.compId)}
-                                                    onChange={() => {
-                                                        if (checkedComps.includes(row.compId)) {
-                                                            setCheckedComps(checkedComps.filter((compId) => compId !== row.compId));
-                                                        } else {
-                                                            setCheckedComps([...checkedComps, row.compId]);
-                                                        }
-                                                    }}
-                                                />
-                                            </div>
-                                        ),
-                                    },
-                                ]}
-                                totalRecords={totalRecords}
-                                recordsPerPage={pageSize}
-                                page={page}
-                                onPageChange={setPage}
-                                minHeight={250}
-                                paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                                paginationWithEdges
-                                paginationActiveBackgroundColor="blue"
-                                getPaginationControlProps={(control) => ({
-                                    onClick: () => {
-                                        if (control === 'first') setPage(1);
-                                        else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                        else if (control === 'previous') setPage(page - 1);
-                                        else if (control === 'next') setPage(page + 1);
-                                    },
-                                })}
-                            />
-                        </div>
+                        
+                        <DataTableWrapper
+                            columns={columns}
+                            data={comps}
+                            totalRecords={totalRecords}
+                            pageSize={pageSize}
+                            page={page}
+                            onPageChange={setPage}
+                        />
+
                         <div className="mt-6 overflow-x-auto">
                             <h1 className="px-0 py-8 text-lg font-bold">지역별 통계</h1>
                             <table className="min-w-full divide-y divide-gray-200 text-nowrap">

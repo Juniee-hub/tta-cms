@@ -204,13 +204,17 @@ const CodeManagerICT = () => {
     };
 
     const handleSearch = () => {
-        setPage(1);
-        
         fixedFilters = {
             activeFlag: filters.activeFlag,
             category: filters.category,
             surveyName: filters.surveyName,
         };
+
+        if (page === 1) {
+            // fetchData
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -223,6 +227,7 @@ const CodeManagerICT = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
         setResetfilters(true);
+        setPage(1);
     };
 
     useEffect(() => {

@@ -63,8 +63,11 @@ const PersonalInfoAccessHistoryTable = () => {
             keyword: filters.keyword,
         };
 
-        setPage(1);
-        fetchUserInfoAuditLogsData();
+        if (page === 1) {
+            fetchUserInfoAuditLogsData();
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

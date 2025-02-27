@@ -244,13 +244,17 @@ const EmployeeAccessListTable = () => {
     }, [checkboxState]);
 
     const handleSearch = () => {
-        setCurrentPage(1);
-
+        
         fixedFilters = {
             searchType: filters.searchType,
             keyword: filters.keyword,
         };
-        fetchUserData(currentPage);
+
+        if (currentPage === 1) {
+            fetchUserData(currentPage);
+        } else {
+            setCurrentPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -274,13 +278,17 @@ const EmployeeAccessListTable = () => {
     }, [resetfilters]);
 
     const handleSearch2 = () => {
-        setDetailPage(1);
-
+        
         fixedFilters2 = {
             searchType: filters2.searchType,
             keyword: filters2.keyword,
         };
-        fetchAuths(DetailPage);
+
+        if (DetailPage === 1) {
+            fetchAuths(DetailPage);
+        } else {
+            setDetailPage(1);
+        }
     };
 
     const handleKeyPress2 = (e: React.KeyboardEvent) => {
@@ -292,8 +300,8 @@ const EmployeeAccessListTable = () => {
     const resetFilters2 = () => {
         setFilters2(defaultFilters2);
         fixedFilters2 = defaultFilters2;
+        setDetailPage(1);
         setResetfilters2(true);
-        fetchAuths(DetailPage);
     };
 
     useEffect(() => {

@@ -705,10 +705,15 @@ const AppConsultManagerListTable = () => {
             cnsutDate: filters.cnsutDate,
         };
 
-        setPage(1);
+        if (page === 1) {
+            fetchCnsutAppData();
+        } else {
+            setPage(1);
+        }
+        
         setCnsutAppSearch(cnsutAppSearch);
         setCheckedCnsutApps([]);
-        fetchCnsutAppData();
+
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

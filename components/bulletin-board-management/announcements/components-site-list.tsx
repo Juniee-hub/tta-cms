@@ -355,8 +355,12 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             keyword: filters.keyword,
             category: filters.category,
         };
-        setPage(1);
-        fetchBoardData(page);
+
+        if (page === 1) {
+            fetchBoardData(page);
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

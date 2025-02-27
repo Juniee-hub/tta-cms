@@ -228,10 +228,14 @@ const ComponentsCorporateManager = () => {
             department: filters.department,
         };
 
-        setPage(1);
+        if (page === 1) {
+            fetchCompManagersData();
+        } else {
+            setPage(1);
+        }
+
         setSearch(search);
         setCheckedManagers([]);
-        fetchCompManagersData();
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

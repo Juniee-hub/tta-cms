@@ -296,9 +296,12 @@ const DataRoomListTable = () => {
             searchType: filters.searchType,
             keyword: filters.keyword,
         };
-        fetchGetDataRoom();
-
-        setPage(1);
+        
+        if (page === 1) {
+            fetchGetDataRoom();
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

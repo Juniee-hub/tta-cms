@@ -489,8 +489,11 @@ const TechnologyClassifyManagerListTable = () => {
             keyword: filters.keyword,
         };
 
-        setPage(1);
-        fetchTechCatesData();
+        if (page === 1) {
+            fetchTechCatesData();
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

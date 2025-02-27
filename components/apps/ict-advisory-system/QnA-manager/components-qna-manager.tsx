@@ -299,8 +299,11 @@ const QnAManagerListTable = () => {
             creator: filters.creator,
         };
 
-        setPage(1);
-        fetchQnAsData();
+        if (page === 1) {
+            fetchQnAsData();
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

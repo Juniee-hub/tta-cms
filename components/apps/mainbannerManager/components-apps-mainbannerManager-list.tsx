@@ -352,8 +352,12 @@ const MainBannerListTable = () => {
             keyword: filters.keyword,
             type: filters.type,
         };
-        setPage(1);
-        fetchBanners();
+
+        if (page === 1) {
+            fetchBanners();
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

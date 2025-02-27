@@ -60,7 +60,6 @@ const PopUpsListTable = () => {
 
     const [file, setFile] = useState<any>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const [search, setSearch] = useState('');
     const [totalRecords, setTotalRecords] = useState(0);
 
     const [modal, setModal] = useState(false);
@@ -120,9 +119,11 @@ const PopUpsListTable = () => {
             title: filters.title,
         };
 
-        setPage(1);
-        setSearch(search);
-        fetchPopupInfos(page);
+        if (page === 1) {
+            fetchPopupInfos(page);
+        } else {
+            setPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

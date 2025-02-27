@@ -255,8 +255,11 @@ const TTAStaffManagerListTable = () => {
             searchType: filters.searchType,
         };
 
-        setCurrentPage(1);
-        fetchUserData(1);
+        if (currentPage === 1) {
+            fetchUserData(1);
+        } else {
+            setCurrentPage(1);
+        }
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -279,8 +282,11 @@ const TTAStaffManagerListTable = () => {
             searchType: filters2.searchType,
         };
 
-        setCurrentPageFlagN(1);
-        handleOpenListNone();
+        if (currentPageFlagN === 1) {
+            handleOpenListNone();
+        } else {
+            setCurrentPageFlagN(1);
+        }
     };
 
     const handleKeyPress2 = (e: React.KeyboardEvent) => {

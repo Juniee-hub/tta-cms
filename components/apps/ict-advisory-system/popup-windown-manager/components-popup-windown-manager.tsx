@@ -231,8 +231,11 @@ const PopupWindownManagerListTable = () => {
 
     // 검색 핸들러 함수 추가
     const handleSearch = () => {
-        setPage(1);
-        fetchGetPopupWindow();
+        if (page === 1) {
+            fetchGetPopupWindow();
+        } else {
+            setPage(1);
+        }
     };
 
     // 엔터 키 이벤트 핸들러 추가
