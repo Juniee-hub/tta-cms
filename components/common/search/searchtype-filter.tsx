@@ -1,4 +1,6 @@
+import Select from 'react-select';
 import DatePicker from '../datepicker/date-picker';
+import { OptionSelectItem, selectStyles } from '@/utils/select';
 
 interface SearchConditionOption {
     accessor: string;
@@ -28,18 +30,28 @@ export const SearchConditionFilter = ({
     placeholder = '검색어 입력',
     DateParams,
 }: SearchConditionFilterProps) => {
+    const handleSelectChange = (selectedOption: OptionSelectItem | null) => {
+        if (selectedOption) {
+            onSearchTypeChange(selectedOption.value); // Pass only the value
+        }
+    };
+
     return (
-        <div className="flex items-center">
-            <label className="w-32 text-label-sm md:text-label-md">{label}</label>
-            <select className="form-select w-full sm:w-[150px]" value={searchType} onChange={(e) => onSearchTypeChange(e.target.value)}>
-                {options.map((option) => (
-                    <option key={option.accessor} value={option.accessor}>
-                        {option.title}
-                    </option>
-                ))}
-            </select>
+        <div className="flex flex-col gap-2 md:flex-row md:items-center">
+            <label className="text-label-sm md:w-28 md:text-label-md">{label}</label>
+            <Select
+                className="tta-select"
+                classNamePrefix="react-select"
+                options={options.map((option) => ({ label: option.title, value: option.accessor }))}
+                placeholder={''}
+                styles={selectStyles}
+                components={{ IndicatorSeparator: () => null }}
+                onChange={handleSelectChange}
+                defaultValue={{ label: options[0].title, value: options[0].accessor }}
+                // isDisabled={true}
+            />
             {!DateParams?.includes(searchType) && (
-                <input type="text" className="form-input ml-2 flex-1" value={keyword} onChange={(e) => onKeywordChange(e.target.value)} onKeyPress={onKeyPress} placeholder={placeholder} />
+                <input type="text" className="form-input flex-1" value={keyword} onChange={(e) => onKeywordChange(e.target.value)} onKeyPress={onKeyPress} placeholder={placeholder} />
             )}
             {DateParams?.includes(searchType) && <DatePicker value={keyword} onChange={(date) => onKeywordChange(date.toISOString())} />}
         </div>
