@@ -109,8 +109,8 @@ export const FormField = {
         };
 
         return (
-            <div className={`mb-4 items-start justify-between gap-6 sm:flex ${className}`}>
-                <label className="w-28 shrink-0 md:pt-2" htmlFor={props.id}>
+            <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
+                <label className="min-w-[6.25rem] shrink-0 md:pt-2" htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -149,7 +149,7 @@ export const FormField = {
 
         return (
             <div className={`mb-4 justify-between gap-6 sm:flex ${className}`}>
-                <label className="w-28 shrink-0 md:pt-2" htmlFor={props.id}>
+                <label className="min-w-[6.25rem] shrink-0 md:pt-2" htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -172,7 +172,7 @@ export const FormField = {
     WebEditor: ({ label, error, className = '', required, editorConfig, ...props }: WebEditorFieldProps) => {
         return (
             <div className={`mb-4 justify-between gap-6 sm:flex ${className}`}>
-                <label className="w-28 shrink-0 pt-2">
+                <label className="min-w-[6.25rem] shrink-0 pt-2">
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -242,8 +242,8 @@ export const FormField = {
         };
 
         return (
-            <div className={`mb-4 items-start justify-between gap-6 sm:flex ${className}`}>
-                <label className="w-28 shrink-0 md:pt-2">
+            <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
+                <label className="min-w-[6.25rem] shrink-0 md:pt-2">
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -303,8 +303,8 @@ export const FormField = {
         required?: boolean;
         readOnly?: boolean;
     }) => (
-        <div className={`mb-4 items-start gap-6 sm:flex ${className}`}>
-            <label className="w-28 shrink-0">
+        <div className={`mb-4 items-start gap-4 sm:flex ${className}`}>
+            <label className="min-w-[6.25rem] shrink-0">
                 {label}
                 {required && <RequiredMark />}
             </label>
@@ -353,16 +353,16 @@ export const FormField = {
         };
 
         return (
-            <div className={`mb-4 items-start justify-between gap-6 sm:flex ${className}`}>
+            <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
                 <input type="hidden" name={name} value={selectedValue} />
-                <label className="w-28 shrink-0 md:pt-2">
+                <label className="min-w-[6.25rem] shrink-0 md:pt-2">
                     {label}
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
-                    <select 
-                        className={`selectize tta-select form-select ${error ? 'border-red-500' : ''} ${disabled ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`} 
-                        value={selectedValue || ''} 
+                    <select
+                        className={`selectize tta-select form-select ${error ? 'border-red-500' : ''} ${disabled ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
+                        value={selectedValue || ''}
                         onChange={handleChange}
                         disabled={disabled}
                     >
@@ -400,8 +400,8 @@ export const FormField = {
     }: DatePickerPeriodFieldProps) => {
         console.log(1111, startDate);
         return (
-            <div className={`mb-4 items-start justify-between gap-6 sm:flex ${className}`}>
-                <label className="w-28 shrink-0 pt-2">
+            <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
+                <label className="min-w-[6.25rem] shrink-0 pt-2">
                     {label}
                     {required && <RequiredMark />}
                 </label>

@@ -37,8 +37,8 @@ export const SearchConditionFilter = ({
     };
 
     return (
-        <div className="flex flex-col gap-2 md:flex-row md:items-center">
-            <label className="text-label-sm md:w-28 md:text-label-md">{label}</label>
+        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+            <label className="min-w-[6.25rem] text-label-sm md:text-label-md">{label}</label>
             <Select
                 className="tta-select"
                 classNamePrefix="react-select"

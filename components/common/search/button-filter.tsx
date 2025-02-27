@@ -12,8 +12,8 @@ interface ButtonFilterProps {
 }
 
 export const ButtonFilter = ({ label, value, options, onChange, onChangeComplete }: ButtonFilterProps) => (
-    <div className="flex items-center">
-        <label className="w-32 text-label-sm md:text-label-md">{label}</label>
+    <div className="flex items-center gap-4">
+        <label className="mb-0 min-w-[6.25rem] text-body-sm md:text-body-md">{label}</label>
         <div className="flex gap-2">
             {options.map((option) => (
                 <button

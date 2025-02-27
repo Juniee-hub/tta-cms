@@ -523,7 +523,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             ),
             textAlign: 'center',
         },
-    ] as DataTableColumn<RoadmapsDetails>[] 
+    ] as DataTableColumn<RoadmapsDetails>[];
 
     return (
         <>
@@ -543,7 +543,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                     </button>
                 </div>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <SearchConditionFilter 
+                    <SearchConditionFilter
                         label="검색 조건"
                         searchType={filters.searchType}
                         keyword={filters.keyword}
@@ -718,7 +718,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                     required
                                                 />
 
-                                                <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-start sm:gap-5 md:gap-10">
+                                                <div className="mb-4 flex flex-col items-start gap-2 gap-4 sm:flex-row sm:items-start">
                                                     <label htmlFor="image" className="w-full shrink-0 pt-2 text-center sm:w-24 sm:text-left">
                                                         대표이미지
                                                         <span className="ml-1 text-red-500">*</span>
@@ -780,7 +780,6 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                 <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateDetail} type="create" />
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditRoadmapsDetail} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteRoadmapsDetail} type="delete" />
-
             </div>
         </>
     );
