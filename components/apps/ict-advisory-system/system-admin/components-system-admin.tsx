@@ -157,6 +157,8 @@ const SystemAdminListTable = () => {
             category: filters.category,
             surveyName: filters.surveyName,
         };
+
+        setPage(1);
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {

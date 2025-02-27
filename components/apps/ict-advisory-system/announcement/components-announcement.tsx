@@ -76,8 +76,12 @@ const AnnouncementListTable = () => {
     };
 
     const handleSearch = () => {
-        fixedFilter = filters;
         setPage(1);
+
+        fixedFilter = {
+            searchType: filters.searchType,
+            keyword: filters.keyword,
+        };
         fetchGetNotices();
     };
 

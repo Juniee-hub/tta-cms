@@ -193,6 +193,8 @@ const CodeManagerListTable = () => {
     };
 
     const handleSearch = () => {
+        setPage(1);
+
         fixedFilters = {
             title: filters.title,
         };

@@ -1104,6 +1104,13 @@ const ComponentsTab2 = () => {
                                     setTypeType(e.target.value);
                                     setCurrentPage(1);
                                     loadKeywordLinks(currentPage, itemsPerPage, fieldtype, e.target.value, searchtype, search);
+                                    if (e.target.value === '162') {
+                                        setSearchType('targetTechName');
+                                    } else if (e.target.value === '163') {
+                                        setSearchType('itemName');
+                                    } else {
+                                        setSearchType(e.target.value);
+                                    }
                                 }}
                             >
                                 {Dropdown_Type.map((col, i) => (
@@ -1117,7 +1124,13 @@ const ComponentsTab2 = () => {
                                 className="form-select border border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[250px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
                                 value={searchtype}
                                 onChange={(e) => {
-                                    setSearchType(e.target.value);
+                                    if (typetype === '162') {
+                                        setSearchType('targetTechName');
+                                    } else if (typetype === '163') {
+                                        setSearchType('itemName');
+                                    } else {
+                                        setSearchType(e.target.value);
+                                    }
                                 }}
                             >
                                 {typetype === '162' ? (

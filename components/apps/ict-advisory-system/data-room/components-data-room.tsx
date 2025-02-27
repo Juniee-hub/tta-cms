@@ -292,7 +292,10 @@ const DataRoomListTable = () => {
     };
 
     const handleSearch = () => {
-        fixedFilters = filters;
+        fixedFilters = {
+            searchType: filters.searchType,
+            keyword: filters.keyword,
+        };
         fetchGetDataRoom();
 
         setPage(1);

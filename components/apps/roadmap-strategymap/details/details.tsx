@@ -16,9 +16,11 @@ import { RoadmapDetailsCreateDTORequest } from '@/types/parameters';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import 'flatpickr/dist/flatpickr.css';
-import { DataTable } from 'mantine-datatable';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { DataTableColumn } from 'mantine-datatable';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 
 // Types
 interface RoadmapsDetailsDTO {
@@ -340,6 +342,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             console.error('Error deleting detail:', error);
             setShowDialogDetail(false);
         }
+        fetchDetailRoadmaps(pageDetail);
     };
 
     const handleCreateDetail = async () => {
@@ -422,6 +425,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             keyword: filters.keyword,
             category: filters.category,
         };
+        setPageDetail(1);
         fetchDetailRoadmaps(pageDetail);
     };
 
@@ -445,6 +449,82 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         }
     }, [resetfilters]);
 
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: 'NO',
+            width: 120,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'version',
+            title: '버전',
+            width: 120,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 400,
+            render: (row: RoadmapsDetails) => (
+                <div
+                    className="cursor-pointer whitespace-normal break-words text-primary hover:text-blue-600"
+                    onClick={() => {
+                        handleEditClickDetail(row);
+                        setDetailIdDel(row.detailId);
+                    }}
+                >
+                    {row.title}
+                </div>
+            ),
+            textAlign: 'left',
+        },
+        {
+            accessor: 'publishedDate',
+            title: '발행일',
+            width: 120,
+            textAlign: 'center',
+            render: ({ publishedDate }) => new Date(publishedDate).toISOString().slice(0, 7), // 'YYYY-MM' 형식
+        },
+        {
+            accessor: 'writer',
+            title: '저자',
+            width: 120,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'downloadCount',
+            title: '다운수',
+            width: 120,
+            textAlign: 'center',
+            render: ({ downloadCount }) => (downloadCount || 0).toLocaleString(),
+        },
+        {
+            accessor: 'detailId',
+            title: 'PDF보기',
+            width: 120,
+            render: ({ detailId }) => (
+                <div className="flex justify-center">
+                    <button onClick={() => handlePDFView(detailId)}>
+                        <IconPdf />
+                    </button>
+                </div>
+            ),
+            textAlign: 'center',
+        },
+        {
+            accessor: 'detailId',
+            title: '파일',
+            width: 120,
+            render: ({ detailId }) => (
+                <div className="flex cursor-pointer justify-center" onClick={() => handleDownloadClick(detailId)}>
+                    <IconPdf />
+                </div>
+            ),
+            textAlign: 'center',
+        },
+    ] as DataTableColumn<RoadmapsDetails>[] 
+
     return (
         <>
             <div className="panel mt-6">
@@ -463,125 +543,19 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                     </button>
                 </div>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <ButtonFilter
-                        label="배너그룹"
-                        value={filters.searchType}
-                        options={[
-                            { label: '제목', value: 'title' },
-                            { label: '저자', value: 'writer' },
-                        ]}
-                        onChange={(value) => {
-                            setFilters({ ...filters, searchType: value });
-                            fixedFilters.searchType = value;
-                        }}
-                        onChangeComplete={() => {
-                            fetchDetailRoadmaps(pageDetail);
-                        }}
+                    <SearchConditionFilter 
+                        label="검색 조건"
+                        searchType={filters.searchType}
+                        keyword={filters.keyword}
+                        options={cols}
+                        onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
+                        onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
+                        onKeyPress={handleKeyPress}
                     />
-                    <TextFilter label="제목" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
                 <RegisterButton onClick={handleRegisterClickDetail} />
 
-                <DataTable<RoadmapsDetails>
-                    className="table-hover whitespace-nowrap"
-                    withTableBorder={true}
-                    withColumnBorders
-                    striped
-                    highlightOnHover
-                    records={detailRecords}
-                    noRecordsText="등록된 데이터가 없습니다."
-                    columns={[
-                        {
-                            accessor: 'rowNum',
-                            title: 'NO',
-                            width: 120,
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'version',
-                            title: '버전',
-                            width: 120,
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'title',
-                            title: <div style={{ textAlign: 'center' }}>제목</div>,
-                            width: 400,
-                            render: (row: RoadmapsDetails) => (
-                                <div
-                                    className="cursor-pointer whitespace-normal break-words text-primary hover:text-blue-600"
-                                    onClick={() => {
-                                        handleEditClickDetail(row);
-                                        setDetailIdDel(row.detailId);
-                                    }}
-                                >
-                                    {row.title}
-                                </div>
-                            ),
-                            textAlign: 'left',
-                        },
-                        {
-                            accessor: 'publishedDate',
-                            title: '발행일',
-                            width: 120,
-                            textAlign: 'center',
-                            render: ({ publishedDate }) => new Date(publishedDate).toISOString().slice(0, 7), // 'YYYY-MM' 형식
-                        },
-                        {
-                            accessor: 'writer',
-                            title: '저자',
-                            width: 120,
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'downloadCount',
-                            title: '다운수',
-                            width: 120,
-                            textAlign: 'center',
-                            render: ({ downloadCount }) => (downloadCount || 0).toLocaleString(),
-                        },
-                        {
-                            accessor: 'detailId',
-                            title: 'PDF보기',
-                            width: 120,
-                            render: ({ detailId }) => (
-                                <div className="flex justify-center">
-                                    <button onClick={() => handlePDFView(detailId)}>
-                                        <IconPdf />
-                                    </button>
-                                </div>
-                            ),
-                            textAlign: 'center',
-                        },
-                        {
-                            accessor: 'detailId',
-                            title: '파일',
-                            width: 120,
-                            render: ({ detailId }) => (
-                                <div className="flex cursor-pointer justify-center" onClick={() => handleDownloadClick(detailId)}>
-                                    <IconPdf />
-                                </div>
-                            ),
-                            textAlign: 'center',
-                        },
-                    ]}
-                    totalRecords={totalRecords}
-                    recordsPerPage={pageSizeDetail}
-                    page={pageDetail}
-                    onPageChange={setPageDetail}
-                    minHeight={250}
-                    paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 [${pageDetail}/${totalpage}]`}
-                    paginationWithEdges
-                    paginationActiveBackgroundColor="blue"
-                    getPaginationControlProps={(control) => ({
-                        onClick: () => {
-                            if (control === 'first') setPageDetail(1);
-                            else if (control === 'last') setPageDetail(Math.ceil(totalRecords / pageSizeDetail));
-                            else if (control === 'previous') setPageDetail(pageDetail - 1);
-                            else if (control === 'next') setPageDetail(pageDetail + 1);
-                        },
-                    })}
-                />
+                <DataTableWrapper data={detailRecords} columns={columns} totalRecords={totalRecords} page={pageDetail} pageSize={pageSizeDetail} onPageChange={setPageDetail} />
 
                 <Transition appear show={isOpenPDF} as={Fragment}>
                     <Dialog as="div" className="relative z-50" onClose={() => setIsOpenPDF(false)}>
@@ -807,22 +781,6 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditRoadmapsDetail} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteRoadmapsDetail} type="delete" />
 
-                <style jsx>{`
-                    :global(.flatpickr-current-month) {
-                        display: flex !important;
-                        flex-direction: row !important;
-                        align-items: center !important;
-                        gap: 8px !important;
-                    }
-
-                    :global(.flatpickr-current-month .cur-month) {
-                        order: 2 !important;
-                    }
-
-                    :global(.flatpickr-current-month .numInputWrapper) {
-                        order: 1 !important;
-                    }
-                `}</style>
             </div>
         </>
     );

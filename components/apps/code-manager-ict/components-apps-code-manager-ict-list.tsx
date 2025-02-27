@@ -200,6 +200,8 @@ const CodeManagerICT = () => {
     };
 
     const handleSearch = () => {
+        setPage(1);
+        
         fixedFilters = {
             activeFlag: filters.activeFlag,
             category: filters.category,

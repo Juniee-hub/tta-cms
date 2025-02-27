@@ -49,7 +49,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
     // const PAGE_SIZES = [10, 20, 30, 50, 100];
     // const [pageSize] = useState(PAGE_SIZES[0]);
     const [search, setSearch] = useState('');
-    
+
     const [recordsData, setRecordsData] = useState<any>();
     const [activeClassification, setActiveClassification] = useState<boolean>(false);
 
@@ -90,7 +90,7 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
                 keyword: key
             });
             console.log('response api get entry', response)
-
+            
             setRecordsData(response);
         }
         setSearch(key); // Update the search state

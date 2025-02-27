@@ -4,11 +4,13 @@ import { useApiPortals } from '@/services/icts';
 import { SurveysItem } from '@/types/icts/types';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
-import { DataTable } from 'mantine-datatable';
+import { DataTable, DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { SurveyDetail, SurveyDetailOptions } from '@/types/icts/types';
 import { z } from 'zod';
 import { CreateCmsSurveySchema, UpdateCmsSurveyDetailSchema, UpdateCmsSurveySchema } from '@/types/apps/survey-manager/schema';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import RegisterButton from '@/components/common/datatable/register-button';
 
 const defaultFormData = {
     surveyId: 0,
@@ -43,7 +45,7 @@ let fixedFilters = defaultFilters;
 
 const SurveyManager = () => {
     const [page, setPage] = useState(1);
-    const PAGE_SIZES = [10, 20, 30, 50, 100];
+    const PAGE_SIZES = [2, 10, 20, 30, 50, 100];
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [totalRecords, setTotalRecords] = useState(0);
     const [recordsData, setRecordsData] = useState<SurveysItem[]>([]);
@@ -599,6 +601,7 @@ const SurveyManager = () => {
             category: filters.category,
             surveyName: filters.surveyName,
         };
+        setPage(1);
         fetchSurveyData(page);
     };
 
@@ -621,6 +624,62 @@ const SurveyManager = () => {
             setResetfilters(false);
         }
     }, [resetfilters]);
+
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'categoryName',
+            title: '구분',
+            width: 200,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'activeFlag',
+            title: '활성 여부',
+            width: 150,
+            textAlign: 'center',
+            render: (row: SurveysItem) => <div>{row.activeFlag === 'Y' ? '활성' : '비활성'}</div>,
+        },
+        {
+            accessor: 'surveyName',
+            title: <div style={{ textAlign: 'center' }}>설문명</div>,
+            width: 350,
+            render: (row: SurveysItem) => (
+                <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
+                    {row.surveyName}
+                </div>
+            ),
+            textAlign: 'left',
+        },
+        {
+            accessor: 'view',
+            title: '설문문항 입력/수정',
+            width: 200,
+            render: (row: SurveysItem) => (
+                <button type="button" className="btn btn-primary mx-auto" onClick={() => handleViewClick(row)}>
+                    수정
+                </button>
+            ),
+            textAlign: 'center',
+        },
+        {
+            accessor: 'download',
+            title: '통계 데이터',
+            width: 150,
+            render: () => (
+                <button type="button" className="btn btn-success mx-auto" onClick={() => setDownload(true)}>
+                    다운로드
+                </button>
+            ),
+            textAlign: 'center',
+        },
+    ] as DataTableColumn<SurveysItem>[];
 
     return (
         <>
@@ -714,92 +773,8 @@ const SurveyManager = () => {
                     )}
                 </div>
 
-                <div className="datatables">
-                    <DataTable<SurveysItem>
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={recordsData}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'categoryName',
-                                title: '구분',
-                                width: 200,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'activeFlag',
-                                title: '활성 여부',
-                                width: 150,
-                                textAlign: 'center',
-                                render: (row: SurveysItem) => <div>{row.activeFlag === 'Y' ? '활성' : '비활성'}</div>,
-                            },
-                            {
-                                accessor: 'surveyName',
-                                title: <div style={{ textAlign: 'center' }}>설문명</div>,
-                                width: 350,
-                                render: (row: SurveysItem) => (
-                                    <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
-                                        {row.surveyName}
-                                    </div>
-                                ),
-                                textAlign: 'left',
-                            },
-                            {
-                                accessor: 'view',
-                                title: '설문문항 입력/수정',
-                                width: 200,
-                                render: (row: SurveysItem) => (
-                                    <button type="button" className="btn btn-primary mx-auto" onClick={() => handleViewClick(row)}>
-                                        수정
-                                    </button>
-                                ),
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'download',
-                                title: '통계 데이터',
-                                width: 150,
-                                render: () => (
-                                    <button type="button" className="btn btn-success mx-auto" onClick={() => setDownload(true)}>
-                                        다운로드
-                                    </button>
-                                ),
-                                textAlign: 'center',
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                    <div className="absolute bottom-8 right-5 items-center justify-end">
-                        <button type="button" className=" btn btn-primary text-nowrap" onClick={openAddDialog}>
-                            <span>등록</span>
-                        </button>
-                    </div>
-                </div>
+                <RegisterButton onClick={openAddDialog} />
+                <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
                 <Transition appear show={showDialog} as={Fragment}>
                     <Dialog

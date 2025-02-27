@@ -290,6 +290,7 @@ const ComponentsFaqList = () => {
             keyword: filters.keyword,
             category: filters.category,
         };
+        setPage(1);
         fetchBoardData(page);
     };
 

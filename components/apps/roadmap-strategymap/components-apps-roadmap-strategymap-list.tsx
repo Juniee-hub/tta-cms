@@ -6,6 +6,7 @@ import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { TextFilter } from '@/components/common/search/text-filter';
 import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
@@ -16,12 +17,14 @@ import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
-import { DataTable } from 'mantine-datatable';
+import { DataTable, DataTableColumn } from 'mantine-datatable';
 import Image from 'next/image';
 import { ChangeEvent, Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+import DatePicker from '@/components/common/datepicker/date-picker';
 
 interface RoadmapRequestDTO {
     masterId?: number; // Optional for create, required for update
@@ -335,11 +338,15 @@ const RoadmapStrategyMapList = () => {
         window.location.href = `/apps/roadmap-strategymap/${row.masterId}-${row.version}`;
     };
 
+    const closeModal = () => {
+        setShowDialog(false);
+        resetFormData();
+    };
+
     const resetFormData = () => {
         setFile(null);
         setIsEdit(false);
         setFormData(defaultData);
-        setShowDialog(false);
     };
 
     useEffect(() => {
@@ -352,6 +359,7 @@ const RoadmapStrategyMapList = () => {
             keyword: filters.keyword,
             category: filters.category,
         };
+        setPage(1);
         fetchRoadmaps(page);
     };
 
@@ -381,136 +389,102 @@ const RoadmapStrategyMapList = () => {
         }
     }, [formData.mainCodeId, setValue]);
 
+    const columns = [
+        {
+            accessor: 'fileApi',
+            title: '이미지',
+            width: 120,
+            textAlign: 'center',
+            render: ({ fileApi, title }: Roadmaps) => {
+                const base64Image = useBase64Image(fileApi); // custom hook?
+
+                return (
+                    <div className="relative mx-auto h-32 w-24">
+                        {base64Image ? (
+                            <Image src={base64Image} alt={title} fill className="object-cover transition-transform duration-300 hover:scale-105" sizes="90px" priority />
+                        ) : (
+                            <p>Loading...</p> // 로딩 중 표시
+                        )}
+                    </div>
+                );
+            },
+        },
+        {
+            accessor: 'version',
+            title: '버전',
+            width: 120,
+            textAlign: 'center',
+            render: ({ version }) => `${version}`,
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 400,
+            textAlign: 'left',
+            render: (row) => (
+                <div className="cursor-pointer whitespace-normal break-words font-bold text-primary hover:text-blue-700" onClick={() => handleRowClick(row)}>
+                    {row.title}
+                </div>
+            ),
+        },
+        {
+            accessor: 'publishedDate',
+            title: '발행일',
+            width: 120,
+            textAlign: 'center',
+            render: ({ publishedDate }) => new Date(publishedDate).toISOString().split('T')[0], // 'YYYY-MM-DD' 형식으로 변환
+        },
+        {
+            accessor: 'activeFlag',
+            title: '발행여부',
+            width: 120,
+            textAlign: 'center',
+            render: (row: Roadmaps) => <div className="text-center">{row.activeFlag === 'Y' ? '발행' : '미발행'}</div>,
+        },
+        {
+            accessor: 'edit',
+            title: '수정',
+            width: 120,
+            textAlign: 'center',
+            render: (record: Roadmaps) => (
+                <button
+                    type="button"
+                    className="btn btn-success mx-auto"
+                    onClick={async () => {
+                        const roadmapData = await HandleRoadmap(record.masterId);
+                        handleEditClick(record.masterId, roadmapData);
+                        setMasterIdDel(record.masterId);
+                    }}
+                >
+                    수정
+                </button>
+            ),
+        },
+    ] as DataTableColumn<Roadmaps>[]
+
     return (
         <>
             <div className="panel mt-6">
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <ButtonFilter
-                        label="배너그룹"
-                        value={filters.searchType}
-                        options={[
-                            { label: '제목', value: 'title' },
-                            { label: '버전', value: 'version' },
-                        ]}
-                        onChange={(value) => {
-                            setFilters({ ...filters, searchType: value });
-                            fixedFilters.searchType = value;
-                        }}
-                        onChangeComplete={() => fetchRoadmaps(page)}
+                    <SearchConditionFilter 
+                        label="검색 조건"
+                        searchType={filters.searchType}
+                        keyword={filters.keyword}
+                        options={cols}
+                        onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
+                        onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
+                        onKeyPress={handleKeyPress}
                     />
-
-                    <TextFilter label="제목" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
                 <RegisterButton onClick={handleRegisterClick} />
 
-                <div className="datatables">
-                    <DataTable<Roadmaps>
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={roadmaps}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'fileApi',
-                                title: '이미지',
-                                width: 120,
-                                textAlign: 'center',
-                                render: ({ fileApi, title }: Roadmaps) => {
-                                    const base64Image = useBase64Image(fileApi); // custom hook?
-
-                                    return (
-                                        <div className="relative mx-auto h-32 w-24">
-                                            {base64Image ? (
-                                                <Image src={base64Image} alt={title} fill className="object-cover transition-transform duration-300 hover:scale-105" sizes="90px" priority />
-                                            ) : (
-                                                <p>Loading...</p> // 로딩 중 표시
-                                            )}
-                                        </div>
-                                    );
-                                },
-                            },
-                            {
-                                accessor: 'version',
-                                title: '버전',
-                                width: 120,
-                                textAlign: 'center',
-                                render: ({ version }) => `${version}`,
-                            },
-                            {
-                                accessor: 'title',
-                                title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                width: 400,
-                                textAlign: 'left',
-                                render: (row) => (
-                                    <div className="cursor-pointer whitespace-normal break-words font-bold text-primary hover:text-blue-700" onClick={() => handleRowClick(row)}>
-                                        {row.title}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'publishedDate',
-                                title: '발행일',
-                                width: 120,
-                                textAlign: 'center',
-                                render: ({ publishedDate }) => new Date(publishedDate).toISOString().split('T')[0], // 'YYYY-MM-DD' 형식으로 변환
-                            },
-                            {
-                                accessor: 'activeFlag',
-                                title: '발행여부',
-                                width: 120,
-                                textAlign: 'center',
-                                render: (row: Roadmaps) => <div className="text-center">{row.activeFlag === 'Y' ? '발행' : '미발행'}</div>,
-                            },
-                            {
-                                accessor: 'edit',
-                                title: '수정',
-                                width: 120,
-                                textAlign: 'center',
-                                render: (record: Roadmaps) => (
-                                    <button
-                                        type="button"
-                                        className="btn btn-success mx-auto"
-                                        onClick={async () => {
-                                            const roadmapData = await HandleRoadmap(record.masterId);
-                                            handleEditClick(record.masterId, roadmapData);
-                                            setMasterIdDel(record.masterId);
-                                        }}
-                                    >
-                                        수정
-                                    </button>
-                                ),
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 [${page}/${totalpage}]`}
-                    />
-                </div>
+                <DataTableWrapper data={roadmaps} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
                 <Transition appear show={showDialog} as={Fragment}>
                     <Dialog
                         as="div"
                         open={showDialog}
-                        onClose={() => {
-                            resetFormData();
-                            setShowDialog(false);
-                        }}
+                        onClose={closeModal}
                         className="relative z-50"
                     >
                         <Transition.Child
@@ -540,7 +514,7 @@ const RoadmapStrategyMapList = () => {
                                         <div className="flex justify-end">
                                             <button
                                                 type="button"
-                                                onClick={() => setShowDialog(false)}
+                                                onClick={closeModal}
                                                 className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                             >
                                                 <IconX />
@@ -555,28 +529,13 @@ const RoadmapStrategyMapList = () => {
                                                     <label htmlFor="date" className="w-24 shrink-0">
                                                         발행일
                                                     </label>
-                                                    <Flatpickr
+                                                    <DatePicker
                                                         value={formData.publishedDate ? new Date(formData.publishedDate) : new Date()}
-                                                        options={{
-                                                            dateFormat: 'Y-m-d',
-                                                            position: isRtl ? 'auto right' : 'auto left',
-                                                            defaultDate: new Date(),
-                                                            locale: Korean,
-                                                            disableMobile: true,
-                                                            enableTime: false,
-                                                        }}
-                                                        className="form-input"
                                                         onChange={(date) => {
-                                                            if (date[0]) {
-                                                                const selectedDate = new Date(date[0].getTime() + 9 * 60 * 60 * 1000);
-
-                                                                setFormData((prev) => ({
-                                                                    ...prev,
-                                                                    publishedDate: selectedDate.toISOString(),
-                                                                }));
-
-                                                                setValue('publishedDate', selectedDate.toISOString());
-                                                            }
+                                                            setFormData((prev) => ({
+                                                                ...prev,
+                                                                publishedDate: date.toISOString(),
+                                                            }));
                                                         }}
                                                     />
                                                 </div>
@@ -662,7 +621,7 @@ const RoadmapStrategyMapList = () => {
                                                 <div className="mt-4 flex justify-end gap-2">
                                                     {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                                     <ListFormButton type="button" onClick={() => setShowDialog(false)} />
-                                                    {isEdit && <DeleteFormButton type="submit" />}
+                                                    {isEdit && formData.version && formData.version > new Date().getFullYear() && <DeleteFormButton onClick={() => setIsDeleteModalOpen(true)} />}
                                                 </div>
                                             </form>
                                         </div>

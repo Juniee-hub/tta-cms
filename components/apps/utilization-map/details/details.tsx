@@ -2,11 +2,13 @@
 
 import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { TextFilter } from '@/components/common/search/text-filter';
 import IconPdf from '@/components/icon/icon-pdf';
 import IconX from '@/components/icon/icon-x';
@@ -23,7 +25,7 @@ import { RoadmapsDetailsRequest, UtilizationmapRequest } from '@/types/parameter
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import 'flatpickr/dist/flatpickr.css';
-import { DataTable } from 'mantine-datatable';
+import { DataTable, DataTableColumn } from 'mantine-datatable';
 import { useRouter } from 'next/navigation';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -363,6 +365,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         }
         setShowDialogDetail(false);
         setIsDeleteModalOpen(false);
+        fetchDetails(page);
     };
 
     const handleDownloadClick = async (detailId: number) => {
@@ -430,6 +433,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             keyword: filters.keyword,
             category: filters.category,
         };
+        setPage(1);
         fetchDetails(page);
     };
 
@@ -459,6 +463,90 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         }
     }, [detailFormData.detailId, setValue]);
 
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '순번',
+            width: 120,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'version',
+            title: '버전',
+            width: 120,
+            textAlign: 'center',
+            render: ({ version }) => `${version}`,
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            textAlign: 'left',
+            width: 400,
+            render: (row: any) => (
+                <div
+                    className="cursor-pointer whitespace-normal break-words text-primary hover:text-blue-600"
+                    onClick={() => {
+                        openEditDialogDetail(row);
+                        setDetailIdDel(row.detailId);
+                    }}
+                >
+                    {row.title}
+                </div>
+            ),
+        },
+        {
+            accessor: 'publishedDate',
+            title: '발행일',
+            width: 120,
+            textAlign: 'center',
+            render: ({ publishedDate }) => <div className="text-center">{new Date(publishedDate).toISOString().split('T')[0]}</div>,
+        },
+        {
+            accessor: 'writer',
+            title: '저자',
+            width: 120,
+            textAlign: 'center',
+            render: ({ writer }) => <div className="text-center">{writer}</div>,
+        },
+        {
+            accessor: 'downloadCount',
+            title: '다운수',
+            width: 120,
+            textAlign: 'center',
+            render: ({ downloadCount }) => <div className="text-center">{downloadCount}</div>,
+        },
+        {
+            accessor: 'pdf',
+            title: 'PDF보기',
+            width: 120,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center">
+                    {row.detailId && row.fileViewerApi && (
+                        <button onClick={() => handlePDFView(row.detailId)}>
+                            <IconPdf />
+                        </button>
+                    )}
+                </div>
+            ),
+        },
+        {
+            accessor: 'file',
+            title: '파일',
+            width: 120,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex cursor-pointer justify-center">
+                    {row.detailId && row.fileDownloadApi && (
+                        <div onClick={() => handleDownloadClick(row.detailId)}>
+                            <IconPdf />
+                        </div>
+                    )}
+                </div>
+            ),
+        },
+    ] as DataTableColumn<UtilizationmapsDetails>[];
+
     return (
         <>
             <div className="panel mt-6">
@@ -471,134 +559,19 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                     </button>
                 </div>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <ButtonFilter
+                    <SearchConditionFilter 
                         label="검색 조건"
-                        value={filters.searchType}
-                        options={[
-                            { label: '제목', value: 'title' },
-                            { label: '저자', value: 'writer' },
-                        ]}
-                        onChange={(value) => {
-                            setFilters({ ...filters, searchType: value });
-                            fixedFilters.searchType = value;
-                        }}
-                        onChangeComplete={() => {
-                            fetchDetails(page);
-                        }}
+                        searchType={filters.searchType}
+                        keyword={filters.keyword}
+                        options={cols}
+                        onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
+                        onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
+                        onKeyPress={handleKeyPress}
                     />
-                    <TextFilter label="제목" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
                 <RegisterButton onClick={handleRegisterClickDetail} />
 
-                <DataTable
-                    className="table-hover whitespace-nowrap"
-                    withTableBorder={true}
-                    withColumnBorders
-                    striped
-                    highlightOnHover
-                    records={utilizationmapsDetails}
-                    noRecordsText="등록된 데이터가 없습니다."
-                    columns={[
-                        {
-                            accessor: 'rowNum',
-                            title: '순번',
-                            width: 120,
-                            textAlign: 'center',
-                            render: ({ rowNum }) => <div className="text-center">{rowNum}</div>,
-                        },
-                        {
-                            accessor: 'version',
-                            title: '버전',
-                            width: 120,
-                            textAlign: 'center',
-                            render: ({ version }) => `${version}`,
-                        },
-                        {
-                            accessor: 'title',
-                            title: <div style={{ textAlign: 'center' }}>제목</div>,
-                            textAlign: 'left',
-                            width: 400,
-                            render: (row: any) => (
-                                <div
-                                    className="cursor-pointer whitespace-normal break-words text-primary hover:text-blue-600"
-                                    onClick={() => {
-                                        openEditDialogDetail(row);
-                                        setDetailIdDel(row.detailId);
-                                    }}
-                                >
-                                    {row.title}
-                                </div>
-                            ),
-                        },
-                        {
-                            accessor: 'publishedDate',
-                            title: '발행일',
-                            width: 120,
-                            textAlign: 'center',
-                            render: ({ publishedDate }) => <div className="text-center">{new Date(publishedDate).toISOString().split('T')[0]}</div>,
-                        },
-                        {
-                            accessor: 'writer',
-                            title: '저자',
-                            width: 120,
-                            textAlign: 'center',
-                            render: ({ writer }) => <div className="text-center">{writer}</div>,
-                        },
-                        {
-                            accessor: 'downloadCount',
-                            title: '다운수',
-                            width: 120,
-                            textAlign: 'center',
-                            render: ({ downloadCount }) => <div className="text-center">{downloadCount}</div>,
-                        },
-                        {
-                            accessor: 'pdf',
-                            title: 'PDF보기',
-                            width: 120,
-                            textAlign: 'center',
-                            render: (row) => (
-                                <div className="flex justify-center">
-                                    {row.detailId && row.fileViewerApi && (
-                                        <button onClick={() => handlePDFView(row.detailId)}>
-                                            <IconPdf />
-                                        </button>
-                                    )}
-                                </div>
-                            ),
-                        },
-                        {
-                            accessor: 'file',
-                            title: '파일',
-                            width: 120,
-                            textAlign: 'center',
-                            render: (row) => (
-                                <div className="flex cursor-pointer justify-center">
-                                    {row.detailId && row.fileDownloadApi && (
-                                        <div onClick={() => handleDownloadClick(row.detailId)}>
-                                            <IconPdf />
-                                        </div>
-                                    )}
-                                </div>
-                            ),
-                        },
-                    ]}
-                    totalRecords={totalRecords}
-                    recordsPerPage={pageSize}
-                    page={page}
-                    onPageChange={(p) => setPage(p)}
-                    minHeight={250}
-                    paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                    paginationWithEdges
-                    paginationActiveBackgroundColor="blue"
-                    getPaginationControlProps={(control) => ({
-                        onClick: () => {
-                            if (control === 'first') setPage(1);
-                            else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                            else if (control === 'previous') setPage(page - 1);
-                            else if (control === 'next') setPage(page + 1);
-                        },
-                    })}
-                />
+                <DataTableWrapper data={utilizationmapsDetails} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
                 <Transition appear show={isOpenPDF} as={Fragment}>
                     <Dialog as="div" className="relative z-50" onClose={() => setIsOpenPDF(false)}>

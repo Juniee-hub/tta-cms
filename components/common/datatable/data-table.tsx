@@ -9,6 +9,8 @@ interface DataTableWrapperProps<T> {
     pageSize?: number;
     onPageChange?: (page: number) => void;
     noRecordsText?: string;
+    div_classname?: string;
+    div_style?: React.CSSProperties;
 }
 
 const DataTableWrapper = <T extends object>({
@@ -20,9 +22,11 @@ const DataTableWrapper = <T extends object>({
     pageSize,
     onPageChange,
     noRecordsText = '등록된 데이터가 없습니다.',
+    div_classname,
+    div_style,
 }: DataTableWrapperProps<T>) => {
     return (
-        <div className="datatables">
+        <div className={div_classname} style={div_style}>
             <DataTable<T>
                 className="table-hover whitespace-nowrap"
                 withTableBorder

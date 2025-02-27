@@ -1,10 +1,13 @@
 'use client';
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
+import DatePicker from '@/components/common/datepicker/date-picker';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { TextFilter } from '@/components/common/search/text-filter';
 import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
@@ -15,7 +18,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
-import { DataTable } from 'mantine-datatable';
+import { DataTable, DataTableColumn } from 'mantine-datatable';
 import { useRouter } from 'next/navigation';
 import { Fragment, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
@@ -314,6 +317,7 @@ const UtilizationMap = () => {
             keyword: filters.keyword,
             category: filters.category,
         };
+        setPage(1);
         fetchUtilizationmaps(page);
     };
 
@@ -347,108 +351,82 @@ const UtilizationMap = () => {
         }
     }, [formData]);
 
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '순번',
+            width: 120,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'version',
+            title: '버전',
+            width: 120,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 400,
+            render: (row) => (
+                <div className="cursor-pointer whitespace-normal break-words font-bold text-primary hover:text-blue-700" onClick={() => handleTitleClick(row)}>
+                    {row.title}
+                </div>
+            ),
+            textAlign: 'left',
+        },
+        {
+            accessor: 'publishedDate',
+            title: '발행일',
+            width: 120,
+            textAlign: 'center',
+            render: ({ publishedDate }) => new Date(publishedDate).toISOString().split('T')[0], // 'YYYY-MM-DD' 형식으로 변환
+        },
+        {
+            accessor: 'activeFlag',
+            title: '발행여부',
+            width: 120,
+            textAlign: 'center',
+            render: (row: Utilizationmaps) => <div className="text-center">{row.activeFlag === 'Y' ? '발행' : '미발행'}</div>,
+        },
+        {
+            accessor: 'edit',
+            title: '수정',
+            width: 120,
+            textAlign: 'center',
+            render: (record: Utilizationmaps) => (
+                <button
+                    type="button"
+                    className="btn btn-success mx-auto"
+                    onClick={() => {
+                        handleEditClick(record.masterId);
+                        setMasterIdDel(record.masterId);
+                    }}
+                >
+                    수정
+                </button>
+            ),
+        },
+    ] as DataTableColumn<Utilizationmaps>[];
+
     return (
         <>
             <div className="panel mt-6">
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <ButtonFilter
+                    <SearchConditionFilter 
                         label="검색 조건"
-                        value={filters.searchType}
-                        options={[
-                            { label: '제목', value: 'title' },
-                            { label: '버전', value: 'version' },
-                        ]}
-                        onChange={(value) => {
-                            setFilters({ ...filters, searchType: value });
-                            fixedFilters.searchType = value;
-                        }}
-                        onChangeComplete={() => fetchUtilizationmaps(page)}
+                        searchType={filters.searchType}
+                        keyword={filters.keyword}
+                        options={cols}
+                        onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
+                        onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
+                        onKeyPress={handleKeyPress}
                     />
-
-                    <TextFilter label="제목" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
                 <RegisterButton onClick={handleRegisterClick} />
 
-                <div className="datatables">
-                    <DataTable<Utilizationmaps>
-                        className="table-hover whitespace-nowrap"
-                        records={utilizationmaps}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '순번',
-                                width: 120,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'version',
-                                title: '버전',
-                                width: 120,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'title',
-                                title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                width: 400,
-                                render: (row) => (
-                                    <div className="cursor-pointer whitespace-normal break-words font-bold text-primary hover:text-blue-700" onClick={() => handleTitleClick(row)}>
-                                        {row.title}
-                                    </div>
-                                ),
-                                textAlign: 'left',
-                            },
-                            {
-                                accessor: 'publishedDate',
-                                title: '발행일',
-                                width: 120,
-                                textAlign: 'center',
-                                render: ({ publishedDate }) => new Date(publishedDate).toISOString().split('T')[0], // 'YYYY-MM-DD' 형식으로 변환
-                            },
-                            {
-                                accessor: 'activeFlag',
-                                title: '발행여부',
-                                width: 120,
-                                textAlign: 'center',
-                                render: (row: Utilizationmaps) => <div className="text-center">{row.activeFlag === 'Y' ? '발행' : '미발행'}</div>,
-                            },
-                            {
-                                accessor: 'edit',
-                                title: '수정',
-                                width: 120,
-                                textAlign: 'center',
-                                render: (record: Utilizationmaps) => (
-                                    <button
-                                        type="button"
-                                        className="btn btn-success mx-auto"
-                                        onClick={() => {
-                                            handleEditClick(record.masterId);
-                                            setMasterIdDel(record.masterId);
-                                        }}
-                                    >
-                                        수정
-                                    </button>
-                                ),
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        minHeight={250}
-                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                </div>
+                <DataTableWrapper data={utilizationmaps} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
+                
                 <Transition appear show={showDialog} as={Fragment}>
                     <Dialog
                         as="div"
@@ -501,40 +479,13 @@ const UtilizationMap = () => {
                                                     <label htmlFor="date" className="w-24 shrink-0">
                                                         발행일
                                                     </label>
-                                                    <Flatpickr
-                                                        value={isEdit ? formData.publishedDate : new Date()}
-                                                        options={{
-                                                            dateFormat: 'Y-m-d',
-                                                            position: isRtl ? 'auto right' : 'auto left',
-                                                            defaultDate: new Date(),
-                                                            locale: Korean,
-                                                            disableMobile: true,
-                                                            enableTime: false,
-                                                            onReady: function (selectedDates, dateStr, instance) {
-                                                                instance.monthElements.forEach((month) => {
-                                                                    month.style.order = '2';
-                                                                });
-                                                                instance.yearElements.forEach((year) => {
-                                                                    year.style.order = '1';
-                                                                });
-                                                            },
-                                                        }}
-                                                        className="form-input"
+                                                    <DatePicker
+                                                        value={formData.publishedDate ? new Date(formData.publishedDate) : new Date()}
                                                         onChange={(date) => {
-                                                            if (date[0]) {
-                                                                const selectedDate = new Date(date[0].getTime() + 9 * 60 * 60 * 1000); // Add 9 hours for KST
-                                                                if (isEdit) {
-                                                                    setFormData((prev) => ({
-                                                                        ...prev,
-                                                                        publishedDate: selectedDate.toISOString(),
-                                                                    }));
-                                                                } else {
-                                                                    setFormData((prev) => ({
-                                                                        ...prev,
-                                                                        publishedDate: selectedDate.toISOString(),
-                                                                    }));
-                                                                }
-                                                            }
+                                                            setFormData((prev) => ({
+                                                                ...prev,
+                                                                publishedDate: date.toISOString(),
+                                                            }));
                                                         }}
                                                     />
                                                 </div>
@@ -606,22 +557,6 @@ const UtilizationMap = () => {
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditUtilizationmaps} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteUtilizationmaps} type="delete" />
             </div>
-            <style jsx>{`
-                :global(.flatpickr-current-month) {
-                    display: flex !important;
-                    flex-direction: row !important;
-                    align-items: center !important;
-                    gap: 8px !important;
-                }
-
-                :global(.flatpickr-current-month .cur-month) {
-                    order: 2 !important;
-                }
-
-                :global(.flatpickr-current-month .numInputWrapper) {
-                    order: 1 !important;
-                }
-            `}</style>
         </>
     );
 };

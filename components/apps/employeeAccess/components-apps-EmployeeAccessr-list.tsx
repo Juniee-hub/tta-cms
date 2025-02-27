@@ -244,6 +244,8 @@ const EmployeeAccessListTable = () => {
     }, [checkboxState]);
 
     const handleSearch = () => {
+        setCurrentPage(1);
+
         fixedFilters = {
             searchType: filters.searchType,
             keyword: filters.keyword,
@@ -272,6 +274,8 @@ const EmployeeAccessListTable = () => {
     }, [resetfilters]);
 
     const handleSearch2 = () => {
+        setDetailPage(1);
+
         fixedFilters2 = {
             searchType: filters2.searchType,
             keyword: filters2.keyword,

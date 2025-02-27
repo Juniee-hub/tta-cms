@@ -355,6 +355,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             keyword: filters.keyword,
             category: filters.category,
         };
+        setPage(1);
         fetchBoardData(page);
     };
 

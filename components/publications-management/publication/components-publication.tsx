@@ -557,6 +557,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                             <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="department" className="w-24 shrink-0">
                                                     소속
+                                                    <span className="ml-1 text-red-500">*</span>
                                                 </label>
                                                 <div className="flex-1">
                                                     <input

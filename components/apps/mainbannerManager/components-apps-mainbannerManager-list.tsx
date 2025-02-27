@@ -352,6 +352,7 @@ const MainBannerListTable = () => {
             keyword: filters.keyword,
             type: filters.type,
         };
+        setPage(1);
         fetchBanners();
     };
 

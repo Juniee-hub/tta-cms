@@ -24,7 +24,7 @@ export const CreatePublicationSchema = z.object({
 
     writer: z.string().min(1, '저자는 필수 입력 항목입니다').max(100, '저자는 1 ~ 100자 까지 가능합니다'),
 
-    department: z.string().max(100, '소속은 1 ~ 100자 까지 가능합니다').optional(),
+    department: z.string().min(1, '소속은 필수 입력 항목입니다').max(100, '소속은 1 ~ 100자 까지 가능합니다'),
 
     summary: z.string().max(1300, '요약은 1300자 이하만 가능합니다').optional(),
 
@@ -44,7 +44,7 @@ export const UpdatePublicationSchema = z.object({
 
     writer: z.string().min(1, '저자는 필수 입력 항목입니다').max(100, '저자는 1 ~ 100자 까지 가능합니다'),
 
-    department: z.string().max(100, '소속은 1 ~ 100자 까지 가능합니다').optional(),
+    department: z.string().min(1, '소속은 필수 입력 항목입니다').max(100, '소속은 1 ~ 100자 까지 가능합니다'),
 
     summary: z.string().max(1300, '요약은 1300자 이하만 가능합니다').optional(),
 

@@ -199,6 +199,8 @@ const PermissionsManagerListTable = () => {
             searchType: filters.searchType,
             keyword: filters.keyword,
         };
+
+        setPage(1);
         fetchAuths(currentPage);
     };
 
