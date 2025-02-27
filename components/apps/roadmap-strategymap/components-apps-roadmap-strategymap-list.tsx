@@ -460,13 +460,13 @@ const RoadmapStrategyMapList = () => {
                 </button>
             ),
         },
-    ] as DataTableColumn<Roadmaps>[]
+    ] as DataTableColumn<Roadmaps>[];
 
     return (
         <>
             <div className="panel mt-6">
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <SearchConditionFilter 
+                    <SearchConditionFilter
                         label="검색 조건"
                         searchType={filters.searchType}
                         keyword={filters.keyword}
@@ -481,12 +481,7 @@ const RoadmapStrategyMapList = () => {
                 <DataTableWrapper data={roadmaps} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
                 <Transition appear show={showDialog} as={Fragment}>
-                    <Dialog
-                        as="div"
-                        open={showDialog}
-                        onClose={closeModal}
-                        className="relative z-50"
-                    >
+                    <Dialog as="div" open={showDialog} onClose={closeModal} className="relative z-50">
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -512,11 +507,7 @@ const RoadmapStrategyMapList = () => {
                                 >
                                     <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={closeModal}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
+                                            <button type="button" onClick={closeModal} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
                                                 <IconX />
                                             </button>
                                         </div>
@@ -540,7 +531,7 @@ const RoadmapStrategyMapList = () => {
                                                     />
                                                 </div>
 
-                                                <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-start sm:gap-5 md:gap-10">
+                                                <div className="mb-4 flex flex-col items-start gap-2 gap-4 sm:flex-row sm:items-start">
                                                     <label htmlFor="image" className="w-full shrink-0 pt-2 text-center sm:w-24 sm:text-left">
                                                         대표이미지
                                                         <span className="ml-1 text-red-500">*</span>

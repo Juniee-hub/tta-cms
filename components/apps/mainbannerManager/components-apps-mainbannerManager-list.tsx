@@ -589,8 +589,8 @@ const MainBannerListTable = () => {
                                                 required
                                             />
 
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="additionalText" className="w-24 shrink-0">
+                                            <div className="mb-4 items-center justify-between gap-4 sm:flex">
+                                                <label htmlFor="additionalText" className="min-w-[6.25rem] shrink-0">
                                                     텍스트
                                                 </label>
                                                 <div className="flex-1 space-y-2">
@@ -616,8 +616,8 @@ const MainBannerListTable = () => {
                                                 </button>
                                             </div>
 
-                                            <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-start sm:gap-5 md:gap-10">
-                                                <label htmlFor="image" className="w-full shrink-0 text-left sm:w-24">
+                                            <div className="mb-4 flex flex-col items-start gap-4 sm:flex-row sm:items-start">
+                                                <label htmlFor="image" className="w-full shrink-0 text-left sm:min-w-[6.25rem]">
                                                     이미지
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
