@@ -340,7 +340,12 @@ const EmployeeAccessListTable = () => {
                     }}
                 >
                     <span>
-                        <UnderlineButton onClick={() => handleOpenDetail(record.loginId)} text={record.auths?.map((auth) => auth.authName).join(', ')} />
+                        <UnderlineButton
+                            className="tta-btn tta-btn--sm tta-btn-tertiary overflow-hidden text-ellipsis whitespace-nowrap max-w-[200px]"
+                            onClick={() => handleOpenDetail(record.loginId)} 
+                            text={record.auths?.map((auth) => auth.authName).join(', ')}
+                            span_className="block truncate"
+                        />
                     </span>
                 </Tippy>
             ),

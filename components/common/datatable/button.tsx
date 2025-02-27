@@ -3,12 +3,13 @@ interface UnderlineButtonProps {
     onClick: () => void;
     className?: string;
     text?: string;
+    span_className?: string;
 }
 
-const UnderlineButton = ({ onClick, text = '수정', className = 'tta-btn tta-btn--sm tta-btn-tertiary' }: UnderlineButtonProps) => {
+const UnderlineButton = ({ onClick, text = '수정', className = 'tta-btn tta-btn--sm tta-btn-tertiary', span_className = '' }: UnderlineButtonProps) => {
     return (
         <button onClick={onClick} className={className}>
-            <span>{text}</span>
+            <span className={span_className}>{text}</span>
         </button>
     );
 };
