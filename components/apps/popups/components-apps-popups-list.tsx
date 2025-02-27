@@ -71,7 +71,7 @@ const PopUpsListTable = () => {
 
     const mountedRef = useRef(false);
     const [resetfilters, setResetfilters] = useState(false);
-    // const [showFilters, setShowFilters] = useState(true);
+    // const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     // 모달 상태 관리
@@ -398,8 +398,8 @@ const PopUpsListTable = () => {
             textAlign: 'center',
             render: (record) => (
                 <div className="flex justify-center gap-2">
+                    {/* <DeleteButton text="삭제 API 필요" onClick={() => handleDelete(record.popupId)} /> */}
                     <EditButton text="수정" onClick={() => handleOpenModalEdit(record)} />
-                    <DeleteButton text="삭제 API 필요" onClick={() => handleDelete(record.popupId)} />
                 </div>
             ),
         },
@@ -582,8 +582,8 @@ const PopUpsListTable = () => {
                                             />
 
                                             <div className="mt-8 flex flex-row items-center justify-end gap-2">
-                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                                 <ListFormButton type="button" onClick={handleCloseModal} />
+                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                             </div>
                                         </form>
                                     </div>

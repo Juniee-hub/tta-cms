@@ -94,7 +94,7 @@ const ComponentsQAndAList = () => {
     const [file, setFile] = useState<any>(null);
 
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(true);
+    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {

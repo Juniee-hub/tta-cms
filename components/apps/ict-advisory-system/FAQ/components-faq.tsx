@@ -42,7 +42,7 @@ const FAQListTable = () => {
     const [isEditMode, setIsEditMode] = useState(false);
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
     const [formData, setFormData] = useState(defaultFormData);
-    const [showFilters, setShowFilters] = useState(true);
+    const [showFilters, setShowFilters] = useState(false);
     const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState({
         keyword: '',

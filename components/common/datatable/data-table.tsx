@@ -31,7 +31,7 @@ const DataTableWrapper = <T extends object>({
                 className="table-hover whitespace-nowrap"
                 withTableBorder
                 withColumnBorders
-                striped
+                // striped
                 highlightOnHover
                 records={data}
                 columns={columns}

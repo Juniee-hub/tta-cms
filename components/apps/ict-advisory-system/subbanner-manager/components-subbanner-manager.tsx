@@ -46,7 +46,7 @@ const SubbannerManagerListTable = () => {
     const { postGetBanners, postGetBanner, postCreateBanner, postUpdateBanner, postDeleteBanner } = useApiAdvisorySystem();
 
     // 필터 상태 추가
-    const [showFilters, setShowFilters] = useState(true);
+    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState({
         title: '',
         url: '',

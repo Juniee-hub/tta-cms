@@ -76,7 +76,7 @@ const PopupWindownManagerListTable = () => {
     const [filters, setFilters] = useState(defaultFilters);
     const [resetfilters, setResetfilters] = useState(false);
 
-    const [showFilters, setShowFilters] = useState(true);
+    const [showFilters, setShowFilters] = useState(false);
     const [file, setFile] = useState<File | null>(null);
 
     // 검색 함수 수정

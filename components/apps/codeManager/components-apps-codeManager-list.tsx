@@ -81,7 +81,7 @@ const CodeManagerListTable = () => {
     const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
 
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(true);
+    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     // 확인 모달 상태 추가

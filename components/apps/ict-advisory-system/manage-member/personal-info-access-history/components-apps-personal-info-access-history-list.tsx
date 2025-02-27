@@ -53,7 +53,7 @@ const PersonalInfoAccessHistoryTable = () => {
 
     // 메인 검색 필터
     const [resetfilters, setResetfilters] = useState(false);
-    // const [showFilters, setShowFilters] = useState(true);
+    // const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const handleSearch = () => {

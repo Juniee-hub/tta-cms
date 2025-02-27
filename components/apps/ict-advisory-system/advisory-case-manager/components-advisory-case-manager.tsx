@@ -76,7 +76,7 @@ const AdvisoryCaseManagerListTable = () => {
     // 미리보기 상태 추가
     const [previewModal, setPreviewModal] = useState(false);
 
-    const [showFilters, setShowFilters] = useState(true);
+    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const fetchCaseManagement = async (page: number) => {

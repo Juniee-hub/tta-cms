@@ -70,7 +70,7 @@ const QnAManagerListTable = () => {
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [recordsData, setRecordsData] = useState<QnAs[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
-    const [showFilters, setShowFilters] = useState(true);
+    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const [formData, setFormData] = useState<GetQnAResponse>({} as GetQnAResponse);

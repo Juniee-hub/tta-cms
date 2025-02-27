@@ -474,7 +474,6 @@ const MainBannerListTable = () => {
             textAlign: 'center',
             render: (record: Banner) => (
                 <div className="flex justify-center gap-4">
-                    <EditButton text="수정" onClick={() => handleEditClick(record)} />
                     <DeleteButton
                         text="삭제"
                         onClick={() => {
@@ -482,6 +481,7 @@ const MainBannerListTable = () => {
                             setIsDeleteModalOpen(true);
                         }}
                     />
+                    <EditButton text="수정" onClick={() => handleEditClick(record)} />
                 </div>
             ),
         },
@@ -621,7 +621,7 @@ const MainBannerListTable = () => {
                                             </div>
 
                                             <div className="mb-4 flex flex-col items-start gap-4 sm:flex-row sm:items-start">
-                                                <label htmlFor="image" className="w-full shrink-0 text-left sm:min-w-[6.25rem]">
+                                                <label htmlFor="image" className="shrink-0 text-left sm:min-w-[6.25rem]">
                                                     이미지
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
@@ -657,7 +657,7 @@ const MainBannerListTable = () => {
                                                                 placeholder="현재 등록된 파일이 없습니다."
                                                                 value={file?.name ? '이미지 업로드 완료' : imagePreview ? '이미지 업로드 완료' : ''}
                                                                 readOnly
-                                                                className={`form-input rounded-md rounded-l-none ${errors.file ? 'border-red-500' : ''}`}
+                                                                className={`form-input rounded-none ${errors.file ? 'border-red-500' : ''}`}
                                                             />
                                                         </div>
                                                         {(file || imagePreview) && (
@@ -690,8 +690,8 @@ const MainBannerListTable = () => {
                                             />
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                                 <ListFormButton type="button" onClick={handleCloseModal} />
+                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                             </div>
                                         </form>
                                     </div>

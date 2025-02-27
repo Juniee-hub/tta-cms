@@ -52,7 +52,7 @@ const AnnouncementListTable = () => {
     const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
     const [recordsData, setRecordsData] = useState<Notices[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
-    const [showFilters, setShowFilters] = useState(true);
+    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState({
         searchType: cols[0].accessor,
         keyword: '',

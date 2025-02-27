@@ -9,7 +9,7 @@ interface SearchFilterProps {
 }
 
 const SearchFilter = ({ onSearch, onReset, initialFilters, children }: SearchFilterProps) => {
-    const [showFilters, setShowFilters] = useState(true);
+    const [showFilters, setShowFilters] = useState(false);
 
     return (
         <div className="mb-4 flex flex-wrap gap-4">

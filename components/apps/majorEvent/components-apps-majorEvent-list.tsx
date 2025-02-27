@@ -408,8 +408,8 @@ const MajorEventListTable = () => {
                                                 </form>
                                             </div>
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <UpdateFormButton text="수정" onClick={() => setIsUpdateSiteModalOpen(true)} />
                                                 <ListFormButton text="목록" onClick={() => setSiteDisplayFlagModal(false)} />
+                                                <UpdateFormButton text="수정" onClick={() => setIsUpdateSiteModalOpen(true)} />
                                             </div>
                                         </div>
                                     )}

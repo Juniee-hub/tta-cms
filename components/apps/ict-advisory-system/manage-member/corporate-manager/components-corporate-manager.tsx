@@ -219,7 +219,7 @@ const ComponentsCorporateManager = () => {
     };
 
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(true);
+    const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const handleSearch = () => {
