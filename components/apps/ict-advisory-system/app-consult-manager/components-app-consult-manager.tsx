@@ -43,6 +43,8 @@ import { useReactToPrint } from 'react-to-print';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import { FormField } from '@/components/common/form/FormField';
+import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
 
 export interface TableRecord {
     id: number;
@@ -1011,7 +1013,7 @@ const AppConsultManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-2xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
                                     <div className="flex justify-end">
                                         <button
                                             type="button"
@@ -1021,7 +1023,7 @@ const AppConsultManagerListTable = () => {
                                             <IconX />
                                         </button>
                                     </div>
-                                    <TabGroup className="panel">
+                                    <TabGroup className="px-4 pt-4">
                                         <div className="overflow-x-auto">
                                             <TabList className="mt-3 flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
                                                 {menuTabs.map((item, i) => (
@@ -1362,7 +1364,7 @@ const AppConsultManagerListTable = () => {
                                                                                         <div className="mt-4 flex justify-center sm:mt-6">
                                                                                             <button
                                                                                                 type="button"
-                                                                                                className="btn btn-success px-6 py-2 text-white"
+                                                                                                className="tta-btn tta-btn--md tta-btn-primary"
                                                                                                 onClick={() => {
                                                                                                     handleUpdateCnsutStatus(cnsutAppDetail?.cnsutId, 389, rejectReason);
                                                                                                     setModal2(false);
@@ -1386,7 +1388,7 @@ const AppConsultManagerListTable = () => {
                                                                                         <div className="mt-4 flex justify-center sm:mt-6">
                                                                                             <button
                                                                                                 type="button"
-                                                                                                className="btn btn-success px-6 py-2 text-white"
+                                                                                                className="tta-btn tta-btn--md tta-btn-primary"
                                                                                                 onClick={() => {
                                                                                                     handleUpdateCnsutStatus(cnsutAppDetail?.cnsutId, 390, rejectReason);
                                                                                                     setModal2(false);
@@ -1409,7 +1411,7 @@ const AppConsultManagerListTable = () => {
                                                 </>
                                             </TabPanel>
                                             <TabPanel>
-                                                <div className="p-6">
+                                                <div className="pt-4">
                                                     <div className="rounded border" ref={contentRef}>
                                                         <div className="grid grid-cols-1 divide-y">
                                                             <div className="flex">
@@ -1462,18 +1464,25 @@ const AppConsultManagerListTable = () => {
                                                                                     ))}
                                                                                 </div>
                                                                             </div>
-                                                                            <div className="flex items-center">
-                                                                                <div className="w-48 flex-shrink-0 bg-gray-100 p-2 font-medium">제품/서비스 설명자료</div>
-                                                                                <div>
-                                                                                    {cnsutCompDetail?.productServiceList.length > 0 &&
-                                                                                        cnsutCompDetail?.productServiceList.map((item, index) => (
+                                                                            <div className="flex items-stretch border border-gray-300">
+                                                                                <div className="flex w-48 flex-shrink-0 items-center border-r border-gray-300 bg-gray-100 p-2 font-medium">
+                                                                                    제품/서비스 설명자료
+                                                                                </div>
+                                                                                <div className="w-full p-2">
+                                                                                    {cnsutCompDetail?.productServiceList?.length ? (
+                                                                                        cnsutCompDetail.productServiceList.map((item, index) => (
                                                                                             <div
-                                                                                                className="cursor-pointer p-2 text-blue-600 hover:text-blue-800"
+                                                                                                key={index}
+                                                                                                className="cursor-pointer whitespace-normal break-words text-blue-600 hover:text-blue-800"
                                                                                                 onClick={() => downloadFile(item.fileId, item.fileName)}
+                                                                                                title={item.fileName}
                                                                                             >
-                                                                                                {item.fileName as ReactNode}
+                                                                                                {item.fileName}
                                                                                             </div>
-                                                                                        ))}
+                                                                                        ))
+                                                                                    ) : (
+                                                                                        <span className="text-gray-500">첨부 파일 없음</span>
+                                                                                    )}
                                                                                 </div>
                                                                             </div>
                                                                         </div>
@@ -1483,7 +1492,7 @@ const AppConsultManagerListTable = () => {
                                                         </div>
                                                     </div>
 
-                                                    <div className="mb-4 mt-4 flex items-center justify-end gap-1">
+                                                    <div className="mt-4 flex items-center justify-end gap-1">
                                                         <button
                                                             type="button"
                                                             className="tta-btn tta-btn--md tta-btn-secondary"
@@ -1517,8 +1526,8 @@ const AppConsultManagerListTable = () => {
                                                     <form>
                                                         {cnsutMngCreate ? (
                                                             <>
-                                                                <div className="mb-4 items-center justify-start gap-5 sm:flex md:gap-10">
-                                                                    <label htmlFor="active" className="w-24 shrink-0 sm:w-32">
+                                                                <div className="mb-4 items-center justify-start gap-5 sm:flex md:gap-6">
+                                                                    <label htmlFor="active" className="w-24 shrink-0 sm:w-28">
                                                                         자문구분
                                                                     </label>
                                                                     {[
@@ -1550,38 +1559,28 @@ const AppConsultManagerListTable = () => {
                                                                         </div>
                                                                     ))}
                                                                 </div>
-                                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                                        관리자 기술사항
-                                                                    </label>
-                                                                    <input
-                                                                        id="policyName"
-                                                                        type="text"
-                                                                        className="form-input"
-                                                                        placeholder="관리자 기술사항 입력"
-                                                                        value={cnsutMngRequest.adminNotes}
-                                                                        onChange={(e) => setCnsutMngRequest({ ...cnsutMngRequest, adminNotes: e.target.value })}
-                                                                    />
-                                                                </div>
-                                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                                    <label htmlFor="version" className="w-24 shrink-0 sm:w-32">
-                                                                        담당관리자
-                                                                    </label>
-                                                                    <select
-                                                                        id="version"
-                                                                        className="form-select"
-                                                                        value={cnsutMngRequest.adminId}
-                                                                        onChange={(e) => setCnsutMngRequest({ ...cnsutMngRequest, adminId: e.target.value })}
-                                                                    >
-                                                                        {adminManagers.map((col, i) => (
-                                                                            <option key={i} value={col.memberId}>
-                                                                                {col.name}
-                                                                            </option>
-                                                                        ))}
-                                                                    </select>
-                                                                </div>
-                                                                <div className="mb-4 items-center justify-start gap-5 sm:flex md:gap-10">
-                                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
+
+                                                                <FormField.Input
+                                                                    label="신청주제"
+                                                                    id="policyName"
+                                                                    value={cnsutMngRequest.adminNotes}
+                                                                    maxLength={100}
+                                                                    placeholder="관리자 기술사항 입력"
+                                                                    onChange={(e) => setCnsutMngRequest({ ...cnsutMngRequest, adminNotes: e.target.value })}
+                                                                />
+                                                                <FormField.Select
+                                                                    label="담당관리자"
+                                                                    name="type"
+                                                                    options={adminManagers.map((col) => ({
+                                                                        label: col.memberId,
+                                                                        value: col.name,
+                                                                    }))}
+                                                                    value={cnsutMngRequest.adminId}
+                                                                    onChange={(e) => setCnsutMngRequest({ ...cnsutMngRequest, adminId: e.target.value })}
+                                                                />
+
+                                                                <div className="mb-4 items-center justify-start gap-5 sm:flex md:gap-6">
+                                                                    <label className="w-24 shrink-0 sm:w-28" htmlFor="version">
                                                                         신청접수 승인일
                                                                     </label>
                                                                     <Flatpickr
@@ -1601,7 +1600,7 @@ const AppConsultManagerListTable = () => {
                                                                                 });
                                                                             },
                                                                         }}
-                                                                        className="form-input w-40"
+                                                                        className="form-input w-60"
                                                                         onChange={(date) => {
                                                                             setCnsutMngRequest((prev) => ({
                                                                                 ...prev,
@@ -1611,34 +1610,46 @@ const AppConsultManagerListTable = () => {
                                                                         placeholder="자문일정 선택"
                                                                     />
                                                                 </div>
-                                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                                        파일첨부
+                                                                <div className="mb-4 flex flex-col items-start sm:flex-row sm:items-start md:gap-6">
+                                                                    <label htmlFor="image" className="w-full shrink-0 pt-2 text-left sm:w-28">
+                                                                        파일선택
                                                                     </label>
-                                                                    <div className="flex grow">
-                                                                        <button type="button" className="btn btn-info shrink-0 rounded-md" onClick={handleUploadClick}>
-                                                                            파일선택
-                                                                        </button>
-                                                                        <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" />
-                                                                        <input
-                                                                            type="text"
-                                                                            id="attachment"
-                                                                            placeholder="No file selected"
-                                                                            value={file ? file.name : ''}
-                                                                            readOnly
-                                                                            className={`form-input rounded-md ${file && 'rounded-none'}`}
-                                                                        />
-                                                                        {file && (
-                                                                            <button type="button" className="btn btn-danger shrink-0 rounded-md" onClick={handleRemoveFile}>
-                                                                                파일삭제
-                                                                            </button>
-                                                                        )}
+                                                                    <div className="flex grow flex-col gap-2">
+                                                                        <div className="gap flex">
+                                                                            <div className="flex grow">
+                                                                                <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
+                                                                                <input
+                                                                                    ref={fileInputRef}
+                                                                                    id="fileInput"
+                                                                                    type="file"
+                                                                                    accept=".pdf, .docx"
+                                                                                    onChange={handleFileChange}
+                                                                                    className="hidden"
+                                                                                />
+                                                                                <input
+                                                                                    type="text"
+                                                                                    placeholder="현재 등록된 파일이 없습니다."
+                                                                                    value={file ? file.name : ''}
+                                                                                    readOnly
+                                                                                    className={`form-input rounded-md ${file && 'rounded-none'}`}
+                                                                                />
+                                                                            </div>
+                                                                            {file && (
+                                                                                <FileDeleteButton
+                                                                                    text="삭제"
+                                                                                    onClick={() => {
+                                                                                        handleRemoveFile();
+                                                                                    }}
+                                                                                />
+                                                                            )}
+                                                                        </div>
                                                                     </div>
                                                                 </div>
+
                                                                 <div className="mb-4 mt-4 flex items-center justify-end gap-1">
                                                                     <button
                                                                         type="button"
-                                                                        className="btn btn-outline-dark text-nowrap"
+                                                                        className="tta-btn tta-btn--md tta-btn-primary"
                                                                         onClick={() => {
                                                                             handleCreateCnsutMng();
                                                                         }}
@@ -1649,8 +1660,8 @@ const AppConsultManagerListTable = () => {
                                                             </>
                                                         ) : (
                                                             <>
-                                                                <div className="mb-4 items-center justify-start gap-5 sm:flex md:gap-10">
-                                                                    <label htmlFor="active" className="w-24 shrink-0 sm:w-32">
+                                                                <div className="mb-4 items-center justify-start gap-5 sm:flex md:gap-6">
+                                                                    <label htmlFor="active" className="w-24 shrink-0 sm:w-28">
                                                                         자문구분
                                                                     </label>
                                                                     {[
@@ -1681,41 +1692,30 @@ const AppConsultManagerListTable = () => {
                                                                         </div>
                                                                     ))}
                                                                 </div>
-                                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                                        관리자 기술사항
-                                                                    </label>
-                                                                    <input
-                                                                        id="policyName"
-                                                                        type="text"
-                                                                        className="form-input"
-                                                                        placeholder="관리자 기술사항 입력"
-                                                                        value={cnsutMngRequest.adminNotes}
-                                                                        disabled={true}
-                                                                    />
-                                                                </div>
-                                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                                    <label htmlFor="version" className="w-24 shrink-0 sm:w-32">
-                                                                        담당관리자
-                                                                    </label>
-                                                                    <input id="adminName" type="text" className="form-input" placeholder="" value={cnsutMngRequest.adminName} disabled={true} />
-                                                                </div>
-                                                                <div className="mb-4 items-center justify-start gap-5 sm:flex md:gap-10">
-                                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                                        신청접수 승인일
-                                                                    </label>
-                                                                    <input id="approvalDate" type="text" className="form-input" placeholder="" value={cnsutMngRequest.approvalDate} disabled={true} />
-                                                                </div>
-                                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                                        파일첨부
-                                                                    </label>
-                                                                    <input id="approvalDate" type="text" className="form-input" placeholder="" value={file ? file : ''} disabled={true} />
-                                                                </div>
+                                                                <FormField.Input
+                                                                    label="신청주제"
+                                                                    id="policyName"
+                                                                    value={cnsutMngRequest.adminNotes}
+                                                                    maxLength={100}
+                                                                    placeholder="관리자 기술사항 입력"
+                                                                    disabled
+                                                                />
+                                                                <FormField.Input label="담당관리자" id="adminName" value={cnsutMngRequest.adminName} maxLength={100} placeholder="" disabled />
+                                                                <FormField.Input
+                                                                    label="신청접수 승인일"
+                                                                    id="approvalDate"
+                                                                    value={cnsutMngRequest.approvalDate}
+                                                                    maxLength={100}
+                                                                    placeholder=""
+                                                                    disabled
+                                                                />
+
+                                                                <FormField.Input label=" 파일첨부" id="approvalDate" value={file ? file : ''} maxLength={100} placeholder="" disabled />
+
                                                                 <div className="mb-4 mt-4 flex items-center justify-end gap-1">
                                                                     <button
                                                                         type="button"
-                                                                        className="btn btn-outline-dark text-nowrap"
+                                                                        className="tta-btn tta-btn--md tta-btn-primary"
                                                                         onClick={() => {
                                                                             handleCreateCnsutMng();
                                                                         }}
@@ -1728,7 +1728,7 @@ const AppConsultManagerListTable = () => {
                                                         )}
                                                         <div className="mb-2 rounded border bg-black p-2 text-white">자문일정</div>
                                                         <div className="mb-4 flex items-center justify-end gap-2">
-                                                            <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={() => setModal3(true)}>
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModal3(true)}>
                                                                 자문일정추가
                                                             </button>
                                                         </div>
@@ -1826,7 +1826,7 @@ const AppConsultManagerListTable = () => {
                                                             <button type="button" className="btn btn-outline-dark text-nowrap">
                                                                 수정저장
                                                             </button> */}
-                                                            <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => handleCloseAppDetail()}>
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
                                                                 목록
                                                             </button>
                                                         </div>
@@ -1856,7 +1856,7 @@ const AppConsultManagerListTable = () => {
                                                                         >
                                                                             <Dialog.Panel
                                                                                 as="div"
-                                                                                className="panel my-8 w-full max-w-xl overflow-hidden rounded-lg border-0 p-0 px-4 text-black dark:text-white-dark"
+                                                                                className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6"
                                                                             >
                                                                                 <div className="flex justify-end">
                                                                                     <button
@@ -1867,9 +1867,9 @@ const AppConsultManagerListTable = () => {
                                                                                         <IconX />
                                                                                     </button>
                                                                                 </div>
-                                                                                <form className="py-10">
+                                                                                <form className="">
                                                                                     <>
-                                                                                        <div className="space-y-4 p-4">
+                                                                                        <div className="space-y-4 px-4 pt-4">
                                                                                             <div className="flex items-center">
                                                                                                 <label className="w-24 shrink-0 font-medium sm:w-32">자문주제</label>
                                                                                                 <input
@@ -2033,7 +2033,7 @@ const AppConsultManagerListTable = () => {
                                                                                                     />
                                                                                                     <button
                                                                                                         type="button"
-                                                                                                        className="btn btn-primary text-nowrap"
+                                                                                                        className="tta-btn tta-btn--md tta-btn-primary text-nowrap"
                                                                                                         onClick={() => handleSearchExpertsList()}
                                                                                                     >
                                                                                                         찾아보기
@@ -2042,13 +2042,17 @@ const AppConsultManagerListTable = () => {
                                                                                             </div>
                                                                                         </div>
 
-                                                                                        <div className="mb-4 mt-4 flex items-center justify-center gap-1">
-                                                                                            <button type="button" className="btn btn-primary text-nowrap" onClick={() => handleCreateSchedule()}>
+                                                                                        <div className="mt-4 flex items-center justify-center gap-1">
+                                                                                            <button
+                                                                                                type="button"
+                                                                                                className="tta-btn tta-btn--md tta-btn-primary"
+                                                                                                onClick={() => handleCreateSchedule()}
+                                                                                            >
                                                                                                 추가
                                                                                             </button>
                                                                                             <button
                                                                                                 type="button"
-                                                                                                className="btn btn-outline-dark text-nowrap"
+                                                                                                className="tta-btn tta-btn--md tta-btn-tertiary"
                                                                                                 onClick={() => handleCloseCreateSchedule()}
                                                                                             >
                                                                                                 취소
@@ -2078,7 +2082,7 @@ const AppConsultManagerListTable = () => {
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
-                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                    <div className="fixed inset-0 z-[999] overflow-y-auto ">
                         <div className="flex min-h-screen items-center justify-center px-4">
                             <Transition.Child
                                 as={Fragment}
@@ -2089,7 +2093,7 @@ const AppConsultManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
                                     <div className="flex justify-end">
                                         <button
                                             type="button"
@@ -2102,10 +2106,10 @@ const AppConsultManagerListTable = () => {
                                         </button>
                                     </div>
                                     <>
-                                        <div className="space-y-6 py-10">
+                                        <div className="space-y-6 px-4 pt-4">
                                             <div>
-                                                <h3 className="mb-2 font-bold">1. 추천 전문가 목록에서 선택하기</h3>
-                                                <div className="mb-2 flex justify-end">
+                                                <h3 className="mb-4 font-bold">1. 추천 전문가 목록에서 선택하기</h3>
+                                                <div className="mb-4 flex justify-end gap-2">
                                                     <select
                                                         className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                                                         value={recognizedExpertSearchType}
@@ -2179,7 +2183,7 @@ const AppConsultManagerListTable = () => {
                                                                 textAlign: 'center',
                                                                 render: (row) => (
                                                                     <div className="flex justify-center">
-                                                                        <button className="btn btn-sm btn-outline-primary" onClick={() => handleSelectExpert(row)}>
+                                                                        <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectExpert(row)}>
                                                                             선택
                                                                         </button>
                                                                     </div>
@@ -2200,8 +2204,8 @@ const AppConsultManagerListTable = () => {
                                             </div>
 
                                             <div>
-                                                <h3 className="mb-2 font-bold">2. 전체 전문가 목록에서 선택하기</h3>
-                                                <div className="mb-2 flex justify-end">
+                                                <h3 className="mb-4 font-bold">2. 전체 전문가 목록에서 선택하기</h3>
+                                                <div className="mb-4 flex justify-end gap-2">
                                                     <select
                                                         className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
                                                         value={expertSearchType}
@@ -2279,7 +2283,7 @@ const AppConsultManagerListTable = () => {
                                                                 textAlign: 'center',
                                                                 render: (row) => (
                                                                     <div className="flex justify-center">
-                                                                        <button className="btn btn-sm btn-outline-primary" onClick={() => handleSelectExpert(row)}>
+                                                                        <button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSelectExpert(row)}>
                                                                             선택
                                                                         </button>
                                                                     </div>
@@ -2301,7 +2305,7 @@ const AppConsultManagerListTable = () => {
 
                                             <div className="flex justify-center">
                                                 <button
-                                                    className="btn btn-primary"
+                                                    className="tta-btn tta-btn--md tta-btn-tertiary"
                                                     onClick={() => {
                                                         handleSelectCancelExpert();
                                                     }}
