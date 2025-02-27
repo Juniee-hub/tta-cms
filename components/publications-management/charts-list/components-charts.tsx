@@ -148,8 +148,6 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
 
     const fetchStats = async (type: string) => {
         
-        DateChecker(Tab);
-
         if (type === 'download') {
             await fetchPDFdownloadStats();
         } else if (type === 'pdf-viewer') {
