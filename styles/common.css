@@ -65,23 +65,21 @@
     }
 
     .tta-btn--lg {
-        height: 58px;
         min-width: 80px;
         padding: 7px 24px;
-        @apply text-label-lg;
+        @apply h-10 text-label-md md:h-12 md:text-label-lg;
     }
 
     .tta-btn--md {
         min-width: 70px;
         padding: 7px 16px;
-        @apply h-10 text-label-sm md:h-12 md:text-label-md;
+        @apply h-8 text-label-sm md:h-10 md:text-label-md;
     }
 
     .tta-btn--sm {
-        height: 40px;
         min-width: 60px;
         padding: 7px 10px;
-        @apply text-label-sm;
+        @apply h-8 text-label-sm;
     }
     .tta-btn-primary {
         @apply border-tta-bg/primary bg-tta-bg/primary text-white hover:bg-tta-bg/primary-hover focus:bg-tta-bg/primary-focus;
@@ -114,18 +112,16 @@
     }
 
     .tta-input--lg {
-        height: 58px;
-        @apply text-label-lg;
+        @apply h-10 text-label-lg md:h-12;
     }
 
     .tta-input--md,
     .tta-select--md {
-        @apply h-10 text-label-sm md:h-12 md:text-label-md;
+        @apply h-8 text-label-sm md:h-10 md:text-label-md;
     }
 
     .tta-input--sm,
     .tta-select-sm {
-        height: 40px;
-        @apply text-label-sm;
+        @apply h-8 text-label-sm;
     }
 }

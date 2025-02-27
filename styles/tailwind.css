@@ -347,11 +347,12 @@
     /* Buttons */
     .btn {
         @apply relative flex items-center justify-center rounded-md border px-5 py-2 text-sm outline-none transition duration-300 hover:shadow-none;
-        @apply h-10 text-body-sm md:h-12 md:text-body-md;
+        @apply h-8 text-body-sm md:h-10 md:text-body-md;
     }
     .btn-lg {
-        @apply px-7 py-2.5 text-body-lg;
+        @apply px-7 py-2.5 text-body-md md:text-body-lg;
     }
+
     .btn-sm {
         @apply px-2.5 py-1.5 text-body-sm;
     }
@@ -454,7 +455,7 @@
     .form-input,
     .form-select,
     .form-multiselect {
-        @apply h-10 md:h-12;
+        @apply h-8 md:h-10;
     }
 
     .form-input-lg,
@@ -467,7 +468,7 @@
     .form-input-lg,
     .form-select-lg,
     .form-multiselect-lg {
-        @apply h-[3.625rem];
+        @apply h-10 md:h-12;
     }
 
     .form-input-sm,

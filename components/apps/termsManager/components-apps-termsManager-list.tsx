@@ -358,7 +358,7 @@ const TermsManagerListTable = () => {
                                                             type="text"
                                                             name="displayPeriod"
                                                             defaultValue={formData.createdDate?.split('T')[0].split(' ')[0]}
-                                                            className="h-8 w-full rounded border bg-gray-100 p-1 ps-2 focus:outline-none"
+                                                            className="form-input"
                                                             placeholder="2024. 07. 21 (단순표출)"
                                                             readOnly
                                                         />
@@ -370,14 +370,7 @@ const TermsManagerListTable = () => {
                                                 <div className="mb-4 items-start justify-between gap-6 sm:flex">
                                                     <div className="w-28 shrink-0 md:pt-4">등록자</div>
                                                     <div className="flex-1">
-                                                        <input
-                                                            type="text"
-                                                            name="displayPeriod"
-                                                            defaultValue={formData.creator}
-                                                            className="h-8 w-full rounded border bg-gray-100 p-1 ps-2 focus:outline-none"
-                                                            placeholder="김표준 (단순표출)"
-                                                            readOnly
-                                                        />
+                                                        <input type="text" name="displayPeriod" defaultValue={formData.creator} className="form-input" placeholder="김표준 (단순표출)" readOnly />
                                                     </div>
                                                 </div>
                                             ) : null}
@@ -390,7 +383,7 @@ const TermsManagerListTable = () => {
                                                             type="text"
                                                             name="displayPeriod"
                                                             defaultValue={formData.updatedDate?.split('T')[0].split(' ')[0]}
-                                                            className="h-8 w-full rounded border bg-gray-100 p-1 ps-2 focus:outline-none"
+                                                            className="form-input"
                                                             placeholder="2024. 10. 10 (단순표출)"
                                                             readOnly
                                                         />
@@ -402,14 +395,7 @@ const TermsManagerListTable = () => {
                                                 <div className="mb-4 items-start justify-between gap-6 sm:flex">
                                                     <div className="w-28 shrink-0 md:pt-4">마지막 수정자</div>
                                                     <div className="flex-1">
-                                                        <input
-                                                            type="text"
-                                                            name="displayPeriod"
-                                                            defaultValue={formData.updater}
-                                                            className="h-8 w-full rounded border bg-gray-100 p-1 ps-2 focus:outline-none"
-                                                            placeholder="김표준 (단순표출)"
-                                                            readOnly
-                                                        />
+                                                        <input type="text" name="displayPeriod" defaultValue={formData.updater} className="form-input" placeholder="김표준 (단순표출)" readOnly />
                                                     </div>
                                                 </div>
                                             ) : null}
