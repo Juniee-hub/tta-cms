@@ -657,7 +657,7 @@ const ComponentsTab2 = () => {
                                         <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => { setModelId(row.original.modelId); setChangeFile(true) }}>
                                             파일변경
                                         </Button>
-                                        <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => { handleDownloadClick(row) }}>
+                                        <Button className="tta-btn tta-btn--sm tta-btn-secondary" onClick={() => { handleDownloadClick(row) }}>
                                             다운로드
                                         </Button>
                                         <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => { setModelId(row.original.modelId); setShowTaleAI(true) }}>
