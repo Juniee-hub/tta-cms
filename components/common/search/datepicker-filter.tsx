@@ -4,13 +4,14 @@ interface DatePickerFilterProps {
     label: string;
     value: string;
     onChange: (value: string) => void;
+    readOnly?: boolean;
 }
 
-export const DatePickerFilter = ({ label, value, onChange }: DatePickerFilterProps) => (
-    <div className="flex items-center">
-        <label className="w-32 text-sm font-medium">{label}</label>
+export const DatePickerFilter = ({ label, value, onChange, readOnly }: DatePickerFilterProps) => (
+    <div className="mb-4 flex items-center gap-4">
+        <label className="w-[6.25rem] font-bold">{label}</label>
         <div className="flex gap-2">
-            <DatePicker value={value || ''} onChange={(date) => onChange(date.toISOString())} />
+            <DatePicker value={value || ''} onChange={(date) => onChange(date.toISOString())} readOnly={readOnly} className="!bg-[#fff]" />
         </div>
     </div>
 );
@@ -25,7 +26,7 @@ interface DatePickerPeriodFilterProps {
 
 export const DatePickerPeriodFilter = ({ label, startDate, endDate, startDateChange, endDateChange }: DatePickerPeriodFilterProps) => (
     <div className="flex items-center gap-4">
-        <label className="w-[6.25rem] text-sm font-bold">{label}</label>
+        <label className="w-[6.25rem] font-bold">{label}</label>
         <div className="flex items-center justify-center gap-2">
             <DatePicker value={startDate || ''} onChange={(date) => startDateChange(date.toISOString())} placeholder="시작일" />
             <span>~</span>

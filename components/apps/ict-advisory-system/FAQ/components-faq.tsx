@@ -1,21 +1,23 @@
 'use client';
 
-import IconPdf from '@/components/icon/icon-pdf';
+import { FormField } from '@/components/common/form/FormField';
+import { ButtonFilter } from '@/components/common/search/button-filter';
+import { DatePickerFilter } from '@/components/common/search/datepicker-filter';
+import SearchFilter from '@/components/common/search/search-form';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
+import { TextFilter } from '@/components/common/search/text-filter';
 import IconX from '@/components/icon/icon-x';
-import { toast, useToast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { IRootState } from '@/store';
 import { FAQs } from '@/types/advisorySystem/types';
-import { bo } from '@fullcalendar/core/internal-common';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
+import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DataTable } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
-import SearchFilter from '@/components/common/search/search-form';
-import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 
 const cols = [{ accessor: 'title', title: '제목' }];
 
@@ -195,23 +197,17 @@ const FAQListTable = () => {
     // 필터 초기화
     const resetFilters = () => {
         setFilters(defaultFilters);
-        fixedFilters = defaultFilters;
+        fixedFilters = { ...defaultFilters };
         setResetfilters(true);
         setPage(1);
+        fetchFAQsdata();
     };
 
     return (
         <div className="panel mt-6">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <SearchConditionFilter
-                        searchType={filters.keyword}
-                        keyword={filters.keyword}
-                        options={cols}
-                        onSearchTypeChange={(value) => setFilters({ ...filters, keyword: value })}
-                        onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
-                        onKeyPress={handleKeyPress}
-                    />
+                    <TextFilter label="제목" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
                 <div className="datatables">
                     <DataTable<FAQs>
@@ -324,88 +320,59 @@ const FAQListTable = () => {
                                             </button>
                                         </div>
                                         <>
-                                            <>
-                                                <h1 className="mt-6 text-center text-2xl font-bold">{isEditMode ? `세부 사항` : '추가하다'}</h1>
-                                            </>
-                                            <form className="py-10">
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32">제목</label>
-                                                    <input
-                                                        type="text"
-                                                        name="title"
-                                                        className="form-input"
+                                            <div className="px-4 pt-4">
+                                                <h1 className="mb-4 text-center text-2xl font-bold">{isEditMode ? `세부 사항` : '추가하다'}</h1>
+                                                <form>
+                                                    <FormField.Input
+                                                        label="제목"
+                                                        id="title"
                                                         value={formData.title}
+                                                        maxLength={100}
                                                         placeholder="FAQ 질문 입력 (입력폼)"
                                                         onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                                        readOnly={isEditMode}
                                                     />
-                                                </div>
-
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32">작성자</label>
-                                                    <input
-                                                        type="text"
-                                                        name="updater"
-                                                        className="form-input bg-gray-200"
+                                                    <FormField.Input
+                                                        label="작성자"
+                                                        id="updater"
                                                         value={formData.updater}
+                                                        maxLength={100}
                                                         placeholder="관리자"
                                                         onChange={(e) => setFormData({ ...formData, updater: e.target.value })}
-                                                        disabled={true}
+                                                        readOnly={isEditMode}
                                                     />
-                                                </div>
-
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32">등록일</label>
-                                                    <Flatpickr
-                                                        value={selectedDate}
-                                                        options={{
-                                                            dateFormat: 'Y-m-d',
-                                                            position: 'auto left',
-                                                            defaultDate: new Date(),
-                                                            locale: Korean,
-                                                            onReady: function (selectedDates, dateStr, instance) {
-                                                                instance.monthElements.forEach((month) => {
-                                                                    month.style.order = '2';
-                                                                });
-                                                                instance.yearElements.forEach((year) => {
-                                                                    year.style.order = '1';
-                                                                });
-                                                            },
-                                                        }}
-                                                        className="form-input w-40"
-                                                        onChange={(date) => setSelectedDate(date[0])}
-                                                        placeholder="등록일"
+                                                    <DatePickerFilter
+                                                        label="등록일"
+                                                        value={selectedDate ? selectedDate.toISOString() : ''}
+                                                        onChange={(dateString) => setSelectedDate(new Date(dateString))}
                                                     />
-                                                </div>
-
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32">내용</label>
-                                                    <textarea
-                                                        name="content"
-                                                        className="form-textarea"
-                                                        rows={10}
-                                                        placeholder="공지 직접입력 시 사용, 웹 에디터"
+                                                    <FormField.TextArea
+                                                        label="내용"
+                                                        id="content"
                                                         value={formData.content || ''}
+                                                        maxLength={300}
                                                         onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                                                        placeholder="공지 직접입력 시 사용, 웹 에디터"
                                                     />
-                                                </div>
 
-                                                {/* <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                                    {/* <div className="mb-4 mt-6 flex items-center justify-end gap-2">
                                                     <button type="button" className="btn btn-primary text-nowrap text-white">
                                                         첨부파일 업로드
                                                     </button>
                                                 </div> */}
-                                                <div className="mb-4 mt-6 flex items-center justify-center gap-2">
-                                                    <button type="button" className="btn btn-primary text-nowrap" onClick={isEditMode ? handleUpdateFAQs : handleCreateFAQs}>
-                                                        {isEditMode ? `수정` : '등록'}
-                                                    </button>
-                                                    <button type="button" className="btn btn-danger text-nowrap text-white" onClick={handleDeleteFAQs}>
-                                                        삭제
-                                                    </button>
-                                                    <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal(false)}>
-                                                        목록
-                                                    </button>
-                                                </div>
-                                            </form>
+                                                    <div className="mt-6 flex items-center justify-center gap-2">
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={isEditMode ? handleUpdateFAQs : handleCreateFAQs}>
+                                                            {isEditMode ? `수정` : '등록'}
+                                                        </button>
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteFAQs}>
+                                                            삭제
+                                                        </button>
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
+                                                            목록
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
                                         </>
                                     </Dialog.Panel>
                                 </Transition.Child>
