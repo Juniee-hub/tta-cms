@@ -1,14 +1,15 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
+import { FormField } from '@/components/common/form/FormField';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
+import IconX from '@/components/icon/icon-x';
 import { IRootState } from '@/store';
+import { Dialog, Transition } from '@headlessui/react';
 import sortBy from 'lodash/sortBy';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { useEffect, useState, Fragment, ReactNode } from 'react';
+import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { Dialog, Transition } from '@headlessui/react';
-import IconX from '@/components/icon/icon-x';
 
 interface TableRecord {
     number: string;
@@ -186,56 +187,15 @@ const SystemAdminListTable = () => {
     return (
         <>
             <div className="panel mt-6">
-                <div className="mb-4 flex flex-wrap gap-4">
-                    <button
-                        type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
-                        onClick={() => setShowFilters(!showFilters)}
-                    >
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                            />
-                        </svg>
-                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                    </button>
-
-                    {showFilters && (
-                        <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">제목</label>
-                                    <input
-                                        type="text"
-                                        className="form-input flex-1"
-                                        value={filters.surveyName}
-                                        onChange={(e) => setFilters({ ...filters, surveyName: e.target.value })}
-                                        onKeyPress={handleKeyPress}
-                                        placeholder="검색어 입력"
-                                    />
-                                </div>
-
-                                <div className="mt-4 flex justify-end gap-2">
-                                    <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
-                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        초기화
-                                    </button>
-                                    <button type="button" className="btn btn-primary" onClick={handleSearch}>
-                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                        검색
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                    <TextFilter
+                        label="제목"
+                        value={filters.surveyName}
+                        onChange={(value) => setFilters({ ...filters, surveyName: value })}
+                        placeholder="성명 검색어 입력"
+                        onKeyPress={handleKeyPress}
+                    />
+                </SearchFilter>
 
                 <div className="datatables">
                     <DataTable
@@ -292,7 +252,7 @@ const SystemAdminListTable = () => {
                         withTableBorder={true}
                     />
                     <div className="mb-4 flex items-center justify-end gap-2">
-                        <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleRegisterClick}>
+                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleRegisterClick}>
                             등록
                         </button>
                     </div>
@@ -333,135 +293,116 @@ const SystemAdminListTable = () => {
                                             </button>
                                         </div>
                                         <>
-                                            {isEditMode ? (
-                                                isReadOnly ? (
-                                                    <>
-                                                        <h1 className="mt-6 text-center text-2xl font-bold">세부 사항</h1>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <h1 className="mt-6 text-center text-2xl font-bold">편집하다</h1>
-                                                    </>
-                                                )
-                                            ) : (
-                                                <>
-                                                    <h1 className="mt-6 text-center text-2xl font-bold">추가하다</h1>
-                                                </>
-                                            )}
-
-                                            <form className="py-10">
-                                                {isReadOnly && (
-                                                    <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                        <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
-                                                            분류코드명
-                                                        </label>
-                                                        <input id="programCode" type="text" className="form-input" placeholder="분류코드명 표출" value={formData.programCode} readOnly={true} />
-                                                    </div>
-                                                )}
-                                                {!isReadOnly && (
-                                                    <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                        <label htmlFor="isActive" className="w-24 shrink-0 sm:w-32">
-                                                            분류코드
-                                                        </label>
-                                                        <select id="isActive" className="form-select" value={formData.isActive} onChange={handleInputChange} disabled={isReadOnly}>
-                                                            <option value="">선택하다</option>
-                                                            <option value="Y">전자정부 프레임워크</option>
-                                                            <option value="N">공통서비스</option>
-                                                        </select>
-                                                    </div>
-                                                )}
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="codeId" className="w-24 shrink-0 sm:w-32">
-                                                        코드ID
-                                                    </label>
-                                                    <input
-                                                        id="codeId"
-                                                        type="text"
-                                                        className="form-input"
-                                                        placeholder="코드아이디 표출"
-                                                        value={formData.codeId}
-                                                        onChange={handleInputChange}
-                                                        readOnly={isReadOnly}
-                                                    />
-                                                </div>
-
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="codeName" className="w-24 shrink-0 sm:w-32">
-                                                        코드명
-                                                    </label>
-                                                    <input
-                                                        id="codeName"
-                                                        type="text"
-                                                        className="form-input"
-                                                        placeholder="코드이름 표출"
-                                                        value={formData.codeName}
-                                                        onChange={handleInputChange}
-                                                        readOnly={isReadOnly}
-                                                    />
-                                                </div>
-
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-32">
-                                                        코드ID 설명
-                                                    </label>
-                                                    <textarea
-                                                        id="codeDesc"
-                                                        className="form-textarea"
-                                                        rows={6}
-                                                        placeholder="코드에 대한 설명 표출"
-                                                        value={formData.codeDesc}
-                                                        onChange={handleInputChange}
-                                                        readOnly={isReadOnly}
-                                                    />
-                                                </div>
-
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="isActive" className="w-24 shrink-0 sm:w-32">
-                                                        사용여부
-                                                    </label>
-                                                    <select id="isActive" className="form-select" value={formData.isActive} onChange={handleInputChange} disabled={isReadOnly}>
-                                                        <option value="">선택하다</option>
-                                                        <option value="Y">Yes</option>
-                                                        <option value="N">No</option>
-                                                    </select>
-                                                </div>
-
-                                                <div className="mb-4 mt-6 flex items-center justify-center gap-2">
-                                                    {isEditMode ? (
-                                                        isReadOnly ? (
-                                                            <>
-                                                                <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleEditClick}>
-                                                                    수정
-                                                                </button>
-                                                                <button type="button" className="btn btn-danger text-nowrap text-white">
-                                                                    삭제
-                                                                </button>
-                                                                <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal(false)}>
-                                                                    목록
-                                                                </button>
-                                                            </>
-                                                        ) : (
-                                                            <>
-                                                                <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal(false)}>
-                                                                    목록
-                                                                </button>
-                                                                <button type="button" className="btn btn-primary text-nowrap text-white">
-                                                                    저장
-                                                                </button>
-                                                            </>
-                                                        )
+                                            <div className="px-4 pt-4">
+                                                {isEditMode ? (
+                                                    isReadOnly ? (
+                                                        <>
+                                                            <h1 className="mb-4 text-center text-2xl font-bold">세부 사항</h1>
+                                                        </>
                                                     ) : (
                                                         <>
-                                                            <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal(false)}>
-                                                                목록
-                                                            </button>
-                                                            <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => setIsReadOnly(false)}>
-                                                                저장
-                                                            </button>
+                                                            <h1 className="mb-4 text-center text-2xl font-bold">편집하다</h1>
                                                         </>
+                                                    )
+                                                ) : (
+                                                    <>
+                                                        <h1 className="mb-4 text-center text-2xl font-bold">추가하다</h1>
+                                                    </>
+                                                )}
+
+                                                <form>
+                                                    {isReadOnly && (
+                                                        <FormField.Input label="분류코드명" id="policyName" value={formData.programCode} maxLength={100} placeholder="분류코드명 표출" readOnly />
                                                     )}
-                                                </div>
-                                            </form>
+                                                    {!isReadOnly && (
+                                                        <FormField.Select
+                                                            label="분류코드"
+                                                            name="type"
+                                                            options={[
+                                                                { label: '전자정부 프레임워크', value: 'Y' },
+                                                                { label: '공통서비스', value: 'N' },
+                                                            ]}
+                                                            value={formData.isActive}
+                                                            onChange={handleInputChange}
+                                                        />
+                                                    )}
+                                                    <FormField.Input
+                                                        label="코드ID"
+                                                        id="codeId"
+                                                        value={formData.codeId}
+                                                        maxLength={100}
+                                                        placeholder="코드아이디 표출"
+                                                        onChange={handleInputChange}
+                                                        readOnly={isReadOnly}
+                                                    />
+
+                                                    <FormField.Input
+                                                        label="코드명"
+                                                        id="codeName"
+                                                        value={formData.codeName}
+                                                        maxLength={100}
+                                                        placeholder="코드아이디 표출"
+                                                        onChange={handleInputChange}
+                                                        readOnly={isReadOnly}
+                                                    />
+                                                    <FormField.TextArea
+                                                        label="코드ID 설명"
+                                                        id="codeDesc"
+                                                        value={formData.codeDesc}
+                                                        maxLength={300}
+                                                        placeholder="코드에 대한 설명 표출"
+                                                        onChange={handleInputChange}
+                                                        readOnly={isReadOnly}
+                                                    />
+                                                    <FormField.Select
+                                                        label="사용여부"
+                                                        name="type"
+                                                        options={[
+                                                            { label: 'Yes', value: 'Y' },
+                                                            { label: 'No', value: 'N' },
+                                                        ]}
+                                                        value={formData.isActive}
+                                                        onChange={handleInputChange}
+                                                        disabled={isReadOnly}
+                                                    />
+
+                                                    <div className="mb-4 mt-6 flex items-center justify-center gap-2">
+                                                        {isEditMode ? (
+                                                            isReadOnly ? (
+                                                                <>
+                                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleEditClick}>
+                                                                        수정
+                                                                    </button>
+                                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-delete">
+                                                                        삭제
+                                                                    </button>
+                                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
+                                                                        목록
+                                                                    </button>
+                                                                </>
+                                                            ) : (
+                                                                <>
+                                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
+                                                                        저장
+                                                                    </button>
+                                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
+                                                                        목록
+                                                                    </button>
+                                                                </>
+                                                            )
+                                                        ) : (
+                                                            <>
+                                                                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setIsReadOnly(false)}>
+                                                                    저장
+                                                                </button>
+                                                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
+                                                                    목록
+                                                                </button>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                </form>
+                                            </div>
                                         </>
                                     </Dialog.Panel>
                                 </Transition.Child>

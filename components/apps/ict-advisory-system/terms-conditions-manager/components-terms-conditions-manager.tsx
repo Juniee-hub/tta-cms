@@ -434,7 +434,7 @@ const TermsConditionsManagerTab = () => {
             textAlign: 'center',
             render: (record) => (
                 <div className="flex justify-center">
-                    <button type="button" className="btn btn-success" onClick={() => handleGetPolicyForPastVersion(record.policyId)}>
+                    <button type="button" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleGetPolicyForPastVersion(record.policyId)}>
                         선택
                     </button>
                 </div>
@@ -508,7 +508,7 @@ const TermsConditionsManagerTab = () => {
                                             </button>
                                         </div>
 
-                                        <div className="">
+                                        <div className="px-4 pt-4">
                                             <FormField.Select label="구분값" name="type" options={type_config} onChange={handleSelectChange} value={formData.type} required />
 
                                             <FormField.Input
