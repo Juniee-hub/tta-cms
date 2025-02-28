@@ -156,24 +156,11 @@ export default function TreeMenu() {
                         */}
 
                         <div className="mb-4 flex items-center">
-                            <FormField.Input
-                                label="상위메뉴"
-                                name="parentMenu"
-                                value={parentMenu}
-                                onChange={(e) => setParentMenu(e.target.value)}
-                                count={false}
-                            />
+                            <FormField.Input label="상위메뉴" name="parentMenu" value={parentMenu} readOnly={!parentMenu} onChange={(e) => setParentMenu(e.target.value)} count={false} />
                         </div>
 
                         <div className="mb-4 flex items-center">
-                            <FormField.Input
-                                label="메뉴 명"
-                                name="menuName"
-                                value={menuName}
-                                readOnly
-                                onChange={(e) => setMenuName(e.target.value)}
-                                count={false}
-                            />
+                            <FormField.Input label="메뉴 명" name="menuName" value={menuName} readOnly onChange={(e) => setMenuName(e.target.value)} count={false} />
                         </div>
 
                         <div className="mb-4 flex items-center">
@@ -188,13 +175,11 @@ export default function TreeMenu() {
                                 onChange={(value) => setActiveFlag(value as ActiveFlagType)}
                             />
                         </div>
-
-
                     </div>
 
                     {/* Save Button */}
                     <div className="mt-4 flex justify-end">
-                        <UpdateFormButton text="수정" onClick={handleUpdateMenu} />
+                        <UpdateFormButton disabled={!parentMenu} text="수정" onClick={handleUpdateMenu} />
                     </div>
                 </div>
             ) : (

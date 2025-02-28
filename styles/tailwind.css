@@ -671,6 +671,9 @@
     pre {
         direction: ltr;
     }
+    button:disabled {
+        @apply cursor-not-allowed select-none border-[#888EA8] bg-[#C4C7D4] text-[#888EA8] hover:bg-[#C4C7D4];
+    }
 }
 
 /* perfect scrollbar */

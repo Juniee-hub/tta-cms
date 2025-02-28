@@ -8,7 +8,7 @@ import { FormField } from '@/components/common/form/FormField';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
-import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { CreateIpSchema, UpdateIpSchema } from '@/types/apps/IPblockManager/schema';
@@ -314,11 +314,16 @@ const IPblockManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                
-                                    <ModalCloseButton handleCloseModal={handleCloseModal} />
-                                    <ModalTitle title={`관리용 IP ${isEdit ? '수정' : '등록'}`} />
-
-                                    <div>
+                                    <div className="flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => setModal3(false)}
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                    </div>
+                                    <div className="pt-4">
                                         <div className="">
                                             <div className="mb-4 items-start justify-between">
                                                 <FormField.Input
