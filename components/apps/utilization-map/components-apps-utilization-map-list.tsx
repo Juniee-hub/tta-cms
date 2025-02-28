@@ -401,7 +401,7 @@ const UtilizationMap = () => {
             render: (record: Utilizationmaps) => (
                 <button
                     type="button"
-                    className="btn btn-success mx-auto"
+                    className="tta-btn tta-btn--sm tta-btn-primary mx-auto"
                     onClick={() => {
                         handleEditClick(record.masterId);
                         setMasterIdDel(record.masterId);
