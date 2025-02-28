@@ -1,23 +1,21 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
+import { FaqFormType } from '@/types/bulletin-board/schema';
 import { Answer, GetBoardsItem } from '@/types/portals/types';
-import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
 import { DataTable } from 'mantine-datatable';
-import { Fragment, useCallback, useEffect, useState } from 'react';
-import Flatpickr from 'react-flatpickr';
+import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import IconX from '../icon/icon-x';
-import ComponentsFaqRegister from './components-faq-register';
-import ComponentsFaqEdit from './components-faq-edit';
-import { FaqFormType } from '@/types/bulletin-board/schema';
+import { DeleteButton, EditButton } from '../common/datatable/button';
+import RegisterButton from '../common/datatable/register-button';
+import SearchFilter from '../common/search/search-form';
+import { SearchConditionFilter } from '../common/search/searchtype-filter';
 import TableEmpty from '../TableEmpty';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
+import ComponentsFaqEdit from './components-faq-edit';
+import ComponentsFaqRegister from './components-faq-register';
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -36,7 +34,7 @@ const defaultFilters = {
 let fixedFilters = defaultFilters;
 
 const ComponentsFaqList = () => {
-    const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
+    // const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     const defaultParams = {
         turn: '',
@@ -60,7 +58,6 @@ const ComponentsFaqList = () => {
     const [date, setDate] = useState<any>('2024-11-13');
     // const [modal2, setModal2] = useState(false);
     const [search, setSearch] = useState('');
-    const [errorModal, setErrorModal] = useState(false);
     // const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
     //     columnAccessor: 'id',
     //     direction: 'asc',
@@ -74,7 +71,7 @@ const ComponentsFaqList = () => {
     const [updateModal, setUpdateModal] = useState(false);
 
     const [resetfilters, setResetfilters] = useState(false);
-    const [showFilters, setShowFilters] = useState(false);
+    // const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
@@ -157,21 +154,6 @@ const ComponentsFaqList = () => {
         }
     };
 
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-
-    const showHideColumns = (col: any, value: any) => {
-        if (hideCols.includes(col)) {
-            setHideCols((col: any) => hideCols.filter((d: any) => d !== col));
-        } else {
-            setHideCols([...hideCols, col]);
-        }
-    };
-
-    const changeValue = (e: any) => {
-        const { value, id } = e.target;
-        setParams((prevParams) => ({ ...prevParams, [id]: value }));
-    };
-
     // const [answers, setAnswers] = useState<Answer[]>([]);
     // const [answersDetail, setAnswersDetail] = useState<Answer>();
 
@@ -200,7 +182,6 @@ const ComponentsFaqList = () => {
                     });
                     setDate1(new Date(boardDetails.createdDate));
                 }
-
                 setUpdateModal(true);
             } catch (error) {
                 console.error('Error fetching data:', error);
@@ -321,125 +302,23 @@ const ComponentsFaqList = () => {
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-4 flex flex-wrap gap-4">
-                    <button
-                        type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
-                        onClick={() => setShowFilters(!showFilters)}
-                    >
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                            />
-                        </svg>
-                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                    </button>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                    <SearchConditionFilter
+                        searchType={filters.searchType}
+                        keyword={filters.keyword}
+                        options={cols}
+                        onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
+                        onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
+                        onKeyPress={handleKeyPress}
+                    />
+                </SearchFilter>
 
-                    {showFilters && (
-                        <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">검색 조건</label>
-                                    <select
-                                        className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                        value={filters.searchType}
-                                        onChange={(e) => {
-                                            setFilters({ ...filters, searchType: e.target.value });
-                                            if (e.target.value === 'createdDate') {
-                                                setStartDate(new Date());
-                                                setEndDate(new Date());
-                                            } else {
-                                                setStartDate(null);
-                                                setEndDate(null);
-                                            }
-                                        }}
-                                    >
-                                        {cols.map((col, i) => (
-                                            <option key={i} value={col.accessor}>
-                                                {col.title}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    {filters.searchType === 'createdDate' ? (
-                                        <div className="ml-2 flex flex-1 items-center gap-2">
-                                            <Flatpickr
-                                                options={{
-                                                    dateFormat: 'Y-m-d',
-                                                    position: isRtl ? 'auto right' : 'auto left',
-                                                    locale: Korean,
-                                                    disableMobile: true,
-                                                }}
-                                                className="form-input"
-                                                value={startDate || undefined}
-                                                onChange={(dates) => {
-                                                    if (dates[0]) {
-                                                        setStartDate(dates[0]);
-                                                    }
-                                                }}
-                                            />
-                                            <span>~</span>
-                                            <Flatpickr
-                                                options={{
-                                                    dateFormat: 'Y-m-d',
-                                                    position: isRtl ? 'auto right' : 'auto left',
-                                                    locale: Korean,
-                                                    disableMobile: true,
-                                                }}
-                                                className="form-input"
-                                                value={endDate || undefined}
-                                                onChange={(dates) => {
-                                                    if (dates[0]) {
-                                                        setEndDate(dates[0]);
-                                                    }
-                                                }}
-                                            />
-                                        </div>
-                                    ) : (
-                                        <input
-                                            type="text"
-                                            className="form-input ml-2 h-10 flex-1"
-                                            value={filters.keyword}
-                                            onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-                                            onKeyPress={handleKeyPress}
-                                            placeholder="검색어 입력"
-                                        />
-                                    )}
-                                </div>
-
-                                <div className="mt-4 flex justify-end gap-2">
-                                    <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
-                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        초기화
-                                    </button>
-                                    <button type="button" className="btn btn-primary" onClick={handleSearch}>
-                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                        검색
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                <div className="mb-4 text-right">
-                    <button
-                        type="button"
-                        className="btn btn-primary inline-block"
-                        onClick={() => {
-                            setCreateMode(true);
-                            openAddBoard();
-                        }}
-                    >
-                        등록
-                    </button>
-                </div>
+                <RegisterButton
+                    onClick={() => {
+                        setCreateMode(true);
+                        openAddBoard();
+                    }}
+                />
 
                 <div className="datatables">
                     <DataTable<Answer>
@@ -457,7 +336,7 @@ const ComponentsFaqList = () => {
                                 title: '순번',
                                 width: 75,
                                 sortable: false,
-                                hidden: hideCols.includes('rowNum'),
+                                // hidden: hideCols.includes('rowNum'),
                                 textAlign: 'center',
                             },
                             {
@@ -465,7 +344,7 @@ const ComponentsFaqList = () => {
                                 title: '구분',
                                 width: 150,
                                 sortable: false,
-                                hidden: hideCols.includes('faqClass'),
+                                // hidden: hideCols.includes('faqClass'),
                                 textAlign: 'center',
                             },
                             {
@@ -474,7 +353,7 @@ const ComponentsFaqList = () => {
                                 width: 250,
                                 sortable: false,
                                 textAlign: 'left',
-                                hidden: hideCols.includes('title'),
+                                // hidden: hideCols.includes('title'),
                             },
                             {
                                 accessor: 'manage',
@@ -482,20 +361,14 @@ const ComponentsFaqList = () => {
                                 width: 125,
                                 textAlign: 'center',
                                 render: ({ boardId }: any) => (
-                                    <div className="flex justify-center gap-6">
-                                        <button onClick={() => handleTitleClick(boardId)} type="button" className="btn btn-success">
-                                            수정
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            className="btn btn-danger"
+                                    <div className="flex justify-center gap-4">
+                                        <DeleteButton
+                                            text="삭제"
                                             onClick={() => {
                                                 handleDeleteBoard(boardId);
                                             }}
-                                        >
-                                            삭제
-                                        </button>
+                                        />
+                                        <EditButton text="수정" onClick={() => handleTitleClick(boardId)} />
                                     </div>
                                 ),
                             },
