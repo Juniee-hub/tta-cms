@@ -402,13 +402,13 @@ const MainBannerListTable = () => {
         {
             accessor: 'displayOrder',
             title: '순번',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'type',
             title: '그룹',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
@@ -470,7 +470,7 @@ const MainBannerListTable = () => {
         {
             accessor: 'manage',
             title: '관리',
-            width: 200,
+            width: 150,
             textAlign: 'center',
             render: (record: Banner) => (
                 <div className="flex justify-center gap-4">

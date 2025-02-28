@@ -182,13 +182,13 @@ const SiteManagerListTable = () => {
         {
             accessor: 'displayOrder',
             title: '순번',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'contentType',
             title: '사이트ID',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
@@ -200,7 +200,7 @@ const SiteManagerListTable = () => {
         {
             accessor: 'edit',
             title: '관리',
-            width: 50,
+            width: 100,
             textAlign: 'center',
             render: (record: ContentCode) => (
                 <div className="flex justify-center">
@@ -214,26 +214,26 @@ const SiteManagerListTable = () => {
         {
             accessor: 'createdDate',
             title: '일자',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0], // 날짜만 추출
         },
         {
             accessor: 'contentTypeName',
             title: '사이트명',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'creator',
             title: '작성자',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'select',
             title: '선택',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (record: ContentVersion) => (
                 <div className="flex h-full items-center justify-center">

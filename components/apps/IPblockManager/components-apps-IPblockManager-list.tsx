@@ -248,7 +248,7 @@ const IPblockManagerListTable = () => {
         {
             accessor: 'actions',
             title: '관리',
-            width: 200,
+            width: 150,
             textAlign: 'center',
             render: (record) => (
                 <div className="flex justify-center gap-2">

@@ -118,7 +118,7 @@ const InfoProcessingLogListTable = () => {
         {
             accessor: 'rowNum',
             title: '순번',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
@@ -130,7 +130,7 @@ const InfoProcessingLogListTable = () => {
         {
             accessor: 'targetUserName',
             title: '정보주체 이름',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
@@ -166,7 +166,7 @@ const InfoProcessingLogListTable = () => {
         {
             accessor: 'createdDate',
             title: '접속일자',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
         },

@@ -9,6 +9,7 @@ interface BaseFieldProps {
     label: string;
     error?: string;
     className?: string;
+    bgColor?: string;
     maxLength?: number; // 자 수 기준 최대 길이
     required?: boolean;
     count?: boolean;
@@ -95,7 +96,7 @@ const ErrorMessage = ({ message }: { message?: string }) =>
     ) : null;
 
 export const FormField = {
-    Input: ({ label, error, className = '', maxLength, required, count = true, minWidth = 'min-w-[6.25rem]', ...props }: InputFieldProps) => {
+    Input: ({ label, error, className = '', maxLength, required, count = true, minWidth = 'min-w-[6.25rem]', bgColor = '', ...props }: InputFieldProps) => {
         const [length, setLength] = useState(props.value ? getOracleLength(props.value.toString()) : 0);
 
         const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -120,7 +121,7 @@ export const FormField = {
                 </label>
                 <div className="flex grow flex-col">
                     <input
-                        className={`form-input ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
+                        className={`form-input ${error ? 'border-red-500' : ''} ${props.readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''} ${bgColor}`}
                         {...props}
                         value={props.value || ''}
                         onChange={handleChange}

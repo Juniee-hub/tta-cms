@@ -15,6 +15,7 @@ import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { UnderlineButton } from '@/components/common/datatable/button';
+import { FormField } from '@/components/common/form/FormField';
 
 const cols = [
     { accessor: 'name', title: '이름' },
@@ -227,14 +228,14 @@ const MemberManagerListTable = () => {
         {
             accessor: 'createdDate',
             title: '포털 최초 접속일',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
         },
         {
             accessor: 'lastLoginDate',
             title: '포털 마지막 접속일',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => row.lastLoginDate?.split('T')[0].split(' ')[0],
         },
@@ -282,35 +283,39 @@ const MemberManagerListTable = () => {
                                     {/* Section 1 */}
                                     <div className="mb-6 text-heading-md font-bold">
                                         <h2 className="mb-4 text-lg font-semibold">TTA 통합회원정보</h2>
-                                        <div className="grid grid-cols-8 gap-4 rounded bg-[#dde7ee] p-6">
-                                            <label className="flex items-center">회원ID</label>
-                                            <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2 text-gray-400 outline-none" defaultValue={userDetail?.loginId} readOnly />
-
-                                            <label className="flex items-center">성명</label>
-                                            <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2 text-gray-400 outline-none" defaultValue={userDetail?.username} readOnly />
-
-                                            <label className="flex items-center">이메일</label>
-                                            <input
-                                                type="text"
-                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'pointer-events-none cursor-not-allowed bg-gray-300'}`}
+                                        <div className="gap-4 rounded bg-[#dde7ee] p-6">
+                                            <FormField.Input
+                                                label="회원ID"
+                                                value={userDetail?.loginId}
+                                                count={false}
                                                 readOnly
-                                                defaultValue={userDetail?.email}
                                             />
-
-                                            <label className="flex items-center">업종</label>
-                                            <input
-                                                type="text"
-                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'pointer-events-none cursor-not-allowed bg-gray-300'}`}
+                                            <FormField.Input
+                                                label="성명"
+                                                value={userDetail?.username}
+                                                count={false}
                                                 readOnly
-                                                defaultValue={userDetail?.industry}
                                             />
-
-                                            <label className="flex items-center">업무분야</label>
-                                            <input
-                                                type="text"
-                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'pointer-events-none cursor-not-allowed bg-gray-300'}`}
+                                            <FormField.Input
+                                                label="이메일"
+                                                value={userDetail?.email}
+                                                count={false}
+                                                bgColor="bg-gray-300"
                                                 readOnly
-                                                defaultValue={userDetail?.bizCategory}
+                                            />
+                                            <FormField.Input
+                                                label="업종"
+                                                value={userDetail?.industry}
+                                                count={false}
+                                                bgColor="bg-gray-300"
+                                                readOnly
+                                            />
+                                            <FormField.Input
+                                                label="업무분야"
+                                                value={userDetail?.bizCategory}
+                                                count={false}
+                                                bgColor="bg-gray-300"
+                                                readOnly
                                             />
                                         </div>
                                     </div>
@@ -318,45 +323,47 @@ const MemberManagerListTable = () => {
                                     {/* Section 2 */}
                                     <div className="mb-6 text-heading-md font-bold">
                                         <h2 className="mb-4 text-lg font-semibold">표준화 포탈 회원정보</h2>
-                                        <div className="grid grid-cols-8 gap-4 rounded bg-[#dde7ee] p-6">
-                                            <label className="flex items-center">연락처</label>
-                                            <input
-                                                type="text"
-                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'pointer-events-none cursor-not-allowed bg-gray-300'}`}
-                                                readOnly
+                                        <div className="gap-4 rounded bg-[#dde7ee] p-6">
+                                            <FormField.Input
+                                                label="연락처"
                                                 value={userDetail?.telephoneHead ? `${userDetail?.telephoneHead} - ${userDetail?.telephoneMid} - ${userDetail?.telephoneTail}` : ''}
+                                                count={false}
+                                                bgColor="bg-gray-300"
+                                                readOnly
                                             />
 
-                                            <label className="flex items-center">소속</label>
-                                            <input type="text" className="col-span-7 rounded-md border border-gray-300 p-2 text-gray-400 outline-none" defaultValue={userDetail?.company} readOnly />
-
-                                            <label className="flex items-center">부서</label>
-                                            <input
-                                                type="text"
-                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'pointer-events-none cursor-not-allowed bg-gray-300'}`}
+                                            <FormField.Input
+                                                label="소속"
+                                                value={userDetail?.company}
+                                                count={false}
                                                 readOnly
-                                                defaultValue={userDetail?.department}
                                             />
 
-                                            <label className="flex items-center">직위</label>
-                                            <input
-                                                type="text"
-                                                className={`col-span-7 rounded-md border border-gray-300 p-2 ${editmode ? 'bg-white' : 'pointer-events-none cursor-not-allowed bg-gray-300'}`}
+                                            <FormField.Input
+                                                label="부서"
+                                                value={userDetail?.department}
+                                                count={false}
+                                                bgColor="bg-gray-300"
                                                 readOnly
-                                                defaultValue={userDetail?.position}
+                                            />
+
+                                            <FormField.Input
+                                                label="직위"
+                                                value={userDetail?.position}
+                                                count={false}
+                                                bgColor="bg-gray-300"
+                                                readOnly
                                             />
                                         </div>
                                     </div>
 
                                     <div className="flex justify-end">
-                                        <div className="flex items-end justify-center gap-4">
+                                        <div className="flex items-end justify-center gap-2">
                                             <CreateFormButton onClick={handleOpenAuditLog} text="마스킹 해제" />
+                                            <ListFormButton type="button" onClick={handleClose} />
                                         </div>
                                     </div>
 
-                                    <div className="mt-4 flex justify-center gap-2">
-                                        <ListFormButton type="button" onClick={handleClose} />
-                                    </div>
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
