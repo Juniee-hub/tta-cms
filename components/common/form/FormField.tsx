@@ -35,7 +35,7 @@ interface TextAreaFieldProps extends BaseFieldProps, TextareaHTMLAttributes<HTML
 interface WebEditorConfig {
     id: string;
     initData?: string;
-    config: {
+    config?: {
         HandlerUrl: string;
         ImageBaseUrl: string;
     };
@@ -48,6 +48,7 @@ interface WebEditorFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputEl
     required?: boolean;
     editorConfig: WebEditorConfig;
     minWidth?: string;
+    site?: string;
 }
 
 interface SelectFieldProps extends BaseFieldProps {
@@ -67,6 +68,7 @@ interface DatePickerPeriodFieldProps extends BaseFieldProps {
     startPlaceholder?: string;
     endPlaceholder?: string;
     minDate?: string;
+    readOnly?: boolean;
 }
 
 const CharacterCount = ({ current, max }: { current: number; max?: number }) => <div className="mt-1 text-body-xs text-gray-500">{max ? `${current}/${max}자` : `${current}자`}</div>;
@@ -150,7 +152,7 @@ export const FormField = {
         };
 
         return (
-            <div className={`mb-4 justify-between gap-6 sm:flex ${className}`}>
+            <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
                 <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
@@ -171,15 +173,27 @@ export const FormField = {
         );
     },
 
-    WebEditor: ({ label, error, className = '', required, editorConfig, minWidth = 'min-w-[6.25rem]', ...props }: WebEditorFieldProps) => {
+    WebEditor: ({ label, error, className = '', required, editorConfig, minWidth = 'min-w-[6.25rem]', site = "portal", ...props }: WebEditorFieldProps) => {
+        const config = site == "portal" ? {
+            HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
+            ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+        } : {
+            HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
+            ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
+        };
+
         return (
-            <div className={`mb-4 justify-between gap-6 sm:flex ${className}`}>
+            <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
                 <label className={`${minWidth} shrink-0 pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
-                    <DEXT5Editor id={editorConfig.id} initData={editorConfig.initData} config={editorConfig.config} />
+                    <DEXT5Editor 
+                        id={editorConfig.id}
+                        initData={editorConfig.initData}
+                        config={config}
+                    />
                     <div className="mt-1 flex items-center justify-between">
                         <ErrorMessage message={error} />
                     </div>
@@ -390,7 +404,6 @@ export const FormField = {
         );
     },
 
-    Hidden: ({ name, value, ...props }: InputHTMLAttributes<HTMLInputElement>) => <input type="hidden" name={name} value={value || ''} {...props} />,
 
     DatePickerPeriod: ({
         label,
@@ -405,12 +418,12 @@ export const FormField = {
         endPlaceholder = '종료일',
         minDate,
         minWidth = 'min-w-[6.25rem]',
+        readOnly = false,
         ...props
     }: DatePickerPeriodFieldProps) => {
-        console.log(1111, startDate);
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
-                <label className={`${minWidth} shrink-0 pt-2`} htmlFor={props.id}>
+                <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}>
                     {label}
                     {required && <RequiredMark />}
                 </label>
@@ -421,9 +434,16 @@ export const FormField = {
                             onChange={(date) => onStartDateChange(date.toISOString())}
                             placeholder={startPlaceholder}
                             minDate={minDate ? new Date(minDate) : undefined}
+                            readOnly={readOnly}
                         />
                         <span className="px-2">~</span>
-                        <DatePicker value={endDate || ''} onChange={(date) => onEndDateChange(date.toISOString())} placeholder={endPlaceholder} minDate={minDate ? new Date(minDate) : undefined} />
+                        <DatePicker 
+                            value={endDate || ''} 
+                            onChange={(date) => onEndDateChange(date.toISOString())} 
+                            placeholder={endPlaceholder} 
+                            minDate={minDate ? new Date(minDate) : undefined} 
+                            readOnly={readOnly}
+                        />
                     </div>
                     <ErrorMessage message={error} />
                 </div>

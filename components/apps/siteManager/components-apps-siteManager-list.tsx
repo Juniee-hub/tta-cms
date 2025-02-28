@@ -1,22 +1,21 @@
 'use client';
 
-import { UpdateFormButton } from '@/components/common/button/form';
+import { ListFormButton, UpdateFormButton, PreviewButton } from '@/components/common/button/form';
 import { EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
+import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
-import IconSearch from '@/components/icon/icon-search';
-import IconX from '@/components/icon/icon-x';
 import HeaderPreview from '@/components/layouts/headerPreview';
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { UpdateCmsContentSchema, UpdateCmsContentType } from '@/types/apps/siteManager/schema';
 import { ContentCode, ContentDetail, ContentVersion } from '@/types/portals/types';
-import { Dialog, Tab, TabGroup, TabList, TabPanel, TabPanels, Transition } from '@headlessui/react';
+import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DEXT5Editor } from 'dext5editor-react';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Form, useForm } from 'react-hook-form';
 import 'react-quill/dist/quill.snow.css';
 
 const menuTabs = [
@@ -62,7 +61,7 @@ const defaultValue = {
 const SiteManagerListTable = () => {
     const { toast } = useToast();
     const [modal1, setModal1] = useState(false);
-    const [modal2, setModal2] = useState(false);
+    const [previewModal, setPreviewModal] = useState(false);
     const [modal3, setModal3] = useState(false);
     const [contentCodes, setContentCodes] = useState<ContentCode[]>([]);
     const [contentVersions, setContentVersions] = useState<ContentVersion[]>([]);
@@ -96,7 +95,8 @@ const SiteManagerListTable = () => {
 
     const onOpenDetailContent = async (contentType: number) => {
         setModal1(true);
-        setModal2(false);
+        // setMdal2(false);
+
         //get content
         try {
             const response = await postGetContentCurrent({ contentType });
@@ -139,7 +139,7 @@ const SiteManagerListTable = () => {
     const onOpenPreviewContentVersion = async () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
-        setModal2(true);
+        setPreviewModal(true);
     };
 
     const onSubmit = handleSubmit(async () => {
@@ -236,13 +236,9 @@ const SiteManagerListTable = () => {
             width: 100,
             textAlign: 'center',
             render: (record: ContentVersion) => (
-                <>
-                    <div className="flex h-full items-center justify-center">
-                        <button type="button" className="tta-btn tta-btn--sm tta-btn-secondary" onClick={() => onOpenDetailContentVersion(record.contentId)}>
-                            선택
-                        </button>
-                    </div>
-                </>
+                <div className="flex h-full items-center justify-center">
+                    <EditButton text="선택" onClick={() => onOpenDetailContentVersion(record.contentId)} className="tta-btn tta-btn--sm tta-btn-secondary" />
+                </div>
             ),
         },
     ] as DataTableColumn<ContentVersion>[];
@@ -289,59 +285,55 @@ const SiteManagerListTable = () => {
                                             <div className="mt-6 rounded border border-gray-300 bg-white p-4">
                                                 {formData.contentType > 0 && (
                                                     <div className="">
-                                                        <div className="mb-4 items-start justify-between gap-6 sm:flex ">
-                                                            <div className="w-28 shrink-0 md:pt-2">사이트ID</div>
-                                                            <input type="text" defaultValue={formData.contentType} className="form-input flex-1" readOnly />
-                                                        </div>
+                                                        <FormField.Input
+                                                            label="사이트ID"
+                                                            name="contentType"
+                                                            value={formData.contentType}
+                                                            readOnly
+                                                            count={false}
+                                                        />
+                                                        <FormField.Input
+                                                            label="사이트명"
+                                                            name="contentTypeName"
+                                                            value={formData.contentTypeName}
+                                                            readOnly
+                                                            count={false}
+                                                        />
 
-                                                        <div className="mb-4 items-start justify-between gap-6 sm:flex ">
-                                                            <div className="w-28 shrink-0 md:pt-2 ">사이트명</div>
-                                                            <input type="text" defaultValue={formData.contentTypeName} className="form-input flex-1" readOnly />
-                                                        </div>
+                                                        <FormField.Input
+                                                            label="제작자"
+                                                            name="creator"
+                                                            value={formData.creator}
+                                                            readOnly
+                                                            count={false}
+                                                        />
 
-                                                        <div className="mb-4 items-start justify-between gap-6 sm:flex ">
-                                                            <div className="w-28 shrink-0 md:pt-2">제작자</div>
-                                                            <input type="text" defaultValue={formData.creator} className="form-input flex-1" readOnly />
-                                                        </div>
-
-                                                        <div className="mb-4 items-start justify-between gap-6 sm:flex ">
-                                                            <div className="w-28 shrink-0 md:pt-2">내용</div>
-                                                            <div className="flex-1">
-                                                                <DEXT5Editor
-                                                                    id="content"
-                                                                    name="content"
-                                                                    initData={formData.content}
-                                                                    config={{
-                                                                        HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
-                                                                        ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
-                                                                    }}
-                                                                />
-                                                                {error && <span className="mt-1 whitespace-nowrap text-sm text-red-500">{'컨텐츠 내용은 필수 입력값입니다'}</span>}
-                                                            </div>
-                                                        </div>
+                                                        <FormField.WebEditor
+                                                            label="내용"
+                                                            name="content"
+                                                            value={formData.content}
+                                                            readOnly
+                                                            site="portal"
+                                                            editorConfig={{
+                                                                id: 'content',
+                                                                initData: formData.content,
+                                                            }}
+                                                        />
                                                     </div>
                                                 )}
                                             </div>
-                                            <div className="flex flex-wrap justify-end gap-2">
-                                                <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={onOpenPreviewContentVersion}>
-                                                        미리보기
-                                                    </button>
-                                                    <UpdateFormButton type="submit" />
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-outline-dark gap-2"
-                                                        onClick={() => {
-                                                            setModal1(false);
-                                                            setError(false);
-                                                            setFormData(defaultValue);
-                                                        }}
-                                                    >
-                                                        목록
-                                                    </button>
-                                                </div>
-                                            </div>
                                         </form>
+                                        <div className="flex flex-wrap justify-end gap-2">
+                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                <ListFormButton type="button" onClick={() => {
+                                                    setModal1(false);
+                                                    setError(false);
+                                                    setFormData(defaultValue);
+                                                }} />
+                                                <PreviewButton text="미리보기" onClick={onOpenPreviewContentVersion} />
+                                                <UpdateFormButton type="submit" />
+                                            </div>
+                                        </div>
                                         <h2 className="mb-4 text-xl font-bold">이전버전 불러오기</h2>
                                         <DataTableWrapper data={contentVersions} columns={version_columns} paginationBool={false} />
                                     </Dialog.Panel>
@@ -351,14 +343,12 @@ const SiteManagerListTable = () => {
                     </Dialog>
                 </Transition>
 
-                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => handleUpdateContent()} type="update" />
-
-                <Transition appear show={modal2} as={Fragment}>
+                <Transition appear show={previewModal} as={Fragment}>
                     <Dialog
                         as="div"
-                        open={modal2}
+                        open={previewModal}
                         onClose={() => {
-                            setModal2(false);
+                            setPreviewModal(false);
                             setContentDetail(null);
                         }}
                     >
@@ -386,80 +376,6 @@ const SiteManagerListTable = () => {
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-2xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark ">
                                         <div className="w-full p-[20px]">
-                                            {/* <div className="flex h-8 w-full items-center bg-gray-200 px-4 text-sm">
-                                                <span>https://www.tta.co.kr/미리보기</span>
-                                                <div className="ml-auto cursor-pointer text-orange-500">
-                                                    <button onClick={() => setModal2(false)} className="mt-2">
-                                                        <IconX />
-                                                    </button>
-                                                </div>
-                                            </div>
-                                            <div className="mx-auto flex w-full max-w-screen-2xl items-center justify-end bg-gray-400 p-2">
-                                                <div className="flex items-center space-x-4">
-                                                    <button className="rounded-md bg-black px-3 py-1 text-sm text-white">로그인</button>
-                                                </div>
-                                            </div>
-
-                                            <div className="w-full">
-                                                <div className="mx-auto flex w-full max-w-screen-2xl items-center p-2">
-                                                    <div className="flex items-center">
-                                                        <img src="/assets/logo.svg" alt="Logo" className="h-8" />
-                                                    </div>
-
-                                                    <div className="mx-auto flex items-center space-x-2">
-                                                        <button className="border bg-black px-4 py-1 text-sm text-white hover:bg-slate-600 hover:text-white">ICT 표준화</button>
-                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">표준화 활동</button>
-                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">표준화 지원</button>
-                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">지식 플랫폼</button>
-                                                        <button className="border border-gray-400 px-4 py-1 text-sm hover:bg-slate-600 hover:text-white">고객센터</button>
-                                                    </div>
-
-                                                    <div className="ml-auto">
-                                                        <IconSearch />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            {(formData.contentTypeName === '인사말' || formData.contentTypeName === '표준화현황') && (
-                                                <TabGroup className="panel" defaultIndex={menuTabs.findIndex((item) => item.label.replace(' ', '') === formData.contentTypeName.replace(' ', ''))}>
-                                                    <div className="overflow-x-auto">
-                                                        <TabList className="mt-3 flex flex-nowrap">
-                                                            {menuTabs.map((item, i) => (
-                                                                <Tab as={Fragment} key={`tab-ict-${i}`}>
-                                                                    {({ selected }) => (
-                                                                        <button
-                                                                            className={`
-                                                                                ${selected ? 'bg-[#014693] text-white' : 'border border-[#e0e6ed] bg-white text-black'}
-                                                                                ${i === 0 ? 'rounded-l-lg' : ''} 
-                                                                                ${i === menuTabs.length - 1 ? 'rounded-r-lg' : ''}
-                                                                                w-full p-2 text-center text-sm font-medium
-                                                                            `}
-                                                                            onClick={(e) => {
-                                                                                if (item.label.replace(' ', '') !== formData.contentTypeName.replace(' ', '')) {
-                                                                                    e.preventDefault();
-                                                                                }
-                                                                            }}
-                                                                        >
-                                                                            {item.label}
-                                                                        </button>
-                                                                    )}
-                                                                </Tab>
-                                                            ))}
-                                                        </TabList>
-                                                    </div>
-                                                    <TabPanels>
-                                                        {menuTabs.map((item, i) => (
-                                                            <TabPanel key={`panel-${i}`}>
-                                                                <div className="mt-4 flex">
-                                                                    <div className="ml-4 h-[40rem] flex-1 overflow-y-auto border border-gray-300 p-4">
-                                                                        <h2 className="mb-2 font-semibold text-gray-700">{formData?.contentTypeName}</h2>
-                                                                        <div className="text-sm leading-relaxed text-gray-600" dangerouslySetInnerHTML={{ __html: formData?.content || '' }} />
-                                                                    </div>
-                                                                </div>
-                                                            </TabPanel>
-                                                        ))}
-                                                    </TabPanels>
-                                                </TabGroup>
-                                            )} */}
                                             {(formData.contentTypeName === '인사말' || formData.contentTypeName === '표준화현황') && (
                                                 <div>
                                                     <HeaderPreview menuItems={headerMenu} bgColor={'bg-[#0053a0]'} />
@@ -586,6 +502,9 @@ const SiteManagerListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
+
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateContent} type="update" />
+
             </div>
         </>
     );

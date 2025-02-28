@@ -317,30 +317,15 @@ const CodeManagerListTable = () => {
             hidden: hideCols.includes('codeDesc'),
         },
         {
-            accessor: 'edit',
-            title: '수정',
+            accessor: 'manage',
+            title: '관리',
             width: 150,
-            hidden: hideCols.includes('edit'),
+            hidden: hideCols.includes('manage'),
             textAlign: 'center',
             render: (record) => (
-                <div className="flex h-8 w-12 items-center justify-center rounded-md shadow-md transition-colors duration-200 ">
-                    <button type="button" className="btn btn-success gap-2" onClick={() => handleRowClick2(record as RowData2)}>
-                        수정
-                    </button>
-                </div>
-            ),
-        },
-        {
-            accessor: 'delete',
-            title: '삭제',
-            width: 150,
-            hidden: hideCols.includes('delete'),
-            textAlign: 'center',
-            render: () => (
-                <div className="flex h-8 w-12 items-center justify-center rounded-md shadow-md transition-colors duration-200">
-                    <button type="button" className="btn btn-danger gap-2">
-                        삭제
-                    </button>
+                <div className="flex justify-center items-center gap-2">
+                    <EditButton text="수정" onClick={() => handleRowClick2(record as RowData2)} />
+                    <DeleteButton text="삭제" onClick={() => setIsDeleteModalOpen(true)} />
                 </div>
             ),
         },
@@ -422,12 +407,20 @@ const CodeManagerListTable = () => {
                                                 </div>
                                             </div>
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => setModal3(false)}>
-                                                    등록
-                                                </button>
-                                                <button type="button" className="btn btn-outline-dark gap-2" onClick={() => setModal3(false)}>
-                                                    목록
-                                                </button>
+                                                <ListFormButton
+                                                    type="button"
+                                                    text="목록"
+                                                    onClick={() => {
+                                                        setModal3(false);
+                                                    }}
+                                                />
+                                                <CreateFormButton
+                                                    type="button"
+                                                    text="등록"
+                                                    onClick={() => {
+                                                        setModal3(false);
+                                                    }}
+                                                />
                                             </div>
                                         </div>
                                     </Dialog.Panel>
@@ -626,17 +619,17 @@ const CodeManagerListTable = () => {
                                                 </div>
                                             </div>
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <CreateFormButton
+                                                <ListFormButton
                                                     type="button"
-                                                    text="등록"
+                                                    text="목록"
                                                     onClick={() => {
                                                         setModal1(false);
                                                         setModal2(true);
                                                     }}
                                                 />
-                                                <ListFormButton
+                                                <CreateFormButton
                                                     type="button"
-                                                    text="목록"
+                                                    text="등록"
                                                     onClick={() => {
                                                         setModal1(false);
                                                         setModal2(true);

@@ -1,8 +1,10 @@
 'use client';
 
+import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { DeleteButton, EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
+import { FormField } from '@/components/common/form/FormField';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
@@ -314,75 +316,50 @@ const IPblockManagerListTable = () => {
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <div>
                                         <div className="">
-                                            <div className="mb-4 items-start justify-between gap-6 sm:flex">
-                                                <div className="w-28 shrink-0 md:pt-2">관리용 이름</div>
-                                                <div className="flex-1">
-                                                    <input
-                                                        type="text"
-                                                        name="name"
-                                                        value={formData.name}
-                                                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                                        className="form-input"
-                                                        placeholder="기존 관리용 이름"
-                                                    />
-                                                    {errors.name && <p className="text-sm text-red-500">{errors.name}</p>}
-                                                </div>
+                                            <div className="mb-4 items-start justify-between">
+                                                <FormField.Input
+                                                    label="관리용 이름"
+                                                    name="name"
+                                                    value={formData.name}
+                                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                                    required
+                                                    error={errors.name}
+                                                />
                                             </div>
-                                            <div className="mb-4 items-start justify-between gap-6 sm:flex">
-                                                <div className="w-28 shrink-0 md:pt-2">IP주소</div>
-                                                <div className="flex-1">
-                                                    <input
-                                                        type="text"
-                                                        name="ipAddr"
-                                                        value={formData.ipAddr}
-                                                        onChange={(e) => setFormData({ ...formData, ipAddr: e.target.value })}
-                                                        className="form-input"
-                                                        placeholder="IP 주소"
-                                                    />
-                                                    {errors.ipAddr && <p className="text-sm text-red-500">{errors.ipAddr}</p>}
-                                                </div>
+                                            <div className="mb-4 items-start justify-between">
+                                                <FormField.Input
+                                                    label="IP주소"
+                                                    name="ipAddr"
+                                                    value={formData.ipAddr}
+                                                    onChange={(e) => setFormData({ ...formData, ipAddr: e.target.value })}
+                                                    required
+                                                    error={errors.ipAddr}
+                                                />
                                             </div>
-                                            <div className="mb-4 items-start justify-between gap-6 sm:flex">
-                                                <div className="w-28 shrink-0">허용/차단 여부</div>
-                                                <div className="flex flex-1 gap-1">
-                                                    <label className="ml-2 mr-4">
-                                                        <input
-                                                            type="radio"
-                                                            name="permitFlag"
-                                                            value="Y"
-                                                            checked={formData.permitFlag === 'Y'}
-                                                            onChange={() => setFormData({ ...formData, permitFlag: 'Y' })}
-                                                        />
-                                                        허용
-                                                    </label>
-                                                    <label>
-                                                        <input
-                                                            type="radio"
-                                                            name="permitFlag"
-                                                            value="N"
-                                                            checked={formData.permitFlag === 'N'}
-                                                            onChange={() => setFormData({ ...formData, permitFlag: 'N' })}
-                                                        />
-                                                        차단
-                                                    </label>
-                                                    {errors.permitFlag && <p className="text-sm text-red-500">{errors.permitFlag}</p>}
-                                                </div>
+                                            <div className="mb-4 items-start justify-between">
+                                                <FormField.Radio
+                                                    label="허용/차단 여부"
+                                                    name="permitFlag"
+                                                    value={formData.permitFlag as 'Y' | 'N'}
+                                                    options={[
+                                                        { label: '허용', value: 'Y' },
+                                                        { label: '차단', value: 'N' },
+                                                    ]}
+                                                    onChange={(value) => setFormData({ ...formData, permitFlag: value as 'Y' | 'N' })}
+                                                    required
+                                                    error={errors.permitFlag}
+                                                />
                                             </div>
                                         </div>
                                         <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={isEdit ? handleUpdateClick : handleCreateClick}>
-                                                {isEdit ? '수정' : '등록'}
-                                            </button>
-                                            <button
+                                            <ListFormButton
                                                 type="button"
-                                                className="btn btn-outline-dark gap-2"
                                                 onClick={() => {
                                                     setModal3(false);
                                                     setErrors({});
                                                 }}
-                                            >
-                                                목록
-                                            </button>
+                                            />
+                                            {isEdit ? <UpdateFormButton type="button" onClick={handleUpdateClick} /> : <CreateFormButton type="button" onClick={handleCreateClick} />}
                                         </div>
                                     </div>
                                 </Dialog.Panel>

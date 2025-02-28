@@ -1,20 +1,17 @@
 'use client';
-import { UpdateFormButton, ListFormButton } from '@/components/common/button/form';
+import { UpdateFormButton, ListFormButton, PreviouslyButton } from '@/components/common/button/form';
 import { EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
-import DatePicker from '@/components/common/datepicker/date-picker';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
-import IconArrowBackward from '@/components/icon/icon-arrow-backward';
 import { useApiPortals } from '@/services/portals';
 import { UpdateCmsScheduleSiteFlagSchema, UpdateCmsScheduleSiteFlagType } from '@/types/apps/majorEvent/schema';
 import { StdScheduleRequest, StdSchedulesRequest, UpdateStdScheduleRequest, UpdateStdScheduleSiteRequest } from '@/types/parameters';
 import { StdSchedule, StdScheduleResponse, StdScheduleSite, StdScheduleSiteResponse } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import 'flatpickr/dist/flatpickr.css';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -443,33 +440,30 @@ const MajorEventListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="datatables">
-                                        <button onClick={() => setSiteListModal(false)} type="button" className="btn btn-primary">
-                                            <IconArrowBackward />
-                                            <span>이전으로</span>
-                                        </button>
-                                        <h2 className="mb-8 text-2xl font-bold">{selectedTitle}</h2>
 
-                                        <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                                            <TextFilter
-                                                label="행사명"
-                                                value={filters.title}
-                                                onChange={(value) => setFilters({ ...filters, title: value })}
-                                                placeholder="행사명 검색어 입력"
-                                                onKeyPress={handleKeyPress}
-                                            />
-                                        </SearchFilter>
+                                    <PreviouslyButton text="이전으로" onClick={() => setSiteListModal(false)} />
 
-                                        <DataTableWrapper
-                                            data={stdSchedules}
-                                            columns={schedule_columns}
-                                            paginationBool={true}
-                                            totalRecords={totalRecords}
-                                            page={page}
-                                            pageSize={pageSize}
-                                            onPageChange={setPage}
+                                    <h2 className="mb-8 text-2xl font-bold">{selectedTitle}</h2>
+
+                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                                        <TextFilter
+                                            label="행사명"
+                                            value={filters.title}
+                                            onChange={(value) => setFilters({ ...filters, title: value })}
+                                            placeholder="행사명 검색어 입력"
+                                            onKeyPress={handleKeyPress}
                                         />
-                                    </div>
+                                    </SearchFilter>
+
+                                    <DataTableWrapper
+                                        data={stdSchedules}
+                                        columns={schedule_columns}
+                                        paginationBool={true}
+                                        totalRecords={totalRecords}
+                                        page={page}
+                                        pageSize={pageSize}
+                                        onPageChange={setPage}
+                                    />
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
@@ -515,7 +509,17 @@ const MajorEventListTable = () => {
                                             required
                                         />
 
-                                        <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-6">
+                                        <FormField.DatePickerPeriod
+                                            label="행사기간"
+                                            startDate={formDataSchedule.startDate}
+                                            endDate={formDataSchedule.endDate}
+                                            onStartDateChange={(value) => handleDateChange(value, 'startDate')}
+                                            onEndDateChange={(value) => handleDateChange(value, 'endDate')}
+                                            readOnly={true}
+                                            required
+                                        />
+
+                                        {/* <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-6">
                                             <label htmlFor="displayPeriod" className="w-full shrink-0 text-center sm:w-28 sm:text-left">
                                                 행사기간
                                                 <span className="ml-1 text-red-500">*</span>
@@ -536,12 +540,11 @@ const MajorEventListTable = () => {
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
+                                        </div> */}
 
                                         <FormField.TextArea label="구분" id="title" value={formDataSchedule.summary} readOnly required maxLength={100} />
                                     </div>
                                     <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                        <UpdateFormButton text="수정" onClick={() => setIsUpdateScheduleModalOpen(true)} />
                                         <ListFormButton
                                             text="목록"
                                             onClick={() => {
@@ -549,6 +552,7 @@ const MajorEventListTable = () => {
                                                 setSiteListModal(true);
                                             }}
                                         />
+                                        <UpdateFormButton text="수정" onClick={() => setIsUpdateScheduleModalOpen(true)} />
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>

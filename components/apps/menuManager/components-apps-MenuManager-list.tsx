@@ -4,6 +4,8 @@ import { useApiPortals } from '@/services/portals';
 import { setUpdateStatus } from '@/store/menuSlice';
 import { useEffect, useState, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
+import { FormField } from '@/components/common/form/FormField';
+import { UpdateFormButton } from '@/components/common/button/form';
 
 interface Menu {
     cmsMenuId: number;
@@ -121,7 +123,7 @@ export default function TreeMenu() {
             {menuName ? (
                 <div className="flex-1 px-6">
                     <div className="border border-gray-300 p-4">
-                        <div className="mb-4 flex items-center">
+                        {/* <div className="mb-4 flex items-center">
                             <label className="w-24 font-bold text-gray-800">상위메뉴</label>
                             <input type="text" value={parentMenu} onChange={(e) => setParentMenu(e.target.value)} className="max-w-40 flex-1 rounded border border-gray-300 p-2 focus:outline-none" />
                             <button className="ml-4 rounded bg-primary px-4 py-1 text-white">상위메뉴 변경</button>
@@ -151,13 +153,48 @@ export default function TreeMenu() {
                                 </label>
                             </div>
                         </div>
+                        */}
+
+                        <div className="mb-4 flex items-center">
+                            <FormField.Input
+                                label="상위메뉴"
+                                name="parentMenu"
+                                value={parentMenu}
+                                onChange={(e) => setParentMenu(e.target.value)}
+                                count={false}
+                            />
+                        </div>
+
+                        <div className="mb-4 flex items-center">
+                            <FormField.Input
+                                label="메뉴 명"
+                                name="menuName"
+                                value={menuName}
+                                readOnly
+                                onChange={(e) => setMenuName(e.target.value)}
+                                count={false}
+                            />
+                        </div>
+
+                        <div className="mb-4 flex items-center">
+                            <FormField.Radio
+                                label="상태메뉴"
+                                name="activeFlag"
+                                options={[
+                                    { label: '활성화', value: 'Y' },
+                                    { label: '비활성화', value: 'N' },
+                                ]}
+                                value={activeFlag}
+                                onChange={(value) => setActiveFlag(value as ActiveFlagType)}
+                            />
+                        </div>
+
+
                     </div>
 
                     {/* Save Button */}
                     <div className="mt-4 flex justify-end">
-                        <button type="button" className="btn-primary rounded px-4 py-2 text-white hover:bg-blue-600" onClick={handleUpdateMenu}>
-                            수정
-                        </button>
+                        <UpdateFormButton text="수정" onClick={handleUpdateMenu} />
                     </div>
                 </div>
             ) : (

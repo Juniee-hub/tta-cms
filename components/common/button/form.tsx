@@ -1,3 +1,5 @@
+import IconArrowBackward from "@/components/icon/icon-arrow-backward";
+
 // 등록
 interface CreateFormButtonProps {
     onClick?: () => void;
@@ -66,4 +68,33 @@ const ListFormButton = ({ onClick, text = '목록', type = 'button', disabled = 
     );
 };
 
-export { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton };
+interface PreviouslyButtonProps {
+    text: string;
+    className?: string;
+    onClick: () => void;
+}
+
+const PreviouslyButton = ({ text, onClick, className = 'tta-btn tta-btn--md tta-btn-secondary' }: PreviouslyButtonProps) => {
+    return (
+        <button className={`${className}`} onClick={onClick}>
+            <IconArrowBackward />
+            <span>{text}</span>
+        </button>
+    );
+};
+
+interface PreviewButtonProps {
+    text: string;
+    className?: string;
+    onClick: () => void;
+}
+
+const PreviewButton = ({ text, onClick, className = 'tta-btn tta-btn--md tta-btn-secondary' }: PreviewButtonProps) => {
+    return (
+        <button className={`${className}`} onClick={onClick}>
+            <span>{text}</span>
+        </button>
+    );
+};
+
+export { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton, PreviouslyButton, PreviewButton };
