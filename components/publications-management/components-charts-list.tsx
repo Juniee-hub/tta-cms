@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import ComponentsCharts from './charts-list/components-charts';
+import { StatisticsTableButton } from '@/components/common/button/form';
 
 interface DatePickerProps {
     mainSectionId?: number;
@@ -20,12 +21,11 @@ const ComponentsChartsList = ({ mainSectionId = 0, subSectionId = 0 }: DatePicke
             {mainSectionId && subSectionId && (
                 <>
                     <div className="mb-5 flex items-center gap-4">
-                        <button 
+                        <StatisticsTableButton
+                            text="통계표"
                             onClick={toggleAll}
-                        className="btn btn-outline-primary"
-                            >
-                            통계표 {showAll ? '접기' : '펼치기'}
-                        </button>
+                            show={showAll}
+                        />
                     </div>
 
                     {showAll && (

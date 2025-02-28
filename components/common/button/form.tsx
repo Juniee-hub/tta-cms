@@ -91,6 +91,7 @@ interface PreviouslyButtonProps {
     onClick: () => void;
 }
 
+// 이전으로
 const PreviouslyButton = ({ text, onClick, className = 'tta-btn tta-btn--md tta-btn-secondary' }: PreviouslyButtonProps) => {
     return (
         <button className={`${className}`} onClick={onClick}>
@@ -114,4 +115,71 @@ const PreviewButton = ({ text, onClick, className = 'tta-btn tta-btn--md tta-btn
     );
 };
 
-export { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton, PreviouslyButton, PreviewButton, SecondaryFormButton };
+
+// 조회
+interface SearchFormButtonProps {
+    onClick?: () => void;
+    text?: string;
+    type?: 'button' | 'submit';
+    disabled?: boolean;
+    className?: string;
+}
+
+const SearchFormButton = ({ onClick, text = '조회', type = 'button', disabled = false, className = 'tta-btn tta-btn--md tta-btn-primary' }: SearchFormButtonProps) => {
+    return (
+        <button type={type} onClick={onClick} className={className} disabled={disabled}>
+            <span>{text}</span>
+        </button>
+    );
+};
+
+// 다운로드
+interface DownloadFormButtonProps {
+    onClick?: () => void;
+    text?: string;
+    type?: 'button' | 'submit';
+    disabled?: boolean;
+    className?: string;
+}
+
+const DownloadFormButton = ({ onClick, text = '다운로드', type = 'button', disabled = false, className = 'tta-btn tta-btn--md tta-btn-secondary' }: DownloadFormButtonProps) => {
+    return (
+        <button type={type} onClick={onClick} className={className} disabled={disabled}>
+            <span>{text}</span>
+        </button>
+    );
+};
+
+// 통계표 버튼
+interface StatisticsTableButtonProps {
+    text: string;
+    className?: string;
+    onClick: () => void;
+    show: boolean;
+}
+
+const StatisticsTableButton = ({ text, onClick, className = 'tta-btn tta-btn--md tta-btn-secondary', show = true }: StatisticsTableButtonProps) => {
+    return (
+        <button className={`${className}`} onClick={onClick}>
+            <span>{text} {show ? '접기' : '펼치기'}</span>
+        </button>
+    );
+};
+
+// 통계 차트 버튼
+interface StatisticsChartButtonProps {
+    text: string;
+    className?: string;
+    onClick: () => void;
+    show: boolean;
+}
+
+const StatisticsChartButton = ({ text, onClick, className = 'tta-btn tta-btn--md tta-btn-secondary', show = true }: StatisticsChartButtonProps) => {
+    return (
+        <button className={`${className}`} onClick={onClick}>
+            <span>{text} {show ? '접기' : '펼치기'}</span>
+        </button>
+    );
+};
+
+export { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton, SecondaryFormButton, PreviouslyButton, PreviewButton, SearchFormButton, StatisticsTableButton, StatisticsChartButton, DownloadFormButton };

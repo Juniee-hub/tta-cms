@@ -5,6 +5,7 @@ import DatePicker from '@/components/common/datepicker/date-picker';
 import { useApiPortals } from '@/services/portals';
 import { GetPublicationStatsResponse } from '@/types/portals/types';
 import { ApexOptions } from 'apexcharts';
+import { DownloadFormButton, SearchFormButton, StatisticsChartButton } from '@/components/common/button/form';
 
 interface ChartProps {
     mainSectionId?: number;
@@ -321,11 +322,11 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
             <div className="flex flex-row gap-3 sm:flex-row items-center justify-center">
                 <span>기간 설정</span>
                 <DatePicker
-                    className="w-32"
-                    onChange={(date) => 
-                        SearchStartDate = date
-                    }
-                    value={SearchStartDate.toISOString()}
+                className="w-32"
+                onChange={(date) => 
+                    SearchStartDate = date
+                }
+                value={SearchStartDate.toISOString()}
                 />
                 <span>~</span>
                 <DatePicker
@@ -335,24 +336,25 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
                     }
                     value={SearchEndDate.toISOString()}
                 />
-                <button type="button" className="btn btn-success" onClick={() => {
-                    fetchStats(type)
-                }}>
-                    조회
-                </button>
+                <SearchFormButton
+                    text="조회"
+                    onClick={() => {
+                        fetchStats(type)
+                    }}
+                />
             </div>
-)
+        )
     }
 
     return (
         <div className="rounded-lg border border-gray-300 bg-white p-6 dark:bg-black">
             <>
-                <button 
+                <StatisticsChartButton 
+                    text={typeTitle}
                     onClick={() => setShowDownloads(!showDownloads)}
                     className="btn btn-outline-info mt-4 mb-4"
-                >
-                    {typeTitle} {showDownloads ? '통계 접기' : '통계 보기'}
-                </button>
+                    show={showDownloads}
+                />
             </>
 
             {showDownloads && (
@@ -364,17 +366,15 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
                         {/* {datePickerType('download', PDFdownloadStartDate, setPDFdownloadStartDate, PDFdownloadEndDate, setPDFdownloadEndDate)} */}
                         {datePickerType(type)}
                         <div className="flex flex-col gap-3 sm:flex-row">
-                            <button type="button" className="btn btn-success" onClick={() => handleDownload(type)}>
-                                CSV 다운로드
-                            </button>
+                            <DownloadFormButton text="CSV 다운로드" onClick={() => handleDownload(type)} />
                         </div>
                     </div>
                     <div className="mb-6 grid gap-y-6 sm:gap-x-6 sm:gap-y-0">
                         <div className="h-full rounded border border-gray-300 p-0">
                             <div className="w-full p-5 border-b border-gray-300 bg-gray-100 dark:bg-gray-800">
-                                <h5 className="text-xl font-semibold dark:text-white-light ltr:text-left rtl:text-right">
+                                <h2 className="text-xl font-semibold dark:text-white-light ltr:text-left rtl:text-right">
                                     {typeTitle}
-                                </h5>
+                                </h2>
                             </div>
 
                             <div className="p-5">
