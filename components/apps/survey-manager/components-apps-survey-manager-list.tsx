@@ -941,10 +941,10 @@ const SurveyManager = () => {
                                                     </div>
                                                 </div>
                                                 <div className={`mt-8 flex flex-col items-center justify-center sm:flex-row`}>
-                                                    <button type="button" className="tta-btn tta-btn--sm tta-btn-primary sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={isEdit ? handleUpdateSurvey : handleCreateSurvey}>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={isEdit ? handleUpdateSurvey : handleCreateSurvey}>
                                                         {isEdit ? '수정' : '등록'}
                                                     </button>
-                                                    <button type="button" className="btn btn-outline-dark mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={handleCancelSurvey}>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={handleCancelSurvey}>
                                                         {isEdit ? '목록' : '취소'}
                                                     </button>
                                                     {isEdit && (
