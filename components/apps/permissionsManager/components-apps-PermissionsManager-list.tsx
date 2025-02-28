@@ -120,9 +120,12 @@ const PermissionsManagerListTable = () => {
             const response = await postGetAuth({ authId });
             setFormData(response);
             setExistMenuIds(response.cmsAuthMenuIds);
+            setValue('authName', response.authName);
+            setValue('cmsMenuIds', response.cmsAuthMenuIds);
         } catch (error) {
             console.log(error);
         }
+        setModalOpen(true);
     };
 
     const handleRegisterClick = () => {
@@ -140,16 +143,17 @@ const PermissionsManagerListTable = () => {
                 cmsMenuIds: formData.cmsAuthMenuIds,
             });
 
-            setModalOpen(false);
             setFormData(defaultValue);
             fetchAuths(currentPage);
-
+            
             toast({ title: 'Create Success' });
         } catch (error) {
             console.log(error);
         } finally {
             setIsCreateModalOpen(false);
         }
+
+        setModalOpen(false);
     };
 
     const handleUpdateAuth = async () => {
@@ -216,8 +220,15 @@ const PermissionsManagerListTable = () => {
     const resetFilters = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
+        
         setResetfilters(true);
         fetchAuths(currentPage);
+    };
+    
+    const handleCloseModal = () => {
+        setModalOpen(false);
+        setExistMenuIds([]);
+        reset({});
     };
 
     const handleMenuClick = (menu: MenuItem) => {
@@ -400,7 +411,7 @@ const PermissionsManagerListTable = () => {
         {
             accessor: 'authName',
             title: '권한명',
-            width: 100,
+            width: 200,
             textAlign: 'center',
             render: (record: AuthInfo) => (
                 <div className="flex justify-center">
@@ -409,7 +420,6 @@ const PermissionsManagerListTable = () => {
                             setExistMenuIds([]);
                             openUserDetail(record.authId);
                             setEditmode(true);
-                            setModalOpen(true);
                         }}
                         text={record.authName}
                     />
@@ -419,21 +429,21 @@ const PermissionsManagerListTable = () => {
         {
             accessor: 'createdDate',
             title: '등록일',
-            width: 50,
+            width: 150,
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
         },
         {
             accessor: 'updatedDate',
             title: '수정일',
-            width: 50,
+            width: 150,
             textAlign: 'center',
             render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
         },
         {
             accessor: 'delete',
-            title: '삭제',
-            width: 50,
+            title: '관리',
+            width: 100,
             textAlign: 'center',
             render: (record: AuthInfo) => (
                 <div className="item-center flex justify-center">
@@ -450,7 +460,6 @@ const PermissionsManagerListTable = () => {
     ] as DataTableColumn<AuthInfo>[];
 
     return (
-        // <div className="panel mt-6" onClick={(e) => e.stopPropagation()}>
         <div className="panel mt-6">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
@@ -462,7 +471,7 @@ const PermissionsManagerListTable = () => {
                 <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={currentPage} pageSize={pageSize} onPageChange={setCurrentPage} />
 
                 <Transition appear show={modalOpen} as={Fragment}>
-                    <Dialog as="div" open={modalOpen} onClose={() => setModalOpen(false)}>
+                    <Dialog as="div" open={modalOpen} onClose={handleCloseModal}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -595,8 +604,8 @@ const PermissionsManagerListTable = () => {
                                                         </div>
                                                     </div>
                                                     <div className="mt-4 flex justify-end gap-2">
-                                                        {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" onClick={() => console.log('Button Clicked')} />}
                                                         <ListFormButton type="button" onClick={() => setModalOpen(false)} />
+                                                        {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" onClick={() => console.log('Button Clicked')} />}
                                                     </div>
                                                 </form>
                                             </div>

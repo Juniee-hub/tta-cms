@@ -6,7 +6,7 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { useApiPortals } from '@/services/portals';
 import { DetailEmployeeAccessSchema, DetailEmployeeAccessType } from '@/types/apps/employeeAccess/schema';
-import { AuthInfo, ManagerAuth, ManagersAuth, UserInfo, UserInfoDetail } from '@/types/portals/types';
+import { AuthInfo, ManagerAuth, ManagersAuth, UserInfoDetail } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Tippy from '@tippyjs/react';
@@ -15,6 +15,8 @@ import { DataTableColumn } from 'mantine-datatable';
 import { useForm } from 'react-hook-form';
 import 'tippy.js/dist/tippy.css';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
+import { UpdateFormButton, ListFormButton } from '@/components/common/button/form';
+import CheckModal from '@/components/common/modal/check-modal';
 
 const cols = [
     { accessor: 'name', title: '이름' },
@@ -55,14 +57,13 @@ let fixedFilters2 = defaultFilters2;
 const EmployeeAccessListTable = () => {
     const [recordsData, setRecordsData] = useState<ManagersAuth[]>([]);
     const [auths, setAuths] = useState<AuthInfo[]>([]);
-    const [modal3, setModal3] = useState(false);
+    const [UserAuthDetailModal, setUserAuthDetailModal] = useState(false);
     const [checkboxState, setCheckboxState] = useState<{ [key: string]: { checked: boolean; name?: string } }>({});
     const [manageAuths, setManageAuths] = useState<ManagerAuth[]>([]);
     const [manageAuths2, setManageAuths2] = useState<ManagerAuth[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
-    const [currentPage, setCurrentPage] = useState(1);
+    const [page, setPage] = useState(1);
     const pageSize = 10; // Number of rows per page
-    const [search, setSearch] = useState('');
 
     const [DetailPage, setDetailPage] = useState(1);
     const [DetailTotalRecords, setDetailTotalRecords] = useState(0);
@@ -78,7 +79,7 @@ const EmployeeAccessListTable = () => {
     const [filters2, setFilters2] = useState(defaultFilters2);
     const [formData, setFormData] = useState<UserInfoDetail>(defaultData);
 
-    const [searchtype, setSearchType] = useState<any>('');
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
 
     const {} = useForm<DetailEmployeeAccessType>({
         resolver: zodResolver(DetailEmployeeAccessSchema),
@@ -155,17 +156,15 @@ const EmployeeAccessListTable = () => {
     }, [DetailPage]);
 
     useEffect(() => {
-        fetchUserData(currentPage);
-    }, [currentPage]);
+        fetchUserData(page);
+    }, [page]);
 
     const handleOpenDetail = async (loginId: string) => {
         setDetailPage(1);
-        setSearch('');
-        setSearchType(cols2[0].accessor);
 
         await fetchDetail(loginId);
         await fetchAuths(1);
-        setModal3(true);
+        setUserAuthDetailModal(true);
     };
 
     const handleCheckboxChange = (authId: number, authName: string, checked: boolean) => {
@@ -207,8 +206,10 @@ const EmployeeAccessListTable = () => {
             await postCreateManagerAuths({ targetLoginId: formData.loginId, authIds: CreateAuths });
         }
 
-        setModal3(false);
+        setIsUpdateModalOpen(false);
+        setUserAuthDetailModal(false);
         handleBackToList();
+        fetchUserData(page);
     };
 
     const handleBackToList = () => {
@@ -250,10 +251,10 @@ const EmployeeAccessListTable = () => {
             keyword: filters.keyword,
         };
 
-        if (currentPage === 1) {
-            fetchUserData(currentPage);
+        if (page === 1) {
+            fetchUserData(page);
         } else {
-            setCurrentPage(1);
+            setPage(1);
         }
     };
 
@@ -267,12 +268,12 @@ const EmployeeAccessListTable = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
         setResetfilters(true);
-        fetchUserData(currentPage);
+        fetchUserData(page);
     };
 
     useEffect(() => {
         if (resetfilters) {
-            fetchUserData(currentPage);
+            fetchUserData(page);
             setResetfilters(false);
         }
     }, [resetfilters]);
@@ -315,31 +316,31 @@ const EmployeeAccessListTable = () => {
         {
             accessor: 'rowNum',
             title: '순번',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'loginId',
             title: 'ID',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'name',
             title: '이름',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'department',
             title: '소속',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'position',
             title: '부여된 권한명',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (record: ManagersAuth) => (
                 <Tippy
@@ -368,20 +369,20 @@ const EmployeeAccessListTable = () => {
         {
             accessor: 'authName',
             title: '권한명',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'createdDate',
             title: '등록일',
-            width: 75,
+            width: 150,
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
         },
         {
             accessor: 'updatedDate',
             title: '수정일',
-            width: 75,
+            width: 150,
             textAlign: 'center',
             render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
         },
@@ -389,7 +390,7 @@ const EmployeeAccessListTable = () => {
             accessor: 'permissions',
             textAlign: 'center',
             title: '선택',
-            width: 50,
+            width: 100,
             render: (record) => (
                 <input type="checkbox" checked={checkboxState[record.authId]?.checked || false} onChange={(e) => handleCheckboxChange(record.authId, record.authName, e.target.checked)} />
             ),
@@ -414,14 +415,14 @@ const EmployeeAccessListTable = () => {
                 {/* <h5 className="mb-5 text-lg font-semibold dark:text-white-light">
                     직원 권한 관리 <span className="text-red-500">(TTA 직원 목록)</span>
                 </h5> */}
-                <DataTableWrapper data={recordsData} columns={main_columns} totalRecords={totalRecords} page={currentPage} pageSize={pageSize} onPageChange={setCurrentPage} />
+                <DataTableWrapper data={recordsData} columns={main_columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
-                <Transition appear show={modal3} as={Fragment}>
+                <Transition appear show={UserAuthDetailModal} as={Fragment}>
                     <Dialog
                         as="div"
-                        open={modal3}
+                        open={UserAuthDetailModal}
                         onClose={() => {
-                            setModal3(false);
+                            setUserAuthDetailModal(false);
                             handleBackToList();
                         }}
                     >
@@ -451,9 +452,35 @@ const EmployeeAccessListTable = () => {
                                         <>
                                             <div>
                                                 <div className="">
-                                                    <FormField.Input label="회원 ID" id="title" value={formData.loginId} className="pointer-events-none" required maxLength={100} />
-                                                    <FormField.Input label="성명" id="username" value={formData.username} className="pointer-events-none" required maxLength={100} />
-                                                    <FormField.Input label="부서" id="department" value={formData.department} className="pointer-events-none" required maxLength={100} />
+                                                    <FormField.Input 
+                                                        label="회원 ID" 
+                                                        id="title" 
+                                                        value={formData.loginId} 
+                                                        className="pointer-events-none"
+                                                        required
+                                                        count={false}
+                                                        bgColor="bg-gray-300"
+                                                        // maxLength={100}
+                                                    />
+                                                    <FormField.Input 
+                                                        label="성명" 
+                                                        id="username" 
+                                                        value={formData.username} 
+                                                        className="pointer-events-none"
+                                                        required
+                                                        count={false}
+                                                        bgColor="bg-gray-300"
+                                                        // maxLength={100}
+                                                    />
+                                                    <FormField.Input 
+                                                        label="부서" id="department"
+                                                        value={formData.department} 
+                                                        className="pointer-events-none"
+                                                        required
+                                                        count={false}
+                                                        bgColor="bg-gray-300"
+                                                        // maxLength={100}
+                                                    />
                                                 </div>
                                                 <div className="mt-4">
                                                     <h2 className="mb-2 font-semibold">선택된 권한</h2>
@@ -495,19 +522,12 @@ const EmployeeAccessListTable = () => {
                                                 />
                                             </div>
                                             <div className="mt-4 flex items-center justify-center gap-2">
-                                                <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleEditPermission()}>
-                                                    수정
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-outline-dark gap-2"
-                                                    onClick={() => {
-                                                        setModal3(false);
-                                                        handleBackToList();
-                                                    }}
-                                                >
-                                                    목록
-                                                </button>
+                                                <ListFormButton text="목록" onClick={() => {
+                                                    setUserAuthDetailModal(false);
+                                                    handleBackToList();
+                                                }}
+                                                />
+                                                <UpdateFormButton text="수정" onClick={() => setIsUpdateModalOpen(true)} />
                                             </div>
                                         </>
                                     </Dialog.Panel>
@@ -516,6 +536,10 @@ const EmployeeAccessListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
+
+                {/* 수정 확인 모달 */}
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditPermission} type="update" />
+
             </>
         </div>
     );

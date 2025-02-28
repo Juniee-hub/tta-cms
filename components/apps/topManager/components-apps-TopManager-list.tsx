@@ -194,7 +194,7 @@ const TopManagerListTable = () => {
         {
             accessor: 'checkbox',
             title: '선택',
-            width: 75,
+            width: 100,
             textAlign: 'center',
             render: (record: UserInfo) => (
                 <div className="flex justify-center">
@@ -205,25 +205,25 @@ const TopManagerListTable = () => {
         {
             accessor: 'rowNum',
             title: '순번',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'name',
             title: '이름',
-            width: 100,
+            width: 200,
             textAlign: 'center',
         },
         {
             accessor: 'department',
             title: '부서',
-            width: 100,
+            width: 200,
             textAlign: 'center',
         },
         {
             accessor: 'position',
             title: '직위',
-            width: 100,
+            width: 200,
             textAlign: 'center',
         },
     ] as DataTableColumn<UserInfo>[];
