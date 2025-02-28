@@ -51,7 +51,7 @@ const DetailedDialog = ({ showDetailed, setShowDetailed, standardItems, setStand
                                         <div className="mb-4">
                                             <div className="flex items-center gap-5">
                                                 <label className="w-32 text-right">종류</label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <select className="form-select w-full">
                                                         <option value="전략맵">전략맵</option>
                                                         <option value="로드맵">로드맵</option>
@@ -63,7 +63,7 @@ const DetailedDialog = ({ showDetailed, setShowDetailed, standardItems, setStand
                                         <div className="mb-4">
                                             <div className="flex items-center gap-5">
                                                 <label className="w-32 text-right">분야</label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <input type="text" className="form-input w-full" placeholder="인공지능" readOnly />
                                                 </div>
                                             </div>
@@ -72,7 +72,7 @@ const DetailedDialog = ({ showDetailed, setShowDetailed, standardItems, setStand
                                         <div className="mb-4">
                                             <div className="flex items-center gap-5">
                                                 <label className="w-32 text-right">Lv.1</label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <select className="form-select w-full">
                                                         <option>드랍다운</option>
                                                         <option>인공지능 기반</option>
@@ -84,7 +84,7 @@ const DetailedDialog = ({ showDetailed, setShowDetailed, standardItems, setStand
                                         <div className="mb-4">
                                             <div className="flex items-center gap-5">
                                                 <label className="w-32 text-right">Lv.2</label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <select className="form-select w-full">
                                                         <option>드랍다운</option>
                                                         <option>인지</option>
@@ -96,7 +96,7 @@ const DetailedDialog = ({ showDetailed, setShowDetailed, standardItems, setStand
                                         <div className="mb-4">
                                             <div className="flex items-center gap-5">
                                                 <label className="w-32 text-right">Lv.3</label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <select className="form-select w-full">
                                                         <option>드랍다운</option>
                                                         <option>후각지능</option>
@@ -110,7 +110,7 @@ const DetailedDialog = ({ showDetailed, setShowDetailed, standardItems, setStand
                                         <div className="mb-4">
                                             <div className="flex items-center gap-5">
                                                 <label className="w-32 text-right">Lv.4</label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <select className="form-select w-full">
                                                         <option>드랍다운</option>
                                                     </select>
@@ -121,7 +121,7 @@ const DetailedDialog = ({ showDetailed, setShowDetailed, standardItems, setStand
                                         <div className="mb-4">
                                             <div className="flex items-center gap-5">
                                                 <label className="w-32 text-right">Lv.5</label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <select className="form-select w-full">
                                                         <option>드랍다운</option>
                                                     </select>
@@ -132,7 +132,7 @@ const DetailedDialog = ({ showDetailed, setShowDetailed, standardItems, setStand
                                         <div className="mb-4">
                                             <div className="flex items-center gap-5">
                                                 <label className="w-32 text-right">버전</label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <select className="form-select w-full">
                                                         <option>2026</option>
                                                         <option>2025</option>
@@ -148,7 +148,7 @@ const DetailedDialog = ({ showDetailed, setShowDetailed, standardItems, setStand
                                                     <br />
                                                     페이지
                                                 </label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <input type="text" className="form-input w-20" defaultValue="20" />
                                                 </div>
                                             </div>
@@ -178,7 +178,7 @@ const DetailedDialog = ({ showDetailed, setShowDetailed, standardItems, setStand
                                                         <br />
                                                         항목명
                                                     </label>
-                                                    <div className="flex-1">
+                                                    <div className="w-full flex-1">
                                                         <div className="flex gap-2">
                                                             <input
                                                                 type="text"

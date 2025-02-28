@@ -346,7 +346,7 @@ const AutoSendEmailHistoryListTable = () => {
                                                         <label htmlFor="programCode" className="w-24 shrink-0 sm:w-32">
                                                             첨부파일
                                                         </label>
-                                                        <div className="flex-1">
+                                                        <div className="w-full flex-1">
                                                             {mailDetail.mailFileInfoList?.length > 0 ? (
                                                                 <div className="flex flex-wrap gap-3">
                                                                     {mailDetail.mailFileInfoList.map((mailFile, index) => (

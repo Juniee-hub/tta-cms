@@ -366,7 +366,7 @@ const AdvisoryStandard = () => {
                                                             <span className="flex items-center gap-2 px-2 text-[15px] leading-[22.5px] underline underline-offset-4">{formData.cateNm}</span>
                                                         </div>
                                                         <div className="flex">
-                                                            <div className="flex-1">
+                                                            <div className="w-full flex-1">
                                                                 <div className="flex">
                                                                     <div className="w-[275px]">
                                                                         <aside>

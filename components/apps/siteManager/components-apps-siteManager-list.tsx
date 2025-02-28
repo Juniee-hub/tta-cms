@@ -285,28 +285,10 @@ const SiteManagerListTable = () => {
                                             <div className="mt-6 rounded border border-gray-300 bg-white p-4">
                                                 {formData.contentType > 0 && (
                                                     <div className="">
-                                                        <FormField.Input
-                                                            label="사이트ID"
-                                                            name="contentType"
-                                                            value={formData.contentType}
-                                                            readOnly
-                                                            count={false}
-                                                        />
-                                                        <FormField.Input
-                                                            label="사이트명"
-                                                            name="contentTypeName"
-                                                            value={formData.contentTypeName}
-                                                            readOnly
-                                                            count={false}
-                                                        />
+                                                        <FormField.Input label="사이트ID" name="contentType" value={formData.contentType} readOnly count={false} />
+                                                        <FormField.Input label="사이트명" name="contentTypeName" value={formData.contentTypeName} readOnly count={false} />
 
-                                                        <FormField.Input
-                                                            label="제작자"
-                                                            name="creator"
-                                                            value={formData.creator}
-                                                            readOnly
-                                                            count={false}
-                                                        />
+                                                        <FormField.Input label="제작자" name="creator" value={formData.creator} readOnly count={false} />
 
                                                         <FormField.WebEditor
                                                             label="내용"
@@ -325,11 +307,14 @@ const SiteManagerListTable = () => {
                                         </form>
                                         <div className="flex flex-wrap justify-end gap-2">
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <ListFormButton type="button" onClick={() => {
-                                                    setModal1(false);
-                                                    setError(false);
-                                                    setFormData(defaultValue);
-                                                }} />
+                                                <ListFormButton
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setModal1(false);
+                                                        setError(false);
+                                                        setFormData(defaultValue);
+                                                    }}
+                                                />
                                                 <PreviewButton text="미리보기" onClick={onOpenPreviewContentVersion} />
                                                 <UpdateFormButton type="submit" />
                                             </div>
@@ -385,7 +370,7 @@ const SiteManagerListTable = () => {
                                                         </div>
                                                     </div>
                                                     <div className="mt-10 flex">
-                                                        <div className="flex-1">
+                                                        <div className="w-full flex-1">
                                                             <div className="flex">
                                                                 <div className="w-[275px]">
                                                                     <aside>
@@ -504,7 +489,6 @@ const SiteManagerListTable = () => {
                 </Transition>
 
                 <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateContent} type="update" />
-
             </div>
         </>
     );

@@ -103,7 +103,8 @@
 
     /* input */
 
-    .tta-input {
+    .tta-input,
+    .tta-textarea {
         border-radius: 6px;
         padding: 5px 16px;
         outline: none;
@@ -120,6 +121,11 @@
 
     .tta-input--sm {
         @apply h-8 text-label-sm;
+    }
+
+    /* textarea */
+    .tta-textarea {
+        @apply w-full;
     }
 
     /* checkbox */

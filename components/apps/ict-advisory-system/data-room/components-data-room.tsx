@@ -296,7 +296,7 @@ const DataRoomListTable = () => {
             searchType: filters.searchType,
             keyword: filters.keyword,
         };
-        
+
         if (page === 1) {
             fetchGetDataRoom();
         } else {
@@ -918,7 +918,7 @@ const DataRoomListTable = () => {
                                                 </div>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <div className="flex w-24 shrink-0 items-center font-bold sm:w-20">발행일</div>
-                                                    <div className="flex-1">
+                                                    <div className="w-full flex-1">
                                                         <Flatpickr
                                                             value={formData.publishedDate ? new Date(formData.publishedDate) : new Date()}
                                                             options={{
@@ -983,7 +983,7 @@ const DataRoomListTable = () => {
                                                     <label htmlFor="fileUpload" className="mt-2 w-24 shrink-0 sm:w-20">
                                                         첨부파일
                                                     </label>
-                                                    <div className="flex-1">
+                                                    <div className="w-full flex-1">
                                                         <div className="mb-2">
                                                             <input
                                                                 ref={fileInputRef}
@@ -1047,7 +1047,7 @@ const DataRoomListTable = () => {
                                                     <label htmlFor="imageUpload" className="mt-2 w-24 shrink-0 sm:w-20">
                                                         이미지등록
                                                     </label>
-                                                    <div className="flex-1">
+                                                    <div className="w-full flex-1">
                                                         <div className="mb-2">
                                                             <input
                                                                 ref={imageInputRef}

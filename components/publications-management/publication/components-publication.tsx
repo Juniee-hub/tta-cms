@@ -101,10 +101,8 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const validateForm = (schema, data) => {
         try {
             // category_list가 비어있으면 category 필드를 제외한 새로운 스키마 생성
-            const finalSchema = category_list.length === 0 
-                ? schema.omit({ category: true })
-                : schema;
-    
+            const finalSchema = category_list.length === 0 ? schema.omit({ category: true }) : schema;
+
             finalSchema.parse(data);
             setErrors({});
             return true;
@@ -162,9 +160,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const openCreateValidModel = () => {
         const paramsPrefix = {
             ...params,
-            category: category_list.length > 0 
-                ? Number(category_list.find((item) => item.title === params.category)?.accessor) || 0
-                : undefined,
+            category: category_list.length > 0 ? Number(category_list.find((item) => item.title === params.category)?.accessor) || 0 : undefined,
             year: Number(params.year),
             files,
         };
@@ -172,14 +168,11 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         if (!isValid) return;
         setIsCreateModalOpen(true);
     };
-    
-    
+
     const openEditValidModel = () => {
         const paramsPrefix = {
             ...params,
-            category: category_list.length > 0 
-                ? Number(category_list.find((item) => item.title === params.category)?.accessor) || 0
-                : undefined,
+            category: category_list.length > 0 ? Number(category_list.find((item) => item.title === params.category)?.accessor) || 0 : undefined,
             year: Number(params.year),
             files,
         };
@@ -187,8 +180,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         if (!isValid) return;
         setIsUpdateModalOpen(true);
     };
-    
-    
+
     const handleCreatePublication = async () => {
         setDeleteMode(false);
         setCreateMode(false);
@@ -468,7 +460,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="flex items-center justify-between bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c] ltr:pl-5 rtl:pr-5">
+                                    <div className="flex items-center justify-between py-4 text-xl font-bold ltr:pl-5 rtl:pr-5">
                                         <div>{editmode ? `${titleModal} 상세` : `${titleModal} 등록`}</div>
                                         <button type="button" onClick={() => handleCloseModal()} className="text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 ltr:mr-5 rtl:ml-5">
                                             <svg
@@ -495,7 +487,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                         구분
                                                         <span className="ml-1 text-red-500">*</span>
                                                     </label>
-                                                    <div className="flex-1">
+                                                    <div className="w-full flex-1">
                                                         <select
                                                             id="category"
                                                             className="form-select"
@@ -517,7 +509,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                     발행일
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <DatePicker
                                                         value={
                                                             params.publishedDate ? params.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
@@ -539,7 +531,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                     제목
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <input
                                                         id="title"
                                                         type="text"
@@ -556,7 +548,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                     저자
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <input
                                                         id="writer"
                                                         type="text"
@@ -573,7 +565,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                     소속
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <input
                                                         id="department"
                                                         type="text"
@@ -598,7 +590,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 <label className="w-24 shrink-0" htmlFor="desc">
                                                     요약 (키워드)
                                                 </label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <textarea
                                                         id="summary"
                                                         rows={3}

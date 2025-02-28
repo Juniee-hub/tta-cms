@@ -393,48 +393,71 @@ const MemberManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-md overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[40rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <form onSubmit={onSubmit}>
-                                        <div className="flex items-center justify-center bg-[#fbfbfb] py-12 dark:bg-[#121c2c]">
+                                        <div className="flex items-center justify-center py-6 dark:bg-[#121c2c]">
                                             <h5 className="text-center text-lg font-bold">개인정보 열람 사유 입력</h5>
                                         </div>
-                                        <div className="grid h-40 grid-cols-12 gap-px rounded-md border border-gray-300">
-                                            <div className="col-span-2 flex items-center justify-center border-r bg-gray-100 p-2 text-center text-sm font-semibold">작업유형</div>
-                                            <div className="col-span-10 bg-white p-2">
-                                                <select
-                                                    className={`w-full rounded border p-2 focus:outline-none ${errors.taskType?.message ? 'border-red-500' : ''}`}
-                                                    value={formData.taskType}
-                                                    {...register('taskType', { required: true })}
-                                                    onChange={(e) => {
-                                                        setFormData({ ...formData, taskType: e.target.value });
-                                                        setValue('taskType', e.target.value);
-                                                    }}
-                                                >
-                                                    {taskTypeList.map((type) => (
-                                                        <option key={type.accessor} value={type.accessor}>
-                                                            {type.title}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                                {errors && <span className="whitespace-nowrap text-sm text-red-500">{errors.taskType?.message}</span>}
+                                        <div className="">
+                                            <div className="mb-4 flex flex-col items-start justify-between gap-2 md:flex-row md:gap-4">
+                                                <div className="min-w-[6.25rem] shrink-0 font-bold md:pt-2">작업유형</div>
+                                                <div className="w-full flex-1">
+                                                    {/* <select
+                                                        className={`w-full rounded border p-2 focus:outline-none ${errors.taskType?.message ? 'border-red-500' : ''}`}
+                                                        value={formData.taskType}
+                                                        {...register('taskType', { required: true })}
+                                                        onChange={(e) => {
+                                                            setFormData({ ...formData, taskType: e.target.value });
+                                                            setValue('taskType', e.target.value);
+                                                        }}
+                                                    >
+                                                        {taskTypeList.map((type) => (
+                                                            <option key={type.accessor} value={type.accessor}>
+                                                                {type.title}
+                                                            </option>
+                                                        ))}
+                                                    </select> */}
+                                                    <Select
+                                                        className="tta-select"
+                                                        classNamePrefix="react-select"
+                                                        options={taskTypeList.map((option) => ({ label: option.title, value: option.accessor }))}
+                                                        placeholder={''}
+                                                        styles={selectStyles}
+                                                        components={{ IndicatorSeparator: () => null }}
+                                                        onChange={(selectedOption) => {
+                                                            if (selectedOption) {
+                                                                setFormData({ ...formData, taskType: selectedOption.value });
+                                                                setValue('taskType', selectedOption.value);
+                                                            }
+                                                        }}
+                                                        value={
+                                                            taskTypeList.map((option) => ({ label: option.title, value: option.accessor })).find((option) => option.value === formData.taskType) || null
+                                                        }
+                                                        // isDisabled={true}
+                                                    />
+                                                    {errors && <span className="whitespace-nowrap text-sm text-red-500">{errors.taskType?.message}</span>}
+                                                </div>
                                             </div>
-                                            <div className="col-span-2 flex items-center justify-center border-r bg-gray-100 p-2 text-center text-sm font-semibold">열람사유</div>
-                                            <div className="col-span-10 bg-white p-2">
-                                                <textarea
-                                                    {...register('purpose', { required: true })}
-                                                    placeholder="텍스트 입력"
-                                                    className="h-full w-full resize-none rounded border p-2 focus:outline-none"
-                                                    value={formData.purpose}
-                                                    onChange={(e) => {
-                                                        setFormData({ ...formData, purpose: e.target.value });
-                                                        setValue('purpose', e.target.value);
-                                                    }}
-                                                />
-                                                {errors && <span className="whitespace-nowrap text-sm text-red-500">{errors.purpose?.message}</span>}
+                                            <div className="mb-4 flex flex-col items-start justify-between gap-2 md:flex-row md:gap-4">
+                                                <div className="min-w-[6.25rem] shrink-0 font-bold md:pt-2">열람사유</div>
+                                                <div className="w-full flex-1">
+                                                    <textarea
+                                                        {...register('purpose', { required: true })}
+                                                        placeholder="텍스트 입력"
+                                                        className="tta-textarea"
+                                                        rows={4}
+                                                        value={formData.purpose}
+                                                        onChange={(e) => {
+                                                            setFormData({ ...formData, purpose: e.target.value });
+                                                            setValue('purpose', e.target.value);
+                                                        }}
+                                                    />
+                                                    {errors && <span className="whitespace-nowrap text-sm text-red-500">{errors.purpose?.message}</span>}
+                                                </div>
                                             </div>
                                         </div>
 
-                                        <div className="my-10 flex items-center justify-center pr-2">
+                                        <div className="mt-4 flex items-center justify-end">
                                             <CreateFormButton type="submit" text="저장" />
                                         </div>
                                     </form>
