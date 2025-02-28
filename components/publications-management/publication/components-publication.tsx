@@ -7,15 +7,10 @@ import { PublicationsRequest } from '@/types/parameters';
 import { Publication, PublicationDeleteRequestDTO, PublicationRequestDTO, PublicationUpdateRequestDTO } from '@/types/portals/types';
 import { CreatePublicationSchema, UpdatePublicationSchema } from '@/types/publications-management/schema';
 import { Dialog, Transition } from '@headlessui/react';
-import 'flatpickr/dist/flatpickr.css';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { Fragment, useEffect, useState } from 'react';
-import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
 import { z } from 'zod';
-import FileAttachmentForm from '../../common/form/FileAttachmentForm';
 import IconPdf from '../../icon/icon-pdf';
-import IconLoader from '../../icon/icon-process';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import CheckModal from '@/components/common/modal/check-modal';
 import { DataTableColumn } from 'mantine-datatable';
@@ -23,8 +18,10 @@ import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { SelectFilter } from '@/components/common/search/select-filter';
 import RegisterButton from '@/components/common/datatable/register-button';
-import DatePicker from '@/components/common/datepicker/date-picker';
-import ErrorMessage from '@/components/common/form/ErrorMessage';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { FormField } from '@/components/common/form/FormField';
+import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { DeleteFormButton } from '@/components/common/button/form';
 
 interface Category {
     accessor: string;
@@ -73,7 +70,6 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const [pageSize] = useState(PAGE_SIZES[0]);
     const [totalRecords, setTotalRecords] = useState(0);
 
-    // show/hide
     const [params, setParams] = useState<any>(JSON.parse(JSON.stringify(defaultParams)));
     const [modal, setModal] = useState<any>(false);
     const [editmode, setEditmode] = useState(false);
@@ -82,15 +78,11 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const [files, setFiles] = useState<any>([]);
     const [activeDeleteFile, setActiveDeleteFile] = useState(false);
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
-    const [loading, setLoading] = useState(false);
 
     const [resetfilters, setResetfilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
     const [publications, setPublications] = useState<Publication[]>([]);
-    const [checkmodal, setModalCheck] = useState(false);
-    const [deletemode, setDeleteMode] = useState(false);
-    const [createmode, setCreateMode] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     // 상태 관리 추가
@@ -119,9 +111,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     };
 
     const fetchPublications = async (page: number) => {
-        setDeleteMode(false);
-        setCreateMode(false);
-        setEditmode(false);
+        // setEditmode(false);
 
         const requestData: PublicationsRequest = {
             searchType: fixedFilters.searchType,
@@ -142,7 +132,6 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
 
     const onOpenModalCreate = () => {
         setEditmode(false);
-        setCreateMode(true);
         setModal(true);
         setParams(defaultParams);
         setErrors({});
@@ -182,9 +171,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     };
 
     const handleCreatePublication = async () => {
-        setDeleteMode(false);
-        setCreateMode(false);
-        setEditmode(false);
+        // setEditmode(false);
 
         const requestData: PublicationRequestDTO = {
             mainSection: defaultParams.mainSection,
@@ -199,10 +186,8 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         };
 
         try {
-            setLoading(true);
             await postCreatePublication(files, requestData);
             fetchPublications(page);
-            setLoading(false);
             toast({
                 title: 'Create Success',
             });
@@ -213,9 +198,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     };
 
     const handleUpdatePublication = async () => {
-        setDeleteMode(false);
-        setCreateMode(false);
-        setEditmode(false);
+        // setEditmode(false);
 
         const requestData: PublicationUpdateRequestDTO = {
             publicationId: params.publicationId,
@@ -230,10 +213,8 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         };
 
         try {
-            setLoading(true);
             await postUpdatePublication(files, requestData);
             fetchPublications(page);
-            setLoading(false);
             toast({
                 title: 'Update Success',
             });
@@ -244,19 +225,15 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     };
 
     const handleDeletePublication = async () => {
-        setDeleteMode(false);
-        setCreateMode(false);
-        setEditmode(false);
+        // setEditmode(false);
 
         const requestData: PublicationDeleteRequestDTO = {
             publicationId: params.publicationId,
         };
 
         try {
-            setLoading(true);
             await postDeletePublication(requestData);
             fetchPublications(page);
-            setLoading(false);
             toast({
                 title: 'Delete Success',
             });
@@ -267,7 +244,6 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     };
 
     const handlePublicationDetail = async (record: Publication) => {
-        setModal(true);
         setEditmode(true);
         setFiles(record.files);
         try {
@@ -280,6 +256,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         } catch (error) {
             console.error('Error fetching publication detail:', error);
         }
+        setModal(true);
     };
 
     const handleSetFileDeleteIds = (fileId: number) => {
@@ -325,22 +302,24 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     };
 
     const handleDeleteConfirm = () => {
-        setDeleteMode(true);
         setIsDeleteModalOpen(true);
     };
 
     const handleCloseModal = () => {
-        setIsCreateModalOpen(false);
-        setIsUpdateModalOpen(false);
-        setIsDeleteModalOpen(false);
+
         setModal(false);
+
+        setTimeout(() => {
+            resetData();
+        }, 200); // 애니메이션 시간(200ms) 후에 실행
+
+    };
+
+    const resetData = () => {
         setParams(defaultParams);
         setFiles([]);
         setDeleteFileIds([]);
         setErrors({});
-        setModalCheck(false);
-        setDeleteMode(false);
-        setCreateMode(false);
         setEditmode(false);
     };
 
@@ -460,124 +439,66 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="flex items-center justify-between py-4 text-xl font-bold ltr:pl-5 rtl:pr-5">
-                                        <div>{editmode ? `${titleModal} 상세` : `${titleModal} 등록`}</div>
-                                        <button type="button" onClick={() => handleCloseModal()} className="text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 ltr:mr-5 rtl:ml-5">
-                                            <svg
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                width="24"
-                                                height="24"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="2"
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                            >
-                                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                                            </svg>
-                                        </button>
-                                    </div>
+                                    
+                                    <ModalCloseButton handleCloseModal={() => handleCloseModal()} />
+                                    
+                                    <ModalTitle title={editmode ? `${titleModal} 상세` : `${titleModal} 등록`}/>
+                                    
                                     <div className="">
                                         <form>
                                             {category_list.length > 0 && (
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="category" className="w-24 shrink-0">
-                                                        구분
-                                                        <span className="ml-1 text-red-500">*</span>
-                                                    </label>
-                                                    <div className="w-full flex-1">
-                                                        <select
-                                                            id="category"
-                                                            className="form-select"
-                                                            value={params.category || ''}
-                                                            onChange={(e) => setParams((prev) => ({ ...prev, category: e.target.value }))}
-                                                        >
-                                                            {category_list.map((col, i) => (
-                                                                <option key={i} value={col.title} hidden={col.hidden}>
-                                                                    {col.title}
-                                                                </option>
-                                                            ))}
-                                                        </select>
-                                                        {errors && <ErrorMessage message={errors.category} />}
-                                                    </div>
-                                                </div>
+                                                <FormField.Select 
+                                                    label="구분"
+                                                    name="category"
+                                                    value={params.category || ''}
+                                                    onChange={(value: string) => setParams((prev) => ({ ...prev, category: value }))}
+                                                    error={errors.category}
+                                                    required={true}
+                                                    options={category_list.map((col) => ({ value: col.title, label: col.title }))}
+                                                />
                                             )}
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label className="w-24 shrink-0" htmlFor="dateExport">
-                                                    발행일
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="w-full flex-1">
-                                                    <DatePicker
-                                                        value={
-                                                            params.publishedDate ? params.publishedDate : new Date().toISOString().slice(0, 7) // Format current date as "YYYY-MM"
-                                                        }
-                                                        dateFormat="Y-m"
-                                                        className="form-input"
-                                                        onChange={(selectedDate) => {
-                                                            setParams((prev) => ({
-                                                                ...prev,
-                                                                publishedDate: selectedDate.toISOString(),
-                                                            }));
-                                                        }}
-                                                    />
-                                                    {errors && <ErrorMessage message={errors.publishedDate} />}
-                                                </div>
-                                            </div>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="title" className="w-24 shrink-0">
-                                                    제목
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="w-full flex-1">
-                                                    <input
-                                                        id="title"
-                                                        type="text"
-                                                        placeholder="제목을 입력해주세요"
-                                                        className="form-input"
-                                                        value={params.title || ''}
-                                                        onChange={(e) => setParams((prev) => ({ ...prev, title: e.target.value }))}
-                                                    />
-                                                    {errors && <ErrorMessage message={errors.title} />}
-                                                </div>
-                                            </div>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="writer" className="w-24 shrink-0">
-                                                    저자
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="w-full flex-1">
-                                                    <input
-                                                        id="writer"
-                                                        type="text"
-                                                        placeholder="작성자를 입력해 주세요"
-                                                        className="form-input"
-                                                        value={params.writer || ''}
-                                                        onChange={(e) => setParams((prev) => ({ ...prev, writer: e.target.value }))}
-                                                    />
-                                                    {errors && <ErrorMessage message={errors.writer} />}
-                                                </div>
-                                            </div>
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="department" className="w-24 shrink-0">
-                                                    소속
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="w-full flex-1">
-                                                    <input
-                                                        id="department"
-                                                        type="text"
-                                                        placeholder="소속을 입력해주세요"
-                                                        className="form-input"
-                                                        value={params.department || ''}
-                                                        onChange={(e) => setParams((prev) => ({ ...prev, department: e.target.value }))}
-                                                    />
-                                                    {errors && <ErrorMessage message={errors.department} />}
-                                                </div>
-                                            </div>
-                                            <FileAttachmentForm
+
+                                            <FormField.DatePicker
+                                                label="발행일"
+                                                value={params.publishedDate || ''}
+                                                onChange={(value: string) => setParams((prev) => ({ ...prev, publishedDate: value }))}
+                                                error={errors.publishedDate}
+                                                required={true}
+                                                format="Y-m"
+                                            />
+
+                                            <FormField.Input 
+                                                label="제목"
+                                                name="title"
+                                                value={params.title || ''}
+                                                onChange={(e) => setParams((prev) => ({ ...prev, title: e.target.value }))}
+                                                error={errors.title}
+                                                required={true}
+                                                maxLength={300}
+                                            />
+
+                                            <FormField.Input 
+                                                label="저자"
+                                                name="writer"
+                                                value={params.writer || ''}
+                                                onChange={(e) => setParams((prev) => ({ ...prev, writer: e.target.value }))}
+                                                error={errors.writer}
+                                                required={true}
+                                                maxLength={100}
+                                            />
+
+                                            <FormField.Input 
+                                                label="소속"
+                                                name="department"
+                                                value={params.department || ''}
+                                                onChange={(e) => setParams((prev) => ({ ...prev, department: e.target.value }))}
+                                                error={errors.department}
+                                                required={true}
+                                                maxLength={100}
+                                            />
+
+                                            
+                                            <FormField.FileAttachmentForm
                                                 files={files}
                                                 setFiles={setFiles}
                                                 activeDeleteFile={activeDeleteFile}
@@ -586,51 +507,31 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 error={errors.files}
                                                 required={true}
                                             />
-                                            <div className="mb-4 justify-between gap-5 sm:flex md:gap-10">
-                                                <label className="w-24 shrink-0" htmlFor="desc">
-                                                    요약 (키워드)
-                                                </label>
-                                                <div className="w-full flex-1">
-                                                    <textarea
-                                                        id="summary"
-                                                        rows={3}
-                                                        className="form-textarea min-h-[130px] resize-none"
-                                                        placeholder="요약(키워드)를 입력해주세요"
-                                                        value={params.summary || ''}
-                                                        onChange={(e) => setParams((prev) => ({ ...prev, summary: e.target.value }))}
-                                                    ></textarea>
-                                                    {errors && <ErrorMessage message={errors.summary} />}
-                                                </div>
-                                            </div>
+
+                                            <FormField.TextArea 
+                                                label="요약 (키워드)"
+                                                name="summary"
+                                                value={params.summary || ''}
+                                                onChange={(e) => setParams((prev) => ({ ...prev, summary: e.target.value }))}
+                                                error={errors.summary}
+                                                required={true}
+                                                rows={3}
+                                                placeholder="요약(키워드)를 입력해주세요"
+                                                maxLength={1300}
+                                            />
+
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 {editmode ? (
                                                     <div className="flex items-center gap-2">
-                                                        <button type="button" className="btn btn-primary" onClick={openEditValidModel}>
-                                                            수정
-                                                        </button>
-                                                        <button type="button" className="btn btn-danger" onClick={handleDeleteConfirm}>
-                                                            삭제
-                                                        </button>
+                                                        <DeleteFormButton onClick={handleDeleteConfirm} />
+                                                        <UpdateFormButton onClick={openEditValidModel} />
                                                     </div>
                                                 ) : (
                                                     <div className="flex items-center gap-2">
-                                                        <button
-                                                            type="button"
-                                                            className={`btn btn-primary ${loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''}`}
-                                                            onClick={openCreateValidModel}
-                                                        >
-                                                            {loading && <IconLoader />}
-                                                            {loading ? '등록중...' : '등록'}
-                                                        </button>
+                                                        <CreateFormButton onClick={openCreateValidModel} />
                                                     </div>
                                                 )}
-                                                <button
-                                                    type="button"
-                                                    className={`btn btn-outline-dark gap-2 ${loading ? 'pointer-events-none cursor-not-allowed opacity-50' : ''}`}
-                                                    onClick={onCloseModalPublication}
-                                                >
-                                                    목록
-                                                </button>
+                                                <ListFormButton onClick={onCloseModalPublication} />
                                             </div>
                                         </form>
                                     </div>

@@ -4,6 +4,9 @@ import IconPdf from '@/components/icon/icon-pdf';
 import IconX from '@/components/icon/icon-x';
 import { DEXT5Editor } from 'dext5editor-react';
 import DatePicker from '@/components/common/datepicker/date-picker';
+import { IconPhoto } from '@tabler/icons-react';
+import { IconFileSpreadsheet } from '@tabler/icons-react';
+import { IconFile } from '@tabler/icons-react';
 
 interface BaseFieldProps {
     label: string;
@@ -70,6 +73,31 @@ interface DatePickerPeriodFieldProps extends BaseFieldProps {
     endPlaceholder?: string;
     minDate?: string;
     readOnly?: boolean;
+    format?: string;
+}
+
+interface DatePickerFieldProps extends BaseFieldProps {
+    value: string;
+    onChange: (value: string) => void;
+    placeholder?: string;
+    minDate?: string | undefined;
+    readOnly?: boolean;
+    format?: string;
+}
+
+interface FileAttachmentFormProps {
+    files: any[];
+    setFiles: (files: any[]) => void;
+    setActiveDeleteFile?: (active: boolean) => void;
+    activeDeleteFile?: boolean;
+    handleSetFileDeleteIds?: (fileId: number) => void;
+    error?: string;
+    required?: boolean;
+    readOnly?: boolean;
+    isView?: boolean;
+    downloadHandler?: (any) => void;
+    className?: string;
+    minWidth?: string;
 }
 
 const CharacterCount = ({ current, max }: { current: number; max?: number }) => <div className="mt-1 text-body-xs text-gray-500">{max ? `${current}/${max}자` : `${current}자`}</div>;
@@ -420,6 +448,7 @@ export const FormField = {
         minDate,
         minWidth = 'min-w-[6.25rem]',
         readOnly = false,
+        format,
         ...props
     }: DatePickerPeriodFieldProps) => {
         return (
@@ -436,6 +465,7 @@ export const FormField = {
                             placeholder={startPlaceholder}
                             minDate={minDate ? new Date(minDate) : undefined}
                             readOnly={readOnly}
+                            dateFormat={format}
                         />
                         <span className="px-2">~</span>
                         <DatePicker 
@@ -444,6 +474,7 @@ export const FormField = {
                             placeholder={endPlaceholder} 
                             minDate={minDate ? new Date(minDate) : undefined} 
                             readOnly={readOnly}
+                            dateFormat={format}
                         />
                     </div>
                     <ErrorMessage message={error} />
@@ -451,4 +482,145 @@ export const FormField = {
             </div>
         );
     },
+
+    DatePicker: ({ label, error, className = '', required, minWidth = 'min-w-[6.25rem]', value, onChange, placeholder="날짜 선택", minDate, readOnly = false, format, ...props }: DatePickerFieldProps) => {
+        return (
+            <div className={`mb-4 items-start justify-between gap-4 sm:flex`}>
+                <label className={`${minWidth} shrink-0 md:pt-2`}>
+                    {label}
+                    {required && <RequiredMark />}
+                </label>
+                <div className="flex grow flex-col">
+                    <DatePicker
+                        value={value}
+                        onChange={(date) => onChange(date.toISOString())}
+                        placeholder={placeholder}
+                        minDate={minDate ? new Date(minDate) : undefined}
+                        dateFormat={format}
+                    />
+                    <ErrorMessage message={error} />
+                </div>
+            </div>
+        );
+    },
+
+    FileAttachmentForm: ({ files, setFiles, setActiveDeleteFile, handleSetFileDeleteIds, className = '', error, required, readOnly, isView, downloadHandler, minWidth = 'min-w-[6.25rem]', ...props }: FileAttachmentFormProps) => {
+        const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+        const handleUploadClick = () => {
+            if (fileInputRef.current) {
+                fileInputRef.current.click();
+            }
+        };
+
+        const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+            const selectedFiles = e.target.files;
+
+            if (selectedFiles && selectedFiles.length > 0) {
+                // Convert FileList to Array and add all selected files
+                const newFiles = Array.from(selectedFiles);
+                setFiles([...files, ...newFiles]);
+                if (setActiveDeleteFile) {
+                    setActiveDeleteFile(true);
+                }
+                if (fileInputRef.current) {
+                    fileInputRef.current.value = '';
+                }
+            }
+        };
+
+        const handleRemoveFile = (indexToRemove: number) => {
+            setFiles([...files.filter((_, index) => index !== indexToRemove)]);
+            if (files.length - 1 === 0) {
+                if (setActiveDeleteFile) {
+                    setActiveDeleteFile(false);
+                }
+            }
+        };
+
+        const getFileIcon = (fileName: string) => {
+            const extension = fileName.split('.').pop()?.toLowerCase();
+        
+            switch (extension) {
+                case 'pdf':
+                    return <IconPdf className="!h-5 !w-5" />;
+                case 'jpg':
+                case 'jpeg':
+                case 'png':
+                case 'gif':
+                case 'bmp':
+                case 'webp':
+                    return <IconPhoto className="!h-5 !w-5" />;
+                case 'xls':
+                case 'xlsx':
+                case 'csv':
+                    return <IconFileSpreadsheet className="!h-5 !w-5" />;
+                case 'doc':
+                case 'docx':
+                case 'hwp':
+                    return <IconFile className="!h-5 !w-5" />;
+                default:
+                    return <IconFile className="!h-5 !w-5" />;
+            }
+        };
+        
+        return (
+            <>
+                <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
+                    <label className={`${minWidth} shrink-0 md:pt-2`}>
+                        첨부파일
+                        {required && <span className="ml-1 text-red-500">*</span>}
+                    </label>
+                    <div className="flex-1">
+                        <div className="flex grow">
+                            {!readOnly && (
+                                <button type="button" className="btn btn-secondary shrink-0 rounded-md rounded-r-md" onClick={handleUploadClick}>
+                                    파일선택
+                                </button>
+                            )}
+                            <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" multiple />
+                            <input
+                                type="text"
+                                id="attachment"
+                                placeholder="선택된 파일이 없습니다."
+                                // value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
+                                value={files.length > 0 ? files.length + '개의 파일이 선택됨' : '선택된 파일이 없습니다.'}
+                                readOnly
+                                className={`form-input rounded-md rounded-r-md ${readOnly ? 'bg-[#f1f2f3] cursor-not-allowed' : ''}`}
+                            />
+                        </div>
+                        {files.length === 0 && <ErrorMessage message={error} />}
+                    </div>
+                </div>
+                <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
+                    <div className="w-24 shrink-0"></div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {files.length > 0 &&
+                            files.map((file: any, index: number) => (
+                                <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
+                                    {getFileIcon(file.fileName || file.name)}
+                                    <span 
+                                        className={isView ? "cursor-pointer text-blue-600 hover:text-blue-800" : ""}
+                                        onClick={() => isView && downloadHandler && downloadHandler(file)}
+                                    >
+                                        {file.fileName || file.name}
+                                    </span>
+                                    {!readOnly && (
+                                        file.fileId && handleSetFileDeleteIds ? (
+                                            <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)} className="text-red-500 hover:text-red-700">
+                                                <IconX className="!h-4 !w-4" />
+                                            </button>
+                                        ) : (
+                                            <button type="button" onClick={() => handleRemoveFile(index)} className="text-red-500 hover:text-red-700">
+                                                <IconX className="!h-4 !w-4" />
+                                            </button>
+                                        )
+                                    )}
+                                </div>
+                            ))}
+                    </div>
+                </div>
+            </>
+        )
+    }
 };

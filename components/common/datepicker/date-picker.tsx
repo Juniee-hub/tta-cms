@@ -16,7 +16,7 @@ interface DatePickerProps {
     readOnly?: boolean;
 }
 
-const DatePicker = ({ value, onChange, placeholder = 'YYYY-MM-DD', dateFormat = 'Y-m-d', className = '', maxDate, minDate, readOnly = false }: DatePickerProps) => {
+const DatePicker = ({ value, onChange, placeholder = '날짜 선택', dateFormat = 'Y-m-d', className = '', maxDate, minDate, readOnly = false }: DatePickerProps) => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
     return (

@@ -38,7 +38,7 @@ export const SearchConditionFilter = ({
 
     return (
         <div className="flex flex-col gap-4 md:flex-row md:items-center">
-            <label className="min-w-[6.25rem] text-label-sm md:text-label-md">{label}</label>
+            <label className="mb-0 min-w-[6.25rem] text-body-sm md:text-body-md">{label}</label>
             <Select
                 className="tta-select"
                 classNamePrefix="react-select"
@@ -51,7 +51,7 @@ export const SearchConditionFilter = ({
                 // isDisabled={true}
             />
             {!DateParams?.includes(searchType) && (
-                <input type="text" className="form-input flex-1" value={keyword} onChange={(e) => onKeywordChange(e.target.value)} onKeyPress={onKeyPress} placeholder={placeholder} />
+                <input type="text" className="tta-input tta-input--md md:flex-1" value={keyword} onChange={(e) => onKeywordChange(e.target.value)} onKeyPress={onKeyPress} placeholder={placeholder} />
             )}
             {DateParams?.includes(searchType) && <DatePicker value={keyword} onChange={(date) => onKeywordChange(date.toISOString())} />}
         </div>

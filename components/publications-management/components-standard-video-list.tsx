@@ -7,12 +7,9 @@ import { Video, VideoTypesResponse } from '@/types/portals/types';
 import { CreateCmsVideoSchema, CreateCmsVideoType, UpdateCmsVideoSchema, UpdateCmsVideoType } from '@/types/publications-management/schema';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import 'flatpickr/dist/flatpickr.css';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DataTableColumn } from 'mantine-datatable';
 import Image from 'next/image';
 import { Fragment, useEffect, useState } from 'react';
-import Flatpickr from 'react-flatpickr';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '../common/button/form';
@@ -27,6 +24,7 @@ import DataTableWrapper from '../common/datatable/data-table';
 import { UnderlineButton } from '../common/datatable/button';
 import { SelectFilter } from '../common/search/select-filter';
 import DatePicker from '@/components/common/datepicker/date-picker';
+import { ModalCloseButton, ModalTitle } from '../common/title/modal-title';
 
 const category_list = [
     { accessor: '', title: '전체', hidden: true },
@@ -239,6 +237,20 @@ const ComponentsStandardVideoList = () => {
         }));
     };
 
+    const handleCloseModal = () => {
+
+        setModalOpen(false);
+
+        setTimeout(() => {
+            resetData();
+        }, 200);
+    };
+
+    const resetData = () => {
+        setFormData(defaultValue);
+        setEditmode(false);
+    };
+
     useEffect(() => {
         fetchVideos(page);
     }, [page]);
@@ -284,7 +296,7 @@ const ComponentsStandardVideoList = () => {
         {
             accessor: 'rowNum',
             title: '순번',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
@@ -307,13 +319,13 @@ const ComponentsStandardVideoList = () => {
         {
             accessor: 'activeFlag',
             title: '활성화 여부',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'url',
             title: '동영상 보기',
-            width: 75,
+            width: 100,
             textAlign: 'center',
             render: (video: Video) => {
                 // YouTube 동영상 ID 추출 함수
@@ -342,6 +354,7 @@ const ComponentsStandardVideoList = () => {
                         setFilters({ ...filters, videoType: value });
                         fixedFilters.videoType = value;
                     }}
+                    selectMinWidth="w-auto"
                 />
 
                 <TextFilter label="제목" value={filters.keyword} onChange={(value) => setFilters({ ...filters, keyword: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
@@ -378,21 +391,8 @@ const ComponentsStandardVideoList = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
-                                        <button
-                                            type="button"
-                                            // onClick={openAddPublication}
-                                            onClick={() => {
-                                                setModalOpen(false);
-                                                setFormData(defaultValue);
-                                                setFormData(defaultValue);
-                                            }}
-                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                    </div>
-                                    <div className="mb-6 text-heading-md font-bold">{editmode ? '표준동영상 상세' : '표준동영상 등록'}</div>
+                                    <ModalCloseButton handleCloseModal={handleCloseModal} />
+                                    <ModalTitle title={editmode ? '표준동영상 상세' : '표준동영상 등록'}/>
                                     <div className="">
                                         <form onSubmit={onSubmit}>
                                             {videoTypes ? (
@@ -424,22 +424,20 @@ const ComponentsStandardVideoList = () => {
                                                 <p>Loading...</p>
                                             )}
 
-                                            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                <label className="w-24 shrink-0" htmlFor="dateExport">
-                                                    발행일
-                                                </label>
-                                                <DatePicker
-                                                    value={formData.publishedDate || new Date().toISOString()}
-                                                    dateFormat="Y-m"
-                                                    onChange={(selectedDates) => {
-                                                        const selectedDate = selectedDates[0] || new Date();
-                                                        setFormData((prev) => ({
-                                                            ...prev,
-                                                            publishedDate: selectedDate.toISOString(),
-                                                        }));
-                                                    }}
-                                                />
-                                            </div>
+                                            <FormField.DatePicker
+                                                label="발행일"
+                                                value={formData.publishedDate || new Date().toISOString()}
+                                                onChange={(value: string) => {
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        publishedDate: value,
+                                                    }));
+                                                    setValue('publishedDate', value);
+                                                }}
+                                                format="Y-m"
+                                                required
+                                            />
+
                                             <FormField.Input
                                                 label="제목"
                                                 id="title"
@@ -469,7 +467,7 @@ const ComponentsStandardVideoList = () => {
                                                 required
                                             />
                                             <FormField.Input
-                                                label="youtube URL"
+                                                label="유튜브 주소"
                                                 id="url"
                                                 value={formData.url}
                                                 onChange={(e) => {
@@ -482,8 +480,8 @@ const ComponentsStandardVideoList = () => {
                                             />
 
                                             <div className="mt-4 flex justify-end gap-2">
-                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                                 <ListFormButton type="button" onClick={() => setModalOpen(false)} />
+                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                             </div>
                                         </form>
                                     </div>
