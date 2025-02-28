@@ -55,12 +55,7 @@ const UserDataTab = () => {
                 <label className="mb-2 block text-sm font-semibold">다운로드 항목 선택</label>
                 <div className="flex items-center space-x-4">
                     <label className="flex items-center">
-                        <input
-                            type="checkbox"
-                            checked={downloadOptions.compInfo}
-                            onChange={(e) => setDownloadOptions({ ...downloadOptions, compInfo: e.target.checked })}
-                            className="form-checkbox"
-                        />
+                        <input type="checkbox" checked={downloadOptions.compInfo} onChange={(e) => setDownloadOptions({ ...downloadOptions, compInfo: e.target.checked })} className="form-checkbox" />
                         <span className="ml-2">기업정보</span>
                     </label>
                     <label className="flex items-center">
@@ -74,11 +69,11 @@ const UserDataTab = () => {
                     </label>
                 </div>
             </div>
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="tta-btn tta-btn--md tta-btn-secondary">
                 다운로드
             </button>
         </form>
     );
 };
 
-export default UserDataTab; 
+export default UserDataTab;

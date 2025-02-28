@@ -12,6 +12,7 @@ import DatePicker from '@/components/common/datepicker/date-picker';
 import { DownloadSurveyResponseRequest } from '@/types/advisorySystem/parameters';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { FIXED_COLORS } from '@/components/common/color/color';
+import IconX from '@/components/icon/icon-x';
 
 const defaultFilters = {
     title: '',
@@ -180,7 +181,7 @@ const SurveyDataTab = () => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center">
-                    <button type="button" className="btn btn-sm btn-primary" onClick={() => handleSurveySelect(row)}>
+                    <button type="button" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleSurveySelect(row)}>
                         선택
                     </button>
                 </div>
@@ -247,7 +248,7 @@ const SurveyDataTab = () => {
                         <label className="mb-1 w-full font-medium md:mb-0 md:w-44">설문 제목</label>
                         <div className="flex w-full gap-4 rounded border-gray-300 bg-gray-100 md:w-1/2">
                             <input type="text" className="form-input flex-1" value={selectedSurveyTitle} readOnly placeholder="설문을 선택해주세요" />
-                            <button type="button" className="btn btn-primary" onClick={() => setShowSurveyModal(true)}>
+                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setShowSurveyModal(true)}>
                                 찾기
                             </button>
                         </div>
@@ -257,19 +258,19 @@ const SurveyDataTab = () => {
                         <label className="mb-1 w-full font-medium md:mb-0 md:w-44">설문응답 기간 선택</label>
                         <div className="flex flex-col gap-4">
                             <div className="flex gap-2">
-                                <button type="button" className="btn btn-outline-primary px-2 py-1" onClick={() => handlePeriodClick(7)}>
+                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handlePeriodClick(7)}>
                                     1주일
                                 </button>
-                                <button type="button" className="btn btn-outline-primary px-2 py-1" onClick={() => handlePeriodClick(30)}>
+                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handlePeriodClick(30)}>
                                     1개월
                                 </button>
-                                <button type="button" className="btn btn-outline-primary px-2 py-1" onClick={() => handlePeriodClick(90)}>
+                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handlePeriodClick(90)}>
                                     3개월
                                 </button>
-                                <button type="button" className="btn btn-outline-primary px-2 py-1" onClick={() => handlePeriodClick(180)}>
+                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handlePeriodClick(180)}>
                                     6개월
                                 </button>
-                                <button type="button" className="btn btn-outline-primary px-2 py-1" onClick={() => handlePeriodClick(365)}>
+                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handlePeriodClick(365)}>
                                     1년
                                 </button>
                             </div>
@@ -303,7 +304,7 @@ const SurveyDataTab = () => {
                         </div>
                     </div>
                     <div className="mb-4 mt-6 flex items-center justify-center gap-2">
-                        <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleDownloadSurveyResponse}>
+                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={handleDownloadSurveyResponse}>
                             엑셀로 다운로드
                         </button>
                     </div>
@@ -342,23 +343,30 @@ const SurveyDataTab = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel className="panel w-full max-w-screen-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <div className="">
-                                        <div className="mb-5">
-                                            <h5 className="mb-5 text-2xl font-semibold">설문 검색</h5>
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                    <div className="flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowSurveyModal(false)}
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                    </div>
+                                    <div className="px-4 pt-4">
+                                        <h5 className="mb-5 text-2xl font-semibold">설문 검색</h5>
 
-                                            <div className="flex items-center justify-between">
-                                                <div className="mb-4 w-full">
-                                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                                                        <TextFilter
-                                                            label="설문 제목"
-                                                            value={filters.title}
-                                                            onChange={(value) => setFilters({ ...filters, title: value })}
-                                                            placeholder="설문 제목 검색어 입력"
-                                                            onKeyPress={handleKeyPress}
-                                                        />
-                                                    </SearchFilter>
-                                                </div>
+                                        <div className="flex items-center justify-between">
+                                            <div className="w-full">
+                                                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                                                    <TextFilter
+                                                        label="설문 제목"
+                                                        value={filters.title}
+                                                        onChange={(value) => setFilters({ ...filters, title: value })}
+                                                        placeholder="설문 제목 검색어 입력"
+                                                        onKeyPress={handleKeyPress}
+                                                    />
+                                                </SearchFilter>
                                             </div>
                                         </div>
 
