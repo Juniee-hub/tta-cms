@@ -145,21 +145,11 @@ const ConsultDataTab = () => {
                 <label className="mb-2 block text-sm font-semibold">다운로드 항목 선택</label>
                 <div className="flex items-center space-x-4">
                     <label className="flex items-center">
-                        <input
-                            type="checkbox"
-                            checked={downloadOptions.cnsutApp}
-                            onChange={(e) => setDownloadOptions({ ...downloadOptions, cnsutApp: e.target.checked })}
-                            className="form-checkbox"
-                        />
+                        <input type="checkbox" checked={downloadOptions.cnsutApp} onChange={(e) => setDownloadOptions({ ...downloadOptions, cnsutApp: e.target.checked })} className="form-checkbox" />
                         <span className="ml-2">자문신청</span>
                     </label>
                     <label className="flex items-center">
-                        <input
-                            type="checkbox"
-                            checked={downloadOptions.compRslt}
-                            onChange={(e) => setDownloadOptions({ ...downloadOptions, compRslt: e.target.checked })}
-                            className="form-checkbox"
-                        />
+                        <input type="checkbox" checked={downloadOptions.compRslt} onChange={(e) => setDownloadOptions({ ...downloadOptions, compRslt: e.target.checked })} className="form-checkbox" />
                         <span className="ml-2">기업결과</span>
                     </label>
                     <label className="flex items-center">
@@ -173,24 +163,21 @@ const ConsultDataTab = () => {
                     </label>
                 </div>
             </div>
-            
-            <button type="submit" className="btn btn-primary">
+
+            <button type="submit" className="tta-btn tta-btn--md tta-btn-secondary">
                 다운로드
             </button>
-
-
 
             <div className="mt-10">
                 <label className="mb-2 block text-xl font-semibold">통계 조회</label>
             </div>
-            
+
             {/* {cnsutsStatistics.length > 0 && (
                 <ConsultChart data={cnsutsStatistics} />
             )} */}
             <ConsultChart data={cnsutsStatistics} />
-
         </form>
     );
 };
 
-export default ConsultDataTab; 
+export default ConsultDataTab;
