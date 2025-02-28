@@ -30,6 +30,7 @@ import { useRouter } from 'next/navigation';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 
 interface DetailFormData extends UtilizationmapDetailResponse {
     masterId: number;
@@ -471,13 +472,13 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         {
             accessor: 'rowNum',
             title: '순번',
-            width: 120,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'version',
             title: '버전',
-            width: 120,
+            width: 100,
             textAlign: 'center',
             render: ({ version }) => `${version}`,
         },
@@ -485,7 +486,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
             textAlign: 'left',
-            width: 400,
+            // width: 400,
             render: (row: any) => (
                 <div
                     className="cursor-pointer whitespace-normal break-words text-primary hover:text-blue-600"
@@ -501,28 +502,28 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         {
             accessor: 'publishedDate',
             title: '발행일',
-            width: 120,
+            width: 150,
             textAlign: 'center',
-            render: ({ publishedDate }) => <div className="text-center">{new Date(publishedDate).toISOString().split('T')[0]}</div>,
+            render: ({ publishedDate }) => <div className="text-center">{publishedDate.split('T')[0]}</div>,
         },
         {
             accessor: 'writer',
             title: '저자',
-            width: 120,
+            // width: 120,
             textAlign: 'center',
             render: ({ writer }) => <div className="text-center">{writer}</div>,
         },
         {
             accessor: 'downloadCount',
             title: '다운수',
-            width: 120,
+            width: 150,
             textAlign: 'center',
             render: ({ downloadCount }) => <div className="text-center">{downloadCount}</div>,
         },
         {
             accessor: 'pdf',
             title: 'PDF보기',
-            width: 120,
+            width: 150,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center">
@@ -537,7 +538,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         {
             accessor: 'file',
             title: '파일',
-            width: 120,
+            width: 150,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex cursor-pointer justify-center">
@@ -573,6 +574,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
+
                 <RegisterButton onClick={handleRegisterClickDetail} />
 
                 <DataTableWrapper data={utilizationmapsDetails} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
@@ -660,26 +662,21 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setShowDialogDetail(false);
-                                                    handleResetForm();
-                                                }}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div>
-                                        <div className="mb-6 text-heading-md font-bold">{isEditDetail ? '활용맵 하위 컨텐츠 상세' : '활용맵 하위 컨텐츠 등록'}</div>
+
+                                        <ModalCloseButton handleCloseModal={() =>  {
+                                            setShowDialogDetail(false);
+                                            handleResetForm();
+                                        }} />
+
+                                        <ModalTitle title={isEditDetail ? '활용맵 하위 컨텐츠 상세' : '활용맵 하위 컨텐츠 등록'} />
+
                                         <div className="p-5 sm:p-8">
                                             <form onSubmit={onSubmit}>
                                                 <FormField.Input label="Ver." id="version" value={utilizationmapsData.version} required readOnly />
                                                 <FormField.Input
                                                     label="발행일"
                                                     id="publishedDate"
-                                                    value={utilizationmapsData.publishedDate ? new Date(utilizationmapsData.publishedDate).toISOString().split('T')[0] : ''}
+                                                    value={utilizationmapsData.publishedDate ? utilizationmapsData.publishedDate.split('T')[0] : ''}
                                                     required
                                                     readOnly
                                                 />
@@ -791,9 +788,15 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                                 </div>
 
                                                 <div className="mt-4 flex justify-end gap-2">
-                                                    {isEditDetail ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
-                                                    <ListFormButton type="button" onClick={() => setShowDialogDetail(false)} text={isEditDetail ? '목록' : '취소'} />
+                                                    <ListFormButton type="button" 
+                                                        onClick={() =>  {
+                                                            setShowDialogDetail(false);
+                                                            handleResetForm();
+                                                        }}
+                                                        text={isEditDetail ? '목록' : '취소'}
+                                                    />
                                                     <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} />
+                                                    {isEditDetail ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                                 </div>
                                             </form>
                                         </div>
