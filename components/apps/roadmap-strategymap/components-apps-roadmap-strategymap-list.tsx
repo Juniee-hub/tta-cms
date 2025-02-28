@@ -531,7 +531,7 @@ const RoadmapStrategyMapList = () => {
                                                     value={formData.version} 
                                                     required 
                                                     readOnly 
-                                                    minWidth="min-w-[7.00rem]"
+                                                    minWidth="min-w-[7rem]"
                                                 />
 
                                                 <div className="mb-4 flex flex-col items-center gap-4 sm:flex-row">
