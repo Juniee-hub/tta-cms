@@ -34,6 +34,23 @@ const UpdateFormButton = ({ onClick, text = '수정', type = 'submit', disabled 
     );
 };
 
+// 2순위버튼
+interface SecondaryFormButtonProps {
+    onClick?: () => void;
+    text?: string;
+    type?: 'button' | 'submit';
+    disabled?: boolean;
+    className?: string;
+}
+
+const SecondaryFormButton = ({ onClick, text = '미리보기', type = 'submit', disabled = false, className = 'tta-btn tta-btn--md tta-btn-secondary' }: SecondaryFormButtonProps) => {
+    return (
+        <button type={type} onClick={onClick} className={className} disabled={disabled}>
+            <span>{text}</span>
+        </button>
+    );
+};
+
 // 삭제
 interface DeleteFormButtonProps {
     onClick?: () => void;
@@ -97,4 +114,4 @@ const PreviewButton = ({ text, onClick, className = 'tta-btn tta-btn--md tta-btn
     );
 };
 
-export { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton, PreviouslyButton, PreviewButton };
+export { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton, PreviouslyButton, PreviewButton, SecondaryFormButton };

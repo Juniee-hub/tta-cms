@@ -43,6 +43,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
         setActiveMenuName(currentLabel);
     };
     const [filteredMenuData, setFilteredMenuData] = useState<any[]>([]);
+    console.log(filteredMenuData);
 
     const fetchMenuData = async () => {
         try {
@@ -261,7 +262,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                 updateBreadcrumbs(item.label);
                                             }}
                                             className={`nav-link group flex w-full items-center justify-between ${
-                                                submenuOpen[item.label] && isMenuActive(item) ? '!bg-blue-light font-semibold text-blue-300' : 'text-white hover:!bg-gray-50/50'
+                                                submenuOpen[item.label] && isMenuActive(item) ? '!bg-blue-light font-semibold text-blue-300' : 'text-white hover:!bg-[#1C589C]'
                                             }`}
                                         >
                                             <span className={`${submenuOpen[item.label] && isMenuActive(item) ? 'text-blue-300' : 'text-white'}`}>{item.label}</span>
@@ -338,7 +339,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                                                               toggleSub2Menu(subsubitem.label);
                                                                                               updateBreadcrumbs(subsubitem.label, [item.label, subitem.label]);
                                                                                           }}
-                                                                                          className={`nav-link group flex w-full items-center justify-between rounded-md ${
+                                                                                          className={`nav-link group flex w-full items-center rounded-md ${
                                                                                               sub2SubmenuOpen[subsubitem.label] && isSubSubmenuActive(subsubitem)
                                                                                                   ? '!bg-blue-light font-semibold text-blue-300'
                                                                                                   : 'text-white hover:!bg-gray-50/50'
@@ -352,13 +353,13 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                                                               {subsubitem.label}
                                                                                           </span>
                                                                                           <IconCaretDown
-                                                                                              className={`h-3.5 w-3.5 transition-transform duration-300 ${
+                                                                                              className={`ml-2 h-3.5 w-3.5 transition-transform duration-300 ${
                                                                                                   sub2SubmenuOpen[subsubitem.label] ? 'rotate-180' : '-rotate-90'
                                                                                               }`}
                                                                                           />
                                                                                       </button>
                                                                                       <AnimateHeight duration={300} height={sub2SubmenuOpen[subsubitem.label] ? 'auto' : 0}>
-                                                                                          <ul className="mt-1 flex flex-col gap-1 border-l border-gray-300 pl-4 dark:border-gray-700">
+                                                                                          <ul className="mt-1 flex flex-col gap-1 border-l border-gray-300 pl-4 dark:border-gray-700 !bg-[#ffffff]/10">
                                                                                               {subsubitem.sub2Submenu?.map((sub2item, sub2Index) => (
                                                                                                   <li key={sub2Index}>
                                                                                                       {sub2item.sub3Submenu ? (
@@ -429,7 +430,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                                                                                       : 'text-white hover:!bg-gray-50/50'
                                                                                                               }`}
                                                                                                           >
-                                                                                                              {sub2item.label}
+                                                                                                              123{sub2item.label}
                                                                                                           </Link>
                                                                                                       )}
                                                                                                   </li>
