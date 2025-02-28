@@ -244,8 +244,8 @@ const SurveyDataTab = () => {
             <div>
                 <form className="py-4">
                     <h1 className="mb-4 text-2xl font-bold">설문결과 관리</h1>
-                    <div className="mb-4 flex flex-col md:flex-row md:items-center">
-                        <label className="mb-1 w-full font-medium md:mb-0 md:w-44">설문 제목</label>
+                    <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center">
+                        <label className="mb-1 w-full font-medium md:mb-0 md:w-[6.25rem]">설문 제목</label>
                         <div className="flex w-full gap-4 rounded border-gray-300 bg-gray-100 md:w-1/2">
                             <input type="text" className="form-input flex-1" value={selectedSurveyTitle} readOnly placeholder="설문을 선택해주세요" />
                             <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setShowSurveyModal(true)}>
@@ -254,8 +254,8 @@ const SurveyDataTab = () => {
                         </div>
                     </div>
 
-                    <div className="mb-4 flex flex-col md:flex-row md:items-center">
-                        <label className="mb-1 w-full font-medium md:mb-0 md:w-44">설문응답 기간 선택</label>
+                    <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center">
+                        <label className="mb-1 w-full font-medium md:mb-0 md:w-[6.25rem]">설문응답 기간 선택</label>
                         <div className="flex flex-col gap-4">
                             <div className="flex gap-2">
                                 <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handlePeriodClick(7)}>

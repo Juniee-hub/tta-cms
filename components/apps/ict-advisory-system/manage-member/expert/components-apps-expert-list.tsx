@@ -21,6 +21,7 @@ import {
 import { Experts, GetAllMainCateResponse, GetExpertAppResponse } from '@/types/advisorySystem/types';
 import { DEXT5Editor } from 'dext5editor-react';
 import DataTableWrapper from '@/components/common/datatable/data-table';
+import { FormField } from '@/components/common/form/FormField';
 
 const defaultFilters = {
     name: '',
@@ -283,11 +284,10 @@ const ExpertListTable = () => {
 
         try {
             const response = await postUpdateExpertStatus(reqDTO);
-            setExpertApp(prev => ({
+            setExpertApp((prev) => ({
                 ...prev,
-                statusCd: status
+                statusCd: status,
             }));
-            
         } catch (error) {
             console.error('Error:', error);
         }
@@ -608,14 +608,8 @@ const ExpertListTable = () => {
                                 다운로드
                             </button>
                         </div>
-                        
-                        <DataTableWrapper
-                            columns={columns}
-                            data={experts}
-                            totalRecords={totalRecords}
-                            pageSize={pageSize}
-                            page={page}
-                        />
+
+                        <DataTableWrapper columns={columns} data={experts} totalRecords={totalRecords} pageSize={pageSize} page={page} />
 
                         <Transition appear show={modal} as={Fragment}>
                             <Dialog as="div" open={modal} onClose={() => setModal(false)}>
@@ -642,7 +636,7 @@ const ExpertListTable = () => {
                                             leaveTo="opacity-0 scale-95"
                                         >
                                             <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                                <div className="flex items-center justify-center py-5 dark:bg-[#121c2c]">
+                                                <div className="mb-4 flex items-center justify-center dark:bg-[#121c2c]">
                                                     <h1 className="text-center text-xl font-bold">관리자 이관 내역</h1>
                                                 </div>
                                                 <>
@@ -691,10 +685,10 @@ const ExpertListTable = () => {
                                                         />
                                                     </div>
                                                 </>
-                                                <div className="my-4 flex items-center justify-end gap-2">
+                                                <div className="mt-4 flex items-center justify-end gap-2">
                                                     <button
                                                         type="button"
-                                                        className="btn btn-outline-dark gap-2"
+                                                        className="tta-btn tta-btn--md tta-btn-tertiary"
                                                         onClick={() => {
                                                             setModal(false);
                                                             handleInitExpert();
@@ -866,12 +860,12 @@ const ExpertListTable = () => {
                                 </div>
                             </div>
                             <div className="mb-4 mt-4 flex items-center justify-end gap-2">
-                                {expertApp.statusCd === 295 && (    
+                                {expertApp.statusCd === 295 && (
                                     <>
-                                        <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => handleUpdateExpertStatus(expertApp.expertId, 296, ' ')}>
+                                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleUpdateExpertStatus(expertApp.expertId, 296, ' ')}>
                                             승인
                                         </button>
-                                        <button type="button" className="btn btn-danger text-nowrap text-white" onClick={() => setModal2(true)}>
+                                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => setModal2(true)}>
                                             반려
                                         </button>
                                     </>
@@ -920,17 +914,15 @@ const ExpertListTable = () => {
 
                                 <div className="mt-3 space-y-3 md:mt-4 md:space-y-4">
                                     <div className="flex flex-col md:flex-row md:items-center">
-                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">
-                                            추가정보
-                                        </label>
+                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-28">추가정보</label>
                                         <div className="w-full md:flex-1">
                                             <DEXT5Editor
                                                 id="content"
                                                 initData={expertApp?.additionalInfo}
-                                            config={{
-                                                HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
-                                                ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
-                                            }}
+                                                config={{
+                                                    HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
+                                                    ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
+                                                }}
                                             />
                                             {errorsCustom.content && <p className="text-sm text-red-500">{errorsCustom.content}</p>}
                                         </div>
@@ -938,45 +930,33 @@ const ExpertListTable = () => {
                                 </div>
 
                                 <div className="mt-3 space-y-3 md:mt-4 md:space-y-4">
-                                    <div className="flex flex-col md:flex-row md:items-center">
-                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">
-                                            우수전문가 <span className="text-red-500">*</span>
-                                        </label>
-                                        <div className="w-full md:flex-1">
-                                            <input
-                                                type="text"
-                                                className={`form-input w-full rounded ${errorsCustom.recognizedExpert ? 'border-red-500' : ''}`}
-                                                value={expertsAdditionalInfo.recognizedExpert || ''}
-                                                onChange={(e) => {
-                                                    setExpertsAdditionalInfo((prev) => ({ ...prev, recognizedExpert: e.target.value }));
-                                                    setErrorsCustom((prev) => ({ ...prev, recognizedExpert: '' }));
-                                                }}
-                                            />
-                                            {errorsCustom.recognizedExpert && <p className="mt-1 self-start text-sm text-red-500">{errorsCustom.recognizedExpert}</p>}
-                                        </div>
-                                    </div>
+                                    <FormField.Input
+                                        label="우수전문가"
+                                        value={expertsAdditionalInfo.recognizedExpert || ''}
+                                        onChange={(e) => {
+                                            setExpertsAdditionalInfo((prev) => ({ ...prev, recognizedExpert: e.target.value }));
+                                            setErrorsCustom((prev) => ({ ...prev, recognizedExpert: '' }));
+                                        }}
+                                        required
+                                        maxLength={100}
+                                        placeholder="설문항목 입력"
+                                    />
 
-                                    <div className="flex flex-col md:flex-row md:items-center">
-                                        <label className="mb-1 w-full font-medium md:mb-0 md:w-32">
-                                            기타 <span className="text-red-500">*</span>
-                                        </label>
-                                        <div className="w-full md:flex-1">
-                                            <input
-                                                type="text"
-                                                className={`form-input w-full rounded ${errorsCustom.others ? 'border-red-500' : ''}`}
-                                                value={expertsAdditionalInfo.others || ''}
-                                                onChange={(e) => {
-                                                    setExpertsAdditionalInfo((prev) => ({ ...prev, others: e.target.value }));
-                                                    setErrorsCustom((prev) => ({ ...prev, others: '' }));
-                                                }}
-                                            />
-                                            {errorsCustom.others && <p className="mt-1 self-start text-sm text-red-500">{errorsCustom.others}</p>}
-                                        </div>
-                                    </div>
+                                    <FormField.Input
+                                        label="기타"
+                                        value={expertsAdditionalInfo.others || ''}
+                                        onChange={(e) => {
+                                            setExpertsAdditionalInfo((prev) => ({ ...prev, others: e.target.value }));
+                                            setErrorsCustom((prev) => ({ ...prev, others: '' }));
+                                        }}
+                                        required
+                                        maxLength={100}
+                                        placeholder="설문항목 입력"
+                                    />
                                 </div>
                             </div>
                             <div className="mb-4 mt-4 flex items-center justify-end gap-2">
-                                <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleSave}>
+                                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleSave}>
                                     저장
                                 </button>
 
@@ -1027,7 +1007,7 @@ const ExpertListTable = () => {
                                                 <div className="mt-4 flex justify-center sm:mt-6">
                                                     <button
                                                         type="button"
-                                                        className="btn btn-success px-6 py-2 text-white"
+                                                        className="tta-btn tta-btn--md tta-btn-primary"
                                                         onClick={() => {
                                                             handleUpdateExpertStatus(expertApp.expertId, 297, rejectReason);
                                                             setModal2(false);

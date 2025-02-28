@@ -1020,8 +1020,8 @@ const ConsultScheduleListTable = () => {
                                                     required
                                                     maxLength={500}
                                                 />
-                                                <div className="mb-4 items-start justify-between gap-6 sm:flex">
-                                                    <label htmlFor="date" className="w-28 shrink-0 pt-2">
+                                                <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                                                    <label htmlFor="date" className="w-[6.25rem] shrink-0 pt-2">
                                                         자문일정 <span className="text-red-500">*</span>
                                                     </label>
                                                     <div className="flex grow flex-col">
@@ -1039,8 +1039,8 @@ const ConsultScheduleListTable = () => {
                                                         {isSubmitted && errorsCustom.stdScheduleStart && <p className="text-sm text-red-500">{errorsCustom.stdScheduleStart}</p>}
                                                     </div>
                                                 </div>
-                                                <div className="mb-4 items-center justify-start gap-6 sm:flex">
-                                                    <label htmlFor="date" className="w-28 shrink-0 pt-2">
+                                                <div className="mb-4 items-center justify-start gap-4 sm:flex">
+                                                    <label htmlFor="date" className="w-[6.25rem] shrink-0 pt-2">
                                                         자문시간 <span className="text-red-500">*</span>
                                                     </label>
                                                     {/* Start Time */}
