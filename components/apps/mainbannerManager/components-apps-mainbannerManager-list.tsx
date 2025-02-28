@@ -428,7 +428,7 @@ const MainBannerListTable = () => {
         {
             accessor: 'url',
             title: '링크',
-            width: 150,
+            width: 200,
             textAlign: 'center',
             render: (record) => (
                 <a href={record.url as string} target="_blank" rel="noopener noreferrer">
@@ -440,7 +440,7 @@ const MainBannerListTable = () => {
             accessor: 'bannerContents',
             title: '텍스트',
             textAlign: 'center',
-            width: 350,
+            // width: 350,
             render: (row) => {
                 const sortedContents = row.bannerContents.sort((a, b) => a.contentOrder - b.contentOrder).map((content) => content.contentName);
 
@@ -462,15 +462,15 @@ const MainBannerListTable = () => {
         },
         {
             accessor: 'imageUrl',
-            width: 200,
+            // width: 200,
             title: '이미지',
             textAlign: 'center',
             render: ({ imageUrl, title }: Banner) => {
                 const base64Image = useBase64Image(imageUrl);
 
                 return (
-                    <div className="relative mx-auto h-32 w-52">
-                        {base64Image ? <Image src={base64Image} alt={title} fill className="object-scale-down" sizes="(max-width: 768px) 100vw, 200px" /> : <p>Loading...</p>}
+                    <div className="relative mx-auto flex h-32 w-52 items-center justify-center">
+                        {base64Image ? <Image src={base64Image} alt={title} fill className="object-scale-down" sizes="(max-width: 180px)" /> : <p>Loading...</p>}
                     </div>
                 );
             },

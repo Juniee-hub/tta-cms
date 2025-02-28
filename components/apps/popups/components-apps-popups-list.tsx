@@ -361,7 +361,7 @@ const PopUpsListTable = () => {
         {
             accessor: 'title',
             title: '타이틀',
-            width: 300,
+            // width: 300,
             // hidden: hideCols.includes('title'),
             textAlign: 'center',
             render: (record: PopupInfo) => <div className="whitespace-normal break-words text-left">{record.title}</div>,
