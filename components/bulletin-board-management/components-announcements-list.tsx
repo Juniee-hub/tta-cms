@@ -284,7 +284,7 @@ const ComponentsAnnouncementsList = () => {
             textAlign: 'center',
             render: (row: NoticeSiteShow) => (
                 <div className="flex justify-center">
-                    <UpdateFormButton text="상세" className="btn btn-success" onClick={() => handleTitleClick(row.showFlagId)} />
+                    <UpdateFormButton text="상세" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleTitleClick(row.showFlagId)} />
                 </div>
             ),
         },
@@ -339,7 +339,8 @@ const ComponentsAnnouncementsList = () => {
                                                         표출여부
                                                     </label>
                                                     <div className="flex gap-4">
-                                                        <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
+                                                        <label className="tta-radio">
+                                                            표출함
                                                             <input
                                                                 type="radio"
                                                                 className="form-radio"
@@ -353,9 +354,10 @@ const ComponentsAnnouncementsList = () => {
                                                                     });
                                                                 }}
                                                             />
-                                                            <span className="ltr:pl-2 rtl:pr-2">표출함</span>
+                                                            <span className="tta-radio--checkmark"></span>
                                                         </label>
-                                                        <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
+                                                        <label className="tta-radio">
+                                                            표출안함
                                                             <input
                                                                 type="radio"
                                                                 className="form-radio"
@@ -369,7 +371,7 @@ const ComponentsAnnouncementsList = () => {
                                                                     });
                                                                 }}
                                                             />
-                                                            <span className="ltr:pl-2 rtl:pr-2">표출안함</span>
+                                                            <span className="tta-radio--checkmark"></span>
                                                         </label>
                                                     </div>
                                                 </div>
