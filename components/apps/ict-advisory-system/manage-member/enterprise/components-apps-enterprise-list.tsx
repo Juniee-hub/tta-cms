@@ -463,15 +463,8 @@ const EnterpriseListTable = () => {
                                 다운로드
                             </button>
                         </div>
-                        
-                        <DataTableWrapper
-                            columns={columns}
-                            data={comps}
-                            totalRecords={totalRecords}
-                            pageSize={pageSize}
-                            page={page}
-                            onPageChange={setPage}
-                        />
+
+                        <DataTableWrapper columns={columns} data={comps} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 
                         <div className="mt-6 overflow-x-auto">
                             <h1 className="px-0 py-8 text-lg font-bold">지역별 통계</h1>
@@ -521,8 +514,8 @@ const EnterpriseListTable = () => {
                                             leaveFrom="opacity-100 scale-100"
                                             leaveTo="opacity-0 scale-95"
                                         >
-                                            <Dialog.Panel as="div" className="panel my-5 w-full max-w-screen-xl overflow-hidden rounded-lg border-0 p-0 px-10 text-black dark:text-white-dark">
-                                                <div className="flex items-center justify-center py-5 dark:bg-[#121c2c]">
+                                            <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                                <div className="mb-4 flex items-center justify-center dark:bg-[#121c2c]">
                                                     <h1 className="text-center text-xl font-bold">이력관리</h1>
                                                 </div>
                                                 <>
@@ -596,7 +589,7 @@ const EnterpriseListTable = () => {
                                                         />
                                                     </div>
                                                 </>
-                                                <div className="my-4 flex items-center justify-end gap-2">
+                                                <div className="mt-4 flex items-center justify-end gap-2">
                                                     <button
                                                         type="button"
                                                         className="tta-btn tta-btn--md tta-btn-tertiary"

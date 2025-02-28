@@ -664,8 +664,8 @@ const ServeyManagerListTable = () => {
                                             {isEdit ? (
                                                 <>
                                                     <div className="flex flex-col gap-10 md:flex-row md:items-start">
-                                                        <div className="flex w-64 gap-6">
-                                                            <div className="flex w-28 shrink-0 items-center font-medium">문장형식</div>
+                                                        <div className="flex w-64 gap-4">
+                                                            <div className="flex w-[6.25rem] shrink-0 items-center font-medium">문장형식</div>
                                                             <select className="form-select w-40" value={updateSurveyItemRequest?.respType} disabled={isEdit}>
                                                                 {Object.entries(respTypeList).map(([key, value]) => (
                                                                     <option key={key} value={key}>
@@ -675,8 +675,8 @@ const ServeyManagerListTable = () => {
                                                             </select>
                                                         </div>
 
-                                                        <div className="flex w-64">
-                                                            <div className="flex w-28 items-center font-medium">보기개수</div>
+                                                        <div className="flex w-64 gap-4">
+                                                            <div className="flex w-[6.25rem] items-center font-medium">보기개수</div>
                                                             <select
                                                                 className="form-select w-40"
                                                                 value={updateSurveyItemRequest?.surveyItemOptionList.length}
@@ -781,8 +781,8 @@ const ServeyManagerListTable = () => {
                                                     {updateSurveyItemRequest?.respType === 805 && (
                                                         <>
                                                             <div className="mt-4 w-full">
-                                                                <div className="flex w-full gap-5">
-                                                                    <div className="mt-1 w-28 shrink-0 font-medium">보기(선다형)</div>
+                                                                <div className="flex w-full gap-4">
+                                                                    <div className="mt-1 w-[6.25em] shrink-0 font-medium">보기(선다형)</div>
                                                                     <div className="flex w-full flex-col gap-4">
                                                                         {updateSurveyItemRequest?.surveyItemOptionList.map((item, index) => (
                                                                             <div className="flex flex-col gap-2">
@@ -864,8 +864,8 @@ const ServeyManagerListTable = () => {
                                             ) : (
                                                 <>
                                                     <div className="flex flex-col gap-10 md:flex-row md:items-start">
-                                                        <div className="flex w-64 gap-6">
-                                                            <div className="flex w-28 shrink-0 items-center font-medium">문장형식</div>
+                                                        <div className="flex w-64 gap-4">
+                                                            <div className="flex w-[6.25rem] shrink-0 items-center font-medium">문장형식</div>
                                                             <select
                                                                 className="form-select w-40"
                                                                 value={createSurveyItemRequest?.respType}
@@ -887,8 +887,8 @@ const ServeyManagerListTable = () => {
                                                             </select>
                                                         </div>
 
-                                                        <div className="flex w-64">
-                                                            <div className="flex w-28 items-center font-medium">보기개수</div>
+                                                        <div className="flex w-64 gap-4">
+                                                            <div className="flex w-[6.25rem] items-center font-medium">보기개수</div>
                                                             <select
                                                                 className="form-select w-40"
                                                                 value={createSurveyItemRequest?.surveyItemOptionList.length}
@@ -992,8 +992,8 @@ const ServeyManagerListTable = () => {
                                                     {createSurveyItemRequest?.respType === 805 && (
                                                         <>
                                                             <div className="mt-4 w-full">
-                                                                <div className="flex w-full gap-5">
-                                                                    <div className="mt-1 w-28 shrink-0 font-medium">보기(선다형)</div>
+                                                                <div className="flex w-full gap-4">
+                                                                    <div className="mt-1 w-[6.25rem] shrink-0 font-medium">보기(선다형)</div>
                                                                     <div className="flex w-full flex-col gap-4">
                                                                         {createSurveyItemRequest?.surveyItemOptionList.map((item, index) => (
                                                                             <div className="flex flex-col gap-2">
@@ -1164,8 +1164,8 @@ const ServeyManagerListTable = () => {
                                                         // required
                                                         maxLength={100}
                                                     />
-                                                    <div className="mb-4 items-center justify-start gap-6 sm:flex">
-                                                        <label htmlFor="date" className="w-28 shrink-0">
+                                                    <div className="mb-4 items-center justify-start gap-4 sm:flex">
+                                                        <label htmlFor="date" className="w-[6.25rem] shrink-0">
                                                             생성일
                                                         </label>
                                                         <div className="flex gap-2">
@@ -1256,8 +1256,8 @@ const ServeyManagerListTable = () => {
                                                         }}
                                                     />
                                                     {!isEdit && (
-                                                        <div className="mb-4 gap-6 sm:flex">
-                                                            <label htmlFor="active" className="w-28 shrink-0">
+                                                        <div className="mb-4 gap-4 sm:flex">
+                                                            <label htmlFor="active" className="w-[6.25rem] shrink-0">
                                                                 기존데이터 복사
                                                             </label>
                                                             <div className="flex w-full flex-wrap gap-4">

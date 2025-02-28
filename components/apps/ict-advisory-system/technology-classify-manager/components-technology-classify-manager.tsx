@@ -722,8 +722,8 @@ const TechnologyClassifyManagerListTable = () => {
                                                         maxLength={100}
                                                     />
 
-                                                    <div className="mb-4 items-center justify-start gap-5 sm:flex md:gap-10">
-                                                        <label htmlFor="date" className="w-24 shrink-0">
+                                                    <div className="mb-4 items-center justify-start gap-4 sm:flex">
+                                                        <label htmlFor="date" className="w-[6.25rem] shrink-0">
                                                             생성일
                                                         </label>
                                                         <div className="flex gap-2">
@@ -831,8 +831,8 @@ const TechnologyClassifyManagerListTable = () => {
                                                         }}
                                                     />
                                                     {!isEdit && (
-                                                        <div className="mb-4 gap-5 sm:flex md:gap-6">
-                                                            <label htmlFor="active" className="w-28 shrink-0">
+                                                        <div className="mb-4 gap-4 sm:flex">
+                                                            <label htmlFor="active" className="w-[6.25rem] shrink-0">
                                                                 기존데이터 복사
                                                             </label>
                                                             <div className="flex w-full flex-wrap gap-4">

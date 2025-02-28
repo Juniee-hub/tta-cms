@@ -411,7 +411,12 @@ const CompanyListTable = () => {
                                                                     ].map(({ label, value }, index) => (
                                                                         <div key={index} className="flex">
                                                                             <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
-                                                                            <div className="flex-1 p-2">{value}</div>
+                                                                            <div
+                                                                                className="flex-1 whitespace-pre-line break-words p-2"
+                                                                                style={{ wordBreak: 'break-word', overflowWrap: 'break-word', whiteSpace: 'normal' }}
+                                                                            >
+                                                                                {value}
+                                                                            </div>
                                                                         </div>
                                                                     ))}
                                                                 </div>
@@ -439,7 +444,12 @@ const CompanyListTable = () => {
                                                                     ].map(({ label, value }, index) => (
                                                                         <div key={index} className="flex">
                                                                             <div className="w-72 bg-gray-100 p-2 font-medium">{label}</div>
-                                                                            <div className="flex-1 p-2">{value}</div>
+                                                                            <div
+                                                                                className="flex-1 whitespace-pre-line break-words p-2"
+                                                                                style={{ wordBreak: 'break-word', overflowWrap: 'break-word', whiteSpace: 'normal' }}
+                                                                            >
+                                                                                {value}
+                                                                            </div>
                                                                         </div>
                                                                     ))}
                                                                 </div>

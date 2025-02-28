@@ -1530,8 +1530,8 @@ const AppConsultManagerListTable = () => {
                                                     <form>
                                                         {cnsutMngCreate ? (
                                                             <>
-                                                                <div className="mb-4 items-center justify-start gap-5 sm:flex md:gap-6">
-                                                                    <label htmlFor="active" className="w-24 shrink-0 sm:w-28">
+                                                                <div className="mb-4 items-center justify-start gap-4 sm:flex">
+                                                                    <label htmlFor="active" className="w-[6.25rem] shrink-0">
                                                                         자문구분
                                                                     </label>
                                                                     {[
@@ -1583,8 +1583,8 @@ const AppConsultManagerListTable = () => {
                                                                     onChange={(e) => setCnsutMngRequest({ ...cnsutMngRequest, adminId: e.target.value })}
                                                                 />
 
-                                                                <div className="mb-4 items-center justify-start gap-5 sm:flex md:gap-6">
-                                                                    <label className="w-24 shrink-0 sm:w-28" htmlFor="version">
+                                                                <div className="mb-4 items-center justify-start gap-4 sm:flex">
+                                                                    <label className="w-[6.25rem] shrink-0" htmlFor="version">
                                                                         신청접수 승인일
                                                                     </label>
                                                                     <Flatpickr
@@ -1614,8 +1614,8 @@ const AppConsultManagerListTable = () => {
                                                                         placeholder="자문일정 선택"
                                                                     />
                                                                 </div>
-                                                                <div className="mb-4 flex flex-col items-start sm:flex-row sm:items-start md:gap-6">
-                                                                    <label htmlFor="image" className="w-full shrink-0 pt-2 text-left sm:w-28">
+                                                                <div className="mb-4 flex flex-col items-start gap-4 sm:flex-row sm:items-start">
+                                                                    <label htmlFor="image" className="w-[6.25rem] shrink-0 pt-2 text-left">
                                                                         파일선택
                                                                     </label>
                                                                     <div className="flex grow flex-col gap-2">
@@ -1664,8 +1664,8 @@ const AppConsultManagerListTable = () => {
                                                             </>
                                                         ) : (
                                                             <>
-                                                                <div className="mb-4 items-center justify-start gap-5 sm:flex md:gap-6">
-                                                                    <label htmlFor="active" className="w-24 shrink-0 sm:w-28">
+                                                                <div className="mb-4 items-center justify-start gap-4 sm:flex">
+                                                                    <label htmlFor="active" className="w-[6.25rem] shrink-0">
                                                                         자문구분
                                                                     </label>
                                                                     {[
@@ -1874,19 +1874,17 @@ const AppConsultManagerListTable = () => {
                                                                                 <form className="">
                                                                                     <>
                                                                                         <div className="space-y-4 px-4 pt-4">
-                                                                                            <div className="flex items-center">
-                                                                                                <label className="w-24 shrink-0 font-medium sm:w-32">자문주제</label>
-                                                                                                <input
-                                                                                                    id="title"
-                                                                                                    type="text"
-                                                                                                    className="form-input"
-                                                                                                    placeholder="주제를 입력하세요"
-                                                                                                    value={cnsutScheduleRequest.title}
-                                                                                                    onChange={(e) => setCnsutScheduleRequest({ ...cnsutScheduleRequest, title: e.target.value })}
-                                                                                                />
-                                                                                            </div>
-                                                                                            <div className="flex items-center">
-                                                                                                <label htmlFor="date" className="w-24 shrink-0 font-medium sm:w-32">
+                                                                                            <FormField.Input
+                                                                                                label=" 자문주제"
+                                                                                                id="title"
+                                                                                                value={cnsutScheduleRequest.title}
+                                                                                                maxLength={100}
+                                                                                                placeholder="주제를 입력하세요"
+                                                                                                onChange={(e) => setCnsutScheduleRequest({ ...cnsutScheduleRequest, title: e.target.value })}
+                                                                                            />
+
+                                                                                            <div className="flex items-center gap-4">
+                                                                                                <label htmlFor="date" className="w-[6.25rem] shrink-0 font-medium">
                                                                                                     생성일
                                                                                                 </label>
                                                                                                 <div className="flex gap-2">
@@ -1907,7 +1905,7 @@ const AppConsultManagerListTable = () => {
                                                                                                                 });
                                                                                                             },
                                                                                                         }}
-                                                                                                        className="form-input w-40"
+                                                                                                        className="form-input w-52"
                                                                                                         onChange={(date) => {
                                                                                                             setCnsutScheduleRequest((prev) => ({
                                                                                                                 ...prev,
@@ -1921,8 +1919,8 @@ const AppConsultManagerListTable = () => {
                                                                                                 </div>
                                                                                             </div>
 
-                                                                                            <div className="mb-4 items-center justify-start sm:flex">
-                                                                                                <label className="w-24 shrink-0 font-medium sm:w-32">자문시간</label>
+                                                                                            <div className="mb-4 items-center justify-start gap-4 sm:flex">
+                                                                                                <label className="w-[6.25rem] shrink-0 font-medium">자문시간</label>
                                                                                                 <div className="flex flex-col">
                                                                                                     <div className="flex items-center space-x-2">
                                                                                                         {/* Start Time */}
@@ -2014,19 +2012,18 @@ const AppConsultManagerListTable = () => {
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
-                                                                                            <div className="flex items-center">
-                                                                                                <label className="w-24 shrink-0 font-medium sm:w-32">자문장소</label>
-                                                                                                <input
-                                                                                                    id="place"
-                                                                                                    type="text"
-                                                                                                    className="form-input"
-                                                                                                    placeholder="자문장소를 입력하세요"
-                                                                                                    value={cnsutScheduleRequest.place}
-                                                                                                    onChange={(e) => setCnsutScheduleRequest({ ...cnsutScheduleRequest, place: e.target.value })}
-                                                                                                />
-                                                                                            </div>
-                                                                                            <div className="flex items-center">
-                                                                                                <label className="w-24 shrink-0 font-medium sm:w-32">전문가</label>
+                                                                                            <FormField.Input
+                                                                                                label=" 자문장소"
+                                                                                                id="place"
+                                                                                                value={cnsutScheduleRequest.title}
+                                                                                                maxLength={100}
+                                                                                                placeholder=""
+                                                                                                onChange={(e) => setCnsutScheduleRequest({ ...cnsutScheduleRequest, place: e.target.value })}
+                                                                                                placeholder="자문장소를 입력하세요"
+                                                                                            />
+
+                                                                                            <div className="flex items-center gap-4">
+                                                                                                <label className="w-[6.25rem] shrink-0 font-medium">전문가</label>
                                                                                                 <div className="flex flex-grow items-center space-x-2">
                                                                                                     <input
                                                                                                         type="text"
