@@ -7,6 +7,10 @@ import DatePicker from '@/components/common/datepicker/date-picker';
 import { IconPhoto } from '@tabler/icons-react';
 import { IconFileSpreadsheet } from '@tabler/icons-react';
 import { IconFile } from '@tabler/icons-react';
+import Image from 'next/image';
+import { ChangeEvent } from 'react';
+import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
+import { UseFormSetValue } from 'react-hook-form';
 
 interface BaseFieldProps {
     label: string;
@@ -98,6 +102,21 @@ interface FileAttachmentFormProps {
     downloadHandler?: (any) => void;
     className?: string;
     minWidth?: string;
+}
+
+interface FileAttachmentFormWithPreviewProps extends BaseFieldProps {
+    register?: any;
+    setValue?: UseFormSetValue<any>;
+    error?: string;
+    files?: any;
+    setFiles?: (files: any) => void;
+    setActiveDeleteFile?: (active: number[]) => void;
+    handleSetFileDeleteIds?: (fileId: number) => void;
+    readOnly?: boolean;
+    isView?: boolean;
+    downloadHandler?: (file: any) => void;
+    imagePreview?: string | null;
+    setImagePreview?: (preview: string | null) => void;
 }
 
 const CharacterCount = ({ current, max }: { current: number; max?: number }) => <div className="mt-1 text-body-xs text-gray-500">{max ? `${current}/${max}자` : `${current}자`}</div>;
@@ -361,19 +380,6 @@ export const FormField = {
             <div className="flex grow flex-col">
                 <div className="flex gap-4">
                     {options.map((option) => (
-                        // <div key={option.value} className="flex">
-                        //     <div className="flex items-center justify-center border border-tta-color/border-input-fill px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
-                        //         <input
-                        //             type="radio"
-                        //             className="form-radio border-tta-color/border-input-fill text-tta-bg/primary dark:border-white-dark ltr:mr-0 rtl:ml-0"
-                        //             name={name}
-                        //             value={option.value}
-                        //             checked={value === option.value}
-                        //             onChange={(e) => onChange?.(e.target.value as 'Y' | 'N')}
-                        //         />
-                        //     </div>
-                        //     <input type="text" readOnly value={option.label} className={`form-input rounded-md rounded-l-none bg-white dark:bg-[#1b2e4b] ${error ? 'border-red-500' : ''}`} />
-                        // </div>
                         <label key={option.value} className="inline-flex">
                             <input
                                 type="radio"
@@ -572,18 +578,18 @@ export const FormField = {
                         {required && <span className="ml-1 text-red-500">*</span>}
                     </label>
                     <div className="flex-1">
-                        <div className="flex grow">
+                        <div className="flex grow gap-2">
                             {!readOnly && (
-                                <button type="button" className="btn btn-secondary shrink-0 rounded-md rounded-r-md" onClick={handleUploadClick}>
-                                    파일선택
-                                </button>
+                                <FileAttachmentButton 
+                                    text="파일선택" 
+                                    onClick={handleUploadClick}
+                                />
                             )}
                             <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" multiple />
                             <input
                                 type="text"
                                 id="attachment"
                                 placeholder="선택된 파일이 없습니다."
-                                // value={files.length > 0 ? files.map((file: any) => file.fileName || file.name).join(', ') : ''}
                                 value={files.length > 0 ? files.length + '개의 파일이 선택됨' : '선택된 파일이 없습니다.'}
                                 readOnly
                                 className={`form-input rounded-md rounded-r-md ${readOnly ? 'bg-[#f1f2f3] cursor-not-allowed' : ''}`}
@@ -622,5 +628,125 @@ export const FormField = {
                 </div>
             </>
         )
+    },
+
+    FileAttachmentFormWithPreview: ({
+        files,
+        setFiles,
+        setActiveDeleteFile,
+        handleSetFileDeleteIds,
+        className = '',
+        error,
+        required,
+        readOnly,
+        minWidth = 'min-w-[6.25rem]',
+        register,
+        setValue,
+        imagePreview,
+        setImagePreview,
+        ...props
+    }: FileAttachmentFormWithPreviewProps) => {
+        const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+        const handleUploadClick = () => {
+            if (!readOnly) {
+                fileInputRef.current?.click();
+            }
+        };
+
+        const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+            if (e.target.files && e.target.files.length > 0) {
+                const uploadedFile = e.target.files[0];
+                setFiles?.(uploadedFile);
+                
+                // 이미지 프리뷰 생성
+                const previewUrl = URL.createObjectURL(uploadedFile);
+                setImagePreview?.(previewUrl);
+                
+                if (register && setValue) {
+                    register('file').onChange(e);
+                    setValue('file', uploadedFile);
+                }
+            }
+        };
+
+        const handleRemoveFile = () => {
+            if (imagePreview) {
+                URL.revokeObjectURL(imagePreview);
+                setImagePreview?.(null);
+            }
+            setFiles?.(null);
+            if (setValue) {
+                setValue('file', null as unknown as File | string);
+            }
+            if (handleSetFileDeleteIds) {
+                handleSetFileDeleteIds(0);
+            }
+        };
+
+        return (
+            <div className={`mb-4 flex flex-col items-start gap-4 sm:flex-row sm:items-start ${className}`}>
+                <label htmlFor="image" className={`shrink-0 pt-2 text-left ${minWidth}`}>
+                    이미지
+                    {required && <span className="ml-1 text-red-500">*</span>}
+                </label>
+                <div className="flex grow flex-col gap-2">
+                    <div className="flex h-72 w-full items-center justify-center rounded-md border border-tta-color/border-input-fill p-4">
+                        {imagePreview ? (
+                            <div className="relative h-full w-full">
+                                <Image 
+                                    src={imagePreview} 
+                                    alt="Preview" 
+                                    fill 
+                                    className="object-contain"
+                                    sizes="(max-width: 768px) 100vw, 700px"
+                                    priority
+                                />
+                            </div>
+                        ) : (
+                            <div className="flex h-full w-full items-center justify-center bg-gray-200 font-bold text-gray-500">
+                                이미지 없음
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="flex">
+                        <div className="flex grow gap-2">
+                            <FileAttachmentButton 
+                                text="파일선택" 
+                                onClick={handleUploadClick}
+                            />
+                            <input
+                                ref={(e) => {
+                                    if (register) {
+                                        register('file').ref(e);
+                                    }
+                                    fileInputRef.current = e;
+                                }}
+                                type="file"
+                                className="hidden"
+                                onChange={handleFileChange}
+                                accept="image/*"
+                                disabled={readOnly}
+                            />
+                            <input
+                                type="text"
+                                placeholder="현재 등록된 파일이 없습니다."
+                                value={files?.name ? '이미지 업로드 완료' : imagePreview ? '이미지 업로드 완료' : ''}
+                                readOnly
+                                className={`form-input rounded-md rounded-r-md ${error ? 'border-red-500' : ''} ${readOnly ? 'bg-[#f1f2f3] cursor-not-allowed' : ''}`}
+                            />
+                            {!readOnly && (files || imagePreview) && (
+                                <FileDeleteButton 
+                                    text="삭제" 
+                                    onClick={handleRemoveFile}
+                                />
+                            )}
+                        </div>
+                    </div>
+                    {error && <ErrorMessage message={error} />}
+                </div>
+            </div>
+        );
     }
 };

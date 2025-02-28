@@ -23,6 +23,8 @@ import { EditButton, DeleteButton } from '@/components/common/datatable/button';
 import { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton } from '@/components/common/button/form';
 import { FileAttachmentButton, FileChangeButton, FileDeleteButton } from '@/components/common/button/file';
 import CheckModal from '@/components/common/modal/check-modal';
+import { ModalCloseButton } from '@/components/common/title/modal-title';
+import { ModalTitle } from '@/components/common/title/modal-title';
 
 const cols = [{ accessor: 'title', title: '배너명' }];
 
@@ -59,7 +61,7 @@ const MainBannerListTable = () => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const { postBanners, postBanner, postCreateBanner, postUpdateBanner, getBannerImage, postDeleteBanner } = useApiPortals();
-    const [deleteIds, setDeleteIds] = useState<any>([]);
+    const [deleteFileIds, setDeleteIds] = useState<any>([]);
 
     const [totalRecords, setTotalRecords] = useState(0);
     const [recordsData, setRecordsData] = useState<Banner[]>([]);
@@ -216,13 +218,13 @@ const MainBannerListTable = () => {
         setFormData((prev) => ({
             ...prev,
             contents: updatedContents,
-            deleteContentIds: deleteIds,
+            deleteContentIds: deleteFileIds,
         }));
 
         const reqDTO: BannerRequestUpdateDTO = {
             ...formData,
             contents: updatedContents,
-            deleteContentIds: deleteIds,
+            deleteContentIds: deleteFileIds,
         };
 
         try {
@@ -390,11 +392,17 @@ const MainBannerListTable = () => {
 
     const handleCloseModal = () => {
         setModal(false);
+
+        setTimeout(() => {
+            resetData();
+        }, 200);
+    };
+
+    const resetData = () => {
         setFormData(defaultData);
         setFile(null);
-        setImagePreview(null);
+        setImagePreview('');
         setDeleteIds([]);
-        reset(defaultData); // form 상태 초기화
         setValue('file', ''); // 파일 필드 초기화
     };
 
@@ -473,7 +481,7 @@ const MainBannerListTable = () => {
             width: 150,
             textAlign: 'center',
             render: (record: Banner) => (
-                <div className="flex justify-center gap-4">
+                <div className="flex justify-center gap-2">
                     <DeleteButton
                         text="삭제"
                         onClick={() => {
@@ -513,12 +521,16 @@ const MainBannerListTable = () => {
             <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
             <Transition appear show={modal} as={Fragment}>
-                <Dialog as="div" open={modal} onClose={handleCloseModal}>
+                <Dialog
+                    as="div"
+                    open={modal}
+                    onClose={handleCloseModal}
+                >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                        <div className="flex min-h-screen items-center justify-center md:px-4">
+                        <div className="flex min-h-screen items-center justify-center px-4">
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -528,14 +540,12 @@ const MainBannerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
-                                    <div className="flex w-full justify-end">
-                                        <button type="button" onClick={handleCloseModal} className=" text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                            <IconX />
-                                        </button>
-                                    </div>
+                                <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">                                    
+                                    <ModalCloseButton handleCloseModal={handleCloseModal} />
+                                    
+                                    <ModalTitle title={editmode ? `메인배너 수정` : `메인배너 등록`}/>
 
-                                    <div className="pr-4 pt-4">
+                                    <div className="">
                                         <form onSubmit={onSubmit}>
                                             <FormField.Select
                                                 label="배너그룹"
@@ -620,58 +630,19 @@ const MainBannerListTable = () => {
                                                 </button>
                                             </div>
 
-                                            <div className="mb-4 flex flex-col items-start gap-4 sm:flex-row sm:items-start">
-                                                <label htmlFor="image" className="shrink-0 text-left sm:min-w-[6.25rem]">
-                                                    이미지
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="flex grow flex-col gap-2">
-                                                    {/* 이미지 미리보기 */}
-                                                    <div className="flex h-72 w-full items-center justify-center rounded-md border border-tta-color/border-input-fill p-4">
-                                                        {imagePreview ? (
-                                                            <div className="relative h-full w-full">
-                                                                <Image src={imagePreview} alt="Preview" fill className="object-contain" sizes="(max-width: 768px) 100vw, 700px" priority />
-                                                            </div>
-                                                        ) : (
-                                                            <div className="flex h-full w-full items-center justify-center bg-gray-200 font-bold text-gray-500">이미지 없음</div>
-                                                        )}
-                                                    </div>
-
-                                                    {/* 파일 선택 영역 */}
-                                                    <div className="gap flex">
-                                                        <div className="flex grow">
-                                                            <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
-                                                            <input
-                                                                {...register('file')}
-                                                                ref={(e) => {
-                                                                    register('file').ref(e);
-                                                                    fileInputRef.current = e;
-                                                                }}
-                                                                type="file"
-                                                                className="hidden"
-                                                                onChange={handleFileChange}
-                                                                accept="image/*"
-                                                            />
-                                                            <input
-                                                                type="text"
-                                                                placeholder="현재 등록된 파일이 없습니다."
-                                                                value={file?.name ? '이미지 업로드 완료' : imagePreview ? '이미지 업로드 완료' : ''}
-                                                                readOnly
-                                                                className={`form-input rounded-none ${errors.file ? 'border-red-500' : ''}`}
-                                                            />
-                                                        </div>
-                                                        {(file || imagePreview) && (
-                                                            <FileDeleteButton
-                                                                text="삭제"
-                                                                onClick={() => {
-                                                                    handleRemoveFile();
-                                                                }}
-                                                            />
-                                                        )}
-                                                    </div>
-                                                    {errors.file && <span className="text-sm text-red-500">{errors.file.message}</span>}
-                                                </div>
-                                            </div>
+                                            <FormField.FileAttachmentFormWithPreview
+                                                label="이미지"
+                                                files={file}
+                                                setFiles={setFile}
+                                                error={errors.file?.message}
+                                                setActiveDeleteFile={setDeleteIds}
+                                                handleSetFileDeleteIds={handleRemoveFile}
+                                                required={true}
+                                                setValue={setValue}
+                                                register={register}
+                                                imagePreview={imagePreview}
+                                                setImagePreview={setImagePreview}
+                                            />
 
                                             <FormField.Radio
                                                 label="표출여부"

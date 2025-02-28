@@ -464,7 +464,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 onChange={(value: string) => setParams((prev) => ({ ...prev, publishedDate: value }))}
                                                 error={errors.publishedDate}
                                                 required={true}
-                                                format="Y-m"
+                                                format="Y-m-d"
                                             />
 
                                             <FormField.Input 
@@ -521,17 +521,17 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                             />
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                <ListFormButton onClick={onCloseModalPublication} />
                                                 {editmode ? (
                                                     <div className="flex items-center gap-2">
-                                                        <DeleteFormButton onClick={handleDeleteConfirm} />
                                                         <UpdateFormButton onClick={openEditValidModel} />
+                                                        <DeleteFormButton onClick={handleDeleteConfirm} />
                                                     </div>
                                                 ) : (
                                                     <div className="flex items-center gap-2">
                                                         <CreateFormButton onClick={openCreateValidModel} />
                                                     </div>
                                                 )}
-                                                <ListFormButton onClick={onCloseModalPublication} />
                                             </div>
                                         </form>
                                     </div>

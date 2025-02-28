@@ -6,7 +6,7 @@ interface FileAttachmentButtonProps {
 
 const FileAttachmentButton = ({ onClick, text = '파일 선택' }: FileAttachmentButtonProps) => {
     return (
-        <button type="button" onClick={onClick} className="tta-btn tta-btn--md tta-btn-secondary shrink-0 rounded-r-none">
+        <button type="button" onClick={onClick} className="tta-btn tta-btn--md tta-btn-secondary shrink-0 rounded-md">
             <span>{text}</span>
         </button>
     );
@@ -34,7 +34,7 @@ interface FileDeleteButtonProps {
 
 const FileDeleteButton = ({ onClick, text = '파일 삭제' }: FileDeleteButtonProps) => {
     return (
-        <button type="button" onClick={onClick} className="btn btn-danger shrink-0 rounded-md rounded-l-none">
+        <button type="button" onClick={onClick} className="btn btn-danger shrink-0 rounded-md">
             <span>{text}</span>
         </button>
     );

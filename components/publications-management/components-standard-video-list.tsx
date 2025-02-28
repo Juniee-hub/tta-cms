@@ -434,7 +434,7 @@ const ComponentsStandardVideoList = () => {
                                                     }));
                                                     setValue('publishedDate', value);
                                                 }}
-                                                format="Y-m"
+                                                format="Y-m-d"
                                                 required
                                             />
 

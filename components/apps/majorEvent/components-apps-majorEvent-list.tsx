@@ -325,8 +325,8 @@ const MajorEventListTable = () => {
             width: 250,
             textAlign: 'center',
             render: (record: StdSchedule) => {
-                const startDate = new Date(record.startDate).toISOString().split('T')[0];
-                const endDate = new Date(record.endDate).toISOString().split('T')[0];
+                const startDate = record.startDate?.split('T')[0];
+                const endDate = record.endDate?.split('T')[0];
                 return <span>{`${startDate} ~ ${endDate}`}</span>;
             },
         },

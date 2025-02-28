@@ -10,6 +10,8 @@ import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import { ModalCloseButton } from '@/components/common/title/modal-title';
+import { ModalTitle } from '@/components/common/title/modal-title';
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { CreatePopupSchema, CreatePopupType, UpdatePopupSchema, UpdatePopupType } from '@/types/apps/popups/schema';
@@ -163,7 +165,7 @@ const PopUpsListTable = () => {
         }
     };
 
-    const handleDateChange = (value: Date | null, field: string) => {
+    const handleDateChange = (value: Date | string |null, field: string) => {
         if (!value) return;
 
         const parsedDate = new Date(value);
@@ -318,6 +320,13 @@ const PopUpsListTable = () => {
 
     const handleCloseModal = () => {
         setModal(false);
+
+        setTimeout(() => {
+            resetData();
+        }, 200);
+    };
+
+    const resetData = () => {
         setFormData(defaultFormData);
         setFile(null);
         setImagePreview('');
@@ -363,8 +372,8 @@ const PopUpsListTable = () => {
             width: 250,
             textAlign: 'center',
             render: (record: PopupInfo) => {
-                const startDate = new Date(record.startDate).toISOString().split('T')[0];
-                const endDate = new Date(record.endDate).toISOString().split('T')[0];
+                const startDate = record.startDate?.split('T')[0];
+                const endDate = record.endDate?.split('T')[0];
                 return <div className="whitespace-normal break-words text-center">{`${startDate} ~ ${endDate}`}</div>;
             },
         },
@@ -419,9 +428,7 @@ const PopUpsListTable = () => {
                 <Dialog
                     as="div"
                     open={modal}
-                    onClose={() => {
-                        return;
-                    }}
+                    onClose={handleCloseModal}
                 >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
@@ -437,8 +444,13 @@ const PopUpsListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                    <div className="p-6">
+                                <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                    
+                                    <ModalCloseButton handleCloseModal={handleCloseModal} />
+                                    
+                                    <ModalTitle title={editmode ? `팝업 수정` : `팝업 등록`}/>
+                                    
+                                    <div className="">
                                         <form onSubmit={onSubmit}>
                                             <FormField.Input
                                                 label="표출 우선순위"
@@ -467,85 +479,31 @@ const PopUpsListTable = () => {
                                                 required
                                                 maxLength={100}
                                                 minWidth="min-w-[7.00rem]"
+                                                />
+
+
+                                            <FormField.FileAttachmentFormWithPreview
+                                                label="이미지"
+                                                files={file}
+                                                setFiles={setFile}
+                                                error={errors.file?.message}
+                                                setActiveDeleteFile={setDeleteFileIds}
+                                                handleSetFileDeleteIds={handleRemoveFile}
+                                                required={true}
+                                                setValue={setValue}
+                                                register={register}
+                                                imagePreview={imagePreview}
+                                                setImagePreview={setImagePreview}
                                             />
 
-                                            <div className="mb-4 flex flex-col items-start gap-4 sm:flex-row sm:items-start">
-                                                <label htmlFor="image" className="shrink-0 pt-2 text-left sm:min-w-[7.00rem]">
-                                                    이미지
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="flex grow flex-col gap-2">
-                                                    {/* 이미지 미리보기 */}
-                                                    <div className="flex h-72 w-full items-center justify-center rounded-md border border-tta-color/border-input-fill p-4">
-                                                        {imagePreview ? (
-                                                            <div className="relative h-full w-full">
-                                                                <Image src={imagePreview} alt="Preview" fill className="object-contain" sizes="(max-width: 768px) 100vw, 700px" priority />
-                                                            </div>
-                                                        ) : (
-                                                            <div className="flex h-full w-full items-center justify-center bg-gray-200 font-bold text-gray-500">이미지 없음</div>
-                                                        )}
-                                                    </div>
-
-                                                    {/* 파일 선택 영역 */}
-                                                    <div className="gap flex">
-                                                        <div className="flex grow">
-                                                            <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
-                                                            <input
-                                                                {...register('file')}
-                                                                ref={(e) => {
-                                                                    register('file').ref(e);
-                                                                    fileInputRef.current = e;
-                                                                }}
-                                                                type="file"
-                                                                className="hidden"
-                                                                onChange={handleFileChange}
-                                                                accept="image/*"
-                                                            />
-                                                            <input
-                                                                type="text"
-                                                                placeholder="현재 등록된 파일이 없습니다."
-                                                                value={file?.name ? '이미지 업로드 완료' : imagePreview ? '이미지 업로드 완료' : ''}
-                                                                readOnly
-                                                                className={`form-input rounded-none ${imagePreview ? 'rounded-none' : 'rounded-r-md'} ${errors.file ? 'border-red-500' : ''}`}
-                                                            />
-                                                        </div>
-                                                        {(file || imagePreview) && (
-                                                            <FileDeleteButton
-                                                                text="삭제"
-                                                                onClick={() => {
-                                                                    handleRemoveFile();
-                                                                }}
-                                                            />
-                                                        )}
-                                                    </div>
-                                                    {errors.file && <ErrorMessage message={errors.file.message} />}
-                                                </div>
-                                            </div>
-
-                                            <div className="mb-4 flex flex-col items-start gap-4 sm:flex-row">
-                                                <label htmlFor="displayPeriod" className="shrink-0 text-left sm:min-w-[7.00rem]">
-                                                    표출기간
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="w-full">
-                                                    <div className="flex w-full items-center">
-                                                        <div className="relative w-full sm:w-1/2">
-                                                            <DatePicker value={formData.startDate} onChange={(date) => handleDateChange(date, 'startDate')} placeholder="" />
-                                                            {errors.startDate && <ErrorMessage message={errors.startDate.message} />}
-                                                        </div>
-                                                        <span className="mx-2 text-gray-500">~</span>
-                                                        <div className="relative w-full sm:w-1/2">
-                                                            <DatePicker
-                                                                value={formData.endDate}
-                                                                onChange={(date) => handleDateChange(date, 'endDate')}
-                                                                placeholder=""
-                                                                // minDate={new Date(formData.startDate)}
-                                                            />
-                                                            {errors.endDate && <ErrorMessage message={errors.endDate.message} />}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                            <FormField.DatePickerPeriod
+                                                label="표출기간"
+                                                startDate={formData.startDate}
+                                                endDate={formData.endDate}
+                                                onStartDateChange={(date) => handleDateChange(date, 'startDate')}
+                                                onEndDateChange={(date) => handleDateChange(date, 'endDate')}
+                                                error={errors.startDate?.message}
+                                            />
 
                                             <FormField.Radio
                                                 label="표출 여부"
