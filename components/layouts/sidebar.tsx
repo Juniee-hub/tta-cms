@@ -265,7 +265,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                             }`}
                                         >
                                             <span className={`${submenuOpen[item.label] && isMenuActive(item) ? 'text-blue-300' : 'text-white'}`}>{item.label}</span>
-                                            <IconCaretDown className={`h-4 w-4 transition-transform duration-300 ${submenuOpen[item.label] ? 'rotate-0' : '-rotate-90'}`} />
+                                            <IconCaretDown className={`h-4 w-4 transition-transform duration-300 ${submenuOpen[item.label] ? 'rotate-180' : '-rotate-90'}`} />
                                         </button>
                                         <AnimateHeight duration={300} height={submenuOpen[item.label] ? 'auto' : 0}>
                                             <ul className="sub-menu border-l border-white/20 pl-4 text-white/80 dark:border-gray-700 dark:text-gray-300 ">
@@ -295,23 +295,22 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                                       toggleSubMenu(subitem.label);
                                                                       updateBreadcrumbs(subitem.label, [item.label]);
                                                                   }}
-                                                                //   className={`nav-link group flex w-full items-center justify-between rounded-md ${
-                                                                //       subSubmenuOpen[subitem.label] && isSubMenuActive(subitem)
-                                                                //           ? '!bg-blue-light font-semibold text-blue-300'
-                                                                //           : 'text-white hover:!bg-gray-50/50'
-                                                                //   }`}
-                                                                className={`nav-link rounded-md ${
-                                                                    subSubmenuOpen[subitem.label] && isSubMenuActive(subitem)
-                                                                        ? '!bg-blue-light font-semibold text-blue-300'
-                                                                        : 'hover:!bg-gray-50/50 hover:!text-white'
-                                                                }`}
-
+                                                                  //   className={`nav-link group flex w-full items-center justify-between rounded-md ${
+                                                                  //       subSubmenuOpen[subitem.label] && isSubMenuActive(subitem)
+                                                                  //           ? '!bg-blue-light font-semibold text-blue-300'
+                                                                  //           : 'text-white hover:!bg-gray-50/50'
+                                                                  //   }`}
+                                                                  className={`nav-link rounded-md ${
+                                                                      subSubmenuOpen[subitem.label] && isSubMenuActive(subitem)
+                                                                          ? '!bg-blue-light font-semibold text-blue-300'
+                                                                          : 'hover:!bg-gray-50/50 hover:!text-white'
+                                                                  }`}
                                                               >
                                                                   <span className={`${subSubmenuOpen[subitem.label] && isSubMenuActive(subitem) ? 'text-blue-300' : 'text-white'}`}>
                                                                       {subitem.label}
                                                                   </span>
                                                                   <IconCaretDown
-                                                                      className={`h-3.5 w-3.5 transition-transform duration-300 ${subSubmenuOpen[subitem.label] ? 'rotate-0' : '-rotate-90'}`}
+                                                                      className={`ml-2 h-3.5 w-3.5 transition-transform duration-300 ${subSubmenuOpen[subitem.label] ? 'rotate-180' : '-rotate-90'}`}
                                                                   />
                                                               </button>
 
@@ -354,7 +353,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                                                           </span>
                                                                                           <IconCaretDown
                                                                                               className={`h-3.5 w-3.5 transition-transform duration-300 ${
-                                                                                                  sub2SubmenuOpen[subsubitem.label] ? 'rotate-0' : '-rotate-90'
+                                                                                                  sub2SubmenuOpen[subsubitem.label] ? 'rotate-180' : '-rotate-90'
                                                                                               }`}
                                                                                           />
                                                                                       </button>
@@ -387,7 +386,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                                                                                   </span>
                                                                                                                   <IconCaretDown
                                                                                                                       className={`h-3.5 w-3.5 transition-transform duration-300 ${
-                                                                                                                          sub3SubmenuOpen[sub2item.label] ? 'rotate-0' : '-rotate-90'
+                                                                                                                          sub3SubmenuOpen[sub2item.label] ? 'rotate-180' : '-rotate-90'
                                                                                                                       }`}
                                                                                                                   />
                                                                                                               </button>

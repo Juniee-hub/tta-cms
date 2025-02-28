@@ -124,16 +124,7 @@
 
     /* checkbox */
     .tta-checkbox {
-        display: block;
-        position: relative;
-        padding-left: 35px;
-        margin-bottom: 12px;
-        cursor: pointer;
-        font-size: 22px;
-        -webkit-user-select: none;
-        -moz-user-select: none;
-        -ms-user-select: none;
-        user-select: none;
+        @apply relative block cursor-pointer select-none pl-7 text-body-md font-normal;
     }
 
     /* Hide the browser's default checkbox */
@@ -190,7 +181,7 @@
 
     /* Style the checkmark/indicator */
     .tta-checkbox .tta-checkbox--checkmark:after {
-        left: 6px;
+        left: 5px;
         top: 2px;
         width: 6px;
         height: 9px;
