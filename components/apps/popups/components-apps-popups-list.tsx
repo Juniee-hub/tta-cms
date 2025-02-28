@@ -343,19 +343,19 @@ const PopUpsListTable = () => {
 
     const columns = [
         {
+            accessor: 'displayOrder',
+            title: '우선순위',
+            width: 100,
+            // hidden: hideCols.includes('displayOrder'),
+            textAlign: 'center',
+        },
+        {
             accessor: 'title',
             title: '타이틀',
             width: 300,
             // hidden: hideCols.includes('title'),
             textAlign: 'center',
             render: (record: PopupInfo) => <div className="whitespace-normal break-words text-left">{record.title}</div>,
-        },
-        {
-            accessor: 'displayOrder',
-            title: '우선순위',
-            width: 100,
-            // hidden: hideCols.includes('displayOrder'),
-            textAlign: 'center',
         },
         {
             accessor: 'dueDate',
@@ -394,7 +394,7 @@ const PopUpsListTable = () => {
         {
             accessor: 'edit',
             title: '관리',
-            width: 250,
+            width: 100,
             textAlign: 'center',
             render: (record) => (
                 <div className="flex justify-center gap-2">

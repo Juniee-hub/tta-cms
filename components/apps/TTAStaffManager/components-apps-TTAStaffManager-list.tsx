@@ -4,11 +4,9 @@ import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } 
 import { UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
-import ErrorMessage from '@/components/common/form/ErrorMessage';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
-import IconX from '@/components/icon/icon-x';
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { UpdateUserInfoSchema } from '@/types/apps/TTAStaffManager/schema';
@@ -17,6 +15,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { z } from 'zod';
+import { FormField } from '@/components/common/form/FormField';
 
 const defaultValue = {
     targetLoginId: '',
@@ -56,9 +55,8 @@ let fixedFilters2 = defaultFilters2;
 const TTAStaffManagerListTable = () => {
     // const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
 
-    const [modal2, setModal2] = useState(false);
-    const [modal3, setModal3] = useState(false);
-    const [modaldel, setModalDel] = useState(false);
+    const [RegisterModal, setRegisterModal] = useState(false);
+    const [UserDetailModal, setUserDetailModal] = useState(false);
     const [search] = useState('');
 
     const { toast } = useToast();
@@ -69,18 +67,14 @@ const TTAStaffManagerListTable = () => {
     const [loginId, setLoginId] = useState('');
 
     const [totalRecords, setTotalRecords] = useState(0);
-    const [currentPage, setCurrentPage] = useState(1);
+    const [page, setPage] = useState(1);
 
     const [totalRecordsFlagN, setTotalRecordsFlagN] = useState(0);
     const [currentPageFlagN, setCurrentPageFlagN] = useState(1);
 
-    const pageSize = 20; // Number of rows per page
+    const pageSize = 10; // Number of rows per page
 
     const [formData, setFormData] = useState<any>(defaultValue);
-
-    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
-
-    const [searchtype2] = useState<any>(cols2[0].accessor);
 
     const [filters, setFilters] = useState(defaultFilters);
     const [filters2, setFilters2] = useState(defaultFilters2);
@@ -109,9 +103,6 @@ const TTAStaffManagerListTable = () => {
 
     const fetchUserData = async (page: number) => {
         setSelectedUsers([]); // 초기화
-        if (search === null) {
-            setSearchType(null);
-        }
 
         const requestData = {
             searchType: fixedFilters.searchType,
@@ -137,15 +128,15 @@ const TTAStaffManagerListTable = () => {
             console.error('Error deleting user:', error);
         }
         setIsDeleteModalOpen(false);
-        fetchUserData(currentPage);
+        fetchUserData(page);
     };
 
     useEffect(() => {
-        fetchUserData(currentPage);
-    }, [currentPage]);
+        fetchUserData(page);
+    }, [page]);
 
     const handleOpenListNone = async () => {
-        setModal2(true);
+        setRegisterModal(true);
         const requestData = {
             searchType: fixedFilters2.searchType,
             keyword: fixedFilters2.keyword,
@@ -181,8 +172,8 @@ const TTAStaffManagerListTable = () => {
         toast({
             title: 'User updated successfully',
         });
-        setModal3(false);
-        fetchUserData(currentPage);
+        setUserDetailModal(false);
+        fetchUserData(page);
         setFormData(defaultValue);
         setIsUpdateModalOpen(false);
     };
@@ -205,9 +196,9 @@ const TTAStaffManagerListTable = () => {
             toast({
                 title: 'Users updated successfully',
             });
-            setModal2(false);
-            setCurrentPage(1);
-            fetchUserData(currentPage);
+            setRegisterModal(false);
+            setPage(1);
+            fetchUserData(page);
             setSelectedUsers([]); // 초기화
             setFormData(defaultValue);
         } catch (error) {
@@ -217,7 +208,6 @@ const TTAStaffManagerListTable = () => {
     };
 
     const openUserDetail = async (loginId: string) => {
-        setModal3(true);
         try {
             const response = await postUserInfoDetail({ loginId });
             setFormData({
@@ -231,6 +221,7 @@ const TTAStaffManagerListTable = () => {
         } catch (error) {
             console.error('Error fetching user detail:', error);
         }
+        setUserDetailModal(true);
     };
 
     // 체크박스 클릭 이벤트
@@ -246,7 +237,7 @@ const TTAStaffManagerListTable = () => {
     // 등록 버튼 클릭 이벤트
     const handleBackToList = () => {
         setSelectedUsers([]); // 초기화
-        setModal2(false); // 모달 닫기
+        setRegisterModal(false); // 모달 닫기
     };
 
     const handleSearch = () => {
@@ -255,10 +246,10 @@ const TTAStaffManagerListTable = () => {
             searchType: filters.searchType,
         };
 
-        if (currentPage === 1) {
+        if (page === 1) {
             fetchUserData(1);
         } else {
-            setCurrentPage(1);
+            setPage(1);
         }
     };
 
@@ -272,7 +263,7 @@ const TTAStaffManagerListTable = () => {
     const resetFilters = () => {
         setFilters(defaultFilters);
         fixedFilters = defaultFilters;
-        setCurrentPage(1);
+        setPage(1);
         fetchUserData(1);
     };
 
@@ -360,15 +351,15 @@ const TTAStaffManagerListTable = () => {
         {
             accessor: 'lastLoginDate',
             title: '포털 마지막 접속일',
-            width: 200,
+            width: 150,
             // hidden: hideCols.includes('lastLoginDate'),
             textAlign: 'center',
             render: (row) => row.lastLoginDate?.split('T')[0].split(' ')[0],
         },
         {
             accessor: 'delete',
-            title: '삭제',
-            width: 150,
+            title: '관리',
+            width: 100,
             // hidden: hideCols.includes('delete'),
             textAlign: 'center',
             render: (record: UserInfo) => (
@@ -388,7 +379,7 @@ const TTAStaffManagerListTable = () => {
         {
             accessor: 'checkbox',
             title: '선택',
-            width: 70,
+            width: 100,
             textAlign: 'center',
             render: (record: UserInfo) => (
                 <div className="flex justify-center">
@@ -413,21 +404,21 @@ const TTAStaffManagerListTable = () => {
         {
             accessor: 'name',
             title: '이름',
-            width: 120,
+            width: 150,
             // hidden: hideCols.includes('name'),
             textAlign: 'center',
         },
         {
             accessor: 'department',
             title: '부서',
-            width: 120,
+            width: 150,
             // hidden: hideCols.includes('department'),
             textAlign: 'center',
         },
         {
             accessor: 'position',
             title: '직위',
-            width: 120,
+            width: 150,
             // hidden: hideCols.includes('point'),
             textAlign: 'center',
         },
@@ -449,15 +440,15 @@ const TTAStaffManagerListTable = () => {
 
                 <RegisterButton onClick={() => handleOpenListNone()} />
 
-                <DataTableWrapper data={users} columns={columns as any} paginationBool={true} totalRecords={totalRecords} page={currentPage} pageSize={pageSize} onPageChange={setCurrentPage} />
+                <DataTableWrapper data={users} columns={columns as any} paginationBool={true} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
                 <div className="mb-4 flex items-center justify-end gap-2">
-                    <Transition appear show={modal2} as={Fragment}>
+                    <Transition appear show={RegisterModal} as={Fragment}>
                         <Dialog
                             as="div"
-                            open={modal2}
+                            open={RegisterModal}
                             onClose={() => {
-                                setModal2(false);
+                                setRegisterModal(false);
                                 setSelectedUsers([]);
                             }}
                         >
@@ -510,15 +501,15 @@ const TTAStaffManagerListTable = () => {
                                                 onPageChange={setCurrentPageFlagN}
                                             />
 
-                                            <div className="my-4 flex items-center justify-center gap-2">
-                                                <CreateFormButton type="button" onClick={() => handleUpdateUser_To_ttaStaffFlag_Y(selectedUsers)} />
+                                            <div className="my-4 flex items-center justify-end gap-2">
                                                 <ListFormButton
                                                     type="button"
                                                     onClick={() => {
-                                                        setModal2(false);
+                                                        setRegisterModal(false);
                                                         handleBackToList();
                                                     }}
                                                 />
+                                                <CreateFormButton type="button" onClick={() => handleUpdateUser_To_ttaStaffFlag_Y(selectedUsers)} />
                                             </div>
                                         </Dialog.Panel>
                                     </Transition.Child>
@@ -528,61 +519,12 @@ const TTAStaffManagerListTable = () => {
                     </Transition>
                 </div>
 
-                <Transition appear show={modaldel} as={Fragment}>
-                    <Dialog as="div" open={modaldel} onClose={() => setModalDel(false)}>
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                        >
-                            <div className="fixed inset-0" />
-                        </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                            <div className="flex min-h-screen items-center justify-center px-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => setModalDel(false)}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div>
-                                        <div className="mb-6 text-heading-md font-bold">TTA 직원 삭제</div>
-                                        <div className="">
-                                            <p>{`해당 '${loginId}'의 아이디를 직원에서 삭제하시겠습니까?`}</p>
-                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                <DeleteFormButton type="button" onClick={handleDeleteUser} text="삭제" />
-                                                <ListFormButton type="button" onClick={() => setModalDel(false)} text="취소" />
-                                            </div>
-                                        </div>
-                                    </Dialog.Panel>
-                                </Transition.Child>
-                            </div>
-                        </div>
-                    </Dialog>
-                </Transition>
-
-                <Transition appear show={modal3} as={Fragment}>
+                <Transition appear show={UserDetailModal} as={Fragment}>
                     <Dialog
                         as="div"
-                        open={modal3}
+                        open={UserDetailModal}
                         onClose={() => {
-                            setModal3(false);
+                            setUserDetailModal(false);
                             setFormData(defaultValue);
                             setErrors({});
                         }}
@@ -611,77 +553,63 @@ const TTAStaffManagerListTable = () => {
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <div>
-                                            <div className="grid grid-cols-5 gap-px bg-gray-200">
-                                                <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">회원 ID</div>
-                                                <div className="col-span-4 border-r border-t bg-white p-2">
-                                                    <input
-                                                        type="text"
-                                                        name="loginId"
-                                                        value={formData.targetLoginId}
-                                                        readOnly
-                                                        className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
-                                                    />
-                                                </div>
+                                            {/* <div className="grid grid-cols-5 gap-px bg-gray-200"> */}
+                                            <div>
+                                                <FormField.Input
+                                                    label="회원 ID"
+                                                    name="loginId"
+                                                    value={formData.targetLoginId}
+                                                    count={false}  
+                                                    readOnly
+                                                />
 
-                                                <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">성명</div>
-                                                <div className="col-span-4 border-r border-t bg-white p-2">
-                                                    <input
-                                                        type="text"
-                                                        name="sitename"
-                                                        value={formData.name}
-                                                        readOnly
-                                                        className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
-                                                    />
-                                                </div>
+                                                <FormField.Input
+                                                    label="성명"
+                                                    name="name"
+                                                    value={formData.name}
+                                                    count={false}  
+                                                    readOnly
+                                                />
 
-                                                <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">소속</div>
-                                                <div className="col-span-4 border-r border-t bg-white p-2">
-                                                    <input
-                                                        type="text"
-                                                        name="company"
-                                                        value={formData.company}
-                                                        className="h-8 w-full border-none bg-transparent p-1 ps-2 opacity-50 focus:outline-none"
-                                                        readOnly
-                                                    />
-                                                </div>
+                                                <FormField.Input
+                                                    label="소속"
+                                                    name="company"
+                                                    value={formData.company}
+                                                    count={false}  
+                                                    readOnly
+                                                />
 
-                                                <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">부서</div>
-                                                <div className="col-span-4 border-r border-t bg-white p-2">
-                                                    <input
-                                                        type="text"
-                                                        name="department"
-                                                        defaultValue={formData.department}
-                                                        className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                        onChange={(e) => setFormData((prev) => ({ ...prev, department: e.target.value }))}
-                                                        onBlur={(e) => setFormData((prev) => ({ ...prev, department: e.target.value }))}
-                                                    />
-                                                    {errors && <ErrorMessage message={errors.department} />}
-                                                </div>
+                                                <FormField.Input
+                                                    label="부서"
+                                                    name="department"
+                                                    value={formData.department}
+                                                    onChange={(e) => setFormData((prev) => ({ ...prev, department: e.target.value }))}
+                                                    maxLength={100}
+                                                    error={errors.department}
+                                                    required
+                                                />
 
-                                                <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">직위</div>
-                                                <div className="col-span-4 border-b border-r border-t bg-white p-2">
-                                                    <input
-                                                        type="text"
-                                                        name="position"
-                                                        defaultValue={formData.position}
-                                                        className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                        onChange={(e) => setFormData((prev) => ({ ...prev, position: e.target.value }))}
-                                                        onBlur={(e) => setFormData((prev) => ({ ...prev, position: e.target.value }))}
-                                                    />
-                                                    {errors && <ErrorMessage message={errors.position} />}
-                                                </div>
+                                                <FormField.Input
+                                                    label="직위"
+                                                    name="position"
+                                                    value={formData.position}
+                                                    onChange={(e) => setFormData((prev) => ({ ...prev, position: e.target.value }))}
+                                                    maxLength={100}
+                                                    error={errors.position}
+                                                    required
+                                                />
                                             </div>
                                             <div className="mt-4 flex justify-end gap-2">
-                                                <UpdateFormButton type="button" onClick={openEditValidModal} />
                                                 <ListFormButton
                                                     type="button"
                                                     onClick={() => {
-                                                        setModal3(false);
+                                                        setUserDetailModal(false);
                                                         handleBackToList();
                                                         setFormData(defaultValue);
                                                         setErrors({});
                                                     }}
                                                 />
+                                                <UpdateFormButton type="button" onClick={openEditValidModal} />
                                             </div>
                                         </div>
                                     </Dialog.Panel>

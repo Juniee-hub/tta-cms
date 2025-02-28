@@ -1,6 +1,6 @@
 'use client';
 import { UpdateFormButton, ListFormButton, PreviouslyButton } from '@/components/common/button/form';
-import { EditButton } from '@/components/common/datatable/button';
+import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
@@ -269,9 +269,15 @@ const MajorEventListTable = () => {
             textAlign: 'center',
             render: (record) => (
                 <div className="flex justify-center">
-                    <button onClick={() => handleOpenSiteCode(record.siteCodeId)} className="w-full text-center text-blue-500 underline">
+                    <UnderlineButton onClick={() => {
+                            setSelectedTitle(record.siteNameKr);
+                            handleOpenSiteCode(record.siteCodeId);
+                        }}
+                        text={(record as StdScheduleSite).siteNameKr}
+                    />
+                    {/* <button onClick={() => handleOpenSiteCode(record.siteCodeId)} className="w-full text-center text-blue-500 underline">
                         {(record as StdScheduleSite).siteNameKr}
-                    </button>
+                    </button> */}
                 </div>
             ),
         },
@@ -298,7 +304,7 @@ const MajorEventListTable = () => {
         {
             accessor: 'rowNum',
             title: '순번',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
@@ -334,7 +340,7 @@ const MajorEventListTable = () => {
         {
             accessor: 'details',
             title: '관리',
-            width: 150,
+            width: 100,
             textAlign: 'center',
             render: (record: StdSchedule) => (
                 <div className="flex justify-center">
@@ -441,9 +447,9 @@ const MajorEventListTable = () => {
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
 
-                                    <PreviouslyButton text="이전으로" onClick={() => setSiteListModal(false)} />
+                                    {/* <PreviouslyButton text="이전으로" onClick={() => setSiteListModal(false)} /> */}
 
-                                    <h2 className="mb-8 text-2xl font-bold">{selectedTitle}</h2>
+                                    <h2 className="mb-8 text-center text-2xl font-bold">{selectedTitle}</h2>
 
                                     <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                                         <TextFilter
@@ -464,6 +470,9 @@ const MajorEventListTable = () => {
                                         pageSize={pageSize}
                                         onPageChange={setPage}
                                     />
+                                    <div className="mt-8 flex justify-end">
+                                        <ListFormButton text="목록" onClick={() => setSiteListModal(false)} />
+                                    </div>
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>

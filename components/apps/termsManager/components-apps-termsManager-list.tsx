@@ -252,7 +252,7 @@ const TermsManagerListTable = () => {
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
-            width: 300,
+            width: 250,
             // hidden: hideCols.includes('title'),
             textAlign: 'left',
             render: (record: PrivacyPolicy) => <div className="whitespace-normal break-words text-left">{record.title}</div>,
@@ -260,7 +260,7 @@ const TermsManagerListTable = () => {
         {
             accessor: 'createdDate',
             title: '등록일',
-            width: 100,
+            width: 150,
             // hidden: hideCols.includes('createdDate'),
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
@@ -268,7 +268,7 @@ const TermsManagerListTable = () => {
         {
             accessor: 'updatedDate',
             title: '수정일',
-            width: 100,
+            width: 150,
             // hidden: hideCols.includes('updatedDate'),
             textAlign: 'center',
             render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
