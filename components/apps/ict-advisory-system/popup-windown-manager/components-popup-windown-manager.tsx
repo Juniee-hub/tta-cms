@@ -714,7 +714,7 @@ const PopupWindownManagerListTable = () => {
                                         <div className="mb-4 flex flex-col md:flex-row md:items-center">
                                             <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">게시 상태</label>
                                             <div className="flex gap-4 md:flex-1">
-                                                <label className="flex items-center">
+                                                <label className="tta-radio">
                                                     <input
                                                         type="radio"
                                                         className="form-radio"
@@ -722,9 +722,10 @@ const PopupWindownManagerListTable = () => {
                                                         checked={formData.activeFlag === 'Y'}
                                                         onChange={(e) => setFormData({ ...formData, activeFlag: e.target.value })}
                                                     />
+                                                    <span className="tta-radio--checkmark"></span>
                                                     <span className="ml-2">Y</span>
                                                 </label>
-                                                <label className="flex items-center">
+                                                <label className="tta-radio">
                                                     <input
                                                         type="radio"
                                                         className="form-radio"
@@ -732,6 +733,7 @@ const PopupWindownManagerListTable = () => {
                                                         checked={formData.activeFlag === 'N'}
                                                         onChange={(e) => setFormData({ ...formData, activeFlag: e.target.value })}
                                                     />
+                                                    <span className="tta-radio--checkmark"></span>
                                                     <span className="ml-2">N</span>
                                                 </label>
                                             </div>
@@ -741,7 +743,7 @@ const PopupWindownManagerListTable = () => {
                                         <div className="mb-4 flex flex-col md:flex-row md:items-center">
                                             <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">재표시 여부</label>
                                             <div className="flex gap-4 md:flex-1">
-                                                <label className="flex items-center">
+                                                <label className="tta-radio">
                                                     <input
                                                         type="radio"
                                                         className="form-radio"
@@ -749,9 +751,10 @@ const PopupWindownManagerListTable = () => {
                                                         checked={formData.notAgainFlag === 'N'}
                                                         onChange={(e) => setFormData({ ...formData, notAgainFlag: e.target.value })}
                                                     />
+                                                    <span className="tta-radio--checkmark"></span>
                                                     <span className="ml-2">Y</span>
                                                 </label>
-                                                <label className="flex items-center">
+                                                <label className="tta-radio">
                                                     <input
                                                         type="radio"
                                                         className="form-radio"
@@ -759,6 +762,7 @@ const PopupWindownManagerListTable = () => {
                                                         checked={formData.notAgainFlag === 'Y'}
                                                         onChange={(e) => setFormData({ ...formData, notAgainFlag: e.target.value })}
                                                     />
+                                                    <span className="tta-radio--checkmark"></span>
                                                     <span className="ml-2">N</span>
                                                 </label>
                                             </div>

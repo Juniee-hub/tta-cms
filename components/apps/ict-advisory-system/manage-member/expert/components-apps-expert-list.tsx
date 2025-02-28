@@ -824,8 +824,9 @@ const ExpertListTable = () => {
                                             <div className="flex flex-wrap gap-4">
                                                 {item.options.map((option, index) => {
                                                     return (
-                                                        <label key={index} className="flex min-w-[100px] items-center gap-2">
+                                                        <label key={index} className="tta-radio">
                                                             <input type="radio" name={item.name} className="form-radio cursor-default" checked={item.value === item.codes[index]} />
+                                                            <span className="tta-radio--checkmark"></span>
                                                             <span className="text-sm md:text-base">{option}</span>
                                                         </label>
                                                     );
@@ -886,7 +887,7 @@ const ExpertListTable = () => {
                                             </label>
                                             <div className="flex flex-wrap gap-4">
                                                 {item.options.map((option, index) => (
-                                                    <label key={index} className="flex min-w-[100px] items-center gap-2">
+                                                    <label key={index} className="tta-radio">
                                                         <input
                                                             type="radio"
                                                             className="form-radio"
@@ -898,6 +899,7 @@ const ExpertListTable = () => {
                                                                 setErrorsCustom((prev) => ({ ...prev, [item.name]: '' })); // Xóa lỗi khi chọn
                                                             }}
                                                         />
+                                                        <span className="tta-radio--checkmark"></span>
                                                         <span className="text-sm md:text-base">{option}</span>
                                                     </label>
                                                 ))}

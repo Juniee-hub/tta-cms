@@ -1096,7 +1096,6 @@ export interface GetAdminInfoResponse {
     name: string;
 }
 
-
 // 상담/메일관리 - 수신거부 관리
 export interface GetUnsubscribeMembersResponse extends PageableResponse {
     content: UnsubscribeMembers[];
@@ -1247,7 +1246,6 @@ export interface GetMainManagerContent {
     createdDate: string;
 }
 
-
 export interface GetMainManagerResponse {
     bannerId: number;
     title: string;
@@ -1257,7 +1255,7 @@ export interface GetMainManagerResponse {
     mainBannerFileInfos: {
         fileId: number;
         fileName: string;
-    }[]
+    }[];
 }
 
 export interface GetPoliciesResponse extends PageableResponse {

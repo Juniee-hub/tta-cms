@@ -1,19 +1,20 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
-import { IRootState } from '@/store';
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { useEffect, useState, Fragment, ReactNode, useRef } from 'react';
-import { useSelector } from 'react-redux';
-import { Dialog, Transition } from '@headlessui/react';
+import FileAttachmentForm from '@/components/common/form/FileAttachmentForm';
+import { FormField } from '@/components/common/form/FormField';
+import { ButtonFilter } from '@/components/common/search/button-filter';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
 import IconX from '@/components/icon/icon-x';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
+import { IRootState } from '@/store';
 import { CreateQnARequest, DeleteQnARequest, GetQnARequest, GetQnAsRequest, UpdateQnARequest } from '@/types/advisorySystem/parameters';
 import { GetQnAResponse, QnAs } from '@/types/advisorySystem/types';
+import { Dialog, Transition } from '@headlessui/react';
 import { DEXT5Editor } from 'dext5editor-react';
-import IconPdf from '@/components/icon/icon-pdf';
+import { DataTable } from 'mantine-datatable';
+import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 interface RegisterFormData {
     boardId: number;
@@ -24,6 +25,7 @@ interface EditFormData {
     answerId: number;
     answer: string;
     deleteFileIds: number[];
+    createdDate?: string;
 }
 
 const processStatusList = [
@@ -139,6 +141,7 @@ const QnAManagerListTable = () => {
         try {
             const response = await postGetQnA(reqDTO);
             setFormData(response);
+
             setFiles(
                 response.files.length > 0
                     ? response.files.map((file) => ({
@@ -319,85 +322,41 @@ const QnAManagerListTable = () => {
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-4 flex flex-wrap gap-4">
-                    <button
-                        type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
-                        onClick={() => setShowFilters(!showFilters)}
-                    >
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                            />
-                        </svg>
-                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                    </button>
-
-                    {showFilters && (
-                        <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">처리상태</label>
-                                    <select className="form-select w-48" value={filters.processStatus} onChange={(e) => setFilters({ ...filters, processStatus: e.target.value })}>
-                                        {processStatusList.map((item) => (
-                                            <option key={item.value} value={item.value}>
-                                                {item.label}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">분야</label>
-                                    <select className="form-select w-48" value={filters.qnaType} onChange={(e) => setFilters({ ...filters, qnaType: e.target.value })}>
-                                        {qnaTypeList.map((item) => (
-                                            <option key={item.value} value={item.value}>
-                                                {item.label}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">제목</label>
-                                    <input
-                                        type="text"
-                                        className="form-input flex-1"
-                                        value={filters.title}
-                                        onChange={(e) => setFilters({ ...filters, title: e.target.value })}
-                                        onKeyPress={handleKeyPress}
-                                        placeholder="제목 검색어 입력"
-                                    />
-                                </div>
-
-                                <div className="mt-4 flex justify-end gap-2">
-                                    <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
-                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        초기화
-                                    </button>
-                                    <button type="button" className="btn btn-primary" onClick={handleSearch}>
-                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                        검색
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
+                {' '}
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                    <ButtonFilter
+                        label="처리상태"
+                        value={filters.processStatus}
+                        options={processStatusList.map((col) => ({
+                            label: col.label,
+                            value: col.value,
+                        }))}
+                        onChange={(value) => {
+                            setFilters({ ...filters, processStatus: value });
+                            fixedFilters.processStatus = value;
+                        }}
+                        onChangeComplete={fetchQnAsData}
+                    />
+                    <ButtonFilter
+                        label="분야"
+                        value={filters.qnaType}
+                        options={qnaTypeList.map((col) => ({
+                            label: col.label,
+                            value: col.value,
+                        }))}
+                        onChange={(value) => {
+                            setFilters({ ...filters, qnaType: value });
+                            fixedFilters.qnaType = value;
+                        }}
+                        onChangeComplete={fetchQnAsData}
+                    />
+                    <TextFilter label="제목" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="제목 검색어 입력" onKeyPress={handleKeyPress} />
+                </SearchFilter>
                 <div className="mb-4 mt-6 flex justify-end gap-2">
-                    <button type="button" className="btn btn-primary w-full text-nowrap sm:w-auto" onClick={downloadQnAs}>
+                    <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={downloadQnAs}>
                         질문 목록 다운로드
                     </button>
                 </div>
-
                 <div className="datatables">
                     <DataTable
                         className="table-hover whitespace-nowrap"
@@ -475,7 +434,6 @@ const QnAManagerListTable = () => {
                         })}
                     />
                 </div>
-
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog
                         as="div"
@@ -521,148 +479,105 @@ const QnAManagerListTable = () => {
                                             </button>
                                         </div>
                                         <>
-                                            <h1 className="mt-6 text-center text-2xl font-bold">세부 사항</h1>
+                                            <div className="px-4 pt-4">
+                                                <h1 className="mb-4 text-center text-2xl font-bold">세부 사항</h1>
 
-                                            <form className="py-10">
-                                                {/* Question Section */}
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="title" className="w-24 shrink-0 sm:w-32">
-                                                        제목
-                                                    </label>
-                                                    <input id="title" type="text" className="form-input w-full" value={formData?.title} readOnly={isReadOnly} />
-                                                </div>
-
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="createdDate" className="w-24 shrink-0 sm:w-32">
-                                                        등록일
-                                                    </label>
-                                                    <input id="createdDate" type="text" className="form-input" value={formData?.createdDate?.split('T')[0]} readOnly={isReadOnly} />
-                                                </div>
-
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="creator" className="w-24 shrink-0 sm:w-32">
-                                                        작성자
-                                                    </label>
-                                                    <input id="creator" type="text" className="form-input" value={formData?.creator} readOnly={isReadOnly} />
-                                                </div>
-
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="content" className="w-24 shrink-0 sm:w-32">
-                                                        질문 내용
-                                                    </label>
-                                                    <div className="flex max-w-[calc(100%-136px)] grow flex-col">
-                                                        <DEXT5Editor
-                                                            id="content"
-                                                            initData={formData.content}
-                                                            config={{
-                                                                HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
-                                                                ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
-                                                            }}
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                <h1 className="mt-10 justify-center gap-10 text-2xl font-bold sm:flex md:gap-10">답변 사항</h1>
-                                                <h1 className="mt-10 justify-center gap-10 text-2xl font-bold sm:flex md:gap-10"></h1>
-
-                                                <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="answerDate" className="w-24 shrink-0 sm:w-32">
-                                                        답변일
-                                                    </label>
-                                                    <input
-                                                        id="answerDate"
-                                                        type="text"
-                                                        className="form-input"
-                                                        value={formData?.answerList?.[formData?.answerList?.length - 1]?.createdDate?.split('T')[0] || new Date().toISOString().split('T')[0]}
+                                                <form>
+                                                    {/* Question Section */}
+                                                    <FormField.Input
+                                                        label="제목"
+                                                        id="title"
+                                                        value={formData?.title}
+                                                        maxLength={100}
+                                                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                                                         readOnly={isReadOnly}
                                                     />
-                                                </div>
+                                                    <FormField.Input
+                                                        label="등록일"
+                                                        id="createdDate"
+                                                        value={formData?.createdDate?.split('T')[0]}
+                                                        maxLength={100}
+                                                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                                        readOnly={isReadOnly}
+                                                    />
+                                                    <FormField.Input
+                                                        label="작성자"
+                                                        id="createdDate"
+                                                        value={formData?.creator}
+                                                        maxLength={100}
+                                                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                                        readOnly={isReadOnly}
+                                                    />
 
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="answerContent" className="w-24 shrink-0 sm:w-32">
-                                                        답변내용
-                                                    </label>
-                                                    <div className="flex max-w-[calc(100%-136px)] grow flex-col">
-                                                        <DEXT5Editor
-                                                            id="answerContent"
-                                                            initData={formData?.answerList?.[formData?.answerList?.length - 1]?.answer || registerFormData.answer}
-                                                            config={{
-                                                                HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
-                                                                ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
-                                                            }}
-                                                        />
+                                                    <div className="mb-4 items-center gap-4 sm:flex">
+                                                        <label htmlFor="content" className="w-[6.25rem] shrink-0">
+                                                            질문 내용
+                                                        </label>
+                                                        <div className="flex max-w-[calc(100%-136px)] grow flex-col">
+                                                            <DEXT5Editor
+                                                                id="content"
+                                                                initData={formData.content}
+                                                                config={{
+                                                                    HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
+                                                                    ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
+                                                                }}
+                                                            />
+                                                        </div>
                                                     </div>
-                                                </div>
 
-                                                <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="attachment" className="w-24 shrink-0 sm:w-32">
-                                                        첨부파일
-                                                    </label>
-                                                    <div className="flex grow">
-                                                        <button type="button" className="btn btn-info shrink-0 rounded-md" onClick={handleUploadClick}>
-                                                            파일선택
+                                                    <h1 className="mb-4 mt-10 justify-center gap-10 text-2xl font-bold sm:flex md:gap-10">답변 사항</h1>
+                                                    <FormField.Input
+                                                        label="답변일"
+                                                        id="answerDate"
+                                                        value={formData.createdDate?.split('T')[0] || new Date().toISOString().split('T')[0]}
+                                                        readOnly={isReadOnly}
+                                                    />
+
+                                                    <div className="mb-4 items-center gap-4 sm:flex">
+                                                        <label htmlFor="answerContent" className="w-[6.25rem] shrink-0">
+                                                            답변내용
+                                                        </label>
+                                                        <div className="flex max-w-[calc(100%-136px)] grow flex-col">
+                                                            <DEXT5Editor
+                                                                id="answerContent"
+                                                                initData={formData?.answerList?.[formData?.answerList?.length - 1]?.answer || registerFormData.answer}
+                                                                config={{
+                                                                    HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
+                                                                    ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <FileAttachmentForm files={files} setFiles={setFiles} activeDeleteFile={false} required={true} isView={true} />
+                                                </form>
+
+                                                <div className="mt-8 flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
+                                                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary">
+                                                            인쇄
                                                         </button>
-                                                        <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" multiple />
-                                                        <input
-                                                            type="text"
-                                                            id="attachment"
-                                                            placeholder="현재 등록된 파일이 없습니다."
-                                                            value={files.length > 0 ? `${files.length}개의 파일이 등록되었습니다.` : '현재 등록된 파일이 없습니다.'}
-                                                            readOnly
-                                                            className={`form-input rounded-md`}
-                                                        />
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary">
+                                                            답글 이메일 발송
+                                                        </button>
+                                                    </div>
 
-                                                        {/* {activeDeleteFile && (
-                                                            <button type="button" className="btn btn-danger shrink-0 rounded-md" onClick={handleRemoveFile}>
-                                                                파일삭제
+                                                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                                                        {formData?.answerList?.length > 0 ? (
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleAnswerEdit}>
+                                                                답변수정
                                                             </button>
-                                                        )} */}
-                                                    </div>
-                                                </div>
-
-                                                <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
-                                                    <div className="w-24 shrink-0 sm:w-32"></div>
-                                                    <div className="flex flex-wrap items-center gap-2">
-                                                        {files.length > 0 &&
-                                                            files.map((file: FileType, index: number) => (
-                                                                <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
-                                                                    <IconPdf className="!h-5 !w-5" />
-                                                                    <span>{file?.fileName || file?.name || `파일 ${index + 1}`}</span>
-                                                                    <button type="button" onClick={() => handleSetFileDeleteIds(file?.fileId || null, index)}>
-                                                                        <IconX />
-                                                                    </button>
-                                                                </div>
-                                                            ))}
-                                                    </div>
-                                                </div>
-                                            </form>
-
-                                            <div className="mb-6 flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
-                                                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                                                    <button type="button" className="btn btn-outline-dark w-full text-nowrap sm:w-auto">
-                                                        인쇄
-                                                    </button>
-                                                    <button type="button" className="btn btn-outline-dark w-full text-nowrap sm:w-auto">
-                                                        답글 이메일 발송
-                                                    </button>
-                                                </div>
-
-                                                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                                                    {formData?.answerList?.length > 0 ? (
-                                                        <button type="button" className="btn btn-primary w-full text-nowrap text-white sm:w-auto" onClick={handleAnswerEdit}>
-                                                            답변수정
+                                                        ) : (
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleCreateQnA}>
+                                                                답변등록
+                                                            </button>
+                                                        )}
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleAnswerDelete}>
+                                                            답변삭제
                                                         </button>
-                                                    ) : (
-                                                        <button type="button" className="btn btn-primary w-full text-nowrap text-white sm:w-auto" onClick={handleCreateQnA}>
-                                                            답변등록
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
+                                                            목록
                                                         </button>
-                                                    )}
-                                                    <button type="button" className="btn btn-outline-dark w-full text-nowrap sm:w-auto" onClick={handleAnswerDelete}>
-                                                        답변삭제
-                                                    </button>
-                                                    <button type="button" className="btn btn-outline-dark w-full text-nowrap sm:w-auto" onClick={() => setModal(false)}>
-                                                        목록
-                                                    </button>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </>
