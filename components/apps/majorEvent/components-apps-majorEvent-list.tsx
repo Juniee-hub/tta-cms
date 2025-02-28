@@ -265,7 +265,7 @@ const MajorEventListTable = () => {
         {
             accessor: 'siteNameKr',
             title: '사이트명',
-            width: 150,
+            // width: 150,
             textAlign: 'center',
             render: (record) => (
                 <div className="flex justify-center">
@@ -284,7 +284,7 @@ const MajorEventListTable = () => {
         {
             accessor: 'showFlag',
             title: '표출여부',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
