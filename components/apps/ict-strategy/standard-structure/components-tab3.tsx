@@ -176,7 +176,7 @@ const ComponentsTab3 = () => {
             accessor: 'details',
             title: '상세목록',
             render: (record) => (
-                <button type="button" className="btn btn-success mx-auto" onClick={() => { setFusionService(Number(record.fusionService)); handleGetFusionServiceEntry(record.fusionService); setShowDialog(true); }}>
+                <button type="button" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => { setFusionService(Number(record.fusionService)); handleGetFusionServiceEntry(record.fusionService); setShowDialog(true); }}>
                     확인
                 </button>
             ),
@@ -263,10 +263,10 @@ const ComponentsTab3 = () => {
 
                                         {/* Buttons */}
                                         <div className="my-4 flex flex-col items-center justify-center gap-2 sm:flex-row">
-                                            <button type="button" className="btn btn-outline-dark w-full sm:w-auto" onClick={handleDownloadClick}>
+                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={handleDownloadClick}>
                                                 전체 데이터 다운로드
                                             </button>
-                                            <button type="button" className="btn btn-primary w-full sm:w-auto" onClick={closeModal}>
+                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={closeModal}>
                                                 확인
                                             </button>
                                         </div>
