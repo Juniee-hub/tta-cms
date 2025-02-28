@@ -210,13 +210,13 @@ const SiteManagerListTable = () => {
         {
             accessor: 'contentType',
             title: '사이트ID',
-            width: 100,
+            // width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'contentTypeName',
             title: '사이트명',
-            width: 100,
+            // width: 100,
             textAlign: 'center',
         },
         {

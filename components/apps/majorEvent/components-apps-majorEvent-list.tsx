@@ -312,7 +312,7 @@ const MajorEventListTable = () => {
         {
             accessor: 'siteNameEng',
             title: '사이트명',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
@@ -452,7 +452,7 @@ const MajorEventListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[70rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
 
                                     <ModalCloseButton handleCloseModal={() => setSiteListModal(false)} />
                                     
@@ -503,16 +503,16 @@ const MajorEventListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[50rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
 
                                     <ModalCloseButton handleCloseModal={() => setScheduleListModal(false)} />
                                     
                                     <ModalTitle title={`주요행사 상세`}/>
 
                                     <div className="">
-                                        <FormField.Input label="행사명" id="title" value={formDataSchedule.title} readOnly required maxLength={100} />
+                                        <FormField.Input label="행사명" id="title" value={formDataSchedule.title} required maxLength={100} />
 
-                                        <FormField.Input label="구분" id="relatedOrg" value={formDataSchedule.relatedOrg} readOnly required maxLength={100} />
+                                        <FormField.Input label="구분" id="relatedOrg" value={formDataSchedule.siteNameEng} readOnly required maxLength={100} />
 
                                         <FormField.Radio
                                             label="표출여부"
@@ -536,11 +536,11 @@ const MajorEventListTable = () => {
                                             endDate={formDataSchedule.endDate}
                                             onStartDateChange={(value) => handleDateChange(value, 'startDate')}
                                             onEndDateChange={(value) => handleDateChange(value, 'endDate')}
-                                            readOnly={true}
+                                            // readOnly={true}
                                             required
                                         />
 
-                                        <FormField.TextArea label="구분" id="title" value={formDataSchedule.summary} readOnly required maxLength={100} />
+                                        <FormField.TextArea label="행사내용" id="title" value={formDataSchedule.summary} required maxLength={100} />
                                         
                                     </div>
                                     <div className={`mt-8 flex items-center justify-end gap-2`}>
