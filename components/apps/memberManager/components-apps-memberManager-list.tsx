@@ -1,6 +1,6 @@
 'use client';
-
-import { CreateFormButton, ListFormButton } from '@/components/common/button/form';
+import IconX from '@/components/icon/icon-x';
+import { CreateFormButton, ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
@@ -147,6 +147,11 @@ const MemberManagerListTable = () => {
         setEditmode(false);
     };
 
+    const handleCloseModal2 = () => {
+        setModal2(false);
+        setFormData(defaultValue);
+    };
+
     const handleSearch = () => {
         fixedFilters = {
             keyword: filters.keyword,
@@ -199,13 +204,13 @@ const MemberManagerListTable = () => {
         {
             accessor: 'loginId',
             title: 'ID',
-            width: 100,
+            // width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'name',
             title: '이름',
-            width: 100,
+            // width: 100,
             textAlign: 'center',
             render: (record: UserInfo) => (
                 <div className="flex justify-center">
@@ -216,13 +221,13 @@ const MemberManagerListTable = () => {
         {
             accessor: 'company',
             title: '소속',
-            width: 100,
+            // width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'activeFlag',
             title: '활성화 여부',
-            width: 100,
+            width: 125,
             textAlign: 'center',
         },
         {
@@ -235,7 +240,7 @@ const MemberManagerListTable = () => {
         {
             accessor: 'lastLoginDate',
             title: '포털 마지막 접속일',
-            width: 150,
+            width: 200,
             textAlign: 'center',
             render: (row) => row.lastLoginDate?.split('T')[0].split(' ')[0],
         },
@@ -269,7 +274,7 @@ const MemberManagerListTable = () => {
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                        <div className="flex min-h-screen items-center justify-center px-4">
+                        <div className="flex min-h-screen items-center justify-center md:px-4">
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -279,11 +284,16 @@ const MemberManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
+                                    <div className="flex w-full justify-end">
+                                        <button type="button" onClick={handleClose} className=" text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
+                                            <IconX />
+                                        </button>
+                                    </div>
                                     {/* Section 1 */}
-                                    <div className="mb-6 text-heading-md font-bold">
-                                        <h2 className="mb-4 text-lg font-semibold">TTA 통합회원정보</h2>
-                                        <div className="gap-4 rounded bg-[#dde7ee] p-6">
+                                    <div className="pt-4">
+                                        <h2 className="mb-4 text-xl font-semibold">TTA 통합회원정보</h2>
+                                        <form onSubmit={onSubmit}>
                                             <FormField.Input
                                                 label="회원ID"
                                                 value={userDetail?.loginId}
@@ -317,13 +327,11 @@ const MemberManagerListTable = () => {
                                                 bgColor="bg-gray-300"
                                                 readOnly
                                             />
-                                        </div>
-                                    </div>
 
-                                    {/* Section 2 */}
-                                    <div className="mb-6 text-heading-md font-bold">
-                                        <h2 className="mb-4 text-lg font-semibold">표준화 포탈 회원정보</h2>
-                                        <div className="gap-4 rounded bg-[#dde7ee] p-6">
+                                            <hr className="my-4 border-t border-gray-300" />
+
+                                            {/* Section 2 */}
+                                            <h2 className="mb-4 text-xl font-semibold">표준화 포탈 회원정보</h2>
                                             <FormField.Input
                                                 label="연락처"
                                                 value={userDetail?.telephoneHead ? `${userDetail?.telephoneHead} - ${userDetail?.telephoneMid} - ${userDetail?.telephoneTail}` : ''}
@@ -354,14 +362,12 @@ const MemberManagerListTable = () => {
                                                 bgColor="bg-gray-300"
                                                 readOnly
                                             />
-                                        </div>
-                                    </div>
 
-                                    <div className="flex justify-end">
-                                        <div className="flex items-end justify-center gap-2">
-                                            <CreateFormButton onClick={handleOpenAuditLog} text="마스킹 해제" />
-                                            <ListFormButton type="button" onClick={handleClose} />
-                                        </div>
+                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                <ListFormButton type="button" onClick={handleClose} />
+                                                <SecondaryFormButton onClick={handleOpenAuditLog} text="마스킹 해제" />
+                                            </div>
+                                        </form>
                                     </div>
 
                                 </Dialog.Panel>
@@ -376,14 +382,14 @@ const MemberManagerListTable = () => {
                     as="div"
                     open={modal2}
                     onClose={() => {
-                        setModal2(false);
+                        handleCloseModal2()
                     }}
                 >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                        <div className="flex min-h-screen items-center justify-center px-4">
+                        <div className="flex min-h-screen items-center justify-center md:px-4">
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -393,48 +399,48 @@ const MemberManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-md overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[50rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
+                                    <div className="flex w-full justify-end">
+                                        <button type="button" onClick={handleCloseModal2} className=" text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
+                                            <IconX />
+                                        </button>
+                                    </div>
                                     <form onSubmit={onSubmit}>
-                                        <div className="flex items-center justify-center bg-[#fbfbfb] py-12 dark:bg-[#121c2c]">
-                                            <h5 className="text-center text-lg font-bold">개인정보 열람 사유 입력</h5>
-                                        </div>
-                                        <div className="grid h-40 grid-cols-12 gap-px rounded-md border border-gray-300">
-                                            <div className="col-span-2 flex items-center justify-center border-r bg-gray-100 p-2 text-center text-sm font-semibold">작업유형</div>
-                                            <div className="col-span-10 bg-white p-2">
-                                                <select
-                                                    className={`w-full rounded border p-2 focus:outline-none ${errors.taskType?.message ? 'border-red-500' : ''}`}
-                                                    value={formData.taskType}
-                                                    {...register('taskType', { required: true })}
-                                                    onChange={(e) => {
-                                                        setFormData({ ...formData, taskType: e.target.value });
-                                                        setValue('taskType', e.target.value);
-                                                    }}
-                                                >
-                                                    {taskTypeList.map((type) => (
-                                                        <option key={type.accessor} value={type.accessor}>
-                                                            {type.title}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                                {errors && <span className="whitespace-nowrap text-sm text-red-500">{errors.taskType?.message}</span>}
-                                            </div>
-                                            <div className="col-span-2 flex items-center justify-center border-r bg-gray-100 p-2 text-center text-sm font-semibold">열람사유</div>
-                                            <div className="col-span-10 bg-white p-2">
-                                                <textarea
-                                                    {...register('purpose', { required: true })}
-                                                    placeholder="텍스트 입력"
-                                                    className="h-full w-full resize-none rounded border p-2 focus:outline-none"
-                                                    value={formData.purpose}
-                                                    onChange={(e) => {
-                                                        setFormData({ ...formData, purpose: e.target.value });
-                                                        setValue('purpose', e.target.value);
-                                                    }}
-                                                />
-                                                {errors && <span className="whitespace-nowrap text-sm text-red-500">{errors.purpose?.message}</span>}
-                                            </div>
+                                        <div className="pt-4">
+                                            <h2 className="text-center text-xl font-semibold">개인정보 열람 사유 입력</h2>
+                                            <form onSubmit={onSubmit}>
+                                            <FormField.Select
+                                                label="작업유형"
+                                                name="type"
+                                                options={[
+                                                    { label: '조회', value: '조회' },
+                                                ]}
+                                                value={formData.taskType}
+                                                onChange={(value) => {
+                                                    setFormData({ ...formData, taskType: value.target.value });
+                                                    setValue('taskType', value.target.value);
+                                                }}
+                                                error={errors.taskType?.message}
+                                                required
+                                                // placeholder=""
+                                            />
+                                            <FormField.Input
+                                                label="열람사유"
+                                                id="purpose"
+                                                value={formData.purpose}
+                                                onChange={(e) => {
+                                                    setFormData({ ...formData, purpose: e.target.value });
+                                                    setValue('purpose', e.target.value);
+                                                }}
+                                                error={errors.purpose?.message}
+                                                required
+                                                // maxLength={100}
+                                            />
+                                            </form>
                                         </div>
 
-                                        <div className="my-10 flex items-center justify-center pr-2">
+                                        <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                            <ListFormButton type="button" onClick={handleCloseModal2} text="취소" />
                                             <CreateFormButton type="submit" text="저장" />
                                         </div>
                                     </form>
