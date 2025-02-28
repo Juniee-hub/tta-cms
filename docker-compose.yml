@@ -1,13 +1,13 @@
 # version: '3'
-name: tta-standard-cms-portal-frontend-cloud-compose
+name: victor-standard-cms-portal-frontend-cloud-compose
 services:
     fe_cms_client:
-        container_name: tta_standar_cms_portal_cloud_fe
+        container_name: victor_standar_cms_portal_cloud_fe
         restart: always
         build:
             dockerfile: ./Dockerfile
         ports:
-            - '47101:47101'
+            - '47104:47117'
             # - "80:80"
         extra_hosts:
             - host.docker.internal:host-gateway
