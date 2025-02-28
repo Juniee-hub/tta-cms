@@ -1,11 +1,8 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { AuditLog } from '@/types/portals/types';
-import { DataTable } from 'mantine-datatable';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { UserInfoAuditLogRequest } from '@/types/parameters';
@@ -124,37 +121,37 @@ const InfoProcessingLogListTable = () => {
         {
             accessor: 'targetUser',
             title: '정보주체 ID',
-            width: 150,
+            // width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'targetUserName',
             title: '정보주체 이름',
-            width: 150,
+            // width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'creator',
             title: '취급자정보 ID',
-            width: 150,
+            // width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'creatorName',
             title: '취급자정보 이름',
-            width: 150,
+            // width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'taskType',
             title: '수행업무',
-            width: 100,
+            // width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'purpose',
             title: '목적',
-            width: 150,
+            // width: 150,
             textAlign: 'center',
         },
         {
@@ -209,6 +206,7 @@ const InfoProcessingLogListTable = () => {
                 totalRecords={totalRecords}
                 page={page}
                 pageSize={pageSize}
+                onPageChange={setPage}
             />
         </div>
     );

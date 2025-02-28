@@ -43,7 +43,6 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
         setActiveMenuName(currentLabel);
     };
     const [filteredMenuData, setFilteredMenuData] = useState<any[]>([]);
-    console.log(filteredMenuData);
 
     const fetchMenuData = async () => {
         try {
@@ -430,7 +429,7 @@ const Sidebar = ({ setBreadcrumbs, setActiveMenuName }: BreadProp) => {
                                                                                                                       : 'text-white hover:!bg-gray-50/50'
                                                                                                               }`}
                                                                                                           >
-                                                                                                              123{sub2item.label}
+                                                                                                              {sub2item.label}
                                                                                                           </Link>
                                                                                                       )}
                                                                                                   </li>
