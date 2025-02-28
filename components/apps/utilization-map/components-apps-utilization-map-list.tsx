@@ -479,7 +479,7 @@ const UtilizationMap = () => {
                                             <form onSubmit={onSubmit}>
                                                 <FormField.Input label="버전" id="version" value={formData.version} required readOnly />
 
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
+                                                <div className="mb-4 items-center justify-between gap-5 sm:flex">
                                                     <label htmlFor="date" className="w-24 shrink-0">
                                                         발행일
                                                     </label>
