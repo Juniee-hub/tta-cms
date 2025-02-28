@@ -34,8 +34,17 @@ const ComponentsDashboardSales = () => {
     useEffect(() => {
         setIsMounted(true);
         fetchStats();
-        fetchSystemStats();
     }, []);
+
+    useEffect(() => {
+        fetchSystemStats();
+
+        const interval = setInterval(() => {
+            fetchSystemStats('cpu');
+        }, 5000);
+        return () => clearInterval(interval);
+    }, []);
+
 
     const fetchStats = async () => {
         try {
@@ -68,17 +77,22 @@ const ComponentsDashboardSales = () => {
         }
     };
 
-    const fetchSystemStats = async () => {
+    const fetchSystemStats = async (type="") => {
         try {
-            const [osData, browserData, systemData] = await Promise.all([
-                postGetOsStats({}),
-                postGetBrowserStats({}),
-                postGetSystemStatus({})
+            if (!type) {
+                const [osData, browserData, systemData] = await Promise.all([
+                    postGetOsStats({}),
+                    postGetBrowserStats({}),
+                    postGetSystemStatus({})
             ]);
             
-            if (Array.isArray(osData)) setOsStats(osData);
-            if (Array.isArray(browserData)) setBrowserStats(browserData);
-            if (systemData) setSystemStatus(systemData);
+                if (Array.isArray(osData)) setOsStats(osData);
+                if (Array.isArray(browserData)) setBrowserStats(browserData);
+                if (systemData) setSystemStatus(systemData);
+            } else if (type === 'cpu') {
+                const systemData = await postGetSystemStatus({});
+                setSystemStatus(systemData);
+            }
         } catch (error) {
             console.error('Error fetching system stats:', error);
         }
@@ -405,7 +419,7 @@ const ComponentsDashboardSales = () => {
                                 </div>
                             </div>
                             <div className="panel">
-                                <h5 className="mb-4 text-lg font-semibold dark:text-white-light">시스템 상태</h5>
+                                <h5 className="mb-4 text-lg font-semibold dark:text-white-light">시스템 상태</h5> 
                                 <div className="grid grid-cols-3 gap-4">
                                     <div className="relative text-center">
                                         {isMounted && (
