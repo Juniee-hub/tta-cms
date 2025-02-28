@@ -1,5 +1,4 @@
 'use client';
-
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { UnderlineButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
@@ -7,6 +6,7 @@ import RegisterButton from '@/components/common/datatable/register-button';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { UpdateUserInfoSchema } from '@/types/apps/TTAStaffManager/schema';
@@ -207,6 +207,17 @@ const TTAStaffManagerListTable = () => {
         }
     };
 
+    const handleCloseRegisterModal = () => {
+        setRegisterModal(false);
+        setSelectedUsers([]);
+    };
+
+    const handleCloseUserDetailModal = () => {
+        setUserDetailModal(false);
+        setFormData(defaultValue);
+        setErrors({});
+    };
+
     const openUserDetail = async (loginId: string) => {
         try {
             const response = await postUserInfoDetail({ loginId });
@@ -305,14 +316,14 @@ const TTAStaffManagerListTable = () => {
         {
             accessor: 'loginId',
             title: 'ID',
-            width: 150,
+            // width: 150,
             // hidden: hideCols.includes('id'),
             textAlign: 'center',
         },
         {
             accessor: 'name',
             title: '이름',
-            width: 100,
+            // width: 100,
             textAlign: 'center',
             render: (record: UserInfo) => (
                 <div className="flex justify-center">
@@ -323,35 +334,35 @@ const TTAStaffManagerListTable = () => {
         {
             accessor: 'company',
             title: '소속',
-            width: 200,
+            // width: 200,
             // hidden: hideCols.includes('company'),
             textAlign: 'center',
         },
         {
             accessor: 'department',
             title: '부서',
-            width: 150,
+            // width: 150,
             // hidden: hideCols.includes('department'),
             textAlign: 'center',
         },
         {
             accessor: 'position',
             title: '직위',
-            width: 150,
+            // width: 150,
             // hidden: hideCols.includes('position'),
             textAlign: 'center',
         },
         {
             accessor: 'activeFlag',
             title: '활성화 여부',
-            width: 100,
+            width: 150,
             // hidden: hideCols.includes('activationStatus'),
             textAlign: 'center',
         },
         {
             accessor: 'lastLoginDate',
             title: '포털 마지막 접속일',
-            width: 150,
+            width: 200,
             // hidden: hideCols.includes('lastLoginDate'),
             textAlign: 'center',
             render: (row) => row.lastLoginDate?.split('T')[0].split(' ')[0],
@@ -398,28 +409,28 @@ const TTAStaffManagerListTable = () => {
         {
             accessor: 'loginId',
             title: 'ID',
-            width: 150,
+            // width: 150,
             // hidden: hideCols.includes('id'),
             textAlign: 'center',
         },
         {
             accessor: 'name',
             title: '이름',
-            width: 150,
+            // width: 150,
             // hidden: hideCols.includes('name'),
             textAlign: 'center',
         },
         {
             accessor: 'department',
             title: '부서',
-            width: 150,
+            // width: 150,
             // hidden: hideCols.includes('department'),
             textAlign: 'center',
         },
         {
             accessor: 'position',
             title: '직위',
-            width: 150,
+            // width: 150,
             // hidden: hideCols.includes('point'),
             textAlign: 'center',
         },
@@ -448,10 +459,7 @@ const TTAStaffManagerListTable = () => {
                         <Dialog
                             as="div"
                             open={RegisterModal}
-                            onClose={() => {
-                                setRegisterModal(false);
-                                setSelectedUsers([]);
-                            }}
+                            onClose={handleCloseRegisterModal}
                         >
                             <Transition.Child
                                 as={Fragment}
@@ -476,12 +484,8 @@ const TTAStaffManagerListTable = () => {
                                         leaveTo="opacity-0 scale-95"
                                     >
                                         <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                            <div className="mb-6 flex items-center justify-center dark:bg-[#121c2c]">
-                                                <h5 className="text-center text-lg font-bold">
-                                                    TTA 직원 검색 모달 <br />
-                                                    (통합홈페이지 계정 검색)
-                                                </h5>
-                                            </div>
+                                            <ModalCloseButton handleCloseModal={handleCloseRegisterModal} />
+                                            <ModalTitle title="TTA 직원 검색 모달 (통합홈페이지 계정 검색)" />
                                             <SearchFilter onSearch={handleSearch2} onReset={resetFilters2} initialFilters={defaultFilters2}>
                                                 <SearchConditionFilter
                                                     searchType={filters2.searchType}
@@ -524,11 +528,7 @@ const TTAStaffManagerListTable = () => {
                     <Dialog
                         as="div"
                         open={UserDetailModal}
-                        onClose={() => {
-                            setUserDetailModal(false);
-                            setFormData(defaultValue);
-                            setErrors({});
-                        }}
+                        onClose={handleCloseUserDetailModal}
                     >
                         <Transition.Child
                             as={Fragment}
@@ -554,6 +554,7 @@ const TTAStaffManagerListTable = () => {
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <div>
+                                            <ModalCloseButton handleCloseModal={handleCloseUserDetailModal} />
                                             {/* <div className="grid grid-cols-5 gap-px bg-gray-200"> */}
                                             <div>
                                                 <FormField.Input
@@ -604,10 +605,8 @@ const TTAStaffManagerListTable = () => {
                                                 <ListFormButton
                                                     type="button"
                                                     onClick={() => {
-                                                        setUserDetailModal(false);
+                                                        handleCloseUserDetailModal();
                                                         handleBackToList();
-                                                        setFormData(defaultValue);
-                                                        setErrors({});
                                                     }}
                                                 />
                                                 <UpdateFormButton type="button" onClick={openEditValidModal} />
