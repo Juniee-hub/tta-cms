@@ -162,8 +162,7 @@ const RoadmapDialog = ({
     };
 
     const loadIctPlanDetails = async () => {
-
-        const ictPlanMasterId = ictPlanMasters.find(item => item.version === formData.version)?.ictPlanMasterId || 0;
+        const ictPlanMasterId = ictPlanMasters.find((item) => item.version === formData.version)?.ictPlanMasterId || 0;
 
         try {
             const response = await getIctPlanDetails({
@@ -990,7 +989,7 @@ const RoadmapDialog = ({
                                                             <label htmlFor="activate" className="w-24 shrink-0">
                                                                 중점 표준화 항목명
                                                             </label>
-                                                            <div className="flex-1">
+                                                            <div className="w-full flex-1">
                                                                 <div className="flex gap-2">
                                                                     <input
                                                                         type="text"

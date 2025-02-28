@@ -36,7 +36,7 @@ const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message }: CheckM
                                         <IconX />
                                     </button>
                                 </div>
-                                <div className="bg-[#fbfbfb] py-4 text-xl font-bold dark:bg-[#121c2c]">
+                                <div className="py-4 text-xl font-bold">
                                     {title ? title : type === 'create' ? '등록 요청 확인' : type === 'save' ? '저장 요청 확인' : type === 'update' ? '수정 요청 확인' : '삭제 요청 확인'}
                                 </div>
                                 <div className="">

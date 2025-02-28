@@ -710,10 +710,9 @@ const AppConsultManagerListTable = () => {
         } else {
             setPage(1);
         }
-        
+
         setCnsutAppSearch(cnsutAppSearch);
         setCheckedCnsutApps([]);
-
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -1421,7 +1420,7 @@ const AppConsultManagerListTable = () => {
                                                         <div className="grid grid-cols-1 divide-y">
                                                             <div className="flex">
                                                                 <div className="flex w-28 items-center border-r bg-gray-100 p-2">기업정보</div>
-                                                                <div className="flex-1">
+                                                                <div className="w-full flex-1">
                                                                     <div className="grid grid-cols-5 divide-x border-t">
                                                                         <div className="row-span-2 bg-gray-100 p-2">기업현황</div>
                                                                         <div className="col-span-4 divide-y">

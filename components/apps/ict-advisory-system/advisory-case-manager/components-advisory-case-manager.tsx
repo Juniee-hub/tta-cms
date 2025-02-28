@@ -658,7 +658,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                     제목
                                                     {/* <span className="text-red-500 ml-1">*</span> */}
                                                 </label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <input
                                                         type="text"
                                                         className="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none"
@@ -700,7 +700,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                     자문 사례
                                                     {/* <span className="text-red-500 ml-1">*</span> */}
                                                 </label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <div
                                                         className="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none"
                                                         style={{ minHeight: '12rem' }}
@@ -777,7 +777,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                     기업명
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <input
                                                         id="companyName"
                                                         type="text"
@@ -792,7 +792,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                     등록일
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <Flatpickr
                                                         value={isEdit ? formData.updatedDate : formData.createdDate}
                                                         options={{
@@ -823,7 +823,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                     사례연도
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <select
                                                         id="version"
                                                         className="form-select w-full"
@@ -852,7 +852,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                     구분
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <div className="flex gap-12">
                                                         <label className="inline-flex items-center">
                                                             <input
@@ -911,7 +911,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                     제목
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <input
                                                         id="title"
                                                         type="text"
@@ -926,7 +926,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                     이미지
                                                     <span className="ml-1 text-red-500">*</span>
                                                 </label>
-                                                <div className="flex-1">
+                                                <div className="w-full flex-1">
                                                     <div className="flex items-center gap-2">
                                                         {formData.fileName ? (
                                                             <div className="flex flex-1 items-center gap-2">

@@ -918,7 +918,7 @@ const AppConsultResultManagerListTable = () => {
                                                             <div className="grid grid-cols-1 divide-y">
                                                                 <div className="flex">
                                                                     <div className="flex w-48 items-center border-r bg-gray-100 p-2">신청사항</div>
-                                                                    <div className="flex-1">
+                                                                    <div className="w-full flex-1">
                                                                         <div className="grid grid-cols-1 divide-x divide-y">
                                                                             {[
                                                                                 { label: '문서번호', value: cnsutApplicationForm?.cnsutDocumentNumber || '' },
@@ -948,7 +948,7 @@ const AppConsultResultManagerListTable = () => {
 
                                                                 <div className="flex">
                                                                     <div className="flex w-48 items-center border-r bg-gray-100 p-2">기업정보</div>
-                                                                    <div className="flex-1">
+                                                                    <div className="w-full flex-1">
                                                                         <div className="grid grid-cols-1 divide-x divide-y">
                                                                             {[
                                                                                 {
@@ -978,7 +978,7 @@ const AppConsultResultManagerListTable = () => {
                                                                 </div>
                                                                 <div className="flex">
                                                                     <div className="flex w-48 items-center border-r bg-gray-100 p-2">자문전문가</div>
-                                                                    <div className="flex-1">
+                                                                    <div className="w-full flex-1">
                                                                         <div className="grid grid-cols-1 divide-x divide-y">
                                                                             {[{ label: '자문전문가', value: cnsutApplicationForm?.expertNm || '' }].map(({ label, value }, index) => (
                                                                                 <div key={index} className="flex">
@@ -991,7 +991,7 @@ const AppConsultResultManagerListTable = () => {
                                                                 </div>
                                                                 <div className="flex">
                                                                     <div className="flex w-48 items-center border-r bg-gray-100 p-2">기업정보</div>
-                                                                    <div className="flex-1">
+                                                                    <div className="w-full flex-1">
                                                                         <div className="grid grid-cols-1 divide-x divide-y">
                                                                             {[
                                                                                 { label: '업체명', value: cnsutApplicationForm?.compName || '' },
@@ -1014,7 +1014,7 @@ const AppConsultResultManagerListTable = () => {
                                                                     <div className="flex w-48 items-center border-r bg-gray-100 p-2">
                                                                         대표담당자 <br /> 인적사항
                                                                     </div>
-                                                                    <div className="flex-1">
+                                                                    <div className="w-full flex-1">
                                                                         <div className="grid grid-cols-1 divide-x divide-y">
                                                                             {[
                                                                                 { label: '성명', value: cnsutApplicationForm?.name || '' },
@@ -1076,7 +1076,7 @@ const AppConsultResultManagerListTable = () => {
                                                         <div className="grid grid-cols-1 divide-y">
                                                             <div className="flex">
                                                                 <div className="flex w-48 items-center border-r bg-gray-100 p-2">전문가정보</div>
-                                                                <div className="flex-1">
+                                                                <div className="w-full flex-1">
                                                                     <div className="grid grid-cols-1 divide-x divide-y">
                                                                         {[
                                                                             { label: '소속', value: cnsutExpertsRslt?.currentWorkplace || '' },
@@ -1107,7 +1107,7 @@ const AppConsultResultManagerListTable = () => {
 
                                                             <div className="flex">
                                                                 <div className="flex w-48 items-center border-r bg-gray-100 p-2">자문활동 개요</div>
-                                                                <div className="flex-1">
+                                                                <div className="w-full flex-1">
                                                                     <div className="grid grid-cols-1 divide-x divide-y">
                                                                         {[
                                                                             { label: '자문제목', value: cnsutExpertsRslt?.title || '' },
@@ -1202,7 +1202,7 @@ const AppConsultResultManagerListTable = () => {
                                                                     자문료 지급 <br />
                                                                     신청서
                                                                 </div>
-                                                                <div className="flex-1">
+                                                                <div className="w-full flex-1">
                                                                     <div className="grid grid-cols-1 divide-x divide-y">
                                                                         {[
                                                                             { label: '자문비용', value: `${cnsutExpertsRslt?.cnsutFee || ''}원` },
@@ -1256,7 +1256,7 @@ const AppConsultResultManagerListTable = () => {
                                                 <div className="pt-4">
                                                     <div className="rounded border" ref={contentRef}>
                                                         <div className="grid grid-cols-1 divide-y">
-                                                            <div className="flex-1">
+                                                            <div className="w-full flex-1">
                                                                 <div className="grid grid-cols-1 divide-x divide-y">
                                                                     {[
                                                                         { label: '업체명', value: cnsutCompRslt?.compName || '' },

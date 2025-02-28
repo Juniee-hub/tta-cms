@@ -320,7 +320,7 @@ const SendingMailTable = () => {
                                 {/* 활동분야 선택 */}
                                 <div className="flex items-center">
                                     <label className="w-32 pt-2 text-sm font-medium">활동분야</label>
-                                    <div className="flex-1">
+                                    <div className="w-full flex-1">
                                         <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
                                             <div className="flex flex-wrap gap-4 md:gap-6">
                                                 {allMainCateList?.map((item, index) => (

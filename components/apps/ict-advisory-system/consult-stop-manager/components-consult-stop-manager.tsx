@@ -393,7 +393,7 @@ const CompanyListTable = () => {
                                                     <div className="grid grid-cols-1 divide-y">
                                                         <div className="flex">
                                                             <div className="flex w-48 items-center border-r bg-gray-100 p-2">신청사항</div>
-                                                            <div className="flex-1">
+                                                            <div className="w-full flex-1">
                                                                 <div className="grid grid-cols-1 divide-x divide-y">
                                                                     {[
                                                                         { label: '문서번호', value: cnsutDetail?.cnsutDocumentNumber || '' },
@@ -419,7 +419,7 @@ const CompanyListTable = () => {
                                                         </div>
                                                         <div className="flex">
                                                             <div className="flex w-48 items-center border-r bg-gray-100 p-2">기업정보</div>
-                                                            <div className="flex-1">
+                                                            <div className="w-full flex-1">
                                                                 <div className="grid grid-cols-1 divide-x divide-y">
                                                                     {[
                                                                         {
@@ -447,7 +447,7 @@ const CompanyListTable = () => {
                                                         </div>
                                                         <div className="flex">
                                                             <div className="flex w-48 items-center border-r bg-gray-100 p-2">자문전문가</div>
-                                                            <div className="flex-1">
+                                                            <div className="w-full flex-1">
                                                                 <div className="grid grid-cols-1 divide-x divide-y">
                                                                     {[
                                                                         {

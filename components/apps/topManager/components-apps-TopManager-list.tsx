@@ -197,9 +197,10 @@ const TopManagerListTable = () => {
             width: 100,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="flex justify-center">
+                <label className="tta-checkbox -mt-2">
                     <input type="checkbox" checked={selectedUsers.some((item) => item.loginId === record.loginId)} onChange={() => handleCheckboxChange(record)} />
-                </div>
+                    <span className="tta-checkbox--checkmark"></span>
+                </label>
             ),
         },
         {
@@ -252,24 +253,16 @@ const TopManagerListTable = () => {
                                     <div className="mb-6 flex items-center justify-center dark:bg-[#121c2c]">
                                         <h5 className="text-center text-lg font-bold">TTA 직원 검색 모달</h5>
                                     </div>
-                                    <>
-                                        <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                                            <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                                <div className="flex">
-                                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                                                        <SearchConditionFilter
-                                                            searchType={filters.searchType}
-                                                            keyword={filters.keyword}
-                                                            options={cols}
-                                                            onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
-                                                            onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
-                                                            onKeyPress={handleKeyPress}
-                                                        />
-                                                    </SearchFilter>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </>
+                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                                        <SearchConditionFilter
+                                            searchType={filters.searchType}
+                                            keyword={filters.keyword}
+                                            options={cols}
+                                            onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
+                                            onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
+                                            onKeyPress={handleKeyPress}
+                                        />
+                                    </SearchFilter>
                                     <DataTableWrapper
                                         data={users}
                                         columns={TTAstaff_COLUMNS}
@@ -279,7 +272,7 @@ const TopManagerListTable = () => {
                                         pageSize={pageSizeUser}
                                         onPageChange={setPage}
                                     />
-                                    <div className="my-4 flex items-center justify-center gap-2">
+                                    <div className="mt-4 flex items-center justify-end gap-2">
                                         <CreateFormButton
                                             type="button"
                                             text="저장"

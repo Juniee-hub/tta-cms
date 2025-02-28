@@ -365,6 +365,7 @@ const TTAStaffManagerListTable = () => {
             render: (record: UserInfo) => (
                 <div className="flex justify-center">
                     <DeleteFormButton
+                        className="tta-btn tta-btn--sm tta-btn-delete"
                         onClick={() => {
                             setIsDeleteModalOpen(true);
                             setLoginId(record.loginId);

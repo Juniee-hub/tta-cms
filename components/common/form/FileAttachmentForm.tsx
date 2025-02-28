@@ -82,7 +82,7 @@ const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, handleSetFil
                     첨부파일
                     {required && <span className="ml-1 text-red-500">*</span>}
                 </label>
-                <div className="flex-1">
+                <div className="w-full flex-1">
                     <div className="flex grow">
                         {!readOnly && (
                             <button type="button" className="btn btn-info shrink-0 rounded-md rounded-r-none" onClick={handleUploadClick}>
@@ -109,14 +109,11 @@ const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, handleSetFil
                         files.map((file: any, index: number) => (
                             <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
                                 {getFileIcon(file.fileName || file.name)}
-                                <span 
-                                    className={isView ? "cursor-pointer text-blue-600 hover:text-blue-800" : ""}
-                                    onClick={() => isView && downloadHandler && downloadHandler(file)}
-                                >
+                                <span className={isView ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''} onClick={() => isView && downloadHandler && downloadHandler(file)}>
                                     {file.fileName || file.name}
                                 </span>
-                                {!readOnly && (
-                                    file.fileId && handleSetFileDeleteIds ? (
+                                {!readOnly &&
+                                    (file.fileId && handleSetFileDeleteIds ? (
                                         <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)} className="text-red-500 hover:text-red-700">
                                             <IconX className="!h-4 !w-4" />
                                         </button>
@@ -124,8 +121,7 @@ const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, handleSetFil
                                         <button type="button" onClick={() => handleRemoveFile(index)} className="text-red-500 hover:text-red-700">
                                             <IconX className="!h-4 !w-4" />
                                         </button>
-                                    )
-                                )}
+                                    ))}
                             </div>
                         ))}
                 </div>

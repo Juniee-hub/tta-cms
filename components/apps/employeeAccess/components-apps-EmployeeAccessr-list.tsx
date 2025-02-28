@@ -24,7 +24,6 @@ const cols = [
     { accessor: 'department', title: '소속' },
 ];
 
-
 const cols2 = [{ accessor: 'auth_name', title: '권한명' }];
 
 const defaultFilters = {
@@ -120,7 +119,6 @@ const EmployeeAccessListTable = () => {
     };
 
     const fetchAuths = async (page: number = DetailPage) => {
-
         const requestData = {
             searchType: fixedFilters2.searchType,
             keyword: fixedFilters2.keyword,
@@ -245,7 +243,6 @@ const EmployeeAccessListTable = () => {
     }, [checkboxState]);
 
     const handleSearch = () => {
-        
         fixedFilters = {
             searchType: filters.searchType,
             keyword: filters.keyword,
@@ -279,7 +276,6 @@ const EmployeeAccessListTable = () => {
     }, [resetfilters]);
 
     const handleSearch2 = () => {
-        
         fixedFilters2 = {
             searchType: filters2.searchType,
             keyword: filters2.keyword,
@@ -354,8 +350,8 @@ const EmployeeAccessListTable = () => {
                 >
                     <span>
                         <UnderlineButton
-                            className="tta-btn tta-btn--sm tta-btn-tertiary overflow-hidden text-ellipsis whitespace-nowrap max-w-[200px]"
-                            onClick={() => handleOpenDetail(record.loginId)} 
+                            className="tta-btn tta-btn--sm tta-btn-tertiary max-w-[200px] overflow-hidden text-ellipsis whitespace-nowrap"
+                            onClick={() => handleOpenDetail(record.loginId)}
                             text={record.auths?.map((auth) => auth.authName).join(', ')}
                             span_className="block truncate"
                         />
@@ -363,7 +359,7 @@ const EmployeeAccessListTable = () => {
                 </Tippy>
             ),
         },
-    ] as DataTableColumn<ManagersAuth>[]
+    ] as DataTableColumn<ManagersAuth>[];
 
     const sub_columns = [
         {
@@ -392,16 +388,21 @@ const EmployeeAccessListTable = () => {
             title: '선택',
             width: 100,
             render: (record) => (
-                <input type="checkbox" checked={checkboxState[record.authId]?.checked || false} onChange={(e) => handleCheckboxChange(record.authId, record.authName, e.target.checked)} />
+                <div className="flex justify-center">
+                    <label className="tta-checkbox -mt-2">
+                        <input type="checkbox" checked={checkboxState[record.authId]?.checked || false} onChange={(e) => handleCheckboxChange(record.authId, record.authName, e.target.checked)} />
+                        <span className="tta-checkbox--checkmark"></span>
+                    </label>
+                </div>
             ),
         },
-    ] as DataTableColumn<AuthInfo>[]
+    ] as DataTableColumn<AuthInfo>[];
 
     return (
         <div className="panel mt-6">
             <>
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <SearchConditionFilter 
+                    <SearchConditionFilter
                         label="검색 조건"
                         searchType={filters.searchType}
                         keyword={filters.keyword}
@@ -451,40 +452,12 @@ const EmployeeAccessListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <>
                                             <div>
-                                                <div className="">
-                                                    <FormField.Input 
-                                                        label="회원 ID" 
-                                                        id="title" 
-                                                        value={formData.loginId} 
-                                                        className="pointer-events-none"
-                                                        required
-                                                        count={false}
-                                                        bgColor="bg-gray-300"
-                                                        // maxLength={100}
-                                                    />
-                                                    <FormField.Input 
-                                                        label="성명" 
-                                                        id="username" 
-                                                        value={formData.username} 
-                                                        className="pointer-events-none"
-                                                        required
-                                                        count={false}
-                                                        bgColor="bg-gray-300"
-                                                        // maxLength={100}
-                                                    />
-                                                    <FormField.Input 
-                                                        label="부서" id="department"
-                                                        value={formData.department} 
-                                                        className="pointer-events-none"
-                                                        required
-                                                        count={false}
-                                                        bgColor="bg-gray-300"
-                                                        // maxLength={100}
-                                                    />
-                                                </div>
-                                                <div className="mt-4">
-                                                    <h2 className="mb-2 font-semibold">선택된 권한</h2>
-                                                    <div className="mb-8 h-20 rounded border border-gray-300 p-2">
+                                                <FormField.Input label="회원 ID" id="title" value={formData.loginId} className="pointer-events-none" required maxLength={100} />
+                                                <FormField.Input label="성명" id="username" value={formData.username} className="pointer-events-none" required maxLength={100} />
+                                                <FormField.Input label="부서" id="department" value={formData.department} className="pointer-events-none" required maxLength={100} />
+                                                <div className="mb-4 flex flex-col items-start justify-between gap-2 md:flex-row md:gap-4">
+                                                    <label className="min-w-[6.25rem] shrink-0 font-bold md:pt-2">선택된 권한</label>
+                                                    <div className="mb-8 h-20 w-full rounded-md border border-tta-color/border-input-fill p-2 md:flex-1">
                                                         {manageAuths2.length === 0 ? (
                                                             <p>선택된 권한이 없습니다.</p>
                                                         ) : (
@@ -521,7 +494,7 @@ const EmployeeAccessListTable = () => {
                                                     onPageChange={setDetailPage}
                                                 />
                                             </div>
-                                            <div className="mt-4 flex items-center justify-center gap-2">
+                                            <div className="mt-4 flex items-center justify-end gap-2">
                                                 <ListFormButton text="목록" onClick={() => {
                                                     setUserAuthDetailModal(false);
                                                     handleBackToList();

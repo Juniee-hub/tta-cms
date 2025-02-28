@@ -455,7 +455,7 @@
     }
 
     .form-input:read-only {
-        @apply border-tta-color/border-input-fill text-gray-500;
+        @apply border-[#888EA8] bg-[#C4C7D4] text-[#888EA8];
     }
 
     .form-input,
@@ -484,7 +484,7 @@
         @apply py-1.5 text-xs;
     }
     label {
-        @apply mb-1.5 block pt-0 text-body-sm font-medium md:mb-0 md:text-body-md;
+        @apply mb-1.5 block text-body-sm font-bold md:mb-0 md:text-body-md;
     }
     [dir='rtl'] select {
         background-position: left 0.5rem center;
