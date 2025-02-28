@@ -322,12 +322,13 @@ const SendingMailTable = () => {
                                     <label className="w-32 pt-2 text-sm font-medium">활동분야</label>
                                     <div className="flex-1">
                                         <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
-                                            <div className="flex flex-wrap gap-4">
+                                            <div className="flex flex-wrap gap-4 md:gap-6">
                                                 {allMainCateList?.map((item, index) => (
-                                                    <label key={index} className="flex cursor-pointer items-center rounded-md p-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-600">
+                                                    <label key={index} className="tta-checkbox">
+                                                        {item.mainCateNm}
                                                         <input
                                                             type="checkbox"
-                                                            className="form-checkbox h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                                                            className="h-4 w-4 cursor-pointer"
                                                             checked={filters.mainCateList.some((mainCate) => mainCate.mainCateId === item.mainCateCd)}
                                                             onChange={(e) => {
                                                                 const updatedMainCateList = e.target.checked
@@ -340,7 +341,8 @@ const SendingMailTable = () => {
                                                                 }));
                                                             }}
                                                         />
-                                                        <span className="ml-2 text-sm">{item.mainCateNm}</span>
+
+                                                        <span className="tta-checkbox--checkmark"></span>
                                                     </label>
                                                 ))}
                                             </div>
@@ -354,15 +356,13 @@ const SendingMailTable = () => {
                                                     .map((mainCate, index) => (
                                                         <div key={index} className="space-y-2">
                                                             <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">{mainCate.mainCateNm} 세부 항목</h4>
-                                                            <div className="flex flex-wrap gap-4 pl-4">
+                                                            <div className="flex flex-wrap gap-4 md:gap-6">
                                                                 {mainCate.subCateList.map((subCate, subIndex) => (
-                                                                    <label
-                                                                        key={subIndex}
-                                                                        className="flex cursor-pointer items-center rounded-md p-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-600"
-                                                                    >
+                                                                    <label key={subIndex} className="tta-checkbox">
+                                                                        {subCate.subCateNm}
                                                                         <input
                                                                             type="checkbox"
-                                                                            className="form-checkbox h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                                                                            className="h-4 w-4 cursor-pointer"
                                                                             checked={
                                                                                 filters.mainCateList
                                                                                     .find((item) => item.mainCateId === mainCate.mainCateCd)
@@ -390,7 +390,7 @@ const SendingMailTable = () => {
                                                                                 }));
                                                                             }}
                                                                         />
-                                                                        <span className="ml-2 text-sm">{subCate.subCateNm}</span>
+                                                                        <span className="tta-checkbox--checkmark"></span>
                                                                     </label>
                                                                 ))}
                                                             </div>

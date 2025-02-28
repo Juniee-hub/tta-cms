@@ -149,7 +149,7 @@
 
     /* Sidebar */
     .sidebar {
-        @apply text-nav-depth-sm md:text-nav-depth-md;
+        @apply text-nav-depth-sm font-normal md:text-nav-depth-sm;
     }
     .sidebar:hover .nav-item > a {
         @apply w-auto;
@@ -171,8 +171,13 @@
 
     .sidebar ul.sub-menu li button,
     .sidebar ul.sub-menu li a {
-        @apply flex w-full items-center px-6 py-2.5 before:h-0.5 before:w-2 before:rounded before:bg-gray-300 hover:bg-gray-100
- dark:before:bg-gray-500 dark:hover:bg-gray-900 dark:hover:text-primary ltr:before:mr-2 rtl:before:ml-2;
+        @apply flex w-full items-center px-6 py-2.5 before:h-0.5 before:w-2 before:rounded before:bg-gray-300
+ hover:bg-gray-100 dark:before:bg-gray-500 dark:hover:bg-gray-900 dark:hover:text-primary ltr:before:mr-2 rtl:before:ml-2;
+    }
+
+    .sidebar ul.sub-menu > li > button,
+    .sidebar ul.sub-menu > li > a {
+        @apply before:h-3 before:w-[3px] before:rounded-none;
     }
 
     .sidebar ul.sub-menu li button.active,
@@ -184,7 +189,7 @@
 
     .sidebar ul.sub-menu ul li button,
     .sidebar ul.sub-menu ul li a {
-        @apply px-4;
+        @apply px-4 text-sm;
     }
     .sidebar ul.sub-menu li button.active,
     .sidebar ul.sub-menu li a.active {
