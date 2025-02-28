@@ -33,10 +33,10 @@ const ComponentsFaqEdit = ({ isOpen, onClose, onSubmit, initialData, faqClasses 
 
     const fieldConfigs = getFieldConfigs({
         additionalProps: {
-            boardId: {
-                type: 'hidden',
-                value: initialData.boardId,
-            },
+            // boardId: {
+            //     type: 'hidden',
+            //     value: initialData.boardId,
+            // },
             createdDate: {
                 type: 'text',
                 value: initialData.createdDate,
@@ -73,19 +73,19 @@ const ComponentsFaqEdit = ({ isOpen, onClose, onSubmit, initialData, faqClasses 
                 type: 'textarea',
                 placeholder: 'A 내용을 입력해주세요',
             },
-            faqClass: {
-                type: 'select',
-                options: faqClasses.map((fc) => ({
-                    label: fc.faqClassNm,
-                    value: String(fc.faqClassId),
-                })),
-                placeholder: '구분을 선택해주세요',
-                value: initialData.faqClass,
-            },
-            answerId: {
-                type: 'hidden',
-                value: initialData.answerId,
-            },
+            // faqClass: {
+            //     type: 'select',
+            //     options: faqClasses.map((fc) => ({
+            //         label: String(fc.faqClassNm),
+            //         value: String(fc.faqClassId),
+            //     })),
+            //     placeholder: '구분을 선택해주세요',
+            //     value: initialData.faqClass,
+            // },
+            // answerId: {
+            //     type: 'hidden',
+            //     value: initialData.answerId,
+            // },
         },
     });
 
@@ -104,8 +104,8 @@ const ComponentsFaqEdit = ({ isOpen, onClose, onSubmit, initialData, faqClasses 
             // 읽기 전용 필드들
             if (['createdDate', 'updatedDate', 'creator', 'creatorNm'].includes(key)) {
                 return (
-                    <div className="mb-4 items-start justify-between gap-5 sm:flex md:gap-10">
-                        <label className="w-24 shrink-0 pt-2">{config.label || fieldName}</label>
+                    <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                        <label className="min-w-[6.25rem] shrink-0 pt-2">{config.label || fieldName}</label>
                         <div className="flex grow flex-col">
                             <input
                                 type="text"
