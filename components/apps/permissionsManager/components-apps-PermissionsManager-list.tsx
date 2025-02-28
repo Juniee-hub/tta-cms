@@ -17,6 +17,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { DataTable, DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+
 
 const defaultValue = {
     authId: 0,
@@ -496,6 +498,10 @@ const PermissionsManagerListTable = () => {
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <>
+                                            <ModalCloseButton handleCloseModal={handleCloseModal} />
+
+                                            {editmode ? <ModalTitle title="권한 관리 수정" /> : <ModalTitle title="권한 관리 등록" />}
+                                            
                                             <div className="">
                                                 <form onSubmit={onSubmit}>
                                                     <FormField.Input
@@ -510,7 +516,7 @@ const PermissionsManagerListTable = () => {
                                                         required
                                                         maxLength={100}
                                                     />
-                                                    <div className="flex justify-center space-x-4 p-6">
+                                                    <div className="flex justify-center space-x-4">
                                                         <div className="w-2/3 border border-gray-300">
                                                             <div className="border-b border-gray-300 bg-gray-200 py-2 text-center text-lg font-bold">권한 선택</div>
                                                             <div className="p-2 text-sm text-red-500">*권한항목을 클릭하면 선택된 권한으로 이동합니다.</div>
