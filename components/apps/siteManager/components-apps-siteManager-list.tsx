@@ -5,6 +5,8 @@ import { EditButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
+import { ModalCloseButton } from '@/components/common/title/modal-title';
+import { ModalTitle } from '@/components/common/title/modal-title';
 import HeaderPreview from '@/components/layouts/headerPreview';
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
@@ -60,9 +62,9 @@ const defaultValue = {
 
 const SiteManagerListTable = () => {
     const { toast } = useToast();
-    const [modal1, setModal1] = useState(false);
+    const [SiteManageModal, setSiteManageModal] = useState(false);
     const [previewModal, setPreviewModal] = useState(false);
-    const [modal3, setModal3] = useState(false);
+    const [PastVersionLoadModal, setPastVersionLoadModal] = useState(false);
     const [contentCodes, setContentCodes] = useState<ContentCode[]>([]);
     const [contentVersions, setContentVersions] = useState<ContentVersion[]>([]);
     const [contentDetail, setContentDetail] = useState<ContentDetail | null>(null);
@@ -94,10 +96,6 @@ const SiteManagerListTable = () => {
     }, []);
 
     const onOpenDetailContent = async (contentType: number) => {
-        setModal1(true);
-        // setMdal2(false);
-
-        //get content
         try {
             const response = await postGetContentCurrent({ contentType });
             setFormData(response);
@@ -113,10 +111,13 @@ const SiteManagerListTable = () => {
         } catch (error) {
             console.error('Error GetContentVersions:', error);
         }
+
+        setSiteManageModal(true);
+
     };
 
     const onOpenDetailContentVersion = async (contentId: number) => {
-        setModal3(true);
+        setPastVersionLoadModal(true);
         try {
             const response = await postContentDetail({ contentId });
             setContentDetail(response);
@@ -166,7 +167,7 @@ const SiteManagerListTable = () => {
                 contentType: formData.contentType,
                 content: formData.content,
             });
-            setModal1(false);
+            setSiteManageModal(false);
             setFormData(defaultValue);
             fetchContentCodes();
             toast({
@@ -176,6 +177,27 @@ const SiteManagerListTable = () => {
             console.error('Error UpdateContent:', error);
         }
         setIsUpdateModalOpen(false);
+    };
+
+    const handleCloseSiteManageModal = () => {
+        setSiteManageModal(false);
+        setTimeout(() => {
+            setFormData(defaultValue);
+        }, 200);
+    };
+
+    const handleClosePreviewModal = () => {
+        setPreviewModal(false);
+        setTimeout(() => {
+            setContentDetail(null);
+        }, 200);
+    };
+
+    const handleClosePastVersionLoadModal = () => {
+        setPastVersionLoadModal(false);
+        setTimeout(() => {
+            setContentDetail(null);
+        }, 200);
     };
 
     const site_columns = [
@@ -248,14 +270,11 @@ const SiteManagerListTable = () => {
             <div className="panel mt-6">
                 <DataTableWrapper data={contentCodes} columns={site_columns} paginationBool={false} />
 
-                <Transition appear show={modal1} as={Fragment}>
+                <Transition appear show={SiteManageModal} as={Fragment}>
                     <Dialog
                         as="div"
-                        open={modal1}
-                        onClose={() => {
-                            setModal1(false);
-                            setFormData(defaultValue);
-                        }}
+                        open={SiteManageModal}
+                        onClose={handleCloseSiteManageModal}
                     >
                         <Transition.Child
                             as={Fragment}
@@ -280,8 +299,11 @@ const SiteManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+
+                                        <ModalCloseButton handleCloseModal={handleCloseSiteManageModal} />
+                                        <ModalTitle title={`${formData.contentTypeName} 사이트 관리`}/>
+
                                         <form onSubmit={onSubmit}>
-                                            <h2 className="mb-4 text-xl font-bold">사이트 수정</h2>
                                             <div className="mt-6 rounded border border-gray-300 bg-white p-4">
                                                 {formData.contentType > 0 && (
                                                     <div className="">
@@ -310,7 +332,7 @@ const SiteManagerListTable = () => {
                                                 <ListFormButton
                                                     type="button"
                                                     onClick={() => {
-                                                        setModal1(false);
+                                                        setSiteManageModal(false);
                                                         setError(false);
                                                         setFormData(defaultValue);
                                                     }}
@@ -319,7 +341,8 @@ const SiteManagerListTable = () => {
                                                 <UpdateFormButton type="submit" />
                                             </div>
                                         </div>
-                                        <h2 className="mb-4 text-xl font-bold">이전버전 불러오기</h2>
+
+                                        <ModalTitle title='이전버전 불러오기'/>
                                         <DataTableWrapper data={contentVersions} columns={version_columns} paginationBool={false} />
                                     </Dialog.Panel>
                                 </Transition.Child>
@@ -332,10 +355,7 @@ const SiteManagerListTable = () => {
                     <Dialog
                         as="div"
                         open={previewModal}
-                        onClose={() => {
-                            setPreviewModal(false);
-                            setContentDetail(null);
-                        }}
+                        onClose={handleClosePreviewModal}
                     >
                         <Transition.Child
                             as={Fragment}
@@ -361,6 +381,9 @@ const SiteManagerListTable = () => {
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-screen-2xl overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark ">
                                         <div className="w-full p-[20px]">
+
+                                            <ModalCloseButton handleCloseModal={handleClosePreviewModal} />
+
                                             {(formData.contentTypeName === '인사말' || formData.contentTypeName === '표준화현황') && (
                                                 <div>
                                                     <HeaderPreview menuItems={headerMenu} bgColor={'bg-[#0053a0]'} />
@@ -409,6 +432,11 @@ const SiteManagerListTable = () => {
                                                     </div>
                                                 </div>
                                             )}
+
+                                            <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                <ListFormButton text="목록" onClick={() => setPreviewModal(false)} />
+                                            </div>
+                                            
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
@@ -417,8 +445,8 @@ const SiteManagerListTable = () => {
                     </Dialog>
                 </Transition>
 
-                <Transition appear show={modal3} as={Fragment}>
-                    <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
+                <Transition appear show={PastVersionLoadModal} as={Fragment}>
+                    <Dialog as="div" open={PastVersionLoadModal} onClose={handleClosePastVersionLoadModal}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -442,44 +470,32 @@ const SiteManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        
+                                        <ModalCloseButton handleCloseModal={handleClosePastVersionLoadModal} />
+
+                                        <ModalTitle title={`기존 ${contentDetail?.contentTypeName} 불러오기`}/>
                                         {contentDetail && (
                                             <>
-                                                <div className="flex items-center justify-center bg-[#fbfbfb] py-12 dark:bg-[#121c2c]">
-                                                    <h5 className="text-center text-lg font-bold">기존 {contentDetail.contentTypeName} 불러오기</h5>
-                                                </div>
                                                 <div className="flex flex-col items-center text-center">
-                                                    <div>
+                                                    {/* <div>
                                                         <img src="/assets/images/Vector.png" alt="Warning Icon" className="h-14 w-16" />
-                                                    </div>
+                                                    </div> */}
                                                     <div className="mt-4 border border-gray-400 px-40 py-8" dangerouslySetInnerHTML={{ __html: contentDetail.content }} />
                                                 </div>
                                             </>
                                         )}
-                                        <div className="my-4 flex items-center justify-center gap-2">
-                                            <button
-                                                type="button"
-                                                className="btn btn-outline-dark gap-2"
-                                                onClick={() => {
-                                                    setModal3(false);
-                                                }}
-                                            >
-                                                아니오
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="btn btn-dark gap-2"
-                                                onClick={() => {
-                                                    setModal3(false);
+                                        <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                            <ListFormButton onClick={handleClosePastVersionLoadModal} />
+                                            <UpdateFormButton text="불러오기" type="button" onClick={() => {
                                                     // contentDetail.contentId 유효한지 확인
                                                     if (contentDetail?.contentId) {
-                                                        onUpdateDetailContentVersion(contentDetail.contentId);
-                                                    } else {
-                                                        console.error('Invalid contentId');
+                                                            onUpdateDetailContentVersion(contentDetail.contentId);
+                                                        } else {
+                                                            console.error('Invalid contentId');
                                                     }
+                                                    handleClosePastVersionLoadModal();
                                                 }}
-                                            >
-                                                예
-                                            </button>
+                                            />
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
