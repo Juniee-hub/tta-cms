@@ -555,12 +555,12 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                         </div>
 
                                         <div className="mt-4 flex items-center justify-center gap-2">
-                                            <button type="button" className="btn btn-primary ltr:ml-3 rtl:mr-3" onClick={() => handleCreateEntry()}>
+                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleCreateEntry()}>
                                                 등록
                                             </button>
                                             <button
                                                 type="button"
-                                                className="btn btn-outline-dark gap-2"
+                                                className="tta-btn tta-btn--md tta-btn-tertiary"
                                                 onClick={() => {
                                                     setModal(false);
                                                     resetData();

@@ -1164,7 +1164,7 @@ const ComponentsTab2 = () => {
 
                                     <button
                                         type="button"
-                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
+                                        className="btn btn-outline-primary text-nowrap bg-blue-600 text-white rounded-md"
                                         onClick={() => { setCurrentPage(1); loadKeywordLinks(currentPage, itemsPerPage, fieldtype, typetype, searchtype, search); }}
                                     >
                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1253,7 +1253,7 @@ const ComponentsTab2 = () => {
                     <div className="flex justify-between items-center mt-4">
                         <div className="flex items-center gap-2">
                             <button
-                                className="btn px-4 bg-blue-600 text-white hover:bg-blue-600 focus:ring-2 focus:ring-blue-400"
+                                className="tta-btn tta-btn--md tta-btn-primary"
                                 onClick={() => setShowRoadMap(false)}
                             >
                                 목록
@@ -1289,13 +1289,13 @@ const ComponentsTab2 = () => {
                         </div>
 
                         <div className="flex gap-2">
-                            <button type="button" className="btn btn-primary px-4" onClick={() => openAddDialog()}>
+                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => openAddDialog()}>
                                 등록
                             </button>
                             <button
                                 onClick={handleDelete}
                                 type="button"
-                                className="btn px-4 bg-red-500 text-white hover:bg-red-600 focus:ring-2 focus:ring-red-400 disabled:bg-red-300 disabled:cursor-not-allowed"
+                                className="tta-btn tta-btn--md tta-btn-delete disabled:bg-red-300 disabled:cursor-not-allowed disabled:border-none"
                                 disabled={selectedRows.size === 0}
                             >
                                 삭제
