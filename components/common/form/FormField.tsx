@@ -387,7 +387,7 @@ export const FormField = {
                                 value={option.value}
                                 checked={value === option.value}
                                 onChange={(e) => onChange?.(e.target.value as 'Y' | 'N')}
-                                className="form-radio border text-white"
+                                className="form-radio disabled:cursor-not-allowed"
                             />
                             <span>{option.label}</span>
                         </label>

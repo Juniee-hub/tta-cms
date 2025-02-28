@@ -110,14 +110,14 @@ const ChangeFile = ({ onBack, modelId, setData }: ChangeFileProp) => {
                 />
                 <button
                     type="button"
-                    className="btn btn-primary px-6 py-2 text-sm font-semibold"
+                    className="tta-btn tta-btn--md tta-btn-primary"
                     onClick={handleUploadClick}
                 >
                     파일첨부
                 </button>
             </form>
             <div className="mt-5 flex justify-center">
-                <button className="btn btn-primary px-6 py-2 text-sm font-semibold" onClick={handleBackCurrent}>
+                <button className="tta-btn tta-btn--md tta-btn-primary" onClick={handleBackCurrent}>
                     확인
                 </button>
             </div>

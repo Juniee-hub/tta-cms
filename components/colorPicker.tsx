@@ -314,7 +314,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value, onChange, showButton =
             {showButton ? (
                 <div className="flex w-full items-center justify-between gap-2">
                     <div className="h-4 w-4" style={{ backgroundColor: value || '#FF0000' }} />
-                    <Button className="btn btn-success h-auto min-w-8 whitespace-nowrap px-3 py-1 text-[8px]" onClick={() => setShowColorPicker(true)}>
+                    <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => setShowColorPicker(true)}>
                         변경
                     </Button>
                 </div>

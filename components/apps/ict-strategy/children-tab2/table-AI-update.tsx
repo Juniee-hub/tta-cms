@@ -338,7 +338,7 @@ const TableAIUpdate = ({ showTaleAI, setShowTaleAI, modelId }: AIUPdateTablelogP
                                                 </table>
                                             </div>
                                             <div className="mt-4 flex justify-center space-x-2">
-                                                <button className="btn btn-danger" onClick={() => setShowTaleAI(false)}>
+                                                <button className="tta-btn tta-btn--md tta-btn-delete" onClick={() => setShowTaleAI(false)}>
                                                     닫기
                                                 </button>
                                             </div>
