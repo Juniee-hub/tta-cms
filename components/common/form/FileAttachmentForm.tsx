@@ -77,8 +77,8 @@ const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, handleSetFil
 
     return (
         <>
-            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                <label htmlFor="attachment" className="w-24 shrink-0 md:mb-0">
+            <div className="mb-4 items-center justify-between gap-4 sm:flex">
+                <label htmlFor="attachment" className="w-[6.25rem] shrink-0 md:mb-0">
                     첨부파일
                     {required && <span className="ml-1 text-red-500">*</span>}
                 </label>
@@ -102,8 +102,8 @@ const FileAttachmentForm = ({ files, setFiles, setActiveDeleteFile, handleSetFil
                     {files.length === 0 && <ErrorMessage message={error} />}
                 </div>
             </div>
-            <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
-                <div className="w-24 shrink-0"></div>
+            <div className="mb-4 items-center gap-4 text-sm sm:flex">
+                <div className="w-[6.25rem] shrink-0"></div>
                 <div className="flex flex-wrap items-center gap-2">
                     {files.length > 0 &&
                         files.map((file: any, index: number) => (

@@ -10,10 +10,7 @@ export const DatePickerFilter = ({ label, value, onChange }: DatePickerFilterPro
     <div className="flex items-center">
         <label className="w-32 text-sm font-medium">{label}</label>
         <div className="flex gap-2">
-            <DatePicker
-                value={value || ''}
-                onChange={(date) => onChange(date.toISOString())}
-            />
+            <DatePicker value={value || ''} onChange={(date) => onChange(date.toISOString())} />
         </div>
     </div>
 );
@@ -27,20 +24,12 @@ interface DatePickerPeriodFilterProps {
 }
 
 export const DatePickerPeriodFilter = ({ label, startDate, endDate, startDateChange, endDateChange }: DatePickerPeriodFilterProps) => (
-    <div className="flex items-center">
-        <label className="w-32 text-sm font-medium">{label}</label>
-        <div className="flex gap-2 justify-center items-center">
-            <DatePicker
-                value={startDate || ''}
-                onChange={(date) => startDateChange(date.toISOString())}
-                placeholder="시작일"
-            />
+    <div className="flex items-center gap-4">
+        <label className="w-[6.25rem] text-sm font-bold">{label}</label>
+        <div className="flex items-center justify-center gap-2">
+            <DatePicker value={startDate || ''} onChange={(date) => startDateChange(date.toISOString())} placeholder="시작일" />
             <span>~</span>
-            <DatePicker
-                value={endDate || ''}
-                onChange={(date) => endDateChange(date.toISOString())}
-                placeholder="종료일"
-            />
+            <DatePicker value={endDate || ''} onChange={(date) => endDateChange(date.toISOString())} placeholder="종료일" />
         </div>
     </div>
 );

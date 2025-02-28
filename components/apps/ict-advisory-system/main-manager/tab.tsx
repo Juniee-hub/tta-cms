@@ -283,7 +283,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
                                             </button>
                                         </div>
 
-                                        <div className="">
+                                        <div className="px-4 pt-4">
                                             {/* <FormField.Select
                                                 label="구분값"
                                                 name="type"
