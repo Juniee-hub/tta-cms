@@ -496,12 +496,13 @@ export const FormField = {
                     {label}
                     {required && <RequiredMark />}
                 </label>
-                <div className="flex grow flex-col">
+                <div className={`flex grow flex-col ${className}`}>
                     <DatePicker
                         value={value}
                         onChange={(date) => onChange(date.toISOString())}
                         placeholder={placeholder}
                         minDate={minDate ? new Date(minDate) : undefined}
+                        readOnly={readOnly}
                         dateFormat={format}
                     />
                     <ErrorMessage message={error} />
