@@ -18,6 +18,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DataTable, DataTableColumn } from 'mantine-datatable';
+import { EditButton } from '@/components/common/datatable/button';
 import Image from 'next/image';
 import { ChangeEvent, Fragment, useEffect, useRef, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
@@ -231,7 +232,9 @@ const RoadmapStrategyMapList = () => {
         fetchMainCodeList();
     }, [page, pageSize]);
 
-    const handleEditClick = async (masterId: number, roadmapData?: Roadmap) => {
+    // const handleEditClick = async (masterId: number, roadmapData?: Roadmap) => {
+    const handleEditClick = async (masterId: number) => {
+        const roadmapData = await HandleRoadmap(masterId);
         setIsEdit(true);
         setShowDialog(true);
 
@@ -451,17 +454,21 @@ const RoadmapStrategyMapList = () => {
             width: 120,
             textAlign: 'center',
             render: (record: Roadmaps) => (
-                <button
-                    type="button"
-                    className="btn btn-success mx-auto"
-                    onClick={async () => {
-                        const roadmapData = await HandleRoadmap(record.masterId);
-                        handleEditClick(record.masterId, roadmapData);
-                        setMasterIdDel(record.masterId);
-                    }}
-                >
-                    수정
-                </button>
+                // <button
+                //     type="button"
+                //     className="btn btn-success mx-auto"
+                //     onClick={async () => {
+                //         const roadmapData = await HandleRoadmap(record.masterId);
+                //         handleEditClick(record.masterId, roadmapData);
+                //         setMasterIdDel(record.masterId);
+                //     }}
+                // >
+                //     수정
+                // </button>
+                <EditButton text="수정" onClick={() => {
+                    handleEditClick(record.masterId);
+                    setMasterIdDel(record.masterId);
+                }} />
             ),
         },
     ] as DataTableColumn<Roadmaps>[];
@@ -518,10 +525,17 @@ const RoadmapStrategyMapList = () => {
                                         <div className="mb-6 text-heading-md font-bold">{isEdit ? '로드맵/전략맵 상위 수정' : '활용맵 상위 등록'}</div>
                                         <div className="">
                                             <form onSubmit={onSubmit}>
-                                                <FormField.Input label="버전" id="version" value={formData.version} required readOnly />
+                                                <FormField.Input 
+                                                    label="버전" 
+                                                    id="version" 
+                                                    value={formData.version} 
+                                                    required 
+                                                    readOnly 
+                                                    minWidth="min-w-[7.00rem]"
+                                                />
 
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="date" className="w-24 shrink-0">
+                                                <div className="mb-4 flex flex-col items-center gap-4 sm:flex-row">
+                                                    <label htmlFor="date" className="shrink-0 sm:min-w-[7.00rem]">
                                                         발행일
                                                     </label>
                                                     <DatePicker
@@ -535,8 +549,8 @@ const RoadmapStrategyMapList = () => {
                                                     />
                                                 </div>
 
-                                                <div className="mb-4 flex flex-col items-start gap-2 gap-4 sm:flex-row sm:items-start">
-                                                    <label htmlFor="image" className="w-full shrink-0 pt-2 text-center sm:w-24 sm:text-left">
+                                                <div className="mb-4 flex flex-col items-start gap-4 sm:flex-row sm:items-start">
+                                                    <label htmlFor="image" className="shrink-0 pt-2 text-center sm:w-24 sm:text-left sm:min-w-[7.00rem]">
                                                         대표이미지
                                                         <span className="ml-1 text-red-500">*</span>
                                                     </label>
@@ -561,7 +575,7 @@ const RoadmapStrategyMapList = () => {
                                                                     placeholder="현재 등록된 파일이 없습니다."
                                                                     value={file ? file.name : formData?.imageName || '선택된 파일이 없습니다.'}
                                                                     readOnly
-                                                                    className={`form-input rounded-md ${errors.file ? 'border-red-500' : ''}`}
+                                                                    className={`form-input rounded-none ${errors.file ? 'border-red-500' : ''}`}
                                                                 />
                                                             </div>
                                                             {file && (
@@ -595,6 +609,7 @@ const RoadmapStrategyMapList = () => {
                                                     error={errors.mainCodeId?.message}
                                                     placeholder="배너그룹 선택"
                                                     required
+                                                    minWidth="min-w-[7.00rem]"
                                                 />
 
                                                 <FormField.Radio
@@ -611,6 +626,7 @@ const RoadmapStrategyMapList = () => {
                                                     }}
                                                     error={errors.activeFlag?.message}
                                                     required
+                                                    minWidth="min-w-[7.00rem]"
                                                 />
 
                                                 <div className="mt-4 flex justify-end gap-2">
