@@ -6,6 +6,8 @@ import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import { ModalTitle } from '@/components/common/title/modal-title';
+import { ModalCloseButton } from '@/components/common/title/modal-title';
 import { useApiPortals } from '@/services/portals';
 import { UpdateCmsScheduleSiteFlagSchema, UpdateCmsScheduleSiteFlagType } from '@/types/apps/majorEvent/schema';
 import { StdScheduleRequest, StdSchedulesRequest, UpdateStdScheduleRequest, UpdateStdScheduleSiteRequest } from '@/types/parameters';
@@ -358,7 +360,7 @@ const MajorEventListTable = () => {
                     as="div"
                     open={siteDisplayFlagModal}
                     onClose={() => {
-                        return;
+                        setSiteDisplayFlagModal(false);
                     }}
                 >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
@@ -376,6 +378,11 @@ const MajorEventListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+
+                                    <ModalCloseButton handleCloseModal={() => setSiteDisplayFlagModal(false)} />
+                                    
+                                    <ModalTitle title={`주요행사 표출여부 수정`}/>
+
                                     {formData && (
                                         <div>
                                             <div className="">
@@ -428,7 +435,7 @@ const MajorEventListTable = () => {
                     as="div"
                     open={siteListModal}
                     onClose={() => {
-                        return;
+                        setSiteListModal(false);
                     }}
                 >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
@@ -447,9 +454,9 @@ const MajorEventListTable = () => {
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
 
-                                    {/* <PreviouslyButton text="이전으로" onClick={() => setSiteListModal(false)} /> */}
-
-                                    <h2 className="mb-8 text-center text-2xl font-bold">{selectedTitle}</h2>
+                                    <ModalCloseButton handleCloseModal={() => setSiteListModal(false)} />
+                                    
+                                    <ModalTitle title={selectedTitle}/>
 
                                     <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                                         <TextFilter
@@ -497,6 +504,11 @@ const MajorEventListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+
+                                    <ModalCloseButton handleCloseModal={() => setScheduleListModal(false)} />
+                                    
+                                    <ModalTitle title={`주요행사 상세`}/>
+
                                     <div className="">
                                         <FormField.Input label="행사명" id="title" value={formDataSchedule.title} readOnly required maxLength={100} />
 
@@ -528,30 +540,8 @@ const MajorEventListTable = () => {
                                             required
                                         />
 
-                                        {/* <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-5 md:gap-6">
-                                            <label htmlFor="displayPeriod" className="w-full shrink-0 text-center sm:w-28 sm:text-left">
-                                                행사기간
-                                                <span className="ml-1 text-red-500">*</span>
-                                            </label>
-                                            <div className="w-full">
-                                                <div className="flex w-full items-center">
-                                                    <div className="pointer-events-none relative w-full cursor-not-allowed sm:w-1/2">
-                                                        <DatePicker
-                                                            value={formDataSchedule.startDate}
-                                                            onChange={(date) => handleDateChange(date, 'startDate')}
-                                                            placeholder="2024.10.10"
-                                                            readOnly={true}
-                                                        />
-                                                    </div>
-                                                    <span className="mx-2 text-gray-500">~</span>
-                                                    <div className="pointer-events-none relative w-full cursor-not-allowed sm:w-1/2">
-                                                        <DatePicker value={formDataSchedule.endDate} onChange={(date) => handleDateChange(date, 'endDate')} placeholder="2024.10.25" readOnly={true} />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div> */}
-
                                         <FormField.TextArea label="구분" id="title" value={formDataSchedule.summary} readOnly required maxLength={100} />
+                                        
                                     </div>
                                     <div className={`mt-8 flex items-center justify-end gap-2`}>
                                         <ListFormButton
