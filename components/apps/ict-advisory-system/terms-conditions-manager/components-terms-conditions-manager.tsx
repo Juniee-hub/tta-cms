@@ -548,10 +548,6 @@ const TermsConditionsManagerTab = () => {
                                                 editorConfig={{
                                                     id: 'content',
                                                     initData: formData.content,
-                                                    config: {
-                                                        HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
-                                                        ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL || '',
-                                                    },
                                                 }}
                                             />
 

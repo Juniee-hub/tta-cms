@@ -13,11 +13,10 @@ import { CreatePrivacyPolicySchema, UpdatePrivacyPolicySchema } from '@/types/ap
 import { PrivacyRequest, PrivacysRequest } from '@/types/parameters';
 import { PrivacyPolicy } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
-import { DEXT5Editor } from 'dext5editor-react';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
-import 'react-quill/dist/quill.snow.css';
 import { z } from 'zod';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultValue = {
     privacyPolicyId: 0,
@@ -242,6 +241,15 @@ const TermsManagerListTable = () => {
         setIsDeleteModalOpen(false);
     };
 
+    const handleCloseModal = () => {
+        setModal(false);
+        
+        setTimeout(() => {
+            setFormData(defaultValue);
+            setErrors({});
+        }, 200);
+    };
+
     const columns = [
         {
             accessor: 'rowNum',
@@ -301,11 +309,7 @@ const TermsManagerListTable = () => {
                 <Dialog
                     as="div"
                     open={modal}
-                    onClose={() => {
-                        setModal(false);
-                        setErrors({});
-                        setFormData(defaultValue);
-                    }}
+                    onClose={handleCloseModal}
                 >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
@@ -322,6 +326,11 @@ const TermsManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+
+                                    <ModalCloseButton handleCloseModal={handleCloseModal} />
+
+                                    <ModalTitle title={`약관 관리 ${showEditForm ? '수정' : '등록'}`}/>
+
                                     <div>
                                         <div className="">
                                             <div className="mb-4 items-start justify-between">

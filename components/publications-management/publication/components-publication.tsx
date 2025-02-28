@@ -524,8 +524,8 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 <ListFormButton onClick={onCloseModalPublication} />
                                                 {editmode ? (
                                                     <div className="flex items-center gap-2">
-                                                        <UpdateFormButton onClick={openEditValidModel} />
                                                         <DeleteFormButton onClick={handleDeleteConfirm} />
+                                                        <UpdateFormButton onClick={openEditValidModel} />
                                                     </div>
                                                 ) : (
                                                     <div className="flex items-center gap-2">
