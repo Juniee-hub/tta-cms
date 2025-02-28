@@ -200,7 +200,7 @@ const Tab4LineChart = () => {
                             const value = Number(e.target.value);
                             if (value <= endYear) setStartYear(value);
                         }}
-                        className="form-select rounded-md border border-gray-300 pl-3 pr-8 w-full"
+                        className="form-select rounded-md border border-gray-300 pl-3 pr-8 sm:w-[150px] w-full"
                     >
                         {YEAR_OPTIONS.map(year => (
                             <option key={year.value} value={year.value}>
@@ -215,7 +215,7 @@ const Tab4LineChart = () => {
                             const value = Number(e.target.value);
                             if (value >= startYear) setEndYear(value);
                         }}
-                        className="form-select rounded-md border border-gray-300 pl-3 pr-8 w-full"
+                        className="form-select rounded-md border border-gray-300 pl-3 pr-8 sm:w-[150px] w-full"
                     >
                         {YEAR_OPTIONS.map(year => (
                             <option key={year.value} value={year.value}>
