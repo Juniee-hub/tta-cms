@@ -17,6 +17,7 @@ import 'tippy.js/dist/tippy.css';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { UpdateFormButton, ListFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 
 const cols = [
     { accessor: 'name', title: '이름' },
@@ -147,6 +148,14 @@ const EmployeeAccessListTable = () => {
         } catch (err) {
             console.error(err);
         }
+    };
+
+    const handleCloseAuthDetailModal = () => {
+        setUserAuthDetailModal(false);
+        
+        setTimeout(() => {
+            handleBackToList();
+        }, 200);
     };
 
     useEffect(() => {
@@ -422,10 +431,7 @@ const EmployeeAccessListTable = () => {
                     <Dialog
                         as="div"
                         open={UserAuthDetailModal}
-                        onClose={() => {
-                            setUserAuthDetailModal(false);
-                            handleBackToList();
-                        }}
+                        onClose={handleCloseAuthDetailModal}
                     >
                         <Transition.Child
                             as={Fragment}
@@ -452,7 +458,11 @@ const EmployeeAccessListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <>
                                             <div>
-                                                <FormField.Input label="회원 ID" id="title" value={formData.loginId} className="pointer-events-none" required maxLength={100} />
+                                            <ModalCloseButton handleCloseModal={handleCloseAuthDetailModal} />
+                                            
+                                            <ModalTitle title="직원 권한 관리" />
+                                            
+                                            <FormField.Input label="회원 ID" id="title" value={formData.loginId} className="pointer-events-none" required maxLength={100} />
                                                 <FormField.Input label="성명" id="username" value={formData.username} className="pointer-events-none" required maxLength={100} />
                                                 <FormField.Input label="부서" id="department" value={formData.department} className="pointer-events-none" required maxLength={100} />
                                                 <div className="mb-4 flex flex-col items-start justify-between gap-2 md:flex-row md:gap-4">
@@ -472,7 +482,9 @@ const EmployeeAccessListTable = () => {
                                                         )}
                                                     </div>
                                                 </div>
-                                                <h5 className="text-md mb-5 font-semibold dark:text-white-light">권한 추가</h5>
+
+                                                <ModalTitle title="권한 추가" />
+
                                                 <div className="mb-4 w-full">
                                                     <SearchFilter onSearch={handleSearch2} onReset={resetFilters2} initialFilters={defaultFilters2}>
                                                         <TextFilter
@@ -495,12 +507,8 @@ const EmployeeAccessListTable = () => {
                                                 />
                                             </div>
                                             <div className="mt-4 flex items-center justify-end gap-2">
-                                                <ListFormButton text="목록" onClick={() => {
-                                                    setUserAuthDetailModal(false);
-                                                    handleBackToList();
-                                                }}
-                                                />
                                                 <UpdateFormButton text="수정" onClick={() => setIsUpdateModalOpen(true)} />
+                                                <ListFormButton text="목록" onClick={handleCloseAuthDetailModal} />
                                             </div>
                                         </>
                                     </Dialog.Panel>

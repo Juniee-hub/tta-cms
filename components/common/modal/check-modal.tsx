@@ -54,6 +54,9 @@ const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message }: CheckM
                                         </p>
                                     )}
                                     <div className="mt-8 flex items-center justify-end gap-2">
+                                        <button type="button" className="btn btn-outline-dark px-5 py-2" onClick={onClose}>
+                                            취소
+                                        </button>
                                         {type !== 'delete' ? (
                                             <button type="button" className="btn btn-primary px-5 py-2" onClick={onConfirm}>
                                                 확인
@@ -63,9 +66,6 @@ const CheckModal = ({ isOpen, onClose, onConfirm, type, title, message }: CheckM
                                                 삭제
                                             </button>
                                         )}
-                                        <button type="button" className="btn btn-outline-dark px-5 py-2" onClick={onClose}>
-                                            취소
-                                        </button>
                                     </div>
                                 </div>
                             </Dialog.Panel>

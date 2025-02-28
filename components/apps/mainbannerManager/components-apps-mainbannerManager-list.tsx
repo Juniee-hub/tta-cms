@@ -23,6 +23,7 @@ import { EditButton, DeleteButton } from '@/components/common/datatable/button';
 import { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton } from '@/components/common/button/form';
 import { FileAttachmentButton, FileChangeButton, FileDeleteButton } from '@/components/common/button/file';
 import CheckModal from '@/components/common/modal/check-modal';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 
 const cols = [{ accessor: 'title', title: '배너명' }];
 
@@ -529,11 +530,8 @@ const MainBannerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
-                                    <div className="flex w-full justify-end">
-                                        <button type="button" onClick={handleCloseModal} className=" text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                            <IconX />
-                                        </button>
-                                    </div>
+                                    
+                                    <ModalCloseButton handleCloseModal={handleCloseModal} />
 
                                     <div className="pr-4 pt-4">
                                         <form onSubmit={onSubmit}>

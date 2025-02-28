@@ -13,6 +13,8 @@ import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+
 
 const cols = [
     { accessor: 'name', title: '이름' },
@@ -83,6 +85,14 @@ const TopManagerListTable = () => {
         } catch (error) {
             console.error(error);
         }
+    };
+
+    const handleCloseModal2 = () => {
+        setModal2(false);
+
+        setTimeout(() => {
+            setSelectedUsers([]);
+        }, 200);
     };
 
     // 체크박스 클릭 이벤트
@@ -197,10 +207,12 @@ const TopManagerListTable = () => {
             width: 100,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <label className="tta-checkbox -mt-2">
-                    <input type="checkbox" checked={selectedUsers.some((item) => item.loginId === record.loginId)} onChange={() => handleCheckboxChange(record)} />
-                    <span className="tta-checkbox--checkmark"></span>
-                </label>
+                <div className="flex justify-center items-center">
+                    <label className="tta-checkbox">
+                        <input type="checkbox" checked={selectedUsers.some((item) => item.loginId === record.loginId)} onChange={() => handleCheckboxChange(record)} />
+                        <span className="tta-checkbox--checkmark"></span>
+                    </label>
+                </div>
             ),
         },
         {
@@ -234,7 +246,7 @@ const TopManagerListTable = () => {
             <DataTableWrapper data={recordsData} columns={Master_columns} paginationBool={false} />
 
             <Transition appear show={modal2} as={Fragment}>
-                <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
+                <Dialog as="div" open={modal2} onClose={handleCloseModal2}>
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
@@ -250,9 +262,11 @@ const TopManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="mb-6 flex items-center justify-center dark:bg-[#121c2c]">
-                                        <h5 className="text-center text-lg font-bold">TTA 직원 검색 모달</h5>
-                                    </div>
+                                    
+                                    <ModalCloseButton handleCloseModal={handleCloseModal2} />
+                                    
+                                    <ModalTitle title="TTA 직원 검색" />
+                                    
                                     <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                                         <SearchConditionFilter
                                             searchType={filters.searchType}
@@ -273,6 +287,7 @@ const TopManagerListTable = () => {
                                         onPageChange={setPage}
                                     />
                                     <div className="mt-4 flex items-center justify-end gap-2">
+                                        <ListFormButton type="button" onClick={handleCloseModal2} text="목록" />
                                         <CreateFormButton
                                             type="button"
                                             text="저장"
@@ -285,7 +300,6 @@ const TopManagerListTable = () => {
                                                 setModal2(false);
                                             }}
                                         />
-                                        <ListFormButton type="button" onClick={() => setModal2(false)} text="목록" />
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
