@@ -13,6 +13,8 @@ interface FileAttachmentProps {
     onDeleteIdChange: (deleteFileIds: string) => void;
     accept?: string;
     selectedFilesCount: number;
+    className?: string;
+    minWidth?: string;
 }
 
 const FileAttachment = ({
@@ -23,7 +25,9 @@ const FileAttachment = ({
     onFileRemove,
     onDeleteIdChange,
     accept = '.pdf, .docx',
-    selectedFilesCount = 0
+    selectedFilesCount = 0,
+    className = '',
+    minWidth = 'min-w-[6.25rem]'
 }: FileAttachmentProps) => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -66,11 +70,11 @@ const FileAttachment = ({
 
     return (
         <>
-            <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                <label htmlFor="attachment" className="w-24 shrink-0">
+            <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
+                <label htmlFor="attachment" className={`${minWidth} shrink-0 md:pt-2`}>
                     첨부파일
                 </label>
-                <div className="flex grow">
+                <div className="flex grow gap-2">
                     <button 
                         type="button" 
                         className="btn btn-info shrink-0 rounded-md" 
@@ -96,20 +100,23 @@ const FileAttachment = ({
                     />
                 </div>
             </div>
-            <div className="mb-4 items-center gap-5 text-sm sm:flex md:gap-10">
-                <div className="w-24 shrink-0"></div>
-                <div className="flex flex-wrap items-center gap-2">
-                    {allFiles.map((file, index) => (
-                        <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
-                            <IconPdf className="!h-5 !w-5" />
-                            <span>{getDisplayName(file)}</span>
-                            <button type="button" onClick={() => handleRemoveFile(file)}>
-                                <IconX />
-                            </button>
-                        </div>
-                    ))}
+
+            {allFiles.length > 0 && (
+                <div className={`mb-4 items-start gap-4 text-sm sm:flex ${className}`}>
+                    <div className={`${minWidth} shrink-0 md:pt-2`}></div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {files.map((file, index) => (
+                            <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
+                                <IconPdf className="!h-5 !w-5" />
+                                <span>{getDisplayName(file)}</span>
+                                <button type="button" onClick={() => handleRemoveFile(file)}>
+                                    <IconX />
+                                </button>
+                            </div>
+                        ))}
+                    </div>
                 </div>
-            </div>
+            )}
         </>
     );
 };

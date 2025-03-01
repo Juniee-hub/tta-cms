@@ -8,11 +8,7 @@ export const metadata: Metadata = {
 
 const CommitteePage = () => {
     return (
-        <div>
-            <div className="panel overflow-x-hidden pt-5">
-                <ComponentsList siteCodeId={6} title="표준화위원회" />
-            </div>
-        </div>
+        <ComponentsList siteCodeId={6} title="표준화위원회" />
     );
 };
 

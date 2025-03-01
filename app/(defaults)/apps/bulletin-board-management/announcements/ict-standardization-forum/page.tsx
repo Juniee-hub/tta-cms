@@ -8,11 +8,7 @@ export const metadata: Metadata = {
 
 const IctStandardizationForumPage = () => {
     return (
-        <div>
-            <div className="panel overflow-x-hidden pt-5">
-                <ComponentsList siteCodeId={9} title="ICT 표준화 포럼" />
-            </div>
-        </div>
+        <ComponentsList siteCodeId={9} title="ICT 표준화 포럼" />
     );
 };
 

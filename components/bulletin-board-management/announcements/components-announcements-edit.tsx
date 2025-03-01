@@ -8,6 +8,9 @@ import FileAttachment from '@/components/common/form/FileAttachment';
 import { DEXT5Editor } from 'dext5editor-react';
 import { DeleteFormButton, ListFormButton } from '@/components/common/button/form';
 import { UpdateFormButton } from '@/components/common/button/form';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+import { FormField } from '@/components/common/form/FormField';
+
 
 interface EditProps {
     isOpen: boolean;
@@ -155,74 +158,43 @@ const ComponentsAnnouncementsEdit = ({ isOpen, onClose, onSubmit, initialData, o
                     if (key === 'files') return null;
 
                     // 읽기 전용 필드들
-                    if (['createdDate', 'updatedDate', 'creator', 'creatorNm'].includes(key)) {
+                    if (['boardId','createdDate', 'updatedDate', 'creator', 'creatorNm'].includes(key)) {
                         return (
-                            <div className="mb-4 items-start justify-between gap-5 sm:flex md:gap-10">
-                                <label className="w-24 shrink-0 pt-2">{config.label || fieldName}</label>
-                                <div className="flex grow flex-col">
-                                    <input
-                                        type="text"
-                                        className="form-input cursor-not-allowed bg-[#f1f2f3]"
-                                        value={key === 'createdDate' || key === 'updatedDate' ? config.value.split('T')[0] : config.value}
-                                        readOnly
-                                        disabled
-                                    />
-                                </div>
-                            </div>
+                            <FormField.Input
+                                label={config.label || fieldName}
+                                value={key === 'createdDate' || key === 'updatedDate' ? config.value.split('T')[0] : config.value}
+                                readOnly
+                                disabled
+                                minWidth="min-w-[7.00rem]"
+                            />
                         );
                     }
 
                     // DEXT5 에디터
                     if (key === 'content') {
                         return (
-                            <div key={key} className="mb-4 items-start justify-between gap-5 sm:flex md:gap-10">
-                                <label className="w-24 shrink-0 pt-2">
-                                    내용
-                                    <span className="ml-1 text-red-500">*</span>
-                                </label>
-                                <div className="flex max-w-[calc(100%-136px)] grow flex-col">
-                                    <DEXT5Editor
-                                        id="content"
-                                        name="content"
-                                        initData={formData.content || ''}
-                                        onEditorLoaded={(editor) => {
-                                            if (formData.content) {
-                                                editor.setBodyValue(formData.content);
-                                            }
-                                        }}
-                                        onEditorChange={(editor) => {
-                                            const content = editor.getBodyValue();
-                                            setFormData((prev) => ({
-                                                ...prev,
-                                                content: content,
-                                            }));
-                                            // hidden input 업데이트
-                                            const contentInput = document.querySelector('input[name="content"]') as HTMLInputElement;
-                                            if (contentInput) {
-                                                contentInput.value = content;
-                                            }
-                                        }}
-                                        config={{
-                                            HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
-                                            ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
-                                        }}
-                                    />
-                                    {/* hidden input for form validation */}
-                                    <input type="hidden" name="content" defaultValue={formData.content || ''} />
-                                    {errors.content && <span className="mt-1 text-sm text-red-500">{errors.content}</span>}
-                                </div>
-                            </div>
+                            <FormField.WebEditor
+                                label="내용"
+                                id="content"
+                                value={formData.content || ''}
+                                editorConfig={{
+                                    id: 'content',
+                                    initData: formData.content || '',
+                                }}
+                                minWidth="min-w-[7.00rem]"
+                            />
                         );
                     }
 
                     // 나머지 일반 필드들
                     return (
                         <div key={key}>
-                            {generateFormField(fieldName, config, formData[key] || '', (e: any) => handleChange(key)(e?.target?.value !== undefined ? e.target.value : e), errors[key])}
+                            {generateFormField(fieldName, config, formData[key] || '', (e: any) => handleChange(key)(e?.target?.value !== undefined ? e.target.value : e), errors[key], {minWidth: "min-w-[7.00rem]"})}
                         </div>
                     );
                 })}
 
+                {/* 수정필요 */}
                 <FileAttachment
                     files={formData.files || []}
                     newFiles={newFiles}
@@ -231,6 +203,7 @@ const ComponentsAnnouncementsEdit = ({ isOpen, onClose, onSubmit, initialData, o
                     onFileRemove={handleFileRemove}
                     onDeleteIdChange={handleDeleteIdChange}
                     selectedFilesCount={newFiles.length + (formData.files?.length || 0)}
+                    minWidth="min-w-[7.00rem]"
                 />
             </>
         );
@@ -271,20 +244,19 @@ const ComponentsAnnouncementsEdit = ({ isOpen, onClose, onSubmit, initialData, o
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
-                                        <button type="button" onClick={handleCancel} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                            <IconX />
-                                        </button>
-                                    </div>
-                                    <div className="mb-6 text-heading-md font-bold">공지사항 수정</div>
+                                    
+                                    <ModalCloseButton handleCloseModal={handleCancel} />
+                                    
+                                    <ModalTitle title={'공지사항 수정'}/>
+                                    
                                     <div className="">
                                         <BaseForm schema={AnnouncementUpdateFormSchema} onSubmit={handleSubmit} className="space-y-4" onError={setErrors} fieldConfigs={fieldConfigs}>
                                             {renderFormFields()}
 
                                             <div className="mt-8 flex items-center justify-end gap-2">
+                                                <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleCancel} />
                                                 <UpdateFormButton text="수정" type="submit" className="btn btn-primary" onClick={() => handleSubmit(formData)} />
-                                                <DeleteFormButton text="삭제" className="btn btn-danger" onClick={handleDelete} />
-                                                <ListFormButton text="취소" className="btn btn-outline-dark" onClick={handleCancel} />
+                                                {/* <DeleteFormButton text="삭제" className="btn btn-danger" onClick={handleDelete} /> */}
                                             </div>
                                         </BaseForm>
                                     </div>

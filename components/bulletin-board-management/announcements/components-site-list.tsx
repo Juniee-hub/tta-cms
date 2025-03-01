@@ -26,7 +26,10 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import { DataTableColumn } from 'mantine-datatable';
 import { CreateFormButton, ListFormButton, UpdateFormButton, DeleteFormButton } from '@/components/common/button/form';
 import RegisterButton from '@/components/common/datatable/register-button';
-
+import { DeleteButton, EditButton } from '@/components/common/datatable/button';
+import CheckModal from '@/components/common/modal/check-modal';
+import SearchFilter from '@/components/common/search/search-form';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 type SiteProp = {
     siteCodeId: number;
     title: string;
@@ -88,6 +91,9 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         columnAccessor: 'id',
         direction: 'asc',
     });
+
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [selectedBoardId, setSelectedBoardId] = useState<number | null>(null);
 
     const [deleteFileIds, setDeleteFileIds] = useState<number[]>([]);
 
@@ -200,8 +206,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                 });
                 setDate1(new Date(boardDetails.createdDate));
             }
-            setUpdateModal(true);
             setFiles((boardDetails && boardDetails.files) || []);
+            setUpdateModal(true);
         } catch (error) {
             console.error('Error fetching data:', error);
         }
@@ -238,10 +244,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
 
     const handleAdd = async (data: any) => {
         const { binaryFiles, files, ...restData } = data; // 둘 다 array
-        setModalCheck(false);
-        setAddContactModal(!addContactModal);
-        setDeleteMode(false);
-        setCreateMode(false);
+
         setParams(JSON.parse(JSON.stringify(params)));
         const reqDTO: CreateBoardRequest = {
             ...restData,
@@ -258,18 +261,19 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             toast({
                 title: 'Create Success',
             });
+
+            setModalCheck(false);
+            setAddContactModal(!addContactModal);
+            setDeleteMode(false);
+            setCreateMode(false);
         } catch (error) {
             console.error('Error creating Popup:', error);
-            setAddContactModal(!addContactModal);
-            setIsEdit(false);
+            // setAddContactModal(!addContactModal);
+            // setIsEdit(false);
         }
     };
 
     const handleEdit = async (data: any) => {
-        setModalCheck(false);
-        setDeleteMode(false);
-        setCreateMode(false);
-
         const { files, deleteFileId, ...restData } = data;
         const deleteFileIds = deleteFileId ? deleteFileId.split(',').map(Number) : [];
         const reqDTO = {
@@ -294,30 +298,34 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             toast({
                 title: 'Update Success',
             });
+
+            setModalCheck(false);
+            setDeleteMode(false);
+            setCreateMode(false);
         } catch (error) {
             console.error('Error updating announcement:', error);
-            setUpdateModal(false);
-            setIsEdit(false);
+            // setUpdateModal(false);
+            // setIsEdit(false);
         }
     };
 
     const handleDelete = async (boardId: number) => {
-        setModalCheck(false);
-        setDeleteMode(false);
-        setCreateMode(false);
-
         try {
             const response = await postDeleteBoard({ boardId: boardId });
-            setUpdateModal(!updateModal);
+            // setUpdateModal(!updateModal);
             setIsEdit(false);
             fetchBoardData(page);
             toast({
                 title: '공지사항을 삭제하였습니다.',
             });
+
+            setModalCheck(false);
+            setDeleteMode(false);
+            setCreateMode(false);
         } catch (error) {
             console.error('Error creating Popup:', error);
-            setUpdateModal(!updateModal);
-            setIsEdit(false);
+            // setUpdateModal(!updateModal);
+            // setIsEdit(false);
         }
     };
 
@@ -387,25 +395,24 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         {
             accessor: 'rowNum',
             title: '순번',
-            width: 75,
+            width: 100,
             sortable: false,
             textAlign: 'center',
         },
         {
             accessor: 'title',
             title: '제목',
-            width: 250,
             sortable: false,
             textAlign: 'center', // 헤더는 가운데 정렬
             hidden: hideCols.includes('title'),
             render: (row) => (
-                <div style={{ textAlign: 'left' }}>{row.title}</div> // 나머지 값들은 좌측 정렬
+                <div className="truncate text-left min-w-[300px] max-w-[700px]" title={row.title}>{row.title}</div> // 너비 제한 추가
             ),
         },
         {
             accessor: 'createdDate',
             title: '등록일',
-            width: 75,
+            width: 150,
             sortable: false,
             hidden: hideCols.includes('createdDate'),
             textAlign: 'center',
@@ -414,7 +421,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         {
             accessor: 'fileId',
             title: '첨부파일',
-            width: 75,
+            width: 100,
             sortable: false,
             render: (row) => {
                 // 'fileId'가 hideCols에 포함되지 않은 경우에만 아이콘을 생성
@@ -425,7 +432,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         {
             accessor: 'downloadCount',
             title: '파일 다운로드 수',
-            width: 75,
+            width: 150,
             sortable: false,
             hidden: hideCols.includes('downloadCount'),
             textAlign: 'center',
@@ -433,22 +440,27 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         {
             accessor: 'potShowFlag',
             title: '표출여부',
-            width: 75,
+            width: 100,
             sortable: false,
             hidden: hideCols.includes('potShowFlag'),
             textAlign: 'center',
         },
         {
             accessor: 'action',
-            title: '상세',
-            width: 75,
+            title: '관리',
+            width: 150,
             sortable: false,
             hidden: hideCols.includes('action'),
             textAlign: 'center',
             // render: ({ turn, title }) => <button className="btn btn-success mx-auto" onClick={() => handleTitleClick(`${turn}`)}>{`수정`}</button>,
-            render: ({ boardId }: any) => (
-                <div className="flex justify-center">
-                    <UpdateFormButton text="수정" className="btn btn-success" onClick={() => handleTitleClick(boardId)} />
+            render: (row) => (
+                <div className="flex justify-center gap-2">
+                    {/* <UpdateFormButton text="수정" className="btn btn-success" onClick={() => handleTitleClick(boardId)} /> */}
+                    <DeleteButton text="삭제" onClick={() => {
+                        setSelectedBoardId(row.boardId);
+                        setIsDeleteModalOpen(true);
+                    }} />
+                    <EditButton text="수정" onClick={() => handleTitleClick(row.boardId)} />
                 </div>
             ),
         },
@@ -457,112 +469,16 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-4 flex flex-wrap gap-4">
-                    <button
-                        type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
-                        onClick={() => setShowFilters(!showFilters)}
-                    >
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                            />
-                        </svg>
-                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                    </button>
-
-                    {showFilters && (
-                        <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">검색 조건</label>
-                                    <select
-                                        className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                        value={filters.searchType}
-                                        onChange={(e) => {
-                                            setFilters({ ...filters, searchType: e.target.value });
-                                            if (e.target.value === 'createdDate') {
-                                                setStartDate(new Date());
-                                                setEndDate(new Date());
-                                            } else {
-                                                setStartDate(null);
-                                                setEndDate(null);
-                                            }
-                                        }}
-                                    >
-                                        {cols.map((col, i) => (
-                                            <option key={i} value={col.accessor}>
-                                                {col.title}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    {filters.searchType === 'createdDate' ? (
-                                        <div className="ml-2 flex flex-1 items-center gap-2">
-                                            <Flatpickr
-                                                options={{
-                                                    dateFormat: 'Y-m-d',
-                                                    position: isRtl ? 'auto right' : 'auto left',
-                                                    locale: Korean,
-                                                    disableMobile: true,
-                                                }}
-                                                className="form-input"
-                                                value={startDate || undefined}
-                                                onChange={(dates) => {
-                                                    if (dates[0]) {
-                                                        setStartDate(dates[0]);
-                                                    }
-                                                }}
-                                            />
-                                            <span>~</span>
-                                            <Flatpickr
-                                                options={{
-                                                    dateFormat: 'Y-m-d',
-                                                    position: isRtl ? 'auto right' : 'auto left',
-                                                    locale: Korean,
-                                                    disableMobile: true,
-                                                }}
-                                                className="form-input"
-                                                value={endDate || undefined}
-                                                onChange={(dates) => {
-                                                    if (dates[0]) {
-                                                        setEndDate(dates[0]);
-                                                    }
-                                                }}
-                                            />
-                                        </div>
-                                    ) : (
-                                        <input
-                                            type="text"
-                                            className="form-input ml-2 h-10 flex-1"
-                                            value={filters.keyword}
-                                            onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-                                            onKeyPress={handleKeyPress}
-                                            placeholder="검색어 입력"
-                                        />
-                                    )}
-                                </div>
-
-                                <div className="mt-4 flex justify-end gap-2">
-                                    <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
-                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        초기화
-                                    </button>
-                                    <button type="button" className="btn btn-primary" onClick={handleSearch}>
-                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                        검색
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                    <SearchConditionFilter
+                        searchType={filters.searchType}
+                        keyword={filters.keyword}
+                        options={cols}
+                        onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
+                        onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
+                        onKeyPress={handleKeyPress}
+                    />
+                </SearchFilter>
 
                 <RegisterButton onClick={openAddPublication} />
 
@@ -666,6 +582,20 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
                         </div>
                     </Dialog>
                 </Transition> */}
+
+                {/* 삭제 확인 모달 */}
+                <CheckModal
+                    isOpen={isDeleteModalOpen}
+                    onClose={() => setIsDeleteModalOpen(false)}
+                    onConfirm={() => {
+                        if (selectedBoardId) {
+                            handleDelete(selectedBoardId);
+                            setSelectedBoardId(null);
+                            setIsDeleteModalOpen(false);
+                        }
+                    }}
+                    type="delete"
+                />
             </>
         </div>
     );

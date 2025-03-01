@@ -16,6 +16,9 @@ import { SearchConditionFilter } from '../common/search/searchtype-filter';
 import TableEmpty from '../TableEmpty';
 import ComponentsFaqEdit from './components-faq-edit';
 import ComponentsFaqRegister from './components-faq-register';
+import CheckModal from '../common/modal/check-modal';
+import DataTableWrapper from '@/components/common/datatable/data-table';
+
 
 const cols = [
     { accessor: 'title', title: '제목' },
@@ -46,6 +49,9 @@ const ComponentsFaqList = () => {
         startDate: '',
         endDate: '',
     };
+
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [selectedBoardId, setSelectedBoardId] = useState<number | null>(null);
 
     // show/hide
     const [page, setPage] = useState(1);
@@ -80,6 +86,7 @@ const ComponentsFaqList = () => {
     const { postGetAnswers, postGetBoards, postGetBoard, postDeleteBoard, postCreateFaq, postUpdateFaq, postGetFaqClass } = useApiPortals();
     const [modeEdit, setModeEdit] = useState<boolean>(false);
     const [faqClasses, setFaqClasses] = useState<any>([]); // FAQ Class 목록 상태
+    const [hideCols, setHideCols] = useState<string[]>([]);
 
     const fetchBoardData = async (page: number, searchType = searchtype, keyword = search) => {
         // setDeleteMode(false);
@@ -299,171 +306,209 @@ const ComponentsFaqList = () => {
         }
     }, [resetfilters]);
 
+    const columns=[
+        {
+            accessor: 'rowNum',
+            title: '순번',
+            width: 100,
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'faqClass',
+            title: '구분',
+            width: 150,
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: '제목',
+            // width: 250,
+            sortable: false,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="truncate text-left" title={row.title}>{row.title}</div>
+            ),
+        },
+        {
+            accessor: 'creator',
+            title: '작성자',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'createdDate',
+            title: '등록일',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
+        },
+        {
+            accessor: 'action',
+            title: '관리',
+            width: 150,
+            sortable: false,
+            hidden: hideCols.includes('action'),
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center gap-2">
+                    <DeleteButton
+                        text="삭제"
+                        onClick={() => {
+                            setSelectedBoardId(row.boardId);
+                            setIsDeleteModalOpen(true);
+                        }}
+                    />
+                    <EditButton text="수정" onClick={() => handleTitleClick(row.boardId)} />
+                </div>
+            ),
+        },
+        // {
+        //     accessor: 'action1',
+        //     title: '수정',
+        //     width: 75,
+        //     sortable: false,
+        //     render: ({ boardId }: any) => (
+        //         <button onClick={() => handleTitleClick(boardId)} className="btn btn-success mx-auto">
+        //             수정
+        //         </button>
+        //     ),
+        //     textAlign: 'center',
+        // },
+        // {
+        //     accessor: 'action2',
+        //     title: '삭제',
+        //     width: 75,
+        //     sortable: false,
+        //     render: ({ boardId }: any) => (
+        //         // <button onClick={() => { setDeleteMode(true); setModalCheck(true); setDelBoardId(boardId); handleDeleteBoard(boardId); } } className="btn btn-danger mx-auto">
+        //         <button onClick={() => { handleDeleteBoard(boardId); } } className="btn btn-danger mx-auto">
+        //             삭제
+        //         </button>
+        //     ),
+        //     textAlign: 'center',
+        // },
+    ]
+
     return (
         <div className="panel mt-6">
-            <>
-                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                    <SearchConditionFilter
-                        searchType={filters.searchType}
-                        keyword={filters.keyword}
-                        options={cols}
-                        onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
-                        onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
-                        onKeyPress={handleKeyPress}
-                    />
-                </SearchFilter>
-
-                <RegisterButton
-                    onClick={() => {
-                        setCreateMode(true);
-                        openAddBoard();
-                    }}
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <SearchConditionFilter
+                    searchType={filters.searchType}
+                    keyword={filters.keyword}
+                    options={cols}
+                    onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
+                    onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
+                    onKeyPress={handleKeyPress}
                 />
+            </SearchFilter>
 
-                <div className="datatables">
-                    <DataTable<Answer>
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={recordsData as any[]}
-                        emptyState={<TableEmpty />}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '순번',
-                                width: 75,
-                                sortable: false,
-                                // hidden: hideCols.includes('rowNum'),
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'faqClass',
-                                title: '구분',
-                                width: 150,
-                                sortable: false,
-                                // hidden: hideCols.includes('faqClass'),
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'title',
-                                title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                width: 250,
-                                sortable: false,
-                                textAlign: 'left',
-                                // hidden: hideCols.includes('title'),
-                            },
-                            {
-                                accessor: 'manage',
-                                title: '관리',
-                                width: 125,
-                                textAlign: 'center',
-                                render: ({ boardId }: any) => (
-                                    <div className="flex justify-center gap-4">
-                                        <DeleteButton
-                                            text="삭제"
-                                            onClick={() => {
-                                                handleDeleteBoard(boardId);
-                                            }}
-                                        />
-                                        <EditButton text="수정" onClick={() => handleTitleClick(boardId)} />
-                                    </div>
-                                ),
-                            },
-                            // {
-                            //     accessor: 'action1',
-                            //     title: '수정',
-                            //     width: 75,
-                            //     sortable: false,
-                            //     render: ({ boardId }: any) => (
-                            //         <button onClick={() => handleTitleClick(boardId)} className="btn btn-success mx-auto">
-                            //             수정
-                            //         </button>
-                            //     ),
-                            //     textAlign: 'center',
-                            // },
-                            // {
-                            //     accessor: 'action2',
-                            //     title: '삭제',
-                            //     width: 75,
-                            //     sortable: false,
-                            //     render: ({ boardId }: any) => (
-                            //         // <button onClick={() => { setDeleteMode(true); setModalCheck(true); setDelBoardId(boardId); handleDeleteBoard(boardId); } } className="btn btn-danger mx-auto">
-                            //         <button onClick={() => { handleDeleteBoard(boardId); } } className="btn btn-danger mx-auto">
-                            //             삭제
-                            //         </button>
-                            //     ),
-                            //     textAlign: 'center',
-                            // },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                </div>
+            <RegisterButton
+                onClick={() => {
+                    setCreateMode(true);
+                    openAddBoard();
+                }}
+            />
 
-                <ComponentsFaqRegister
-                    isOpen={addContactModal}
-                    onClose={openAddBoard}
-                    onSubmit={handleAdd}
-                    initialData={{
-                        title: '',
-                        question: '',
-                        answer: '',
-                        faqClass: '',
-                    }}
-                    isEdit={false}
-                    faqClasses={faqClasses}
-                />
+            <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
-                <ComponentsFaqEdit
-                    isOpen={updateModal}
-                    onClose={openUpdatePublication}
-                    onSubmit={handleEdit}
-                    initialData={{
-                        title: params.title || '',
-                        question: params.content || '',
-                        answer: params.answer || '',
-                        faqClass: params.faqClass ? String(params.faqClass) : '',
-                        boardId: params.boardId || 0,
-                        answerId: params.answerId || 0,
-                        createdDate: params.createdDate || '',
-                        updatedDate: params.updatedDate || '',
-                        creator: params.creator || '',
-                        creatorNm: params.creatorNm || '',
-                    }}
-                    faqClasses={faqClasses}
-                />
+            <ComponentsFaqRegister
+                isOpen={addContactModal}
+                onClose={openAddBoard}
+                onSubmit={handleAdd}
+                initialData={{
+                    title: '',
+                    question: '',
+                    answer: '',
+                    faqClass: '',
+                }}
+                isEdit={false}
+                faqClasses={faqClasses}
+            />
 
-                {/* <Transition appear show={errorModal} as={Fragment}>
-                    <Dialog as="div" open={errorModal} onClose={() => setErrorModal(false)} className="relative z-[1050]">
+            <ComponentsFaqEdit
+                isOpen={updateModal}
+                onClose={openUpdatePublication}
+                onSubmit={handleEdit}
+                initialData={{
+                    title: params.title || '',
+                    question: params.content || '',
+                    answer: params.answer || '',
+                    faqClass: params.faqClass ? String(params.faqClass) : '',
+                    boardId: params.boardId || 0,
+                    answerId: params.answerId || 0,
+                    createdDate: params.createdDate || '',
+                    updatedDate: params.updatedDate || '',
+                    creator: params.creator || '',
+                    creatorNm: params.creatorNm || '',
+                }}
+                faqClasses={faqClasses}
+            />
+
+            {/* <Transition appear show={errorModal} as={Fragment}>
+                <Dialog as="div" open={errorModal} onClose={() => setErrorModal(false)} className="relative z-[1050]">
+                    <Transition.Child
+                        as={Fragment}
+                        enter="ease-out duration-300"
+                        enterFrom="opacity-0"
+                        enterTo="opacity-100"
+                        leave="ease-in duration-200"
+                        leaveFrom="opacity-100"
+                        leaveTo="opacity-0"
+                    >
+                        <div className="fixed inset-0 bg-black bg-opacity-25" />
+                    </Transition.Child>
+
+                    <div className="fixed inset-0 z-50 flex items-center justify-center">
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
+                            enterFrom="opacity-0 scale-95"
+                            enterTo="opacity-100 scale-100"
                             leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
+                            leaveFrom="opacity-100 scale-100"
+                            leaveTo="opacity-0 scale-95"
                         >
-                            <div className="fixed inset-0 bg-black bg-opacity-25" />
+                            <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-lg bg-white p-6 text-center align-middle shadow-xl transition-all">
+                                <Dialog.Title as="h3" className="text-lg font-medium leading-6 text-gray-900">
+                                    구분 값 선택 필요
+                                </Dialog.Title>
+                                <div className="mt-4">
+                                    <p className="text-sm text-gray-500">
+                                        구분 값을 선택해주세요.
+                                    </p>
+                                </div>
+                                <div className="mt-6 flex justify-center">
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={() => setErrorModal(false)}
+                                    >
+                                        확인
+                                    </button>
+                                </div>
+                            </Dialog.Panel>
                         </Transition.Child>
+                    </div>
+                </Dialog>
+            </Transition>
 
-                        <div className="fixed inset-0 z-50 flex items-center justify-center">
+            <Transition appear show={checkmodal} as={Fragment}>
+                <Dialog as="div" open={checkmodal} onClose={() => { setModalCheck(false); }}>
+                    <Transition.Child
+                        as={Fragment}
+                        enter="ease-out duration-300"
+                        enterFrom="opacity-0"
+                        enterTo="opacity-100"
+                        leave="ease-in duration-200"
+                        leaveFrom="opacity-100"
+                        leaveTo="opacity-0"
+                    >
+                        <div className="fixed inset-0" />
+                    </Transition.Child>
+                    <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                        <div className="flex min-h-screen items-center justify-center px-4">
                             <Transition.Child
                                 as={Fragment}
                                 enter="ease-out duration-300"
@@ -473,107 +518,56 @@ const ComponentsFaqList = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-lg bg-white p-6 text-center align-middle shadow-xl transition-all">
-                                    <Dialog.Title as="h3" className="text-lg font-medium leading-6 text-gray-900">
-                                        구분 값 선택 필요
-                                    </Dialog.Title>
-                                    <div className="mt-4">
-                                        <p className="text-sm text-gray-500">
-                                            구분 값을 선택해주세요.
-                                        </p>
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                    <button
+                                        type="button"
+                                        onClick={() => setModalCheck(false)}
+                                        className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                    >
+                                        <IconX />
+                                    </button>
+                                    <div className="mb-6 text-center mt-2">
+                                        {deletemode ? '삭제 요청 확인' : createmode ? '등록 요청 확인' : '수정 요청 확인'}
                                     </div>
-                                    <div className="mt-6 flex justify-center">
-                                        <button
-                                            type="button"
-                                            className="btn btn-primary"
-                                            onClick={() => setErrorModal(false)}
-                                        >
-                                            확인
-                                        </button>
+                                    <div className="">
+                                        <p className="text-center">{deletemode ? '삭제를 진행하시겠습니까?' : createmode ? '등록을 진행하시겠습니까?' : '수정을 진행하시겠습니까?'}</p>
+                                        <div className="mt-8 flex items-center justify-end">
+                                            <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
+                                                if (deletemode) {
+                                                    handleDeleteBoard(delBoardId);
+                                                } else if (createmode) {
+                                                    openAddBoard();
+                                                } else {
+                                                    openUpdatePublication();
+                                                }
+                                            }}>
+                                                확인
+                                            </button>
+                                            <button type="button" className="btn btn-outline-danger ltr:ml-2 rtl:mr-2" onClick={() => setModalCheck(false)}>
+                                                취소
+                                            </button>
+                                        </div>
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
                         </div>
-                    </Dialog>
-                </Transition>
+                    </div>
+                </Dialog>
+            </Transition> */}
 
-                <Transition appear show={checkmodal} as={Fragment}>
-                    <Dialog as="div" open={checkmodal} onClose={() => { setModalCheck(false); }}>
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                        >
-                            <div className="fixed inset-0" />
-                        </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                            <div className="flex min-h-screen items-center justify-center px-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
-                                        <button
-                                            type="button"
-                                            onClick={() => setModalCheck(false)}
-                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                        <div className="mb-6 text-center mt-2">
-                                            {deletemode ? '삭제 요청 확인' : createmode ? '등록 요청 확인' : '수정 요청 확인'}
-                                        </div>
-                                        <div className="">
-                                            <p className="text-center">{deletemode ? '삭제를 진행하시겠습니까?' : createmode ? '등록을 진행하시겠습니까?' : '수정을 진행하시겠습니까?'}</p>
-                                            <div className="mt-8 flex items-center justify-end">
-                                                <button type="button" className="btn btn-primary ltr:ml-4 rtl:mr-4" onClick={() => {
-                                                    if (deletemode) {
-                                                        handleDeleteBoard(delBoardId);
-                                                    } else if (createmode) {
-                                                        openAddBoard();
-                                                    } else {
-                                                        openUpdatePublication();
-                                                    }
-                                                }}>
-                                                    확인
-                                                </button>
-                                                <button type="button" className="btn btn-outline-danger ltr:ml-2 rtl:mr-2" onClick={() => setModalCheck(false)}>
-                                                    취소
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </Dialog.Panel>
-                                </Transition.Child>
-                            </div>
-                        </div>
-                    </Dialog>
-                </Transition> */}
-                <style jsx>{`
-                    :global(.flatpickr-current-month) {
-                        display: flex !important;
-                        flex-direction: row !important;
-                        align-items: center !important;
-                        gap: 8px !important;
+            {/* 삭제 확인 모달 */}
+            <CheckModal
+                isOpen={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={() => {
+                    if (selectedBoardId) {
+                        handleDeleteBoard(selectedBoardId);
+                        setSelectedBoardId(null);
+                        setIsDeleteModalOpen(false);
                     }
-
-                    :global(.flatpickr-current-month .cur-month) {
-                        order: 2 !important;
-                    }
-
-                    :global(.flatpickr-current-month .numInputWrapper) {
-                        order: 1 !important;
-                    }
-                `}</style>
-            </>
+                }}
+                type="delete"
+            />
         </div>
     );
 };

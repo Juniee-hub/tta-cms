@@ -8,6 +8,8 @@ import { AnnouncementFormSchema, AnnouncementFormType } from '@/types/bulletin-b
 import { useZodForm } from '@/hooks/useZodForm';
 import { DEXT5Editor } from 'dext5editor-react';
 import { UpdateFormButton, ListFormButton } from '@/components/common/button/form';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+import { FormField } from '@/components/common/form/FormField';
 
 interface RegisterProps {
     isOpen: boolean;
@@ -170,45 +172,15 @@ const ComponentsSiteRegister = ({ isOpen, onClose, onSubmit, title, initialData,
 
             if (key === 'content') {
                 return (
-                    <div key={key} className="mb-4 items-start justify-between gap-5 sm:flex md:gap-10">
-                        <label className="w-24 shrink-0 pt-2">
-                            내용
-                            <span className="ml-1 text-red-500">*</span>
-                        </label>
-                        <div className="flex max-w-[calc(100%-136px)] grow flex-col">
-                            <DEXT5Editor
-                                id="content"
-                                name="content"
-                                initData={formData.content || ''}
-                                onEditorLoaded={(editor) => {
-                                    if (formData.content) {
-                                        editor.setBodyValue(formData.content);
-                                    }
-                                }}
-                                onEditorChange={(editor) => {
-                                    const content = editor.getBodyValue();
-                                    // formData 업데이트
-                                    setFormData((prev) => ({
-                                        ...prev,
-                                        content: content,
-                                    }));
-
-                                    // hidden input 업데이트
-                                    const contentInput = document.querySelector('input[name="content"]') as HTMLInputElement;
-                                    if (contentInput) {
-                                        contentInput.value = content;
-                                    }
-                                }}
-                                config={{
-                                    HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
-                                    ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
-                                }}
-                            />
-                            {/* hidden input for form validation */}
-                            <input type="hidden" name="content" defaultValue={formData.content || ''} />
-                            {errors.content && <span className="mt-1 text-sm text-red-500">{errors.content}</span>}
-                        </div>
-                    </div>
+                    <FormField.WebEditor
+                        label="내용"
+                        id="content"
+                        value={formData.content || ''}
+                        editorConfig={{
+                            id: 'content',
+                            initData: formData.content || '',
+                        }}
+                    />
                 );
             }
 
@@ -247,20 +219,15 @@ const ComponentsSiteRegister = ({ isOpen, onClose, onSubmit, title, initialData,
                             leaveTo="opacity-0 scale-95"
                         >
                             <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                <div className="flex justify-end">
-                                    <button type="button" onClick={handleReset} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                        <IconX />
-                                    </button>
-                                </div>
-                                <div className="mb-6 text-heading-md font-bold">
-                                    {title} 공지사항 {isEdit ? '수정' : '등록'}
-                                </div>
+                                <ModalCloseButton handleCloseModal={handleReset} />
+                                <ModalTitle title={`${title} 공지사항 ${isEdit ? '수정' : '등록'}`} />
+
                                 <div className="">
                                     <BaseForm schema={AnnouncementFormSchema} onSubmit={handleSubmit} className="space-y-4" onError={setErrors} fieldConfigs={fieldConfigs}>
                                         {renderFormFields()}
                                         <div className="mt-8 flex items-center justify-end gap-2">
-                                            <UpdateFormButton text={isEdit ? '수정' : '등록'} type="submit" className="btn btn-primary" onClick={() => handleSubmit(formData)} />
                                             <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
+                                            <UpdateFormButton text={isEdit ? '수정' : '등록'} type="submit" className="btn btn-primary" onClick={() => handleSubmit(formData)} />
                                         </div>
                                     </BaseForm>
                                 </div>

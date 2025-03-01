@@ -8,11 +8,7 @@ export const metadata: Metadata = {
 
 const InternationalStandardsExpertPage = () => {
     return (
-        <div>
-            <div className="panel overflow-x-hidden pt-5">
-                <ComponentsList siteCodeId={8} title="국제표준전문가" />
-            </div>
-        </div>
+        <ComponentsList siteCodeId={8} title="국제표준전문가" />
     );
 };
 

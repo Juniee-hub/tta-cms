@@ -9,11 +9,7 @@ export const metadata: Metadata = {
 
 const FaqPage = () => {
     return (
-        <div>
-            <div className="panel overflow-x-hidden pt-5">
-                <ComponentsFaqList />
-            </div>
-        </div>
+        <ComponentsFaqList />
     );
 };
 

@@ -113,7 +113,7 @@ export const useZodForm = (schema: z.ZodObject<any>) => {
   const generateFormField = (
     name: string,
     config: FieldConfig | undefined,
-    value: any,
+    value: any | undefined,
     onChange: (value: any) => void,
     error?: string,
     additionalProps?: Record<string, any>
@@ -162,7 +162,8 @@ export const useZodForm = (schema: z.ZodObject<any>) => {
       case 'select':
         return <FormField.Select {...commonProps} options={config.options || []} />;
       case 'hidden':
-        return <FormField.Hidden {...commonProps} />;
+        // return <FormField.Hidden {...commonProps} />;
+        return <FormField.Input {...commonProps} />;
       default:
         return null;
     }

@@ -9,11 +9,7 @@ export const metadata: Metadata = {
 
 const DataRoomPage = () => {
     return (
-        <div>
-            <div className="panel overflow-x-hidden pt-5">
-                <ComponentsDataRoomList />
-            </div>
-        </div>
+        <ComponentsDataRoomList />
     );
 };
 

@@ -8,11 +8,7 @@ export const metadata: Metadata = {
 
 const GlossaryPage = () => {
     return (
-        <div>
-            <div className="panel overflow-x-hidden pt-5">
-                <ComponentsList siteCodeId={7} title="용어사전" />
-            </div>
-        </div>
+        <ComponentsList siteCodeId={7} title="용어사전" />
     );
 };
 

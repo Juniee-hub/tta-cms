@@ -308,44 +308,59 @@ export const FormField = {
         };
 
         return (
-            <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
-                <label className={`min-w-[${minWidth}] shrink-0 md:pt-2`} htmlFor={props.id}>
-                    {label}
-                    {required && <RequiredMark />}
-                </label>
-                <div className="flex grow flex-col">
-                    <div className="flex">
-                        <button type="button" className="btn btn-info shrink-0 rounded-md" onClick={handleUploadClick}>
+            <>
+                <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
+                    <label className={`${minWidth} shrink-0 md:pt-2`} htmlFor={props.id}>
+                        {label}
+                        {required && <RequiredMark />}
+                    </label>
+                    <div className="flex grow gap-2">
+                        <button 
+                            type="button"
+                            className="btn btn-info shrink-0 rounded-md" 
+                            onClick={handleUploadClick}
+                        >
                             파일선택
                         </button>
-                        <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileChange} accept={accept} multiple {...props} />
+                        <input
+                            ref={fileInputRef}
+                            type="file" 
+                            multiple {...props} 
+                            accept={accept} 
+                            onChange={handleFileChange} 
+                            className="hidden" 
+                        />
                         <input
                             ref={fileDisplayRef}
                             type="text"
                             placeholder="현재 등록된 파일이 없습니다."
-                            defaultValue={value}
+                            // defaultValue={value}
+                            value={`${files.length}개의 파일이 등록되었습니다.`}
                             readOnly
                             data-files={dataFiles}
                             className={`form-input rounded-md ${error ? 'border-red-500' : ''}`}
                         />
+                        <ErrorMessage message={error} />
                     </div>
-                    <ErrorMessage message={error} />
+                </div>
 
-                    {files && files.length > 0 && (
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                {files.length > 0 && (
+                    <div className={`mb-4 items-start gap-4 text-sm sm:flex ${className}`}>
+                        <div className={`${minWidth} shrink-0 md:pt-2`}></div>
+                        <div className="flex flex-wrap items-center gap-2">
                             {files.map((file, index) => (
                                 <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
-                                    <IconPdf className="h-5 w-5" />
+                                    <IconPdf className="!h-5 !w-5" />
                                     <span>{file?.fileName || file?.name}</span>
-                                    <button type="button" onClick={() => handleRemoveFile(index)} className="text-gray-500 hover:text-gray-700">
-                                        <IconX className="h-4 w-4" />
+                                    <button type="button" onClick={() => handleRemoveFile(index)}>
+                                        <IconX />
                                     </button>
                                 </div>
                             ))}
                         </div>
-                    )}
-                </div>
-            </div>
+                    </div>
+                )}
+            </>
         );
     },
     Radio: ({

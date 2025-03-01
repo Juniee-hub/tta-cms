@@ -23,8 +23,7 @@ import { EditButton, DeleteButton } from '@/components/common/datatable/button';
 import { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton } from '@/components/common/button/form';
 import { FileAttachmentButton, FileChangeButton, FileDeleteButton } from '@/components/common/button/file';
 import CheckModal from '@/components/common/modal/check-modal';
-import { ModalCloseButton } from '@/components/common/title/modal-title';
-import { ModalTitle } from '@/components/common/title/modal-title';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const cols = [{ accessor: 'title', title: '배너명' }];
 

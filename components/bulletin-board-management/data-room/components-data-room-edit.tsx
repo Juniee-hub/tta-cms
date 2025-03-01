@@ -6,6 +6,10 @@ import { DataRoomUpdateFormSchema, DataRoomUpdateFormType } from '@/types/bullet
 import { useZodForm } from '@/hooks/useZodForm';
 import FileAttachment from '@/components/common/form/FileAttachment';
 import { DEXT5Editor } from 'dext5editor-react';
+import { DeleteFormButton, ListFormButton } from '@/components/common/button/form';
+import { UpdateFormButton } from '@/components/common/button/form';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+import { FormField } from '@/components/common/form/FormField';
 
 interface EditProps {
     isOpen: boolean;
@@ -114,46 +118,23 @@ const ComponentsDataRoomEdit = ({ isOpen, onClose, onSubmit, initialData, onDele
             <>
                 {Object.entries(fieldConfigs).map(([fieldName, config]) => {
                     const key = fieldName as keyof DataRoomUpdateFormType;
+                    
                     if (key === 'files') return null;
+
                     if (key === 'content') {
                         return (
-                            <div key={key} className="mb-4 items-start justify-between gap-5 sm:flex md:gap-10">
-                                <label className="w-24 shrink-0 pt-2">
-                                    내용
-                                    <span className="ml-1 text-red-500">*</span>
-                                </label>
-                                <div className="flex max-w-[calc(100%-136px)] grow flex-col">
-                                    <DEXT5Editor
-                                        id="content"
-                                        name="content"
-                                        initData={formData.content || ''}
-                                        onEditorLoaded={(editor) => {
-                                            if (formData.content) {
-                                                editor.setBodyValue(formData.content);
-                                            }
-                                        }}
-                                        onEditorChange={(editor) => {
-                                            const content = editor.getBodyValue();
-                                            setFormData((prev) => ({
-                                                ...prev,
-                                                content: content,
-                                            }));
-                                            const contentInput = document.querySelector('input[name="content"]') as HTMLInputElement;
-                                            if (contentInput) {
-                                                contentInput.value = content;
-                                            }
-                                        }}
-                                        config={{
-                                            HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
-                                            ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
-                                        }}
-                                    />
-                                    <input type="hidden" name="content" defaultValue={formData.content || ''} />
-                                    {errors.content && <span className="mt-1 text-sm text-red-500">{errors.content}</span>}
-                                </div>
-                            </div>
+                            <FormField.WebEditor
+                                label="내용"
+                                id="content"
+                                value={formData.content || ''}
+                                editorConfig={{
+                                    id: 'content',
+                                    initData: formData.content || '',
+                                }}
+                            />
                         );
                     }
+
                     return (
                         <div key={key}>
                             {generateFormField(fieldName, config, formData[key] || '', (e: any) => handleChange(key)(e?.target?.value !== undefined ? e.target.value : e), errors[key])}
@@ -209,26 +190,18 @@ const ComponentsDataRoomEdit = ({ isOpen, onClose, onSubmit, initialData, onDele
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
-                                        <button type="button" onClick={handleCancel} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                            <IconX />
-                                        </button>
-                                    </div>
-                                    <div className="mb-6 text-heading-md font-bold">자료실 수정</div>
+                                    
+                                    <ModalCloseButton handleCloseModal={handleCancel} />
+                                    
+                                    <ModalTitle title="자료실 수정" />
+                                    
                                     <div className="">
                                         <BaseForm schema={DataRoomUpdateFormSchema} onSubmit={handleSubmit} className="space-y-4" onError={setErrors} fieldConfigs={fieldConfigs}>
                                             {renderFormFields()}
 
                                             <div className="mt-8 flex items-center justify-end gap-2">
-                                                <button type="submit" className="btn btn-primary">
-                                                    수정
-                                                </button>
-                                                <button type="button" className="btn btn-danger" onClick={handleDelete}>
-                                                    삭제
-                                                </button>
-                                                <button type="button" className="btn btn-outline-dark" onClick={handleCancel}>
-                                                    취소
-                                                </button>
+                                                <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleCancel} />
+                                                <UpdateFormButton text="수정" type="submit" className="btn btn-primary" onClick={() => handleSubmit(formData)} />
                                             </div>
                                         </BaseForm>
                                     </div>

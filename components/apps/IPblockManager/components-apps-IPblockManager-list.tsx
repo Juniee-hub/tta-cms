@@ -18,6 +18,7 @@ import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { z } from 'zod';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const cols = [
     { accessor: 'name', title: '관리용 이름' },
@@ -255,8 +256,8 @@ const IPblockManagerListTable = () => {
             textAlign: 'center',
             render: (record) => (
                 <div className="flex justify-center gap-2">
+                    {/* <DeleteButton text="삭제API필요" onClick={() => handleDelete(record)} /> */}
                     <EditButton text="수정" onClick={() => handleRowClick(record.ipId)} />
-                    <DeleteButton text="삭제API필요" onClick={() => handleDelete(record)} />
                 </div>
             ),
         },
@@ -314,15 +315,10 @@ const IPblockManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
-                                        <button
-                                            type="button"
-                                            onClick={() => setModal3(false)}
-                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                    </div>
+                                    <ModalCloseButton handleCloseModal={handleCloseModal} />
+
+                                    <ModalTitle title={isEdit ? 'IP 차단 수정' : 'IP 차단 등록'} />
+
                                     <div className="pt-4">
                                         <div className="">
                                             <div className="mb-4 items-start justify-between">
@@ -333,6 +329,7 @@ const IPblockManagerListTable = () => {
                                                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                                     required
                                                     error={errors.name}
+                                                    minWidth="min-w-[7.00rem]"
                                                 />
                                             </div>
                                             <div className="mb-4 items-start justify-between">
@@ -343,6 +340,7 @@ const IPblockManagerListTable = () => {
                                                     onChange={(e) => setFormData({ ...formData, ipAddr: e.target.value })}
                                                     required
                                                     error={errors.ipAddr}
+                                                    minWidth="min-w-[7.00rem]"
                                                 />
                                             </div>
                                             <div className="mb-4 items-start justify-between">
@@ -357,6 +355,7 @@ const IPblockManagerListTable = () => {
                                                     onChange={(value) => setFormData({ ...formData, permitFlag: value as 'Y' | 'N' })}
                                                     required
                                                     error={errors.permitFlag}
+                                                    minWidth="min-w-[7.00rem]"
                                                 />
                                             </div>
                                         </div>
