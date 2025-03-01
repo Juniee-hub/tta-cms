@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const CreateCmsSurveySchema = z.object({
     category: z.number()
-        .min(1, "구분값은 1보다 작을 수 없습니다.")
+        .min(1, "구분값은 필수 입력 항목입니다.")
         .max(9223372036854775807, "구분값은 9223372036854775807보다 클 수 없습니다.")
         .refine(val => val !== null, { message: "구분값을 입력해주세요." }),
 
@@ -26,7 +26,7 @@ export const UpdateCmsSurveySchema = z.object({
         .refine(val => val !== null, { message: "설문조사ID값을 입력해주세요." }),
 
     category: z.number()
-        .min(1, "구분값은 1보다 작을 수 없습니다.")
+        .min(1, "구분값은 필수 입력 항목입니다.")
         .max(9223372036854775807, "구분값은 9223372036854775807보다 클 수 없습니다.")
         .refine(val => val !== null, { message: "구분값을 입력해주세요." }),
 
