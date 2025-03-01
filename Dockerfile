@@ -7,14 +7,14 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install dependencies
-# RUN yarn install
+RUN yarn install
 
 # Copy the application code
-# COPY . .
+COPY . .
 
 # Run yarn build
-# RUN yarn build
+RUN yarn build
 
 # Start the application
-CMD ["yarn", "dev"]
+CMD ["yarn", "start"]
 # CMD ["yarn", "dev", "--host", "0.0.0.0", "--port", "80"]
