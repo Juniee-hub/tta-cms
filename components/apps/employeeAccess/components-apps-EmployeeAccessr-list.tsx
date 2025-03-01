@@ -482,6 +482,8 @@ const EmployeeAccessListTable = () => {
                                                         )}
                                                     </div>
                                                 </div>
+                                                
+                                                <hr className="my-4 border-t border-gray-300" />
 
                                                 <ModalTitle title="권한 추가" />
 
@@ -507,8 +509,8 @@ const EmployeeAccessListTable = () => {
                                                 />
                                             </div>
                                             <div className="mt-4 flex items-center justify-end gap-2">
-                                                <UpdateFormButton text="수정" onClick={() => setIsUpdateModalOpen(true)} />
                                                 <ListFormButton text="목록" onClick={handleCloseAuthDetailModal} />
+                                                <UpdateFormButton text="수정" onClick={() => setIsUpdateModalOpen(true)} />
                                             </div>
                                         </>
                                     </Dialog.Panel>

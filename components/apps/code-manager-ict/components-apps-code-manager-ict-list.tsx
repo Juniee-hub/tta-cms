@@ -15,6 +15,8 @@ import RegisterButton from '@/components/common/datatable/register-button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import { FormField } from '@/components/common/form/FormField';
+import { DeleteButton } from '@/components/common/datatable/button';
 interface Data {
     id: number;
     category: string;
@@ -254,7 +256,7 @@ const CodeManagerICT = () => {
             title: '정책명',
             width: 250,
             render: (row) => (
-                <div className="cursor-pointer font-bold text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
+                <div className="cursor-pointer text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
                     {row.policyName}
                 </div>
             ),
@@ -320,43 +322,33 @@ const CodeManagerICT = () => {
                                                 <IconX />
                                             </button>
                                         </div>
-                                        <div className="mb-6 text-heading-md font-bold">정책명</div>
-                                        <div className="p-5 sm:p-8">
-                                            <form>
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="activate" className="w-24 shrink-0 sm:w-32">
-                                                        구분
-                                                    </label>
-                                                    <select className="form-select">
-                                                        <option value="">구분</option>
-                                                        <option value="로드맵/전략맵">로드맵/전략맵</option>
-                                                        <option value="활용맵 ">활용맵</option>
-                                                    </select>
-                                                </div>
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                        정책명
-                                                    </label>
-                                                    <input id="policyName" type="text" className="form-input" placeholder="텍스트 입력폼" value={formData.policyName} onChange={handleInputChange} />
-                                                </div>
-
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                        생성일
-                                                    </label>
-                                                    <input
-                                                        id="createdDate"
-                                                        type="text"
-                                                        className="form-input"
-                                                        placeholder="텍스트 입력폼"
-                                                        value={isEdit ? selectedRow?.createdDate : '2023.12.01.'}
-                                                        disabled
-                                                    />
-                                                </div>
-                                            </form>
-                                        </div>
-                                        <div className="mx-auto w-full p-6">
-                                            <h1 className="text-2xl font-bold">하위 카테고리</h1>
+                                        <div className="mb-4 text-heading-md font-bold md:mb-6">정책명</div>
+                                        <form>
+                                            <FormField.Select
+                                                label="구분"
+                                                name="type"
+                                                options={[
+                                                    { label: '구분', value: '' },
+                                                    { label: '로드맵/전략맵', value: 'roadmap' },
+                                                    { label: '활용맵', value: 'utilizationmap' },
+                                                ]}
+                                                placeholder=""
+                                                value={''}
+                                            />
+                                            <FormField.Input label="정책명" id="policyName" value={formData.policyName} maxLength={100} placeholder="텍스트 입력폼" onChange={handleInputChange} />
+                                            <FormField.Input
+                                                label="생성일"
+                                                id="createdDate"
+                                                value={isEdit ? selectedRow?.createdDate : '2023.12.01.'}
+                                                maxLength={100}
+                                                placeholder="텍스트 입력폼"
+                                                onChange={handleInputChange}
+                                                readOnly
+                                            />
+                                        </form>
+                                        <div className="h-8"></div>
+                                        <div className="mx-auto w-full">
+                                            <h3 className="text-2xl font-bold">하위 카테고리</h3>
                                             <div className="mb-2 flex justify-end">
                                                 <button className="btn btn-primary" onClick={handleAddRow}>
                                                     추가
@@ -391,51 +383,40 @@ const CodeManagerICT = () => {
                                                                 </td>
                                                                 <td className="border-b border-slate-200 p-3 text-center text-sm text-slate-600">{item.orderIndex}</td>
                                                                 <td className="text-nowrap border-b border-slate-200 p-3 text-center text-sm text-slate-600">
-                                                                    <input
-                                                                        type="text"
-                                                                        value={item.category}
-                                                                        onChange={(e) => handleCategoryChange(item.id, e.target.value)}
-                                                                        className="form-input w-full rounded border border-gray-300 p-1"
-                                                                    />
+                                                                    <input type="text" value={item.category} onChange={(e) => handleCategoryChange(item.id, e.target.value)} className="form-input" />
                                                                 </td>
                                                                 {isEdit && (
                                                                     <td className="border-b border-slate-200 p-3 text-center">
-                                                                        <input
-                                                                            type="checkbox"
-                                                                            checked={item.isActive}
-                                                                            onChange={() => handleCheckboxChange(item.id)}
-                                                                            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                                                                        />
+                                                                        <div className="flex justify-center">
+                                                                            <label className="tta-checkbox -mt-2">
+                                                                                <input type="checkbox" checked={item.isActive} onChange={() => handleCheckboxChange(item.id)} className="h-4 w-4" />
+                                                                                <span className="tta-checkbox--checkmark"></span>
+                                                                            </label>
+                                                                        </div>
                                                                     </td>
                                                                 )}
                                                                 <td className="border-b border-slate-200 p-3 text-center">
-                                                                    <button
-                                                                        className="btn btn-danger text-nowrap"
+                                                                    <DeleteButton
+                                                                        text="삭제"
                                                                         onClick={() => {
                                                                             setModalDel(true);
                                                                             setDeleteId(item.id);
                                                                         }}
-                                                                    >
-                                                                        제거
-                                                                    </button>
+                                                                    />
                                                                 </td>
                                                             </tr>
                                                         ))}
                                                     </ReactSortable>
                                                 </table>
                                             </div>
-                                            <div className={`mt-8 flex flex-col items-center justify-center sm:flex-row`}>
-                                                <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setShowDialog(false)}>
-                                                    {isEdit ? '수정' : '등록'}
-                                                </button>
-                                                <button type="button" className="btn btn-outline-dark mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setShowDialog(false)}>
+                                            <div className={`mt-4 flex flex-row items-center justify-end gap-2`}>
+                                                <button type="button" className="btn btn-outline-dark" onClick={() => setShowDialog(false)}>
                                                     {isEdit ? '목록' : '취소'}
                                                 </button>
-                                                {isEdit && (
-                                                    <button type="button" className="btn btn-outline-danger mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setShowDialog(false)}>
-                                                        삭제
-                                                    </button>
-                                                )}
+                                                <button type="button" className="btn btn-primary" onClick={() => setShowDialog(false)}>
+                                                    {isEdit ? '수정' : '등록'}
+                                                </button>
+                                                {isEdit && <DeleteButton text="삭제" className="tta-btn tta-btn--md tta-btn-delete" onClick={() => setShowDialog(false)} />}
                                             </div>
                                         </div>
                                     </Dialog.Panel>
@@ -468,7 +449,7 @@ const CodeManagerICT = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel w-full max-w-lg overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <div className="flex justify-end">
                                             <button
                                                 type="button"

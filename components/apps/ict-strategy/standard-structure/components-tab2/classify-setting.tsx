@@ -523,7 +523,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                     <div className="flex gap-2">
                         <button
                             onClick={handleAddLevel}
-                            className={`flex items-center rounded-md px-4 py-2 text-white ${totalLevels >= MAX_LEVELS ? 'cursor-not-allowed bg-blue-300' : 'bg-blue-500 hover:bg-blue-600'}`}
+                            className={`flex items-center tta-btn tta-btn--md ${totalLevels >= MAX_LEVELS ? 'cursor-not-allowed bg-blue-300' : 'tta-btn-primary'}`}
                             disabled={totalLevels >= MAX_LEVELS}
                         >
                             <IconPlus className="mr-1 h-4 w-4" />
@@ -531,7 +531,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                         </button>
                         <button
                             onClick={() => handleRemoveLevel(totalLevels)}
-                            className={`flex items-center rounded-md px-4 py-2 text-white ${totalLevels <= 1 ? 'cursor-not-allowed bg-red-300' : 'bg-red-500 hover:bg-red-600'}`}
+                            className={`flex items-center tta-btn tta-btn--md ${totalLevels <= 1 ? 'cursor-not-allowed bg-red-300' : 'tta-btn-delete'}`}
                             disabled={totalLevels <= 1}
                         >
                             <IconMinus className="mr-1 h-4 w-4" />
@@ -572,10 +572,10 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
             {renderTreeTable()}
 
             <div className="mt-6 flex justify-center gap-4">
-                <button type="button" className="btn btn-primary" onClick={handleUpdateClassification}>
+                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateClassification}>
                     수정
                 </button>
-                <button type="button" className="btn btn-outline-primary" onClick={onBack}>
+                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={onBack}>
                     목록
                 </button>
             </div>
@@ -742,7 +742,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                                 value="Y"
                                                                 checked={newItemIsClassification === 'Y'}
                                                                 onChange={(e) => setNewItemIsClassification(e.target.value as 'Y' | 'N')}
-                                                                className="mr-2"
+                                                                className="tta-radio mr-2"
                                                             />
                                                             예
                                                         </label>
@@ -753,7 +753,7 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                                                 value="N"
                                                                 checked={newItemIsClassification === 'N'}
                                                                 onChange={(e) => setNewItemIsClassification(e.target.value as 'Y' | 'N')}
-                                                                className="mr-2"
+                                                                className="tta-radio mr-2"
                                                             />
                                                             아니오
                                                         </label>
@@ -762,10 +762,10 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                                             </div>
 
                                             <div className="mt-8 flex justify-end gap-4">
-                                                <button type="button" className="btn btn-primary" onClick={addNewItem}>
+                                                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={addNewItem}>
                                                     저장
                                                 </button>
-                                                <button type="button" className="btn btn-outline-danger" onClick={() => setIsAddItemModal(false)}>
+                                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setIsAddItemModal(false)}>
                                                     취소
                                                 </button>
                                             </div>

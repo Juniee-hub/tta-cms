@@ -180,7 +180,7 @@ const ComponentsTab6 = () => {
                 <div className={`mt-8 flex flex-col items-center justify-center sm:flex-row`}>
                     <button 
                         type="button" 
-                        className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3 px-6 py-2 text-sm"
+                        className="tta-btn tta-btn--md tta-btn-primary"
                         onClick={handleSubmit}
                     >
                         등록

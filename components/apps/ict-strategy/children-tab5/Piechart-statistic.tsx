@@ -176,19 +176,19 @@ const Tab5PieChart: React.FC<ComponentsTab5PieChartProps> = ({ task, type = 'day
                         <div className="flex items-center gap-4">
                             <div className="flex space-x-2">
                                 <button 
-                                    className={`rounded px-4 py-2 ${useType === 'day' ? 'bg-blue-600 text-white' : 'bg-gray-200'}`}
+                                    className={`tta-btn tta-btn--md ${useType === 'day' ? 'tta-btn-primary' : 'tta-btn-secondary'}`}
                                     onClick={() => setUseType('day')}
                                 >
                                     일별통계
                                 </button>
                                 <button 
-                                    className={`rounded px-4 py-2 ${useType === 'month' ? 'bg-blue-600 text-white' : 'bg-gray-200'}`}
+                                    className={`tta-btn tta-btn--md ${useType === 'month' ? 'tta-btn-primary' : 'tta-btn-secondary'}`}
                                     onClick={() => setUseType('month')}
                                 >
                                     월별통계
                                 </button>
                                 <button 
-                                    className={`rounded px-4 py-2 ${useType === 'year' ? 'bg-blue-600 text-white' : 'bg-gray-200'}`}
+                                    className={`tta-btn tta-btn--md ${useType === 'year' ? 'tta-btn-primary' : 'tta-btn-secondary'}`}
                                     onClick={() => setUseType('year')}
                                 >
                                     연별통계
@@ -209,10 +209,10 @@ const Tab5PieChart: React.FC<ComponentsTab5PieChartProps> = ({ task, type = 'day
                         )}
                     </div>
                     <div className="mt-4 flex justify-center">
-                        <button type="button" className="btn btn-primary ltr:mr-2 rtl:ml-2">
+                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary ltr:mr-2 rtl:ml-2">
                             데이터 다운로드
                         </button>
-                        <button type="button" className="btn btn-primary">
+                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
                             그래프 다운로드
                         </button>
                     </div>

@@ -555,6 +555,7 @@ const TTAStaffManagerListTable = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <div>
                                             <ModalCloseButton handleCloseModal={handleCloseUserDetailModal} />
+                                            <ModalTitle title="TTA 직원 상세 정보" />
                                             {/* <div className="grid grid-cols-5 gap-px bg-gray-200"> */}
                                             <div>
                                                 <FormField.Input

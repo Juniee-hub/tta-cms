@@ -474,10 +474,10 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
             title: '관리',
             render: (row: EntryData) => (
                 <div className="flex gap-1 text-nowrap">
-                    <button type="button" className="btn btn-success mx-auto" onClick={() => { handleUpdateEntry(row) }}>
+                    <button type="button" className="tta-btn tta-btn--sm tta-btn-primary mx-auto" onClick={() => { handleUpdateEntry(row) }}>
                         저장
                     </button>
-                    <button type="button" className="btn btn-danger mx-auto" onClick={() => { handleDeleteEntry(row) }}>
+                    <button type="button" className="tta-btn tta-btn--sm tta-btn-delete mx-auto" onClick={() => { handleDeleteEntry(row) }}>
                         삭제
                     </button>
                 </div>
@@ -511,18 +511,18 @@ const ModifierData = ({ onBack }: ModifierDataProp) => {
 
                             <button 
                                 type="button" 
-                                className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
+                                className="tta-btn tta-btn--md tta-btn-primary"
                                 onClick={() => { handleSearch(search); }}
                             >
                                 검색
                             </button>
                         </div>
                         <div className="flex gap-2">
-                            <button type="button" className="btn btn-primary">
+                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
                                 표준번호로 검색
                             </button>
                             {/* <button type="button" className="btn btn-dark" onClick={() => { setActiveClassification(true); handleGetLevel() }}> */}
-                            <button type="button" className="btn btn-dark" onClick={() => { setSearch(''); setRecordsData([]); setActiveClassification(true) }}>
+                            <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => { setSearch(''); setRecordsData([]); setActiveClassification(true) }}>
                                 분류체계 선택
                             </button>
                         </div>

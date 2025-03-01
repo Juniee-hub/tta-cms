@@ -653,14 +653,14 @@ const ComponentsTab2 = () => {
                             {cell.getValue() ? (
                                 <div className="flex items-center justify-between">
                                     <p className="">{row.original.fileName}</p>
-                                    <Box className="flex gap-1">
-                                        <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={() => { setModelId(row.original.modelId); setChangeFile(true) }}>
+                                    <Box className="flex gap-1 pl-1">
+                                        <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => { setModelId(row.original.modelId); setChangeFile(true) }}>
                                             파일변경
                                         </Button>
-                                        <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={() => { handleDownloadClick(row) }}>
+                                        <Button className="tta-btn tta-btn--sm tta-btn-secondary" onClick={() => { handleDownloadClick(row) }}>
                                             다운로드
                                         </Button>
-                                        <Button className="btn btn-success h-auto px-3 py-1 text-[8px]" onClick={() => { setModelId(row.original.modelId); setShowTaleAI(true) }}>
+                                        <Button className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => { setModelId(row.original.modelId); setShowTaleAI(true) }}>
                                             AI업데이트
                                         </Button>
                                     </Box>
@@ -681,7 +681,7 @@ const ComponentsTab2 = () => {
                                         </div>
                                         <input ref={fileInputRef} id="fileInput" type="file" accept=".csv" onChange={handleFileSelect} className="hidden" />
                                         <Button
-                                            className="btn btn-primary h-auto text-nowrap px-3 py-1 text-[8px]"
+                                            className="tta-btn tta-btn--sm tta-btn-primary"
                                             onClick={() => fileInputRef.current?.click()}
                                         >
                                             파일첨부
@@ -769,7 +769,7 @@ const ComponentsTab2 = () => {
                             />
 
                             <Button
-                                className="btn btn-success h-auto min-w-8 whitespace-nowrap px-3 py-1 text-[8px]"
+                                className="tta-btn tta-btn--sm tta-btn-primary"
                                 onClick={handleChangeClick}
                             >
                                 {fileName ? '변경' : '첨부'}
@@ -825,13 +825,13 @@ const ComponentsTab2 = () => {
                             {!row.original.actions ? (
                                 <>
                                     <Button
-                                        className="btn btn-success h-auto text-nowrap px-5 py-1 text-[8px]"
+                                        className="tta-btn tta-btn--sm tta-btn-primary"
                                         onClick={() => handleCreateModel(row.original as ManageDataWithId)}
                                     >
                                         저장
                                     </Button>
                                     <Button
-                                        className="btn btn-secondary h-auto text-nowrap px-5 py-1 text-[8px]"
+                                        className="tta-btn tta-btn--sm tta-btn-secondary]"
                                         onClick={() => handleCancelNewRow((row.original as ManageDataWithId).id)}
                                     >
                                         취소
@@ -840,7 +840,7 @@ const ComponentsTab2 = () => {
                             ) : (
                                 <>
                                     <Button
-                                        className="btn btn-success h-auto text-nowrap px-3 py-1 text-[8px]"
+                                        className="tta-btn tta-btn--sm tta-btn-primary"
                                         onClick={() => {
                                             setFieldType(row.original.techDivId);
                                             setTechDivId(row.original.techDivId);
@@ -860,12 +860,12 @@ const ComponentsTab2 = () => {
                                             loadKeywordLinks(currentPage, itemsPerPage, row.original.techDivId, '', '', '')
                                             setShowRoadMap(true);
                                         }}
-                                        className="btn btn-secondary h-auto text-nowrap px-3 py-1 text-[8px]"
+                                        className="tta-btn tta-btn--sm tta-btn-secondary"
                                     >
                                         로드맵 전략맵 키워드 연결
                                     </Button>
                                     <Button
-                                        className="btn btn-danger h-auto text-nowrap px-3 py-1 text-[8px]"
+                                        className="tta-btn tta-btn--sm tta-btn-delete"
                                         onClick={() => handleDeleteRow(String((row.original as ManageDataWithId).modelId))}
                                     >
                                         분야삭제
@@ -948,7 +948,7 @@ const ComponentsTab2 = () => {
                     <div className="mb-4 flex items-center justify-between">
                         <h2 className="text-lg font-semibold">데이터 목록</h2>
                         <div className="flex gap-2">
-                            <button className="btn btn-success" onClick={() => setModifierData(true)}>
+                            <button className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModifierData(true)}>
                                 데이터 수정
                             </button>
                         </div>
@@ -995,7 +995,7 @@ const ComponentsTab2 = () => {
                         />
                     </div>
                     <div className="my-4">
-                        <button className="btn btn-success" onClick={handleAddRow}>
+                        <button className="tta-btn tta-btn--md tta-btn-primary" onClick={handleAddRow}>
                             분야 추가
                         </button>
                     </div>
@@ -1061,7 +1061,7 @@ const ComponentsTab2 = () => {
                         </div>
 
                         <div className="mt-6 flex justify-center">
-                            <button className="btn btn-primary px-12" onClick={handleUpdateViewModel}>적용</button>
+                            <button className="tta-btn tta-btn--md tta-btn-primary px-12" onClick={handleUpdateViewModel}>적용</button>
                         </div>
 
                     </div>{' '}
@@ -1164,7 +1164,7 @@ const ComponentsTab2 = () => {
 
                                     <button
                                         type="button"
-                                        className="btn btn-outline-primary text-nowrap bg-blue-500 text-white rounded-md"
+                                        className="btn btn-outline-primary text-nowrap bg-blue-600 text-white rounded-md"
                                         onClick={() => { setCurrentPage(1); loadKeywordLinks(currentPage, itemsPerPage, fieldtype, typetype, searchtype, search); }}
                                     >
                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1253,7 +1253,7 @@ const ComponentsTab2 = () => {
                     <div className="flex justify-between items-center mt-4">
                         <div className="flex items-center gap-2">
                             <button
-                                className="btn px-4 bg-blue-600 text-white hover:bg-blue-600 focus:ring-2 focus:ring-blue-400"
+                                className="tta-btn tta-btn--md tta-btn-primary"
                                 onClick={() => setShowRoadMap(false)}
                             >
                                 목록
@@ -1289,13 +1289,13 @@ const ComponentsTab2 = () => {
                         </div>
 
                         <div className="flex gap-2">
-                            <button type="button" className="btn btn-primary px-4" onClick={() => openAddDialog()}>
+                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => openAddDialog()}>
                                 등록
                             </button>
                             <button
                                 onClick={handleDelete}
                                 type="button"
-                                className="btn px-4 bg-red-500 text-white hover:bg-red-600 focus:ring-2 focus:ring-red-400 disabled:bg-red-300 disabled:cursor-not-allowed"
+                                className="tta-btn tta-btn--md tta-btn-delete disabled:bg-red-300 disabled:cursor-not-allowed disabled:border-none"
                                 disabled={selectedRows.size === 0}
                             >
                                 삭제

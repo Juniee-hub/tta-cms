@@ -18,6 +18,8 @@ import RegisterButton from '@/components/common/datatable/register-button';
 import { EditButton, DeleteButton } from '@/components/common/datatable/button';
 import { CreateFormButton, ListFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
+import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
+import { FormField } from '@/components/common/form/FormField';
 
 type RowData = {
     id: number;
@@ -47,8 +49,18 @@ const rowData2 = [
     { id: 1, code: 'ATD', codeName: '세부코드명', codeDesc: '코드설명', detailCode: '상세코드 ID 입력' },
 ];
 
+const cols = [
+    { accessor: 'title', title: '제목' },
+    { accessor: 'creator', title: '등록자' },
+    { accessor: 'creatorNm', title: '등록자명' },
+    { accessor: 'content', title: '내용' },
+    { accessor: 'createdDate', title: '등록일' },
+];
+
 const defaultFilters = {
-    title: '',
+    searchType: cols[0].accessor,
+    keyword: '',
+    category: '',
 };
 
 let fixedFilters = defaultFilters;
@@ -84,6 +96,8 @@ const CodeManagerListTable = () => {
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
+    const [searchtype, setSearchType] = useState<any>(cols[0].accessor);
+
     // 확인 모달 상태 추가
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
@@ -96,13 +110,6 @@ const CodeManagerListTable = () => {
             setHideCols([...hideCols, col]);
         }
     };
-
-    const cols = [
-        { accessor: 'id', title: '번호' },
-        { accessor: 'classifycode', title: '분류코드' },
-        { accessor: 'classifycode_name', title: '분류코드명' },
-        { accessor: 'classifycode_desc', title: '분류코드설명' },
-    ];
 
     useEffect(() => {
         setPage(1);
@@ -193,14 +200,14 @@ const CodeManagerListTable = () => {
     };
 
     const handleSearch = () => {
-
         fixedFilters = {
-            title: filters.title,
+            searchType: filters.searchType,
+            keyword: filters.keyword,
+            category: filters.category,
         };
-        
+
         if (page === 1) {
-            // 데이터 fetch 함수 호출
-            // fetchData(searchtype, filters.title);
+            // fetchBoardData(page);
         } else {
             setPage(1);
         }
@@ -323,7 +330,7 @@ const CodeManagerListTable = () => {
             hidden: hideCols.includes('manage'),
             textAlign: 'center',
             render: (record) => (
-                <div className="flex justify-center items-center gap-2">
+                <div className="flex items-center justify-center gap-2">
                     <EditButton text="수정" onClick={() => handleRowClick2(record as RowData2)} />
                     <DeleteButton text="삭제" onClick={() => setIsDeleteModalOpen(true)} />
                 </div>
@@ -337,8 +344,8 @@ const CodeManagerListTable = () => {
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <TextFilter
                         label="분류코드명"
-                        value={filters.title}
-                        onChange={(value) => setFilters({ ...filters, title: value })}
+                        value={filters.keyword}
+                        onChange={(value) => setFilters({ ...filters, keyword: value })}
                         placeholder="분류코드명 검색어 입력"
                         onKeyPress={handleKeyPress}
                     />
@@ -373,39 +380,42 @@ const CodeManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div>
-                                            <div className="grid grid-cols-5 gap-px bg-gray-200">
-                                                <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">공통코드ID</div>
-                                                <div className="col-span-4 border-r border-t bg-white p-2">
-                                                    <input
-                                                        type="text"
-                                                        name="sitename"
-                                                        value={isEdit ? formData.classifycode : ''}
-                                                        placeholder="공통코드 ID 입력"
-                                                        className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">코드명</div>
-                                                <div className="col-span-4 border-r border-t bg-white p-2">
-                                                    <input
-                                                        type="text"
-                                                        name="sitename"
-                                                        value={isEdit ? formData.classifycode_name : ''}
-                                                        placeholder="코드명 입력"
-                                                        className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">사이트명</div>
-                                                <div className="col-span-4 border-b border-r border-t bg-white p-2">
-                                                    <input
-                                                        type="text"
-                                                        name="sitename"
-                                                        value={isEdit ? formData.classifycode_desc : ''}
-                                                        placeholder="코드설명 입력"
-                                                        className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                    />
-                                                </div>
-                                            </div>
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => setModal3(false)}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
+                                        <div className="pt-4">
+                                            <FormField.Input
+                                                label="공통코드ID"
+                                                id="classifycode"
+                                                value={formData.classifycode}
+                                                maxLength={100}
+                                                placeholder="공통코드 ID 입력"
+                                                onChange={(e) => setFormData((prev) => ({ ...prev, classifycode: e.target.value }))}
+                                            />
+
+                                            <FormField.Input
+                                                label="코드명"
+                                                id="classifycode_name"
+                                                value={formData.classifycode_name}
+                                                maxLength={100}
+                                                placeholder="코드명 입력"
+                                                onChange={(e) => setFormData((prev) => ({ ...prev, classifycode_name: e.target.value }))}
+                                            />
+
+                                            <FormField.Input
+                                                label="사이트명"
+                                                id="classifycode_desc"
+                                                value={formData.classifycode_desc}
+                                                maxLength={100}
+                                                placeholder="코드설명 입력"
+                                                onChange={(e) => setFormData((prev) => ({ ...prev, classifycode_desc: e.target.value }))}
+                                            />
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <ListFormButton
                                                     type="button"
@@ -453,87 +463,35 @@ const CodeManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-10 text-black dark:text-white-dark">
-                                        <div>
-                                            <div className="flex justify-end">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setModal2(false)}
-                                                    className="absolute top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                                >
-                                                    <IconX />
-                                                </button>
-                                            </div>
-                                            <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                                                <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                                    {/* Dropdown */}
-                                                    <div className="dropdown">
-                                                        <Dropdown
-                                                            placement={`${isRtl ? 'bottom-end' : 'bottom-start'}`}
-                                                            btnClassName="flex items-center justify-between border font-semibold border-white-light dark:border-[#253b5c] rounded-md w-full sm:w-[150px] h-10 px-2 sm:px-4 text-sm text-gray-700 bg-gray-100 dark:bg-[#1b2e4b] dark:text-white-dark"
-                                                            button={
-                                                                <div className="flex w-full items-center justify-center gap-2 sm:gap-4">
-                                                                    <span className="text-nowrap text-xs sm:text-sm ltr:mr-2 rtl:ml-2">타이틀</span>
-                                                                    <IconCaretDown className="h-4 w-4 sm:h-5 sm:w-5" />
-                                                                </div>
-                                                            }
-                                                        >
-                                                            <ul className="!min-w-[140px]">
-                                                                {cols.map((col, i) => (
-                                                                    <li
-                                                                        key={i}
-                                                                        className="flex flex-col"
-                                                                        onClick={(e) => {
-                                                                            e.stopPropagation();
-                                                                        }}
-                                                                    >
-                                                                        <div className="flex items-center px-4 py-1">
-                                                                            <label className="mb-0 cursor-pointer">
-                                                                                <input
-                                                                                    type="checkbox"
-                                                                                    checked={!hideCols.includes(col.accessor)}
-                                                                                    className="form-checkbox"
-                                                                                    defaultValue={col.accessor}
-                                                                                    onChange={(event) => {
-                                                                                        setHideCols(event.target.value);
-                                                                                        showHideColumns(col.accessor, event.target.checked);
-                                                                                    }}
-                                                                                />
-                                                                                <span>{col.title}</span>
-                                                                            </label>
-                                                                        </div>
-                                                                    </li>
-                                                                ))}
-                                                            </ul>
-                                                        </Dropdown>
-                                                    </div>
+                                    <Dialog.Panel as="div" className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => setModal2(false)}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
+                                        <div className="pt-4">
+                                            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                                                <SearchConditionFilter
+                                                    searchType={filters.searchType}
+                                                    keyword={filters.keyword}
+                                                    options={cols}
+                                                    onSearchTypeChange={(value) => setFilters({ ...filters, searchType: value })}
+                                                    onKeywordChange={(value) => setFilters({ ...filters, keyword: value })}
+                                                    onKeyPress={handleKeyPress}
+                                                />
+                                            </SearchFilter>
 
-                                                    <div className="w-full">
-                                                        <div className="flex">
-                                                            <input type="text" className="form-input rounded-md" placeholder="검색어 입력" value={search} onChange={(e) => setSearch(e.target.value)} />
+                                            <RegisterButton
+                                                onClick={() => {
+                                                    setModal1(true);
+                                                    setModal2(false);
+                                                }}
+                                            />
 
-                                                            <button type="button" className="btn btn-outline-primary text-nowrap rounded-md bg-blue-500 text-white">
-                                                                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                                                </svg>
-                                                                검색
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className="mb-4 flex items-center justify-end">
-                                                <button
-                                                    className="mt-4 flex gap-2 rounded-md border bg-blue-600 px-4 py-2 text-white"
-                                                    onClick={() => {
-                                                        setModal1(true);
-                                                        setModal2(false);
-                                                    }}
-                                                >
-                                                    <IconPlus />
-                                                    <span>등록</span>
-                                                </button>
-                                            </div>
                                             <DataTableWrapper
                                                 data={recordsData2}
                                                 columns={sub_columns}
@@ -575,49 +533,51 @@ const CodeManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div>
-                                            <div className="grid grid-cols-5 gap-px bg-gray-200">
-                                                <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">공통코드</div>
-                                                <div className="col-span-4 border-r border-t bg-white p-2">
-                                                    <input
-                                                        type="text"
-                                                        name="sitename"
-                                                        value={isEdit ? formData2.code : ''}
-                                                        placeholder="공통코드 입력"
-                                                        className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">상세코드</div>
-                                                <div className="col-span-4 border-r border-t bg-white p-2">
-                                                    <input
-                                                        type="text"
-                                                        name="sitename"
-                                                        value={isEdit ? formData2.detailCode : ''}
-                                                        placeholder="상세코드 입력"
-                                                        className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">코드명</div>
-                                                <div className="col-span-4 border-b border-r border-t bg-white p-2">
-                                                    <input
-                                                        type="text"
-                                                        name="sitename"
-                                                        value={isEdit ? formData2.codeName : ''}
-                                                        placeholder="코드명 입력"
-                                                        className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">코드설명</div>
-                                                <div className="col-span-4 border-b border-r bg-white p-2">
-                                                    <input
-                                                        type="text"
-                                                        name="sitename"
-                                                        value={isEdit ? formData2.codeDesc : ''}
-                                                        placeholder="코드설명 입력"
-                                                        className="h-8 w-full border-none bg-transparent p-1 ps-2 focus:outline-none"
-                                                    />
-                                                </div>
-                                            </div>
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => setModal1(false)}
+                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                            >
+                                                <IconX />
+                                            </button>
+                                        </div>
+                                        <div className="pt-4">
+                                            <FormField.Input
+                                                label="공통코드"
+                                                id="code"
+                                                value={formData2.code}
+                                                maxLength={100}
+                                                placeholder="공통코드 입력"
+                                                onChange={(e) => setFormData2((prev) => ({ ...prev, code: e.target.value }))}
+                                            />
+
+                                            <FormField.Input
+                                                label="상세코드"
+                                                id="detailCode"
+                                                value={formData2.detailCode}
+                                                maxLength={100}
+                                                placeholder="상세코드 입력"
+                                                onChange={(e) => setFormData2((prev) => ({ ...prev, detailCode: e.target.value }))}
+                                            />
+
+                                            <FormField.Input
+                                                label="코드명"
+                                                id="codeName"
+                                                value={formData2.codeName}
+                                                maxLength={100}
+                                                placeholder="코드명 입력"
+                                                onChange={(e) => setFormData2((prev) => ({ ...prev, codeName: e.target.value }))}
+                                            />
+
+                                            <FormField.Input
+                                                label="코드설명"
+                                                id="codeDesc"
+                                                value={formData2.codeDesc}
+                                                maxLength={100}
+                                                placeholder="코드설명 입력"
+                                                onChange={(e) => setFormData2((prev) => ({ ...prev, codeDesc: e.target.value }))}
+                                            />
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <ListFormButton
                                                     type="button"

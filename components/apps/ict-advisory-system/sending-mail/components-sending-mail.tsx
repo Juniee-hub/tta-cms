@@ -13,6 +13,8 @@ import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetMembersResponse, Members, GetAllMainCateResponse } from '@/types/advisorySystem/types';
 import { GetMembersRequestDTO, GetAllMainCateRequestDTO, GetMailTemplatesRequestDTO } from '@/types/advisorySystem/parameters';
+import { FormField } from '@/components/common/form/FormField';
+import { DatePickerFilter } from '@/components/common/search/datepicker-filter';
 
 const defaultFilters = {
     isCompany: '',
@@ -506,7 +508,7 @@ const SendingMailTable = () => {
                         })}
                     />
                     <div className="mb-4 flex items-center justify-end gap-2">
-                        <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={() => handleClickSendMail()}>
+                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => handleClickSendMail()}>
                             메일발송예약
                         </button>
                     </div>
@@ -528,7 +530,7 @@ const SendingMailTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <div className="flex justify-end">
                                         <button
                                             type="button"
@@ -538,128 +540,90 @@ const SendingMailTable = () => {
                                             <IconX />
                                         </button>
                                     </div>
-                                    <form className="py-4 sm:py-6">
+                                    <form className="px-4 pt-4">
                                         {/* Form Groups */}
+                                        <FormField.Select
+                                            label="보낸 메일:"
+                                            name="type"
+                                            options={adminInfos.map((admin) => ({
+                                                label: admin.email,
+                                                value: admin.name,
+                                            }))}
+                                            value={selectedEmail}
+                                            onChange={handleChange}
+                                        />{' '}
+                                        <FormField.Select
+                                            label="발송 폼:"
+                                            name="type"
+                                            options={mailTemplates.map((template) => ({
+                                                label: template.mailTemplateId,
+                                                value: template.title,
+                                            }))}
+                                            // value={template?.mailTemplateId}
+                                            onChange={handleTemplateChange}
+                                        />
+                                        <FormField.TextArea
+                                            label="폼 제목:"
+                                            id="content"
+                                            value={selectedTemplate ? selectedTemplate.content : ''}
+                                            maxLength={300}
+                                            placeholder="공지 직접입력 시 사용, 웹 에디터"
+                                            readOnly
+                                        />
                                         <div className="mb-5">
-                                            <label className="mb-2 flex flex-col sm:flex-row sm:items-center">
-                                                <span className="mb-2 w-full whitespace-nowrap sm:mb-0 sm:w-32">보낸 메일:</span>
-                                                <select className="form-select w-full flex-1" value={selectedEmail} onChange={handleChange}>
-                                                    <option value={adminInfo?.email}>
-                                                        {adminInfo?.name} ({adminInfo?.email})
-                                                    </option>
-                                                    {adminInfos.map((admin, index) => (
-                                                        <option key={index} value={admin.email}>
-                                                            {admin.name} ({admin.email})
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            </label>
-                                        </div>
-
-                                        <div className="mb-5">
-                                            <label className="mb-2 flex flex-col sm:flex-row sm:items-center">
-                                                <span className="mb-2 w-full whitespace-nowrap sm:mb-0 sm:w-32">발송 폼:</span>
-                                                <select className="form-select w-full flex-1" onChange={handleTemplateChange}>
-                                                    {mailTemplates.map((template) => (
-                                                        <option key={template.mailTemplateId} value={template.mailTemplateId}>
-                                                            {template.title}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            </label>
-                                        </div>
-
-                                        <div className="mb-5">
-                                            <label className="mb-2 flex flex-col sm:flex-row sm:items-center">
-                                                <span className="mb-2 w-full whitespace-nowrap sm:mb-0 sm:w-32">폼 제목:</span>
-                                                <textarea className="form-input h-[2.3rem] w-full flex-1" value={selectedTemplate ? selectedTemplate.content : ''} readOnly />
-                                            </label>
-                                        </div>
-
-                                        <div className="mb-5">
-                                            <label className="mb-2 flex flex-col sm:flex-row sm:items-start">
-                                                <span className="mb-2 w-full whitespace-nowrap sm:mb-0 sm:w-32">발송 타입:</span>
-                                                <div className="flex flex-wrap items-center">
-                                                    <label className="flex items-center">
+                                            <label className="mb-2 flex flex-col gap-4 sm:flex-row sm:items-start">
+                                                <span className="mb-2 w-[6.25rem] whitespace-nowrap sm:mb-0">발송 타입:</span>
+                                                <div className="flex flex-wrap items-center gap-4">
+                                                    <label className="tta-radio">
                                                         <input type="radio" name="sendType" className="form-radio" />
+                                                        <span className="tta-radio--checkmark"></span>
                                                         <span className="ml-2">개별발송</span>
                                                     </label>
-                                                    <label className="flex items-center">
+                                                    <label className="tta-radio">
                                                         <input type="radio" name="sendType" className="form-radio" />
+                                                        <span className="tta-radio--checkmark"></span>
                                                         <span className="ml-2">동보발송</span>
                                                     </label>
                                                 </div>
                                             </label>
                                         </div>
-
                                         <div className="mb-5">
-                                            <label className="mb-2 flex flex-col sm:flex-row sm:items-center">
-                                                <span className="mb-2 w-full whitespace-nowrap sm:mb-0 sm:w-32">발송 대상:</span>
+                                            <label className="mb-2 flex flex-col gap-4 sm:flex-row sm:items-center">
+                                                <span className="mb-2 w-[6.25rem] whitespace-nowrap sm:mb-0">발송 대상:</span>
                                                 <span>0명</span>
                                             </label>
                                         </div>
+                                        <div className="flex w-full flex-col gap-2 sm:flex-1 sm:flex-row">
+                                            <DatePickerFilter
+                                                label="발송 일자:"
+                                                value={selectedDate ? selectedDate.toISOString() : ''}
+                                                onChange={(dateString) => setSelectedDate(new Date(dateString))}
+                                            />
 
-                                        <div className="mb-5">
-                                            <label className="mb-2 flex flex-col sm:flex-row sm:items-center">
-                                                <span className="mb-2 w-full whitespace-nowrap sm:mb-0 sm:w-32">발송 일자:</span>
-                                                <div className="flex w-full flex-col gap-2 sm:flex-1 sm:flex-row">
-                                                    <Flatpickr
-                                                        value={selectedDate}
-                                                        options={{
-                                                            dateFormat: 'Y-m-d',
-                                                            position: isRtl ? 'auto right' : 'auto left',
-                                                            static: true,
-                                                            defaultDate: new Date(),
-                                                            locale: Korean,
-                                                            disableMobile: true,
-                                                            onReady: function (selectedDates, dateStr, instance) {
-                                                                instance.monthElements.forEach((month) => {
-                                                                    month.style.order = '2';
-                                                                });
-                                                                instance.yearElements.forEach((year) => {
-                                                                    year.style.order = '1';
-                                                                });
-                                                            },
-                                                        }}
-                                                        className="form-input w-full sm:w-40"
-                                                        onChange={(date) => setSelectedDate(date[0])}
-                                                        placeholder="시작일"
-                                                    />
-                                                    <select className="form-select w-full sm:w-auto">
-                                                        <option>선택</option>
-                                                    </select>
-                                                    <select className="form-select w-full sm:w-auto">
-                                                        <option>선택</option>
-                                                    </select>
-                                                </div>
-                                            </label>
+                                            <select className="form-select w-20">
+                                                <option>선택</option>
+                                            </select>
+                                            <select className="form-select w-20">
+                                                <option>선택</option>
+                                            </select>
                                         </div>
+                                        <div className="flex gap-2">
+                                            <FormField.Input label="파일 선택" maxLength={100} readOnly className="w-full" />
 
-                                        <div className="mb-5">
-                                            <label className="mb-2 flex flex-col sm:flex-row sm:items-start">
-                                                <span className="mb-2 w-full whitespace-nowrap sm:mb-0 sm:mt-2 sm:w-32">첨부:</span>
-                                                <div className="w-full flex-1">
-                                                    <div className="mb-2 flex flex-wrap items-center gap-2 sm:flex-nowrap">
-                                                        <input type="text" className="form-input flex-1" placeholder="파일 선택" readOnly />
-                                                        <div className="flex w-full gap-2 sm:w-auto">
-                                                            <button type="button" className="btn btn-success w-full p-2 sm:w-auto">
-                                                                +
-                                                            </button>
-                                                            <button type="button" className="btn btn-danger w-full p-2 sm:w-auto">
-                                                                -
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                    <div className="text-xs text-gray-500">선택된 파일 없음</div>
-                                                </div>
-                                            </label>
+                                            <div className="flex gap-2">
+                                                <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
+                                                    +
+                                                </button>
+                                                <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary">
+                                                    -
+                                                </button>
+                                            </div>
                                         </div>
-
                                         <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
-                                            <button type="button" className="btn w-full bg-primary text-white sm:w-auto sm:min-w-[100px]">
+                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
                                                 발송
                                             </button>
-                                            <button type="button" className="btn w-full bg-gray-400 text-white sm:w-auto sm:min-w-[100px]" onClick={() => handleCloseSendMail()}>
+                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseSendMail()}>
                                                 닫기
                                             </button>
                                         </div>

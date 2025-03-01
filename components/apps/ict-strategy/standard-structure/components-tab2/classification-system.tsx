@@ -640,14 +640,14 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                 <div className="flex gap-1">
                     <button
                         type="button"
-                        className="btn btn-success mx-auto text-nowrap"
+                        className="tta-btn tta-btn--sm tta-btn-primary text-nowrap"
                         onClick={() => {
                             handleUpdateEntry(row);
                         }}
                     >
                         수정
                     </button>
-                    <button type="button" className="btn btn-danger mx-auto text-nowrap" onClick={() => handleDeleteRow(row)}>
+                    <button type="button" className="tta-btn tta-btn--sm tta-btn-delete mx-auto text-nowrap" onClick={() => handleDeleteRow(row)}>
                         삭제
                     </button>
                 </div>
@@ -911,17 +911,17 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                         </div>
                         <button 
                             type="button" 
-                            className="btn btn-outline-primary text-nowrap bg-blue-500 text-white"
+                            className="tta-btn tta-btn--md tta-btn-primary"
                             onClick={() => GetLevelEntrys(levelvalue)}
                         >
                             검색
                         </button>
                     </div>
                     <div className="flex gap-2">
-                        <button type="button" onClick={onBackSearch} className="btn btn-dark">
+                        <button type="button" onClick={onBackSearch} className="tta-btn tta-btn--md tta-btn-secondary">
                             표준번호로 검색
                         </button>
-                        <button type="button" className="btn btn-primary">
+                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
                             분류체계 선택
                         </button>
                     </div>
@@ -942,7 +942,7 @@ const ClassificationSystem = ({ onBack, onBackSearch }: ClassificationSystemProp
                 />
 
                 <div className="mt-5 flex justify-center">
-                    <button className="btn btn-primary" onClick={onBack}>
+                    <button className="tta-btn tta-btn--md tta-btn-primary" onClick={onBack}>
                         확인
                     </button>
                 </div>

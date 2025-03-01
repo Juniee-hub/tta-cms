@@ -7,6 +7,7 @@ import AnimateHeight from 'react-animate-height';
 import { Dialog, Transition } from '@headlessui/react';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import IconX from '@/components/icon/icon-x';
+import { FormField } from '@/components/common/form/FormField';
 
 const rowData = [
     {
@@ -140,59 +141,56 @@ const ManageMenuListTable = () => {
                                         </button>
                                     </div>
                                     <>
-                                        <div className="p-5 sm:p-8">
+                                        <div className="px-4 pt-4">
                                             <form>
-                                                <div className="mb-4 items-center justify-between sm:flex">
-                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                        메뉴명
-                                                    </label>
-                                                    <input id="policyName" type="text" className="form-input" placeholder="텍스트 입력폼" value={'메뉴명(입력폼)'} readOnly />
-                                                </div>
-                                                <div className="mb-4 items-center justify-between sm:flex">
-                                                    <label className="w-24 shrink-0 sm:w-32" htmlFor="version">
-                                                        메뉴순서
-                                                    </label>
-                                                    <input id="policyName" type="text" className="form-input" placeholder="텍스트 입력폼" value={'페이지에 표출될 순서 입력(입력폼)'} readOnly />
-                                                </div>
-                                                <div className="mb-4 items-center justify-start sm:flex">
-                                                    <label htmlFor="active" className="w-24 shrink-0 sm:w-32">
+                                                <FormField.Input label="메뉴명" id="policyName" value={'메뉴명(입력폼)'} maxLength={100} placeholder="텍스트 입력폼" readOnly />
+                                                <FormField.Input label="메뉴순서" id="policyName" value={'페이지에 표출될 순서 입력(입력폼)'} maxLength={100} placeholder="텍스트 입력폼" readOnly />
+
+                                                <div className="mb-4 items-center justify-start gap-4 sm:flex">
+                                                    <label htmlFor="active" className="w-[6.25rem] shrink-0">
                                                         메뉴종류
                                                     </label>
                                                     <div className="flex gap-4">
-                                                        <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
+                                                        <label className="tta-radio">
                                                             <input type="radio" className="form-radio" name="type" value="O" defaultChecked />
+                                                            <span className="tta-radio--checkmark"></span>
+
                                                             <span className="ltr:pl-2 rtl:pr-2">상위메뉴</span>
                                                         </label>
-                                                        <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
+                                                        <label className="tta-radio">
                                                             <input type="radio" className="form-radio" name="type" value="X" />
+                                                            <span className="tta-radio--checkmark"></span>
                                                             <span className="ltr:pl-2 rtl:pr-2">콘텐츠</span>
                                                         </label>
-                                                        <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
+                                                        <label className="tta-radio">
                                                             <input type="radio" className="form-radio" name="type" value="X" />
+                                                            <span className="tta-radio--checkmark"></span>
                                                             <span className="ltr:pl-2 rtl:pr-2">고정메뉴</span>
                                                         </label>
                                                     </div>
                                                 </div>
-                                                <div className="mb-4 items-center justify-start sm:flex">
-                                                    <label htmlFor="active" className="w-24 shrink-0 sm:w-32">
+                                                <div className="mb-4 items-center justify-start gap-4 sm:flex">
+                                                    <label htmlFor="active" className="w-[6.25rem] shrink-0">
                                                         사용여부
                                                     </label>
                                                     <div className="flex gap-4">
-                                                        <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
+                                                        <label className="tta-radio">
                                                             <input type="radio" className="form-radio" name="type" value="O" defaultChecked />
+                                                            <span className="tta-radio--checkmark"></span>
                                                             <span className="ltr:pl-2 rtl:pr-2">사용</span>
                                                         </label>
-                                                        <label className="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
+                                                        <label className="tta-radio">
                                                             <input type="radio" className="form-radio" name="type" value="X" />
+                                                            <span className="tta-radio--checkmark"></span>
                                                             <span className="ltr:pl-2 rtl:pr-2">미사용</span>
                                                         </label>
                                                     </div>
                                                 </div>
-                                                <div className=" mb-4 gap-5 md:gap-10">
-                                                    <label htmlFor="active" className="w-24 shrink-0 sm:w-32">
+                                                <div className="mb-4 flex gap-4 ">
+                                                    <label htmlFor="active" className="w-[6.25rem] shrink-0 ">
                                                         콘텐츠 이력관리
                                                     </label>
-                                                    <div className="datatables">
+                                                    <div className="datatables w-full">
                                                         <DataTable
                                                             className="table-hover whitespace-nowrap"
                                                             records={rowData}
@@ -224,21 +222,17 @@ const ManageMenuListTable = () => {
                                                     </div>
                                                 </div>
                                                 <div className="mb-4 flex items-center justify-end gap-2">
-                                                    <button type="button" className="btn btn-primary text-nowrap  text-white">
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
                                                         콘텐츠 입력
                                                     </button>
                                                 </div>
-                                                <div className="mb-4 items-center sm:flex">
-                                                    <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-32">
-                                                        코드 설명
-                                                    </label>
-                                                    <textarea id="codeDesc" className="form-textarea" rows={5} placeholder="상세코드에 대한 설명 표출" />
-                                                </div>
+                                                <FormField.TextArea label="코드 설명" id="codeDesc" maxLength={300} placeholder="상세코드에 대한 설명 표출" />
+
                                                 <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                                    <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal(false)}>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModal(false)}>
                                                         자장
                                                     </button>
-                                                    <button type="button" className="btn btn-primary text-nowrap text-white" onClick={() => setModal(false)}>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
                                                         취소
                                                     </button>
                                                 </div>

@@ -8,6 +8,7 @@ import { FormField } from '@/components/common/form/FormField';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
+import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { CreateIpSchema, UpdateIpSchema } from '@/types/apps/IPblockManager/schema';
@@ -17,14 +18,6 @@ import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { z } from 'zod';
-
-type RowData = {
-    ipId: number;
-    turn: number;
-    name: string;
-    ip: string;
-    status: boolean;
-};
 
 const cols = [
     { accessor: 'name', title: '관리용 이름' },
@@ -49,12 +42,10 @@ const IPblockManagerListTable = () => {
 
     const [totalRecords, setTotalRecords] = useState(0);
     const [recordsData, setRecordsData] = useState<GetIpsItem[]>([]);
-    const [selectedRow, setSelectedRow] = useState<RowData | null>(null);
     const [isEdit, setIsEdit] = useState(false);
     const [isAllowed, setIsAllowed] = useState<boolean | null>(null);
 
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
-    const [modal3, setModal3] = useState(false);
+    const [IPmanagerModal, setIPmanagerModal] = useState(false);
     const [permitFlag, setPermitFlag] = useState<null | 'Y' | 'N'>(null);
     const [idIPs, setIdIPs] = useState<number>(0);
 
@@ -120,7 +111,7 @@ const IPblockManagerListTable = () => {
                 permitFlag: response.permitFlag,
             });
 
-            setModal3(true);
+            setIPmanagerModal(true);
             setIsEdit(true);
             setIdIPs(ipId);
         } catch (error) {
@@ -141,7 +132,7 @@ const IPblockManagerListTable = () => {
 
             if (response) {
                 fetchIpData(permitFlag);
-                setModal3(false);
+                setIPmanagerModal(false);
             }
         } catch (error) {
             console.error('Error:', error);
@@ -149,7 +140,7 @@ const IPblockManagerListTable = () => {
     };
 
     const handleOpen = () => {
-        setModal3(true);
+        setIPmanagerModal(true);
         setIsEdit(false);
         setFormData({
             ipAddr: '',
@@ -170,7 +161,7 @@ const IPblockManagerListTable = () => {
 
             if (response) {
                 fetchIpData(permitFlag);
-                setModal3(false);
+                setIPmanagerModal(false);
             }
         } catch (error) {
             console.error('Error:', error);
@@ -179,6 +170,18 @@ const IPblockManagerListTable = () => {
 
     const handleDelete = async (record: GetIpsItem) => {
         console.log(record);
+    };
+
+    const handleCloseModal = () => {
+        setIPmanagerModal(false);
+        setTimeout(() => {
+            setFormData({
+                ipAddr: '',
+                name: '',
+                permitFlag: 'Y',
+            });
+            setErrors({});
+        }, 200);
     };
 
     const handleSearch = () => {
@@ -286,18 +289,15 @@ const IPblockManagerListTable = () => {
                 />
             </SearchFilter>
 
-            <RegisterButton onClick={handleOpen} text="IP 등록" />
+            <RegisterButton onClick={handleOpen} text="등록" />
 
             <DataTableWrapper data={recordsData} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
-            <Transition appear show={modal3} as={Fragment}>
+            <Transition appear show={IPmanagerModal} as={Fragment}>
                 <Dialog
                     as="div"
-                    open={modal3}
-                    onClose={() => {
-                        setModal3(false);
-                        setErrors({});
-                    }}
+                    open={IPmanagerModal}
+                    onClose={handleCloseModal}
                 >
                     <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
@@ -314,7 +314,16 @@ const IPblockManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div>
+                                    <div className="flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => setModal3(false)}
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                        >
+                                            <IconX />
+                                        </button>
+                                    </div>
+                                    <div className="pt-4">
                                         <div className="">
                                             <div className="mb-4 items-start justify-between">
                                                 <FormField.Input
@@ -355,7 +364,7 @@ const IPblockManagerListTable = () => {
                                             <ListFormButton
                                                 type="button"
                                                 onClick={() => {
-                                                    setModal3(false);
+                                                    setIPmanagerModal(false);
                                                     setErrors({});
                                                 }}
                                             />

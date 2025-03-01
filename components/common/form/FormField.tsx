@@ -1,3 +1,4 @@
+import Select from 'react-select';
 import { InputHTMLAttributes, TextareaHTMLAttributes, useState, useRef } from 'react';
 import { getOracleLength, truncateByteLength } from '@/utils/string';
 import IconPdf from '@/components/icon/icon-pdf';
@@ -11,6 +12,7 @@ import Image from 'next/image';
 import { ChangeEvent } from 'react';
 import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
 import { UseFormSetValue } from 'react-hook-form';
+import { OptionSelectItem, selectStyles } from '@/utils/select';
 
 interface BaseFieldProps {
     label: string;
@@ -221,14 +223,17 @@ export const FormField = {
         );
     },
 
-    WebEditor: ({ label, error, className = '', required, editorConfig, minWidth = 'min-w-[6.25rem]', site = "portal", ...props }: WebEditorFieldProps) => {
-        const config = site == "portal" ? {
-            HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
-            ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
-        } : {
-            HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
-            ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
-        };
+    WebEditor: ({ label, error, className = '', required, editorConfig, minWidth = 'min-w-[6.25rem]', site = 'portal', ...props }: WebEditorFieldProps) => {
+        const config =
+            site == 'portal'
+                ? {
+                      HandlerUrl: process.env.NEXT_PUBLIC_BASE_URL + '/api/v1/portal/web-editor',
+                      ImageBaseUrl: process.env.NEXT_PUBLIC_BASE_URL,
+                  }
+                : {
+                      HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
+                      ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
+                  };
 
         return (
             <div className={`mb-4 justify-between gap-4 sm:flex ${className}`}>
@@ -237,11 +242,7 @@ export const FormField = {
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
-                    <DEXT5Editor 
-                        id={editorConfig.id}
-                        initData={editorConfig.initData}
-                        config={config}
-                    />
+                    <DEXT5Editor id={editorConfig.id} initData={editorConfig.initData} config={config} />
                     <div className="mt-1 flex items-center justify-between">
                         <ErrorMessage message={error} />
                     </div>
@@ -380,16 +381,10 @@ export const FormField = {
             <div className="flex grow flex-col">
                 <div className="flex gap-4">
                     {options.map((option) => (
-                        <label key={option.value} className="inline-flex">
-                            <input
-                                type="radio"
-                                name={name}
-                                value={option.value}
-                                checked={value === option.value}
-                                onChange={(e) => onChange?.(e.target.value as 'Y' | 'N')}
-                                className="form-radio border text-white"
-                            />
-                            <span>{option.label}</span>
+                        <label key={option.value} className="tta-radio">
+                            {option.label}
+                            <input type="radio" name={name} value={option.value} checked={value === option.value} onChange={(e) => onChange?.(e.target.value as 'Y' | 'N')} />
+                            <span className="tta-radio--checkmark"></span>
                         </label>
                     ))}
                 </div>
@@ -401,10 +396,10 @@ export const FormField = {
     Select: ({ label, options, value, name, onChange, error, className = '', required, placeholder, readOnly, disabled, minWidth = 'min-w-[6.25rem]', ...props }: SelectFieldProps) => {
         const [selectedValue, setSelectedValue] = useState(value);
 
-        const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-            if (!readOnly) {
-                setSelectedValue(e.target.value);
-                onChange?.(e.target.value);
+        const handleChange = (selectedOption: OptionSelectItem | null) => {
+            if (selectedOption) {
+                setSelectedValue(selectedOption.value);
+                onChange?.(selectedOption.value);
             }
         };
 
@@ -416,29 +411,22 @@ export const FormField = {
                     {required && <RequiredMark />}
                 </label>
                 <div className="flex grow flex-col">
-                    <select
-                        className={`selectize tta-select form-select ${error ? 'border-red-500' : ''} ${disabled ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
-                        value={selectedValue || ''}
+                    <Select
+                        className="tta-select"
+                        classNamePrefix="react-select"
+                        options={options}
+                        placeholder={''}
+                        styles={selectStyles}
+                        components={{ IndicatorSeparator: () => null }}
                         onChange={handleChange}
-                        disabled={disabled}
-                    >
-                        {placeholder && (
-                            <option value="" disabled>
-                                {placeholder}
-                            </option>
-                        )}
-                        {options.map((option) => (
-                            <option key={option.value} value={option.value} hidden={option.hidden}>
-                                {option.label}
-                            </option>
-                        ))}
-                    </select>
+                        value={options.find((option) => option.value === selectedValue) || null}
+                        // isDisabled={true}
+                    />
                     <ErrorMessage message={error} />
                 </div>
             </div>
         );
     },
-
 
     DatePickerPeriod: ({
         label,
@@ -474,11 +462,11 @@ export const FormField = {
                             dateFormat={format}
                         />
                         <span className="px-2">~</span>
-                        <DatePicker 
-                            value={endDate || ''} 
-                            onChange={(date) => onEndDateChange(date.toISOString())} 
-                            placeholder={endPlaceholder} 
-                            minDate={minDate ? new Date(minDate) : undefined} 
+                        <DatePicker
+                            value={endDate || ''}
+                            onChange={(date) => onEndDateChange(date.toISOString())}
+                            placeholder={endPlaceholder}
+                            minDate={minDate ? new Date(minDate) : undefined}
                             readOnly={readOnly}
                             dateFormat={format}
                         />
@@ -489,7 +477,20 @@ export const FormField = {
         );
     },
 
-    DatePicker: ({ label, error, className = '', required, minWidth = 'min-w-[6.25rem]', value, onChange, placeholder="날짜 선택", minDate, readOnly = false, format, ...props }: DatePickerFieldProps) => {
+    DatePicker: ({
+        label,
+        error,
+        className = '',
+        required,
+        minWidth = 'min-w-[6.25rem]',
+        value,
+        onChange,
+        placeholder = '날짜 선택',
+        minDate,
+        readOnly = false,
+        format,
+        ...props
+    }: DatePickerFieldProps) => {
         return (
             <div className={`mb-4 items-start justify-between gap-4 sm:flex`}>
                 <label className={`${minWidth} shrink-0 md:pt-2`}>
@@ -511,7 +512,20 @@ export const FormField = {
         );
     },
 
-    FileAttachmentForm: ({ files, setFiles, setActiveDeleteFile, handleSetFileDeleteIds, className = '', error, required, readOnly, isView, downloadHandler, minWidth = 'min-w-[6.25rem]', ...props }: FileAttachmentFormProps) => {
+    FileAttachmentForm: ({
+        files,
+        setFiles,
+        setActiveDeleteFile,
+        handleSetFileDeleteIds,
+        className = '',
+        error,
+        required,
+        readOnly,
+        isView,
+        downloadHandler,
+        minWidth = 'min-w-[6.25rem]',
+        ...props
+    }: FileAttachmentFormProps) => {
         const fileInputRef = useRef<HTMLInputElement | null>(null);
 
         const handleUploadClick = () => {
@@ -547,7 +561,7 @@ export const FormField = {
 
         const getFileIcon = (fileName: string) => {
             const extension = fileName.split('.').pop()?.toLowerCase();
-        
+
             switch (extension) {
                 case 'pdf':
                     return <IconPdf className="!h-5 !w-5" />;
@@ -570,7 +584,7 @@ export const FormField = {
                     return <IconFile className="!h-5 !w-5" />;
             }
         };
-        
+
         return (
             <>
                 <div className={`mb-4 items-start justify-between gap-4 sm:flex ${className}`}>
@@ -580,12 +594,7 @@ export const FormField = {
                     </label>
                     <div className="flex-1">
                         <div className="flex grow gap-2">
-                            {!readOnly && (
-                                <FileAttachmentButton 
-                                    text="파일선택" 
-                                    onClick={handleUploadClick}
-                                />
-                            )}
+                            {!readOnly && <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />}
                             <input ref={fileInputRef} id="fileInput" type="file" accept=".pdf, .docx" onChange={handleFileChange} className="hidden" multiple />
                             <input
                                 type="text"
@@ -593,7 +602,7 @@ export const FormField = {
                                 placeholder="선택된 파일이 없습니다."
                                 value={files.length > 0 ? files.length + '개의 파일이 선택됨' : '선택된 파일이 없습니다.'}
                                 readOnly
-                                className={`form-input rounded-md rounded-r-md ${readOnly ? 'bg-[#f1f2f3] cursor-not-allowed' : ''}`}
+                                className={`form-input rounded-md rounded-r-md ${readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
                             />
                         </div>
                         {files.length === 0 && <ErrorMessage message={error} />}
@@ -606,14 +615,11 @@ export const FormField = {
                             files.map((file: any, index: number) => (
                                 <div key={index} className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-2 py-1">
                                     {getFileIcon(file.fileName || file.name)}
-                                    <span 
-                                        className={isView ? "cursor-pointer text-blue-600 hover:text-blue-800" : ""}
-                                        onClick={() => isView && downloadHandler && downloadHandler(file)}
-                                    >
+                                    <span className={isView ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''} onClick={() => isView && downloadHandler && downloadHandler(file)}>
                                         {file.fileName || file.name}
                                     </span>
-                                    {!readOnly && (
-                                        file.fileId && handleSetFileDeleteIds ? (
+                                    {!readOnly &&
+                                        (file.fileId && handleSetFileDeleteIds ? (
                                             <button type="button" onClick={() => handleSetFileDeleteIds(file.fileId)} className="text-red-500 hover:text-red-700">
                                                 <IconX className="!h-4 !w-4" />
                                             </button>
@@ -621,14 +627,13 @@ export const FormField = {
                                             <button type="button" onClick={() => handleRemoveFile(index)} className="text-red-500 hover:text-red-700">
                                                 <IconX className="!h-4 !w-4" />
                                             </button>
-                                        )
-                                    )}
+                                        ))}
                                 </div>
                             ))}
                     </div>
                 </div>
             </>
-        )
+        );
     },
 
     FileAttachmentFormWithPreview: ({
@@ -659,11 +664,11 @@ export const FormField = {
             if (e.target.files && e.target.files.length > 0) {
                 const uploadedFile = e.target.files[0];
                 setFiles?.(uploadedFile);
-                
+
                 // 이미지 프리뷰 생성
                 const previewUrl = URL.createObjectURL(uploadedFile);
                 setImagePreview?.(previewUrl);
-                
+
                 if (register && setValue) {
                     register('file').onChange(e);
                     setValue('file', uploadedFile);
@@ -695,28 +700,16 @@ export const FormField = {
                     <div className="flex h-72 w-full items-center justify-center rounded-md border border-tta-color/border-input-fill p-4">
                         {imagePreview ? (
                             <div className="relative h-full w-full">
-                                <Image 
-                                    src={imagePreview} 
-                                    alt="Preview" 
-                                    fill 
-                                    className="object-contain"
-                                    sizes="(max-width: 768px) 100vw, 700px"
-                                    priority
-                                />
+                                <Image src={imagePreview} alt="Preview" fill className="object-contain" sizes="(max-width: 768px) 100vw, 700px" priority />
                             </div>
                         ) : (
-                            <div className="flex h-full w-full items-center justify-center bg-gray-200 font-bold text-gray-500">
-                                이미지 없음
-                            </div>
+                            <div className="flex h-full w-full items-center justify-center bg-gray-200 font-bold text-gray-500">이미지 없음</div>
                         )}
                     </div>
 
                     <div className="flex">
                         <div className="flex grow gap-2">
-                            <FileAttachmentButton 
-                                text="파일선택" 
-                                onClick={handleUploadClick}
-                            />
+                            <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
                             <input
                                 ref={(e) => {
                                     if (register) {
@@ -735,19 +728,14 @@ export const FormField = {
                                 placeholder="현재 등록된 파일이 없습니다."
                                 value={files?.name ? '이미지 업로드 완료' : imagePreview ? '이미지 업로드 완료' : ''}
                                 readOnly
-                                className={`form-input rounded-md rounded-r-md ${error ? 'border-red-500' : ''} ${readOnly ? 'bg-[#f1f2f3] cursor-not-allowed' : ''}`}
+                                className={`form-input rounded-md rounded-r-md ${error ? 'border-red-500' : ''} ${readOnly ? 'cursor-not-allowed bg-[#f1f2f3]' : ''}`}
                             />
-                            {!readOnly && (files || imagePreview) && (
-                                <FileDeleteButton 
-                                    text="삭제" 
-                                    onClick={handleRemoveFile}
-                                />
-                            )}
+                            {!readOnly && (files || imagePreview) && <FileDeleteButton text="삭제" onClick={handleRemoveFile} />}
                         </div>
                     </div>
                     {error && <ErrorMessage message={error} />}
                 </div>
             </div>
         );
-    }
+    },
 };

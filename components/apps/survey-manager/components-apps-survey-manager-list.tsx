@@ -671,7 +671,7 @@ const SurveyManager = () => {
             title: '설문문항 입력/수정',
             width: 200,
             render: (row: SurveysItem) => (
-                <button type="button" className="btn btn-primary mx-auto" onClick={() => handleViewClick(row)}>
+                <button type="button" className="tta-btn tta-btn--sm tta-btn-primary mx-auto" onClick={() => handleViewClick(row)}>
                     수정
                 </button>
             ),
@@ -682,7 +682,7 @@ const SurveyManager = () => {
             title: '통계 데이터',
             width: 150,
             render: () => (
-                <button type="button" className="btn btn-success mx-auto" onClick={() => setDownload(true)}>
+                <button type="button" className="tta-btn tta-btn--sm tta-btn-secondary mx-auto" onClick={() => setDownload(true)}>
                     다운로드
                 </button>
             ),
@@ -941,10 +941,10 @@ const SurveyManager = () => {
                                                     </div>
                                                 </div>
                                                 <div className={`mt-8 flex flex-col items-center justify-center sm:flex-row`}>
-                                                    <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={isEdit ? handleUpdateSurvey : handleCreateSurvey}>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={isEdit ? handleUpdateSurvey : handleCreateSurvey}>
                                                         {isEdit ? '수정' : '등록'}
                                                     </button>
-                                                    <button type="button" className="btn btn-outline-dark mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={handleCancelSurvey}>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={handleCancelSurvey}>
                                                         {isEdit ? '목록' : '취소'}
                                                     </button>
                                                     {isEdit && (
@@ -1273,15 +1273,15 @@ const SurveyManager = () => {
                                             <div className="sticky bottom-0 bg-white dark:bg-gray-800 p-6 border-t border-gray-200 dark:border-gray-700 mt-auto ">
                                                 <div className="flex flex-col items-center justify-center sm:flex-row">
                                                     {surveyDetail.updatableFlag === 'Y' && (
-                                                        <button type="button" className="btn btn-success mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={addQuestion}>
+                                                        <button type="button" className="btn btn-success hover:bg-green-700 mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={addQuestion}>
                                                             질문 추가
                                                         </button>
                                                     )}
-                                                    <button type="button" className="btn btn-info mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => { handleGuideText(); setSurveyPreviewModal(true);}}>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-secondary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => { handleGuideText(); setSurveyPreviewModal(true);}}>
                                                         미리보기
                                                     </button>
                                                     {isEdit && (
-                                                        <button type="button" className="btn btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={handleUpdateDetailSurvey}>
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={handleUpdateDetailSurvey}>
                                                             수정
                                                         </button>
                                                     )}
@@ -1291,7 +1291,7 @@ const SurveyManager = () => {
                                                             등록
                                                         </button>
                                                     )}
-                                                    <button type="button" className="btn btn-outline-dark mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => { setSurveyPreviewModal(false); setViewer(false); setErrors({})}}>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => { setSurveyPreviewModal(false); setViewer(false); setErrors({})}}>
                                                         목록
                                                     </button>
                                                 </div>
@@ -1471,7 +1471,7 @@ const SurveyManager = () => {
 
                                             <div className="sticky bottom-0 mt-auto border-t border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
                                                 <div className="flex flex-col items-center justify-center sm:flex-row">
-                                                    <button type="button" className="btn btn-danger mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setSurveyPreviewModal(false)}>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary mb-4 sm:mb-0 sm:ltr:ml-3 sm:rtl:mr-3" onClick={() => setSurveyPreviewModal(false)}>
                                                         닫기
                                                     </button>
                                                 </div>
