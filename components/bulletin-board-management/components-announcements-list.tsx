@@ -8,12 +8,15 @@ import { DataTable, DataTableColumn, DataTableSortStatus } from 'mantine-datatab
 import Link from 'next/link';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import IconX from '../icon/icon-x';
 import { useApiPortals } from '@/services/portals';
 import { NoticeSiteShow, NoticeSiteShowResponse } from '@/types/portals/types';
 import { NoticeSiteShowRequest, NoticeSiteShowUpdateRequest } from '@/types/parameters';
 import { ListFormButton, UpdateFormButton } from '../common/button/form';
 import DataTableWrapper from '../common/datatable/data-table';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { FormField } from '@/components/common/form/FormField';
+
+
 
 const rowData = [
     {
@@ -312,74 +315,49 @@ const ComponentsAnnouncementsList = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
-                                        <button type="button" onClick={openAddPublication} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                            <IconX />
-                                        </button>
-                                    </div>
-                                    <div className="mb-6 text-heading-md font-bold">사이트 상세</div>
+                                    <ModalCloseButton handleCloseModal={openAddPublication} />
+                                    
+                                    <ModalTitle title="사이트 상세" />
+                                    
                                     {noticeSiteDetail && (
-                                        <div className="">
-                                            <form>
-                                                <div className="mb-4 items-center justify-between gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="title" className="w-24 shrink-0">
-                                                        사이트명
-                                                    </label>
-                                                    <input
-                                                        id="title"
-                                                        type="text"
-                                                        placeholder="작성자를 입력해 주세요"
-                                                        className="form-input"
-                                                        value={noticeSiteDetail.siteNameEng}
-                                                        onChange={(e) => changeValue(e)}
-                                                    />
-                                                </div>
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="activate" className="w-24 shrink-0">
-                                                        표출여부
-                                                    </label>
-                                                    <div className="flex gap-4">
-                                                        <label className="tta-radio">
-                                                            표출함
-                                                            <input
-                                                                type="radio"
-                                                                className="form-radio"
-                                                                name="type"
-                                                                value="Y"
-                                                                checked={noticeSiteDetail.showFlag === 'Y'}
-                                                                onChange={(e) => {
-                                                                    setNoticeSiteDetail({
-                                                                        ...noticeSiteDetail,
-                                                                        showFlag: e.target.value,
-                                                                    });
-                                                                }}
-                                                            />
-                                                            <span className="tta-radio--checkmark"></span>
-                                                        </label>
-                                                        <label className="tta-radio">
-                                                            표출안함
-                                                            <input
-                                                                type="radio"
-                                                                className="form-radio"
-                                                                name="type"
-                                                                value="N"
-                                                                checked={noticeSiteDetail.showFlag === 'N'}
-                                                                onChange={(e) => {
-                                                                    setNoticeSiteDetail({
-                                                                        ...noticeSiteDetail,
-                                                                        showFlag: e.target.value,
-                                                                    });
-                                                                }}
-                                                            />
-                                                            <span className="tta-radio--checkmark"></span>
-                                                        </label>
+                                        <div className="pt-4">
+                                            <div className="">
+                                                <div>
+                                                    <div className="mb-4 items-start justify-between">
+                                                        <FormField.Input
+                                                            label="사이트명"
+                                                            name="title"
+                                                            value={noticeSiteDetail.siteNameEng}
+                                                            onChange={(e) => changeValue(e)}
+                                                            required
+                                                            readOnly={true}
+                                                        />
+                                                    </div>
+                                                    <div className="mb-4 items-start justify-between">
+                                                        <FormField.Radio
+                                                            label="표출 여부"
+                                                            name="showFlag"
+                                                            value={noticeSiteDetail.showFlag as 'Y' | 'N'}
+                                                            options={[
+                                                                { label: '표출', value: 'Y' },
+                                                                { label: '미표출', value: 'N' },
+                                                            ]}
+                                                            onChange={(value) => {
+                                                                setNoticeSiteDetail({
+                                                                    ...noticeSiteDetail,
+                                                                    showFlag: value as 'Y' | 'N',
+                                                                });
+                                                            }}
+                                                            required
+                                                        />
+                                                    </div>
+
+                                                    <div className={`mt-8 flex items-center justify-end gap-2`}>
+                                                        <ListFormButton text="목록" onClick={openAddPublication} />
+                                                        <UpdateFormButton text="수정" onClick={onUpdateNoticeSite} />
                                                     </div>
                                                 </div>
-                                                <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                    <UpdateFormButton text="수정" onClick={() => setModalCheck(true)} />
-                                                    <ListFormButton text="목록" onClick={openAddPublication} />
-                                                </div>
-                                            </form>
+                                            </div>
                                         </div>
                                     )}
                                 </Dialog.Panel>
@@ -389,7 +367,7 @@ const ComponentsAnnouncementsList = () => {
                 </Dialog>
             </Transition>
 
-            <Transition appear show={checkmodal} as={Fragment}>
+            {/* <Transition appear show={checkmodal} as={Fragment}>
                 <Dialog
                     as="div"
                     open={checkmodal}
@@ -444,7 +422,7 @@ const ComponentsAnnouncementsList = () => {
                         </div>
                     </div>
                 </Dialog>
-            </Transition>
+            </Transition> */}
         </div>
     );
 };

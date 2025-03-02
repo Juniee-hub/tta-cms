@@ -5,7 +5,6 @@ import { BaseForm } from '@/components/common/form/BaseForm';
 import { DataRoomUpdateFormSchema, DataRoomUpdateFormType } from '@/types/bulletin-board/schema';
 import { useZodForm } from '@/hooks/useZodForm';
 import FileAttachment from '@/components/common/form/FileAttachment';
-import { DEXT5Editor } from 'dext5editor-react';
 import { DeleteFormButton, ListFormButton } from '@/components/common/button/form';
 import { UpdateFormButton } from '@/components/common/button/form';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';

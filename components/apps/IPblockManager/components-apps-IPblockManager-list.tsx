@@ -8,7 +8,6 @@ import { FormField } from '@/components/common/form/FormField';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
-import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/portals';
 import { IRootState } from '@/store';
 import { CreateIpSchema, UpdateIpSchema } from '@/types/apps/IPblockManager/schema';

@@ -2,7 +2,7 @@
 
 import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { FormField } from '@/components/common/form/FormField';
-import { EditButton } from '@/components/common/datatable/button';
+import { EditButton, DeleteButton } from '@/components/common/datatable/button';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import RegisterButton from '@/components/common/datatable/register-button';
 import CheckModal from '@/components/common/modal/check-modal';
@@ -16,7 +16,8 @@ import { Dialog, Transition } from '@headlessui/react';
 import { DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { z } from 'zod';
-import IconX from '@/components/icon/icon-x';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+
 
 const defaultValue = {
     privacyPolicyId: 0,
@@ -61,6 +62,7 @@ const TermsManagerListTable = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [delPrivacyId, setDelPrivacyId] = useState<number|null>(null);
 
     const validateForm = (schema, data) => {
         try {
@@ -226,14 +228,14 @@ const TermsManagerListTable = () => {
 
     const handleDeletePrivacy = async () => {
         const requestData = {
-            privacyPolicyId: formData.privacyPolicyId,
+            privacyPolicyId: delPrivacyId,
         };
 
         try {
             // const response = await postDeletePrivacy(requestData);
-            setModal(false);
-            // setFormData(defaultValue);
-            // fetchPrivacys();
+            
+            setDelPrivacyId(null);
+            fetchPrivacys();
         } catch (error) {
             console.error('Error updating privacy policy:', error);
         }
@@ -260,7 +262,7 @@ const TermsManagerListTable = () => {
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
-            width: 250,
+            // width: 250,
             // hidden: hideCols.includes('title'),
             textAlign: 'left',
             render: (record: PrivacyPolicy) => <div className="whitespace-normal break-words text-left">{record.title}</div>,
@@ -268,7 +270,7 @@ const TermsManagerListTable = () => {
         {
             accessor: 'createdDate',
             title: '등록일',
-            width: 150,
+            width: 200,
             // hidden: hideCols.includes('createdDate'),
             textAlign: 'center',
             render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
@@ -276,7 +278,7 @@ const TermsManagerListTable = () => {
         {
             accessor: 'updatedDate',
             title: '수정일',
-            width: 150,
+            width: 200,
             // hidden: hideCols.includes('updatedDate'),
             textAlign: 'center',
             render: (row) => row.updatedDate?.split('T')[0].split(' ')[0],
@@ -284,11 +286,15 @@ const TermsManagerListTable = () => {
         {
             accessor: 'edit',
             title: '관리',
-            width: 100,
+            width: 150,
             // hidden: hideCols.includes('edit'),
             textAlign: 'center',
             render: (record: PrivacyPolicy) => (
-                <div className="flex justify-center">
+                <div className="flex justify-center gap-2">
+                    {/* <DeleteButton text="삭제" onClick={() => {
+                        setDelPrivacyId(record.privacyPolicyId);
+                        openDeleteValidModal();
+                    }} /> */}
                     <EditButton text="수정" onClick={() => handleRowClick(record.privacyPolicyId)} />
                 </div>
             ),
@@ -326,15 +332,9 @@ const TermsManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
-                                        <button
-                                            type="button"
-                                            onClick={() => setModal(false)}
-                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                        >
-                                            <IconX />
-                                        </button>
-                                    </div>
+                                    <ModalCloseButton handleCloseModal={handleCloseModal} />
+
+                                    {showEditForm ? <ModalTitle title="개인정보 취급 동의서 수정" /> : <ModalTitle title="개인정보 취급 동의서 등록" />}
                                     <div>
                                         <div className="pt-4">
                                             <div className="mb-4 items-start justify-between">
@@ -346,6 +346,7 @@ const TermsManagerListTable = () => {
                                                     count={false}
                                                     required
                                                     error={errors.displayOrder}
+                                                    minWidth='min-w-[7rem]'
                                                 />
                                             </div>
 
@@ -358,30 +359,31 @@ const TermsManagerListTable = () => {
                                                     count={false}
                                                     required
                                                     error={errors.title}
+                                                    minWidth='min-w-[7rem]'
                                                 />
                                             </div>
 
                                             {showEditForm && (
                                                 <div className="mb-4 items-start justify-between">
-                                                    <FormField.Input label="등록일" name="createdDate" value={formData.createdDate?.split('T')[0].split(' ')[0]} readOnly count={false} />
+                                                    <FormField.Input label="등록일" name="createdDate" value={formData.createdDate?.split('T')[0].split(' ')[0]} readOnly count={false} minWidth='min-w-[7rem]' />
                                                 </div>
                                             )}
 
                                             {showEditForm && (
                                                 <div className="mb-4 items-start justify-between">
-                                                    <FormField.Input label="등록자" name="creator" value={formData.creator} readOnly count={false} />
+                                                    <FormField.Input label="등록자" name="creator" value={formData.creator} readOnly count={false} minWidth='min-w-[7rem]' />
                                                 </div>
                                             )}
 
                                             {showEditForm && (
                                                 <div className="mb-4 items-start justify-between">
-                                                    <FormField.Input label="마지막 수정일" name="updatedDate" value={formData.updatedDate?.split('T')[0].split(' ')[0]} readOnly count={false} />
+                                                    <FormField.Input label="마지막 수정일" name="updatedDate" value={formData.updatedDate?.split('T')[0].split(' ')[0]} readOnly count={false} minWidth='min-w-[7rem]' />
                                                 </div>
                                             )}
 
                                             {showEditForm && (
                                                 <div className="mb-4 items-start justify-between">
-                                                    <FormField.Input label="마지막 수정자" name="updater" value={formData.updater} readOnly count={false} />
+                                                    <FormField.Input label="마지막 수정자" name="updater" value={formData.updater} readOnly count={false} minWidth='min-w-[7rem]'  />
                                                 </div>
                                             )}
 
@@ -397,6 +399,7 @@ const TermsManagerListTable = () => {
                                                     onChange={(value) => setFormData((prev) => ({ ...prev, activeFlag: value }))}
                                                     required
                                                     error={errors.activeFlag}
+                                                    minWidth='min-w-[7rem]'
                                                 />
                                             </div>
                                             <div className="mb-4 items-start justify-between gap-6">
@@ -411,6 +414,7 @@ const TermsManagerListTable = () => {
                                                         id: 'content',
                                                         initData: formData.content,
                                                     }}
+                                                    minWidth='min-w-[7rem]'
                                                 />
                                             </div>
                                         </div>
@@ -423,8 +427,7 @@ const TermsManagerListTable = () => {
                                                     setErrors({});
                                                 }}
                                             />
-                                            {showEditForm ? <DeleteFormButton type="button" onClick={openDeleteValidModal} /> : null}
-                                            {showEditForm ? <UpdateFormButton type="button" onClick={openEditValidModal} /> : <CreateFormButton type="button" onClick={openCreateValidModal} />}
+                                            {showEditForm ? <UpdateFormButton type="button" onClick={handleCreatePrivacy} /> : <CreateFormButton type="button" onClick={handleUpdatePrivacy} />}
                                         </div>
                                     </div>
                                 </Dialog.Panel>
@@ -435,10 +438,10 @@ const TermsManagerListTable = () => {
             </Transition>
 
             {/* 등록 확인 모달 */}
-            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreatePrivacy} type="create" />
+            {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreatePrivacy} type="create" /> */}
 
             {/* 수정 확인 모달 */}
-            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdatePrivacy} type="update" />
+            {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdatePrivacy} type="update" /> */}
 
             {/* 삭제 확인 모달 */}
             <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeletePrivacy} type="delete" />

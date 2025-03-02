@@ -1,7 +1,5 @@
 'use client';
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
-import IconX from '@/components/icon/icon-x';
+
 import { IRootState } from '@/store';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
@@ -9,7 +7,6 @@ import { DataTable, DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { ReactSortable } from 'react-sortablejs';
-import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.css';
 import RegisterButton from '@/components/common/datatable/register-button';
 import DataTableWrapper from '@/components/common/datatable/data-table';

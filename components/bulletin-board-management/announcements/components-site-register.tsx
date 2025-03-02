@@ -1,12 +1,10 @@
 import { Dialog, Transition } from '@headlessui/react';
 import { Fragment, useState, useRef, useEffect } from 'react';
-import IconX from '@/components/icon/icon-x';
 import { useSelector } from 'react-redux';
 import { IRootState } from '@/store';
 import { BaseForm } from '@/components/common/form/BaseForm';
 import { AnnouncementFormSchema, AnnouncementFormType } from '@/types/bulletin-board/schema';
 import { useZodForm } from '@/hooks/useZodForm';
-import { DEXT5Editor } from 'dext5editor-react';
 import { UpdateFormButton, ListFormButton } from '@/components/common/button/form';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import { FormField } from '@/components/common/form/FormField';
@@ -220,7 +218,7 @@ const ComponentsSiteRegister = ({ isOpen, onClose, onSubmit, title, initialData,
                         >
                             <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                 <ModalCloseButton handleCloseModal={handleReset} />
-                                <ModalTitle title={`${title} 공지사항 ${isEdit ? '수정' : '등록'}`} />
+                                <ModalTitle title={`공지사항 ${isEdit ? '수정' : '등록'}`} />
 
                                 <div className="">
                                     <BaseForm schema={AnnouncementFormSchema} onSubmit={handleSubmit} className="space-y-4" onError={setErrors} fieldConfigs={fieldConfigs}>

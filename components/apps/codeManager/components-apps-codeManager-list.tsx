@@ -4,13 +4,8 @@ import { ReactNode, useEffect, useState, Fragment } from 'react';
 import sortBy from 'lodash/sortBy';
 import { useSelector } from 'react-redux';
 import { IRootState } from '@/store';
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
-import Link from 'next/link';
-import IconPlus from '@/components/icon/icon-plus';
 import { DataTable, DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
 import { Dialog, Transition } from '@headlessui/react';
-import IconX from '@/components/icon/icon-x';
 import { TextFilter } from '@/components/common/search/text-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import DataTableWrapper from '@/components/common/datatable/data-table';
@@ -20,6 +15,8 @@ import { CreateFormButton, ListFormButton } from '@/components/common/button/for
 import CheckModal from '@/components/common/modal/check-modal';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { FormField } from '@/components/common/form/FormField';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+
 
 type RowData = {
     id: number;
@@ -238,6 +235,37 @@ const CodeManagerListTable = () => {
         setModal1(true);
     };
 
+    const handleCloseModal3 = () => {
+        setModal3(false);
+        setTimeout(() => {
+            setFormData({
+                id: '',
+                classifycode: '',
+                classifycode_name: '',
+                classifycode_desc: '',
+            });
+            setIsEdit(false);
+        }, 100);
+    };
+
+    const handleCloseModal2 = () => {
+        setModal2(false);
+    };
+
+    const handleCloseModal1 = () => {
+        setModal1(false);
+        setTimeout(() => {
+            setFormData2({
+                id: '',
+                code: '',
+                codeName: '',
+                codeDesc: '',
+                detailCode: '',
+            });
+            setIsEdit(false);
+        }, 100);
+    };
+
     const main_columns = [
         {
             accessor: 'id',
@@ -257,7 +285,7 @@ const CodeManagerListTable = () => {
             accessor: 'classifycode_name',
             title: '분류코드명',
             textAlign: 'center',
-            width: 200,
+            // width: 200,
             render: (record) => (
                 <div className="flex justify-center whitespace-normal break-words text-left">
                     <button
@@ -275,7 +303,7 @@ const CodeManagerListTable = () => {
         {
             accessor: 'classifycode_desc',
             title: '분류코드설명',
-            width: 200,
+            // width: 200,
             textAlign: 'center',
             hidden: hideCols.includes('classifycode_desc'),
             render: (record) => <div className="whitespace-normal break-words text-left">{record.classifycode_desc}</div>,
@@ -312,27 +340,27 @@ const CodeManagerListTable = () => {
         {
             accessor: 'codeName',
             title: '코드명',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             hidden: hideCols.includes('codeName'),
         },
         {
             accessor: 'codeDesc',
             title: '코드설명',
-            width: 100,
+            // width: 100,
             textAlign: 'center',
             hidden: hideCols.includes('codeDesc'),
         },
         {
             accessor: 'manage',
             title: '관리',
-            width: 100,
+            width: 150,
             hidden: hideCols.includes('manage'),
             textAlign: 'center',
             render: (record) => (
                 <div className="flex items-center justify-center gap-2">
-                    <EditButton text="수정" onClick={() => handleRowClick2(record as RowData2)} />
                     <DeleteButton text="삭제" onClick={() => setIsDeleteModalOpen(true)} />
+                    <EditButton text="수정" onClick={() => handleRowClick2(record as RowData2)} />
                 </div>
             ),
         },
@@ -356,7 +384,7 @@ const CodeManagerListTable = () => {
                 <DataTableWrapper data={recordsData} columns={main_columns} paginationBool={true} totalRecords={initialRecords.length} page={page} pageSize={pageSize} onPageChange={setPage} />
 
                 <Transition appear show={modal3} as={Fragment}>
-                    <Dialog as="div" open={modal3} onClose={() => setModal3(false)}>
+                    <Dialog as="div" open={modal3} onClose={handleCloseModal3}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -380,15 +408,10 @@ const CodeManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => setModal3(false)}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div>
+                                        <ModalCloseButton handleCloseModal={handleCloseModal3} />
+                                        
+                                        {isEdit ? <ModalTitle title="분류코드 수정" /> : <ModalTitle title="분류코드 등록" />}
+
                                         <div className="pt-4">
                                             <FormField.Input
                                                 label="공통코드ID"
@@ -420,16 +443,12 @@ const CodeManagerListTable = () => {
                                                 <ListFormButton
                                                     type="button"
                                                     text="목록"
-                                                    onClick={() => {
-                                                        setModal3(false);
-                                                    }}
+                                                    onClick={handleCloseModal3}
                                                 />
                                                 <CreateFormButton
                                                     type="button"
                                                     text="등록"
-                                                    onClick={() => {
-                                                        setModal3(false);
-                                                    }}
+                                                    onClick={handleCloseModal3}
                                                 />
                                             </div>
                                         </div>
@@ -440,7 +459,7 @@ const CodeManagerListTable = () => {
                     </Dialog>
                 </Transition>
                 <Transition appear show={modal2} as={Fragment}>
-                    <Dialog as="div" open={modal2} onClose={() => setModal2(false)}>
+                    <Dialog as="div" open={modal2} onClose={handleCloseModal2}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -464,15 +483,10 @@ const CodeManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => setModal2(false)}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div>
+                                        <ModalCloseButton handleCloseModal={handleCloseModal2} />
+
+                                        <ModalTitle title="분류코드 상세" />
+                                        
                                         <div className="pt-4">
                                             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                                                 <SearchConditionFilter
@@ -488,7 +502,6 @@ const CodeManagerListTable = () => {
                                             <RegisterButton
                                                 onClick={() => {
                                                     setModal1(true);
-                                                    setModal2(false);
                                                 }}
                                             />
 
@@ -509,7 +522,7 @@ const CodeManagerListTable = () => {
                     </Dialog>
                 </Transition>
                 <Transition appear show={modal1} as={Fragment}>
-                    <Dialog as="div" open={modal1} onClose={() => setModal1(false)}>
+                    <Dialog as="div" open={modal1} onClose={handleCloseModal1}>
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -533,15 +546,10 @@ const CodeManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => setModal1(false)}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div>
+                                        <ModalCloseButton handleCloseModal={handleCloseModal1} />
+
+                                        {isEdit ? <ModalTitle title="세부코드 수정" /> : <ModalTitle title="세부코드 등록" />}
+
                                         <div className="pt-4">
                                             <FormField.Input
                                                 label="공통코드"
@@ -582,18 +590,12 @@ const CodeManagerListTable = () => {
                                                 <ListFormButton
                                                     type="button"
                                                     text="목록"
-                                                    onClick={() => {
-                                                        setModal1(false);
-                                                        setModal2(true);
-                                                    }}
+                                                    onClick={handleCloseModal1}
                                                 />
                                                 <CreateFormButton
                                                     type="button"
                                                     text="등록"
-                                                    onClick={() => {
-                                                        setModal1(false);
-                                                        setModal2(true);
-                                                    }}
+                                                    onClick={handleCloseModal1}
                                                 />
                                             </div>
                                         </div>

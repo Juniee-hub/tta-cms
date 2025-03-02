@@ -1,5 +1,4 @@
 'use client';
-import IconX from '@/components/icon/icon-x';
 import { CreateFormButton, ListFormButton, SecondaryFormButton } from '@/components/common/button/form';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import CheckModal from '@/components/common/modal/check-modal';
@@ -16,6 +15,8 @@ import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { UnderlineButton } from '@/components/common/datatable/button';
 import { FormField } from '@/components/common/form/FormField';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+
 
 const cols = [
     { accessor: 'name', title: '이름' },
@@ -285,14 +286,11 @@ const MemberManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
-                                    <div className="flex w-full justify-end">
-                                        <button type="button" onClick={handleClose} className=" text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                            <IconX />
-                                        </button>
-                                    </div>
+                                    <ModalCloseButton handleCloseModal={handleClose} />
+                                    
                                     {/* Section 1 */}
                                     <div className="pt-4">
-                                        <h2 className="mb-4 text-xl font-semibold">TTA 통합회원정보</h2>
+                                        <ModalTitle title="TTA 통합회원정보" />
                                         <form onSubmit={onSubmit}>
                                             <FormField.Input
                                                 label="회원ID"
@@ -331,7 +329,7 @@ const MemberManagerListTable = () => {
                                             <hr className="my-4 border-t border-gray-300" />
 
                                             {/* Section 2 */}
-                                            <h2 className="mb-4 text-xl font-semibold">표준화 포탈 회원정보</h2>
+                                            <ModalTitle title="표준화 포탈 회원정보" />
                                             <FormField.Input
                                                 label="연락처"
                                                 value={userDetail?.telephoneHead ? `${userDetail?.telephoneHead} - ${userDetail?.telephoneMid} - ${userDetail?.telephoneTail}` : ''}
@@ -400,14 +398,10 @@ const MemberManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[50rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
-                                    <div className="flex w-full justify-end">
-                                        <button type="button" onClick={handleCloseModal2} className=" text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                            <IconX />
-                                        </button>
-                                    </div>
+                                    <ModalCloseButton handleCloseModal={handleCloseModal2} />
                                     <form onSubmit={onSubmit}>
                                         <div className="pt-4">
-                                            <h2 className="text-center text-xl font-semibold">개인정보 열람 사유 입력</h2>
+                                            <ModalTitle title="개인정보 열람 사유 입력" />
                                             <form onSubmit={onSubmit}>
                                             <FormField.Select
                                                 label="작업유형"

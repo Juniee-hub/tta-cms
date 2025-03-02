@@ -1,12 +1,10 @@
 import { Dialog, Transition } from '@headlessui/react';
 import { Fragment, useState, useRef } from 'react';
-import IconX from '@/components/icon/icon-x';
 import { useSelector } from 'react-redux';
 import { IRootState } from '@/store';
 import { BaseForm } from '@/components/common/form/BaseForm';
 import { DataRoomFormSchema, DataRoomFormType } from '@/types/bulletin-board/schema';
 import { useZodForm } from '@/hooks/useZodForm';
-import { DEXT5Editor } from 'dext5editor-react';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 import { FormField } from '@/components/common/form/FormField';
 import { UpdateFormButton, ListFormButton } from '@/components/common/button/form';

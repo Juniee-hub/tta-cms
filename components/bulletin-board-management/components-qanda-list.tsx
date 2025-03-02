@@ -1,20 +1,13 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
 import { IRootState } from '@/store';
 import { Dialog, Transition } from '@headlessui/react';
 import 'flatpickr/dist/flatpickr.css';
-import sortBy from 'lodash/sortBy';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
-import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
-import IconX from '../icon/icon-x';
 import { useApiPortals } from '@/services/portals';
 import { GetBoardsItem, GetBoardsResponse } from '@/types/portals/types';
-import TableEmpty from '../TableEmpty';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import DataTableWrapper from '@/components/common/datatable/data-table';
