@@ -567,7 +567,10 @@ const ComponentsTab2 = () => {
         () => [
             {
                 accessorKey: 'number',
+                textAlign: 'center',
                 header: '순서',
+                enableSorting: false,
+                enableFiltering: false,
                 Cell: ({ row }) => (
                     <div className="whitespace-nowrap text-center">
                         {row.index + 1}
@@ -578,6 +581,8 @@ const ComponentsTab2 = () => {
                 accessorKey: 'techDivName',
                 header: '분야',
                 textAlign: 'center',
+                enableSorting: false,
+                enableFiltering: false,
                 Cell: ({ cell, row }) => {
                     const rowData = row.original as ManageDataWithId;
 
@@ -617,6 +622,8 @@ const ComponentsTab2 = () => {
             {
                 accessorKey: 'fileName',
                 header: '데이터',
+                enableSorting: false,
+                enableFiltering: false,
                 Cell: ({ cell, row }) => {
                     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -681,7 +688,7 @@ const ComponentsTab2 = () => {
                                         </div>
                                         <input ref={fileInputRef} id="fileInput" type="file" accept=".csv" onChange={handleFileSelect} className="hidden" />
                                         <Button
-                                            className="tta-btn tta-btn--sm tta-btn-primary"
+                                            className="tta-btn tta-btn-md tta-btn-primary"
                                             onClick={() => fileInputRef.current?.click()}
                                         >
                                             파일첨부
@@ -697,6 +704,8 @@ const ComponentsTab2 = () => {
                 accessorKey: 'csvUpdatedDate',
                 header: '데이터 등록일',
                 textAlign: 'center',
+                enableSorting: false,
+                enableFiltering: false,
                 Cell: ({ cell }) => (
                     <div className="text-center">
                         {cell.getValue() as string || '-'}
@@ -706,6 +715,8 @@ const ComponentsTab2 = () => {
             {
                 accessorKey: 'iconName',
                 header: '기술아이콘',
+                enableSorting: false,
+                enableFiltering: false,
                 Cell: ({ cell, row }) => {
                     const fileInputRef = React.useRef<HTMLInputElement>(null);
                     const [fileName, setFileName] = React.useState(row.original.iconName || '');
@@ -783,6 +794,8 @@ const ComponentsTab2 = () => {
             {
                 accessorKey: 'color',
                 header: '색상',
+                enableSorting: false,
+                enableFiltering: false,
                 Cell: ({ cell, row }) => {
                     const colorValue = cell.getValue() as string;
                     const defaultColor = colorValue.startsWith('#') ? colorValue : `#${colorValue}`;
@@ -802,6 +815,8 @@ const ComponentsTab2 = () => {
             {
                 accessorKey: 'activeFlag',
                 header: '표시',
+                enableSorting: false,
+                enableFiltering: false,
                 Cell: ({ row }) => (
                     <label className="flex justify-center">
                         <input
@@ -817,6 +832,8 @@ const ComponentsTab2 = () => {
             {
                 id: 'actions',
                 header: '관리',
+                enableSorting: false,
+                enableFiltering: false,
                 Cell: ({ row }) => {
                     const isNewRow = newRowIds.includes((row.original as ManageDataWithId).id);
 
@@ -875,8 +892,6 @@ const ComponentsTab2 = () => {
                         </Box>
                     );
                 },
-                enableSorting: false,
-                enableFiltering: false,
             },
         ],
         [data, errors, csvfile, iconfile]
@@ -951,6 +966,9 @@ const ComponentsTab2 = () => {
                             <button className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModifierData(true)}>
                                 데이터 수정
                             </button>
+                            <button className="tta-btn tta-btn--md tta-btn-primary" onClick={handleAddRow}>
+                                분야 추가
+                            </button>
                         </div>
                     </div>
                     <div className="relative w-full overflow-x-auto">
@@ -994,11 +1012,7 @@ const ComponentsTab2 = () => {
                             }}
                         />
                     </div>
-                    <div className="my-4">
-                        <button className="tta-btn tta-btn--md tta-btn-primary" onClick={handleAddRow}>
-                            분야 추가
-                        </button>
-                    </div>
+                    
                     <br />
                     <h2 className="mb-4 text-lg font-semibold">데이터 시각화 형태</h2>
                     <div className="w-full">
@@ -1147,7 +1161,7 @@ const ComponentsTab2 = () => {
                             </select>
 
                             <div className="w-full">
-                                <div className="flex">
+                                <div className="flex gap-2">
                                     <input
                                         type="text"
                                         className="form-input rounded-md"
@@ -1250,16 +1264,7 @@ const ComponentsTab2 = () => {
                         </table>
                     </div>
 
-                    <div className="flex justify-between items-center mt-4">
-                        <div className="flex items-center gap-2">
-                            <button
-                                className="tta-btn tta-btn--md tta-btn-primary"
-                                onClick={() => setShowRoadMap(false)}
-                            >
-                                목록
-                            </button>
-                        </div>
-
+                    <div className="flex justify-center items-center mt-4">
                         <div className="flex items-center gap-2">
                             <button
                                 className="btn btn-outline-primary px-3"
@@ -1287,11 +1292,17 @@ const ComponentsTab2 = () => {
                                 &gt;
                             </button>
                         </div>
-
+                    </div>
+                    <div className="flex justify-end items-center mt-4">
                         <div className="flex gap-2">
-                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => openAddDialog()}>
-                                등록
-                            </button>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    className="tta-btn tta-btn--md tta-btn-tertiary"
+                                    onClick={() => setShowRoadMap(false)}
+                                >
+                                    목록
+                                </button>
+                            </div>
                             <button
                                 onClick={handleDelete}
                                 type="button"
@@ -1299,6 +1310,9 @@ const ComponentsTab2 = () => {
                                 disabled={selectedRows.size === 0}
                             >
                                 삭제
+                            </button>
+                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => openAddDialog()}>
+                                등록
                             </button>
                         </div>
                     </div>

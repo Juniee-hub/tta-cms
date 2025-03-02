@@ -89,6 +89,13 @@ const ChangeFile = ({ onBack, modelId, setData }: ChangeFileProp) => {
                 <label htmlFor="attachment" className="w-24 shrink-0 sm:w-32">
                     첨부파일
                 </label>
+                <button
+                    type="button"
+                    className="tta-btn tta-btn--md tta-btn-primary w-32"
+                    onClick={handleUploadClick}
+                >
+                    파일첨부
+                </button>
                 <div className="grid grid-cols-1 w-full items-center">
                     <input
                         type="text"
@@ -108,13 +115,6 @@ const ChangeFile = ({ onBack, modelId, setData }: ChangeFileProp) => {
                     onChange={handleFileChange}
                     className="hidden"
                 />
-                <button
-                    type="button"
-                    className="tta-btn tta-btn--md tta-btn-primary"
-                    onClick={handleUploadClick}
-                >
-                    파일첨부
-                </button>
             </form>
             <div className="mt-5 flex justify-center">
                 <button className="tta-btn tta-btn--md tta-btn-primary" onClick={handleBackCurrent}>

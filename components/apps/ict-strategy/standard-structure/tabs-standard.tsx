@@ -31,9 +31,9 @@ const menuTabs = [
 
 const TabsStandard = () => {
     return (
-        <TabGroup className="panel">
+        <TabGroup className="panel mt-6">
             <div className="overflow-x-auto">
-                <TabList className="mt-3 flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
+                <TabList className="mt-1 flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
                     {menuTabs.map((item, i) => (
                         <Tab as={Fragment} key={`tab-ict-${i}`}>
                             {({ selected }) => (

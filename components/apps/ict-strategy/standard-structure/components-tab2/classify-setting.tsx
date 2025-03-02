@@ -522,20 +522,20 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
                 <div className="mb-4 flex items-center justify-end">
                     <div className="flex gap-2">
                         <button
-                            onClick={handleAddLevel}
-                            className={`flex items-center tta-btn tta-btn--md ${totalLevels >= MAX_LEVELS ? 'cursor-not-allowed bg-blue-300' : 'tta-btn-primary'}`}
-                            disabled={totalLevels >= MAX_LEVELS}
-                        >
-                            <IconPlus className="mr-1 h-4 w-4" />
-                            레벨 추가 (현재: {totalLevels})
-                        </button>
-                        <button
                             onClick={() => handleRemoveLevel(totalLevels)}
                             className={`flex items-center tta-btn tta-btn--md ${totalLevels <= 1 ? 'cursor-not-allowed bg-red-300' : 'tta-btn-delete'}`}
                             disabled={totalLevels <= 1}
                         >
                             <IconMinus className="mr-1 h-4 w-4" />
                             레벨 제거 (현재: {totalLevels})
+                        </button>
+                        <button
+                            onClick={handleAddLevel}
+                            className={`flex items-center tta-btn tta-btn--md ${totalLevels >= MAX_LEVELS ? 'cursor-not-allowed bg-blue-300' : 'tta-btn-primary'}`}
+                            disabled={totalLevels >= MAX_LEVELS}
+                        >
+                            <IconPlus className="mr-1 h-4 w-4" />
+                            레벨 추가 (현재: {totalLevels})
                         </button>
                     </div>
                 </div>
@@ -571,12 +571,12 @@ const HierarchyLevels: React.FC<HierarchyLevelsProps> = ({ setOpenCalssify, mode
         <div className="p-4">
             {renderTreeTable()}
 
-            <div className="mt-6 flex justify-center gap-4">
-                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateClassification}>
-                    수정
-                </button>
+            <div className="mt-6 flex justify-center gap-2">
                 <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={onBack}>
                     목록
+                </button>
+                <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateClassification}>
+                    수정
                 </button>
             </div>
 

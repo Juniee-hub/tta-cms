@@ -7,11 +7,7 @@ export const metadata: Metadata = {
 };
 
 const ICTStandardStructure = () => {
-    return (
-        <div className="p-4 md:p-6 lg:p-8">
-            <TabsStandard />
-        </div>
-    );
+    return <TabsStandard />;
 };
 
 export default ICTStandardStructure;

@@ -116,11 +116,11 @@ const Tab1TableStatistic: React.FC = () => {
                         paginationBool={false}
                     />
 
-                    <div className="mt-4 flex justify-center">
+                    {/* <div className="mt-4 flex justify-center">
                         <button type="button" className="tta-btn-primary tta-btn tta-btn--md">
                             데이터 다운로드
                         </button>
-                    </div>
+                    </div> */}
                 </div>
             </div>
         </>
