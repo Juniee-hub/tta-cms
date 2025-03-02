@@ -16,7 +16,12 @@ import DataTableWrapper from '@/components/common/datatable/data-table';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
-import { DeleteButton } from '@/components/common/datatable/button';
+import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton, SecondaryFormButton } from '@/components/common/button/form';
+import CheckModal from '@/components/common/modal/check-modal';
+
+
 interface Data {
     id: number;
     category: string;
@@ -118,6 +123,10 @@ const CodeManagerICT = () => {
     const [modalDel, setModalDel] = useState(false);
     const [handler2, setHandler2] = useState(items1);
     const [deleteId, setDeleteId] = useState<number | null>(null);
+
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [rowIdDel, setRowIdDel] = useState<number | null>(null);
+
     const [checkboxes, setCheckboxes] = useState({
         '로드맵/전략맵': false,
         활용맵: false,
@@ -173,6 +182,19 @@ const CodeManagerICT = () => {
         setShowDialog(true);
     };
 
+    const handleCloseDialog = () => {
+        setShowDialog(false);
+        setTimeout(() => {
+            setIsEdit(false);
+            setSelectedRow(null);
+            setSelectedDate(undefined);
+            setFormData({
+                policyName: '',
+            });
+            setHandler2(items1);
+        }, 200);
+    };
+
     const openAddDialog = () => {
         setSelectedRow(null);
         setSelectedDate(undefined);
@@ -203,6 +225,11 @@ const CodeManagerICT = () => {
         setHandler2((prev) => prev.filter((item) => item.id !== id));
         setModalDel(false);
         setDeleteId(null);
+    };
+
+    const handleDeleteRow = () => {
+        setRowIdDel(null);
+        setIsDeleteModalOpen(false);
     };
 
     const handleSearch = () => {
@@ -242,19 +269,19 @@ const CodeManagerICT = () => {
         {
             accessor: 'id',
             title: '번호',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'category',
             title: '버전',
-            width: 100,
+            width: 200,
             textAlign: 'center',
         },
         {
             accessor: '정책명',
             title: '정책명',
-            width: 250,
+            // width: 250,
             render: (row) => (
                 <div className="cursor-pointer text-primary hover:text-blue-700" onClick={() => openEditDialog(row)}>
                     {row.policyName}
@@ -265,8 +292,23 @@ const CodeManagerICT = () => {
         {
             accessor: 'createdDate',
             title: '생성일',
-            width: 75,
+            width: 150,
             textAlign: 'center',
+        },
+        {
+            accessor: 'edit',
+            title: '관리',
+            width: 150,
+            textAlign: 'center',
+            render: (row: Data) => (
+                <div className="flex justify-center gap-2">
+                    <DeleteButton text="삭제" onClick={() => {
+                        setRowIdDel(row.id);
+                        setIsDeleteModalOpen(true);
+                    }} />
+                    <EditButton text="수정" onClick={() => openEditDialog(row)} />
+                </div>
+            ),
         },
     ] as DataTableColumn<Data>[];
 
@@ -288,7 +330,7 @@ const CodeManagerICT = () => {
                 <DataTableWrapper data={recordsData} columns={columns} totalRecords={rowData.length} page={page} pageSize={pageSize} onPageChange={setPage} />
 
                 <Transition appear show={showDialog} as={Fragment}>
-                    <Dialog as="div" open={showDialog} onClose={() => setShowDialog(false)} className="relative z-50">
+                    <Dialog as="div" open={showDialog} onClose={handleCloseDialog} className="relative z-50">
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -313,16 +355,10 @@ const CodeManagerICT = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => setShowDialog(false)}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div>
-                                        <div className="mb-4 text-heading-md font-bold md:mb-6">정책명</div>
+                                        <ModalCloseButton handleCloseModal={handleCloseDialog} />
+
+                                        <ModalTitle title="정책명" />
+                                        
                                         <form>
                                             <FormField.Select
                                                 label="구분"
@@ -346,9 +382,10 @@ const CodeManagerICT = () => {
                                                 readOnly
                                             />
                                         </form>
+                                        
                                         <div className="h-8"></div>
                                         <div className="mx-auto w-full">
-                                            <h3 className="text-2xl font-bold">하위 카테고리</h3>
+                                            <ModalTitle title="하위 카테고리" />
                                             <div className="mb-2 flex justify-end">
                                                 <button className="btn btn-primary" onClick={handleAddRow}>
                                                     추가
@@ -409,14 +446,12 @@ const CodeManagerICT = () => {
                                                     </ReactSortable>
                                                 </table>
                                             </div>
-                                            <div className={`mt-4 flex flex-row items-center justify-end gap-2`}>
-                                                <button type="button" className="btn btn-outline-dark" onClick={() => setShowDialog(false)}>
-                                                    {isEdit ? '목록' : '취소'}
-                                                </button>
-                                                <button type="button" className="btn btn-primary" onClick={() => setShowDialog(false)}>
-                                                    {isEdit ? '수정' : '등록'}
-                                                </button>
-                                                {isEdit && <DeleteButton text="삭제" className="tta-btn tta-btn--md tta-btn-delete" onClick={() => setShowDialog(false)} />}
+                                            <div className="mt-4 flex justify-end gap-2">
+                                                <ListFormButton type="button" 
+                                                    onClick={handleCloseDialog} 
+                                                    text={isEdit ? '목록' : '취소'}
+                                                />
+                                                {isEdit ? <UpdateFormButton type="submit" onClick={handleCloseDialog} text='수정'/> : <CreateFormButton type="submit" onClick={handleCloseDialog} text='등록'/>}
                                             </div>
                                         </div>
                                     </Dialog.Panel>
@@ -425,64 +460,9 @@ const CodeManagerICT = () => {
                         </div>
                     </Dialog>
                 </Transition>
-                <Transition appear show={modalDel} as={Fragment}>
-                    <Dialog as="div" open={modalDel} onClose={() => setModalDel(false)}>
-                        <Transition.Child
-                            as={Fragment}
-                            enter="ease-out duration-300"
-                            enterFrom="opacity-0"
-                            enterTo="opacity-100"
-                            leave="ease-in duration-200"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                        >
-                            <div className="fixed inset-0" />
-                        </Transition.Child>
-                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                            <div className="flex min-h-screen items-center justify-center px-4">
-                                <Transition.Child
-                                    as={Fragment}
-                                    enter="ease-out duration-300"
-                                    enterFrom="opacity-0 scale-95"
-                                    enterTo="opacity-100 scale-100"
-                                    leave="ease-in duration-200"
-                                    leaveFrom="opacity-100 scale-100"
-                                    leaveTo="opacity-0 scale-95"
-                                >
-                                    <Dialog.Panel as="div" className="panel w-full max-w-lg overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => setModalDel(false)}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div>
-                                        <div className="mb-6 text-heading-md font-bold">삭제 확인</div>
-                                        <div className="">
-                                            <p>이 항목을 삭제하시겠습니까?</p>
-                                            <div className="mt-8 flex items-center justify-end">
-                                                <button type="button" className="btn btn-outline-danger" onClick={() => setModalDel(false)}>
-                                                    취소
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-primary ltr:ml-4 rtl:mr-4"
-                                                    onClick={() => {
-                                                        handleDelete(deleteId);
-                                                    }}
-                                                >
-                                                    확인
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </Dialog.Panel>
-                                </Transition.Child>
-                            </div>
-                        </div>
-                    </Dialog>
-                </Transition>
+
+                <CheckModal isOpen={modalDel} onClose={() => setModalDel(false)} onConfirm={() => handleDelete(deleteId)} type="delete" />
+                <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteRow} type="delete" />
             </>
         </div>
     );
