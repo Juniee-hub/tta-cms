@@ -611,7 +611,7 @@ const PermissionsManagerListTable = () => {
                                                     </div>
                                                     <div className="mt-4 flex justify-end gap-2">
                                                         <ListFormButton type="button" onClick={() => setModalOpen(false)} />
-                                                        {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" onClick={() => console.log('Button Clicked')} />}
+                                                        {editmode ? <UpdateFormButton type="submit" onClick={handleUpdateAuth} /> : <CreateFormButton type="submit" onClick={handleCreateAuth} />}
                                                     </div>
                                                 </form>
                                             </div>
@@ -622,8 +622,8 @@ const PermissionsManagerListTable = () => {
                         </div>
                     </Dialog>
                 </Transition>
-                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateAuth} type="create" />
-                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateAuth} type="update" />
+                {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateAuth} type="create" /> */}
+                {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateAuth} type="update" /> */}
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteAuth} type="delete" />
             </>
         </div>

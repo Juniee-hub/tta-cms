@@ -121,8 +121,9 @@ const IPblockManagerListTable = () => {
 
     const handleUpdateClick = async () => {
         try {
-            const isValid = validateForm(UpdateIpSchema, formData);
+            const isValid = validateForm(UpdateIpSchema, {ipId: idIPs, ...formData});
             if (!isValid) return;
+            
             const response = await postUpdateIpInfo({
                 ipId: idIPs,
                 name: formData.name,

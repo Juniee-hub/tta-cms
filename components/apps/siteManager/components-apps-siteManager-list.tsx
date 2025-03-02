@@ -304,28 +304,26 @@ const SiteManagerListTable = () => {
                                         <ModalTitle title={`${formData.contentTypeName} 사이트 관리`}/>
 
                                         <form onSubmit={onSubmit}>
-                                            <div className="mt-6 rounded border border-gray-300 bg-white p-4">
-                                                {formData.contentType > 0 && (
-                                                    <div className="">
-                                                        <FormField.Input label="사이트ID" name="contentType" value={formData.contentType} readOnly count={false} />
-                                                        <FormField.Input label="사이트명" name="contentTypeName" value={formData.contentTypeName} readOnly count={false} />
+                                            {formData.contentType > 0 && (
+                                                <div className="">
+                                                    <FormField.Input label="사이트ID" name="contentType" value={formData.contentType} readOnly count={false} />
+                                                    <FormField.Input label="사이트명" name="contentTypeName" value={formData.contentTypeName} readOnly count={false} />
 
-                                                        <FormField.Input label="제작자" name="creator" value={formData.creator} readOnly count={false} />
+                                                    <FormField.Input label="제작자" name="creator" value={formData.creator} readOnly count={false} />
 
-                                                        <FormField.WebEditor
-                                                            label="내용"
-                                                            name="content"
-                                                            value={formData.content}
-                                                            readOnly
-                                                            site="portal"
-                                                            editorConfig={{
-                                                                id: 'content',
-                                                                initData: formData.content,
-                                                            }}
-                                                        />
-                                                    </div>
-                                                )}
-                                            </div>
+                                                    <FormField.WebEditor
+                                                        label="내용"
+                                                        name="content"
+                                                        value={formData.content}
+                                                        readOnly
+                                                        site="portal"
+                                                        editorConfig={{
+                                                            id: 'content',
+                                                            initData: formData.content,
+                                                        }}
+                                                    />
+                                                </div>
+                                            )}
                                         </form>
                                         <div className="flex flex-wrap justify-end gap-2">
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
@@ -338,7 +336,7 @@ const SiteManagerListTable = () => {
                                                     }}
                                                 />
                                                 <PreviewButton text="미리보기" onClick={onOpenPreviewContentVersion} />
-                                                <UpdateFormButton type="submit" />
+                                                <UpdateFormButton type="submit" onClick={handleUpdateContent} />
                                             </div>
                                         </div>
 
@@ -504,7 +502,7 @@ const SiteManagerListTable = () => {
                     </Dialog>
                 </Transition>
 
-                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateContent} type="update" />
+                {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateContent} type="update" /> */}
             </div>
         </>
     );

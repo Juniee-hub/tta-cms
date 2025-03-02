@@ -793,8 +793,8 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                     </Dialog>
                 </Transition>
 
-                {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateDetail} type="create" />
-                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditRoadmapsDetail} type="update" /> */}
+                {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateDetail} type="create" /> */}
+                {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditRoadmapsDetail} type="update" /> */}
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteRoadmapsDetail} type="delete" />
             </div>
         </>

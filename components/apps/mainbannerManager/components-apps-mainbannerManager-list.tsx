@@ -659,7 +659,7 @@ const MainBannerListTable = () => {
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <ListFormButton type="button" onClick={handleCloseModal} />
-                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                                {editmode ? <UpdateFormButton type="submit" onClick={handleEditBanner}/> : <CreateFormButton type="submit" onClick={handleCreate}/>}
                                             </div>
                                         </form>
                                     </div>
@@ -671,10 +671,10 @@ const MainBannerListTable = () => {
             </Transition>
 
             {/* 등록 확인 모달 */}
-            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
+            {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" /> */}
 
             {/* 수정 확인 모달 */}
-            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditBanner} type="update" />
+            {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditBanner} type="update" /> */}
 
             {/* 삭제 확인 모달 */}
             <CheckModal

@@ -540,7 +540,7 @@ const PopUpsListTable = () => {
 
                                             <div className="mt-8 flex flex-row items-center justify-end gap-2">
                                                 <ListFormButton type="button" onClick={handleCloseModal} />
-                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                                {editmode ? <UpdateFormButton type="submit" onClick={() => handleEdit(page)}/> : <CreateFormButton type="submit" onClick={() => handleCreate(page)}/>}
                                             </div>
                                         </form>
                                     </div>
@@ -552,10 +552,10 @@ const PopUpsListTable = () => {
             </Transition>
 
             {/* 등록 확인 모달 */}
-            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={() => handleCreate(page)} type="create" />
+            {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={() => handleCreate(page)} type="create" /> */}
 
             {/* 수정 확인 모달 */}
-            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => handleEdit(page)} type="update" />
+            {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => handleEdit(page)} type="update" /> */}
 
             {/* 삭제 확인 모달 */}
             <CheckModal

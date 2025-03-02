@@ -22,6 +22,8 @@ import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-ti
 import { FormField } from '@/components/common/form/FormField';
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
 import { DeleteFormButton } from '@/components/common/button/form';
+import { DeleteButton, EditButton } from '@/components/common/datatable/button';
+
 
 interface Category {
     accessor: string;
@@ -89,6 +91,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [deletecPubId, setDeletecPubId] = useState<number|null>(null);
 
     const validateForm = (schema, data) => {
         try {
@@ -225,10 +228,11 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     };
 
     const handleDeletePublication = async () => {
+        if (!deletecPubId) return;
         // setEditmode(false);
 
         const requestData: PublicationDeleteRequestDTO = {
-            publicationId: params.publicationId,
+            publicationId: deletecPubId,
         };
 
         try {
@@ -237,10 +241,12 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             toast({
                 title: 'Delete Success',
             });
+
+            setIsDeleteModalOpen(false);
+            setDeletecPubId(null);
         } catch (error) {
             console.error('Error deleting publication:', error);
         }
-        handleCloseModal();
     };
 
     const handlePublicationDetail = async (record: Publication) => {
@@ -338,20 +344,20 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'category',
             title: '구분',
-            width: 75,
+            width: 100,
             textAlign: 'center',
             hidden: category_list.length === 0,
         },
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
-            width: 250,
+            // width: 250,
             textAlign: 'left',
             render: (record: Publication) => (
                 <button
@@ -367,28 +373,42 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
         {
             accessor: 'publishedDate',
             title: '발행일',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (row) => row.publishedDate?.split('T')[0].split(' ')[0],
         },
         {
             accessor: 'writer',
             title: '저자',
-            width: 75,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'summary',
             title: '첨부파일',
-            width: 75,
+            width: 100,
             render: () => <IconPdf className="!mx-auto" />,
             textAlign: 'center',
         },
         {
             accessor: 'downloadCount',
-            title: 'PDF 다운로드 수',
+            title: '다운로드 수',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'edit',
+            title: '관리',
             width: 100,
             textAlign: 'center',
+            render: (record: Publication) => (
+                <div className="flex justify-center gap-2">
+                    <DeleteButton text="삭제" onClick={() => {
+                        setDeletecPubId(record.publicationId);
+                        setIsDeleteModalOpen(true);
+                    }} />
+                </div>
+            ),
         },
     ] as DataTableColumn<Publication>[];
 
@@ -524,12 +544,12 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 <ListFormButton onClick={onCloseModalPublication} />
                                                 {editmode ? (
                                                     <div className="flex items-center gap-2">
-                                                        <DeleteFormButton onClick={handleDeleteConfirm} />
-                                                        <UpdateFormButton onClick={openEditValidModel} />
+                                                        {/* <DeleteFormButton onClick={handleDeleteConfirm} /> */}
+                                                        <UpdateFormButton onClick={handleUpdatePublication} />
                                                     </div>
                                                 ) : (
                                                     <div className="flex items-center gap-2">
-                                                        <CreateFormButton onClick={openCreateValidModel} />
+                                                        <CreateFormButton onClick={handleCreatePublication} />
                                                     </div>
                                                 )}
                                             </div>
@@ -543,10 +563,10 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             </Transition>
 
             {/* 등록 확인 모달 */}
-            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreatePublication} type="create" />
+            {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreatePublication} type="create" /> */}
 
             {/* 수정 확인 모달 */}
-            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdatePublication} type="update" />
+            {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdatePublication} type="update" /> */}
 
             {/* 삭제 확인 모달 */}
             <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeletePublication} type="delete" />

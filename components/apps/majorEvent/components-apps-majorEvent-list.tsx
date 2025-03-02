@@ -419,7 +419,7 @@ const MajorEventListTable = () => {
                                             </div>
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <ListFormButton text="목록" onClick={() => setSiteDisplayFlagModal(false)} />
-                                                <UpdateFormButton text="수정" onClick={() => setIsUpdateSiteModalOpen(true)} />
+                                                <UpdateFormButton text="수정" onClick={handleUpdateFlag} />
                                             </div>
                                         </div>
                                     )}
@@ -551,7 +551,7 @@ const MajorEventListTable = () => {
                                                 setSiteListModal(true);
                                             }}
                                         />
-                                        <UpdateFormButton text="수정" onClick={() => setIsUpdateScheduleModalOpen(true)} />
+                                        <UpdateFormButton text="수정" onClick={updateStdSchedule} />
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
@@ -561,10 +561,10 @@ const MajorEventListTable = () => {
             </Transition>
 
             {/* 수정 확인 모달 (사이트 출력 여부) */}
-            <CheckModal isOpen={isUpdateSiteModalOpen} onClose={() => setIsUpdateSiteModalOpen(false)} onConfirm={handleUpdateFlag} type="update" />
+            {/* <CheckModal isOpen={isUpdateSiteModalOpen} onClose={() => setIsUpdateSiteModalOpen(false)} onConfirm={handleUpdateFlag} type="update" /> */}
 
             {/* 수정 확인 모달 (사이트 내 행사 출력 여부) */}
-            <CheckModal isOpen={isUpdateScheduleModalOpen} onClose={() => setIsUpdateScheduleModalOpen(false)} onConfirm={updateStdSchedule} type="update" />
+            {/* <CheckModal isOpen={isUpdateScheduleModalOpen} onClose={() => setIsUpdateScheduleModalOpen(false)} onConfirm={updateStdSchedule} type="update" /> */}
         </div>
     );
 };
