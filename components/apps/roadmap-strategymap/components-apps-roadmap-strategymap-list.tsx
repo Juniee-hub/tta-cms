@@ -4,11 +4,8 @@ import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } 
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
-import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
-import { TextFilter } from '@/components/common/search/text-filter';
-import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
 import { CreateCmsRoadmapSchema, CreateCmsRoadmapType, UpdateCmsRoadmapSchema, UpdateCmsRoadmapType } from '@/types/apps/roadmap-strategymap/schema';
@@ -16,16 +13,15 @@ import { CodeIdResponse, Roadmap, Roadmaps } from '@/types/icts/types';
 import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import 'flatpickr/dist/flatpickr.css';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
-import { DataTable, DataTableColumn } from 'mantine-datatable';
-import { EditButton } from '@/components/common/datatable/button';
+import { DataTableColumn } from 'mantine-datatable';
+import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
 import Image from 'next/image';
 import { ChangeEvent, Fragment, useEffect, useRef, useState } from 'react';
-import Flatpickr from 'react-flatpickr';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import DataTableWrapper from '@/components/common/datatable/data-table';
-import DatePicker from '@/components/common/datepicker/date-picker';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+
 
 interface RoadmapRequestDTO {
     masterId?: number; // Optional for create, required for update
@@ -400,7 +396,7 @@ const RoadmapStrategyMapList = () => {
         {
             accessor: 'fileApi',
             title: '이미지',
-            width: 120,
+            width: 150,
             textAlign: 'center',
             render: ({ fileApi, title }: Roadmaps) => {
                 const base64Image = useBase64Image(fileApi); // custom hook?
@@ -419,39 +415,38 @@ const RoadmapStrategyMapList = () => {
         {
             accessor: 'version',
             title: '버전',
-            width: 120,
+            width: 100,
             textAlign: 'center',
             render: ({ version }) => `${version}`,
         },
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
-            width: 400,
+            // width: 400,
             textAlign: 'left',
             render: (row) => (
-                <div className="cursor-pointer whitespace-normal break-words font-bold text-primary hover:text-blue-700" onClick={() => handleRowClick(row)}>
-                    {row.title}
-                </div>
+                    <UnderlineButton onClick={() => handleRowClick(row)} text={row.title}
+                />
             ),
         },
         {
             accessor: 'publishedDate',
             title: '발행일',
-            width: 120,
+            width: 150,
             textAlign: 'center',
             render: ({ publishedDate }) => new Date(publishedDate).toISOString().split('T')[0], // 'YYYY-MM-DD' 형식으로 변환
         },
         {
             accessor: 'activeFlag',
             title: '발행여부',
-            width: 120,
+            width: 100,
             textAlign: 'center',
             render: (row: Roadmaps) => <div className="text-center">{row.activeFlag === 'Y' ? '발행' : '미발행'}</div>,
         },
         {
             accessor: 'edit',
-            title: '수정',
-            width: 120,
+            title: '관리',
+            width: 100,
             textAlign: 'center',
             render: (record: Roadmaps) => (
                 // <button
@@ -517,12 +512,10 @@ const RoadmapStrategyMapList = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
-                                            <button type="button" onClick={closeModal} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                                <IconX />
-                                            </button>
-                                        </div>
-                                        <div className="mb-6 text-heading-md font-bold">{isEdit ? '로드맵/전략맵 상위 수정' : '활용맵 상위 등록'}</div>
+                                        <ModalTitle title={isEdit ? '로드맵/전략맵 상위 수정' : '활용맵 상위 등록'} />
+                                        
+                                        <ModalCloseButton handleCloseModal={closeModal} />
+                                        
                                         <div className="">
                                             <form onSubmit={onSubmit}>
                                                 <FormField.Input 
@@ -531,61 +524,53 @@ const RoadmapStrategyMapList = () => {
                                                     value={formData.version} 
                                                     required 
                                                     readOnly 
-                                                    minWidth="min-w-[7rem]"
                                                 />
 
-                                                <div className="mb-4 flex flex-col items-center gap-4 sm:flex-row">
-                                                    <label htmlFor="date" className="shrink-0 sm:min-w-[7.00rem]">
-                                                        발행일
-                                                    </label>
-                                                    <DatePicker
-                                                        value={formData.publishedDate ? new Date(formData.publishedDate) : new Date()}
-                                                        onChange={(date) => {
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                publishedDate: date.toISOString(),
-                                                            }));
-                                                        }}
-                                                    />
-                                                </div>
+                                                <FormField.DatePicker
+                                                    label="발행일"
+                                                    value={formData.publishedDate ? formData.publishedDate.split('T')[0] : ''}
+                                                    onChange={(date) => {
+                                                        setFormData((prev) => ({
+                                                            ...prev,
+                                                            publishedDate: date.split('T')[0],
+                                                        }));
+                                                    }}
+                                                />
 
-                                                <div className="mb-4 flex flex-col items-start gap-4 sm:flex-row sm:items-start">
-                                                    <label htmlFor="image" className="shrink-0 pt-2 text-center sm:w-24 sm:text-left sm:min-w-[7.00rem]">
+                                                <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                                                    <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2">
                                                         대표이미지
                                                         <span className="ml-1 text-red-500">*</span>
                                                     </label>
-                                                    <div className="flex grow flex-col gap-2">
-                                                        {/* 파일 선택 영역 */}
-                                                        <div className="gap flex">
-                                                            <div className="flex grow">
-                                                                <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
-                                                                <input
-                                                                    {...register('file')}
-                                                                    ref={(e) => {
-                                                                        register('file').ref(e);
-                                                                        fileInputRef.current = e;
-                                                                    }}
-                                                                    type="file"
-                                                                    className="hidden"
-                                                                    onChange={handleFileChange}
-                                                                    accept="image/*"
-                                                                />
-                                                                <input
-                                                                    type="text"
-                                                                    placeholder="현재 등록된 파일이 없습니다."
-                                                                    value={file ? file.name : formData?.imageName || '선택된 파일이 없습니다.'}
-                                                                    readOnly
-                                                                    className={`form-input rounded-none ${errors.file ? 'border-red-500' : ''}`}
-                                                                />
-                                                            </div>
+                                                    <div className='flex-col grow'>
+                                                        <div className="flex grow gap-2">
+                                                            <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
+                                                            <input
+                                                                {...register('file')}
+                                                                ref={(e) => {
+                                                                    register('file').ref(e);
+                                                                    fileInputRef.current = e;
+                                                                }}
+                                                                type="file"
+                                                                className="hidden"
+                                                                onChange={handleFileChange}
+                                                                accept="image/*"
+                                                            />
+                                                            <input
+                                                                type="text"
+                                                                placeholder="현재 등록된 파일이 없습니다."
+                                                                value={file ? file.name : formData?.imageName || '선택된 파일이 없습니다.'}
+                                                                readOnly
+                                                                className={`form-input rounded-md ${errors.file ? 'border-red-500' : ''}`}
+                                                            />
                                                             {file && (
-                                                                <FileDeleteButton
-                                                                    text="삭제"
-                                                                    onClick={() => {
-                                                                        handleRemoveFile();
-                                                                    }}
-                                                                />
-                                                            )}
+                                                                    <FileDeleteButton
+                                                                        text="삭제"
+                                                                        onClick={() => {
+                                                                            handleRemoveFile();
+                                                                        }}
+                                                                    />
+                                                                )}
                                                         </div>
                                                         {errors.file && <span className="text-sm text-red-500">{errors.file.message}</span>}
                                                     </div>
@@ -609,7 +594,6 @@ const RoadmapStrategyMapList = () => {
                                                     error={errors.mainCodeId?.message}
                                                     placeholder="배너그룹 선택"
                                                     required
-                                                    minWidth="min-w-[7.00rem]"
                                                 />
 
                                                 <FormField.Radio
@@ -626,12 +610,11 @@ const RoadmapStrategyMapList = () => {
                                                     }}
                                                     error={errors.activeFlag?.message}
                                                     required
-                                                    minWidth="min-w-[7.00rem]"
                                                 />
 
                                                 <div className="mt-4 flex justify-end gap-2">
-                                                    {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                                     <ListFormButton type="button" onClick={() => setShowDialog(false)} />
+                                                    {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                                     {isEdit && formData.version && formData.version > new Date().getFullYear() && <DeleteFormButton onClick={() => setIsDeleteModalOpen(true)} />}
                                                 </div>
                                             </form>

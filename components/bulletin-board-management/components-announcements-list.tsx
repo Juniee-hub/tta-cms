@@ -262,7 +262,7 @@ const ComponentsAnnouncementsList = () => {
                 const matchingRow = rowData.find((item) => item.title === row.siteNameEng);
                 if (matchingRow) {
                     return (
-                        <Link href={matchingRow.detail} className="text-blue-500 hover:text-blue-700">
+                        <Link href={matchingRow.detail} className="underline text-blue-500 hover:text-blue-700">
                             {row.siteNameEng}
                         </Link>
                     );
@@ -279,12 +279,12 @@ const ComponentsAnnouncementsList = () => {
         },
         {
             accessor: 'detail',
-            title: '상세',
+            title: '관리',
             // sortable: true,
             textAlign: 'center',
             render: (row: NoticeSiteShow) => (
                 <div className="flex justify-center">
-                    <UpdateFormButton text="상세" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleTitleClick(row.showFlagId)} />
+                    <UpdateFormButton text="수정" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => handleTitleClick(row.showFlagId)} />
                 </div>
             ),
         },

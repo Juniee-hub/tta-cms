@@ -1,12 +1,11 @@
 'use client';
 import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
-import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
 import RegisterButton from '@/components/common/datatable/register-button';
 import { FormField } from '@/components/common/form/FormField';
 import CheckModal from '@/components/common/modal/check-modal';
-import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
-import { TextFilter } from '@/components/common/search/text-filter';
 import IconPdf from '@/components/icon/icon-pdf';
 import IconX from '@/components/icon/icon-x';
 import { useApiPortals } from '@/services/icts';
@@ -21,6 +20,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { DataTableColumn } from 'mantine-datatable';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 
 // Types
 interface RoadmapsDetailsDTO {
@@ -106,6 +106,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
     // API Hooks
     const { getDetailsRoadmaps, getDetailRoadmap, getRoadmapCodedId, postCreateRoadmapsDetails, postUpdateRoadmapsDetails, postDeleteRoadmapsDetails, RoadmpaPDFViewer, RoadmpaPDFDownload } =
         useApiPortals();
@@ -338,27 +339,30 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             await postDeleteRoadmapsDetails({ detailId: detailIdDel });
             setIsDeleteModalOpen(false);
             setShowDialogDetail(false);
+            fetchDetailRoadmaps(pageDetail);
         } catch (error) {
             console.error('Error deleting detail:', error);
-            setShowDialogDetail(false);
+            // setShowDialogDetail(false);
         }
-        fetchDetailRoadmaps(pageDetail);
     };
 
     const handleCreateDetail = async () => {
         const reqDTO: RoadmapDetailsCreateDTORequest = formDataDetails;
         try {
             if (file) {
+                console.log('reqDTO', reqDTO);
                 const response = await postCreateRoadmapsDetails(file, reqDTO);
+
+                await fetchDetailRoadmaps(pageDetail);
+                setShowDialogDetail(false);
+                setIsCreateModalOpen(false);
             } else {
                 console.error('File is not defined');
             }
-            await fetchDetailRoadmaps(pageDetail);
-            setShowDialogDetail(false);
-            setIsCreateModalOpen(false);
+            
         } catch (error) {
             console.error('Error creating detail:', error);
-            setShowDialogDetail(false);
+            // setShowDialogDetail(false);
         }
     };
 
@@ -374,15 +378,16 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         try {
             if (file) {
                 const response = await postUpdateRoadmapsDetails(file, reqDTO);
+
+                setShowDialogDetail(false);
+                fetchDetailRoadmaps(pageDetail);
+                setIsUpdateModalOpen(false);
             } else {
                 console.error('File is not defined');
             }
-            setShowDialogDetail(false);
-            fetchDetailRoadmaps(pageDetail);
-            setIsUpdateModalOpen(false);
         } catch (error) {
             console.error('Error updating detail:', error);
-            setShowDialogDetail(false);
+            // setShowDialogDetail(false);
         }
     };
 
@@ -456,57 +461,54 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
     const columns = [
         {
             accessor: 'rowNum',
-            title: 'NO',
-            width: 120,
+            title: '순번',
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'version',
             title: '버전',
-            width: 120,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
-            width: 400,
+            // width: 400,
+            textAlign: 'left',
             render: (row: RoadmapsDetails) => (
-                <div
-                    className="cursor-pointer whitespace-normal break-words text-primary hover:text-blue-600"
+                <UnderlineButton
                     onClick={() => {
                         handleEditClickDetail(row);
-                        setDetailIdDel(row.detailId);
-                    }}
-                >
-                    {row.title}
-                </div>
-            ),
-            textAlign: 'left',
+                    }} 
+                text={row.title}
+            />
+        ),
         },
         {
             accessor: 'publishedDate',
             title: '발행일',
-            width: 120,
+            width: 150,
             textAlign: 'center',
             render: ({ publishedDate }) => new Date(publishedDate).toISOString().slice(0, 7), // 'YYYY-MM' 형식
         },
         {
             accessor: 'writer',
             title: '저자',
-            width: 120,
+            width: 150,
             textAlign: 'center',
         },
         {
             accessor: 'downloadCount',
             title: '다운수',
-            width: 120,
+            width: 100,
             textAlign: 'center',
             render: ({ downloadCount }) => (downloadCount || 0).toLocaleString(),
         },
         {
-            accessor: 'detailId',
+            accessor: 'pdfViewer',
             title: 'PDF보기',
-            width: 120,
+            width: 100,
             render: ({ detailId }) => (
                 <div className="flex justify-center">
                     <button onClick={() => handlePDFView(detailId)}>
@@ -517,12 +519,35 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             textAlign: 'center',
         },
         {
-            accessor: 'detailId',
+            accessor: 'pdfDownload',
             title: '파일',
-            width: 120,
+            width: 100,
             render: ({ detailId }) => (
                 <div className="flex cursor-pointer justify-center" onClick={() => handleDownloadClick(detailId)}>
                     <IconPdf />
+                </div>
+            ),
+            textAlign: 'center',
+        },
+        {
+            accessor: 'action',
+            title: '관리',
+            width: 150,
+            render: (row: RoadmapsDetails) => (
+                <div className="flex justify-center gap-2">
+                    <DeleteButton
+                        onClick={() => {
+                            setDetailIdDel(row.detailId);
+                            setIsDeleteModalOpen(true);
+                        }}
+                        text='삭제'
+                    />
+                    <EditButton
+                        onClick={() => {
+                            handleEditClickDetail(row);
+                            }} 
+                        text='수정'
+                    />
                 </div>
             ),
             textAlign: 'center',
@@ -640,21 +665,15 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setShowDialogDetail(false);
-                                                    setFormDataDetails(defaultFormDataDetails);
-                                                    setFile(null);
-                                                }}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
-                                            >
-                                                <IconX />
-                                            </button>
-                                        </div>
-                                        <div className="mb-6 text-heading-md font-bold">{isEditDetail ? '로드맵/전략맵 하위 컨텐츠 상세' : '로드맵/전략맵 하위 컨텐츠 등록'}</div>
-                                        <div className="p-5 sm:p-8">
+                                        <ModalTitle title={isEditDetail ? '로드맵/전략맵 하위 컨텐츠 상세' : '로드맵/전략맵 하위 컨텐츠 등록'} />
+                                        
+                                        <ModalCloseButton handleCloseModal={() => {
+                                            setShowDialogDetail(false);
+                                            setFormDataDetails(defaultFormDataDetails);
+                                            setFile(null);
+                                        }} />
+                                        
+                                        <div className="">
                                             <form onSubmit={onSubmit}>
                                                 <FormField.Input label="버전" id="version" value={isEditDetail ? formDataDetails.version : new Date().getFullYear() + 1} required readOnly />
                                                 <FormField.Input label="발행일" id="publishedDate" value={new Date(formDataDetails.publishedDate).toISOString().split('T')[0]} required readOnly />
@@ -684,7 +703,8 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                     onChange={(value) => {
                                                         setFormDataDetails((prev) => ({
                                                             ...prev,
-                                                            mainCodeId: Number(value),
+                                                            subCodeId: Number(value),
+                                                            subCodeNameKr: subCodeList.find((code) => code.codeId === Number(value))?.codeKrName || '',
                                                         }));
                                                         setValue('subCodeId', Number(value));
                                                     }}
@@ -722,15 +742,15 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                     required
                                                 />
 
-                                                <div className="mb-4 flex flex-col items-start gap-2 gap-4 sm:flex-row sm:items-start">
-                                                    <label htmlFor="image" className="w-full shrink-0 pt-2 text-center sm:w-24 sm:text-left">
-                                                        대표이미지
+                                                <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                                                    <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2">
+                                                        PDF파일
                                                         <span className="ml-1 text-red-500">*</span>
                                                     </label>
                                                     <div className="flex grow flex-col gap-2">
                                                         {/* 파일 선택 영역 */}
-                                                        <div className="gap flex">
-                                                            <div className="flex grow">
+                                                        <div className='flex-col grow'>
+                                                            <div className="flex grow gap-2">
                                                                 <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
                                                                 <input
                                                                     {...register('file')}
@@ -750,27 +770,26 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                                     readOnly
                                                                     className={`form-input rounded-md ${errors.file ? 'border-red-500' : ''}`}
                                                                 />
-                                                            </div>
-                                                            {file && (
-                                                                <FileDeleteButton
+                                                                {file && (
+                                                                    <FileDeleteButton
                                                                     text="삭제"
                                                                     onClick={() => {
                                                                         handleRemoveFile();
                                                                     }}
-                                                                />
-                                                            )}
-                                                        </div>{' '}
-                                                        <div className="items-center justify-between gap-5 text-xs text-red-600 sm:flex md:gap-10">
-                                                            * 첨부파일 용량제한 : 700Mb 이하 &nbsp; &nbsp; * 첨부파일을 다시 올릴 경우, 신규 파일로 대체됩니다
+                                                                    />
+                                                                )}
+                                                            </div>
+                                                            <div className="items-center justify-between gap-5 text-xs text-red-600 sm:flex md:gap-10">
+                                                                * 첨부파일 용량제한 : 700Mb 이하 &nbsp; &nbsp; * 첨부파일을 다시 올릴 경우, 신규 파일로 대체됩니다
+                                                            </div>
+                                                            {errors.file && <span className="text-sm text-red-500">{errors.file.message}</span>}
                                                         </div>
-                                                        {errors.file && <span className="text-sm text-red-500">{errors.file.message}</span>}
                                                     </div>
                                                 </div>
 
                                                 <div className="mt-4 flex justify-end gap-2">
-                                                    {isEditDetail ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                                     <ListFormButton type="button" onClick={() => setShowDialogDetail(false)} text={isEditDetail ? '목록' : '취소'} />
-                                                    <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} />
+                                                    {isEditDetail ? <UpdateFormButton type="submit" onClick={handleEditRoadmapsDetail} /> : <CreateFormButton type="submit" onClick={handleCreateDetail} />}
                                                 </div>
                                             </form>
                                         </div>
@@ -781,8 +800,8 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                     </Dialog>
                 </Transition>
 
-                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateDetail} type="create" />
-                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditRoadmapsDetail} type="update" />
+                {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateDetail} type="create" />
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditRoadmapsDetail} type="update" /> */}
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteRoadmapsDetail} type="delete" />
             </div>
         </>

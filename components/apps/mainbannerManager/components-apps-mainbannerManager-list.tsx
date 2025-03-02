@@ -1,12 +1,11 @@
 'use client';
-import IconPlus from '@/components/icon/icon-plus';
-import IconX from '@/components/icon/icon-x';
+
 import { useToast } from '@/hooks/use-toast';
 import { useApiPortals } from '@/services/portals';
 import { BannerRequestDTO, BannerRequestUpdateDTO } from '@/types/parameters';
 import { Banner } from '@/types/portals/types';
 import { Dialog, Transition } from '@headlessui/react';
-import { DataTable, DataTableColumn } from 'mantine-datatable';
+import { DataTableColumn } from 'mantine-datatable';
 import Image from 'next/image';
 import { ChangeEvent, Fragment, useEffect, useRef, useState } from 'react';
 import 'tippy.js/dist/tippy.css';
@@ -20,8 +19,7 @@ import RegisterButton from '@/components/common/datatable/register-button';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { EditButton, DeleteButton } from '@/components/common/datatable/button';
-import { CreateFormButton, UpdateFormButton, DeleteFormButton, ListFormButton } from '@/components/common/button/form';
-import { FileAttachmentButton, FileChangeButton, FileDeleteButton } from '@/components/common/button/file';
+import { CreateFormButton, UpdateFormButton, ListFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
