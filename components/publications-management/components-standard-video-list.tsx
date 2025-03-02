@@ -299,13 +299,13 @@ const ComponentsStandardVideoList = () => {
         {
             accessor: 'videoType',
             title: '분류',
-            width: 200,
+            // width: 200,
             textAlign: 'center',
         },
         {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
-            width: 250,
+            // width: 250,
             textAlign: 'left',
             render: (video: Video) => (
                 <div className="justify-left flex">
@@ -316,7 +316,7 @@ const ComponentsStandardVideoList = () => {
         {
             accessor: 'activeFlag',
             title: '활성화 여부',
-            width: 100,
+            width: 150,
             textAlign: 'center',
         },
         {
