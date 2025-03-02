@@ -259,7 +259,7 @@ const MajorEventListTable = () => {
     const site_columns = [
         {
             accessor: 'index',
-            title: '순번',
+            title: '번호',
             width: 100,
             textAlign: 'center',
             render: (_: StdScheduleSite, index: number) => <span>{index + 1}</span>,
@@ -305,7 +305,7 @@ const MajorEventListTable = () => {
     const schedule_columns = [
         {
             accessor: 'rowNum',
-            title: '순번',
+            title: '번호',
             width: 100,
             textAlign: 'center',
         },

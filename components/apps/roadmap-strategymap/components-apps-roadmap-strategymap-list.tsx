@@ -305,7 +305,7 @@ const RoadmapStrategyMapList = () => {
 
     const handleCreate = async () => {
         const { masterId, fileDeleteFlag, ...createDTO } = formData; // Omit update-specific fields
-        console.log(createDTO);
+
         try {
             if (file) {
                 const response = await postCreateRoadmaps(file, createDTO);
@@ -509,9 +509,9 @@ const RoadmapStrategyMapList = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <ModalTitle title={isEdit ? '로드맵/전략맵 상위 수정' : '로드맵/전략맵 상위 등록'} />
-                                        
                                         <ModalCloseButton handleCloseModal={closeModal} />
+                                        
+                                        <ModalTitle title={isEdit ? '로드맵/전략맵 상위 수정' : '로드맵/전략맵 상위 등록'} />
                                         
                                         <div className="">
                                             <form onSubmit={onSubmit}>

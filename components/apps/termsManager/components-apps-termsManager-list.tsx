@@ -253,7 +253,7 @@ const TermsManagerListTable = () => {
     const columns = [
         {
             accessor: 'rowNum',
-            title: '순번',
+            title: '번호',
             width: 100,
             textAlign: 'center',
         },

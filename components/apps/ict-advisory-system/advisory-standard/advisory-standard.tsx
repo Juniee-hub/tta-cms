@@ -126,7 +126,7 @@ const AdvisoryStandard = () => {
                         columns={[
                             {
                                 accessor: 'rowNum',
-                                title: '순번',
+                                title: '번호',
                                 textAlign: 'center',
                             },
                             {

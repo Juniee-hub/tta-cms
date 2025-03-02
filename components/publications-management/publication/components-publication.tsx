@@ -337,7 +337,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     const columns = [
         {
             accessor: 'rowNum',
-            title: '순번',
+            title: '번호',
             width: 75,
             textAlign: 'center',
         },

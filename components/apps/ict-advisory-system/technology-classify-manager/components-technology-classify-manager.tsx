@@ -882,7 +882,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                                         columns={[
                                                                             {
                                                                                 accessor: 'rowNum',
-                                                                                title: '순번',
+                                                                                title: '번호',
                                                                                 width: 50,
                                                                                 textAlign: 'center',
                                                                             },
@@ -1027,7 +1027,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                         columns={[
                                                             {
                                                                 accessor: 'displayOrder',
-                                                                title: '순번',
+                                                                title: '번호',
                                                                 sortable: false,
                                                                 textAlign: 'center',
                                                             },
@@ -1151,7 +1151,7 @@ const TechnologyClassifyManagerListTable = () => {
                                                         columns={[
                                                             {
                                                                 accessor: 'displayOrder',
-                                                                title: '순번',
+                                                                title: '번호',
                                                                 sortable: false,
                                                                 textAlign: 'center',
                                                             },

@@ -393,7 +393,7 @@ const ComponentsDataRoomList = () => {
     const columns=[
         {
             accessor: 'rowNum',
-            title: '순번',
+            title: '번호',
             sortable: false,
             width: 100,
             textAlign: 'center',

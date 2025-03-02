@@ -297,7 +297,7 @@ const CodeManagerListTable = () => {
     const sub_columns = [
         {
             accessor: 'id',
-            title: '순번',
+            title: '번호',
             width: 100,
             textAlign: 'center',
             hidden: hideCols.includes('id'),

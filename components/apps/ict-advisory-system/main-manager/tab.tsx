@@ -201,7 +201,7 @@ const MainManagerTab = ({ type }: MainManagerTabProps) => {
     const columns = [
         {
             accessor: 'rowNum',
-            title: '순번',
+            title: '번호',
             width: 50,
             textAlign: 'center',
         },

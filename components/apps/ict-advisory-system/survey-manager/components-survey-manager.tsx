@@ -539,7 +539,7 @@ const ServeyManagerListTable = () => {
                                                         columns={[
                                                             {
                                                                 accessor: 'displayOrder',
-                                                                title: '순번',
+                                                                title: '번호',
                                                                 sortable: false,
                                                                 textAlign: 'center',
                                                             },

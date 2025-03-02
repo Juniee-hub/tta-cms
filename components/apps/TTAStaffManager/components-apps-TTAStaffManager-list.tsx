@@ -308,7 +308,7 @@ const TTAStaffManagerListTable = () => {
     const columns = [
         {
             accessor: 'rowNum',
-            title: '순번',
+            title: '번호',
             width: 100,
             // hidden: hideCols.includes('number'),
             textAlign: 'center',
@@ -401,7 +401,7 @@ const TTAStaffManagerListTable = () => {
         },
         {
             accessor: 'rowNum',
-            title: '순번',
+            title: '번호',
             width: 100,
             // hidden: hideCols.includes('turn'),
             textAlign: 'center',

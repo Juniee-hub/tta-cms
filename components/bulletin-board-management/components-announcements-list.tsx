@@ -248,7 +248,7 @@ const ComponentsAnnouncementsList = () => {
     const columns = [
         {
             accessor: 'showFlagId',
-            title: '순번',
+            title: '번호',
             // sortable: true,
             // hidden: hideCols.includes('turn'),
             textAlign: 'center',

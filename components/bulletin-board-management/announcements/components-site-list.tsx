@@ -394,7 +394,7 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     const columns = [
         {
             accessor: 'rowNum',
-            title: '순번',
+            title: '번호',
             width: 100,
             sortable: false,
             textAlign: 'center',
