@@ -28,6 +28,7 @@ export const selectStyles = {
         ...provided,
         border: '1px solid #888EA8', // Custom border color (e.g., Tailwind's indigo-600)
         borderRadius: '6px',
+        zIndex: 9999
     }),
     placeholder: (defaultStyles) => {
         return {

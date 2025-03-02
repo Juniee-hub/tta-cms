@@ -142,6 +142,14 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
         }));
     };
 
+    const handleSetCloseModal = () => {
+        setShowDialogDetail(false);
+        setTimeout(() => {
+            setFormDataDetails(defaultFormDataDetails);
+            setFile(null);
+        }, 200);
+    };
+
     // Functions
     const fetchDetailRoadmaps = async (page: number, searchType = searchtypeDetail, keyword = searchDetail) => {
         setDetailRecords([]);
@@ -476,14 +484,6 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
             title: <div style={{ textAlign: 'center' }}>제목</div>,
             // width: 400,
             textAlign: 'left',
-            render: (row: RoadmapsDetails) => (
-                <UnderlineButton
-                    onClick={() => {
-                        handleEditClickDetail(row);
-                    }} 
-                text={row.title}
-            />
-        ),
         },
         {
             accessor: 'publishedDate',
@@ -635,10 +635,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                     <Dialog
                         as="div"
                         open={showDialogDetail}
-                        onClose={() => {
-                            setShowDialogDetail(false);
-                            resetFormData();
-                        }}
+                        onClose={handleSetCloseModal}
                         className="relative z-50"
                     >
                         <Transition.Child
@@ -667,16 +664,12 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                     <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalTitle title={isEditDetail ? '로드맵/전략맵 하위 컨텐츠 상세' : '로드맵/전략맵 하위 컨텐츠 등록'} />
                                         
-                                        <ModalCloseButton handleCloseModal={() => {
-                                            setShowDialogDetail(false);
-                                            setFormDataDetails(defaultFormDataDetails);
-                                            setFile(null);
-                                        }} />
+                                        <ModalCloseButton handleCloseModal={handleSetCloseModal} />
                                         
                                         <div className="">
                                             <form onSubmit={onSubmit}>
                                                 <FormField.Input label="버전" id="version" value={isEditDetail ? formDataDetails.version : new Date().getFullYear() + 1} required readOnly />
-                                                <FormField.Input label="발행일" id="publishedDate" value={new Date(formDataDetails.publishedDate).toISOString().split('T')[0]} required readOnly />
+                                                <FormField.Input label="발행일" id="publishedDate" value={new Date(formDataDetails.publishedDate).toISOString().split('T')[0]} required readOnly={true} />
 
                                                 <FormField.Input
                                                     label="제목"
@@ -788,7 +781,7 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                                                 </div>
 
                                                 <div className="mt-4 flex justify-end gap-2">
-                                                    <ListFormButton type="button" onClick={() => setShowDialogDetail(false)} text={isEditDetail ? '목록' : '취소'} />
+                                                    <ListFormButton type="button" onClick={handleSetCloseModal} text={isEditDetail ? '목록' : '취소'} />
                                                     {isEditDetail ? <UpdateFormButton type="submit" onClick={handleEditRoadmapsDetail} /> : <CreateFormButton type="submit" onClick={handleCreateDetail} />}
                                                 </div>
                                             </form>

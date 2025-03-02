@@ -436,6 +436,7 @@ export const FormField = {
                         onChange={handleChange}
                         value={options.find((option) => option.value === selectedValue) || null}
                         // isDisabled={true}
+                        menuPosition="fixed"
                     />
                     <ErrorMessage message={error} />
                 </div>

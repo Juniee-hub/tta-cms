@@ -31,6 +31,8 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
+import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
+
 
 interface DetailFormData extends UtilizationmapDetailResponse {
     masterId: number;
@@ -313,45 +315,47 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
     };
 
     const handleCreateDetailsUtilizationmaps = async () => {
-        setFile(null);
+        const reqDTO = {
+            masterId: masterId,
+            title: detailFormData.title,
+            subCodeId: detailFormData.subCodeId,
+            writer: detailFormData.writer,
+            department: detailFormData.department,
+        };
 
         try {
-            await postCreateDetailUtilizationmaps(file, {
-                masterId: masterId,
-                title: detailFormData.title,
-                subCodeId: detailFormData.subCodeId,
-                writer: detailFormData.writer,
-                department: detailFormData.department,
-            });
+            await postCreateDetailUtilizationmaps(file, reqDTO);
 
             await fetchDetails(page);
+            setIsCreateModalOpen(false);
+            setShowDialogDetail(false);
+            setFile(null);
         } catch (error) {
             console.error('Error creating details:', error);
         }
 
-        setIsCreateModalOpen(false);
-        setShowDialogDetail(false);
     };
 
     const handleUpdateDetailsUtilizationmaps = async () => {
-        setFile(null);
+        const reqDTO = {
+            detailId: detailFormData.detailId,
+            title: detailFormData.title,
+            writer: detailFormData.writer,
+            department: detailFormData.department,
+            subCodeId: detailFormData.subCodeId,
+        };
 
         try {
-            await postUpdateDetailUtilizationmaps(file, {
-                detailId: detailFormData.detailId,
-                title: detailFormData.title,
-                subCodeId: detailFormData.subCodeId,
-                writer: detailFormData.writer,
-                department: detailFormData.department,
-            });
-
+            await postUpdateDetailUtilizationmaps(file, reqDTO);
+            
             await fetchDetails(page);
+            setIsUpdateModalOpen(false);
+            setShowDialogDetail(false);
+            setFile(null);
         } catch (error) {
             console.error('Error updating details:', error);
         }
 
-        setIsUpdateModalOpen(false);
-        setShowDialogDetail(false);
     };
 
     const handleDeleteDetailsUtilizationmaps = async () => {
@@ -361,12 +365,12 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         try {
             await deleteDetailsUtilizationmaps({ detailId: detailIdDel });
             await fetchDetails(page);
+            setShowDialogDetail(false);
+            setIsDeleteModalOpen(false);
+            fetchDetails(page);
         } catch (error) {
             console.error('Error deleting details:', error);
         }
-        setShowDialogDetail(false);
-        setIsDeleteModalOpen(false);
-        fetchDetails(page);
     };
 
     const handleDownloadClick = async (detailId: number) => {
@@ -414,6 +418,14 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         } catch (error) {
             console.error('PDF 보기 오류:', error);
         }
+    };
+
+    const handleCloseModal = () => {
+        setShowDialogDetail(false);
+        setTimeout(() => {
+            handleResetForm();
+            setFile(null);
+        }, 200);
     };
 
     const handleResetForm = () => {
@@ -486,18 +498,6 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
             accessor: 'title',
             title: <div style={{ textAlign: 'center' }}>제목</div>,
             textAlign: 'left',
-            // width: 400,
-            render: (row: any) => (
-                <div
-                    className="cursor-pointer whitespace-normal break-words text-primary hover:text-blue-600"
-                    onClick={() => {
-                        openEditDialogDetail(row);
-                        setDetailIdDel(row.detailId);
-                    }}
-                >
-                    {row.title}
-                </div>
-            ),
         },
         {
             accessor: 'publishedDate',
@@ -509,21 +509,21 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         {
             accessor: 'writer',
             title: '저자',
-            // width: 120,
+            width: 150,
             textAlign: 'center',
             render: ({ writer }) => <div className="text-center">{writer}</div>,
         },
         {
             accessor: 'downloadCount',
             title: '다운수',
-            width: 150,
+            width: 100,
             textAlign: 'center',
             render: ({ downloadCount }) => <div className="text-center">{downloadCount}</div>,
         },
         {
             accessor: 'pdf',
             title: 'PDF보기',
-            width: 150,
+            width: 100,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex justify-center">
@@ -538,7 +538,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
         {
             accessor: 'file',
             title: '파일',
-            width: 150,
+            width: 100,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex cursor-pointer justify-center">
@@ -549,6 +549,29 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                     )}
                 </div>
             ),
+        },
+        {
+            accessor: 'action',
+            title: '관리',
+            width: 150,
+            render: (row: any) => (
+                <div className="flex justify-center gap-2">
+                    <DeleteButton
+                        onClick={() => {
+                            setDetailIdDel(row.detailId);
+                            setIsDeleteModalOpen(true);
+                        }}
+                        text='삭제'
+                    />
+                    <EditButton
+                        onClick={() => {
+                            openEditDialogDetail(row);
+                            }} 
+                        text='수정'
+                    />
+                </div>
+            ),
+            textAlign: 'center',
         },
     ] as DataTableColumn<UtilizationmapsDetails>[];
 
@@ -632,10 +655,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                     <Dialog
                         as="div"
                         open={showDialogDetail}
-                        onClose={() => {
-                            setShowDialogDetail(false);
-                            handleResetForm();
-                        }}
+                        onClose={handleCloseModal}
                         className="relative z-50"
                     >
                         <Transition.Child
@@ -663,22 +683,19 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                 >
                                     <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
 
-                                        <ModalCloseButton handleCloseModal={() =>  {
-                                            setShowDialogDetail(false);
-                                            handleResetForm();
-                                        }} />
+                                        <ModalCloseButton handleCloseModal={handleCloseModal} />
 
                                         <ModalTitle title={isEditDetail ? '활용맵 하위 컨텐츠 상세' : '활용맵 하위 컨텐츠 등록'} />
 
-                                        <div className="p-5 sm:p-8">
+                                        <div className="">
                                             <form onSubmit={onSubmit}>
-                                                <FormField.Input label="Ver." id="version" value={utilizationmapsData.version} required readOnly />
+                                                <FormField.Input label="Ver." id="version" value={detailFormData.version} required readOnly />
                                                 <FormField.Input
                                                     label="발행일"
                                                     id="publishedDate"
-                                                    value={utilizationmapsData.publishedDate ? utilizationmapsData.publishedDate.split('T')[0] : ''}
+                                                    value={utilizationmapsData.publishedDate ? detailFormData.publishedDate.split('T')[0] : ''}
                                                     required
-                                                    readOnly
+                                                    readOnly={true}
                                                 />
 
                                                 <FormField.Select
@@ -690,9 +707,10 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                                     }))}
                                                     value={detailFormData.subCodeId}
                                                     onChange={(value) => {
-                                                        setUtilizationmapsData((prev) => ({
+                                                        setDetailFormData((prev) => ({
                                                             ...prev,
                                                             subCodeId: Number(value),
+                                                            subCodeNameKr: subCodeList.find((code) => code.codeId === Number(value))?.codeKrName || '',
                                                         }));
                                                         setValue('subCodeId', Number(value));
                                                     }}
@@ -742,15 +760,15 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                                     error={errors.department?.message}
                                                     required
                                                 />
-                                                <div className="mb-4 flex flex-col items-start gap-2 gap-4 sm:flex-row sm:items-start">
-                                                    <label htmlFor="image" className="w-full shrink-0 pt-2 text-center sm:w-24 sm:text-left">
-                                                        대표이미지
+                                                <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                                                    <label htmlFor="image" className="min-w-[6.25rem] shrink-0 md:pt-2">
+                                                        PDF파일
                                                         <span className="ml-1 text-red-500">*</span>
                                                     </label>
                                                     <div className="flex grow flex-col gap-2">
                                                         {/* 파일 선택 영역 */}
-                                                        <div className="gap flex">
-                                                            <div className="flex grow">
+                                                        <div className='flex-col grow'>
+                                                            <div className="flex grow gap-2">
                                                                 <FileAttachmentButton text="파일선택" onClick={handleUploadClick} />
                                                                 <input
                                                                     {...register('file')}
@@ -770,15 +788,15 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                                                     readOnly
                                                                     className={`form-input rounded-md ${errors.file ? 'border-red-500' : ''}`}
                                                                 />
-                                                            </div>
                                                             {file && (
                                                                 <FileDeleteButton
-                                                                    text="삭제"
-                                                                    onClick={() => {
-                                                                        handleRemoveFile();
-                                                                    }}
+                                                                text="삭제"
+                                                                onClick={() => {
+                                                                    handleRemoveFile();
+                                                                }}
                                                                 />
                                                             )}
+                                                            </div>
                                                         </div>
                                                         <div className="items-center justify-between gap-5 text-xs text-red-600 sm:flex md:gap-10">
                                                             * 첨부파일 용량제한 : 700Mb 이하 &nbsp; &nbsp; * 첨부파일을 다시 올릴 경우, 신규 파일로 대체됩니다
@@ -789,14 +807,10 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
 
                                                 <div className="mt-4 flex justify-end gap-2">
                                                     <ListFormButton type="button" 
-                                                        onClick={() =>  {
-                                                            setShowDialogDetail(false);
-                                                            handleResetForm();
-                                                        }}
+                                                        onClick={handleCloseModal}
                                                         text={isEditDetail ? '목록' : '취소'}
                                                     />
-                                                    <DeleteFormButton type="button" onClick={() => setIsDeleteModalOpen(true)} />
-                                                    {isEditDetail ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                                    {isEditDetail ? <UpdateFormButton type="submit" onClick={handleUpdateDetailsUtilizationmaps}/> : <CreateFormButton type="submit" onClick={handleCreateDetailsUtilizationmaps}/>}
                                                 </div>
                                             </form>
                                         </div>
@@ -807,8 +821,8 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                     </Dialog>
                 </Transition>
 
-                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateDetailsUtilizationmaps} type="create" />
-                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateDetailsUtilizationmaps} type="update" />
+                {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateDetailsUtilizationmaps} type="create" />
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateDetailsUtilizationmaps} type="update" /> */}
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteDetailsUtilizationmaps} type="delete" />
             </div>
         </>

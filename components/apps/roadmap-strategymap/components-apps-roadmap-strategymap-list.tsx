@@ -14,7 +14,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import 'flatpickr/dist/flatpickr.css';
 import { DataTableColumn } from 'mantine-datatable';
-import { EditButton, UnderlineButton } from '@/components/common/datatable/button';
+import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
 import Image from 'next/image';
 import { ChangeEvent, Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -262,24 +262,24 @@ const RoadmapStrategyMapList = () => {
     };
 
     const handleEditRoadmaps = async () => {
+        const updateDTO = {
+            ...formData,
+            masterId: formData.masterId || 0,
+            fileDeleteFlag: formData.fileDeleteFlag || 'N',
+        };
         try {
-            const updateDTO = {
-                ...formData,
-                masterId: formData.masterId || 0,
-                fileDeleteFlag: formData.fileDeleteFlag || 'N',
-            };
             if (file) {
                 const response = await postUpdateRoadmaps(file, updateDTO);
+                setIsEdit(false);
+                fetchRoadmaps(page);
+                setShowDialog(false);
+                setIsUpdateModalOpen(false);
             } else {
                 console.error('File is not defined');
             }
-            setIsEdit(false);
-            fetchRoadmaps(page);
-            setShowDialog(false);
-            setIsUpdateModalOpen(false);
         } catch (error) {
             console.error('Error updating banner:', error);
-            setShowDialog(false);
+            // setShowDialog(false);
         }
     };
     const handleRegisterClick = () => {
@@ -305,18 +305,20 @@ const RoadmapStrategyMapList = () => {
 
     const handleCreate = async () => {
         const { masterId, fileDeleteFlag, ...createDTO } = formData; // Omit update-specific fields
+        console.log(createDTO);
         try {
             if (file) {
                 const response = await postCreateRoadmaps(file, createDTO);
+
+                setShowDialog(false);
+                setIsCreateModalOpen(false);
+                await fetchRoadmaps(page);
             } else {
                 console.error('File is not defined');
             }
-            setShowDialog(false);
-            setIsCreateModalOpen(false);
-            await fetchRoadmaps(page);
         } catch (error) {
             console.error('Error creating banner:', error);
-            setShowDialog(false);
+            // setShowDialog(false);
         }
     };
 
@@ -339,7 +341,9 @@ const RoadmapStrategyMapList = () => {
 
     const closeModal = () => {
         setShowDialog(false);
-        resetFormData();
+        setTimeout(() => {
+            resetFormData();
+        }, 200);
     };
 
     const resetFormData = () => {
@@ -425,8 +429,7 @@ const RoadmapStrategyMapList = () => {
             // width: 400,
             textAlign: 'left',
             render: (row) => (
-                    <UnderlineButton onClick={() => handleRowClick(row)} text={row.title}
-                />
+                <UnderlineButton onClick={() => handleRowClick(row)} text={row.title} />
             ),
         },
         {
@@ -446,24 +449,18 @@ const RoadmapStrategyMapList = () => {
         {
             accessor: 'edit',
             title: '관리',
-            width: 100,
+            width: 150,
             textAlign: 'center',
             render: (record: Roadmaps) => (
-                // <button
-                //     type="button"
-                //     className="btn btn-success mx-auto"
-                //     onClick={async () => {
-                //         const roadmapData = await HandleRoadmap(record.masterId);
-                //         handleEditClick(record.masterId, roadmapData);
-                //         setMasterIdDel(record.masterId);
-                //     }}
-                // >
-                //     수정
-                // </button>
-                <EditButton text="수정" onClick={() => {
-                    handleEditClick(record.masterId);
-                    setMasterIdDel(record.masterId);
-                }} />
+                <div className="flex justify-center gap-2">
+                    <DeleteButton text="삭제" onClick={() => {
+                        setMasterIdDel(record.masterId);
+                        setIsDeleteModalOpen(true);
+                    }} />
+                    <EditButton text="수정" onClick={() => {
+                        handleEditClick(record.masterId);
+                    }} />
+                </div>
             ),
         },
     ] as DataTableColumn<Roadmaps>[];
@@ -512,7 +509,7 @@ const RoadmapStrategyMapList = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <ModalTitle title={isEdit ? '로드맵/전략맵 상위 수정' : '활용맵 상위 등록'} />
+                                        <ModalTitle title={isEdit ? '로드맵/전략맵 상위 수정' : '로드맵/전략맵 상위 등록'} />
                                         
                                         <ModalCloseButton handleCloseModal={closeModal} />
                                         
@@ -529,11 +526,14 @@ const RoadmapStrategyMapList = () => {
                                                 <FormField.DatePicker
                                                     label="발행일"
                                                     value={formData.publishedDate ? formData.publishedDate.split('T')[0] : ''}
+                                                    required 
+                                                    readOnly={isEdit}
                                                     onChange={(date) => {
                                                         setFormData((prev) => ({
                                                             ...prev,
-                                                            publishedDate: date.split('T')[0],
+                                                            publishedDate: date,
                                                         }));
+                                                        setValue('publishedDate', date);
                                                     }}
                                                 />
 
@@ -613,9 +613,8 @@ const RoadmapStrategyMapList = () => {
                                                 />
 
                                                 <div className="mt-4 flex justify-end gap-2">
-                                                    <ListFormButton type="button" onClick={() => setShowDialog(false)} />
-                                                    {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
-                                                    {isEdit && formData.version && formData.version > new Date().getFullYear() && <DeleteFormButton onClick={() => setIsDeleteModalOpen(true)} />}
+                                                    <ListFormButton type="button" onClick={closeModal} text={isEdit ? '목록' : '취소'} />
+                                                    {isEdit ? <UpdateFormButton type="submit" onClick={handleEditRoadmaps}/> : <CreateFormButton type="submit" onClick={handleCreate}/>}
                                                 </div>
                                             </form>
                                         </div>
@@ -626,8 +625,8 @@ const RoadmapStrategyMapList = () => {
                     </Dialog>
                 </Transition>
 
-                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
-                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditRoadmaps} type="update" />
+                {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditRoadmaps} type="update" /> */}
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteRoadmaps} type="delete" />
 
                 <style jsx>{`

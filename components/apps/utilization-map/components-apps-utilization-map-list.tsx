@@ -26,7 +26,7 @@ import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
-import { EditButton, DeleteButton } from '@/components/common/datatable/button';
+import { EditButton, DeleteButton, UnderlineButton } from '@/components/common/datatable/button';
 
 
 interface UtilizationmapsRequestDTO {
@@ -306,6 +306,13 @@ const UtilizationMap = () => {
         router.push(`/apps/utilization-map/${row.masterId}-${row.version}`); // 새로운 페이지로 이동
     };
 
+    const handleCloseModal = () => {
+        setShowDialog(false);
+        setTimeout(() => {
+            handleResetForm();
+        }, 200);
+    };
+
     const handleResetForm = () => {
         setIsEdit(false);
         setFormData({ ...defaultData, ...defaultIndiData });
@@ -377,9 +384,7 @@ const UtilizationMap = () => {
             title: <div style={{ textAlign: 'center' }}>제목</div>,
             // width: 400,
             render: (row) => (
-                <div className="cursor-pointer whitespace-normal break-words font-bold text-primary hover:text-blue-700" onClick={() => handleTitleClick(row)}>
-                    {row.title}
-                </div>
+                <UnderlineButton onClick={() => handleTitleClick(row)} text={row.title} />
             ),
             textAlign: 'left',
         },
@@ -404,12 +409,14 @@ const UtilizationMap = () => {
             textAlign: 'center',
             render: (record: Utilizationmaps) => (
                 <div className="flex justify-center gap-2">
+                    <DeleteButton text="삭제" onClick={() => {
+                        setMasterIdDel(record.masterId);
+                        setIsDeleteModalOpen(true);
+                    }} />
                     <EditButton text="수정" onClick={() => {
                             handleEditClick(record.masterId);
-                            setMasterIdDel(record.masterId);
                         }}
                     />
-                    <DeleteButton text="삭제" onClick={() => setIsDeleteModalOpen(true)} />
                 </div>
             ),
         },
@@ -437,10 +444,7 @@ const UtilizationMap = () => {
                     <Dialog
                         as="div"
                         open={showDialog}
-                        onClose={() => {
-                            setShowDialog(false);
-                            handleResetForm();
-                        }}
+                        onClose={handleCloseModal}
                         className="relative z-50"
                     >
                         <Transition.Child
@@ -468,7 +472,7 @@ const UtilizationMap = () => {
                                 >
                                     <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         
-                                        <ModalCloseButton handleCloseModal={() => setShowDialog(false)} />
+                                        <ModalCloseButton handleCloseModal={handleCloseModal} />
 
                                         <ModalTitle title={isEdit ? '활용맵 상위 수정' : '활용맵 상위 등록'} />
 
@@ -476,12 +480,19 @@ const UtilizationMap = () => {
                                             <form onSubmit={onSubmit}>
                                                 <FormField.Input label="버전" id="version" value={formData.version} required readOnly />
 
-                                                {isEdit && (
-                                                    <FormField.Input label="발행일" value={formData.publishedDate.split('T')[0]} required readOnly />
-                                                )}
-                                                {!isEdit && (
-                                                    <FormField.DatePicker label="발행일" value={formData.publishedDate} required readOnly />
-                                                )}
+                                                
+                                                <FormField.DatePicker
+                                                    label="발행일"
+                                                    value={formData.publishedDate ? formData.publishedDate.split('T')[0] : ''} 
+                                                    required 
+                                                    readOnly={isEdit}
+                                                    onChange={(value) => {
+                                                        setFormData((prev) => ({
+                                                            ...prev,
+                                                            publishedDate: value,
+                                                        }));
+                                                        setValue('publishedDate', value);
+                                                }} />
                                                 
                                                 <FormField.Input
                                                     label="제목"
@@ -533,8 +544,8 @@ const UtilizationMap = () => {
                                                 />
 
                                                 <div className="mt-4 flex justify-end gap-2">
-                                                    <ListFormButton type="button" onClick={() => setShowDialog(false)} />                                                    
-                                                    {isEdit ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
+                                                    <ListFormButton type="button" onClick={handleCloseModal} text={isEdit ? '목록' : '취소'} />                                                    
+                                                    {isEdit ? <UpdateFormButton type="submit" onClick={handleEditUtilizationmaps}/> : <CreateFormButton type="submit" onClick={handleCreate}/>}
                                                 </div>
                                             </form>
                                         </div>
@@ -545,8 +556,8 @@ const UtilizationMap = () => {
                     </Dialog>
                 </Transition>
 
-                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
-                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditUtilizationmaps} type="update" />
+                {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditUtilizationmaps} type="update" /> */}
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteUtilizationmaps} type="delete" />
             </div>
         </>
