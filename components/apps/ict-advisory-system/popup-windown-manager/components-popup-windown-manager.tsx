@@ -73,8 +73,6 @@ const PopupWindownManagerListTable = () => {
     const [file, setFile] = useState<File | null>(null);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
-    console.log({ errors });
-
     const validateForm = (schema, data) => {
         try {
             schema.parse(data);
@@ -194,8 +192,6 @@ const PopupWindownManagerListTable = () => {
             deleteFileIds: formData.deleteFileIds,
         };
 
-        console.log(formData.imageInfoList);
-
         const isValid = validateForm(UpdatePopupWindowRequestSchema, {
             ...request,
             files: formData.imageInfoList,
@@ -258,6 +254,7 @@ const PopupWindownManagerListTable = () => {
         setFormData(defaultFormData);
         setFile(null);
         setPreviewImage(null);
+        setErrors({});
     };
 
     // 검색 핸들러 함수 추가
