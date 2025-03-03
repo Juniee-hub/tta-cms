@@ -229,17 +229,21 @@ const AdvisoryCaseManagerListTable = () => {
     const handleCreateClick = () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
-        if (
-            !formData.compName ||
-            !formData.createdDate ||
-            !formData.cnsutYear ||
-            !formData.title ||
-            !formData.content ||
-            !formData.cates.length
-        ) {
-            console.error('Vui lòng điền đầy đủ thông tin.');
+    
+        let missingFields: string[] = [];
+    
+        if (!formData.compName) missingFields.push("회사 이름");
+        if (!formData.createdDate) missingFields.push("생성 날짜");
+        if (!formData.cnsutYear) missingFields.push("컨설팅 연도");
+        if (!formData.title) missingFields.push("제목");
+        if (!formData.content) missingFields.push("내용");
+        if (!formData.cates.length) missingFields.push("카테고리");
+    
+        if (missingFields.length > 0) {
+            console.error(`다음 정보를 입력해 주세요: ${missingFields.join(", ")}.`);
             return;
         }
+
         createCase();
         setModal(false);
         setSelectedCard(0);
@@ -249,17 +253,21 @@ const AdvisoryCaseManagerListTable = () => {
     const handleUpdateClick = () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
-        if (
-            !formData.compName ||
-            !formData.createdDate ||
-            !formData.cnsutYear ||
-            !formData.title ||
-            !formData.content ||
-            !formData.cates.length
-        ) {
-            console.error('Vui lòng điền đầy đủ thông tin.');
+    
+        let missingFields: string[] = [];
+    
+        if (!formData.compName) missingFields.push("회사 이름");
+        if (!formData.createdDate) missingFields.push("생성 날짜");
+        if (!formData.cnsutYear) missingFields.push("컨설팅 연도");
+        if (!formData.title) missingFields.push("제목");
+        if (!formData.content) missingFields.push("내용");
+        if (!formData.cates.length) missingFields.push("카테고리");
+    
+        if (missingFields.length > 0) {
+            console.error(`다음 정보를 입력해 주세요: ${missingFields.join(", ")}.`);
             return;
         }
+        
         updateCase();
         setModal(false);
         setSelectedCard(0);
