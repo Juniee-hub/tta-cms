@@ -234,7 +234,7 @@ const SurveyManager = () => {
             setShowDialog(false);
             setFormData(defaultFormData);
         } catch (error) {
-            console.error('Error delete survey details:', error);
+            console.error('Error update survey details:', error);
         }
     };
 
@@ -415,7 +415,7 @@ const SurveyManager = () => {
                 deletedQuestionIdList: deletedQuestionIdList,
             });
         } catch (error) {
-            console.error('Error delete survey details:', error);
+            console.error('Error update survey details:', error);
         }
 
         setViewer(false);
@@ -549,7 +549,7 @@ const SurveyManager = () => {
                             updatedQuestion.etcYn = 'N';
                             updatedQuestion.satisfactionLv = null;
                         } else if (surveyQuestionOptions.find((opt) => opt.codeId === value)?.codeKrName === '만족도') {
-                            updatedQuestion.options = null;
+                            updatedQuestion.options = [];
                             updatedQuestion.multiYn = 'N';
                             updatedQuestion.etcYn = 'N';
                             updatedQuestion.satisfactionLv = 5;
@@ -684,17 +684,17 @@ const SurveyManager = () => {
         //     ),
         //     textAlign: 'center',
         // },
-        {
-            accessor: 'download',
-            title: '통계 데이터',
-            width: 150,
-            render: () => (
-                <button type="button" className="tta-btn tta-btn--sm tta-btn-secondary mx-auto" onClick={() => setDownload(true)}>
-                    다운로드
-                </button>
-            ),
-            textAlign: 'center',
-        },
+        // {
+        //     accessor: 'download',
+        //     title: '통계 데이터',
+        //     width: 150,
+        //     render: () => (
+        //         <button type="button" className="tta-btn tta-btn--sm tta-btn-secondary mx-auto" onClick={() => setDownload(true)}>
+        //             다운로드
+        //         </button>
+        //     ),
+        //     textAlign: 'center',
+        // },
         {
             accessor: 'edit',
             title: '관리',
@@ -962,7 +962,7 @@ const SurveyManager = () => {
                                                                         <select
                                                                             className="form-select"
                                                                             value={question.satisfactionLv ?? 5}
-                                                                            onChange={(e) => handleQuestionChange(question.questionNum, 'satisfactionLv', e.target.value)}
+                                                                            onChange={(e) => handleQuestionChange(question.questionNum, 'satisfactionLv', Number(e.target.value))}
                                                                             disabled={surveyDetail.updatableFlag === 'N'}
                                                                         >
                                                                             <option value={5}>5</option>
