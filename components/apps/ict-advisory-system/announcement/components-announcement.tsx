@@ -464,10 +464,10 @@ const AnnouncementListTable = () => {
                                                     <label className="w-24 shrink-0 sm:w-28">게시 여부</label>
                                                     <div className="flex items-center gap-4">
                                                         {/* Y 체크박스 */}
-                                                        <label className="flex cursor-pointer items-center gap-2">
+                                                        <label className="flex font-normal items-center gap-2">
                                                             <input
-                                                                type="checkbox"
-                                                                className="form-checkbox h-5 w-5 text-blue-600"
+                                                                type="radio"
+                                                                className="form-radio hover:border-tta-bg/primary"
                                                                 checked={formData.showFlag === 'Y'}
                                                                 onChange={() => setFormData({ ...formData, showFlag: 'Y' })}
                                                             />
@@ -475,10 +475,10 @@ const AnnouncementListTable = () => {
                                                         </label>
 
                                                         {/* N 체크박스 */}
-                                                        <label className="flex cursor-pointer items-center gap-2">
+                                                        <label className="flex font-normal items-center gap-2">
                                                             <input
-                                                                type="checkbox"
-                                                                className="form-checkbox h-5 w-5 text-blue-600"
+                                                                type="radio"
+                                                                className="form-radio hover:border-tta-bg/primary"
                                                                 checked={formData.showFlag === 'N'}
                                                                 onChange={() => setFormData({ ...formData, showFlag: 'N' })}
                                                             />
@@ -520,7 +520,7 @@ const AnnouncementListTable = () => {
                                                                     />
                                                                     <button
                                                                         type="button"
-                                                                        className="tta-btn tta-btn--md tta-btn-delete w-[15%]" // 버튼 너비 제한
+                                                                        className="tta-btn tta-btn--md tta-btn-delete w-" // 버튼 너비 제한
                                                                         onClick={() => {
                                                                             setFormData((prev) => ({
                                                                                 ...prev,
@@ -691,10 +691,10 @@ const AnnouncementListTable = () => {
                                                     <label className="w-24 shrink-0 sm:w-32">게시 여부</label>
                                                     <div className="flex items-center gap-4">
                                                         {/* Y 체크박스 */}
-                                                        <label className="flex cursor-pointer items-center gap-2">
+                                                        <label className="flex font-normal items-center gap-2">
                                                             <input
-                                                                type="checkbox"
-                                                                className="form-checkbox"
+                                                                type="radio"
+                                                                className="form-radio hover:border-tta-bg/primary"
                                                                 checked={formData.showFlag === 'Y'}
                                                                 onChange={() => setFormData({ ...formData, showFlag: 'Y' })}
                                                             />
@@ -702,10 +702,10 @@ const AnnouncementListTable = () => {
                                                         </label>
 
                                                         {/* N 체크박스 */}
-                                                        <label className="flex cursor-pointer items-center gap-2">
+                                                        <label className="flex font-normal items-center gap-2">
                                                             <input
-                                                                type="checkbox"
-                                                                className="form-checkbox"
+                                                                type="radio"
+                                                                className="form-radio hover:border-tta-bg/primary"
                                                                 checked={formData.showFlag === 'N'}
                                                                 onChange={() => setFormData({ ...formData, showFlag: 'N' })}
                                                             />
@@ -747,7 +747,7 @@ const AnnouncementListTable = () => {
                                                                     />
                                                                     <button
                                                                         type="button"
-                                                                        className="tta-btn tta-btn--md tta-btn-delete w-[15%]" // 버튼 너비 제한
+                                                                        className="tta-btn tta-btn--md tta-btn-delete w-" // 버튼 너비 제한
                                                                         onClick={() => {
                                                                             setFormData((prev) => ({
                                                                                 ...prev,
