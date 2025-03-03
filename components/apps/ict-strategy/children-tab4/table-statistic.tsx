@@ -117,7 +117,11 @@ const Tab4TableStatistic: React.FC = () => {
                     />
 
                     <div className="mt-4 flex justify-center">
-                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
+                        <button 
+                            type="button" 
+                            className="tta-btn tta-btn--md tta-btn-primary disabled:opacity-50 disabled:cursor-not-allowed" 
+                            disabled={true}
+                        >
                             데이터 다운로드
                         </button>
                     </div>

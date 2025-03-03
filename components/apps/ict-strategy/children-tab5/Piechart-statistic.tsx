@@ -208,14 +208,14 @@ const Tab5PieChart: React.FC<ComponentsTab5PieChartProps> = ({ task, type = 'day
                             </div>
                         )}
                     </div>
-                    <div className="mt-4 flex justify-center">
+                    {/* <div className="mt-4 flex justify-center">
                         <button type="button" className="tta-btn tta-btn--md tta-btn-primary ltr:mr-2 rtl:ml-2">
                             데이터 다운로드
                         </button>
                         <button type="button" className="tta-btn tta-btn--md tta-btn-primary">
                             그래프 다운로드
                         </button>
-                    </div>
+                    </div> */}
                 </div>
             </div>
         </>
