@@ -15,7 +15,6 @@ import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 
-
 const cols = [
     { accessor: 'name', title: '이름' },
     { accessor: 'department', title: '부서' },
@@ -207,8 +206,8 @@ const TopManagerListTable = () => {
             width: 100,
             textAlign: 'center',
             render: (record: UserInfo) => (
-                <div className="flex justify-center items-center">
-                    <label className="tta-checkbox">
+                <div className="flex items-center justify-center">
+                    <label className="tta-checkbox -mt-5">
                         <input type="checkbox" checked={selectedUsers.some((item) => item.loginId === record.loginId)} onChange={() => handleCheckboxChange(record)} />
                         <span className="tta-checkbox--checkmark"></span>
                     </label>
@@ -262,11 +261,10 @@ const TopManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    
                                     <ModalCloseButton handleCloseModal={handleCloseModal2} />
-                                    
+
                                     <ModalTitle title="TTA 직원 검색" />
-                                    
+
                                     <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                                         <SearchConditionFilter
                                             searchType={filters.searchType}
