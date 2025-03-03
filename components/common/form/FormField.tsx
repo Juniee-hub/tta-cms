@@ -315,21 +315,10 @@ export const FormField = {
                         {required && <RequiredMark />}
                     </label>
                     <div className="flex grow gap-2">
-                        <button 
-                            type="button"
-                            className="btn btn-info shrink-0 rounded-md" 
-                            onClick={handleUploadClick}
-                        >
+                        <button type="button" className="btn btn-info shrink-0 rounded-md" onClick={handleUploadClick}>
                             파일선택
                         </button>
-                        <input
-                            ref={fileInputRef}
-                            type="file" 
-                            multiple {...props} 
-                            accept={accept} 
-                            onChange={handleFileChange} 
-                            className="hidden" 
-                        />
+                        <input ref={fileInputRef} type="file" multiple {...props} accept={accept} onChange={handleFileChange} className="hidden" />
                         <input
                             ref={fileDisplayRef}
                             type="text"
