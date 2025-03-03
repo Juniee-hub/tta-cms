@@ -35,7 +35,7 @@ const ChangeFile = ({ onBack, modelId, setData }: ChangeFileProp) => {
             setErrors("유효한 파일을 선택하거나 모델 ID를 확인하세요!");
             return;
         }
-    
+
         try {
             setIsLoading(true);
     

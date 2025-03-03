@@ -410,6 +410,20 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
             ),
         },
         {
+            accessor: 'creator',
+            title: '등록자',
+            width: 150,
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'creatorNm',
+            title: '등록자명',
+            width: 150,
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
             accessor: 'createdDate',
             title: '등록일',
             width: 150,
@@ -431,8 +445,8 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         },
         {
             accessor: 'downloadCount',
-            title: '파일 다운로드 수',
-            width: 150,
+            title: '다운로드 수',
+            width: 125,
             sortable: false,
             hidden: hideCols.includes('downloadCount'),
             textAlign: 'center',

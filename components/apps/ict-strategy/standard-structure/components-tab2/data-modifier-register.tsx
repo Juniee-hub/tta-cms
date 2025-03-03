@@ -5,6 +5,7 @@ import { CodeIdFusionResponse, LevelDropDownResponse, ModelDropDownResponse } fr
 import { Dialog } from '@headlessui/react';
 import { Transition } from '@headlessui/react';
 import { FormField } from '@/components/common/form/FormField';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 
 const defaultFormData = {
     levelId: 0,
@@ -309,7 +310,12 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <>
                                         <div>
-                                            <h1 className='text-2xl font-bold text-center mb-8 mt-5'>엔트리 추가</h1>
+                                            <ModalCloseButton handleCloseModal={() => {
+                                                setModal(false);
+                                                resetData();
+                                            }} />
+                                            <ModalTitle title={'엔트리 추가'}/>
+
                                             <div>
                                                 <FormField.Select
                                                     label="모델"
@@ -318,16 +324,17 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                         label: code.techDivName,
                                                         value: code.modelId,
                                                     }))}
-                                                        value={formData.levelId}
-                                                        onChange={(value) => {
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                levelId: Number(value),
-                                                            }));
-                                                            setModelvalueForRegister(Number(value));
-                                                        }}
-                                                        placeholder="모델 선택"
-                                                    />
+                                                    value={formData.levelId}
+                                                    onChange={(value) => {
+                                                        setFormData((prev) => ({
+                                                            ...prev,
+                                                            levelId: Number(value),
+                                                        }));
+                                                        setModelvalueForRegister(Number(value));
+                                                    }}
+                                                    placeholder="모델 선택"
+                                                    minWidth="min-w-[7.25rem]"
+                                                />
 
                                                 <FormField.Select
                                                     label="1차 분류값"
@@ -346,6 +353,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             setLevel1Value(Number(value));
                                                         }}
                                                         disabled={!level1DropDown || level1DropDown?.length === 1 || modelvalueForRegister === 0}
+                                                        minWidth="min-w-[7.25rem]"
                                                     />
 
                                                 <FormField.Select
@@ -365,6 +373,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             setLevel2Value(Number(value));
                                                         }}
                                                         disabled={!level2DropDown || level2DropDown?.length === 1 || level1Value === (0 || null)}
+                                                        minWidth="min-w-[7.25rem]"
                                                     />
 
                                                 <FormField.Select
@@ -384,6 +393,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             setLevel3Value(Number(value));
                                                         }}
                                                         disabled={!level3DropDown || level3DropDown?.length === 1 || level2Value === (0 || null)}
+                                                        minWidth="min-w-[7.25rem]"
                                                     />
 
                                                 <FormField.Select
@@ -403,6 +413,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             setLevel4Value(Number(value));
                                                         }}
                                                         disabled={!level4DropDown || level4DropDown?.length === 1 || level3Value === (0 || null)}
+                                                        minWidth="min-w-[7.25rem]"
                                                     />
 
                                                 <FormField.Select
@@ -422,6 +433,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             setLevel5Value(Number(value));
                                                         }}
                                                         disabled={!level5DropDown || level5DropDown?.length === 1 || level4Value === (0 || null)}
+                                                        minWidth="min-w-[7.25rem]"
                                                     />
 
                                                 <FormField.Select
@@ -441,6 +453,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             setLevel6Value(Number(value));
                                                         }}
                                                         disabled={!level6DropDown || level6DropDown?.length == 1 || level5Value === (0 || null)}
+                                                        minWidth="min-w-[7.25rem]"
                                                     />
 
                                                 <FormField.Select
@@ -460,6 +473,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             setLevel7Value(Number(value));
                                                         }}
                                                         disabled={!level7DropDown || level7DropDown?.length === 1 || level6Value === (0 || null)}
+                                                        minWidth="min-w-[7.25rem]"
                                                     />
 
                                                 <FormField.Input
@@ -468,6 +482,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     type="text"
                                                     value={formData.stdNum}
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, stdNum: e.target.value }))}
+                                                    minWidth="min-w-[7.25rem]"
                                                 />
 
                                                 <FormField.Input
@@ -476,6 +491,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     type="text"
                                                     value={formData.stdName}
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, stdName: e.target.value }))}
+                                                    minWidth="min-w-[7.25rem]"
                                                 />
 
                                                 <FormField.Input
@@ -484,6 +500,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     type="text"
                                                     value={formData.stdOrg}
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, stdOrg: e.target.value }))}
+                                                    minWidth="min-w-[7.25rem]"
                                                 />
 
                                                 <FormField.Input
@@ -492,6 +509,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     type="text"
                                                     value={formData.stdOrg1}
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, stdOrg1: e.target.value }))}
+                                                    minWidth="min-w-[7.25rem]"
                                                 />
 
                                                 <FormField.Input
@@ -500,6 +518,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     type="text"
                                                     value={formData.stdOrg2}
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, stdOrg2: e.target.value }))}
+                                                    minWidth="min-w-[7.25rem]"
                                                 />
                                                 
                                                 <FormField.Input
@@ -508,6 +527,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     type="text"
                                                     value={formData.stdOrg3}
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, stdOrg3: e.target.value }))}
+                                                    minWidth="min-w-[7.25rem]"
                                                 />
 
                                                 <FormField.TextArea
@@ -515,6 +535,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     id="stdDesc"
                                                     value={formData.stdDesc}
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, stdDesc: e.target.value }))}
+                                                    minWidth="min-w-[7.25rem]"
                                                 />
 
                                                 <FormField.Input
@@ -523,6 +544,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     type="text"
                                                     value={formData.url}
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, url: e.target.value }))}
+                                                    minWidth="min-w-[7.25rem]"
                                                 />
 
                                                 <FormField.Input
@@ -531,6 +553,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     type="text"
                                                     value={formData.acceptedYear}
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, acceptedYear: e.target.value }))}
+                                                    minWidth="min-w-[7.25rem]"
                                                 />
 
                                                 <FormField.Select
@@ -549,6 +572,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                             }));
                                                         }}
                                                         // placeholder="융합서비스 선택"
+                                                        minWidth="min-w-[7.25rem]"
                                                     />
 
                                             </div>

@@ -70,7 +70,7 @@ const ComponentsDataRoomList = () => {
         faqClassName: '',
         processStatusName: '',
         secretFlag: 'Y',
-        potShowFlag: '',
+        potShowFlag: 'Y',
         createdDate: '',
         updatedDate: '',
         creator: '',
@@ -411,6 +411,13 @@ const ComponentsDataRoomList = () => {
         {
             accessor: 'creator',
             title: '작성자',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'creatorNm',
+            title: '등록자명',
+            sortable: false,
             width: 150,
             textAlign: 'center',
         },
