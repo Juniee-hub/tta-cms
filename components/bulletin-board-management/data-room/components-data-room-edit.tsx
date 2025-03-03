@@ -199,8 +199,8 @@ const ComponentsDataRoomEdit = ({ isOpen, onClose, onSubmit, initialData, onDele
                                             {renderFormFields()}
 
                                             <div className="mt-8 flex items-center justify-end gap-2">
-                                                <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleCancel} />
-                                                <UpdateFormButton text="수정" type="submit" className="btn btn-primary" onClick={() => handleSubmit(formData)} />
+                                                <ListFormButton text="목록" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={handleCancel} />
+                                                <UpdateFormButton text="수정" type="submit" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleSubmit(formData)} />
                                             </div>
                                         </BaseForm>
                                     </div>

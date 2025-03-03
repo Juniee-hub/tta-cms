@@ -337,6 +337,12 @@ const ComponentsQAndAList = () => {
             textAlign: 'center',
         },
         {
+            accessor: 'creatorNm',
+            title: '작성자명',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
             accessor: 'createdDate',
             title: '등록일',
             width: 150,
@@ -357,6 +363,7 @@ const ComponentsQAndAList = () => {
             title: '관리',
             width: 100,
             hidden: hideCols.includes('action1'),
+            textAlign: 'center',
             render: (row) => (
                 <DeleteButton
                     text="삭제"

@@ -1,9 +1,9 @@
 import { Dialog, Transition } from '@headlessui/react';
 import { Fragment, useEffect, useState } from 'react';
-import IconX from '@/components/icon/icon-x';
 import { BaseForm } from '@/components/common/form/BaseForm';
 import { FaqUpdateFormSchema, FaqUpdateFormType } from '@/types/bulletin-board/schema';
 import { useZodForm } from '@/hooks/useZodForm';
+import { ModalCloseButton, ModalTitle } from '../common/title/modal-title';
 
 interface EditProps {
     isOpen: boolean;
@@ -156,22 +156,19 @@ const ComponentsFaqEdit = ({ isOpen, onClose, onSubmit, initialData, faqClasses 
                             leaveTo="opacity-0 scale-95"
                         >
                             <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                <div className="flex justify-end">
-                                    <button type="button" onClick={handleCancel} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                        <IconX />
-                                    </button>
-                                </div>
-                                <div className="mb-6 text-heading-md font-bold">FAQ 수정</div>
+                                <ModalCloseButton handleCloseModal={handleCancel} />
+
+                                <ModalTitle title="FAQ 수정" />
+
                                 <div className="">
                                     <BaseForm schema={FaqUpdateFormSchema} onSubmit={handleSubmit} className="space-y-4" onError={setErrors} fieldConfigs={fieldConfigs}>
                                         {renderFormFields()}
-
                                         <div className="mt-8 flex items-center justify-end gap-2">
-                                            <button type="submit" className="btn btn-primary">
-                                                수정
+                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={handleCancel}>
+                                                목록
                                             </button>
-                                            <button type="button" className="btn btn-outline-dark" onClick={handleCancel}>
-                                                취소
+                                            <button type="submit" className="tta-btn tta-btn--md tta-btn-primary">
+                                                수정
                                             </button>
                                         </div>
                                     </BaseForm>

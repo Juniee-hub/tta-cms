@@ -202,8 +202,8 @@ const ComponentsDataRoomRegister = ({ isOpen, onClose, onSubmit, initialData, is
                                     <BaseForm schema={DataRoomFormSchema} onSubmit={handleSubmit} className="space-y-4" onError={setErrors} fieldConfigs={fieldConfigs}>
                                         {renderFormFields()}
                                         <div className="mt-8 flex items-center justify-end gap-2">
-                                            <ListFormButton text="목록" className="btn btn-outline-dark" onClick={handleReset} />
-                                            <UpdateFormButton text='등록' type="submit" className="btn btn-primary" onClick={() => handleSubmit(formData)} />
+                                            <ListFormButton text="취소" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={handleReset} />
+                                            <UpdateFormButton text='등록' type="submit" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleSubmit(formData)} />
                                         </div>
                                     </BaseForm>
                                 </div>

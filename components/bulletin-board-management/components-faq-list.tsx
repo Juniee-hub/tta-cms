@@ -338,6 +338,12 @@ const ComponentsFaqList = () => {
             textAlign: 'center',
         },
         {
+            accessor: 'creatorNm',
+            title: '작성자명',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
             accessor: 'createdDate',
             title: '등록일',
             width: 150,

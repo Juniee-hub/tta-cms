@@ -6,6 +6,7 @@ import { IRootState } from '@/store';
 import { BaseForm } from '@/components/common/form/BaseForm';
 import { FaqFormSchema, FaqFormType } from '@/types/bulletin-board/schema';
 import { useZodForm } from '@/hooks/useZodForm';
+import { ModalCloseButton, ModalTitle } from '../common/title/modal-title';
 
 interface RegisterProps {
     isOpen: boolean;
@@ -110,22 +111,20 @@ const ComponentsFaqRegister = ({ isOpen, onClose, onSubmit, initialData, isEdit,
                             leaveTo="opacity-0 scale-95"
                         >
                             <Dialog.Panel className="panel w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                <div className="flex justify-end">
-                                    <button type="button" onClick={handleReset} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
-                                        <IconX />
-                                    </button>
-                                </div>
-                                <div className="mb-6 text-heading-md font-bold">FAQ 관리 {isEdit ? '수정' : '등록'}</div>
+                                <ModalCloseButton handleCloseModal={handleReset} />
+
+                                <ModalTitle title={isEdit ? 'FAQ 수정' : 'FAQ 등록'} />
+                                
                                 <div className="">
                                     <BaseForm schema={FaqFormSchema} onSubmit={handleSubmit} className="space-y-4" onError={setErrors} fieldConfigs={fieldConfigs}>
                                         {renderFormFields()}
 
                                         <div className="mt-8 flex items-center justify-end gap-2">
-                                            <button type="submit" className="btn btn-primary">
-                                                {isEdit ? '수정' : '등록'}
+                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={handleReset}>
+                                                {isEdit ? '목록' : '취소'}
                                             </button>
-                                            <button type="button" className="btn btn-outline-dark" onClick={handleReset}>
-                                                목록
+                                            <button type="submit" className="tta-btn tta-btn--md tta-btn-primary">
+                                                {isEdit ? '수정' : '등록'}
                                             </button>
                                         </div>
                                     </BaseForm>
