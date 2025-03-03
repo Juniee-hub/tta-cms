@@ -10,6 +10,7 @@ import IconX from '@/components/icon/icon-x';
 import { GetContentsResponse } from '@/types/advisorySystem/types';
 import { IconSearch } from '@tabler/icons-react';
 import HeaderPreview from '@/components/layouts/headerPreview';
+import { FormField } from '@/components/common/form/FormField';
 
 const defaultValue = {
     cateId: 0,
@@ -93,6 +94,7 @@ const AdvisoryStandard = () => {
     const onOpenPreviewContentVersion = async () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
+        console.log(editorContent)
         setModal2(true);
     };
 
@@ -140,7 +142,7 @@ const AdvisoryStandard = () => {
                                 textAlign: 'center',
                                 render: (record: GetContentsResponse) => (
                                     <div className="flex h-full items-center justify-center">
-                                        <button onClick={() => onOpenDetailContent(record.cateId)} type="button" className="btn btn-success">
+                                        <button onClick={() => onOpenDetailContent(record.cateId)} type="button" className="tta-btn tta-btn--sm tta-btn-primary">
                                             수정
                                         </button>
                                     </div>
@@ -173,7 +175,7 @@ const AdvisoryStandard = () => {
                                 <div className="fixed inset-0" />
                             </Transition.Child>
                             <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                                <div className="flex min-h-screen items-center justify-center px-4">
+                                <div className="flex min-h-screen h-[100%] items-center justify-center px-4">
                                     <Transition.Child
                                         as={Fragment}
                                         enter="ease-out duration-300"
@@ -188,39 +190,33 @@ const AdvisoryStandard = () => {
                                                 <h2 className="mb-4 text-xl font-bold">사이트 수정</h2>
                                                 <div className="mt-6 rounded border border-gray-300 bg-white p-4">
                                                     {formData.cateId > 0 && (
-                                                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
-                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">카테고리ID</div>
-                                                            <input type="text" defaultValue={formData.cateId} className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none" readOnly />
-
-                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold ">카테고리명</div>
-                                                            <input type="text" defaultValue={formData.cateNm} className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none" readOnly />
-
-                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">수정자</div>
-                                                            <input type="text" defaultValue={formData.updater} className="col-span-5 rounded border border-gray-300 p-2 focus:outline-none" readOnly />
-
-                                                            <div className="flex items-center justify-center border-r bg-gray-100 p-2 text-center font-semibold">내용</div>
-                                                            <div className="col-span-5 w-full rounded border border-gray-300 p-2">
-                                                                <DEXT5Editor
-                                                                    id="content"
-                                                                    initData={formData.content}
-                                                                    config={{
-                                                                        HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
-                                                                        ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
-                                                                    }}
-                                                                />
-                                                            </div>
+                                                        <div className="">
+                                                            <FormField.Input label="카테고리ID" name="cateId" value={formData.cateId} readOnly count={false} />
+                                                            <FormField.Input label="카테고리명" name="cateNm" value={formData.cateNm} readOnly count={false} />
+                                                            <FormField.Input label="수정자" name="updater" value={formData.updater} readOnly count={false} />
+                                                            <FormField.WebEditor
+                                                            label="내용"
+                                                            name="content"
+                                                            value={formData.content}
+                                                            readOnly
+                                                            site=""
+                                                            editorConfig={{
+                                                                id: 'content',
+                                                                initData: formData.content,
+                                                            }}
+                                                        />
                                                         </div>
                                                     )}
                                                 </div>
                                                 <div className="flex flex-wrap justify-end gap-2">
                                                     <div className={`mt-8 flex items-center justify-end gap-2`}>
-                                                        <button type="button" className="tta-btn tta-btn--lg tta-btn-secondary" onClick={onOpenPreviewContentVersion}>
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={onOpenPreviewContentVersion}>
                                                             미리보기
                                                         </button>
-                                                        <button type="button" className="btn btn-primary" onClick={handleUpdateContent}>
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateContent}>
                                                             수정
                                                         </button>
-                                                        <button type="button" className="btn btn-outline-dark" onClick={() => setModal1(false)}>
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal1(false)}>
                                                             목록
                                                         </button>
                                                     </div>
@@ -388,7 +384,15 @@ const AdvisoryStandard = () => {
                                                                         </aside>
                                                                     </div>
                                                                     <div className="h-[40rem] flex-1 overflow-y-auto px-4 pb-4">
-                                                                        <div className="text-sm leading-relaxed text-gray-600" dangerouslySetInnerHTML={{ __html: formData?.content || '' }} />
+                                                                    <div
+                                                                        className="text-sm leading-relaxed text-gray-600"
+                                                                        dangerouslySetInnerHTML={{
+                                                                            __html: formData?.content?.replace(
+                                                                                /src="\/api\/v1\/cnsut\/web-editor/g,
+                                                                                `src="${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor`
+                                                                            ) || '',
+                                                                        }}
+                                                                    />
                                                                     </div>
                                                                 </div>
                                                             </div>
