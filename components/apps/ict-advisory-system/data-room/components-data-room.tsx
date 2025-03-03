@@ -18,6 +18,8 @@ import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DEXT5Editor } from 'dext5editor-react';
 import { FormField } from '@/components/common/form/FormField';
+import { z } from 'zod';
+import { CreateRepositoryRequestSchema, UpdateRepositoryRequestSchema } from '@/types/apps/ict-advisory-system/data-room/schema';
 
 const menuTabs = [
     {
@@ -128,8 +130,30 @@ const DataRoomListTable = () => {
 
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
-
+    const [errors, setErrors] = useState<Record<string, string>>({});
     const [resetfilters, setResetfilters] = useState(false);
+
+        const validateForm = (schema, data) => {
+            try {
+                schema.parse(data);
+                setErrors({});
+                return true;
+            } catch (err) {
+                if (err instanceof z.ZodError) {
+                    const formattedErrors = err.errors.reduce((acc, e) => {
+                        const field = e.path
+                            .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
+                            .join('')
+                            .replace(/^\./, '');
+                        acc[field] = e.message;
+                        return acc;
+                    }, {});
+                    setErrors(formattedErrors);
+                    console.log(formattedErrors)
+                }
+                return false;
+            }
+        };
 
     const fetchGetDataRoom = async (mainCate: number = mainCateId) => {
         const request = {
@@ -235,7 +259,11 @@ const DataRoomListTable = () => {
             content: formData.content,
             downloadFlag: formData.downloadFlag,
         };
-
+        const isValid = validateForm(CreateRepositoryRequestSchema, {
+            ...request,
+            files: files,
+        });
+        if (!isValid) return;
         try {
             const response = await postCreateRepository(files, request);
             console.log(response, 'response');
@@ -243,6 +271,7 @@ const DataRoomListTable = () => {
             console.log(error, 'error');
         }
         handleResetForm();
+        setModal2(false);
         fetchGetDataRoom();
     };
 
@@ -260,7 +289,11 @@ const DataRoomListTable = () => {
             downloadFlag: formData.downloadFlag,
             deleteFileIds: formData.deleteFileIds,
         };
-
+        const isValid = validateForm(UpdateRepositoryRequestSchema, {
+            ...request,
+            files: files,
+        });
+        if (!isValid) return;
         try {
             const response = await postUpdateRepository(files, request);
             console.log(response, 'response');
@@ -268,17 +301,17 @@ const DataRoomListTable = () => {
             console.log(error, 'error');
         }
         handleResetForm();
+        setModal2(false);
         fetchGetDataRoom();
     };
 
     const handleCreate = () => {
         fetchCreateRepository();
-        setModal2(false);
+        
     };
 
     const handleUpdate = () => {
         fetchUpdateRepository();
-        setModal2(false);
     };
 
     const handleResetForm = () => {
