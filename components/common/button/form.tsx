@@ -158,7 +158,7 @@ interface StatisticsTableButtonProps {
     show: boolean;
 }
 
-const StatisticsTableButton = ({ text, onClick, className = 'tta-btn tta-btn--md tta-btn-secondary', show = true }: StatisticsTableButtonProps) => {
+const StatisticsTableButton = ({ text, onClick, className = 'tta-btn tta-btn--md tta-btn-tertiary', show = true }: StatisticsTableButtonProps) => {
     return (
         <button className={`${className}`} onClick={onClick}>
             <span>{text} {show ? '접기' : '펼치기'}</span>
@@ -174,7 +174,7 @@ interface StatisticsChartButtonProps {
     show: boolean;
 }
 
-const StatisticsChartButton = ({ text, onClick, className = 'tta-btn tta-btn--md tta-btn-secondary', show = true }: StatisticsChartButtonProps) => {
+const StatisticsChartButton = ({ text, onClick, className = 'tta-btn tta-btn--md tta-btn-tertiary', show = true }: StatisticsChartButtonProps) => {
     return (
         <button className={`${className}`} onClick={onClick}>
             <span>{text} {show ? '접기' : '펼치기'}</span>

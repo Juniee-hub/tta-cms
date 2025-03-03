@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 const ICTStandardWeeklyPage = async () => {
     return (
         <div>
-            <div className="panel overflow-x-hidden pt-5">
-                <ComponentsChartsList mainSectionId={0} subSectionId={0} />
+            <div className="panel pt-6">
+                {/* <ComponentsChartsList mainSectionId={0} subSectionId={0} /> */}
             </div>
         </div>
     );

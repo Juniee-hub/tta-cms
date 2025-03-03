@@ -352,7 +352,8 @@ const ComponentsCharts = ({ mainSectionId = 0, subSectionId = 0, type = 'daily' 
                 <StatisticsChartButton 
                     text={typeTitle}
                     onClick={() => setShowDownloads(!showDownloads)}
-                    className="btn btn-outline-info mt-4 mb-4"
+                    className="tta-btn tta-btn--md tta-btn-tertiary mb-2"
+                    // className="btn btn-outline-info mt-4 mb-4"
                     show={showDownloads}
                 />
             </>

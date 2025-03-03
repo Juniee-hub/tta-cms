@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 const PromotionSystemAnalysisReportPage = async () => {
     return (
         <div>
-            <div className="panel overflow-x-hidden pt-5">
+            <div className="panel pt-6">
                 <ComponentsChartsList mainSectionId={35} subSectionId={43} />
                 <ComponentsPromotionSystemAnalysisList />
             </div>

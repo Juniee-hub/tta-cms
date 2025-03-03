@@ -10,7 +10,7 @@ interface DatePickerProps {
 
 const ComponentsChartsList = ({ mainSectionId = 0, subSectionId = 0 }: DatePickerProps) => {
 
-    const [showAll, setShowAll] = useState(true);
+    const [showAll, setShowAll] = useState(false);
 
     const toggleAll = () => {
         setShowAll(!showAll);
@@ -20,7 +20,7 @@ const ComponentsChartsList = ({ mainSectionId = 0, subSectionId = 0 }: DatePicke
         <div className="rounded-lg">
             {mainSectionId && subSectionId && (
                 <>
-                    <div className="mb-5 flex items-center gap-4">
+                    <div className="mb-4 flex items-center gap-4">
                         <StatisticsTableButton
                             text="통계표"
                             onClick={toggleAll}
@@ -28,17 +28,19 @@ const ComponentsChartsList = ({ mainSectionId = 0, subSectionId = 0 }: DatePicke
                         />
                     </div>
 
-                    {showAll && (
-                        <ComponentsCharts mainSectionId={mainSectionId} subSectionId={subSectionId} type="download" />
-                    )}
+                    <div className="flex flex-col gap-4">
+                        {showAll && (
+                            <ComponentsCharts mainSectionId={mainSectionId} subSectionId={subSectionId} type="download" />
+                        )}
 
-                    {showAll && (
-                        <ComponentsCharts mainSectionId={mainSectionId} subSectionId={subSectionId} type="pdf-viewer" />
-                    )}
+                        {showAll && (
+                            <ComponentsCharts mainSectionId={mainSectionId} subSectionId={subSectionId} type="pdf-viewer" />
+                        )}
 
-                    {showAll && (
-                        <ComponentsCharts mainSectionId={mainSectionId} subSectionId={subSectionId} type="html-viewer" />
-                    )}
+                        {showAll && (
+                            <ComponentsCharts mainSectionId={mainSectionId} subSectionId={subSectionId} type="html-viewer" />
+                        )}
+                    </div>
                 </>
             )}
 
