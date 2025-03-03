@@ -263,6 +263,6 @@
     /* select */
     .tta-select {
         min-width: 150px !important;
-        @apply z-10 w-full text-body-sm md:w-auto md:text-body-md;
+        @apply z-auto w-full text-body-sm md:w-auto md:text-body-md;
     }
 }

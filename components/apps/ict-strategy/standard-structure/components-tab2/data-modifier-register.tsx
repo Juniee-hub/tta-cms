@@ -1,4 +1,4 @@
-'use client'
+'use client';
 import React, { Fragment, useEffect, useState } from 'react';
 import { useApiPortals } from '@/services/icts';
 import { CodeIdFusionResponse, LevelDropDownResponse, ModelDropDownResponse } from '@/types/icts/types';
@@ -16,17 +16,16 @@ const defaultFormData = {
     levelId5: null,
     levelId6: null,
     levelId7: null,
-    stdOrg1: "",
-    stdOrg2: "",
-    stdOrg3: "",
-    stdNum: "",
-    stdName: "",
-    stdDesc: "",
-    url: "",
-    acceptedYear: "",
-    fusionService: null
-}
-
+    stdOrg1: '',
+    stdOrg2: '',
+    stdOrg3: '',
+    stdNum: '',
+    stdName: '',
+    stdDesc: '',
+    url: '',
+    acceptedYear: '',
+    fusionService: null,
+};
 
 type ModifierData_RegisterProp = {
     fetchData: () => void;
@@ -37,22 +36,22 @@ type ModifierData_RegisterProp = {
 const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_RegisterProp) => {
     const { getFusionCodeId, createEntry, getLevelDropDown, getModelDropDown } = useApiPortals();
 
-    const [mainCodeList, setMainCodeList] = useState<any[]>([{codeId: 0, codeNameKR: '융합서비스 선택', hidden: true}]); // CodeIdFusionResponse
+    const [mainCodeList, setMainCodeList] = useState<any[]>([{ codeId: 0, codeNameKR: '융합서비스 선택', hidden: true }]); // CodeIdFusionResponse
 
     const [formData, setFormData] = useState<any>(defaultFormData);
-    
+
     const [modelDropDown, setModelDropDown] = useState<ModelDropDownResponse>([]);
-    
+
     const [modelvalueForRegister, setModelvalueForRegister] = useState<number>(0);
 
     // LevelDropDownResponse
-    const [level1DropDown, setLevel1DropDown] = useState<any[]>([{levelId: 0, name: '1차 분류값 선택', hidden: true}]);
-    const [level2DropDown, setLevel2DropDown] = useState<any[]>([{levelId: 0, name: '2차 분류값 선택', hidden: true}]);
-    const [level3DropDown, setLevel3DropDown] = useState<any[]>([{levelId: 0, name: '3차 분류값 선택', hidden: true}]);
-    const [level4DropDown, setLevel4DropDown] = useState<any[]>([{levelId: 0, name: '4차 분류값 선택', hidden: true}]);
-    const [level5DropDown, setLevel5DropDown] = useState<any[]>([{levelId: 0, name: '5차 분류값 선택', hidden: true}]);
-    const [level6DropDown, setLevel6DropDown] = useState<any[]>([{levelId: 0, name: '6차 분류값 선택', hidden: true}]);
-    const [level7DropDown, setLevel7DropDown] = useState<any[]>([{levelId: 0, name: '7차 분류값 선택', hidden: true}]);
+    const [level1DropDown, setLevel1DropDown] = useState<any[]>([{ levelId: 0, name: '1차 분류값 선택', hidden: true }]);
+    const [level2DropDown, setLevel2DropDown] = useState<any[]>([{ levelId: 0, name: '2차 분류값 선택', hidden: true }]);
+    const [level3DropDown, setLevel3DropDown] = useState<any[]>([{ levelId: 0, name: '3차 분류값 선택', hidden: true }]);
+    const [level4DropDown, setLevel4DropDown] = useState<any[]>([{ levelId: 0, name: '4차 분류값 선택', hidden: true }]);
+    const [level5DropDown, setLevel5DropDown] = useState<any[]>([{ levelId: 0, name: '5차 분류값 선택', hidden: true }]);
+    const [level6DropDown, setLevel6DropDown] = useState<any[]>([{ levelId: 0, name: '6차 분류값 선택', hidden: true }]);
+    const [level7DropDown, setLevel7DropDown] = useState<any[]>([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
 
     const [level1Value, setLevel1Value] = useState<number | null>(null);
     const [level2Value, setLevel2Value] = useState<number | null>(null);
@@ -61,9 +60,8 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
     const [level5Value, setLevel5Value] = useState<number | null>(null);
     const [level6Value, setLevel6Value] = useState<number | null>(null);
     const [level7Value, setLevel7Value] = useState<number | null>(null);
-    
-    const CreateEntry = async () => {
 
+    const CreateEntry = async () => {
         const request = {
             ...formData,
             levelId1: formData.levelId1 ? formData.levelId1 : null,
@@ -73,35 +71,32 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
             levelId5: formData.levelId5 ? formData.levelId5 : null,
             levelId6: formData.levelId6 ? formData.levelId6 : null,
             levelId7: formData.levelId7 ? formData.levelId7 : null,
-        }
+        };
 
         try {
             const response = await createEntry(request);
-            console.log('response api create entry', response)
+            console.log('response api create entry', response);
         } catch (error) {
             console.error('Error creating entry:', error);
         }
-    }
+    };
 
     const handleCreateEntry = () => {
-
         try {
-            CreateEntry()
+            CreateEntry();
         } catch (error) {
             console.error('Error creating entry:', error);
         }
-        
+
         setModal(false);
 
         fetchData();
-
-    }
+    };
 
     const GetModelDropDown = async () => {
-
         const request = {
             upCodeId: 112,
-        }
+        };
 
         try {
             const response = await getModelDropDown(request);
@@ -109,8 +104,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
         } catch (error) {
             console.error('Error fetching model drop down:', error);
         }
-
-    }
+    };
 
     // 레벨 변경 시 다음 레벨 데이터 조회
     const GetLevelDropDown = async (modelId: number, level: number, upLevelId: number | null) => {
@@ -120,47 +114,47 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                 lv: level,
                 upLevelId: upLevelId,
             });
-            
-            switch(level) {
+
+            switch (level) {
                 case 1:
                     setLevel1DropDown((prev) => [...prev, ...response]);
                     // 상위 레벨이 변경되면 하위 레벨 초기화
-                    setLevel2DropDown([{levelId: 0, name: '2차 분류값 선택', hidden: true}]);
-                    setLevel3DropDown([{levelId: 0, name: '3차 분류값 선택', hidden: true}]);
-                    setLevel4DropDown([{levelId: 0, name: '4차 분류값 선택', hidden: true}]);
-                    setLevel5DropDown([{levelId: 0, name: '5차 분류값 선택', hidden: true}]);
-                    setLevel6DropDown([{levelId: 0, name: '6차 분류값 선택', hidden: true}]);
-                    setLevel7DropDown([{levelId: 0, name: '7차 분류값 선택', hidden: true}]);
+                    setLevel2DropDown([{ levelId: 0, name: '2차 분류값 선택', hidden: true }]);
+                    setLevel3DropDown([{ levelId: 0, name: '3차 분류값 선택', hidden: true }]);
+                    setLevel4DropDown([{ levelId: 0, name: '4차 분류값 선택', hidden: true }]);
+                    setLevel5DropDown([{ levelId: 0, name: '5차 분류값 선택', hidden: true }]);
+                    setLevel6DropDown([{ levelId: 0, name: '6차 분류값 선택', hidden: true }]);
+                    setLevel7DropDown([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
                     break;
                 case 2:
                     setLevel2DropDown((prev) => [...prev, ...response]);
-                    setLevel3DropDown([{levelId: 0, name: '3차 분류값 선택', hidden: true}]);
-                    setLevel4DropDown([{levelId: 0, name: '4차 분류값 선택', hidden: true}]);
-                    setLevel5DropDown([{levelId: 0, name: '5차 분류값 선택', hidden: true}]);
-                    setLevel6DropDown([{levelId: 0, name: '6차 분류값 선택', hidden: true}]);
-                    setLevel7DropDown([{levelId: 0, name: '7차 분류값 선택', hidden: true}]);
+                    setLevel3DropDown([{ levelId: 0, name: '3차 분류값 선택', hidden: true }]);
+                    setLevel4DropDown([{ levelId: 0, name: '4차 분류값 선택', hidden: true }]);
+                    setLevel5DropDown([{ levelId: 0, name: '5차 분류값 선택', hidden: true }]);
+                    setLevel6DropDown([{ levelId: 0, name: '6차 분류값 선택', hidden: true }]);
+                    setLevel7DropDown([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
                     break;
                 case 3:
                     setLevel3DropDown((prev) => [...prev, ...response]);
-                    setLevel4DropDown([{levelId: 0, name: '4차 분류값 선택', hidden: true}]);
-                    setLevel5DropDown([{levelId: 0, name: '5차 분류값 선택', hidden: true}]);
-                    setLevel6DropDown([{levelId: 0, name: '6차 분류값 선택', hidden: true}]);
-                    setLevel7DropDown([{levelId: 0, name: '7차 분류값 선택', hidden: true}]);
+                    setLevel4DropDown([{ levelId: 0, name: '4차 분류값 선택', hidden: true }]);
+                    setLevel5DropDown([{ levelId: 0, name: '5차 분류값 선택', hidden: true }]);
+                    setLevel6DropDown([{ levelId: 0, name: '6차 분류값 선택', hidden: true }]);
+                    setLevel7DropDown([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
                     break;
                 case 4:
                     setLevel4DropDown((prev) => [...prev, ...response]);
-                    setLevel5DropDown([{levelId: 0, name: '5차 분류값 선택', hidden: true}]);
-                    setLevel6DropDown([{levelId: 0, name: '6차 분류값 선택', hidden: true}]);
-                    setLevel7DropDown([{levelId: 0, name: '7차 분류값 선택', hidden: true}]);
+                    setLevel5DropDown([{ levelId: 0, name: '5차 분류값 선택', hidden: true }]);
+                    setLevel6DropDown([{ levelId: 0, name: '6차 분류값 선택', hidden: true }]);
+                    setLevel7DropDown([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
                     break;
                 case 5:
                     setLevel5DropDown((prev) => [...prev, ...response]);
-                    setLevel6DropDown([{levelId: 0, name: '6차 분류값 선택', hidden: true}]);
-                    setLevel7DropDown([{levelId: 0, name: '7차 분류값 선택', hidden: true}]);
+                    setLevel6DropDown([{ levelId: 0, name: '6차 분류값 선택', hidden: true }]);
+                    setLevel7DropDown([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
                     break;
                 case 6:
                     setLevel6DropDown((prev) => [...prev, ...response]);
-                    setLevel7DropDown([{levelId: 0, name: '7차 분류값 선택', hidden: true}]);
+                    setLevel7DropDown([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
                     break;
                 case 7:
                     setLevel7DropDown((prev) => [...prev, ...response]);
@@ -175,7 +169,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
         resetData();
 
         // formData의 level 값들도 초기화
-        setFormData(prev => ({
+        setFormData((prev) => ({
             ...prev,
             levelId1: null,
             levelId2: null,
@@ -183,7 +177,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
             levelId4: null,
             levelId5: null,
             levelId6: null,
-            levelId7: null
+            levelId7: null,
         }));
 
         if (modelvalueForRegister > 0) {
@@ -227,7 +221,6 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
         }
     }, [level6Value]);
 
-
     useEffect(() => {
         GetModelDropDown();
     }, []);
@@ -236,10 +229,10 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
         const requestData = {
             upCodeId: 119,
         };
-        
+
         try {
             const data = await getFusionCodeId(requestData);
-            setMainCodeList([{codeId: 0, codeNameKR: '융합서비스 선택', hidden: true}, ...data]);
+            setMainCodeList([{ codeId: 0, codeNameKR: '융합서비스 선택', hidden: true }, ...data]);
         } catch (error) {
             console.error('Error fetching roadmaps:', error);
         }
@@ -249,30 +242,29 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
         fetchFusionCodeList();
     }, []);
 
-    const resetData = (task = "") => {
+    const resetData = (task = '') => {
         if (task) {
             setFormData(defaultFormData);
         }
-        setLevel1Value(0)
-        setLevel2Value(0)
-        setLevel3Value(0)
-        setLevel4Value(0)
-        setLevel5Value(0)
-        setLevel6Value(0)
-        setLevel7Value(0)
-        setLevel1DropDown([{levelId: 0, name: '1차 분류값 선택', hidden: true}])
-        setLevel2DropDown([{levelId: 0, name: '2차 분류값 선택', hidden: true}])
-        setLevel3DropDown([{levelId: 0, name: '3차 분류값 선택', hidden: true}])
-        setLevel4DropDown([{levelId: 0, name: '4차 분류값 선택', hidden: true}])
-        setLevel5DropDown([{levelId: 0, name: '5차 분류값 선택', hidden: true}])
-        setLevel6DropDown([{levelId: 0, name: '6차 분류값 선택', hidden: true}])
-        setLevel7DropDown([{levelId: 0, name: '7차 분류값 선택', hidden: true}])
-    }
+        setLevel1Value(0);
+        setLevel2Value(0);
+        setLevel3Value(0);
+        setLevel4Value(0);
+        setLevel5Value(0);
+        setLevel6Value(0);
+        setLevel7Value(0);
+        setLevel1DropDown([{ levelId: 0, name: '1차 분류값 선택', hidden: true }]);
+        setLevel2DropDown([{ levelId: 0, name: '2차 분류값 선택', hidden: true }]);
+        setLevel3DropDown([{ levelId: 0, name: '3차 분류값 선택', hidden: true }]);
+        setLevel4DropDown([{ levelId: 0, name: '4차 분류값 선택', hidden: true }]);
+        setLevel5DropDown([{ levelId: 0, name: '5차 분류값 선택', hidden: true }]);
+        setLevel6DropDown([{ levelId: 0, name: '6차 분류값 선택', hidden: true }]);
+        setLevel7DropDown([{ levelId: 0, name: '7차 분류값 선택', hidden: true }]);
+    };
 
     useEffect(() => {
-        resetData("all");
-    }, [modal])
-
+        resetData('all');
+    }, [modal]);
 
     return (
         <>
@@ -285,15 +277,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                         resetData();
                     }}
                 >
-                    <Transition.Child
-                        as={Fragment}
-                        enter="ease-out duration-300"
-                        enterFrom="opacity-0"
-                        enterTo="opacity-100"
-                        leave="ease-in duration-200"
-                        leaveFrom="opacity-100"
-                        leaveTo="opacity-0"
-                    >
+                    <Transition.Child as={Fragment} enter="ease-out duration-300" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-200" leaveFrom="opacity-100" leaveTo="opacity-0">
                         <div className="fixed inset-0" />
                     </Transition.Child>
                     <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
@@ -310,11 +294,13 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                     <>
                                         <div>
-                                            <ModalCloseButton handleCloseModal={() => {
-                                                setModal(false);
-                                                resetData();
-                                            }} />
-                                            <ModalTitle title={'엔트리 추가'}/>
+                                            <ModalCloseButton
+                                                handleCloseModal={() => {
+                                                    setModal(false);
+                                                    resetData();
+                                                }}
+                                            />
+                                            <ModalTitle title={'엔트리 추가'} />
 
                                             <div>
                                                 <FormField.Select
@@ -342,19 +328,19 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     options={level1DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
-                                                        hidden: code.hidden
+                                                        hidden: code.hidden,
                                                     }))}
-                                                        value={formData.mainCodeId}
-                                                        onChange={(value) => {
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                levelId1: Number(value),
-                                                            }));
-                                                            setLevel1Value(Number(value));
-                                                        }}
-                                                        disabled={!level1DropDown || level1DropDown?.length === 1 || modelvalueForRegister === 0}
-                                                        minWidth="min-w-[7.25rem]"
-                                                    />
+                                                    value={formData.mainCodeId}
+                                                    onChange={(value) => {
+                                                        setFormData((prev) => ({
+                                                            ...prev,
+                                                            levelId1: Number(value),
+                                                        }));
+                                                        setLevel1Value(Number(value));
+                                                    }}
+                                                    disabled={!level1DropDown || level1DropDown?.length === 1 || modelvalueForRegister === 0}
+                                                    minWidth="min-w-[7.25rem]"
+                                                />
 
                                                 <FormField.Select
                                                     label="2차 분류값"
@@ -362,19 +348,19 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     options={level2DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
-                                                        hidden: code.hidden
+                                                        hidden: code.hidden,
                                                     }))}
-                                                        value={formData.mainCodeId}
-                                                        onChange={(value) => {
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                levelId2: Number(value),
-                                                            }));
-                                                            setLevel2Value(Number(value));
-                                                        }}
-                                                        disabled={!level2DropDown || level2DropDown?.length === 1 || level1Value === (0 || null)}
-                                                        minWidth="min-w-[7.25rem]"
-                                                    />
+                                                    value={formData.mainCodeId}
+                                                    onChange={(value) => {
+                                                        setFormData((prev) => ({
+                                                            ...prev,
+                                                            levelId2: Number(value),
+                                                        }));
+                                                        setLevel2Value(Number(value));
+                                                    }}
+                                                    disabled={!level2DropDown || level2DropDown?.length === 1 || level1Value === (0 || null)}
+                                                    minWidth="min-w-[7.25rem]"
+                                                />
 
                                                 <FormField.Select
                                                     label="3차 분류값"
@@ -382,19 +368,19 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     options={level3DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
-                                                        hidden: code.hidden
+                                                        hidden: code.hidden,
                                                     }))}
-                                                        value={formData.mainCodeId}
-                                                        onChange={(value) => {
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                levelId3: Number(value),
-                                                            }));
-                                                            setLevel3Value(Number(value));
-                                                        }}
-                                                        disabled={!level3DropDown || level3DropDown?.length === 1 || level2Value === (0 || null)}
-                                                        minWidth="min-w-[7.25rem]"
-                                                    />
+                                                    value={formData.mainCodeId}
+                                                    onChange={(value) => {
+                                                        setFormData((prev) => ({
+                                                            ...prev,
+                                                            levelId3: Number(value),
+                                                        }));
+                                                        setLevel3Value(Number(value));
+                                                    }}
+                                                    disabled={!level3DropDown || level3DropDown?.length === 1 || level2Value === (0 || null)}
+                                                    minWidth="min-w-[7.25rem]"
+                                                />
 
                                                 <FormField.Select
                                                     label="4차 분류값"
@@ -402,19 +388,19 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     options={level4DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
-                                                        hidden: code.hidden
+                                                        hidden: code.hidden,
                                                     }))}
-                                                        value={formData.mainCodeId}
-                                                        onChange={(value) => {
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                levelId4: Number(value),
-                                                            }));
-                                                            setLevel4Value(Number(value));
-                                                        }}
-                                                        disabled={!level4DropDown || level4DropDown?.length === 1 || level3Value === (0 || null)}
-                                                        minWidth="min-w-[7.25rem]"
-                                                    />
+                                                    value={formData.mainCodeId}
+                                                    onChange={(value) => {
+                                                        setFormData((prev) => ({
+                                                            ...prev,
+                                                            levelId4: Number(value),
+                                                        }));
+                                                        setLevel4Value(Number(value));
+                                                    }}
+                                                    disabled={!level4DropDown || level4DropDown?.length === 1 || level3Value === (0 || null)}
+                                                    minWidth="min-w-[7.25rem]"
+                                                />
 
                                                 <FormField.Select
                                                     label="5차 분류값"
@@ -422,19 +408,19 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     options={level5DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
-                                                        hidden: code.hidden
+                                                        hidden: code.hidden,
                                                     }))}
-                                                        value={formData.mainCodeId}
-                                                        onChange={(value) => {
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                levelId5: Number(value),
-                                                            }));
-                                                            setLevel5Value(Number(value));
-                                                        }}
-                                                        disabled={!level5DropDown || level5DropDown?.length === 1 || level4Value === (0 || null)}
-                                                        minWidth="min-w-[7.25rem]"
-                                                    />
+                                                    value={formData.mainCodeId}
+                                                    onChange={(value) => {
+                                                        setFormData((prev) => ({
+                                                            ...prev,
+                                                            levelId5: Number(value),
+                                                        }));
+                                                        setLevel5Value(Number(value));
+                                                    }}
+                                                    disabled={!level5DropDown || level5DropDown?.length === 1 || level4Value === (0 || null)}
+                                                    minWidth="min-w-[7.25rem]"
+                                                />
 
                                                 <FormField.Select
                                                     label="6차 분류값"
@@ -442,19 +428,19 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     options={level6DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
-                                                        hidden: code.hidden
+                                                        hidden: code.hidden,
                                                     }))}
-                                                        value={formData.mainCodeId}
-                                                        onChange={(value) => {
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                levelId6: Number(value),
-                                                            }));
-                                                            setLevel6Value(Number(value));
-                                                        }}
-                                                        disabled={!level6DropDown || level6DropDown?.length == 1 || level5Value === (0 || null)}
-                                                        minWidth="min-w-[7.25rem]"
-                                                    />
+                                                    value={formData.mainCodeId}
+                                                    onChange={(value) => {
+                                                        setFormData((prev) => ({
+                                                            ...prev,
+                                                            levelId6: Number(value),
+                                                        }));
+                                                        setLevel6Value(Number(value));
+                                                    }}
+                                                    disabled={!level6DropDown || level6DropDown?.length == 1 || level5Value === (0 || null)}
+                                                    minWidth="min-w-[7.25rem]"
+                                                />
 
                                                 <FormField.Select
                                                     label="7차 분류값"
@@ -462,19 +448,19 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     options={level7DropDown.map((code) => ({
                                                         label: code.name,
                                                         value: code.levelId,
-                                                        hidden: code.hidden
+                                                        hidden: code.hidden,
                                                     }))}
-                                                        value={formData.mainCodeId}
-                                                        onChange={(value) => {
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                levelId7: Number(value),
-                                                            }));
-                                                            setLevel7Value(Number(value));
-                                                        }}
-                                                        disabled={!level7DropDown || level7DropDown?.length === 1 || level6Value === (0 || null)}
-                                                        minWidth="min-w-[7.25rem]"
-                                                    />
+                                                    value={formData.mainCodeId}
+                                                    onChange={(value) => {
+                                                        setFormData((prev) => ({
+                                                            ...prev,
+                                                            levelId7: Number(value),
+                                                        }));
+                                                        setLevel7Value(Number(value));
+                                                    }}
+                                                    disabled={!level7DropDown || level7DropDown?.length === 1 || level6Value === (0 || null)}
+                                                    minWidth="min-w-[7.25rem]"
+                                                />
 
                                                 <FormField.Input
                                                     label="표준번호"
@@ -520,7 +506,7 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, stdOrg2: e.target.value }))}
                                                     minWidth="min-w-[7.25rem]"
                                                 />
-                                                
+
                                                 <FormField.Input
                                                     label="표준화기구 구분3"
                                                     id="stdOrg3"
@@ -562,19 +548,18 @@ const ModifierData_Register = ({ fetchData, setModal, modal }: ModifierData_Regi
                                                     options={mainCodeList.map((code) => ({
                                                         label: code.codeNameKR,
                                                         value: code.codeId,
-                                                        hidden: code.hidden
+                                                        hidden: code.hidden,
                                                     }))}
-                                                        value={formData.fusionService}
-                                                        onChange={(value) => {
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                fusionService: Number(value),
-                                                            }));
-                                                        }}
-                                                        // placeholder="융합서비스 선택"
-                                                        minWidth="min-w-[7.25rem]"
-                                                    />
-
+                                                    value={formData.fusionService}
+                                                    onChange={(value) => {
+                                                        setFormData((prev) => ({
+                                                            ...prev,
+                                                            fusionService: Number(value),
+                                                        }));
+                                                    }}
+                                                    // placeholder="융합서비스 선택"
+                                                    minWidth="min-w-[7.25rem]"
+                                                />
                                             </div>
                                         </div>
 

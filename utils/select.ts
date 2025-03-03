@@ -16,6 +16,7 @@ export const selectStyles = {
         '&:hover': {
             borderColor: state.isFocused ? '#153AEA' : '#888EA8',
         },
+        zIndex: state.isFocused ? 10001 : 0,
     }),
     dropdownIndicator: (provided: any, state: any) => ({
         ...provided,
@@ -28,7 +29,6 @@ export const selectStyles = {
         ...provided,
         border: '1px solid #888EA8', // Custom border color (e.g., Tailwind's indigo-600)
         borderRadius: '6px',
-        zIndex: 9999
     }),
     placeholder: (defaultStyles) => {
         return {
