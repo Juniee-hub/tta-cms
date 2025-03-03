@@ -17,6 +17,7 @@ import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DEXT5Editor } from 'dext5editor-react';
+import { FormField } from '@/components/common/form/FormField';
 
 const menuTabs = [
     {
@@ -860,21 +861,21 @@ const DataRoomListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
                                         <div className="flex justify-end">
-                                            <button type="button" onClick={handleResetForm} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
+                                            <button type="button" onClick={handleResetForm} className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4">
                                                 <IconX />
                                             </button>
                                         </div>
-                                        <form className="py-10">
+                                        <form className="">
                                             <>
                                                 {isEditing ? (
-                                                    <h1 className="mb-6 mt-6 text-center text-2xl font-bold">자료실 수정</h1>
+                                                    <h1 className="mb-6 text-center text-2xl font-bold">자료실 수정</h1>
                                                 ) : (
-                                                    <h1 className="mb-6 mt-6 text-center text-2xl font-bold">자료실 등록</h1>
+                                                    <h1 className="mb-6 text-center text-2xl font-bold">자료실 등록</h1>
                                                 )}
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <div className="flex gap-10">
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-9">
+                                                    <div className="flex gap-9">
                                                         <div className="flex w-24 shrink-0 items-center font-bold sm:w-20">구분</div>
                                                         {/* <select id="mainCode" className="form-select w-40" value={mainCateId} onChange={(e) => setMainCateId(Number(e.target.value))}> */}
 
@@ -896,8 +897,8 @@ const DataRoomListTable = () => {
                                                     </div>
                                                 </div>
 
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <div className="flex gap-10">
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-9">
+                                                    <div className="flex gap-9">
                                                         <div className="flex w-24 shrink-0 items-center font-bold sm:w-20">세부구분</div>
                                                         <select
                                                             id="subCode"
@@ -916,7 +917,7 @@ const DataRoomListTable = () => {
                                                         </select>
                                                     </div>
                                                 </div>
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-9">
                                                     <div className="flex w-24 shrink-0 items-center font-bold sm:w-20">발행일</div>
                                                     <div className="w-full flex-1">
                                                         <Flatpickr
@@ -942,7 +943,7 @@ const DataRoomListTable = () => {
                                                         />
                                                     </div>
                                                 </div>
-                                                {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-9">
                                                     <div className="w-24 shrink-0 sm:w-20 flex items-center font-bold">
                                                         구분
                                                     </div>
@@ -952,34 +953,25 @@ const DataRoomListTable = () => {
                                                         <option value="N">No</option>
                                                     </select>
                                                 </div> */}
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="programCode" className="w-24 shrink-0 sm:w-20">
-                                                        제목
-                                                    </label>
-                                                    <input
-                                                        id="programCode"
-                                                        type="text"
-                                                        className="form-input"
-                                                        placeholder="제목 입력(입력폼)"
-                                                        value={formData.title}
-                                                        onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-                                                    />
-                                                </div>
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-20">
-                                                        내용
-                                                    </label>
-                                                    <DEXT5Editor
-                                                        id="content"
-                                                        initData={formData.content}
-                                                        config={{
-                                                            HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
-                                                            ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
-                                                        }}
-                                                    />
-                                                </div>
-
-                                                <div className="mb-4 gap-5 sm:flex md:gap-10">
+                                                    <FormField.Input 
+                                                        label="제목" 
+                                                        name='programCode' 
+                                                        placeholder="제목 입력(입력폼)" 
+                                                        value={formData.title} 
+                                                        onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))} 
+                                                        count={false}/>
+                                                        <FormField.WebEditor
+                                                            label="내용"
+                                                            name="content"
+                                                            value={formData.content}
+                                                            readOnly
+                                                            site=""
+                                                            editorConfig={{
+                                                                id: 'content',
+                                                                initData: formData.content,
+                                                            }}
+                                                        />     
+                                                <div className="mb-4 gap-5 sm:flex md:gap-9">
                                                     <label htmlFor="fileUpload" className="mt-2 w-24 shrink-0 sm:w-20">
                                                         첨부파일
                                                     </label>
@@ -1001,7 +993,7 @@ const DataRoomListTable = () => {
                                                                 }}
                                                                 multiple
                                                             />
-                                                            <button type="button" className="btn btn-outline-primary w-[120px]" onClick={() => fileInputRef.current?.click()}>
+                                                            <button type="button" className="btn btn-outline-primary w-[180px]" onClick={() => fileInputRef.current?.click()}>
                                                                 파일 선택
                                                             </button>
                                                         </div>
@@ -1043,7 +1035,7 @@ const DataRoomListTable = () => {
                                                     </div>
                                                 </div>
 
-                                                <div className="mb-4 gap-5 sm:flex md:gap-10">
+                                                <div className="mb-4 gap-5 sm:flex md:gap-9">
                                                     <label htmlFor="imageUpload" className="mt-2 w-24 shrink-0 sm:w-20">
                                                         이미지등록
                                                     </label>
@@ -1066,7 +1058,7 @@ const DataRoomListTable = () => {
                                                                 }}
                                                                 multiple
                                                             />
-                                                            <button type="button" className="btn btn-outline-primary w-[120px]" onClick={() => imageInputRef.current?.click()}>
+                                                            <button type="button" className="btn btn-outline-primary w-[180px]" onClick={() => imageInputRef.current?.click()}>
                                                                 이미지 선택
                                                             </button>
                                                         </div>
@@ -1109,7 +1101,7 @@ const DataRoomListTable = () => {
                                                     </div>
                                                 </div>
 
-                                                {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                {/* <div className="mb-4 items-center gap-5 sm:flex md:gap-9">
                                                     <label htmlFor="programCode" className="w-24 shrink-0 sm:w-20">
                                                         URL
                                                     </label>
@@ -1122,13 +1114,13 @@ const DataRoomListTable = () => {
                                                     />
                                                 </div> */}
 
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <div className="gap-5 sm:flex md:gap-10">
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-9">
+                                                    <div className="gap-5 sm:flex md:gap-9">
                                                         <div className="flex w-24 shrink-0 items-center text-nowrap font-bold sm:w-20">다운로드여부</div>
                                                         <label className="flex cursor-pointer items-center">
                                                             <input
                                                                 type="checkbox"
-                                                                className="form-checkbox"
+                                                                className="form-checkbox hover:border-tta-bg/primary"
                                                                 checked={formData.downloadFlag === 'Y'}
                                                                 onChange={(e) => {
                                                                     setFormData((prev) => ({
@@ -1137,7 +1129,7 @@ const DataRoomListTable = () => {
                                                                     }));
                                                                 }}
                                                             />
-                                                            <span className="ml-2 text-sm">다운로드 허용</span>
+                                                            <span className="ml-2 font-normal">다운로드 허용</span>
                                                         </label>
                                                     </div>
                                                 </div>

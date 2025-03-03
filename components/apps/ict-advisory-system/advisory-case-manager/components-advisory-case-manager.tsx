@@ -858,7 +858,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                             <input
                                                                 type="checkbox"
                                                                 name="standardApplication"
-                                                                className="form-checkbox"
+                                                                className="form-checkbox hover:border-tta-bg/primary"
                                                                 checked={formData.cates.some((cate) => cate.cate === 347)}
                                                                 onChange={(e) =>
                                                                     setFormData((prev) => ({
@@ -868,13 +868,13 @@ const AdvisoryCaseManagerListTable = () => {
                                                                 }
                                                                 required
                                                             />
-                                                            <span className="text-sl ml-1 text-nowrap">표준적용</span>
+                                                            <span className="text-sl ml-1 text-nowrap font-normal">표준적용</span>
                                                         </label>
                                                         <label className="inline-flex items-center">
                                                             <input
                                                                 type="checkbox"
                                                                 name="standardDevelopment"
-                                                                className="form-checkbox"
+                                                                className="form-checkbox hover:border-tta-bg/primary"
                                                                 checked={formData.cates.some((cate) => cate.cate === 348)}
                                                                 onChange={(e) =>
                                                                     setFormData((prev) => ({
@@ -884,13 +884,13 @@ const AdvisoryCaseManagerListTable = () => {
                                                                 }
                                                                 required
                                                             />
-                                                            <span className="text-sl ml-1 text-nowrap">표준개발</span>
+                                                            <span className="text-sl ml-1 text-nowrap font-normal">표준개발</span>
                                                         </label>
                                                         <label className="inline-flex items-center">
                                                             <input
                                                                 type="checkbox"
                                                                 name="trendAnalysis"
-                                                                className="form-checkbox"
+                                                                className="form-checkbox hover:border-tta-bg/primary"
                                                                 checked={formData.cates.some((cate) => cate.cate === 349)}
                                                                 onChange={(e) =>
                                                                     setFormData((prev) => ({
@@ -900,7 +900,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                                 }
                                                                 required
                                                             />
-                                                            <span className="text-sl ml-1 text-nowrap">동향파악</span>
+                                                            <span className="text-sl ml-1 text-nowrap font-normal">동향파악</span>
                                                         </label>
                                                     </div>
                                                     {!formData.cates.length && <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>}
