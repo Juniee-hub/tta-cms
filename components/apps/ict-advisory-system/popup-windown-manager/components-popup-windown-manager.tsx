@@ -1,21 +1,22 @@
 'use client';
 
-import Dropdown from '@/components/dropdown';
-import IconCaretDown from '@/components/icon/icon-caret-down';
-import { IRootState } from '@/store';
-import sortBy from 'lodash/sortBy';
-import { DataTable, DataTableSortStatus } from 'mantine-datatable';
-import { useEffect, useState, Fragment, ReactNode } from 'react';
-import { useSelector } from 'react-redux';
-import { Dialog, Transition } from '@headlessui/react';
+import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
+import { FormField } from '@/components/common/form/FormField';
+import IconFilter from '@/components/common/icon/icon-filter';
 import IconX from '@/components/icon/icon-x';
-import Flatpickr from 'react-flatpickr';
-import 'flatpickr/dist/flatpickr.css';
-import { Korean } from 'flatpickr/dist/l10n/ko.js';
-import { DEXT5Editor } from 'dext5editor-react';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
-import { CreatePopupWindowRequestDTO, GetPopupWindowDetailRequestDTO, UpdatePopupWindowRequestDTO, GetPopupWindowRequestDTO, DeletePopupWindowRequestDTO } from '@/types/advisorySystem/parameters';
+import { IRootState } from '@/store';
+import { CreatePopupWindowRequestDTO, DeletePopupWindowRequestDTO, GetPopupWindowDetailRequestDTO, GetPopupWindowRequestDTO, UpdatePopupWindowRequestDTO } from '@/types/advisorySystem/parameters';
 import { GetPopupWindowDetailResponse, PopupWindow } from '@/types/advisorySystem/types';
+import { CreatePopupWindowRequestSchema, UpdatePopupWindowRequestSchema } from '@/types/apps/ict-advisory-system/popup-windown-manager/schema';
+import { Dialog, Transition } from '@headlessui/react';
+import { DEXT5Editor } from 'dext5editor-react';
+import 'flatpickr/dist/flatpickr.css';
+import { DataTable } from 'mantine-datatable';
+import { Fragment, ReactNode, useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { z } from 'zod';
 
 const defaultFilters = {
     title: '',
@@ -55,14 +56,6 @@ const PopupWindownManagerListTable = () => {
     const [recordsData, setRecordsData] = useState<PopupWindow[]>([]);
     const [totalRecords, setTotalRecords] = useState(0);
 
-    const [search, setSearch] = useState('');
-    const [searchtype, setSearchType] = useState('');
-
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'no',
-        direction: 'asc',
-    });
-    const [hideCols, setHideCols] = useState<any>(['age', 'dob', 'isActive']);
     const [previewmodal, setPreviewModal] = useState(false);
     const [modal1, setModal1] = useState(false);
     const [modal2, setModal2] = useState(false);
@@ -78,6 +71,30 @@ const PopupWindownManagerListTable = () => {
 
     const [showFilters, setShowFilters] = useState(false);
     const [file, setFile] = useState<File | null>(null);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+
+    console.log({ errors });
+
+    const validateForm = (schema, data) => {
+        try {
+            schema.parse(data);
+            setErrors({});
+            return true;
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                const formattedErrors = err.errors.reduce((acc, e) => {
+                    const field = e.path
+                        .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
+                        .join('')
+                        .replace(/^\./, '');
+                    acc[field] = e.message;
+                    return acc;
+                }, {});
+                setErrors(formattedErrors);
+            }
+            return false;
+        }
+    };
 
     // 검색 함수 수정
     const fetchGetPopupWindow = async () => {
@@ -141,8 +158,14 @@ const PopupWindownManagerListTable = () => {
             content: formData.content,
         };
 
+        const isValid = validateForm(CreatePopupWindowRequestSchema, {
+            ...request,
+            files: [file],
+        });
+        if (!isValid) return;
+
         try {
-            const response = await postCreatePopupWindow(file, request);
+            await postCreatePopupWindow(file, request);
             setModal2(false);
             handleResetData();
             fetchGetPopupWindow();
@@ -171,8 +194,16 @@ const PopupWindownManagerListTable = () => {
             deleteFileIds: formData.deleteFileIds,
         };
 
+        console.log(formData.imageInfoList);
+
+        const isValid = validateForm(UpdatePopupWindowRequestSchema, {
+            ...request,
+            files: formData.imageInfoList,
+        });
+        if (!isValid) return;
+
         try {
-            const response = await postUpdatePopupWindow(file, request);
+            await postUpdatePopupWindow(file, request);
             setModal2(false);
             handleResetData();
             fetchGetPopupWindow();
@@ -187,7 +218,7 @@ const PopupWindownManagerListTable = () => {
         };
 
         try {
-            const response = await postDeletePopupWindow(request);
+            await postDeletePopupWindow(request);
             fetchGetPopupWindow();
         } catch (error) {
             console.error(error);
@@ -239,11 +270,11 @@ const PopupWindownManagerListTable = () => {
     };
 
     // 엔터 키 이벤트 핸들러 추가
-    const handleKeyPress = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter') {
-            handleSearch();
-        }
-    };
+    // const handleKeyPress = (e: React.KeyboardEvent) => {
+    //     if (e.key === 'Enter') {
+    //         handleSearch();
+    //     }
+    // };
 
     // useEffect(() => {
     //     let previousContent = '';
@@ -322,138 +353,98 @@ const PopupWindownManagerListTable = () => {
         }
     };
 
-    const handleImageDelete = () => {
-        if (formData.imageInfoList && formData.imageInfoList.length > 0) {
-            const imageId = formData.imageInfoList[0].imageApi.split('/').pop();
-            if (imageId) {
-                setFormData((prev) => ({
-                    ...prev,
-                    deleteFileIds: [...(prev.deleteFileIds || []), Number(imageId)],
-                    imageInfoList: [],
-                }));
-            } else {
-                setFormData((prev) => ({
-                    ...prev,
-                    imageInfoList: [],
-                }));
-            }
-        }
-        setPreviewImage(null);
+    // const handleImageDelete = () => {
+    //     if (formData.imageInfoList && formData.imageInfoList.length > 0) {
+    //         const imageId = formData.imageInfoList[0].imageApi.split('/').pop();
+    //         if (imageId) {
+    //             setFormData((prev) => ({
+    //                 ...prev,
+    //                 deleteFileIds: [...(prev.deleteFileIds || []), Number(imageId)],
+    //                 imageInfoList: [],
+    //             }));
+    //         } else {
+    //             setFormData((prev) => ({
+    //                 ...prev,
+    //                 imageInfoList: [],
+    //             }));
+    //         }
+    //     }
+    //     setPreviewImage(null);
+    // };
+
+    const handleDateChange = (value, field) => {
+        setFilters((prev) => ({
+            ...prev,
+            [field]: value,
+        }));
     };
 
     return (
         <div className="panel mt-6">
             <>
                 <div className="mb-5">
-                    <div className="flex flex-wrap gap-4">
-                        <button
-                            type="button"
-                            className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
-                            onClick={() => setShowFilters(!showFilters)}
-                        >
-                            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth="2"
-                                    d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                                />
-                            </svg>
-                            {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}{' '}
+                    <div className="flex flex-wrap gap-2 md:gap-4">
+                        <button type="button" className={`tta-btn tta-btn--md ${showFilters ? 'tta-btn-open' : 'tta-btn-secondary'}`} onClick={() => setShowFilters(!showFilters)}>
+                            <IconFilter />
+                            {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
                         </button>
 
                         {showFilters && (
                             <div className="w-full rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
-                                <div className="flex flex-col gap-4">
-                                    <div className="flex items-center">
-                                        <label className="w-32 text-sm font-medium">제목</label>
-                                        <input
-                                            type="text"
-                                            className="form-input flex-1"
-                                            value={filters.title}
-                                            onChange={(e) => setFilters({ ...filters, title: e.target.value })}
-                                            onKeyPress={handleKeyPress}
-                                            placeholder="제목 검색어 입력"
-                                        />
-                                    </div>
+                                <FormField.Input
+                                    label="제목"
+                                    id="title"
+                                    value={filters.title}
+                                    maxLength={100}
+                                    placeholder="제목 검색어 입력"
+                                    onChange={(e) => setFilters((prev) => ({ ...prev, title: e.target.value }))}
+                                />
 
-                                    <div className="flex items-center">
-                                        <label className="w-32 text-sm font-medium">URL</label>
-                                        <input
-                                            type="text"
-                                            className="form-input flex-1"
-                                            value={filters.url}
-                                            onChange={(e) => setFilters({ ...filters, url: e.target.value })}
-                                            onKeyPress={handleKeyPress}
-                                            placeholder="URL 검색어 입력"
-                                        />
-                                    </div>
+                                <FormField.Input
+                                    label="URL"
+                                    id="url"
+                                    value={filters.url}
+                                    maxLength={100}
+                                    placeholder="URL 검색어 입력"
+                                    onChange={(e) => setFilters((prev) => ({ ...prev, url: e.target.value }))}
+                                />
 
-                                    <div className="flex items-center">
-                                        <label className="w-32 text-sm font-medium">게시상태</label>
-                                        <select
-                                            className="form-select flex-1"
-                                            value={filters.activeFlag}
-                                            onChange={(e) => setFilters({ ...filters, activeFlag: e.target.value })}
-                                            onKeyPress={handleKeyPress}
-                                        >
-                                            <option value="">전체</option>
-                                            <option value="Y">Y</option>
-                                            <option value="N">N</option>
-                                        </select>
-                                    </div>
+                                <FormField.Select
+                                    label="게시상태"
+                                    name="type"
+                                    options={[
+                                        { label: '전체', value: '' },
+                                        { label: 'Y', value: 'Y' },
+                                        { label: 'N', value: 'N' },
+                                    ]}
+                                    onChange={(value) => setFilters({ ...filters, activeFlag: value })}
+                                    placeholder=""
+                                    value={''}
+                                />
 
-                                    <div className="flex items-center">
-                                        <label className="w-32 text-sm font-medium">게시기간</label>
-                                        <div className="flex flex-1 gap-2">
-                                            <Flatpickr
-                                                className="form-input flex-1"
-                                                value={filters.startDate}
-                                                onChange={([date]) =>
-                                                    setFilters({
-                                                        ...filters,
-                                                        startDate: date ? date.toISOString() : new Date().toISOString(),
-                                                    })
-                                                }
-                                                options={{
-                                                    dateFormat: 'Y-m-d',
-                                                    locale: Korean,
-                                                }}
-                                                placeholder="시작일"
-                                            />
-                                            <span className="flex items-center">~</span>
-                                            <Flatpickr
-                                                className="form-input flex-1"
-                                                value={filters.endDate}
-                                                onChange={([date]) =>
-                                                    setFilters({
-                                                        ...filters,
-                                                        endDate: date ? date.toISOString() : new Date().toISOString(),
-                                                    })
-                                                }
-                                                options={{
-                                                    dateFormat: 'Y-m-d',
-                                                    locale: Korean,
-                                                }}
-                                                placeholder="종료일"
-                                            />
-                                        </div>
-                                    </div>
+                                <FormField.DatePickerPeriod
+                                    label="게시기간"
+                                    startDate={filters.startDate}
+                                    endDate={filters.endDate}
+                                    onStartDateChange={(value) => handleDateChange(value, 'startDate')}
+                                    onEndDateChange={(value) => handleDateChange(value, 'endDate')}
+                                    // readOnly={true}
+                                    required
+                                />
 
-                                    <div className="mt-4 flex justify-end gap-2">
-                                        <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
-                                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                            </svg>
-                                            초기화
-                                        </button>
-                                        <button type="button" className="btn btn-primary" onClick={handleSearch}>
-                                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                            </svg>
-                                            검색
-                                        </button>
-                                    </div>
+                                <div className="mt-8 flex justify-end gap-2">
+                                    <button type="button" className="btn btn-outline-danger" onClick={resetFilters}>
+                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        초기화
+                                    </button>
+                                    <button type="button" className="btn btn-primary" onClick={handleSearch}>
+                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        검색
+                                    </button>
                                 </div>
                             </div>
                         )}
@@ -586,7 +577,7 @@ const PopupWindownManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 px-20 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <div className="flex justify-end">
                                             <button
                                                 type="button"
@@ -599,33 +590,34 @@ const PopupWindownManagerListTable = () => {
                                                 <IconX />
                                             </button>
                                         </div>
-                                        {isEditMode ? <h1 className="mt-6 text-center text-2xl font-bold">팝업창 수정</h1> : <h1 className="mt-6 text-center text-2xl font-bold">팝업창 등록</h1>}
-                                        <div className="mb-4 mt-10 flex flex-col md:flex-row md:items-center">
-                                            <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">제목</label>
-                                            <input
-                                                type="text"
-                                                className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
-                                                placeholder="팝업창 이름 입력"
-                                                value={formData.title}
-                                                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                            />
-                                        </div>
+                                        <h3 className="mb-4 pt-4 text-heading-md font-bold md:mb-6">{isEditMode ? '팝업창 수정' : '팝업창 등록'}</h3>
 
-                                        <div className="mb-4 flex flex-col md:flex-row md:items-center">
-                                            <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">링크 URL</label>
-                                            <input
-                                                type="text"
-                                                className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
-                                                placeholder="팝업창 클릭시 이동할 URL 입력"
-                                                value={formData.url}
-                                                onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                                            />
-                                        </div>
+                                        <FormField.Input
+                                            label="제목"
+                                            id="title"
+                                            value={formData.title}
+                                            maxLength={100}
+                                            placeholder="팝업창 이름 입력"
+                                            onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
+                                            required
+                                            error={errors.title}
+                                        />
 
-                                        <div className="mb-4 flex flex-col md:flex-row md:items-center">
-                                            <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">팝업창 위치</label>
-                                            <div className="flex gap-4">
-                                                <div className="flex">
+                                        <FormField.Input
+                                            label="링크 URL"
+                                            id="url"
+                                            value={formData.url}
+                                            maxLength={100}
+                                            placeholder="팝업창 클릭시 이동할 URL 입력"
+                                            onChange={(e) => setFormData((prev) => ({ ...prev, url: e.target.value }))}
+                                            error={errors.url}
+                                            required
+                                        />
+
+                                        <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                                            <label className="min-w-[6.25rem] shrink-0 md:pt-2">팝업창 위치</label>
+                                            <div className="grid flex-1 grid-cols-4 gap-4">
+                                                <div className="col-span-2 flex gap-2">
                                                     <div className="flex items-center rounded border bg-gray-100 px-2">X</div>
                                                     <input
                                                         type="number"
@@ -635,7 +627,7 @@ const PopupWindownManagerListTable = () => {
                                                         onChange={(e) => setFormData({ ...formData, positionX: Number(e.target.value) })}
                                                     />
                                                 </div>
-                                                <div className="flex">
+                                                <div className="col-span-2 flex gap-2">
                                                     <div className="flex items-center rounded border bg-gray-100 px-2">Y</div>
                                                     <input
                                                         type="number"
@@ -648,10 +640,10 @@ const PopupWindownManagerListTable = () => {
                                             </div>
                                         </div>
 
-                                        <div className="mb-4 flex flex-col md:flex-row md:items-center">
-                                            <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">팝업창 크기</label>
-                                            <div className="flex gap-4">
-                                                <div className="flex">
+                                        <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                                            <label className="min-w-[6.25rem] shrink-0 md:pt-2">팝업창 크기</label>
+                                            <div className="grid flex-1 grid-cols-4 gap-4">
+                                                <div className="col-span-2 flex gap-2">
                                                     <div className="flex items-center rounded border bg-gray-100 px-2">W</div>
                                                     <input
                                                         type="number"
@@ -661,7 +653,7 @@ const PopupWindownManagerListTable = () => {
                                                         onChange={(e) => setFormData({ ...formData, sizeWidth: Number(e.target.value) })}
                                                     />
                                                 </div>
-                                                <div className="flex">
+                                                <div className="col-span-2 flex gap-2">
                                                     <div className="flex items-center rounded border bg-gray-100 px-2">H</div>
                                                     <input
                                                         type="number"
@@ -671,124 +663,55 @@ const PopupWindownManagerListTable = () => {
                                                         onChange={(e) => setFormData({ ...formData, sizeHeight: Number(e.target.value) })}
                                                     />
                                                 </div>
+                                                <div className="col-span-4">
+                                                    {(errors.sizeWidth && <ErrorMessage message={errors.sizeWidth} />) || (errors.sizeHeight && <ErrorMessage message={errors.sizeHeight} />)}
+                                                </div>
                                             </div>
                                         </div>
 
-                                        <div className="mb-4 flex flex-col md:flex-row md:items-center">
-                                            <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">게시 기간</label>
-                                            <div className="flex gap-4 md:flex-1">
-                                                <Flatpickr
-                                                    className="form-input w-full"
-                                                    value={formData.startDate}
-                                                    onChange={([date]) =>
-                                                        setFormData({
-                                                            ...formData,
-                                                            startDate: date ? date.toISOString() : new Date().toISOString(),
-                                                        })
-                                                    }
-                                                    options={{
-                                                        dateFormat: 'Y-m-d',
-                                                        locale: Korean,
-                                                    }}
-                                                    placeholder="시작일"
-                                                />
-                                                <span className="flex items-center">~</span>
-                                                <Flatpickr
-                                                    className="form-input w-full"
-                                                    value={formData.endDate}
-                                                    onChange={([date]) =>
-                                                        setFormData({
-                                                            ...formData,
-                                                            endDate: date ? date.toISOString() : new Date().toISOString(),
-                                                        })
-                                                    }
-                                                    options={{
-                                                        dateFormat: 'Y-m-d',
-                                                        locale: Korean,
-                                                    }}
-                                                    placeholder="종료일"
-                                                />
-                                            </div>
-                                        </div>
+                                        <FormField.DatePickerPeriod
+                                            label="게시기간"
+                                            startDate={filters.startDate}
+                                            endDate={filters.endDate}
+                                            onStartDateChange={(value) => setFormData((prev) => ({ ...prev, startDate: value }))}
+                                            onEndDateChange={(value) => setFormData((prev) => ({ ...prev, endDate: value }))}
+                                            // readOnly={true}
+                                            required
+                                        />
 
-                                        <div className="mb-4 flex flex-col md:flex-row md:items-center">
-                                            <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">게시 상태</label>
-                                            <div className="flex gap-4 md:flex-1">
-                                                <label className="tta-radio">
-                                                    <input
-                                                        type="radio"
-                                                        className="form-radio"
-                                                        value="Y"
-                                                        checked={formData.activeFlag === 'Y'}
-                                                        onChange={(e) => setFormData({ ...formData, activeFlag: e.target.value })}
-                                                    />
-                                                    <span className="tta-radio--checkmark"></span>
-                                                    <span className="ml-2">Y</span>
-                                                </label>
-                                                <label className="tta-radio">
-                                                    <input
-                                                        type="radio"
-                                                        className="form-radio"
-                                                        value="N"
-                                                        checked={formData.activeFlag === 'N'}
-                                                        onChange={(e) => setFormData({ ...formData, activeFlag: e.target.value })}
-                                                    />
-                                                    <span className="tta-radio--checkmark"></span>
-                                                    <span className="ml-2">N</span>
-                                                </label>
-                                            </div>
-                                        </div>
+                                        <FormField.Radio
+                                            label="게시 상태"
+                                            name="activeFlag"
+                                            required
+                                            options={[
+                                                { label: 'Y', value: 'Y' },
+                                                { label: 'N', value: 'N' },
+                                            ]}
+                                            value={formData.activeFlag as 'Y' | 'N'}
+                                            onChange={(value) => setFormData((prev) => ({ ...prev, activeFlag: value }))}
+                                            error={errors.activeFlag}
+                                        />
 
-                                        {/* notAgainFlag ==> Y : 재표시 안함, N : 재표시 ==> 이렇게 생각해서 재표시하는거면 N이니까 반대로 Y 표출*/}
-                                        <div className="mb-4 flex flex-col md:flex-row md:items-center">
-                                            <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">재표시 여부</label>
-                                            <div className="flex gap-4 md:flex-1">
-                                                <label className="tta-radio">
-                                                    <input
-                                                        type="radio"
-                                                        className="form-radio"
-                                                        value="N"
-                                                        checked={formData.notAgainFlag === 'N'}
-                                                        onChange={(e) => setFormData({ ...formData, notAgainFlag: e.target.value })}
-                                                    />
-                                                    <span className="tta-radio--checkmark"></span>
-                                                    <span className="ml-2">Y</span>
-                                                </label>
-                                                <label className="tta-radio">
-                                                    <input
-                                                        type="radio"
-                                                        className="form-radio"
-                                                        value="Y"
-                                                        checked={formData.notAgainFlag === 'Y'}
-                                                        onChange={(e) => setFormData({ ...formData, notAgainFlag: e.target.value })}
-                                                    />
-                                                    <span className="tta-radio--checkmark"></span>
-                                                    <span className="ml-2">N</span>
-                                                </label>
-                                            </div>
-                                        </div>
+                                        <FormField.Radio
+                                            label="재표시 여부"
+                                            name="notAgainFlag"
+                                            required
+                                            options={[
+                                                { label: 'Y', value: 'Y' },
+                                                { label: 'N', value: 'N' },
+                                            ]}
+                                            value={formData.notAgainFlag as 'Y' | 'N'}
+                                            onChange={(value) => setFormData((prev) => ({ ...prev, notAgainFlag: value }))}
+                                            error={errors.notAgainFlag}
+                                        />
 
-                                        <div className="mb-4 flex flex-col md:flex-row md:items-center">
-                                            <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">내용</label>
-                                            <div className="flex gap-4 md:flex-1">
-                                                <DEXT5Editor
-                                                    id="content"
-                                                    initData={formData.content}
-                                                    config={{
-                                                        HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
-                                                        ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
-                                                    }}
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <div className="mb-4 flex flex-col md:flex-row md:items-center">
-                                            <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">이미지</label>
+                                        <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                                            <label className="min-w-[6.25rem] shrink-0 md:pt-2">이미지</label>
                                             <div className="flex flex-col gap-4 md:flex-1">
                                                 <div className="flex items-center gap-4">
                                                     <div className="relative flex flex-1">
                                                         <label
-                                                            className={`btn flex min-w-[100px] cursor-pointer items-center justify-center ${
+                                                            className={`btn flex min-w-[100px] cursor-pointer items-center justify-center font-normal ${
                                                                 formData.imageInfoList?.length ? 'btn-danger' : 'btn-primary'
                                                             }`}
                                                         >
@@ -810,31 +733,40 @@ const PopupWindownManagerListTable = () => {
                                                         <img src={previewImage} alt="Preview" className="h-auto max-h-[200px] max-w-full rounded border" />
                                                     </div>
                                                 )}
+                                                <ErrorMessage message={errors.files} />
                                             </div>
                                         </div>
 
-                                        <div className="mb-4 mt-4 flex items-center justify-center gap-2">
-                                            <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => setPreviewModal(true)}>
-                                                미리보기
-                                            </button>
-                                            <button type="button" className="btn bg-blue-700 text-white" onClick={isEditMode ? updatePopupWindow : createPopupWindow}>
-                                                {isEditMode ? '수정' : '등록'}
-                                            </button>
+                                        <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                                            <label className="min-w-[6.25rem] shrink-0 md:pt-2">내용</label>
+                                            <div className="md:flex-1">
+                                                <DEXT5Editor
+                                                    id="content"
+                                                    initData={formData.content}
+                                                    config={{
+                                                        HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
+                                                        ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
+                                                    }}
+                                                />
+                                                <ErrorMessage message={errors.content} />
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-8 flex items-center justify-end gap-2">
+                                            <ListFormButton
+                                                type="button"
+                                                onClick={() => {
+                                                    setModal2(false);
+                                                    handleResetData();
+                                                }}
+                                            />
+                                            {isEditMode ? <UpdateFormButton type="button" onClick={updatePopupWindow} /> : <CreateFormButton type="button" onClick={createPopupWindow} />}
+
                                             {isEditMode && (
                                                 <button type="button" className="btn bg-red-500 text-white" onClick={handleDeleteClick}>
                                                     삭제
                                                 </button>
                                             )}
-                                            <button
-                                                type="button"
-                                                className="btn bg-green-500 text-white"
-                                                onClick={() => {
-                                                    setModal2(false);
-                                                    handleResetData();
-                                                }}
-                                            >
-                                                취소
-                                            </button>
                                         </div>
                                     </Dialog.Panel>
                                 </Transition.Child>
