@@ -359,7 +359,7 @@ const ComponentsStandardVideoList = () => {
 
             <RegisterButton onClick={handleRegisterClick} />
 
-            <DataTableWrapper data={videos} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} />
+            <DataTableWrapper data={videos} columns={columns} totalRecords={totalRecords} page={page} pageSize={pageSize} onPageChange={setPage} />
 
             <Transition appear show={modalOpen} as={Fragment}>
                 <Dialog
