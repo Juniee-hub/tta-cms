@@ -420,7 +420,7 @@ const AnnouncementListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     {/* <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark"> */}
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                    <Dialog.Panel as="div" className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
                                         <div className="flex justify-end">
                                             <button
                                                 type="button"
@@ -428,14 +428,14 @@ const AnnouncementListTable = () => {
                                                     setModal(false);
                                                     handleResetForm();
                                                 }}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                                className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
                                             >
                                                 <IconX />
                                             </button>
                                         </div>
                                         <>
-                                            <h1 className="mt-6 text-center text-2xl font-bold">공지사항 세부 사항</h1>
-                                            <form className="py-10">
+                                            <h1 className="mb-6 text-center text-2xl font-bold">공지사항 세부 사항</h1>
+                                            <form className="">
                                                 <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="number" className="w-24 shrink-0 sm:w-28">
                                                         제목
@@ -491,7 +491,7 @@ const AnnouncementListTable = () => {
                                                     <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-28">
                                                         공지사항 상세
                                                     </label>
-                                                    <div className="flex-1 bg-white p-2">
+                                                    <div className="flex-1 bg-white">
                                                         <DEXT5Editor
                                                             id="content"
                                                             initData={formData.content}
@@ -520,7 +520,7 @@ const AnnouncementListTable = () => {
                                                                     />
                                                                     <button
                                                                         type="button"
-                                                                        className="btn btn-danger btn-sm w-[15%] rounded-md px-3 py-1 text-sm font-semibold text-white hover:bg-red-600 focus:outline-none" // 버튼 너비 제한
+                                                                        className="tta-btn tta-btn--md tta-btn-delete w-[15%]" // 버튼 너비 제한
                                                                         onClick={() => {
                                                                             setFormData((prev) => ({
                                                                                 ...prev,
@@ -567,12 +567,11 @@ const AnnouncementListTable = () => {
                                                                         // 새 파일들을 기존 파일 배열에 추가
                                                                         setFiles((prev) => [...prev, ...newFiles.map(({ file, fileId }) => Object.assign(file, { fileId }))]);
                                                                     }
-                                                                    // 파일 선택 초기화하여 같은 파일 다시 선택 가능하도록 함
                                                                     e.target.value = '';
                                                                 }}
                                                             />
 
-                                                            <label htmlFor="image" className="btn btn-outline-primary btn-sm">
+                                                            <label htmlFor="image" className="tta-btn tta-btn--md tta-btn-primary">
                                                                 파일 선택
                                                             </label>
                                                             {formData.fileInfoResDTOs && formData.fileInfoResDTOs.length === 0 && (
@@ -583,13 +582,13 @@ const AnnouncementListTable = () => {
                                                 </div>
 
                                                 <div className="mt-8 flex items-center justify-end gap-2">
-                                                    <button type="button" className="btn btn-primary" onClick={handleEditNotice}>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleEditNotice}>
                                                         수정
                                                     </button>
-                                                    <button type="button" className="btn btn-danger" onClick={handleDeleteNotice}>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteNotice}>
                                                         삭제
                                                     </button>
-                                                    <button type="button" className="btn btn-outline-dark" onClick={() => setModal(false)}>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
                                                         목록
                                                     </button>
                                                 </div>
@@ -634,7 +633,7 @@ const AnnouncementListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     {/* <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark md:px-10 lg:px-20"> */}
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark md:px-10 lg:px-20">
+                                    <Dialog.Panel as="div" className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
                                         <div className="flex justify-end">
                                             <button
                                                 type="button"
@@ -642,14 +641,14 @@ const AnnouncementListTable = () => {
                                                     setIsAnswerEditing(false);
                                                     handleResetForm();
                                                 }}
-                                                className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
+                                                className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
                                             >
                                                 <IconX />
                                             </button>
                                         </div>
                                         <>
-                                            <h1 className="mt-6 text-center text-2xl font-bold">공지사항 등록</h1>
-                                            <form className="py-10">
+                                            <h1 className="mb-6 text-center text-2xl font-bold">공지사항 등록</h1>
+                                            <form className="">
                                                 <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="author" className="w-24 shrink-0 sm:w-32">
                                                         제목
@@ -719,7 +718,7 @@ const AnnouncementListTable = () => {
                                                     <label htmlFor="codeDesc" className="w-24 shrink-0 sm:w-32">
                                                         공지사항 상세
                                                     </label>
-                                                    <div className="flex-1 bg-white p-2">
+                                                    <div className="flex-1 bg-white">
                                                         <DEXT5Editor
                                                             id="content"
                                                             initData={formData.content}
@@ -748,7 +747,7 @@ const AnnouncementListTable = () => {
                                                                     />
                                                                     <button
                                                                         type="button"
-                                                                        className="btn btn-danger btn-sm w-[15%] rounded-md px-3 py-1 text-sm font-semibold text-white hover:bg-red-600 focus:outline-none" // 버튼 너비 제한
+                                                                        className="tta-btn tta-btn--md tta-btn-delete w-[15%]" // 버튼 너비 제한
                                                                         onClick={() => {
                                                                             setFormData((prev) => ({
                                                                                 ...prev,
@@ -795,12 +794,11 @@ const AnnouncementListTable = () => {
                                                                         // 새 파일들을 기존 파일 배열에 추가
                                                                         setFiles((prev) => [...prev, ...newFiles.map(({ file, fileId }) => Object.assign(file, { fileId }))]);
                                                                     }
-                                                                    // 파일 선택 초기화하여 같은 파일 다시 선택 가능하도록 함
                                                                     e.target.value = '';
                                                                 }}
                                                             />
 
-                                                            <label htmlFor="image" className="btn btn-outline-primary btn-sm">
+                                                            <label htmlFor="image" className="tta-btn tta-btn--md tta-btn-primary">
                                                                 파일 선택
                                                             </label>
                                                             {formData.fileInfoResDTOs && formData.fileInfoResDTOs.length === 0 && (
@@ -831,7 +829,7 @@ const AnnouncementListTable = () => {
                                                     </button>
                                                     <button
                                                         type="button"
-                                                        className="btn btn-danger"
+                                                        className="tta-btn tta-btn--md tta-btn-tertiary"
                                                         onClick={() => {
                                                             setIsAnswerEditing(false);
                                                             handleResetForm();
