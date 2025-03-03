@@ -1036,13 +1036,14 @@ const ComponentsTab2 = () => {
                                 </div>
 
                                 {viewModels.map((model) => (
-                                    <div key={model.codeId} className="flex flex-col items-center border-r p-4">
+                                    <div key={model.codeId} className="flex grow flex-col items-center border-r p-4">
                                         <div className="flex items-center gap-4">
-                                            <label className="inline-flex items-center">
+                                            <label className="tta-radio">
+                                                출력
                                                 <input
                                                     type="radio"
                                                     name={`block-${model.codeId}`}
-                                                    className="form-radio text-blue-600"
+                                                    // className="form-radio text-blue-600"
                                                     checked={model.flag === 'Y'}
                                                     onChange={() => setViewModels(prevViewModels =>
                                                         prevViewModels.map(vm =>
@@ -1050,13 +1051,14 @@ const ComponentsTab2 = () => {
                                                         )
                                                     )}
                                                 />
-                                                <span className="ml-2">출력</span>
+                                                <span className="tta-radio--checkmark"></span>
                                             </label>
-                                            <label className="inline-flex items-center">
+                                            <label className="tta-radio">
+                                                미출력
                                                 <input
                                                     type="radio"
                                                     name={`block-${model.codeId}`}
-                                                    className="form-radio text-blue-600"
+                                                    // className="form-radio text-blue-600"
                                                     checked={model.flag === 'N'}
                                                     onChange={() => setViewModels(prevViewModels =>
                                                         prevViewModels.map(vm =>
@@ -1064,7 +1066,7 @@ const ComponentsTab2 = () => {
                                                         )
                                                     )}
                                                 />
-                                                <span className="ml-2">미출력</span>
+                                                <span className="tta-radio--checkmark"></span>
                                             </label>
                                         </div>
                                     </div>

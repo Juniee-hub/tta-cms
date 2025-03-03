@@ -15,6 +15,7 @@ import { sortBy } from 'lodash';
 import { DataTable, DataTableColumn } from 'mantine-datatable';
 import { Fragment, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { ModalTitle, ModalCloseButton } from '@/components/common/title/modal-title';
 
 const cols = [
     { accessor: 'std_num', title: '표준번호' },
@@ -138,9 +139,17 @@ const ComponentsTab3 = () => {
         handleGetFusionServiceEntry();
     };
 
+    const handleShowDialog = async (record: FusionServiceResponse) => {
+        await handleGetFusionServiceEntry(record.fusionService);
+        setShowDialog(true);
+    };
+
     const closeModal = () => {
         setShowDialog(false);
-        resetFilters();
+        setTimeout(() => {
+            setFusionEntry([]);
+            resetFilters();
+        }, 200);
     };
 
 
@@ -176,7 +185,10 @@ const ComponentsTab3 = () => {
             accessor: 'details',
             title: '상세목록',
             render: (record) => (
-                <button type="button" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => { setFusionService(Number(record.fusionService)); handleGetFusionServiceEntry(record.fusionService); setShowDialog(true); }}>
+                <button type="button" className="tta-btn tta-btn--sm tta-btn-primary" onClick={() => {
+                    setFusionService(Number(record.fusionService));
+                    handleShowDialog(record);
+                    }}>
                     확인
                 </button>
             ),
@@ -234,8 +246,10 @@ const ComponentsTab3 = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel className="panel w-full max-w-6xl overflow-hidden rounded-lg border-0 p-10 text-black dark:text-white-dark">
-                                        <h1 className="py-6 text-lg font-bold sm:text-xl">키워드 별 상세 표준 정보 목록</h1>
-
+                                        <ModalCloseButton handleCloseModal={closeModal} />
+                                        
+                                        <ModalTitle title={'키워드 별 상세 표준 정보 목록'}/>
+                                        
                                         {/* Filter and Search Section */}
                                         <div className="panel mt-6">
                                             <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
