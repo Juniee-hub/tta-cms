@@ -357,14 +357,19 @@ const EmployeeAccessListTable = () => {
                         FetchTooltipContent(record);
                     }}
                 >
-                    <span>
+                    {record.auths?.length > 0 ? (
                         <UnderlineButton
-                            className="tta-btn tta-btn--sm tta-btn-tertiary max-w-[200px] overflow-hidden text-ellipsis whitespace-nowrap"
                             onClick={() => handleOpenDetail(record.loginId)}
                             text={record.auths?.map((auth) => auth.authName).join(', ')}
-                            span_className="block truncate"
+                            span_className="underline cursor-pointer text-blue-500 hover:text-blue-700 block truncate"
                         />
-                    </span>
+                    ) : (
+                        <UnderlineButton
+                            onClick={() => handleOpenDetail(record.loginId)}
+                            text="부여된 권한이 없습니다"
+                            span_className="underline cursor-pointer text-black hover:text-black/50 block truncate"
+                        />
+                    )}
                 </Tippy>
             ),
         },

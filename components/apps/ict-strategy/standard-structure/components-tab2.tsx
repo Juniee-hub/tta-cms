@@ -961,7 +961,7 @@ const ComponentsTab2 = () => {
             {!showRoadMap && !changeFile && !modifierData && !openCalssify && (
                 <div className="pt-5">
                     <div className="mb-4 flex items-center justify-between">
-                        <h2 className="text-lg font-semibold">데이터 목록</h2>
+                        <h1 className="text-xl font-bold text-gray-900">데이터 목록</h1>
                         <div className="flex gap-2">
                             <button className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModifierData(true)}>
                                 데이터 수정
@@ -1014,7 +1014,7 @@ const ComponentsTab2 = () => {
                     </div>
                     
                     <br />
-                    <h2 className="mb-4 text-lg font-semibold">데이터 시각화 형태</h2>
+                    <h1 className="text-xl font-bold text-gray-900">데이터 시각화 형태</h1>
                     <div className="w-full">
                         <div className="w-full border-collapse">
                             <div className="grid grid-cols-4 border-b">

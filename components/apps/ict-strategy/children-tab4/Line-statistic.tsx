@@ -192,7 +192,7 @@ const Tab4LineChart = () => {
     return (
         <div>
             <div className="flex items-center justify-start">
-                <h2 className="font-bold">ICT 표준데이터 증감 추이</h2>
+                <h1 className="text-xl font-bold text-gray-900">ICT 표준데이터 증감 추이</h1>
                 <div className="flex items-center gap-2 ml-auto">
                     <select 
                         value={startYear} 

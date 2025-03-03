@@ -211,8 +211,8 @@ const ComponentsTab3 = () => {
 
     return (
         <>
-            <div className="panel">
-                <h1 className="font-bol mb-4 text-xl">융합서비스 키워드 관리</h1>
+            <div className="pt-5">
+                <h1 className="text-xl font-bold text-gray-900">융합서비스 키워드 관리</h1>
                 {loading ? (
                     <div className="flex min-h-[200px] items-center justify-center">
                         <span className="text-primary">Loading...</span>

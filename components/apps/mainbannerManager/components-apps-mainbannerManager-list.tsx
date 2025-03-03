@@ -600,8 +600,8 @@ const MainBannerListTable = () => {
                                                 required
                                             />
 
-                                            <div className="mb-4 items-center justify-between gap-4 sm:flex">
-                                                <label htmlFor="additionalText" className="min-w-[6.25rem] shrink-0">
+                                            <div className="mb-4 items-start justify-between gap-4 sm:flex">
+                                                <label htmlFor="additionalText" className="min-w-[6.25rem] shrink-0 pt-2">
                                                     텍스트
                                                 </label>
                                                 <div className="flex-1 space-y-2">
@@ -621,10 +621,12 @@ const MainBannerListTable = () => {
                                                             ) : null}
                                                         </div>
                                                     ))}
+                                                    <div className="flex justify-end">
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary mt-4 md:mt-0" onClick={addTextField}>
+                                                            <span className="">텍스트 추가 +</span>
+                                                        </button>
+                                                    </div>
                                                 </div>
-                                                <button type="button" className="tta-btn tta-btn--md tta-btn-secondary mt-4 md:mt-0" onClick={addTextField}>
-                                                    <span className="">텍스트 추가 +</span>
-                                                </button>
                                             </div>
 
                                             <FormField.FileAttachmentFormWithPreview

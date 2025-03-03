@@ -493,6 +493,7 @@ const PopUpsListTable = () => {
                                                 register={register}
                                                 imagePreview={imagePreview}
                                                 setImagePreview={setImagePreview}
+                                                minWidth="min-w-[7.00rem]"
                                             />
 
                                             <FormField.DatePickerPeriod
@@ -502,6 +503,7 @@ const PopUpsListTable = () => {
                                                 onStartDateChange={(date) => handleDateChange(date, 'startDate')}
                                                 onEndDateChange={(date) => handleDateChange(date, 'endDate')}
                                                 error={errors.startDate?.message}
+                                                minWidth="min-w-[7.00rem]"
                                             />
 
                                             <FormField.Radio

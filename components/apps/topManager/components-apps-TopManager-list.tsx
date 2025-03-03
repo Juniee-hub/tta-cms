@@ -236,7 +236,7 @@ const TopManagerListTable = () => {
         {
             accessor: 'position',
             title: '직위',
-            width: 200,
+            // width: 200,
             textAlign: 'center',
         },
     ] as DataTableColumn<UserInfo>[];

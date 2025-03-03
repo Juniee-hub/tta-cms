@@ -371,6 +371,10 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
         }
     };
 
+    const handleBack = () => {
+        window.location.href = '/apps/bulletin-board-management/announcements';
+    };
+
     const handleKeyPress = (e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {
             handleSearch();
@@ -483,6 +487,21 @@ const ComponentsList = ({ siteCodeId, title }: SiteProp) => {
     return (
         <div className="panel mt-6">
             <>
+                <div className="mb-5 flex items-center">
+                    <button
+                        type="button"
+                        className=" btn btn-outline-dark text-nowrap"
+                        onClick={() => {
+                            handleBack();
+                        }}
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" className="bi bi-arrow-left-short" viewBox="0 0 16 16">
+                            <path fillRule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
+                        </svg>
+                        <span>이전으로</span>
+                    </button>
+                </div>
+
                 <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
                     <SearchConditionFilter
                         searchType={filters.searchType}

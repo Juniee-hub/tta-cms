@@ -71,7 +71,7 @@ const Tab4TableStatistic: React.FC = () => {
                 </div>
             </div>
             
-            <div className="panel">
+            <div className="mt-2">
                 <div className="space-y-2">
                     <div className="flex items-center justify-between">
                         <h1 className="text-lg  text-blue-500">

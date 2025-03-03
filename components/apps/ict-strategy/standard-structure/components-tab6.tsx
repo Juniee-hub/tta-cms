@@ -74,8 +74,8 @@ const ComponentsTab6 = () => {
 
     return (
         <>
-            <div className="container mx-auto pt-10 px-4">
-                <h1 className="text-xl font-bold mb-8">시스템 관리</h1>
+            <div className="pt-5">
+                <h1 className="text-xl font-bold text-gray-900 mb-8">시스템 관리</h1>
                 <form className="mt-8 overflow-x-auto text-nowrap border-b border-t-2 border-t-black">
                     <div className="mb-6 mt-6 items-center justify-start gap-5 sm:flex md:gap-10">
                         <label className="text-nowrap w-full shrink-0 sm:w-40" htmlFor="version">
