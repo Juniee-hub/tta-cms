@@ -1136,15 +1136,15 @@ const DataRoomListTable = () => {
 
                                                 <div className="mb-4 mt-6 flex items-center justify-center gap-2">
                                                     {isEditing ? (
-                                                        <button type="button" className="btn btn-primary text-nowrap" onClick={handleUpdate}>
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdate}>
                                                             수정
                                                         </button>
                                                     ) : (
-                                                        <button type="button" className="btn btn-primary text-nowrap" onClick={handleCreate}>
+                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleCreate}>
                                                             등록
                                                         </button>
                                                     )}
-                                                    <button type="button" className="btn btn-outline-dark text-nowrap" onClick={handleResetForm}>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertỉay" onClick={handleResetForm}>
                                                         취소
                                                     </button>
                                                 </div>

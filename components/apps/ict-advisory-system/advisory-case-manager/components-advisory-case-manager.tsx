@@ -17,6 +17,7 @@ import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DEXT5Editor } from 'dext5editor-react';
 import { UpdateCaseRequestDTO } from '@/types/advisorySystem/parameters';
+import { FormField } from '@/components/common/form/FormField';
 
 const defaultFormData: GetCaseResponse & UpdateCaseRequestDTO = {
     caseId: 0,
@@ -149,7 +150,6 @@ const AdvisoryCaseManagerListTable = () => {
     const createCase = async () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
-
         const request = {
             compName: formData.compName,
             createdDate: formData.createdDate,
@@ -158,6 +158,7 @@ const AdvisoryCaseManagerListTable = () => {
             content: formData.content,
             caseCateReqDTOList: formData.cates.map((cate) => cate.cate),
         };
+
         try {
             const response = await postCreateCase(file, request);
             fetchCaseManagement(page);
@@ -226,6 +227,19 @@ const AdvisoryCaseManagerListTable = () => {
     };
 
     const handleCreateClick = () => {
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+        if (
+            !formData.compName ||
+            !formData.createdDate ||
+            !formData.cnsutYear ||
+            !formData.title ||
+            !formData.content ||
+            !formData.cates.length
+        ) {
+            console.error('Vui lòng điền đầy đủ thông tin.');
+            return;
+        }
         createCase();
         setModal(false);
         setSelectedCard(0);
@@ -233,8 +247,21 @@ const AdvisoryCaseManagerListTable = () => {
     };
 
     const handleUpdateClick = () => {
-        setModal(false);
+        const editorContent = (window as any).DEXT5.getBodyValue('content');
+        formData.content = editorContent;
+        if (
+            !formData.compName ||
+            !formData.createdDate ||
+            !formData.cnsutYear ||
+            !formData.title ||
+            !formData.content ||
+            !formData.cates.length
+        ) {
+            console.error('Vui lòng điền đầy đủ thông tin.');
+            return;
+        }
         updateCase();
+        setModal(false);
         setSelectedCard(0);
         setFormData(defaultFormData);
     };
@@ -977,24 +1004,18 @@ const AdvisoryCaseManagerListTable = () => {
                                                     {!formData.fileName && !file && <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>}
                                                 </div>
                                             </div>
-
-                                            <div className="mb-4 w-full gap-5 sm:flex md:gap-10">
-                                                <label htmlFor="noticeDetail" className="w-24 shrink-0 sm:w-28">
-                                                    본문 입력
-                                                    <span className="ml-1 text-red-500">*</span>
-                                                </label>
-                                                <div className="flex-1 bg-white p-2">
-                                                    <DEXT5Editor
-                                                        id="content"
-                                                        initData={formData.content}
-                                                        config={{
-                                                            HandlerUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL + '/api/v1/cnsut/web-editor',
-                                                            ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
+                                            <FormField.WebEditor
+                                                        label="본문 입력"
+                                                        name="content"
+                                                        value={formData.content}
+                                                        required
+                                                        className='!gap-12'
+                                                        site=""
+                                                        editorConfig={{
+                                                            id: 'content',
+                                                            initData: formData.content,
                                                         }}
                                                     />
-                                                    {!formData.content && <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>}
-                                                </div>
-                                            </div>
 
                                             <div className="mt-8 flex items-center justify-center gap-2">
                                                 <button
