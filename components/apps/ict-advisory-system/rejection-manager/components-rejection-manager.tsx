@@ -258,7 +258,7 @@ const RejectionManagerListTable = () => {
                         엑셀 다운로드
                     </button>
                 </div>
-                <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                 <div className="mb-4 flex items-center justify-end gap-2">
                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateUnsubscribe}>

@@ -1,6 +1,7 @@
 'use client';
 
 import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
 import IconFilter from '@/components/common/icon/icon-filter';
@@ -72,6 +73,70 @@ const PopupWindownManagerListTable = () => {
     const [showFilters, setShowFilters] = useState(false);
     const [file, setFile] = useState<File | null>(null);
     const [errors, setErrors] = useState<Record<string, string>>({});
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'siteCodeName',
+            title: '분류',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 250,
+            textAlign: 'left',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleEditClick(row)}>
+                    {row.title as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'startDate',
+            title: '게시기간',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => (
+                <div>
+                    {new Date(row.startDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })} ~{' '}
+                    {new Date(row.endDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })}
+                </div>
+            ),
+        },
+        {
+            accessor: 'url',
+            title: '링크URL',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div className="break-words text-center">{row.url}</div>,
+        },
+        {
+            accessor: 'activeFlag',
+            title: '게시상태',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'preview',
+            title: '미리보기',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex justify-center">
+                    <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => handlePreviewClick(row)}>
+                        미리보기
+                    </button>
+                </div>
+            ),
+        },
+    ];
 
     const validateForm = (schema, data) => {
         try {
@@ -447,96 +512,8 @@ const PopupWindownManagerListTable = () => {
                         )}
                     </div>
                 </div>
+                <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
-                <div className="datatables">
-                    <DataTable<PopupWindow>
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={recordsData}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'siteCodeName',
-                                title: '분류',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'title',
-                                title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                width: 250,
-                                textAlign: 'left',
-                                render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleEditClick(row)}>
-                                        {row.title as ReactNode}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'startDate',
-                                title: '게시기간',
-                                width: 150,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div>
-                                        {new Date(row.startDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })} ~{' '}
-                                        {new Date(row.endDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'url',
-                                title: '링크URL',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => <div className="break-words text-center">{row.url}</div>,
-                            },
-                            {
-                                accessor: 'activeFlag',
-                                title: '게시상태',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'preview',
-                                title: '미리보기',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="flex justify-center">
-                                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => handlePreviewClick(row)}>
-                                            미리보기
-                                        </button>
-                                    </div>
-                                ),
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                </div>
                 <div className="mb-4 flex items-center justify-end gap-2">
                     <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleCreateClick}>
                         등록

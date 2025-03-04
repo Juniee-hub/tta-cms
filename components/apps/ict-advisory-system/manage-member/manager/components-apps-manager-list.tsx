@@ -379,7 +379,15 @@ const ManagerListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-                <DataTableWrapper columns={columns} data={admins} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                <DataTableWrapper
+                    columns={columns}
+                    data={admins}
+                    totalRecords={totalRecords}
+                    pageSize={pageSize}
+                    page={page}
+                    onPageChange={(newPage) => setPage(newPage)}
+                    onPageChange={(newPage) => setPage(newPage)}
+                />
 
                 <div className="mb-4 flex items-center justify-end gap-2">
                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModal(true)} disabled={!selectedAdmin}>
@@ -447,7 +455,14 @@ const ManagerListTable = () => {
                                                 />
                                             </SearchFilter>
 
-                                            <DataTableWrapper columns={columns} data={targetAdmins} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                                            <DataTableWrapper
+                                                columns={columns}
+                                                data={targetAdmins}
+                                                totalRecords={totalRecords}
+                                                pageSize={pageSize}
+                                                page={page}
+                                                onPageChange={(newPage) => setPage(newPage)}
+                                            />
                                         </>
                                         <div className="my-4 flex items-center justify-center gap-2">
                                             <button

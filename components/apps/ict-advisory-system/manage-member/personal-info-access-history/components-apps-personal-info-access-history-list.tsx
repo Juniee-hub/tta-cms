@@ -187,7 +187,7 @@ const PersonalInfoAccessHistoryTable = () => {
                             onKeyPress={handleKeyPress}
                         />
                     </SearchFilter>
-                    <DataTableWrapper columns={columns} data={userInfoAuditLogs} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                    <DataTableWrapper columns={columns} data={userInfoAuditLogs} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 </>
             </div>
         </>

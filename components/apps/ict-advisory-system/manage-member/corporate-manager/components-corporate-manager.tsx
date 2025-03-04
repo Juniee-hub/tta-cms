@@ -351,7 +351,7 @@ const ComponentsCorporateManager = () => {
                         다운로드
                     </button>
                 </div>
-                <DataTableWrapper columns={columns} data={compManagers} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                <DataTableWrapper columns={columns} data={compManagers} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
             </>
             <>
                 <Transition appear show={modal1} as={Fragment}>

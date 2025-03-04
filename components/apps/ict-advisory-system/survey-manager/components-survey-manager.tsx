@@ -570,7 +570,7 @@ const ServeyManagerListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-                <DataTableWrapper columns={columns} data={surveysList} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                <DataTableWrapper columns={columns} data={surveysList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 <div className="mb-4 flex items-center justify-end gap-2">
                     <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={(row) => handleClickCreateSurvey()}>
                         등록
@@ -621,7 +621,7 @@ const ServeyManagerListTable = () => {
                                                     placeholder="게시기간 표출"
                                                     readOnly
                                                 />
-                                                <DataTableWrapper columns={columns2} data={surveyItemsList} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                                                <DataTableWrapper columns={columns2} data={surveyItemsList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                                                 <div className="mt-6 flex items-center justify-end gap-2">
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreateSurveyItem()}>

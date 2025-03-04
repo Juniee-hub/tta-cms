@@ -467,7 +467,15 @@ const EnterpriseListTable = () => {
                             </button>
                         </div>
 
-                        <DataTableWrapper columns={columns} data={comps} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
+                        <DataTableWrapper
+                            columns={columns}
+                            data={comps}
+                            totalRecords={totalRecords}
+                            pageSize={pageSize}
+                            page={page}
+                            onPageChange={setPage}
+                            onPageChange={(newPage) => setPage(newPage)}
+                        />
 
                         <div className="mt-6 overflow-x-auto">
                             <h1 className="px-0 py-8 text-lg font-bold">지역별 통계</h1>

@@ -160,6 +160,34 @@ const ExpertListTable = () => {
     const [rejectReason, setRejectReason] = useState('');
     const [errorsCustom, setErrorsCustom] = useState<Record<string, string>>({});
 
+    const columns1 = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            sortable: false,
+        },
+        {
+            accessor: 'cnsutTitle',
+            title: '자문주제',
+            sortable: false,
+        },
+        {
+            accessor: 'statusNm',
+            title: '진행상태',
+            sortable: false,
+        },
+        {
+            accessor: 'cnsutDate',
+            title: '자문일',
+            sortable: false,
+        },
+        {
+            accessor: 'cateNm',
+            title: '구분',
+            sortable: false,
+        },
+    ];
+
     const validateFields = () => {
         const newErrors: Record<string, string> = {};
 
@@ -612,7 +640,7 @@ const ExpertListTable = () => {
                             </button>
                         </div>
 
-                        <DataTableWrapper columns={columns} data={experts} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                        <DataTableWrapper columns={columns} data={experts} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
                         <Transition appear show={modal} as={Fragment}>
                             <Dialog as="div" open={modal} onClose={() => setModal(false)}>
@@ -643,50 +671,14 @@ const ExpertListTable = () => {
                                                     <h1 className="text-center text-xl font-bold">관리자 이관 내역</h1>
                                                 </div>
                                                 <>
-                                                    <div className="datatables">
-                                                        <DataTable
-                                                            className="table-hover whitespace-nowrap"
-                                                            records={expertLog}
-                                                            noRecordsText="등록된 데이터가 없습니다."
-                                                            columns={[
-                                                                {
-                                                                    accessor: 'rowNum',
-                                                                    title: '번호',
-                                                                    sortable: false,
-                                                                },
-                                                                {
-                                                                    accessor: 'cnsutTitle',
-                                                                    title: '자문주제',
-                                                                    sortable: false,
-                                                                },
-                                                                {
-                                                                    accessor: 'statusNm',
-                                                                    title: '진행상태',
-                                                                    sortable: false,
-                                                                },
-                                                                {
-                                                                    accessor: 'cnsutDate',
-                                                                    title: '자문일',
-                                                                    sortable: false,
-                                                                },
-                                                                {
-                                                                    accessor: 'cateNm',
-                                                                    title: '구분',
-                                                                    sortable: false,
-                                                                },
-                                                            ]}
-                                                            totalRecords={totalRecordsLog}
-                                                            recordsPerPage={logPageSize}
-                                                            page={logPage}
-                                                            onPageChange={(p) => setLogPage(p)}
-                                                            onRecordsPerPageChange={setLogPageSize}
-                                                            recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                            sortStatus={sortStatus}
-                                                            onSortStatusChange={setSortStatus}
-                                                            minHeight={200}
-                                                            withTableBorder={true}
-                                                        />
-                                                    </div>
+                                                    <DataTableWrapper
+                                                        columns={columns1}
+                                                        data={expertLog}
+                                                        totalRecords={totalRecords}
+                                                        pageSize={pageSize}
+                                                        page={page}
+                                                        onPageChange={(newPage) => setPage(newPage)}
+                                                    />
                                                 </>
                                                 <div className="mt-4 flex items-center justify-end gap-2">
                                                     <button

@@ -21,6 +21,7 @@ import { FormField } from '@/components/common/form/FormField';
 import { z } from 'zod';
 import { CreateRepositoryRequestSchema, UpdateRepositoryRequestSchema } from '@/types/apps/ict-advisory-system/data-room/schema';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 
 const menuTabs = [
     {
@@ -134,26 +135,114 @@ const DataRoomListTable = () => {
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [resetfilters, setResetfilters] = useState(false);
 
-        const validateForm = (schema, data) => {
-            try {
-                schema.parse(data);
-                setErrors({});
-                return true;
-            } catch (err) {
-                if (err instanceof z.ZodError) {
-                    const formattedErrors = err.errors.reduce((acc, e) => {
-                        const field = e.path
-                            .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
-                            .join('')
-                            .replace(/^\./, '');
-                        acc[field] = e.message;
-                        return acc;
-                    }, {});
-                    setErrors(formattedErrors);
-                }
-                return false;
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'mainCateName',
+            title: '분류',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 200,
+            textAlign: 'left',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                    {row.title}
+                </div>
+            ),
+        },
+        {
+            accessor: 'publishedDate',
+            title: '발행일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => {
+                return row.publishedDate ? new Date(row.publishedDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '';
+            },
+        },
+        {
+            accessor: 'files',
+            title: '첨부파일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => {
+                // return !hideCols.includes('files') && row.files && row.files.length > 0 ? (
+                return row.files && row.files.length > 0 ? <IconPdf className="!mx-auto" /> : null;
+            },
+        },
+    ];
+    const columns2 = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'mainCateName',
+            title: '분류',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 200,
+            textAlign: 'left',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                    {row.title}
+                </div>
+            ),
+        },
+        {
+            accessor: 'publishedDate',
+            title: '발행일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => {
+                return row.publishedDate ? new Date(row.publishedDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '';
+            },
+        },
+        {
+            accessor: 'files',
+            title: '첨부파일',
+            width: 75,
+            render: (row) => {
+                // return !hideCols.includes('files') && row.files && row.files.length > 0 ? (
+                return row.files && row.files.length > 0 ? <IconPdf className="!mx-auto" /> : null;
+            },
+            textAlign: 'center',
+        },
+    ];
+    const validateForm = (schema, data) => {
+        try {
+            schema.parse(data);
+            setErrors({});
+            return true;
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                const formattedErrors = err.errors.reduce((acc, e) => {
+                    const field = e.path
+                        .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
+                        .join('')
+                        .replace(/^\./, '');
+                    acc[field] = e.message;
+                    return acc;
+                }, {});
+                setErrors(formattedErrors);
             }
-        };
+            return false;
+        }
+    };
 
     const fetchGetDataRoom = async (mainCate: number = mainCateId) => {
         const request = {
@@ -259,7 +348,7 @@ const DataRoomListTable = () => {
             content: formData.content,
             downloadFlag: formData.downloadFlag,
         };
-        
+
         const isValid = validateForm(CreateRepositoryRequestSchema, {
             ...request,
             files: files,
@@ -290,7 +379,7 @@ const DataRoomListTable = () => {
             downloadFlag: formData.downloadFlag,
             deleteFileIds: formData.deleteFileIds,
         };
-        
+
         const isValid = validateForm(UpdateRepositoryRequestSchema, {
             ...request,
             files: files,
@@ -309,7 +398,6 @@ const DataRoomListTable = () => {
 
     const handleCreate = () => {
         fetchCreateRepository();
-        
     };
 
     const handleUpdate = () => {
@@ -319,7 +407,7 @@ const DataRoomListTable = () => {
     const handleResetForm = () => {
         setModal2(false);
         setFormData(defaultFormData);
-        setErrors({})
+        setErrors({});
         setFiles([]);
         setAttachedFiles([]);
         setImageFiles([]);
@@ -540,76 +628,8 @@ const DataRoomListTable = () => {
                                         </div>
                                     )}
                                 </div>
-                                <div className="datatables">
-                                    <DataTable<DataRoom>
-                                        className="table-hover whitespace-nowrap"
-                                        withTableBorder={true}
-                                        withColumnBorders
-                                        striped
-                                        highlightOnHover
-                                        records={recordsData}
-                                        noRecordsText="등록된 데이터가 없습니다."
-                                        columns={[
-                                            {
-                                                accessor: 'rowNum',
-                                                title: '번호',
-                                                width: 50,
-                                                textAlign: 'center',
-                                            },
-                                            {
-                                                accessor: 'mainCateName',
-                                                title: '분류',
-                                                width: 100,
-                                                textAlign: 'center',
-                                            },
-                                            {
-                                                accessor: 'title',
-                                                title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                                width: 200,
-                                                textAlign: 'left',
-                                                render: (row) => (
-                                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                                                        {row.title}
-                                                    </div>
-                                                ),
-                                            },
-                                            {
-                                                accessor: 'publishedDate',
-                                                title: '발행일',
-                                                width: 75,
-                                                textAlign: 'center',
-                                                render: (row) => {
-                                                    return row.publishedDate ? new Date(row.publishedDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '';
-                                                },
-                                            },
-                                            {
-                                                accessor: 'files',
-                                                title: '첨부파일',
-                                                width: 75,
-                                                textAlign: 'center',
-                                                render: (row) => {
-                                                    // return !hideCols.includes('files') && row.files && row.files.length > 0 ? (
-                                                    return row.files && row.files.length > 0 ? <IconPdf className="!mx-auto" /> : null;
-                                                },
-                                            },
-                                        ]}
-                                        totalRecords={totalRecords}
-                                        recordsPerPage={pageSize}
-                                        page={page}
-                                        onPageChange={setPage}
-                                        minHeight={250}
-                                        paginationWithEdges
-                                        paginationActiveBackgroundColor="blue"
-                                        getPaginationControlProps={(control) => ({
-                                            onClick: () => {
-                                                if (control === 'first') setPage(1);
-                                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                                else if (control === 'previous') setPage(page - 1);
-                                                else if (control === 'next') setPage(page + 1);
-                                            },
-                                        })}
-                                    />
-                                </div>
+                                <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
+
                                 <div className="mb-4 mt-6 flex items-center justify-end gap-2">
                                     {/* <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1> */}
                                     <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleCreateClick}>
@@ -682,76 +702,8 @@ const DataRoomListTable = () => {
                                         </div>
                                     )}
                                 </div>
-                                <div className="datatables">
-                                    <DataTable<DataRoom>
-                                        className="table-hover whitespace-nowrap"
-                                        withTableBorder={true}
-                                        withColumnBorders
-                                        striped
-                                        highlightOnHover
-                                        records={recordsData}
-                                        noRecordsText="등록된 데이터가 없습니다."
-                                        columns={[
-                                            {
-                                                accessor: 'rowNum',
-                                                title: '번호',
-                                                width: 50,
-                                                textAlign: 'center',
-                                            },
-                                            {
-                                                accessor: 'mainCateName',
-                                                title: '분류',
-                                                width: 100,
-                                                textAlign: 'center',
-                                            },
-                                            {
-                                                accessor: 'title',
-                                                title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                                width: 200,
-                                                textAlign: 'left',
-                                                render: (row) => (
-                                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                                                        {row.title}
-                                                    </div>
-                                                ),
-                                            },
-                                            {
-                                                accessor: 'publishedDate',
-                                                title: '발행일',
-                                                width: 75,
-                                                textAlign: 'center',
-                                                render: (row) => {
-                                                    return row.publishedDate ? new Date(row.publishedDate).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '';
-                                                },
-                                            },
-                                            {
-                                                accessor: 'files',
-                                                title: '첨부파일',
-                                                width: 75,
-                                                render: (row) => {
-                                                    // return !hideCols.includes('files') && row.files && row.files.length > 0 ? (
-                                                    return row.files && row.files.length > 0 ? <IconPdf className="!mx-auto" /> : null;
-                                                },
-                                                textAlign: 'center',
-                                            },
-                                        ]}
-                                        totalRecords={totalRecords}
-                                        recordsPerPage={pageSize}
-                                        page={page}
-                                        onPageChange={setPage}
-                                        minHeight={250}
-                                        paginationWithEdges
-                                        paginationActiveBackgroundColor="blue"
-                                        getPaginationControlProps={(control) => ({
-                                            onClick: () => {
-                                                if (control === 'first') setPage(1);
-                                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                                else if (control === 'previous') setPage(page - 1);
-                                                else if (control === 'next') setPage(page + 1);
-                                            },
-                                        })}
-                                    />
-                                </div>
+                                <DataTableWrapper columns={columns2} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
+
                                 <div className="mb-4 mt-6 flex items-center justify-end gap-2">
                                     {/* <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1> */}
                                     <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleCreateClick}>
@@ -899,7 +851,11 @@ const DataRoomListTable = () => {
                                 >
                                     <Dialog.Panel as="div" className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
                                         <div className="flex justify-end">
-                                            <button type="button" onClick={handleResetForm} className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4">
+                                            <button
+                                                type="button"
+                                                onClick={handleResetForm}
+                                                className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
+                                            >
                                                 <IconX />
                                             </button>
                                         </div>
@@ -936,23 +892,23 @@ const DataRoomListTable = () => {
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-9">
                                                     <div className="flex gap-9">
                                                         <div className="flex w-24 shrink-0 items-center font-bold sm:w-20">세부구분</div>
-                                                        <div className='flex flex-col'>
-                                                         <select
-                                                            id="subCode"
-                                                            className={`form-select w-40 ${errors.subCate?"border-red-500":""}`}
-                                                            value={formData.subCate ? formData.subCate : subCateId ? subCateId : ''}
-                                                            onChange={(e) => {
-                                                                setFormData((prev) => ({ ...prev, subCate: Number(e.target.value) }));
-                                                            }}
-                                                        >
-                                                            <option value="">세부 분류</option>
-                                                            {subCodeInfos.map((info) => (
-                                                                <option key={info.codeId} value={info.codeId}>
-                                                                    {info.codeNameKr}
-                                                                </option>
-                                                            ))}
-                                                        </select>   
-                                                        <ErrorMessage message={errors.subCate} />
+                                                        <div className="flex flex-col">
+                                                            <select
+                                                                id="subCode"
+                                                                className={`form-select w-40 ${errors.subCate ? 'border-red-500' : ''}`}
+                                                                value={formData.subCate ? formData.subCate : subCateId ? subCateId : ''}
+                                                                onChange={(e) => {
+                                                                    setFormData((prev) => ({ ...prev, subCate: Number(e.target.value) }));
+                                                                }}
+                                                            >
+                                                                <option value="">세부 분류</option>
+                                                                {subCodeInfos.map((info) => (
+                                                                    <option key={info.codeId} value={info.codeId}>
+                                                                        {info.codeNameKr}
+                                                                    </option>
+                                                                ))}
+                                                            </select>
+                                                            <ErrorMessage message={errors.subCate} />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -992,28 +948,29 @@ const DataRoomListTable = () => {
                                                         <option value="N">No</option>
                                                     </select>
                                                 </div> */}
-                                                    <FormField.Input 
-                                                        label="제목" 
-                                                        name='programCode' 
-                                                        placeholder="제목 입력(입력폼)" 
-                                                        value={formData.title} 
-                                                        onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))} 
-                                                        error={errors.title}
-                                                        count={false}/>
-                                                    
-                                                        <FormField.WebEditor
-                                                            label="내용"
-                                                            error={errors.content}
-                                                            name="content"
-                                                            value={formData.content}
-                                                            readOnly
-                                                            site=""
-                                                            editorConfig={{
-                                                                id: 'content',
-                                                                initData: formData.content,
-                                                            }}
-                                                        />      
-                                                          
+                                                <FormField.Input
+                                                    label="제목"
+                                                    name="programCode"
+                                                    placeholder="제목 입력(입력폼)"
+                                                    value={formData.title}
+                                                    onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
+                                                    error={errors.title}
+                                                    count={false}
+                                                />
+
+                                                <FormField.WebEditor
+                                                    label="내용"
+                                                    error={errors.content}
+                                                    name="content"
+                                                    value={formData.content}
+                                                    readOnly
+                                                    site=""
+                                                    editorConfig={{
+                                                        id: 'content',
+                                                        initData: formData.content,
+                                                    }}
+                                                />
+
                                                 <div className="mb-4 gap-5 sm:flex md:gap-9">
                                                     <label htmlFor="fileUpload" className="mt-2 w-24 shrink-0 sm:w-20">
                                                         첨부파일
