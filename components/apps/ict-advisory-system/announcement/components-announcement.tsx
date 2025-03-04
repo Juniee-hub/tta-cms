@@ -17,6 +17,7 @@ import { CreateNoticeRequestSchema, UpdateNoticeRequestSchema } from '@/types/ap
 import { FormField } from '@/components/common/form/FormField';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 
 interface FileInfoResDTO {
     fileId: string;
@@ -73,6 +74,45 @@ const AnnouncementListTable = () => {
 
     const { postGetNotices, postGetNotice, postCreateNotice, postUpdateNotice, postDeleteNotice } = useApiAdvisorySystem();
 
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>제목</div>,
+            width: 200,
+            textAlign: 'left',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                    {row.title as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'creator',
+            title: '작성자',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'createdDate',
+            title: '등록일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div>{row.createdDate.split('T')[0]}</div>,
+        },
+        {
+            accessor: 'potShowFlag',
+            title: '게시여부',
+            width: 75,
+            textAlign: 'center',
+        },
+    ];
+
     const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter') {
             fixedFilter = filters;
@@ -97,14 +137,13 @@ const AnnouncementListTable = () => {
                     return acc;
                 }, {});
                 setErrors(formattedErrors);
-                console.log(formattedErrors)
+                console.log(formattedErrors);
             }
             return false;
         }
     };
 
     const handleSearch = () => {
-
         fixedFilter = {
             searchType: filters.searchType,
             keyword: filters.keyword,
@@ -350,75 +389,12 @@ const AnnouncementListTable = () => {
                         </div>
                     )}
                 </div>
+                <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
-                <div className="datatables">
-                    <DataTable<Notices>
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={recordsData}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'title',
-                                title: <div style={{ textAlign: 'center' }}>제목</div>,
-                                width: 200,
-                                textAlign: 'left',
-                                render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                                        {row.title as ReactNode}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'creator',
-                                title: '작성자',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'createdDate',
-                                title: '등록일',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => <div>{row.createdDate.split('T')[0]}</div>,
-                            },
-                            {
-                                accessor: 'potShowFlag',
-                                title: '게시여부',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                    <div className="mb-5 flex items-center justify-end gap-2">
-                        <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleRegisterClick}>
-                            등록
-                        </button>
-                    </div>
+                <div className="mb-5 flex items-center justify-end gap-2">
+                    <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={handleRegisterClick}>
+                        등록
+                    </button>
                 </div>
 
                 <Transition appear show={modal} as={Fragment}>
@@ -427,7 +403,7 @@ const AnnouncementListTable = () => {
                         open={modal}
                         onClose={() => {
                             setModal(false);
-                            setErrors({})
+                            setErrors({});
                             handleResetForm();
                         }}
                     >
@@ -467,7 +443,7 @@ const AnnouncementListTable = () => {
                                                 type="button"
                                                 onClick={() => {
                                                     setModal(false);
-                                                    setErrors({})
+                                                    setErrors({});
                                                     handleResetForm();
                                                 }}
                                                 className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
@@ -483,7 +459,7 @@ const AnnouncementListTable = () => {
                                                     id="author"
                                                     value={formData.title}
                                                     count={false}
-                                                    className='!gap-[3.25rem]'
+                                                    className="!gap-[3.25rem]"
                                                     placeholder="공지사항 제목"
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                                                     required
@@ -505,7 +481,7 @@ const AnnouncementListTable = () => {
                                                     <label className="w-24 shrink-0 sm:w-28">게시 여부</label>
                                                     <div className="flex items-center gap-4">
                                                         {/* Y 체크박스 */}
-                                                        <label className="flex font-normal items-center gap-2">
+                                                        <label className="flex items-center gap-2 font-normal">
                                                             <input
                                                                 type="radio"
                                                                 className="form-radio hover:border-tta-bg/primary"
@@ -515,7 +491,7 @@ const AnnouncementListTable = () => {
                                                             <span>예</span>
                                                         </label>
                                                         {/* N 체크박스 */}
-                                                        <label className="flex font-normal items-center gap-2">
+                                                        <label className="flex items-center gap-2 font-normal">
                                                             <input
                                                                 type="radio"
                                                                 className="form-radio hover:border-tta-bg/primary"
@@ -613,8 +589,8 @@ const AnnouncementListTable = () => {
                                                                 }}
                                                             />
 
-                                                            <div className='flex flex-col'>
-                                                                <div className='flex items-center gap-2'>
+                                                            <div className="flex flex-col">
+                                                                <div className="flex items-center gap-2">
                                                                     <label htmlFor="image" className="tta-btn tta-btn--md tta-btn-primary">
                                                                         파일 선택
                                                                     </label>
@@ -635,7 +611,13 @@ const AnnouncementListTable = () => {
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteNotice}>
                                                         삭제
                                                     </button>
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => {setModal(false), setErrors({})}}>
+                                                    <button
+                                                        type="button"
+                                                        className="tta-btn tta-btn--md tta-btn-tertiary"
+                                                        onClick={() => {
+                                                            setModal(false), setErrors({});
+                                                        }}
+                                                    >
                                                         목록
                                                     </button>
                                                 </div>
@@ -654,7 +636,7 @@ const AnnouncementListTable = () => {
                         open={isAnswerEditing}
                         onClose={() => {
                             setIsAnswerEditing(false);
-                            setErrors({})
+                            setErrors({});
                             handleResetForm();
                         }}
                     >
@@ -694,7 +676,7 @@ const AnnouncementListTable = () => {
                                                 type="button"
                                                 onClick={() => {
                                                     setIsAnswerEditing(false);
-                                                    setErrors({})
+                                                    setErrors({});
                                                     handleResetForm();
                                                 }}
                                                 className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
@@ -710,7 +692,7 @@ const AnnouncementListTable = () => {
                                                     id="author"
                                                     value={formData.title}
                                                     count={false}
-                                                    className='!gap-[4rem]'
+                                                    className="!gap-[4rem]"
                                                     placeholder="공지사항 제목"
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                                                     required
@@ -745,7 +727,7 @@ const AnnouncementListTable = () => {
                                                     <label className="w-24 shrink-0 sm:w-32">게시 여부</label>
                                                     <div className="flex items-center gap-4">
                                                         {/* Y 체크박스 */}
-                                                        <label className="flex font-normal items-center gap-2">
+                                                        <label className="flex items-center gap-2 font-normal">
                                                             <input
                                                                 type="radio"
                                                                 className="form-radio hover:border-tta-bg/primary"
@@ -756,7 +738,7 @@ const AnnouncementListTable = () => {
                                                         </label>
                                                         <ErrorMessage message={errors.showFlag} />
                                                         {/* N 체크박스 */}
-                                                        <label className="flex font-normal items-center gap-2">
+                                                        <label className="flex items-center gap-2 font-normal">
                                                             <input
                                                                 type="radio"
                                                                 className="form-radio hover:border-tta-bg/primary"
@@ -852,8 +834,8 @@ const AnnouncementListTable = () => {
                                                                     e.target.value = '';
                                                                 }}
                                                             />
-                                                            <div className='flex flex-col'>
-                                                                <div className='flex items-center gap-2'>
+                                                            <div className="flex flex-col">
+                                                                <div className="flex items-center gap-2">
                                                                     <label htmlFor="image" className="tta-btn tta-btn--md tta-btn-primary">
                                                                         파일 선택
                                                                     </label>
@@ -863,9 +845,7 @@ const AnnouncementListTable = () => {
                                                                 </div>
                                                                 <ErrorMessage message={errors.files} />
                                                             </div>
-
                                                         </div>
-
                                                     </div>
                                                 </div>
                                                 <div className="mt-8 flex items-center justify-center gap-2">
@@ -882,7 +862,7 @@ const AnnouncementListTable = () => {
                                                         type="button"
                                                         className="btn btn-primary"
                                                         onClick={() => {
-                                                            fetchCreateNotice()
+                                                            fetchCreateNotice();
                                                         }}
                                                     >
                                                         저장
@@ -892,7 +872,7 @@ const AnnouncementListTable = () => {
                                                         className="tta-btn tta-btn--md tta-btn-tertiary"
                                                         onClick={() => {
                                                             setIsAnswerEditing(false);
-                                                            setErrors({})
+                                                            setErrors({});
                                                             handleResetForm();
                                                         }}
                                                     >

@@ -766,7 +766,7 @@ const TechnologyClassifyManagerListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-                <DataTableWrapper columns={columns} data={techCatesList} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                <DataTableWrapper columns={columns} data={techCatesList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 <div className="mb-4 flex items-center justify-end gap-2">
                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreate()}>
                         신규 등록
@@ -1104,7 +1104,14 @@ const TechnologyClassifyManagerListTable = () => {
                                                     disabled
                                                 />
 
-                                                <DataTableWrapper columns={columns3} data={mainCateList} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                                                <DataTableWrapper
+                                                    columns={columns3}
+                                                    data={mainCateList}
+                                                    totalRecords={totalRecords}
+                                                    pageSize={pageSize}
+                                                    page={page}
+                                                    onPageChange={(newPage) => setPage(newPage)}
+                                                />
                                                 <div className="mt-6 flex items-center justify-end gap-2">
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary text-nowrap" onClick={() => handleClickCreateMainCate()}>
                                                         등록
@@ -1160,7 +1167,14 @@ const TechnologyClassifyManagerListTable = () => {
                                         <>
                                             <div className="px-4 pt-4">
                                                 <FormField.Input label="대분류명" id="place" value={`${selectedCodeMainCate?.codeNameKr}`} maxLength={100} placeholder="대분류명" disabled />
-                                                <DataTableWrapper columns={columns4} data={subCateList} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                                                <DataTableWrapper
+                                                    columns={columns4}
+                                                    data={subCateList}
+                                                    totalRecords={totalRecords}
+                                                    pageSize={pageSize}
+                                                    page={page}
+                                                    onPageChange={(newPage) => setPage(newPage)}
+                                                />
 
                                                 <div className="mt-6 flex items-center justify-end gap-2">
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreateSubCate()}>

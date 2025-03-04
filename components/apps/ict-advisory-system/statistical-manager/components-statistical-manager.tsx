@@ -119,7 +119,6 @@ const rowData = [
     },
 ];
 
-
 const menuTabs = [
     {
         label: '신청내용',
@@ -210,7 +209,7 @@ const StatisticalManagerListTable = () => {
                                                 <td className="border border-gray-400 px-4">자문통계</td>
                                             </tr>
                                         </tbody>
-                                    </table> 
+                                    </table>
                                 </div>
                             </div>
                             <div className="mb-4 sm:flex">
@@ -221,7 +220,7 @@ const StatisticalManagerListTable = () => {
                                     <table className="table-auto border-collapse border border-gray-400 bg-white">
                                         <tbody>
                                             <tr>
-                                                <td className="border border-gray-400 px-4 h-44 text-center">전체 및 특정 연도 선택 기능</td>
+                                                <td className="h-44 border border-gray-400 px-4 text-center">전체 및 특정 연도 선택 기능</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -230,7 +229,7 @@ const StatisticalManagerListTable = () => {
                         </div>
                     </div>
                     <div className="mb-4 flex items-center justify-end">
-                        <button type="button" className="btn btn-primary text-nowrap  text-white">
+                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary">
                             다운로드
                         </button>
                     </div>
@@ -253,8 +252,7 @@ const StatisticalManagerListTable = () => {
                         </div>
                         <TabPanels>
                             <TabPanel>
-                                <div className='h-[30rem] w-full border rounded flex items-center justify-center'>통계자료 차트 표출 영역</div>
-
+                                <div className="flex h-[30rem] w-full items-center justify-center rounded border">통계자료 차트 표출 영역</div>
                             </TabPanel>
                             <TabPanel>
                                 <div className="pt-5 text-center text-gray-600">Implementation after mid-December</div>
@@ -263,7 +261,6 @@ const StatisticalManagerListTable = () => {
                     </TabGroup>
                 </>
             </div>
-
         </>
     );
 };

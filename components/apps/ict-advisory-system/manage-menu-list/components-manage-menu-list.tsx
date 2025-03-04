@@ -220,7 +220,14 @@ const ManageMenuListTable = () => {
                                                         콘텐츠 이력관리
                                                     </label>
                                                     <div className="w-full">
-                                                        <DataTableWrapper columns={columns} data={rowData} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                                                        <DataTableWrapper
+                                                            columns={columns}
+                                                            data={rowData}
+                                                            totalRecords={totalRecords}
+                                                            pageSize={pageSize}
+                                                            page={page}
+                                                            onPageChange={(newPage) => setPage(newPage)}
+                                                        />
                                                     </div>
                                                 </div>
                                                 <div className="mb-4 flex items-center justify-end gap-2">

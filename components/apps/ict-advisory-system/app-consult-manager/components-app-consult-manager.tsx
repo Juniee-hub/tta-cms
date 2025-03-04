@@ -995,7 +995,7 @@ const AppConsultManagerListTable = () => {
                             다운로드
                         </button>
                     </div>
-                    <DataTableWrapper columns={columns} data={cnsutAppList} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                    <DataTableWrapper columns={columns} data={cnsutAppList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 </>
             </div>
             <div className="mt-6 overflow-x-auto">
@@ -1765,7 +1765,14 @@ const AppConsultManagerListTable = () => {
                                                                 자문일정추가
                                                             </button>
                                                         </div>
-                                                        <DataTableWrapper columns={columns2} data={cnsutSchedules} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                                                        <DataTableWrapper
+                                                            columns={columns2}
+                                                            data={cnsutSchedules}
+                                                            totalRecords={totalRecords}
+                                                            pageSize={pageSize}
+                                                            page={page}
+                                                            onPageChange={(newPage) => setPage(newPage)}
+                                                        />
 
                                                         <div className="mb-4 mt-4 flex items-center justify-end gap-1">
                                                             {/* <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => downloadCnsutCompExcel(cnsutAppDetail?.cnsutId)}>
