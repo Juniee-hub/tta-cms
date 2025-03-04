@@ -259,11 +259,13 @@ const EnterpriseListTable = () => {
     const handleConfirmAction = (status: 295 | 296, message: string) => {
         setNumberStatus(status);
         setRejectReason(message);
+        handleUpdateCompAppStatus(status, message);
     };
 
-    const handleUpdateCompAppStatus = async () => {
+    const handleUpdateCompAppStatus = async (status: 295 | 296, message: string) => {
         if (selectedCompany) {
-            await updateCompAppStatus(selectedCompany.compId, numberStatus, rejectReason);
+            // await updateCompAppStatus(selectedCompany.compId, numberStatus, rejectReason);
+            await updateCompAppStatus(selectedCompany.compId, status, message);
         }
         setIsUpdateModalOpen(false);
         setIsDeleteModalOpen(false);
@@ -389,7 +391,8 @@ const EnterpriseListTable = () => {
             width: 100,
             textAlign: 'center',
             render: (row) => (
-                <UnderlineButton text="이력관리" onClick={() => handleRowClickLog(row)} />
+                // <UnderlineButton text="이력관리" onClick={() => handleRowClickLog(row)} />
+                <UnderlineButton text="이력관리" onClick={() => handleRowClick(row)} />
             ),
         },
         {
@@ -405,10 +408,9 @@ const EnterpriseListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center">
-                    <label className="tta-checkbox flex h-6 w-6 items-center justify-between">
                         <input
                             type="checkbox"
-                            className="form-checkbox h-4 w-4 cursor-pointer"
+                            className="h-4 w-4 cursor-pointer"
                             checked={checkedComps.includes(row.compId)}
                             onChange={() => {
                                 if (checkedComps.includes(row.compId)) {
@@ -418,8 +420,6 @@ const EnterpriseListTable = () => {
                                 }
                             }}
                         />
-                        <span className="tta-checkbox--checkmark absolute top-0.5"></span>
-                    </label>
                 </div>
             ),
         },
@@ -483,323 +483,337 @@ const EnterpriseListTable = () => {
     ] as DataTableColumn[];
 
     return (
-        <>
-            {!showDetails ? (
-                <div className="panel mt-6">
-                    <>
-                        <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
-                            <TextFilter
-                                label="기업명"
-                                value={filters.compName}
-                                onChange={(value) => setFilters({ ...filters, compName: value })}
-                                placeholder="제목 검색어 입력"
-                                onKeyPress={handleKeyPress}
-                            />
-                            <TextFilter
-                                label="사업자등록번호"
-                                value={filters.compNum}
-                                onChange={(value) => setFilters({ ...filters, compNum: value })}
-                                placeholder="제목 검색어 입력"
-                                onKeyPress={handleKeyPress}
-                            />
-                        </SearchFilter>
+        <div className="panel mt-6">
+            <>
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                    <TextFilter
+                        label="기업명"
+                        value={filters.compName}
+                        onChange={(value) => setFilters({ ...filters, compName: value })}
+                        placeholder="제목 검색어 입력"
+                        onKeyPress={handleKeyPress}
+                    />
+                    <TextFilter
+                        label="사업자등록번호"
+                        value={filters.compNum}
+                        onChange={(value) => setFilters({ ...filters, compNum: value })}
+                        placeholder="제목 검색어 입력"
+                        onKeyPress={handleKeyPress}
+                    />
+                </SearchFilter>
 
-                        <div className="mb-4 flex items-center justify-end gap-2">
-                            <ListFormButton
-                                text={notApproveFlag === null ? '미승인 기업만 보기' : '미승인 기업만 보기 해제'}
-                                onClick={() => {
-                                    setNotApproveFlag(notApproveFlag === null ? 'Y' : null);
-                                    setPage(1);
-                                }}
-                            />
-                            <SecondaryFormButton text="다운로드" onClick={handleDownload} />
-                        </div>
+                <div className="mb-4 flex items-center justify-end gap-2">
+                    <ListFormButton
+                        text={notApproveFlag === null ? '미승인 기업만 보기' : '미승인 기업만 보기 해제'}
+                        onClick={() => {
+                            setNotApproveFlag(notApproveFlag === null ? 'Y' : null);
+                            setPage(1);
+                        }}
+                    />
+                    <SecondaryFormButton text="다운로드" onClick={handleDownload} />
+                </div>
 
-                        <DataTableWrapper columns={columns} data={comps} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
+                <DataTableWrapper columns={columns} data={comps} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 
-                        <div className="mt-6 overflow-x-auto">
-                            <ModalTitle title="지역별 통계" />
-                            <table className="min-w-full divide-y divide-gray-200 text-nowrap">
-                                <thead>
-                                    <tr className="text-center">
-                                        {Object.keys(regionStatistics).map((region, index) => (
-                                            <th key={index} className="border px-4 py-2">
-                                                {StatsRegionName[region as keyof typeof StatsRegionName]}
-                                            </th>
-                                        ))}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr className="border-l border-r text-center">
-                                        {Object.values(regionStatistics).map((value, index) => (
-                                            <td key={index} className="border px-4 py-2">
-                                                {Number(value) || 0}
-                                            </td>
-                                        ))}
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
+                <div className="mt-6 overflow-x-auto">
+                    <ModalTitle title="지역별 통계" />
+                    <table className="min-w-full divide-y divide-gray-200 text-nowrap">
+                        <thead>
+                            <tr className="text-center">
+                                {Object.keys(regionStatistics).map((region, index) => (
+                                    <th key={index} className="border px-4 py-2">
+                                        {StatsRegionName[region as keyof typeof StatsRegionName]}
+                                    </th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr className="border-l border-r text-center">
+                                {Object.values(regionStatistics).map((value, index) => (
+                                    <td key={index} className="border px-4 py-2">
+                                        {Number(value) || 0}
+                                    </td>
+                                ))}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
 
-                        <Transition appear show={modal} as={Fragment}>
-                            <Dialog as="div" open={modal} onClose={handleInitCompLog}>
+                <Transition appear show={modal} as={Fragment}>
+                    <Dialog as="div" open={modal} onClose={handleInitCompLog}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
                                 <Transition.Child
                                     as={Fragment}
                                     enter="ease-out duration-300"
-                                    enterFrom="opacity-0"
-                                    enterTo="opacity-100"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
                                     leave="ease-in duration-200"
-                                    leaveFrom="opacity-100"
-                                    leaveTo="opacity-0"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
                                 >
-                                    <div className="fixed inset-0" />
-                                </Transition.Child>
-                                <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                                    <div className="flex min-h-screen items-center justify-center px-4">
-                                        <Transition.Child
-                                            as={Fragment}
-                                            enter="ease-out duration-300"
-                                            enterFrom="opacity-0 scale-95"
-                                            enterTo="opacity-100 scale-100"
-                                            leave="ease-in duration-200"
-                                            leaveFrom="opacity-100 scale-100"
-                                            leaveTo="opacity-0 scale-95"
-                                        >
-                                            <Dialog.Panel className="panel w-full max-w-[70rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                            {/* <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark"> */}
-                                                <ModalCloseButton handleCloseModal={handleInitCompLog} />
-                                                <ModalTitle title="이력관리" />
-                                                
-                                                <DataTableWrapper columns={columns2} data={compLog} totalRecords={totalRecordsLog} pageSize={logPageSize} page={logPage} onPageChange={setLogPage} />
+                                    <Dialog.Panel className="panel w-full max-w-[70rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <ModalCloseButton handleCloseModal={handleInitCompLog} />
+                                        <ModalTitle title="이력관리" />
+                                        
+                                        <DataTableWrapper columns={columns2} data={compLog} totalRecords={totalRecordsLog} pageSize={logPageSize} page={logPage} onPageChange={setLogPage} />
 
-                                                <div className="mt-4 flex items-center justify-end gap-2">
-                                                    <button
-                                                        type="button"
-                                                        className="tta-btn tta-btn--md tta-btn-tertiary"
-                                                        onClick={() => {
-                                                            handleInitCompLog();
-                                                        }}
-                                                    >
-                                                        닫기
-                                                    </button>
-                                                </div>
-                                            </Dialog.Panel>
-                                        </Transition.Child>
-                                    </div>
-                                </div>
-                            </Dialog>
-                        </Transition>
-                    </>
-                </div>
-            ) : (
-                <>
-                    <ModalCloseButton
-                        handleCloseModal={() => {
-                            setShowDetails(false);
-                            setSelectedCompany(null);
-                        }}
-                    />
-                    <ModalTitle title="이력관리" />
-                    <div className="grid grid-cols-1 gap-6 p-4 md:grid-cols-2">
-                        <div>
-                            <div className="rounded border p-4">
-                                <h3 className="mb-4 text-center text-lg font-bold">기업 정보</h3>
-                                <div className="space-y-3">
-                                    <div className="flex items-center">
-                                        <label className="w-32">기업명</label>
-                                        <input type="text" className="form-input flex-1" value={compApp?.compName || ''} readOnly />
-                                    </div>
-                                    <div className="flex items-center">
-                                        <label className="w-32">사업자등록번호</label>
-                                        <input type="text" className="form-input flex-1" value={compApp?.compNum || ''} readOnly />
-                                    </div>
-                                    <div className="flex items-center">
-                                        <label className="w-32">대표자</label>
-                                        <input type="text" className="form-input flex-1" value={compApp?.ceoName || ''} readOnly />
-                                    </div>
-                                    <div className="flex items-center">
-                                        <label className="w-32">설립연도</label>
-                                        <input type="text" className="form-input flex-1" value={compApp?.estbYear || ''} readOnly />
-                                    </div>
-                                    <div className="flex items-center">
-                                        <label className="w-32">상시종업원수</label>
-                                        <input type="text" className="form-input flex-1" value={compApp?.employeeStatusNm || ''} readOnly />
-                                    </div>
-                                    <div className="flex items-center">
-                                        <label className="w-32">주요제품/서비스</label>
-                                        <input type="text" className="form-input flex-1" value={compApp?.service || ''} readOnly />
-                                    </div>
-                                    <div className="flex items-center">
-                                        <label className="w-32">홈페이지</label>
-                                        <input type="text" className="form-input flex-1" value={compApp?.url || ''} readOnly />
-                                    </div>
-                                    <div className="flex items-center">
-                                        <label className="w-32">우편번호</label>
-                                        <input type="text" className="form-input flex-1" value={compApp?.zipCode || ''} readOnly />
-                                    </div>
-                                    <div className="flex items-center">
-                                        <label className="w-32">주소</label>
-                                        <input type="text" className="form-input flex-1" value={compApp?.addr || ''} readOnly />
-                                    </div>
-                                    <div className="flex items-center">
-                                        <label className="w-32">사업자등록증</label>
-                                        {/* <input
-                                            type="text"
-                                            className="form-input flex-1"
-                                            value={compApp?.fileName || ''}
-                                            readOnly
-                                        />
-                                        {compApp?.fileName ? (
-                                            <a
-                                                href="#"
-                                                className="btn btn-primary ml-2"
-                                            >
-                                                다운로드
-                                            </a>
-                                        ) : (
-                                            <button className="btn btn-primary ml-2" disabled>
-                                                다운로드
-                                            </button>
-                                        )} */}
-                                        <div className="flex flex-1 justify-center bg-[#F0F0F0] p-2">
-                                            <Image src="/assets/images/image2.png" alt="사업자등록증" className="object-cover" width={129} height={195} />
+                                        <div className="mt-4 flex items-center justify-end gap-2">
+                                            <ListFormButton
+                                                type="button"
+                                                text="닫기"
+                                                onClick={handleInitCompLog}
+                                            />
                                         </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="mb-4 mt-4 flex items-center justify-end gap-2">
-                                <ListFormButton
-                                    type="button"
-                                    text="목록"
-                                    onClick={() => {
-                                        setShowDetails(false);
-                                        setSelectedCompany(null);
-                                    }}
-                                />
+                                    </Dialog.Panel>
+                                </Transition.Child>
                             </div>
                         </div>
+                    </Dialog>
+                </Transition>
 
-                        <div>
-                            <div className="rounded border p-4">
-                                <h3 className="mb-4 text-center text-lg font-bold">담당자 정보</h3>
-                                <div className="mb-80 space-y-3">
-                                    <div className="flex items-center">
-                                        <label className="w-32">ID</label>
-                                        <input type="memberId" className="form-input flex-1" value={compApp?.memberId || ''} readOnly />
-                                    </div>
-                                    <div className="flex items-center">
-                                        <label className="w-32">이름</label>
-                                        <input type="text" className="form-input flex-1" value={compApp?.name || ''} readOnly />
-                                    </div>
-                                    <div className="flex items-center">
-                                        <label className="w-32">부서</label>
-                                        <input type="text" className="form-input flex-1" value={compApp?.department || ''} readOnly />
-                                    </div>
-                                    <div className="flex items-center">
-                                        <label className="w-32">직위</label>
-                                        <input type="text" className="form-input flex-1" value={compApp?.position || ''} readOnly />
-                                    </div>
-                                    <div className="flex items-center">
-                                        <label className="w-32">유선전화</label>
-                                        <input type="text" className="form-input flex-1" value={`${compApp?.phoneHead || ''}-${compApp?.phoneMid || ''}-${compApp?.phoneTail || ''}`} readOnly />
-                                    </div>
-                                    <div className="flex items-center">
-                                        <label className="w-32">휴대전화</label>
-                                        <input type="text" className="form-input flex-1" value={`${compApp?.mobileHead || ''}-${compApp?.mobileMid || ''}-${compApp?.mobileTail || ''}`} readOnly />
-                                    </div>
-                                    <div className="flex items-center">
-                                        <label className="w-32">이메일 주소</label>
-                                        <input type="text" className="form-input flex-1" value={compApp?.email || ''} readOnly />
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="mb-4 mt-4 flex items-center justify-end gap-2">
-                                <UpdateFormButton
-                                    type="button"
-                                    text="승인"
-                                    onClick={() => {
-                                        handleConfirmAction(296, '');
-                                        setIsUpdateModalOpen(true);
-                                    }}
-                                />
-                                <DeleteFormButton type="button" text="반려" onClick={() => setModal2(true)} />
-                            </div>
-                        </div>
-                    </div>
-
-                    <Transition appear show={modal2} as={Fragment}>
-                        <Dialog
-                            as="div"
-                            open={modal2}
-                            onClose={() => {
-                                setModal2(false);
-                                setErrors({});
-                            }}
+                <Transition appear show={showDetails} as={Fragment}>
+                    <Dialog as="div" open={showDetails} onClose={() => {
+                        setShowDetails(false);
+                        setSelectedCompany(null);
+                    }}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
                         >
-                            <Transition.Child
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0"
-                                enterTo="opacity-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100"
-                                leaveTo="opacity-0"
-                            >
-                                <div className="fixed inset-0" />
-                            </Transition.Child>
-                            <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                                <div className="flex min-h-screen items-center justify-center px-4">
-                                    <Transition.Child
-                                        as={Fragment}
-                                        enter="ease-out duration-300"
-                                        enterFrom="opacity-0 scale-95"
-                                        enterTo="opacity-100 scale-100"
-                                        leave="ease-in duration-200"
-                                        leaveFrom="opacity-100 scale-100"
-                                        leaveTo="opacity-0 scale-95"
-                                    >
-                                        <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                            <div className="p-4 sm:p-6">
-                                                <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 입력</h1>
-                                                <textarea
-                                                    className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
-                                                    placeholder="반려사유를 입력하세요."
-                                                    value={rejectReason || ''}
-                                                    onChange={(e) => setRejectReason(e.target.value)}
-                                                />
-                                                {errors && <ErrorMessage message={errors.rejectReason} />}
-                                                <div className="mt-4 flex justify-center sm:mt-6">
-                                                    <UpdateFormButton
-                                                        type="button"
-                                                        text="저장"
-                                                        onClick={() => {
-                                                            setNumberStatus(295);
-                                                            handleConfirmReject();
-                                                        }}
-                                                    />
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel className="panel w-full max-w-[70rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setShowDetails(false);
+                                                setSelectedCompany(null);
+                                            }}
+                                        />
+
+                                        <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
+                                            <div className="grid grid-cols-1 gap-4">
+                                                <div className="rounded border p-4">
+                                                    <ModalTitle title="기업 정보" />
+                                                    <div className="space-y-3">
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">기업명</label>
+                                                            <input type="text" className="form-input flex-1" value={compApp?.compName || ''} readOnly />
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">사업자등록번호</label>
+                                                            <input type="text" className="form-input flex-1" value={compApp?.compNum || ''} readOnly />
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">대표자</label>
+                                                            <input type="text" className="form-input flex-1" value={compApp?.ceoName || ''} readOnly />
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">설립연도</label>
+                                                            <input type="text" className="form-input flex-1" value={compApp?.estbYear || ''} readOnly />
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">상시종업원수</label>
+                                                            <input type="text" className="form-input flex-1" value={compApp?.employeeStatusNm || ''} readOnly />
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">주요제품/서비스</label>
+                                                            <input type="text" className="form-input flex-1" value={compApp?.service || ''} readOnly />
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">홈페이지</label>
+                                                            <input type="text" className="form-input flex-1" value={compApp?.url || ''} readOnly />
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">우편번호</label>
+                                                            <input type="text" className="form-input flex-1" value={compApp?.zipCode || ''} readOnly />
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">주소</label>
+                                                            <input type="text" className="form-input flex-1" value={compApp?.addr || ''} readOnly />
+                                                        </div>
+                                                        <div className="flex items-start">
+                                                            <label className="w-32 item">사업자등록증</label>
+                                                            <div className="flex flex-1 justify-center bg-[#F0F0F0] p-2">
+                                                                <Image src="/assets/images/image2.png" alt="사업자등록증" className="object-cover" width={129} height={195} />
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </Dialog.Panel>
-                                    </Transition.Child>
-                                </div>
-                            </div>
-                        </Dialog>
-                    </Transition>
 
-                    {/* 수정 확인 모달 */}
-                    <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateCompAppStatus} type="update" />
-                    {/* 삭제 확인 모달 */}
-                    <CheckModal
-                        isOpen={isDeleteModalOpen}
-                        onClose={() => setIsDeleteModalOpen(false)}
-                        onConfirm={handleUpdateCompAppStatus}
-                        title="요청 확인"
-                        message="거부하시겠습니까?"
-                        type="update"
-                    />
-                </>
-            )}
-        </>
+                                            <div className="grid grid-cols-1 gap-4">
+                                                <div className="rounded border p-4">
+                                                    <ModalTitle title="담당자 정보" />
+                                                    <div className="space-y-3">
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">ID</label>
+                                                            <input type="memberId" className="form-input flex-1" value={compApp?.memberId || ''} readOnly />
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">이름</label>
+                                                            <input type="text" className="form-input flex-1" value={compApp?.name || ''} readOnly />
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">부서</label>
+                                                            <input type="text" className="form-input flex-1" value={compApp?.department || ''} readOnly />
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">직위</label>
+                                                            <input type="text" className="form-input flex-1" value={compApp?.position || ''} readOnly />
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">유선전화</label>
+                                                            <input type="text" className="form-input flex-1" value={`${compApp?.phoneHead || ''}-${compApp?.phoneMid || ''}-${compApp?.phoneTail || ''}`} readOnly />
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">휴대전화</label>
+                                                            <input type="text" className="form-input flex-1" value={`${compApp?.mobileHead || ''}-${compApp?.mobileMid || ''}-${compApp?.mobileTail || ''}`} readOnly />
+                                                        </div>
+                                                        <div className="flex items-center">
+                                                            <label className="w-32">이메일 주소</label>
+                                                            <input type="text" className="form-input flex-1" value={compApp?.email || ''} readOnly />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="mt-4 flex justify-end gap-2">
+                                            <ListFormButton
+                                                type="button"
+                                                text="목록"
+                                                onClick={() => {
+                                                    setShowDetails(false);
+                                                    setSelectedCompany(null);
+                                                }}
+                                            />
+                                            <DeleteFormButton type="button" text="반려" onClick={() => setModal2(true)} />
+                                            <UpdateFormButton
+                                                type="button"
+                                                text="승인"
+                                                onClick={() => {
+                                                    handleConfirmAction(296, '');
+                                                    // setIsUpdateModalOpen(true);
+                                                }}
+                                            />
+                                        </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
+                        </div>
+                    </Dialog>
+                </Transition>
+
+                <Transition appear show={modal2} as={Fragment}>
+                    <Dialog as="div" open={modal2} onClose={() => {
+                        setModal2(false);
+                        setErrors({});
+                    }}>
+                        <Transition.Child
+                            as={Fragment}
+                            enter="ease-out duration-300"
+                            enterFrom="opacity-0"
+                            enterTo="opacity-100"
+                            leave="ease-in duration-200"
+                            leaveFrom="opacity-100"
+                            leaveTo="opacity-0"
+                        >
+                            <div className="fixed inset-0" />
+                        </Transition.Child>
+                        <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
+                            <div className="flex min-h-screen items-center justify-center px-4">
+                                <Transition.Child
+                                    as={Fragment}
+                                    enter="ease-out duration-300"
+                                    enterFrom="opacity-0 scale-95"
+                                    enterTo="opacity-100 scale-100"
+                                    leave="ease-in duration-200"
+                                    leaveFrom="opacity-100 scale-100"
+                                    leaveTo="opacity-0 scale-95"
+                                >
+                                    <Dialog.Panel className="panel w-full max-w-[40rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setModal2(false);
+                                                setErrors({});
+                                            }}
+                                        />
+
+                                        <ModalTitle title="반려사유 입력" />
+
+                                        <textarea
+                                            className="form-input flex flex-col gap-3 rounded border h-32"
+                                            placeholder="반려사유를 입력하세요."
+                                            value={rejectReason || ''}
+                                            onChange={(e) => setRejectReason(e.target.value)}
+                                        />
+                                        {errors && <ErrorMessage message={errors.rejectReason} />}
+
+                                        <div className="mt-4 flex justify-end gap-2">
+                                            <ListFormButton
+                                                type="button"
+                                                text="취소"
+                                                onClick={() => {
+                                                    setModal2(false);
+                                                    setErrors({});
+                                                }}
+                                            />
+                                            <DeleteFormButton
+                                                type="button"
+                                                text="반려"
+                                                onClick={() => {
+                                                    setNumberStatus(295);
+                                                    handleConfirmReject();
+                                                }}
+                                            />
+                                        </div>
+                                    </Dialog.Panel>
+                                </Transition.Child>
+                            </div>
+                        </div>
+                    </Dialog>
+                </Transition>
+
+                {/* 수정 확인 모달 */}
+                {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateCompAppStatus} type="update" /> */}
+                {/* 삭제 확인 모달 */}
+                <CheckModal
+                    isOpen={isDeleteModalOpen}
+                    onClose={() => setIsDeleteModalOpen(false)}
+                    onConfirm={() => handleUpdateCompAppStatus(295, rejectReason)}
+                    title="반려 확인"
+                    message="반려하시겠습니까?"
+                    type="delete"
+                />
+            </>
+        </div>
     );
 };
 
