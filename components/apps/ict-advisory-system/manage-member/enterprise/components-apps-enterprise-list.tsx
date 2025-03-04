@@ -513,7 +513,14 @@ const EnterpriseListTable = () => {
                     <SecondaryFormButton text="다운로드" onClick={handleDownload} />
                 </div>
 
-                <DataTableWrapper columns={columns} data={comps} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
+                        <DataTableWrapper
+                            columns={columns}
+                            data={comps}
+                            totalRecords={totalRecords}
+                            pageSize={pageSize}
+                            page={page}
+                            onPageChange={setPage}
+                        />
 
                 <div className="mt-6 overflow-x-auto">
                     <ModalTitle title="지역별 통계" />
