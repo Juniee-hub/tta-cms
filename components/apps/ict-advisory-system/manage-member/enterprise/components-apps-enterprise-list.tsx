@@ -360,7 +360,10 @@ const EnterpriseListTable = () => {
             textAlign: 'center',
             render: (row) =>
                 notApproveFlag === null ? (
-                    <div>{row.compName as ReactNode}</div>
+                    // <div>{row.compName as ReactNode}</div>
+                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                        {row.compName as ReactNode}
+                    </div>
                 ) : (
                     <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
                         {row.compName as ReactNode}
