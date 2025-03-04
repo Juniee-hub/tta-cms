@@ -23,6 +23,9 @@ import { CreateRepositoryRequestSchema, UpdateRepositoryRequestSchema } from '@/
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import DataTableWrapper from '@/components/common/datatable/data-table';
+import { ButtonFilter } from '@/components/common/search/button-filter';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
 
 const menuTabs = [
     {
@@ -566,150 +569,66 @@ const DataRoomListTable = () => {
 
                         <TabPanels>
                             <TabPanel>
-                                <div className="mb-4 mt-6 flex flex-wrap gap-4">
-                                    <button
-                                        type="button"
-                                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
-                                        onClick={() => setShowFilters(!showFilters)}
-                                    >
-                                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth="2"
-                                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                                            />
-                                        </svg>
-                                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                                    </button>
+                                <div className="mt-6">
+                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                                        <ButtonFilter
+                                            label="검색 조건"
+                                            value={filters.searchType}
+                                            options={[
+                                                { label: '제목', value: 'title' },
+                                                { label: '내용', value: 'content' },
+                                            ]}
+                                            onChange={(value: string) => setFilters({ ...filters, searchType: value })}
+                                        />
 
-                                    {showFilters && (
-                                        <div className="w-full rounded-lg bg-white shadow-md dark:bg-gray-800">
-                                            <div className="space-y-6 p-6">
-                                                <div className="flex flex-col gap-4">
-                                                    <div className="flex items-center">
-                                                        <label className="w-32 text-sm font-medium">검색 조건</label>
-                                                        <select
-                                                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                                            value={filters.searchType}
-                                                            onChange={(e) => setFilters({ ...filters, searchType: e.target.value })}
-                                                        >
-                                                            {cols.map((col, i) => (
-                                                                <option key={i} value={col.accessor}>
-                                                                    {col.title}
-                                                                </option>
-                                                            ))}
-                                                        </select>
-                                                        <input
-                                                            type="text"
-                                                            className="form-input flex-1"
-                                                            value={filters.keyword}
-                                                            onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-                                                            onKeyPress={handleKeyPress}
-                                                            placeholder="검색어 입력"
-                                                        />
-                                                    </div>
-                                                </div>
+                                        <TextFilter
+                                            label="분류코드명"
+                                            value={filters.keyword}
+                                            onChange={(value) => setFilters({ ...filters, keyword: value })}
+                                            placeholder="분류코드명 검색어 입력"
+                                            onKeyPress={handleKeyPress}
+                                        />
+                                    </SearchFilter>
+                                    <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
-                                                <div className="flex justify-end gap-3 pt-4">
-                                                    <button type="button" className="btn btn-outline-danger flex items-center gap-2 rounded-lg px-6 py-2" onClick={resetFilters}>
-                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                                        </svg>
-                                                        초기화
-                                                    </button>
-                                                    <button type="button" className="btn btn-primary flex items-center gap-2 rounded-lg px-6 py-2" onClick={handleSearch}>
-                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                                        </svg>
-                                                        검색
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                                <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
-
-                                <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                    {/* <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1> */}
-                                    <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleCreateClick}>
-                                        등록
-                                    </button>
+                                    <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                        {/* <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1> */}
+                                        <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleCreateClick}>
+                                            등록
+                                        </button>
+                                    </div>
                                 </div>
                             </TabPanel>
 
                             <TabPanel>
-                                <div className="mb-4 mt-6 flex flex-wrap gap-4">
-                                    <button
-                                        type="button"
-                                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
-                                        onClick={() => setShowFilters(!showFilters)}
-                                    >
-                                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth="2"
-                                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                                            />
-                                        </svg>
-                                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                                    </button>
+                                <div className="mt-6">
+                                    <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                                        <ButtonFilter
+                                            label="검색 조건"
+                                            value={filters.searchType}
+                                            options={[
+                                                { label: '제목', value: 'title' },
+                                                { label: '내용', value: 'content' },
+                                            ]}
+                                            onChange={(value: string) => setFilters({ ...filters, searchType: value })}
+                                        />
 
-                                    {showFilters && (
-                                        <div className="w-full rounded-lg bg-white shadow-md dark:bg-gray-800">
-                                            <div className="space-y-6 p-6">
-                                                <div className="flex flex-col gap-4">
-                                                    <div className="flex items-center">
-                                                        <label className="w-32 text-sm font-medium">검색 조건</label>
-                                                        <select
-                                                            className="form-select h-10 w-full rounded-md border border-white-light bg-gray-100 px-2 text-sm text-gray-700 dark:border-[#253b5c] dark:bg-[#1b2e4b] dark:text-white-dark sm:w-[150px] sm:px-4"
-                                                            value={filters.searchType}
-                                                            onChange={(e) => setFilters({ ...filters, searchType: e.target.value })}
-                                                        >
-                                                            {cols.map((col, i) => (
-                                                                <option key={i} value={col.accessor}>
-                                                                    {col.title}
-                                                                </option>
-                                                            ))}
-                                                        </select>
-                                                        <input
-                                                            type="text"
-                                                            className="form-input flex-1"
-                                                            value={filters.keyword}
-                                                            onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
-                                                            onKeyPress={handleKeyPress}
-                                                            placeholder="검색어 입력"
-                                                        />
-                                                    </div>
-                                                </div>
+                                        <TextFilter
+                                            label="분류코드명"
+                                            value={filters.keyword}
+                                            onChange={(value) => setFilters({ ...filters, keyword: value })}
+                                            placeholder="분류코드명 검색어 입력"
+                                            onKeyPress={handleKeyPress}
+                                        />
+                                    </SearchFilter>
+                                    <DataTableWrapper columns={columns2} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
 
-                                                <div className="flex justify-end gap-3 pt-4">
-                                                    <button type="button" className="btn btn-outline-danger flex items-center gap-2 rounded-lg px-6 py-2" onClick={resetFilters}>
-                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                                        </svg>
-                                                        초기화
-                                                    </button>
-                                                    <button type="button" className="btn btn-primary flex items-center gap-2 rounded-lg px-6 py-2" onClick={handleSearch}>
-                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                                        </svg>
-                                                        검색
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                                <DataTableWrapper columns={columns2} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
-
-                                <div className="mb-4 mt-6 flex items-center justify-end gap-2">
-                                    {/* <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1> */}
-                                    <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleCreateClick}>
-                                        등록
-                                    </button>
+                                    <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                        {/* <h1 className='text-base text-red-500'>*표준맵, 표준동영상은 위와 동일 형식</h1> */}
+                                        <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleCreateClick}>
+                                            등록
+                                        </button>
+                                    </div>
                                 </div>
                             </TabPanel>
 
