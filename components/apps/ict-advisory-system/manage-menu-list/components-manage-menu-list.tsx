@@ -8,6 +8,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import IconX from '@/components/icon/icon-x';
 import { FormField } from '@/components/common/form/FormField';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 
 const rowData = [
     {
@@ -76,9 +77,34 @@ const treeData = [
     },
 ];
 
+const columns = [
+    { accessor: 'number', title: '번호', sortable: true, textAlign: 'center' },
+    { accessor: 'registrationDate', title: '등록일시', sortable: true, textAlign: 'center' },
+    { accessor: 'registeredBy', title: '등록자', sortable: true, textAlign: 'center' },
+    { accessor: 'usage', title: '사용여부', sortable: true, textAlign: 'center' },
+    {
+        accessor: 'function',
+        title: '기능',
+        textAlign: 'center',
+        render: (record) => (
+            <div className="flex gap-2">
+                {record.function.map((action, index) => (
+                    <div key={index} className="text-nowrap">
+                        {action}
+                    </div>
+                ))}
+            </div>
+        ),
+    },
+];
+
 const ManageMenuListTable = () => {
     const [expandedNodes, setExpandedNodes] = useState<Record<string, boolean>>({});
     const [modal, setModal] = useState(false);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const PAGE_SIZES = [10, 20, 30, 50, 100];
+    const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+    const [page, setPage] = useState(1);
 
     const toggleNode = (id: string) => {
         setExpandedNodes((prev) => ({
@@ -190,35 +216,8 @@ const ManageMenuListTable = () => {
                                                     <label htmlFor="active" className="w-[6.25rem] shrink-0 ">
                                                         콘텐츠 이력관리
                                                     </label>
-                                                    <div className="datatables w-full">
-                                                        <DataTable
-                                                            className="table-hover whitespace-nowrap"
-                                                            records={rowData}
-                                                            noRecordsText="등록된 데이터가 없습니다."
-                                                            columns={[
-                                                                { accessor: 'number', title: '번호', sortable: true, textAlign: 'center' },
-                                                                { accessor: 'registrationDate', title: '등록일시', sortable: true, textAlign: 'center' },
-                                                                { accessor: 'registeredBy', title: '등록자', sortable: true, textAlign: 'center' },
-                                                                { accessor: 'usage', title: '사용여부', sortable: true, textAlign: 'center' },
-                                                                {
-                                                                    accessor: 'function',
-                                                                    title: '기능',
-                                                                    textAlign: 'center',
-                                                                    render: (record) => (
-                                                                        <div className="flex gap-2">
-                                                                            {record.function.map((action, index) => (
-                                                                                <div key={index} className="text-nowrap">
-                                                                                    {action}
-                                                                                </div>
-                                                                            ))}
-                                                                        </div>
-                                                                    ),
-                                                                },
-                                                            ]}
-                                                            highlightOnHover
-                                                            minHeight={100}
-                                                            withTableBorder={true}
-                                                        />
+                                                    <div className="w-full">
+                                                        <DataTableWrapper columns={columns} data={rowData} totalRecords={totalRecords} pageSize={pageSize} page={page} />
                                                     </div>
                                                 </div>
                                                 <div className="mb-4 flex items-center justify-end gap-2">

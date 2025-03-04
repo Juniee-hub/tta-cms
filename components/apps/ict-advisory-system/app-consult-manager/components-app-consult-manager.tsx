@@ -45,6 +45,7 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
 import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 
 export interface TableRecord {
     id: number;
@@ -257,6 +258,153 @@ const AppConsultManagerListTable = () => {
     const [recognizedExpertSearchType, setRecognizedExpertSearchType] = useState<any>('');
     const [recognizedExpertSearch, setRecognizedExpertSearch] = useState('');
 
+    const columns2 = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: '자문주제',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'startDate',
+            title: '자문일정',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'cnsutTime',
+            title: '자문시간',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'place',
+            title: '자문장소',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'expertName',
+            title: '전문가',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'progressStatusName',
+            title: '진행상황',
+            sortable: false,
+            textAlign: 'center',
+        },
+    ];
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'compName',
+            title: '기업명',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
+                    {row.compName as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'applicationTitle',
+            title: <div style={{ textAlign: 'center' }}>신청주제</div>,
+            width: 150,
+            textAlign: 'left',
+        },
+        {
+            accessor: 'createdDate',
+            title: '신청일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{new Date(row.createdDate).toISOString().split('T')[0]}</div>,
+        },
+        {
+            accessor: 'startDate',
+            title: '자문일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
+        },
+        {
+            accessor: 'statusNm',
+            title: '신청상태',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'progressStatusNm',
+            title: '진행상태',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'scheduleCnt',
+            title: '자문횟수',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'cateNm',
+            title: '구분',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{row.cnsutCateResDTOList.length > 0 ? row.cnsutCateResDTOList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
+        },
+        {
+            accessor: 'etc',
+            title: '비고',
+            width: 50,
+            textAlign: 'center',
+            render: (row) => (
+                <div
+                    className={row.status === 390 ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''}
+                    onClick={() => {
+                        handleClickAppReject(row);
+                    }}
+                >
+                    {row.status === 390 ? ('비고' as ReactNode) : ''}
+                </div>
+            ),
+        },
+        // {
+        //     accessor: 'activate',
+        //     title: '선택',
+        //     width: 50,
+        //     textAlign: 'center',
+        //     render: (row) => (
+        //         <div className="flex items-center justify-center">
+        //             <input
+        //                 type="checkbox"
+        //                 className="h-4 w-4 cursor-pointer"
+        //                 checked={checkedCnsutApps.includes(row.cnsutId)}
+        //                 onChange={() => {
+        //                     if (checkedCnsutApps.includes(row.cnsutId)) {
+        //                         setCheckedCnsutApps(checkedCnsutApps.filter((cnsutId) => cnsutId !== row.cnsutId));
+        //                     } else {
+        //                         setCheckedCnsutApps([...checkedCnsutApps, row.cnsutId]);
+        //                     }
+        //                 }}
+        //             />
+        //         </div>
+        //     ),
+        // },
+    ];
     const fetchCnsutAppData = async () => {
         let reqDTO: GetCnsutAppRequestDTO = {
             compName: fixedFilters.compName,
@@ -846,135 +994,7 @@ const AppConsultManagerListTable = () => {
                             다운로드
                         </button>
                     </div>
-                    <div className="datatables">
-                        <DataTable<CnsutApps>
-                            className="table-hover whitespace-nowrap"
-                            withTableBorder={true}
-                            withColumnBorders
-                            striped
-                            highlightOnHover
-                            records={cnsutAppList}
-                            noRecordsText="등록된 데이터가 없습니다."
-                            columns={[
-                                {
-                                    accessor: 'rowNum',
-                                    title: '번호',
-                                    width: 50,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'compName',
-                                    title: '기업명',
-                                    width: 75,
-                                    textAlign: 'center',
-                                    render: (row) => (
-                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickAppDetail(row)}>
-                                            {row.compName as ReactNode}
-                                        </div>
-                                    ),
-                                },
-                                {
-                                    accessor: 'applicationTitle',
-                                    title: <div style={{ textAlign: 'center' }}>신청주제</div>,
-                                    width: 150,
-                                    textAlign: 'left',
-                                },
-                                {
-                                    accessor: 'createdDate',
-                                    title: '신청일',
-                                    width: 75,
-                                    textAlign: 'center',
-                                    render: (row) => <div className="text-center">{new Date(row.createdDate).toISOString().split('T')[0]}</div>,
-                                },
-                                {
-                                    accessor: 'startDate',
-                                    title: '자문일',
-                                    width: 75,
-                                    textAlign: 'center',
-                                    render: (row) => <div className="text-center">{new Date(row.startDate).toISOString().split('T')[0]}</div>,
-                                },
-                                {
-                                    accessor: 'statusNm',
-                                    title: '신청상태',
-                                    width: 75,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'progressStatusNm',
-                                    title: '진행상태',
-                                    width: 75,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'scheduleCnt',
-                                    title: '자문횟수',
-                                    width: 75,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'cateNm',
-                                    title: '구분',
-                                    width: 100,
-                                    textAlign: 'center',
-                                    render: (row) => <div className="text-center">{row.cnsutCateResDTOList.length > 0 ? row.cnsutCateResDTOList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
-                                },
-                                {
-                                    accessor: 'etc',
-                                    title: '비고',
-                                    width: 50,
-                                    textAlign: 'center',
-                                    render: (row) => (
-                                        <div
-                                            className={row.status === 390 ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''}
-                                            onClick={() => {
-                                                handleClickAppReject(row);
-                                            }}
-                                        >
-                                            {row.status === 390 ? ('비고' as ReactNode) : ''}
-                                        </div>
-                                    ),
-                                },
-                                // {
-                                //     accessor: 'activate',
-                                //     title: '선택',
-                                //     width: 50,
-                                //     textAlign: 'center',
-                                //     render: (row) => (
-                                //         <div className="flex items-center justify-center">
-                                //             <input
-                                //                 type="checkbox"
-                                //                 className="h-4 w-4 cursor-pointer"
-                                //                 checked={checkedCnsutApps.includes(row.cnsutId)}
-                                //                 onChange={() => {
-                                //                     if (checkedCnsutApps.includes(row.cnsutId)) {
-                                //                         setCheckedCnsutApps(checkedCnsutApps.filter((cnsutId) => cnsutId !== row.cnsutId));
-                                //                     } else {
-                                //                         setCheckedCnsutApps([...checkedCnsutApps, row.cnsutId]);
-                                //                     }
-                                //                 }}
-                                //             />
-                                //         </div>
-                                //     ),
-                                // },
-                            ]}
-                            totalRecords={totalRecords}
-                            recordsPerPage={pageSize}
-                            page={page}
-                            onPageChange={setPage}
-                            minHeight={250}
-                            paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                            paginationWithEdges
-                            paginationActiveBackgroundColor="blue"
-                            getPaginationControlProps={(control) => ({
-                                onClick: () => {
-                                    if (control === 'first') setPage(1);
-                                    else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                    else if (control === 'previous') setPage(page - 1);
-                                    else if (control === 'next') setPage(page + 1);
-                                },
-                            })}
-                        />
-                    </div>
+                    <DataTableWrapper columns={columns} data={cnsutAppList} totalRecords={totalRecords} pageSize={pageSize} page={page} />
                 </>
             </div>
             <div className="mt-6 overflow-x-auto">
@@ -1736,78 +1756,8 @@ const AppConsultManagerListTable = () => {
                                                                 자문일정추가
                                                             </button>
                                                         </div>
-                                                        <div className="datatables">
-                                                            <DataTable
-                                                                className="table-hover whitespace-nowrap"
-                                                                records={cnsutSchedules}
-                                                                noRecordsText="등록된 데이터가 없습니다."
-                                                                columns={[
-                                                                    {
-                                                                        accessor: 'rowNum',
-                                                                        title: '번호',
-                                                                        sortable: false,
-                                                                        textAlign: 'center',
-                                                                    },
-                                                                    {
-                                                                        accessor: 'title',
-                                                                        title: '자문주제',
-                                                                        sortable: false,
-                                                                        textAlign: 'center',
-                                                                    },
-                                                                    {
-                                                                        accessor: 'startDate',
-                                                                        title: '자문일정',
-                                                                        sortable: false,
-                                                                        textAlign: 'center',
-                                                                    },
-                                                                    {
-                                                                        accessor: 'cnsutTime',
-                                                                        title: '자문시간',
-                                                                        sortable: false,
-                                                                        textAlign: 'center',
-                                                                    },
-                                                                    {
-                                                                        accessor: 'place',
-                                                                        title: '자문장소',
-                                                                        sortable: false,
-                                                                        textAlign: 'center',
-                                                                    },
-                                                                    {
-                                                                        accessor: 'expertName',
-                                                                        title: '전문가',
-                                                                        sortable: false,
-                                                                        textAlign: 'center',
-                                                                    },
-                                                                    {
-                                                                        accessor: 'progressStatusName',
-                                                                        title: '진행상황',
-                                                                        sortable: false,
-                                                                        textAlign: 'center',
-                                                                    },
-                                                                    // {
-                                                                    //     accessor: 'select',
-                                                                    //     title: '선택',
-                                                                    //     sortable: false,
-                                                                    //     render: () => (
-                                                                    //         <div className="flex justify-center">
-                                                                    //             <input type="checkbox" />
-                                                                    //         </div>
-                                                                    //     ),
-                                                                    // },
-                                                                ]}
-                                                                highlightOnHover
-                                                                totalRecords={cnsutSchedulesTotalRecords}
-                                                                recordsPerPage={cnsutSchedulesPageSize}
-                                                                page={cnsutSchedulesPage}
-                                                                onPageChange={(p) => setCnsutSchedulesPage(p)}
-                                                                onRecordsPerPageChange={setCnsutSchedulesPageSize}
-                                                                recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                                sortStatus={sortStatus}
-                                                                onSortStatusChange={setSortStatus}
-                                                                minHeight={200}
-                                                                withTableBorder={true}
-                                                            />
-                                                        </div>
+                                                        <DataTableWrapper columns={columns2} data={cnsutSchedules} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+
                                                         <div className="mb-4 mt-4 flex items-center justify-end gap-1">
                                                             {/* <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => downloadCnsutCompExcel(cnsutAppDetail?.cnsutId)}>
                                                                 다운로드
