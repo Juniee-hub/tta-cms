@@ -391,8 +391,7 @@ const EnterpriseListTable = () => {
             width: 100,
             textAlign: 'center',
             render: (row) => (
-                // <UnderlineButton text="이력관리" onClick={() => handleRowClickLog(row)} />
-                <UnderlineButton text="이력관리" onClick={() => handleRowClick(row)} />
+                <UnderlineButton text="이력관리" onClick={() => handleRowClickLog(row)} />
             ),
         },
         {
