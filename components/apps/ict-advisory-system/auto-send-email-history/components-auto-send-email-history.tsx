@@ -302,6 +302,8 @@ const AutoSendEmailHistoryListTable = () => {
                                                             )}
                                                         </div>
                                                     </div>
+                                                </>
+                                            </form>
                                             <div className="px-4 pt-4">
                                                 <h1 className="mb-4 text-center text-2xl font-bold">세부 사항</h1>
                                                 <form>
