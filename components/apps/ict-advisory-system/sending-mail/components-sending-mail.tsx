@@ -9,12 +9,17 @@ import { useSelector } from 'react-redux';
 import { IRootState } from '@/store';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
+import Select from 'react-select';
 
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetMembersResponse, Members, GetAllMainCateResponse } from '@/types/advisorySystem/types';
 import { GetMembersRequestDTO, GetAllMainCateRequestDTO, GetMailTemplatesRequestDTO } from '@/types/advisorySystem/parameters';
 import { FormField } from '@/components/common/form/FormField';
 import { DatePickerFilter } from '@/components/common/search/datepicker-filter';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
+import { selectStyles } from '@/utils/select';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
@@ -78,6 +83,12 @@ const SendingMailTable = () => {
         { accessor: 'email', title: 'email' },
     ];
 
+    const options = [
+        { label: '선택', value: 'select' },
+        { label: '옵션 1', value: 'option1' },
+        { label: '옵션 2', value: 'option2' },
+    ];
+
     const [search, setSearch] = useState<string>('');
     const [searchType, setSearchType] = useState<string>(colsSearch[0].accessor);
     const [sortNm, setSortNm] = useState<string>(colsSortNm[0].accessor);
@@ -90,6 +101,59 @@ const SendingMailTable = () => {
 
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
+
+    const columns = [
+        {
+            accessor: 'memberId',
+            title: '아이디',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'name',
+            title: '이름',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'email',
+            title: '이메일',
+            width: 125,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'createdDate',
+            title: '상태',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{`${row.createdDate.split('T')[0]} ${row.createdDate.split('T')[1].split('.')[0]}`}</div>,
+        },
+        {
+            accessor: 'activate',
+            title: '선택',
+            width: 50,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex h-full items-center justify-center">
+                    <label className="tta-checkbox flex h-6 w-6 items-center justify-between">
+                        <input
+                            type="checkbox"
+                            className="form-checkbox h-4 w-4 cursor-pointer appearance-none rounded-md border border-gray-400 checked:border-transparent checked:bg-blue-500"
+                            checked={checkedMembers.some((member) => member.memberId === row.memberId)}
+                            onChange={() => {
+                                if (checkedMembers.some((member) => member.memberId === row.memberId)) {
+                                    setCheckedMembers(checkedMembers.filter((member) => member.memberId !== row.memberId));
+                                } else {
+                                    setCheckedMembers([...checkedMembers, row]);
+                                }
+                            }}
+                        />
+                        <span className="tta-checkbox--checkmark absolute top-0.5"></span>
+                    </label>
+                </div>
+            ),
+        },
+    ];
 
     const fetchMembersData = async () => {
         let reqDTO: GetMembersRequestDTO = {
@@ -214,305 +278,194 @@ const SendingMailTable = () => {
         setPage(1);
     }, [pageSize]);
 
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setPage(1);
+        fetchMembersData();
+    };
+
+    const handleSearch = () => {
+        fixedFilters = {
+            isCompany: filters.isCompany,
+            memberId: filters.memberId,
+            name: filters.name,
+            email: filters.email,
+            sortNm: filters.sortNm,
+            sort: filters.sort,
+            mainCateList: filters.mainCateList,
+        };
+
+        if (page === 1) {
+            fetchMembersData();
+        } else {
+            setPage(1);
+        }
+    };
+
     return (
         <div className="panel mt-6">
             <>
-                <div className="mb-4 flex flex-wrap gap-4">
-                    <button
-                        type="button"
-                        className={`btn ${showFilters ? 'btn-outline-primary' : 'btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
-                        onClick={() => setShowFilters(!showFilters)}
-                    >
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                        {/* 구분 선택 */}
+                        <div className="search-field-container">
+                            <label className="mb-2 block font-bold">구분</label>
+                            <Select
+                                className="tta-select"
+                                classNamePrefix="react-select"
+                                options={[
+                                    { label: '전체', value: '전체' },
+                                    { label: '기업', value: 'Y' },
+                                    { label: '전문가', value: 'N' },
+                                ]}
+                                placeholder={''}
+                                components={{ IndicatorSeparator: () => null }}
+                                onChange={(selectedOption) => setFilters({ ...filters, isCompany: selectedOption ? selectedOption.value : '' })}
+                                styles={selectStyles}
+                                value={options.find((option) => option.value === filters.isCompany)} // Ensure the selected value matches
+                                menuPosition="fixed"
                             />
-                        </svg>
-                        {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                    </button>
-
-                    {showFilters && (
-                        <div className="w-full rounded-lg bg-white shadow-md dark:bg-gray-800">
-                            <div className="space-y-6 p-6">
-                                {/* 기본 검색 영역 */}
-                                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                                    {/* 구분 선택 */}
-                                    <div className="search-field-container">
-                                        <label className="mb-2 block text-sm font-semibold">구분</label>
-                                        <select
-                                            className="form-select w-full rounded-lg border-gray-300 focus:border-primary focus:ring-primary"
-                                            value={filters.isCompany}
-                                            onChange={(e) => setFilters({ ...filters, isCompany: e.target.value })}
-                                        >
-                                            {colsIsComp.map((col, i) => (
-                                                <option key={i} value={col.accessor}>
-                                                    {col.title}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    {/* 정렬 기준 */}
-                                    <div className="search-field-container">
-                                        <label className="mb-2 block text-sm font-semibold">정렬 기준</label>
-                                        <select
-                                            className="form-select w-full rounded-lg border-gray-300 focus:border-primary focus:ring-primary"
-                                            value={filters.sortNm}
-                                            onChange={(e) => setFilters({ ...filters, sortNm: e.target.value })}
-                                        >
-                                            {colsSortNm.map((col, i) => (
-                                                <option key={i} value={col.accessor}>
-                                                    {col.title}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    {/* 정렬 방식 */}
-                                    <div className="search-field-container">
-                                        <label className="mb-2 block text-sm font-semibold">정렬 방식</label>
-                                        <select
-                                            className="form-select w-full rounded-lg border-gray-300 focus:border-primary focus:ring-primary"
-                                            value={filters.sort}
-                                            onChange={(e) => setFilters({ ...filters, sort: e.target.value })}
-                                        >
-                                            {colsSort.map((col, i) => (
-                                                <option key={i} value={col.accessor}>
-                                                    {col.title}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                </div>
-
-                                {/* 검색 입력 필드
-                                <div className="space-y-4">
-                                    {colsSearch.map((col, index) => (
-                                        <div key={index} className="search-field-container">
-                                            <label className="block text-sm font-semibold mb-2">{col.title}</label>
-                                            <input
-                                                type="text"
-                                                className="form-input w-full rounded-lg border-gray-300 focus:border-primary focus:ring-primary"
-                                                value={filters[col.accessor.toLowerCase()]}
-                                                onChange={(e) => setFilters({ ...filters, [col.accessor.toLowerCase()]: e.target.value })}
-                                                placeholder={`${col.title} 입력`}
-                                            />
-                                        </div>
-                                    ))}
-                                </div> */}
-
-                                <div className="flex flex-col gap-4">
-                                    {colsSearch.map((col, index) => (
-                                        <div className="flex items-center">
-                                            <label className="w-32 text-sm font-medium">{col.title}</label>
-                                            <input
-                                                type="text"
-                                                className="form-input flex-1"
-                                                value={filters[col.accessor.toLowerCase()]}
-                                                onChange={(e) => setFilters({ ...filters, [col.accessor.toLowerCase()]: e.target.value })}
-                                                placeholder={`${col.title} 입력`}
-                                                onKeyPress={handleKeyPress}
-                                            />
-                                        </div>
-                                    ))}
-                                </div>
-
-                                {/* 활동분야 선택 */}
-                                <div className="flex items-center">
-                                    <label className="w-32 pt-2 text-sm font-medium">활동분야</label>
-                                    <div className="w-full flex-1">
-                                        <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
-                                            <div className="flex flex-wrap gap-4 md:gap-6">
-                                                {allMainCateList?.map((item, index) => (
-                                                    <label key={index} className="tta-checkbox">
-                                                        {item.mainCateNm}
-                                                        <input
-                                                            type="checkbox"
-                                                            className="h-4 w-4 cursor-pointer"
-                                                            checked={filters.mainCateList.some((mainCate) => mainCate.mainCateId === item.mainCateCd)}
-                                                            onChange={(e) => {
-                                                                const updatedMainCateList = e.target.checked
-                                                                    ? [...filters.mainCateList, { mainCateId: item.mainCateCd, subCateInfoList: [] }]
-                                                                    : filters.mainCateList.filter((mainCate) => mainCate.mainCateId !== item.mainCateCd);
-
-                                                                setFilters((prev) => ({
-                                                                    ...prev,
-                                                                    mainCateList: updatedMainCateList,
-                                                                }));
-                                                            }}
-                                                        />
-
-                                                        <span className="tta-checkbox--checkmark"></span>
-                                                    </label>
-                                                ))}
-                                            </div>
-                                        </div>
-
-                                        {/* 서브 카테고리 선택 */}
-                                        {filters.mainCateList.length > 0 && (
-                                            <div className="mt-4 space-y-4 rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
-                                                {allMainCateList
-                                                    ?.filter((mainCate) => filters.mainCateList.some((item) => item.mainCateId === mainCate.mainCateCd))
-                                                    .map((mainCate, index) => (
-                                                        <div key={index} className="space-y-2">
-                                                            <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">{mainCate.mainCateNm} 세부 항목</h4>
-                                                            <div className="flex flex-wrap gap-4 md:gap-6">
-                                                                {mainCate.subCateList.map((subCate, subIndex) => (
-                                                                    <label key={subIndex} className="tta-checkbox">
-                                                                        {subCate.subCateNm}
-                                                                        <input
-                                                                            type="checkbox"
-                                                                            className="h-4 w-4 cursor-pointer"
-                                                                            checked={
-                                                                                filters.mainCateList
-                                                                                    .find((item) => item.mainCateId === mainCate.mainCateCd)
-                                                                                    ?.subCateInfoList.some((sub) => sub.subCateId === subCate.subCateCd) || false
-                                                                            }
-                                                                            onChange={(e) => {
-                                                                                const mainCateIndex = filters.mainCateList.findIndex((item) => item.mainCateId === mainCate.mainCateCd);
-
-                                                                                const updatedMainCateList = [...filters.mainCateList];
-                                                                                if (mainCateIndex !== -1) {
-                                                                                    if (e.target.checked) {
-                                                                                        updatedMainCateList[mainCateIndex].subCateInfoList.push({
-                                                                                            subCateId: subCate.subCateCd,
-                                                                                        });
-                                                                                    } else {
-                                                                                        updatedMainCateList[mainCateIndex].subCateInfoList = updatedMainCateList[mainCateIndex].subCateInfoList.filter(
-                                                                                            (sub) => sub.subCateId !== subCate.subCateCd
-                                                                                        );
-                                                                                    }
-                                                                                }
-
-                                                                                setFilters((prev) => ({
-                                                                                    ...prev,
-                                                                                    mainCateList: updatedMainCateList,
-                                                                                }));
-                                                                            }}
-                                                                        />
-                                                                        <span className="tta-checkbox--checkmark"></span>
-                                                                    </label>
-                                                                ))}
-                                                            </div>
-                                                        </div>
-                                                    ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                {/* 버튼 영역 */}
-                                <div className="flex justify-end gap-3 pt-4">
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline-danger flex items-center gap-2 rounded-lg px-6 py-2"
-                                        onClick={() => {
-                                            setFilters(defaultFilters);
-                                            handleMembersSearch();
-                                        }}
-                                    >
-                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        초기화
-                                    </button>
-                                    <button type="button" className="btn btn-primary flex items-center gap-2 rounded-lg px-6 py-2" onClick={handleMembersSearch}>
-                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                        검색
-                                    </button>
-                                </div>
-                            </div>
                         </div>
-                    )}
-                </div>
 
-                <div className="datatables">
-                    <DataTable<Members>
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={membersList}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'memberId',
-                                title: '아이디',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'name',
-                                title: '이름',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'email',
-                                title: '이메일',
-                                width: 125,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'createdDate',
-                                title: '상태',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => <div className="text-center">{`${row.createdDate.split('T')[0]} ${row.createdDate.split('T')[1].split('.')[0]}`}</div>,
-                            },
-                            {
-                                accessor: 'activate',
-                                title: '선택',
-                                width: 50,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="flex items-center justify-center">
-                                        <label className="tta-checkbox">
+                        {/* 정렬 기준 */}
+                        <div className="search-field-container">
+                            <label className="mb-2 block font-bold">정렬 기준</label>
+                            <Select
+                                className="tta-select"
+                                classNamePrefix="react-select"
+                                options={[
+                                    { label: '전체', value: '전체' },
+                                    { label: '가입일시', value: 'createdDate' },
+                                    { label: '아이디', value: 'memberId' },
+                                    { label: '이름', value: 'name' },
+                                    { label: 'email', value: 'email' },
+                                ]}
+                                placeholder={''}
+                                components={{ IndicatorSeparator: () => null }}
+                                onChange={(selectedOption) => setFilters({ ...filters, sortNm: selectedOption ? selectedOption.value : '' })}
+                                styles={selectStyles}
+                                value={options.find((option) => option.value === filters.sortNm)} // Ensure the selected value matches
+                                menuPosition="fixed"
+                            />
+                        </div>
+
+                        {/* 정렬 방식 */}
+                        <div className="search-field-container">
+                            <label className="mb-2 block font-bold">정렬 방식</label>
+                            <Select
+                                className="tta-select"
+                                classNamePrefix="react-select"
+                                options={[
+                                    { label: '전체', value: '전체' },
+                                    { label: '오름차순', value: 'asc' },
+                                    { label: '내림차순', value: 'desc' },
+                                ]}
+                                placeholder={''}
+                                components={{ IndicatorSeparator: () => null }}
+                                onChange={(selectedOption) => setFilters({ ...filters, sort: selectedOption ? selectedOption.value : '' })}
+                                styles={selectStyles}
+                                value={options.find((option) => option.value === filters.sort)} // Ensure the selected value matches
+                                menuPosition="fixed"
+                            />
+                        </div>
+                    </div>
+
+                    <TextFilter label="아이디" value={filters.memberId} onChange={(value) => setFilters({ ...filters, memberId: value })} placeholder="" onKeyPress={handleKeyPress} />
+
+                    <TextFilter label="이름" value={filters.name} onChange={(value) => setFilters({ ...filters, name: value })} placeholder="" onKeyPress={handleKeyPress} />
+
+                    <TextFilter label="email" value={filters.email} onChange={(value) => setFilters({ ...filters, email: value })} placeholder="" onKeyPress={handleKeyPress} />
+
+                    <div className="flex items-center gap-4">
+                        <label className="w-[6.25rem] pt-2 font-bold">활동분야</label>
+                        <div className="w-full flex-1">
+                            <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
+                                <div className="flex flex-wrap gap-4 md:gap-6">
+                                    {allMainCateList?.map((item, index) => (
+                                        <label key={index} className="tta-checkbox">
+                                            {item.mainCateNm}
                                             <input
                                                 type="checkbox"
                                                 className="h-4 w-4 cursor-pointer"
-                                                checked={checkedMembers.some((member) => member.memberId === row.memberId)}
-                                                onChange={() => {
-                                                    if (checkedMembers.some((member) => member.memberId === row.memberId)) {
-                                                        setCheckedMembers(checkedMembers.filter((member) => member !== row));
-                                                    } else {
-                                                        setCheckedMembers([...checkedMembers, row]);
-                                                    }
+                                                checked={filters.mainCateList.some((mainCate) => mainCate.mainCateId === item.mainCateCd)}
+                                                onChange={(e) => {
+                                                    const updatedMainCateList = e.target.checked
+                                                        ? [...filters.mainCateList, { mainCateId: item.mainCateCd, subCateInfoList: [] }]
+                                                        : filters.mainCateList.filter((mainCate) => mainCate.mainCateId !== item.mainCateCd);
+
+                                                    setFilters((prev) => ({
+                                                        ...prev,
+                                                        mainCateList: updatedMainCateList,
+                                                    }));
                                                 }}
                                             />
+
                                             <span className="tta-checkbox--checkmark"></span>
                                         </label>
-                                    </div>
-                                ),
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                    <div className="mb-4 flex items-center justify-end gap-2">
-                        <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => handleClickSendMail()}>
-                            메일발송예약
-                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* 서브 카테고리 선택 */}
+                            {filters.mainCateList.length > 0 && (
+                                <div className="mt-4 space-y-4 rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
+                                    {allMainCateList
+                                        ?.filter((mainCate) => filters.mainCateList.some((item) => item.mainCateId === mainCate.mainCateCd))
+                                        .map((mainCate, index) => (
+                                            <div key={index} className="space-y-2">
+                                                <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">{mainCate.mainCateNm} 세부 항목</h4>
+                                                <div className="flex flex-wrap gap-4 md:gap-6">
+                                                    {mainCate.subCateList.map((subCate, subIndex) => (
+                                                        <label key={subIndex} className="tta-checkbox">
+                                                            {subCate.subCateNm}
+                                                            <input
+                                                                type="checkbox"
+                                                                className="h-4 w-4 cursor-pointer"
+                                                                checked={
+                                                                    filters.mainCateList
+                                                                        .find((item) => item.mainCateId === mainCate.mainCateCd)
+                                                                        ?.subCateInfoList.some((sub) => sub.subCateId === subCate.subCateCd) || false
+                                                                }
+                                                                onChange={(e) => {
+                                                                    const mainCateIndex = filters.mainCateList.findIndex((item) => item.mainCateId === mainCate.mainCateCd);
+
+                                                                    const updatedMainCateList = [...filters.mainCateList];
+                                                                    if (mainCateIndex !== -1) {
+                                                                        if (e.target.checked) {
+                                                                            updatedMainCateList[mainCateIndex].subCateInfoList.push({
+                                                                                subCateId: subCate.subCateCd,
+                                                                            });
+                                                                        } else {
+                                                                            updatedMainCateList[mainCateIndex].subCateInfoList = updatedMainCateList[mainCateIndex].subCateInfoList.filter(
+                                                                                (sub) => sub.subCateId !== subCate.subCateCd
+                                                                            );
+                                                                        }
+                                                                    }
+
+                                                                    setFilters((prev) => ({
+                                                                        ...prev,
+                                                                        mainCateList: updatedMainCateList,
+                                                                    }));
+                                                                }}
+                                                            />
+                                                            <span className="tta-checkbox--checkmark"></span>
+                                                        </label>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                </div>
+                            )}
+                        </div>
                     </div>
+                </SearchFilter>
+                <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
+
+                <div className="mb-4 flex items-center justify-end gap-2">
+                    <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => handleClickSendMail()}>
+                        메일발송예약
+                    </button>
                 </div>
             </>
             <Transition appear show={modal} as={Fragment}>
@@ -602,13 +555,32 @@ const SendingMailTable = () => {
                                                 value={selectedDate ? selectedDate.toISOString() : ''}
                                                 onChange={(dateString) => setSelectedDate(new Date(dateString))}
                                             />
-
-                                            <select className="form-select w-20">
-                                                <option>선택</option>
-                                            </select>
-                                            <select className="form-select w-20">
-                                                <option>선택</option>
-                                            </select>
+                                            <div className="flex gap-2">
+                                                <Select
+                                                    className="tta-select"
+                                                    classNamePrefix="react-select"
+                                                    options={[{ label: '선택', value: 'select' }]}
+                                                    placeholder={''}
+                                                    components={{ IndicatorSeparator: () => null }}
+                                                    onChange={handleChange}
+                                                    styles={selectStyles}
+                                                    defaultValue={options[0]}
+                                                    // isDisabled={true}
+                                                    menuPosition="fixed"
+                                                />{' '}
+                                                <Select
+                                                    className="tta-select"
+                                                    classNamePrefix="react-select"
+                                                    options={[{ label: '선택', value: 'select' }]}
+                                                    placeholder={''}
+                                                    components={{ IndicatorSeparator: () => null }}
+                                                    onChange={handleChange}
+                                                    styles={selectStyles}
+                                                    defaultValue={options[0]}
+                                                    // isDisabled={true}
+                                                    menuPosition="fixed"
+                                                />
+                                            </div>
                                         </div>
                                         <div className="flex gap-2">
                                             <FormField.Input label="파일 선택" maxLength={100} readOnly className="w-full" />

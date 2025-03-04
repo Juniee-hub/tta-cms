@@ -552,18 +552,21 @@ const ExpertListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center">
-                    <input
-                        type="checkbox"
-                        className="h-4 w-4 cursor-pointer"
-                        checked={checkedExperts.includes(row.username)}
-                        onChange={() => {
-                            if (checkedExperts.includes(row.username)) {
-                                setCheckedExperts(checkedExperts.filter((username) => username !== row.username));
-                            } else {
-                                setCheckedExperts([...checkedExperts, row.username]);
-                            }
-                        }}
-                    />
+                    <label className="tta-checkbox flex h-6 w-6 items-center justify-between">
+                        <input
+                            type="checkbox"
+                            className="form-checkbox h-4 w-4 cursor-pointer"
+                            checked={checkedExperts.includes(row.username)}
+                            onChange={() => {
+                                if (checkedExperts.includes(row.username)) {
+                                    setCheckedExperts(checkedExperts.filter((username) => username !== row.username));
+                                } else {
+                                    setCheckedExperts([...checkedExperts, row.username]);
+                                }
+                            }}
+                        />
+                        <span className="tta-checkbox--checkmark absolute top-0.5"></span>
+                    </label>
                 </div>
             ),
         },

@@ -14,6 +14,7 @@ import { Admins } from '@/types/advisorySystem/types';
 import { GetAdminsRequestDTO, CreateAdminTransferRequestDTO } from '@/types/advisorySystem/parameters';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
@@ -62,6 +63,125 @@ const ManagerListTable = () => {
     const [targetSearchType, setTargetSearchType] = useState<any>(cols[0].accessor);
     const [search, setSearch] = useState('');
     const [targetSearch, setTargetSearch] = useState('');
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'name',
+            title: '성명',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'adminId',
+            title: '아이디',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'department',
+            title: '부서명',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'mobile',
+            title: '연락처',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => {
+                return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
+            },
+        },
+        {
+            accessor: 'select',
+            title: '선택',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex items-center justify-center">
+                    <label className="tta-checkbox flex h-6 w-6 items-center justify-between">
+                        <input
+                            type="checkbox"
+                            className="form-checkbox h-4 w-4 cursor-pointer"
+                            checked={selectedAdmin === row}
+                            onChange={() => {
+                                if (selectedAdmin === row) {
+                                    setSelectedAdmin(null);
+                                } else {
+                                    setSelectedAdmin(row);
+                                }
+                            }}
+                        />
+                        <span className="tta-checkbox--checkmark absolute top-0.5"></span>
+                    </label>
+                </div>
+            ),
+        },
+    ];
+
+    const columns2 = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'name',
+            title: '성명',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'adminId',
+            title: '아이디',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'department',
+            title: '부서명',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'mobile',
+            title: '연락처',
+            width: 125,
+            textAlign: 'center',
+            render: (row) => {
+                return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
+            },
+        },
+        {
+            accessor: 'select',
+            title: '선택',
+            width: 50,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex items-center justify-center">
+                    <input
+                        type="checkbox"
+                        className="h-4 w-4 cursor-pointer"
+                        checked={targetAdmin === row}
+                        onChange={() => {
+                            if (targetAdmin === row) {
+                                setTargetAdmin(null);
+                            } else {
+                                setTargetAdmin(row);
+                            }
+                        }}
+                    />
+                </div>
+            ),
+        },
+    ];
 
     const fetchAdminsData = async () => {
         let reqDTO: GetAdminsRequestDTO = {
@@ -260,91 +380,8 @@ const ManagerListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
+                <DataTableWrapper columns={columns} data={admins} totalRecords={totalRecords} pageSize={pageSize} page={page} />
 
-                <div className="datatables">
-                    <DataTable<Admins>
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={admins}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'name',
-                                title: '성명',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'adminId',
-                                title: '아이디',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'department',
-                                title: '부서명',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'mobile',
-                                title: '연락처',
-                                width: 100,
-                                textAlign: 'center',
-                                render: (row) => {
-                                    return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
-                                },
-                            },
-                            {
-                                accessor: 'select',
-                                title: '선택',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="flex items-center justify-center">
-                                        <input
-                                            type="checkbox"
-                                            className="h-4 w-4 cursor-pointer"
-                                            checked={selectedAdmin === row}
-                                            onChange={() => {
-                                                if (selectedAdmin === row) {
-                                                    setSelectedAdmin(null);
-                                                } else {
-                                                    setSelectedAdmin(row);
-                                                }
-                                            }}
-                                        />
-                                    </div>
-                                ),
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                </div>
                 <div className="mb-4 flex items-center justify-end gap-2">
                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModal(true)} disabled={!selectedAdmin}>
                         담당관리자 이관
@@ -413,90 +450,7 @@ const ManagerListTable = () => {
                                                 />
                                             </SearchFilter>
 
-                                            <div className="datatables">
-                                                <DataTable<Admins>
-                                                    className="table-hover whitespace-nowrap"
-                                                    withTableBorder={true}
-                                                    withColumnBorders
-                                                    striped
-                                                    highlightOnHover
-                                                    records={targetAdmins}
-                                                    noRecordsText="등록된 데이터가 없습니다."
-                                                    columns={[
-                                                        {
-                                                            accessor: 'rowNum',
-                                                            title: '번호',
-                                                            width: 50,
-                                                            textAlign: 'center',
-                                                        },
-                                                        {
-                                                            accessor: 'name',
-                                                            title: '성명',
-                                                            width: 75,
-                                                            textAlign: 'center',
-                                                        },
-                                                        {
-                                                            accessor: 'adminId',
-                                                            title: '아이디',
-                                                            width: 75,
-                                                            textAlign: 'center',
-                                                        },
-                                                        {
-                                                            accessor: 'department',
-                                                            title: '부서명',
-                                                            width: 75,
-                                                            textAlign: 'center',
-                                                        },
-                                                        {
-                                                            accessor: 'mobile',
-                                                            title: '연락처',
-                                                            width: 125,
-                                                            textAlign: 'center',
-                                                            render: (row) => {
-                                                                return `${row.mobileHead}-${row.mobileMid}-${row.mobileTail}`;
-                                                            },
-                                                        },
-                                                        {
-                                                            accessor: 'select',
-                                                            title: '선택',
-                                                            width: 50,
-                                                            textAlign: 'center',
-                                                            render: (row) => (
-                                                                <div className="flex items-center justify-center">
-                                                                    <input
-                                                                        type="checkbox"
-                                                                        className="h-4 w-4 cursor-pointer"
-                                                                        checked={targetAdmin === row}
-                                                                        onChange={() => {
-                                                                            if (targetAdmin === row) {
-                                                                                setTargetAdmin(null);
-                                                                            } else {
-                                                                                setTargetAdmin(row);
-                                                                            }
-                                                                        }}
-                                                                    />
-                                                                </div>
-                                                            ),
-                                                        },
-                                                    ]}
-                                                    totalRecords={targetTotalRecords}
-                                                    recordsPerPage={targetPageSize}
-                                                    page={targetPage}
-                                                    onPageChange={setTargetPage}
-                                                    minHeight={250}
-                                                    paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                                                    paginationWithEdges
-                                                    paginationActiveBackgroundColor="blue"
-                                                    getPaginationControlProps={(control) => ({
-                                                        onClick: () => {
-                                                            if (control === 'first') setPage(1);
-                                                            else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                                            else if (control === 'previous') setPage(page - 1);
-                                                            else if (control === 'next') setPage(page + 1);
-                                                        },
-                                                    })}
-                                                />
-                                            </div>
+                                            <DataTableWrapper columns={columns} data={targetAdmins} totalRecords={totalRecords} pageSize={pageSize} page={page} />
                                         </>
                                         <div className="my-4 flex items-center justify-center gap-2">
                                             <button

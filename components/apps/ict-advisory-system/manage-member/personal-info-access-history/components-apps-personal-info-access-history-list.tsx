@@ -9,6 +9,7 @@ import { TextFilter } from '@/components/common/search/text-filter';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetUserInfoAuditLogsRequestDTO } from '@/types/advisorySystem/parameters';
 import { UserInfoAuditLogs } from '@/types/advisorySystem/types';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 
 const cols = [
     { accessor: '정보주체 이름', title: '정보주체 이름' },
@@ -34,6 +35,68 @@ const PersonalInfoAccessHistoryTable = () => {
     const [totalRecords, setTotalRecords] = useState(0);
 
     const { postGetUserInfoAuditLogs } = useApiAdvisorySystem();
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'targetUserId',
+            title: '정보주체 ID',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'targetUserName',
+            title: '정보주체 이름',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'creatorId',
+            title: '취급자 ID',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'creatorName',
+            title: '취급자 이름',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'taskType',
+            title: '수행업무',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'purpose',
+            title: '열람 목적',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'taskUserIp',
+            title: '접속지',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'createdDate',
+            title: '접속일시',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => {
+                const date = row.createdDate.split(' ')[0];
+                const time = row.createdDate.split(' ')[1].split('.')[0];
+                return `${date} ${time}`;
+            },
+        },
+    ];
 
     const fetchUserInfoAuditLogsData = async () => {
         let reqDTO: GetUserInfoAuditLogsRequestDTO = {
@@ -124,94 +187,7 @@ const PersonalInfoAccessHistoryTable = () => {
                             onKeyPress={handleKeyPress}
                         />
                     </SearchFilter>
-
-                    <div className="datatables">
-                        <DataTable<UserInfoAuditLogs>
-                            className="table-hover whitespace-nowrap"
-                            withTableBorder={true}
-                            withColumnBorders
-                            striped
-                            highlightOnHover
-                            records={userInfoAuditLogs}
-                            noRecordsText="등록된 데이터가 없습니다."
-                            columns={[
-                                {
-                                    accessor: 'rowNum',
-                                    title: '번호',
-                                    width: 50,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'targetUserId',
-                                    title: '정보주체 ID',
-                                    width: 100,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'targetUserName',
-                                    title: '정보주체 이름',
-                                    width: 75,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'creatorId',
-                                    title: '취급자 ID',
-                                    width: 100,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'creatorName',
-                                    title: '취급자 이름',
-                                    width: 75,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'taskType',
-                                    title: '수행업무',
-                                    width: 150,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'purpose',
-                                    title: '열람 목적',
-                                    width: 75,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'taskUserIp',
-                                    title: '접속지',
-                                    width: 75,
-                                    textAlign: 'center',
-                                },
-                                {
-                                    accessor: 'createdDate',
-                                    title: '접속일시',
-                                    width: 150,
-                                    textAlign: 'center',
-                                    render: (row) => {
-                                        const date = row.createdDate.split(' ')[0];
-                                        const time = row.createdDate.split(' ')[1].split('.')[0];
-                                        return `${date} ${time}`;
-                                    },
-                                },
-                            ]}
-                            totalRecords={totalRecords}
-                            recordsPerPage={pageSize}
-                            page={page}
-                            onPageChange={setPage}
-                            minHeight={250}
-                            paginationWithEdges
-                            paginationActiveBackgroundColor="blue"
-                            getPaginationControlProps={(control) => ({
-                                onClick: () => {
-                                    if (control === 'first') setPage(1);
-                                    else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                    else if (control === 'previous') setPage(page - 1);
-                                    else if (control === 'next') setPage(page + 1);
-                                },
-                            })}
-                        />
-                    </div>
+                    <DataTableWrapper columns={columns} data={userInfoAuditLogs} totalRecords={totalRecords} pageSize={pageSize} page={page} />
                 </>
             </div>
         </>

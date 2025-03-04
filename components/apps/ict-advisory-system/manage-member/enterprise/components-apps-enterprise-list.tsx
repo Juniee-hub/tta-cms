@@ -405,18 +405,21 @@ const EnterpriseListTable = () => {
             textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center">
-                    <input
-                        type="checkbox"
-                        className="h-4 w-4 cursor-pointer"
-                        checked={checkedComps.includes(row.compId)}
-                        onChange={() => {
-                            if (checkedComps.includes(row.compId)) {
-                                setCheckedComps(checkedComps.filter((compId) => compId !== row.compId));
-                            } else {
-                                setCheckedComps([...checkedComps, row.compId]);
-                            }
-                        }}
-                    />
+                    <label className="tta-checkbox flex h-6 w-6 items-center justify-between">
+                        <input
+                            type="checkbox"
+                            className="form-checkbox h-4 w-4 cursor-pointer"
+                            checked={checkedComps.includes(row.compId)}
+                            onChange={() => {
+                                if (checkedComps.includes(row.compId)) {
+                                    setCheckedComps(checkedComps.filter((compId) => compId !== row.compId));
+                                } else {
+                                    setCheckedComps([...checkedComps, row.compId]);
+                                }
+                            }}
+                        />
+                        <span className="tta-checkbox--checkmark absolute top-0.5"></span>
+                    </label>
                 </div>
             ),
         },

@@ -1,5 +1,6 @@
 'use client';
 
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
@@ -58,6 +59,7 @@ const SystemAdminListTable = () => {
     const [initialRecords, setInitialRecords] = useState(sortBy(rowData, 'no'));
     const [recordsData, setRecordsData] = useState(initialRecords);
     const [search, setSearch] = useState('');
+    const [totalRecords, setTotalRecords] = useState(0);
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
         columnAccessor: 'no',
         direction: 'asc',
@@ -71,6 +73,44 @@ const SystemAdminListTable = () => {
     const [resetfilters, setResetfilters] = useState(false);
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
+
+    const columns = [
+        {
+            accessor: 'number',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'classification',
+            title: '성명',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'codeId',
+            title: '아이디',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
+                    {row.codeId as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'codeName',
+            title: '부서명',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'isActive',
+            title: '연락처',
+            width: 100,
+            textAlign: 'center',
+        },
+    ];
 
     const showHideColumns = (col: any, value: any) => {
         if (hideCols.includes(col)) {
@@ -145,6 +185,7 @@ const SystemAdminListTable = () => {
         const from = (page - 1) * pageSize;
         const to = from + pageSize;
         setRecordsData([...initialRecords.slice(from, to)]);
+        setTotalRecords(initialRecords.length);
     }, [page, pageSize, initialRecords]);
 
     useEffect(() => {
@@ -197,68 +238,12 @@ const SystemAdminListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-
-                <div className="datatables">
-                    <DataTable
-                        className="table-hover whitespace-nowrap"
-                        records={recordsData}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'number',
-                                title: '번호',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'classification',
-                                title: '성명',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'codeId',
-                                title: '아이디',
-                                width: 100,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                                        {row.codeId as ReactNode}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'codeName',
-                                title: '부서명',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'isActive',
-                                title: '연락처',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                        ]}
-                        highlightOnHover
-                        totalRecords={initialRecords.length}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        onRecordsPerPageChange={setPageSize}
-                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                        sortStatus={sortStatus}
-                        onSortStatusChange={setSortStatus}
-                        minHeight={200}
-                        withTableBorder={true}
-                    />
-                    <div className="mb-4 flex items-center justify-end gap-2">
-                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleRegisterClick}>
-                            등록
-                        </button>
-                    </div>
+                <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                <div className="mb-4 flex items-center justify-end gap-2">
+                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleRegisterClick}>
+                        등록
+                    </button>
                 </div>
-
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog as="div" open={modal} onClose={() => setModal(false)}>
                         <Transition.Child

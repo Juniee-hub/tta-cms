@@ -16,6 +16,7 @@ import ErrorMessage from '@/components/common/form/ErrorMessage';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import IconX from '@/components/icon/icon-x';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
@@ -219,6 +220,78 @@ const ComponentsCorporateManager = () => {
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
 
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'name',
+            title: '담당자 성명',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => (
+                <div className={`${row.statusNm === '담당자변경신청' ? '' : 'cursor-pointer text-blue-600 hover:text-blue-800'}`} onClick={() => handleRowClick(row)}>
+                    {row.name as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'department',
+            title: '소속부서',
+            width: 150,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'statusNm',
+            title: '활동상태',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => (
+                <div
+                    className={`${row.statusNm === '담당자변경신청' ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''}`}
+                    onClick={() => row.statusNm === '담당자변경신청' && handleRowClickChangeManager(row)}
+                >
+                    {row.statusNm}
+                </div>
+            ),
+        },
+        {
+            accessor: 'updatedDate',
+            title: '수정일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div>{row.updatedDate.split('T')[0]}</div>,
+        },
+        {
+            accessor: 'activate',
+            title: '선택',
+            width: 50,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex items-center justify-center">
+                    <label className="tta-checkbox flex h-6 w-6 items-center justify-between">
+                        <input
+                            type="checkbox"
+                            className="form-checkbox h-4 w-4 cursor-pointer"
+                            checked={checkedManagers.some((manager) => manager.memberId === row.memberId)}
+                            onChange={() => {
+                                if (checkedManagers.some((manager) => manager.memberId === row.memberId)) {
+                                    setCheckedManagers(checkedManagers.filter((manager) => manager.memberId !== row.memberId));
+                                } else {
+                                    setCheckedManagers([...checkedManagers, { memberId: row.memberId }]);
+                                }
+                            }}
+                        />
+                        <span className="tta-checkbox--checkmark absolute top-0.5"></span>
+                    </label>
+                </div>
+            ),
+        },
+    ];
+
     const handleSearch = () => {
         fixedFilters = {
             name: filters.name,
@@ -279,102 +352,7 @@ const ComponentsCorporateManager = () => {
                         다운로드
                     </button>
                 </div>
-
-                <div className="datatables">
-                    <DataTable<CompManagers>
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={compManagers}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'name',
-                                title: '담당자 성명',
-                                width: 150,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className={`${row.statusNm === '담당자변경신청' ? '' : 'cursor-pointer text-blue-600 hover:text-blue-800'}`} onClick={() => handleRowClick(row)}>
-                                        {row.name as ReactNode}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'department',
-                                title: '소속부서',
-                                width: 150,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'statusNm',
-                                title: '활동상태',
-                                width: 100,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div
-                                        className={`${row.statusNm === '담당자변경신청' ? 'cursor-pointer text-blue-600 hover:text-blue-800' : ''}`}
-                                        onClick={() => row.statusNm === '담당자변경신청' && handleRowClickChangeManager(row)}
-                                    >
-                                        {row.statusNm}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'updatedDate',
-                                title: '수정일',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => <div>{row.updatedDate.split('T')[0]}</div>,
-                            },
-                            {
-                                accessor: 'activate',
-                                title: '선택',
-                                width: 50,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="flex items-center justify-center">
-                                        <input
-                                            type="checkbox"
-                                            className="h-4 w-4 cursor-pointer"
-                                            checked={checkedManagers.some((manager) => manager.memberId === row.memberId)}
-                                            onChange={() => {
-                                                if (checkedManagers.some((manager) => manager.memberId === row.memberId)) {
-                                                    setCheckedManagers(checkedManagers.filter((manager) => manager.memberId !== row.memberId));
-                                                } else {
-                                                    setCheckedManagers([...checkedManagers, { memberId: row.memberId }]);
-                                                }
-                                            }}
-                                        />
-                                    </div>
-                                ),
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                </div>
+                <DataTableWrapper columns={columns} data={compManagers} totalRecords={totalRecords} pageSize={pageSize} page={page} />
             </>
             <>
                 <Transition appear show={modal1} as={Fragment}>
