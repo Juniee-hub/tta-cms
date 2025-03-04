@@ -18,6 +18,9 @@ import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DEXT5Editor } from 'dext5editor-react';
 import { UpdateCaseRequestDTO } from '@/types/advisorySystem/parameters';
 import { FormField } from '@/components/common/form/FormField';
+import { z } from 'zod';
+import { createCaseRequestSchema, updateCaseRequestSchema } from '@/types/apps/ict-advisory-system/advisory-case-manager/schema';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
 
 const defaultFormData: GetCaseResponse & UpdateCaseRequestDTO = {
     caseId: 0,
@@ -79,6 +82,29 @@ const AdvisoryCaseManagerListTable = () => {
 
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+
+    const validateForm = (schema, data) => {
+        try {
+            schema.parse(data);
+            setErrors({});
+            return true;
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                const formattedErrors = err.errors.reduce((acc, e) => {
+                    const field = e.path
+                        .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
+                        .join('')
+                        .replace(/^\./, '');
+                    acc[field] = e.message;
+                    return acc;
+                }, {});
+                setErrors(formattedErrors);
+                console.log(formattedErrors)
+            }
+            return false;
+        }
+    };
 
     const fetchCaseManagement = async (page: number) => {
         const request = {
@@ -158,13 +184,23 @@ const AdvisoryCaseManagerListTable = () => {
             content: formData.content,
             caseCateReqDTOList: formData.cates.map((cate) => cate.cate),
         };
-
+        console.log("request", request)
+        console.log("file", file)
+        const isValid = validateForm(createCaseRequestSchema, {
+            ...request,
+            file: file,
+        });
+        if (!isValid) return;
         try {
             const response = await postCreateCase(file, request);
             fetchCaseManagement(page);
         } catch (error) {
             console.error('케이스 등록 실패:', error);
         }
+        
+        setModal(false);
+        setSelectedCard(0);
+        setFormData(defaultFormData);
     };
 
     const updateCase = async () => {
@@ -177,16 +213,26 @@ const AdvisoryCaseManagerListTable = () => {
             title: formData.title,
             content: formData.content,
             cnsutYear: formData.cnsutYear,
-            createdDate: formData.updatedDate,
+            createdDate: formData.updatedDate ? new Date(formData.updatedDate).toISOString() : '',
             caseCateReqDTOList: formData.cates.map((cate) => cate.cate),
         };
-
+        console.log("request", request)
+        console.log("file", file)
+        const isValid = validateForm(updateCaseRequestSchema, {
+            ...request,
+            file: formData.fileName ? undefined : file,
+        });
+        if (!isValid) return;
         try {
             const response = await postUpdateCase(file, request);
             fetchCaseManagement(page);
         } catch (error) {
             console.error('케이스 수정 실패:', error);
         }
+        
+        setModal(false);
+        setSelectedCard(0);
+        setFormData(defaultFormData);
     };
 
     const deleteCase = async (caseId: number) => {
@@ -227,51 +273,11 @@ const AdvisoryCaseManagerListTable = () => {
     };
 
     const handleCreateClick = () => {
-        const editorContent = (window as any).DEXT5.getBodyValue('content');
-        formData.content = editorContent;
-    
-        let missingFields: string[] = [];
-    
-        if (!formData.compName) missingFields.push("회사 이름");
-        if (!formData.createdDate) missingFields.push("생성 날짜");
-        if (!formData.cnsutYear) missingFields.push("컨설팅 연도");
-        if (!formData.title) missingFields.push("제목");
-        if (!formData.content) missingFields.push("내용");
-        if (!formData.cates.length) missingFields.push("카테고리");
-    
-        if (missingFields.length > 0) {
-            console.error(`다음 정보를 입력해 주세요: ${missingFields.join(", ")}.`);
-            return;
-        }
-
         createCase();
-        setModal(false);
-        setSelectedCard(0);
-        setFormData(defaultFormData);
     };
 
     const handleUpdateClick = () => {
-        const editorContent = (window as any).DEXT5.getBodyValue('content');
-        formData.content = editorContent;
-    
-        let missingFields: string[] = [];
-    
-        if (!formData.compName) missingFields.push("회사 이름");
-        if (!formData.createdDate) missingFields.push("생성 날짜");
-        if (!formData.cnsutYear) missingFields.push("컨설팅 연도");
-        if (!formData.title) missingFields.push("제목");
-        if (!formData.content) missingFields.push("내용");
-        if (!formData.cates.length) missingFields.push("카테고리");
-    
-        if (missingFields.length > 0) {
-            console.error(`다음 정보를 입력해 주세요: ${missingFields.join(", ")}.`);
-            return;
-        }
-        
         updateCase();
-        setModal(false);
-        setSelectedCard(0);
-        setFormData(defaultFormData);
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -288,6 +294,7 @@ const AdvisoryCaseManagerListTable = () => {
 
     const handleResetData = () => {
         setFormData(defaultFormData);
+        setErrors({})
         setFile(null);
         setSelectedCard(0);
     };
@@ -628,9 +635,8 @@ const AdvisoryCaseManagerListTable = () => {
                                 <button
                                     type="button"
                                     onClick={() => goToPage(pageNum)}
-                                    className={`flex justify-center rounded border px-3.5 py-2 font-semibold transition ${
-                                        pageNum === page ? 'border-primary bg-primary text-white' : 'border-gray-200 bg-white text-black hover:bg-gray-100'
-                                    }`}
+                                    className={`flex justify-center rounded border px-3.5 py-2 font-semibold transition ${pageNum === page ? 'border-primary bg-primary text-white' : 'border-gray-200 bg-white text-black hover:bg-gray-100'
+                                        }`}
                                 >
                                     {pageNum}
                                 </button>
@@ -700,8 +706,8 @@ const AdvisoryCaseManagerListTable = () => {
                                                         placeholder="자문 사례 제목이 없습니다."
                                                         value={formData?.title.replace(/<[^>]*>?/g, ' ') ?? ''}
                                                         disabled={true}
-                                                        // required
-                                                        // onChange={(e) => setCaseData(prev => ({ ...prev!, title: e.target.value }))}
+                                                    // required
+                                                    // onChange={(e) => setCaseData(prev => ({ ...prev!, title: e.target.value }))}
                                                     />
                                                     {/* {!caseData?.title && (
                                                         <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
@@ -721,8 +727,8 @@ const AdvisoryCaseManagerListTable = () => {
                                                         placeholder="자문 연도가 없습니다."
                                                         value={formData?.cnsutYear ?? ''}
                                                         disabled={true}
-                                                        // required
-                                                        // onChange={(e) => setCaseData(prev => ({ ...prev!, cnsutYear: parseInt(e.target.value, 0) }))}
+                                                    // required
+                                                    // onChange={(e) => setCaseData(prev => ({ ...prev!, cnsutYear: parseInt(e.target.value, 0) }))}
                                                     />
                                                     {/* {!caseData?.cnsutYear && (
                                                         <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
@@ -821,7 +827,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                         onChange={(e) => setFormData((prev) => ({ ...prev, compName: e.target.value }))}
                                                         required
                                                     />
-                                                    {!formData.compName && <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>}
+                                                    <ErrorMessage message={errors.compName} />
                                                 </div>
                                                 <label htmlFor="registrationDate" className="w-24 shrink-0 sm:w-20">
                                                     등록일
@@ -849,7 +855,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                         className="form-input w-full pr-10"
                                                         placeholder="2024.10.10"
                                                     />
-                                                    {((isEdit && !formData.updatedDate) || (!isEdit && !formData.createdDate)) && <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>}
+                                                    <ErrorMessage message={errors.createdDate} />
                                                 </div>
                                             </div>
 
@@ -880,7 +886,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                         <option value="2017">2017</option>
                                                         <option value="2016">2016</option>
                                                     </select>
-                                                    {!formData.cnsutYear && <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>}
+                                                    <ErrorMessage message={errors.cnsutYear} />
                                                 </div>
 
                                                 <label htmlFor="viewType" className="w-24 shrink-0 sm:w-20">
@@ -938,7 +944,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                             <span className="text-sl ml-1 text-nowrap font-normal">동향파악</span>
                                                         </label>
                                                     </div>
-                                                    {!formData.cates.length && <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>}
+                                                    <ErrorMessage message={errors.caseCateReqDTOList} />
                                                 </div>
                                             </div>
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
@@ -955,7 +961,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                         onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                                                         required
                                                     />
-                                                    {!formData.title && <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>}
+                                                    <ErrorMessage message={errors.title} />
                                                 </div>
                                                 <label htmlFor="image" className="w-24 shrink-0 sm:w-20">
                                                     이미지
@@ -1009,21 +1015,22 @@ const AdvisoryCaseManagerListTable = () => {
                                                             </div>
                                                         )}
                                                     </div>
-                                                    {!formData.fileName && !file && <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>}
+                                                    <ErrorMessage message={errors.file} />
                                                 </div>
                                             </div>
                                             <FormField.WebEditor
-                                                        label="본문 입력"
-                                                        name="content"
-                                                        value={formData.content}
-                                                        required
-                                                        className='!gap-12'
-                                                        site=""
-                                                        editorConfig={{
-                                                            id: 'content',
-                                                            initData: formData.content,
-                                                        }}
-                                                    />
+                                                label="본문 입력"
+                                                name="content"
+                                                value={formData.content}
+                                                error={errors.content}
+                                                required
+                                                className='!gap-12'
+                                                site=""
+                                                editorConfig={{
+                                                    id: 'content',
+                                                    initData: formData.content,
+                                                }}
+                                            />
 
                                             <div className="mt-8 flex items-center justify-center gap-2">
                                                 <button
