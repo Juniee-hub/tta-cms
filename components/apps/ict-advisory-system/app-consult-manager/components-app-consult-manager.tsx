@@ -1419,6 +1419,7 @@ const AppConsultManagerListTable = () => {
                                                                                             value={rejectReason}
                                                                                             onChange={(e) => setRejectReason(e.target.value)}
                                                                                         />
+                                                                                        {rejectReason.length > 300 && <ErrorMessage message="사유는 300자를 초과할 수 없습니다" />}
 
                                                                                         <div className="mt-4 flex justify-center sm:mt-6">
                                                                                             <button
@@ -1428,6 +1429,7 @@ const AppConsultManagerListTable = () => {
                                                                                                     handleUpdateCnsutStatus(cnsutAppDetail?.cnsutId, 389, rejectReason);
                                                                                                     setModal2(false);
                                                                                                 }}
+                                                                                                disabled={rejectReason.length > 300}
                                                                                             >
                                                                                                 저장
                                                                                             </button>
@@ -1443,7 +1445,7 @@ const AppConsultManagerListTable = () => {
                                                                                             value={rejectReason}
                                                                                             onChange={(e) => setRejectReason(e.target.value)}
                                                                                         />
-
+                                                                                        {rejectReason.length > 300 && <ErrorMessage message="사유는 300자를 초과할 수 없습니다" />}
                                                                                         <div className="mt-4 flex justify-center sm:mt-6">
                                                                                             <button
                                                                                                 type="button"
@@ -1452,6 +1454,7 @@ const AppConsultManagerListTable = () => {
                                                                                                     handleUpdateCnsutStatus(cnsutAppDetail?.cnsutId, 390, rejectReason);
                                                                                                     setModal2(false);
                                                                                                 }}
+                                                                                                disabled={rejectReason.length > 300}
                                                                                             >
                                                                                                 저장
                                                                                             </button>
