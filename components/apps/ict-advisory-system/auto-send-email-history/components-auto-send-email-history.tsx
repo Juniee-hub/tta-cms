@@ -14,6 +14,7 @@ import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetAutoSendingMailsResponse, AutoSendingMails, GetAutoSendingMailResponse } from '@/types/advisorySystem/types';
 import { GetAutoSendingMailsRequestDTO, GetAutoSendingMailRequestDTO } from '@/types/advisorySystem/parameters';
 import IconPdf from '@/components/icon/icon-pdf';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
     title: '',
@@ -298,7 +299,9 @@ const AutoSendEmailHistoryListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton handleCloseModal={handleCloseDetail} />
+                                        <ModalTitle title="발송메일 내역" />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => handleCloseDetail()}
@@ -306,9 +309,9 @@ const AutoSendEmailHistoryListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
-                                            <h1 className="mt-6 text-center text-2xl font-bold">세부 사항</h1>
+                                            {/* <h1 className="mt-6 text-center text-2xl font-bold">세부 사항</h1> */}
 
                                             <form className="py-10">
                                                 <>

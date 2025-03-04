@@ -17,6 +17,7 @@ import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DEXT5Editor } from 'dext5editor-react';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const menuTabs = [
     {
@@ -861,18 +862,20 @@ const DataRoomListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton handleCloseModal={handleResetForm} />
+                                        <ModalTitle title={isEditing ? '자료실 수정' : '자료실 등록'} />
+                                        {/* <div className="flex justify-end">
                                             <button type="button" onClick={handleResetForm} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <form className="py-10">
                                             <>
-                                                {isEditing ? (
+                                                {/* {isEditing ? (
                                                     <h1 className="mb-6 mt-6 text-center text-2xl font-bold">자료실 수정</h1>
                                                 ) : (
                                                     <h1 className="mb-6 mt-6 text-center text-2xl font-bold">자료실 등록</h1>
-                                                )}
+                                                )} */}
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                     <div className="flex gap-10">
                                                         <div className="flex w-24 shrink-0 items-center font-bold sm:w-20">구분</div>

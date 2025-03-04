@@ -36,6 +36,7 @@ import { useReactToPrint } from 'react-to-print';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const menuTabs = [
     {
@@ -882,7 +883,9 @@ const AppConsultResultManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
+                                    <ModalCloseButton handleCloseModal={handleCloseAppDetail} />
+                                    <ModalTitle title="자문결과관리" />
+                                    {/* <div className="flex justify-end">
                                         <button
                                             type="button"
                                             onClick={() => handleCloseAppDetail()}
@@ -890,7 +893,7 @@ const AppConsultResultManagerListTable = () => {
                                         >
                                             <IconX />
                                         </button>
-                                    </div>
+                                    </div> */}
                                     <TabGroup className="px-4 pt-4">
                                         <div className="overflow-x-auto">
                                             <TabList className="mt-3 flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
@@ -1395,7 +1398,9 @@ const AppConsultResultManagerListTable = () => {
                                                                         as="div"
                                                                         className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark"
                                                                     >
-                                                                        <div className="flex justify-end">
+                                                                        <ModalCloseButton handleCloseModal={handleCloseSurvey} />
+                                                                        <ModalTitle title="설문내용" />
+                                                                        {/* <div className="flex justify-end">
                                                                             <button
                                                                                 type="button"
                                                                                 onClick={() => handleCloseSurvey()}
@@ -1403,7 +1408,7 @@ const AppConsultResultManagerListTable = () => {
                                                                             >
                                                                                 <IconX />
                                                                             </button>
-                                                                        </div>
+                                                                        </div> */}
                                                                         <>
                                                                             <div className="space-y-6 px-4 pt-4">
                                                                                 <div>
@@ -1581,7 +1586,9 @@ const AppConsultResultManagerListTable = () => {
                                                                         as="div"
                                                                         className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark"
                                                                     >
-                                                                        <div className="flex justify-end">
+                                                                        <ModalCloseButton handleCloseModal={() => setModal2(false)} />
+                                                                        <ModalTitle title="담당관리자 변경 이력" />
+                                                                        {/* <div className="flex justify-end">
                                                                             <button
                                                                                 type="button"
                                                                                 onClick={() => setModal2(false)}
@@ -1589,10 +1596,10 @@ const AppConsultResultManagerListTable = () => {
                                                                             >
                                                                                 <IconX />
                                                                             </button>
-                                                                        </div>
+                                                                        </div> */}
                                                                         <>
                                                                             <div className="px-4 pt-4">
-                                                                                <h1 className="mb-6 text-center text-2xl font-bold">담당관리자 변경 이력</h1>
+                                                                                {/* <h1 className="mb-6 text-center text-2xl font-bold">담당관리자 변경 이력</h1> */}
                                                                                 <DataTable<GetCnsutChangeManagerResponse>
                                                                                     className="table-hover whitespace-nowrap"
                                                                                     withTableBorder={true}

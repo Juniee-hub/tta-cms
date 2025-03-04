@@ -13,6 +13,7 @@ import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetMembersResponse, Members, GetAllMainCateResponse } from '@/types/advisorySystem/types';
 import { GetMembersRequestDTO, GetAllMainCateRequestDTO, GetMailTemplatesRequestDTO } from '@/types/advisorySystem/parameters';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
     isCompany: '',
@@ -529,7 +530,9 @@ const SendingMailTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-lg overflow-hidden rounded-lg border-0 p-8 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
+                                    <ModalCloseButton handleCloseModal={handleCloseSendMail} />
+                                    <ModalTitle title="메일발송예약" />
+                                    {/* <div className="flex justify-end">
                                         <button
                                             type="button"
                                             onClick={() => handleCloseSendMail()}
@@ -537,7 +540,7 @@ const SendingMailTable = () => {
                                         >
                                             <IconX />
                                         </button>
-                                    </div>
+                                    </div> */}
                                     <form className="py-4 sm:py-6">
                                         {/* Form Groups */}
                                         <div className="mb-5">

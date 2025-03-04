@@ -16,6 +16,7 @@ import ErrorMessage from '@/components/common/form/ErrorMessage';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import IconX from '@/components/icon/icon-x';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
     name: '',
@@ -401,7 +402,13 @@ const ComponentsCorporateManager = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setModal1(false);
+                                            }}
+                                        />
+                                        <ModalTitle title={compManager?.activeStatusNm === '담당자변경신청' ? '반려 사유' : '활동중지 사유'} />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -411,10 +418,10 @@ const ComponentsCorporateManager = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         {compManager?.activeStatusNm === '담당자변경신청' ? (
                                             <div className="px-4 pt-4">
-                                                <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려 사유</h1>
+                                                {/* <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려 사유</h1> */}
 
                                                 <textarea
                                                     className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
@@ -436,7 +443,7 @@ const ComponentsCorporateManager = () => {
                                             </div>
                                         ) : (
                                             <div className="px-4 pt-4">
-                                                <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">활동중지 사유</h1>
+                                                {/* <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">활동중지 사유</h1> */}
 
                                                 <textarea
                                                     className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
@@ -490,7 +497,9 @@ const ComponentsCorporateManager = () => {
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <>
                                             <div className="mx-auto px-4 sm:px-6">
-                                                <h2 className="mb-5 text-center text-lg font-bold">이력상세</h2>
+                                                <ModalCloseButton handleCloseModal={handleInitCompManager} />
+                                                <ModalTitle title={compManager?.activeStatusNm === '담당자변경신청' ? '담당자변경신청' : '기업 담당자 상세'} />
+                                                {/* <h2 className="mb-5 text-center text-lg font-bold">이력상세</h2> */}
                                                 <div className="border-grey-200 mb-6 border-t">
                                                     <div className="border-grey-200 grid grid-cols-1 border-b sm:grid-cols-2">
                                                         <div className="flex items-stretch border-b border-r">

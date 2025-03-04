@@ -14,6 +14,7 @@ import { CreateQnARequest, DeleteQnARequest, GetQnARequest, GetQnAsRequest, Upda
 import { GetQnAResponse, QnAs } from '@/types/advisorySystem/types';
 import { DEXT5Editor } from 'dext5editor-react';
 import IconPdf from '@/components/icon/icon-pdf';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 interface RegisterFormData {
     boardId: number;
@@ -508,7 +509,14 @@ const QnAManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setModal(false);
+                                                resetDataformat();
+                                            }}
+                                        />
+                                        <ModalTitle title="Q&amp;A 관리" />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -519,7 +527,7 @@ const QnAManagerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
                                             <h1 className="mt-6 text-center text-2xl font-bold">세부 사항</h1>
 

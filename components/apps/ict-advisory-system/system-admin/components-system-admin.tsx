@@ -3,6 +3,7 @@
 import { FormField } from '@/components/common/form/FormField';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import IconX from '@/components/icon/icon-x';
 import { IRootState } from '@/store';
 import { Dialog, Transition } from '@headlessui/react';
@@ -283,7 +284,9 @@ const SystemAdminListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton handleCloseModal={() => setModal(false)} />
+                                        <ModalTitle title={isEditMode ? (isReadOnly ? '공통코드 수정' : '공통코드 저장') : '공통코드 저장'} />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => setModal(false)}
@@ -291,10 +294,10 @@ const SystemAdminListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
                                             <div className="px-4 pt-4">
-                                                {isEditMode ? (
+                                                {/* {isEditMode ? (
                                                     isReadOnly ? (
                                                         <>
                                                             <h1 className="mb-4 text-center text-2xl font-bold">세부 사항</h1>
@@ -308,7 +311,7 @@ const SystemAdminListTable = () => {
                                                     <>
                                                         <h1 className="mb-4 text-center text-2xl font-bold">추가하다</h1>
                                                     </>
-                                                )}
+                                                )} */}
 
                                                 <form>
                                                     {isReadOnly && (

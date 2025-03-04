@@ -31,6 +31,7 @@ import { ButtonFilter } from '@/components/common/search/button-filter';
 import { DatePickerPeriodFilter } from '@/components/common/search/datepicker-filter';
 
 import { DEXT5Editor } from 'dext5editor-react';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFormData: GetPolicyResponse = {
     policyId: 0,
@@ -502,11 +503,13 @@ const TermsConditionsManagerTab = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton handleCloseModal={handleCloseModal} />
+                                        <ModalTitle title={isEdit ? '약관관리 수정' : '약관관리 등록'} />
+                                        {/* <div className="flex justify-end">
                                             <button type="button" onClick={handleCloseModal} className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4">
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
 
                                         <div className="px-4 pt-4">
                                             <FormField.Select label="구분값" name="type" options={type_config} onChange={handleSelectChange} value={formData.type} required />

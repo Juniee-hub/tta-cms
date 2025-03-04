@@ -12,6 +12,7 @@ import { Notices } from '@/types/advisorySystem/types';
 import { GetNoticeResponse } from '@/types/advisorySystem/types';
 import { CreateNoticeRequestDTO, UpdateNoticeRequestDTO } from '@/types/advisorySystem/parameters';
 import { DEXT5Editor } from 'dext5editor-react';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 interface FileInfoResDTO {
     fileId: string;
@@ -76,7 +77,6 @@ const AnnouncementListTable = () => {
     };
 
     const handleSearch = () => {
-        
         fixedFilter = {
             searchType: filters.searchType,
             keyword: filters.keyword,
@@ -421,7 +421,14 @@ const AnnouncementListTable = () => {
                                 >
                                     {/* <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark"> */}
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setModal(false);
+                                                handleResetForm();
+                                            }}
+                                        />
+                                        <ModalTitle title="공지사항 세부 사항" />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -432,9 +439,9 @@ const AnnouncementListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
-                                            <h1 className="mt-6 text-center text-2xl font-bold">공지사항 세부 사항</h1>
+                                            {/* <h1 className="mt-6 text-center text-2xl font-bold">공지사항 세부 사항</h1> */}
                                             <form className="py-10">
                                                 <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="number" className="w-24 shrink-0 sm:w-28">
@@ -634,8 +641,15 @@ const AnnouncementListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     {/* <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark md:px-10 lg:px-20"> */}
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark md:px-10 lg:px-20">
-                                        <div className="flex justify-end">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 py-6 text-black dark:text-white-dark md:px-10 lg:px-20">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setIsAnswerEditing(false);
+                                                handleResetForm();
+                                            }}
+                                        />
+                                        <ModalTitle title="공지사항 등록" />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -646,9 +660,9 @@ const AnnouncementListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
-                                            <h1 className="mt-6 text-center text-2xl font-bold">공지사항 등록</h1>
+                                            {/* <h1 className="mt-6 text-center text-2xl font-bold">공지사항 등록</h1> */}
                                             <form className="py-10">
                                                 <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="author" className="w-24 shrink-0 sm:w-32">

@@ -22,6 +22,7 @@ import { Experts, GetAllMainCateResponse, GetExpertAppResponse } from '@/types/a
 import { DEXT5Editor } from 'dext5editor-react';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { FormField } from '@/components/common/form/FormField';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
     name: '',
@@ -636,8 +637,15 @@ const ExpertListTable = () => {
                                             leaveTo="opacity-0 scale-95"
                                         >
                                             <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                                <ModalCloseButton
+                                                    handleCloseModal={() => {
+                                                        setModal(false);
+                                                        handleInitExpert();
+                                                    }}
+                                                />
+                                                <ModalTitle title="이력관리 상세" />
                                                 <div className="mb-4 flex items-center justify-center dark:bg-[#121c2c]">
-                                                    <h1 className="text-center text-xl font-bold">관리자 이관 내역</h1>
+                                                    {/* <h1 className="text-center text-xl font-bold">관리자 이관 내역</h1> */}
                                                 </div>
                                                 <>
                                                     <div className="datatables">
@@ -707,6 +715,13 @@ const ExpertListTable = () => {
                 </div>
             ) : (
                 <>
+                    <ModalCloseButton
+                        handleCloseModal={() => {
+                            handleInitExpert();
+                            setShowDetails(false);
+                        }}
+                    />
+                    <ModalTitle title="전문가 정보 수정" />
                     <div className="grid grid-cols-1 gap-6 p-4 md:grid-cols-2">
                         <div className="w-full">
                             <div className="rounded border p-3 md:p-4">
@@ -991,8 +1006,14 @@ const ExpertListTable = () => {
                                         leaveTo="opacity-0 scale-95"
                                     >
                                         <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                            <ModalCloseButton
+                                                handleCloseModal={() => {
+                                                    setModal2(false);
+                                                }}
+                                            />
+                                            <ModalTitle title="반려사유 입력" />
                                             <div className="p-4 sm:p-6">
-                                                <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 입력</h1>
+                                                {/* <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 입력</h1> */}
                                                 <textarea
                                                     className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
                                                     placeholder="반려사유를 입력하세요."

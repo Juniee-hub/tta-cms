@@ -16,6 +16,7 @@ import { DEXT5Editor } from 'dext5editor-react';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { GetBannersRequestDTO, UpdateBannerRequestDTO } from '@/types/advisorySystem/parameters';
 import { Banners, GetBannerResponse } from '@/types/advisorySystem/types';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFormData: GetBannerResponse & UpdateBannerRequestDTO = {
     bannerId: 0,
@@ -416,7 +417,14 @@ const SubbannerManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setModal(false);
+                                                handleResetData();
+                                            }}
+                                        />
+                                        <ModalTitle title={isEditMode ? '배너 수정' : '배너 등록'} />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -429,7 +437,7 @@ const SubbannerManagerListTable = () => {
                                             </button>
                                         </div>
 
-                                        <h1 className="mt-6 text-center text-2xl font-bold">{isEditMode ? '배너 상세' : '배너 등록'}</h1>
+                                        <h1 className="mt-6 text-center text-2xl font-bold">{isEditMode ? '배너 상세' : '배너 등록'}</h1> */}
 
                                         <div className="flex flex-col gap-4 p-4 md:p-6">
                                             <div className="flex flex-col gap-4">

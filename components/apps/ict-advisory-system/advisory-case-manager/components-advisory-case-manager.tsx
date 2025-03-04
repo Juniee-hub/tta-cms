@@ -17,6 +17,7 @@ import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DEXT5Editor } from 'dext5editor-react';
 import { UpdateCaseRequestDTO } from '@/types/advisorySystem/parameters';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFormData: GetCaseResponse & UpdateCaseRequestDTO = {
     caseId: 0,
@@ -644,13 +645,15 @@ const AdvisoryCaseManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
-                                    <button
+                                    <ModalCloseButton handleCloseModal={closeDialog} />
+                                    <ModalTitle title="자문사례관리" />
+                                    {/* <button
                                         type="button"
                                         onClick={closeDialog}
                                         className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
                                     >
                                         <IconX />
-                                    </button>
+                                    </button> */}
                                     <>
                                         <div className="mb-6 text-heading-md font-bold">
                                             <div className="mb-4 flex flex-col sm:flex-row">
@@ -756,8 +759,15 @@ const AdvisoryCaseManagerListTable = () => {
                                 leaveFrom="opacity-100 scale-100"
                                 leaveTo="opacity-0 scale-95"
                             >
-                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark md:px-10 lg:px-20">
-                                    <div className="flex justify-end">
+                                <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 py-6 text-black dark:text-white-dark md:px-10 lg:px-20">
+                                    <ModalCloseButton
+                                        handleCloseModal={() => {
+                                            setModal(false);
+                                            handleResetData();
+                                        }}
+                                    />
+                                    <ModalTitle title={isEdit ? '자문사례 수정' : '자문사례 등록'} />
+                                    {/* <div className="flex justify-end">
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -768,9 +778,9 @@ const AdvisoryCaseManagerListTable = () => {
                                         >
                                             <IconX />
                                         </button>
-                                    </div>
+                                    </div> */}
                                     <>
-                                        <h1 className="mt-6 text-center text-2xl font-bold">{isEdit ? '자문사례 수정' : '자문사례 등록'}</h1>
+                                        {/* <h1 className="mt-6 text-center text-2xl font-bold">{isEdit ? '자문사례 수정' : '자문사례 등록'}</h1> */}
                                         <form className="py-10">
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="companyName" className="w-24 shrink-0 sm:w-28">
@@ -1046,6 +1056,8 @@ const AdvisoryCaseManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="w-full max-w-lg transform overflow-hidden rounded-lg bg-white p-6 shadow-xl transition-all">
+                                    <ModalCloseButton handleCloseModal={() => setPreviewModal(false)} />
+                                    <ModalTitle title="미리보기" />
                                     <div className="rounded-md border border-gray-200 p-4 shadow-sm">
                                         <table className="w-full text-left text-sm text-gray-700">
                                             <tbody>
