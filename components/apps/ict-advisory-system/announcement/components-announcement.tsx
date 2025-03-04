@@ -113,14 +113,6 @@ const AnnouncementListTable = () => {
         },
     ];
 
-    const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Enter') {
-            fixedFilter = filters;
-            setPage(1);
-            fetchGetNotices();
-        }
-    };
-
     const validateForm = (schema, data) => {
         try {
             schema.parse(data);
@@ -140,19 +132,6 @@ const AnnouncementListTable = () => {
                 console.log(formattedErrors);
             }
             return false;
-        }
-    };
-
-    const handleSearch = () => {
-        fixedFilter = {
-            searchType: filters.searchType,
-            keyword: filters.keyword,
-        };
-
-        if (page === 1) {
-            fetchGetNotices();
-        } else {
-            setPage(1);
         }
     };
 

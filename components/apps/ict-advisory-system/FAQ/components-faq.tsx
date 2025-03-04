@@ -299,58 +299,61 @@ const FAQListTable = () => {
                                             </button>
                                         </div> */}
                                         <>
-                                            <>{/* <h1 className="mt-6 text-center text-2xl font-bold">{isEditMode ? `세부 사항` : '추가하다'}</h1> */}</>
-                                            <form className="py-10">
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
-                                                    <label className="w-24 shrink-0 sm:w-32">제목</label>
-                                                    <input
-                                                        type="text"
-                                                        name="title"
-                                                        className="form-input"
-                                                        value={formData.title}
-                                                        maxLength={100}
-                                                        placeholder="FAQ 질문 입력 (입력폼)"
-                                                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                                        readOnly={isEditMode}
-                                                    />
-                                                    <FormField.Input
-                                                        label="작성자"
-                                                        id="updater"
-                                                        value={formData.updater}
-                                                        maxLength={100}
-                                                        placeholder="관리자"
-                                                        onChange={(e) => setFormData({ ...formData, updater: e.target.value })}
-                                                        readOnly={isEditMode}
-                                                    />
-                                                    <DatePickerFilter
-                                                        label="등록일"
-                                                        value={selectedDate ? selectedDate.toISOString() : ''}
-                                                        onChange={(dateString) => setSelectedDate(new Date(dateString))}
-                                                    />
-                                                    <FormField.TextArea
-                                                        label="내용"
-                                                        id="content"
-                                                        value={formData.content || ''}
-                                                        maxLength={300}
-                                                        onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                                                        placeholder="공지 직접입력 시 사용, 웹 에디터"
-                                                    />
+                                            <div>
+                                                <>{/* <h1 className="mt-6 text-center text-2xl font-bold">{isEditMode ? `세부 사항` : '추가하다'}</h1> */}</>
+                                                <form className="py-10">
+                                                    <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                        <label className="w-24 shrink-0 sm:w-32">제목</label>
+                                                        <input
+                                                            type="text"
+                                                            name="title"
+                                                            className="form-input"
+                                                            value={formData.title}
+                                                            maxLength={100}
+                                                            placeholder="FAQ 질문 입력 (입력폼)"
+                                                            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                                            readOnly={isEditMode}
+                                                        />
+                                                        <FormField.Input
+                                                            label="작성자"
+                                                            id="updater"
+                                                            value={formData.updater}
+                                                            maxLength={100}
+                                                            placeholder="관리자"
+                                                            onChange={(e) => setFormData({ ...formData, updater: e.target.value })}
+                                                            readOnly={isEditMode}
+                                                        />
+                                                        <DatePickerFilter
+                                                            label="등록일"
+                                                            value={selectedDate ? selectedDate.toISOString() : ''}
+                                                            onChange={(dateString) => setSelectedDate(new Date(dateString))}
+                                                        />
+                                                        <FormField.TextArea
+                                                            label="내용"
+                                                            id="content"
+                                                            value={formData.content || ''}
+                                                            maxLength={300}
+                                                            onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                                                            placeholder="공지 직접입력 시 사용, 웹 에디터"
+                                                        />
 
-                                                    {/* <div className="mb-4 mt-6 flex items-center justify-end gap-2">
+                                                        {/* <div className="mb-4 mt-6 flex items-center justify-end gap-2">
                                                     <button type="button" className="btn btn-primary text-nowrap text-white">
                                                         첨부파일 업로드
                                                     </button>
                                                 </div> */}
-                                                    <div className="mt-6 flex items-center justify-center gap-2">
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={isEditMode ? handleUpdateFAQs : handleCreateFAQs}>
-                                                            {isEditMode ? `수정` : '등록'}
-                                                        </button>
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteFAQs}>
-                                                            삭제
-                                                        </button>
-                                                        <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
-                                                            목록
-                                                        </button>
+
+                                                        <div className="mt-6 flex items-center justify-center gap-2">
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={isEditMode ? handleUpdateFAQs : handleCreateFAQs}>
+                                                                {isEditMode ? `수정` : '등록'}
+                                                            </button>
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteFAQs}>
+                                                                삭제
+                                                            </button>
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
+                                                                목록
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                 </form>
                                             </div>
