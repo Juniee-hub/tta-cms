@@ -21,6 +21,7 @@ import { FormField } from '@/components/common/form/FormField';
 import { z } from 'zod';
 import { createCaseRequestSchema, updateCaseRequestSchema } from '@/types/apps/ict-advisory-system/advisory-case-manager/schema';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFormData: GetCaseResponse & UpdateCaseRequestDTO = {
     caseId: 0,
@@ -100,7 +101,7 @@ const AdvisoryCaseManagerListTable = () => {
                     return acc;
                 }, {});
                 setErrors(formattedErrors);
-                console.log(formattedErrors)
+                console.log(formattedErrors);
             }
             return false;
         }
@@ -184,8 +185,8 @@ const AdvisoryCaseManagerListTable = () => {
             content: formData.content,
             caseCateReqDTOList: formData.cates.map((cate) => cate.cate),
         };
-        console.log("request", request)
-        console.log("file", file)
+        console.log('request', request);
+        console.log('file', file);
         const isValid = validateForm(createCaseRequestSchema, {
             ...request,
             file: file,
@@ -197,7 +198,7 @@ const AdvisoryCaseManagerListTable = () => {
         } catch (error) {
             console.error('케이스 등록 실패:', error);
         }
-        
+
         setModal(false);
         setSelectedCard(0);
         setFormData(defaultFormData);
@@ -216,8 +217,8 @@ const AdvisoryCaseManagerListTable = () => {
             createdDate: formData.updatedDate ? new Date(formData.updatedDate).toISOString() : '',
             caseCateReqDTOList: formData.cates.map((cate) => cate.cate),
         };
-        console.log("request", request)
-        console.log("file", file)
+        console.log('request', request);
+        console.log('file', file);
         const isValid = validateForm(updateCaseRequestSchema, {
             ...request,
             file: formData.fileName ? undefined : file,
@@ -229,7 +230,7 @@ const AdvisoryCaseManagerListTable = () => {
         } catch (error) {
             console.error('케이스 수정 실패:', error);
         }
-        
+
         setModal(false);
         setSelectedCard(0);
         setFormData(defaultFormData);
@@ -294,7 +295,7 @@ const AdvisoryCaseManagerListTable = () => {
 
     const handleResetData = () => {
         setFormData(defaultFormData);
-        setErrors({})
+        setErrors({});
         setFile(null);
         setSelectedCard(0);
     };
@@ -507,11 +508,7 @@ const AdvisoryCaseManagerListTable = () => {
                                     }
                                 }}
                             />
-                            <button
-                                type="button"
-                                className="tta-btn tta-btn--sm tta-btn-tertiary"
-                                onClick={() => updateDisplayOrder(caseItem.caseId, caseItem.displayOrder)}
-                            >
+                            <button type="button" className="tta-btn tta-btn--sm tta-btn-tertiary" onClick={() => updateDisplayOrder(caseItem.caseId, caseItem.displayOrder)}>
                                 수정
                             </button>
                         </div>
@@ -635,8 +632,9 @@ const AdvisoryCaseManagerListTable = () => {
                                 <button
                                     type="button"
                                     onClick={() => goToPage(pageNum)}
-                                    className={`flex justify-center rounded border px-3.5 py-2 font-semibold transition ${pageNum === page ? 'border-primary bg-primary text-white' : 'border-gray-200 bg-white text-black hover:bg-gray-100'
-                                        }`}
+                                    className={`flex justify-center rounded border px-3.5 py-2 font-semibold transition ${
+                                        pageNum === page ? 'border-primary bg-primary text-white' : 'border-gray-200 bg-white text-black hover:bg-gray-100'
+                                    }`}
                                 >
                                     {pageNum}
                                 </button>
@@ -685,13 +683,15 @@ const AdvisoryCaseManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
-                                    <button
+                                    <ModalCloseButton handleCloseModal={closeDialog} />
+                                    <ModalTitle title="자문사례관리" />
+                                    {/* <button
                                         type="button"
                                         onClick={closeDialog}
                                         className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
                                     >
                                         <IconX />
-                                    </button>
+                                    </button> */}
                                     <>
                                         <div className="mb-6 text-heading-md font-bold">
                                             <div className="mb-4 flex flex-col sm:flex-row">
@@ -706,8 +706,8 @@ const AdvisoryCaseManagerListTable = () => {
                                                         placeholder="자문 사례 제목이 없습니다."
                                                         value={formData?.title.replace(/<[^>]*>?/g, ' ') ?? ''}
                                                         disabled={true}
-                                                    // required
-                                                    // onChange={(e) => setCaseData(prev => ({ ...prev!, title: e.target.value }))}
+                                                        // required
+                                                        // onChange={(e) => setCaseData(prev => ({ ...prev!, title: e.target.value }))}
                                                     />
                                                     {/* {!caseData?.title && (
                                                         <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
@@ -727,8 +727,8 @@ const AdvisoryCaseManagerListTable = () => {
                                                         placeholder="자문 연도가 없습니다."
                                                         value={formData?.cnsutYear ?? ''}
                                                         disabled={true}
-                                                    // required
-                                                    // onChange={(e) => setCaseData(prev => ({ ...prev!, cnsutYear: parseInt(e.target.value, 0) }))}
+                                                        // required
+                                                        // onChange={(e) => setCaseData(prev => ({ ...prev!, cnsutYear: parseInt(e.target.value, 0) }))}
                                                     />
                                                     {/* {!caseData?.cnsutYear && (
                                                         <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
@@ -798,7 +798,14 @@ const AdvisoryCaseManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
-                                    <div className="flex justify-end">
+                                    <ModalCloseButton
+                                        handleCloseModal={() => {
+                                            setModal(false);
+                                            handleResetData();
+                                        }}
+                                    />
+                                    <ModalTitle title={isEdit ? '자문사례 수정' : '자문사례 등록'} />
+                                    {/* <div className="flex justify-end">
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -809,9 +816,9 @@ const AdvisoryCaseManagerListTable = () => {
                                         >
                                             <IconX />
                                         </button>
-                                    </div>
+                                    </div> */}
                                     <>
-                                        <h1 className="mb-6 text-center text-2xl font-bold">{isEdit ? '자문사례 수정' : '자문사례 등록'}</h1>
+                                        {/* <h1 className="mb-6 text-center text-2xl font-bold">{isEdit ? '자문사례 수정' : '자문사례 등록'}</h1> */}
                                         <form className="">
                                             <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
                                                 <label htmlFor="companyName" className="w-24 shrink-0 sm:w-28">
@@ -1024,7 +1031,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                 value={formData.content}
                                                 error={errors.content}
                                                 required
-                                                className='!gap-12'
+                                                className="!gap-12"
                                                 site=""
                                                 editorConfig={{
                                                     id: 'content',
@@ -1082,6 +1089,8 @@ const AdvisoryCaseManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel className="w-full max-w-lg transform overflow-hidden rounded-lg bg-white p-6 shadow-xl transition-all">
+                                    <ModalCloseButton handleCloseModal={() => setPreviewModal(false)} />
+                                    <ModalTitle title="미리보기" />
                                     <div className="rounded-md border border-gray-200 p-4 shadow-sm">
                                         <table className="w-full text-left text-sm text-gray-700">
                                             <tbody>

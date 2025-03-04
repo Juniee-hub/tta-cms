@@ -16,6 +16,7 @@ import ErrorMessage from '@/components/common/form/ErrorMessage';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import DataTableWrapper from '@/components/common/datatable/data-table';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultStats = {
     seoul: 0,
@@ -515,9 +516,11 @@ const EnterpriseListTable = () => {
                                             leaveTo="opacity-0 scale-95"
                                         >
                                             <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                                <div className="mb-4 flex items-center justify-center dark:bg-[#121c2c]">
+                                                <ModalCloseButton handleCloseModal={handleInitCompLog} />
+                                                <ModalTitle title="이력관리" />
+                                                {/* <div className="mb-4 flex items-center justify-center dark:bg-[#121c2c]">
                                                     <h1 className="text-center text-xl font-bold">이력관리</h1>
-                                                </div>
+                                                </div> */}
                                                 <>
                                                     <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
                                                         <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto"></div>
@@ -610,6 +613,13 @@ const EnterpriseListTable = () => {
                 </div>
             ) : (
                 <>
+                    <ModalCloseButton
+                        handleCloseModal={() => {
+                            setShowDetails(false);
+                            setSelectedCompany(null);
+                        }}
+                    />
+                    <ModalTitle title="이력관리" />
                     <div className="grid grid-cols-1 gap-6 p-4 md:grid-cols-2">
                         <div>
                             <div className="rounded border p-4">

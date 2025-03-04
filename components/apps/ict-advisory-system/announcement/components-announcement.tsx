@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { CreateNoticeRequestSchema, UpdateNoticeRequestSchema } from '@/types/apps/ict-advisory-system/announcement/schema';
 import { FormField } from '@/components/common/form/FormField';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 interface FileInfoResDTO {
     fileId: string;
@@ -96,14 +97,13 @@ const AnnouncementListTable = () => {
                     return acc;
                 }, {});
                 setErrors(formattedErrors);
-                console.log(formattedErrors)
+                console.log(formattedErrors);
             }
             return false;
         }
     };
 
     const handleSearch = () => {
-
         fixedFilter = {
             searchType: filters.searchType,
             keyword: filters.keyword,
@@ -426,7 +426,7 @@ const AnnouncementListTable = () => {
                         open={modal}
                         onClose={() => {
                             setModal(false);
-                            setErrors({})
+                            setErrors({});
                             handleResetForm();
                         }}
                     >
@@ -454,7 +454,14 @@ const AnnouncementListTable = () => {
                                 >
                                     {/* <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark"> */}
                                     <Dialog.Panel as="div" className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setModal(false);
+                                                handleResetForm();
+                                            }}
+                                        />
+                                        <ModalTitle title="공지사항 세부 사항" />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -466,16 +473,16 @@ const AnnouncementListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
-                                            <h1 className="mb-6 text-center text-2xl font-bold">공지사항 세부 사항</h1>
+                                            {/* <h1 className="mb-6 text-center text-2xl font-bold">공지사항 세부 사항</h1> */}
                                             <form className="">
                                                 <FormField.Input
                                                     label="제목"
                                                     id="author"
                                                     value={formData.title}
                                                     count={false}
-                                                    className='!gap-[3.25rem]'
+                                                    className="!gap-[3.25rem]"
                                                     placeholder="공지사항 제목"
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                                                     required
@@ -497,7 +504,7 @@ const AnnouncementListTable = () => {
                                                     <label className="w-24 shrink-0 sm:w-28">게시 여부</label>
                                                     <div className="flex items-center gap-4">
                                                         {/* Y 체크박스 */}
-                                                        <label className="flex font-normal items-center gap-2">
+                                                        <label className="flex items-center gap-2 font-normal">
                                                             <input
                                                                 type="radio"
                                                                 className="form-radio hover:border-tta-bg/primary"
@@ -507,7 +514,7 @@ const AnnouncementListTable = () => {
                                                             <span>예</span>
                                                         </label>
                                                         {/* N 체크박스 */}
-                                                        <label className="flex font-normal items-center gap-2">
+                                                        <label className="flex items-center gap-2 font-normal">
                                                             <input
                                                                 type="radio"
                                                                 className="form-radio hover:border-tta-bg/primary"
@@ -605,8 +612,8 @@ const AnnouncementListTable = () => {
                                                                 }}
                                                             />
 
-                                                            <div className='flex flex-col'>
-                                                                <div className='flex items-center gap-2'>
+                                                            <div className="flex flex-col">
+                                                                <div className="flex items-center gap-2">
                                                                     <label htmlFor="image" className="tta-btn tta-btn--md tta-btn-primary">
                                                                         파일 선택
                                                                     </label>
@@ -627,7 +634,13 @@ const AnnouncementListTable = () => {
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteNotice}>
                                                         삭제
                                                     </button>
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => {setModal(false), setErrors({})}}>
+                                                    <button
+                                                        type="button"
+                                                        className="tta-btn tta-btn--md tta-btn-tertiary"
+                                                        onClick={() => {
+                                                            setModal(false), setErrors({});
+                                                        }}
+                                                    >
                                                         목록
                                                     </button>
                                                 </div>
@@ -646,7 +659,7 @@ const AnnouncementListTable = () => {
                         open={isAnswerEditing}
                         onClose={() => {
                             setIsAnswerEditing(false);
-                            setErrors({})
+                            setErrors({});
                             handleResetForm();
                         }}
                     >
@@ -674,28 +687,36 @@ const AnnouncementListTable = () => {
                                 >
                                     {/* <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-0 text-black dark:text-white-dark md:px-10 lg:px-20"> */}
                                     <Dialog.Panel as="div" className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setIsAnswerEditing(false);
+                                                setErrors({});
+                                                handleResetForm();
+                                            }}
+                                        />
+                                        <ModalTitle title="공지사항 등록" />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => {
                                                     setIsAnswerEditing(false);
-                                                    setErrors({})
+                                                    setErrors({});
                                                     handleResetForm();
                                                 }}
                                                 className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
-                                            <h1 className="mb-6 text-center text-2xl font-bold">공지사항 등록</h1>
+                                            {/* <h1 className="mb-6 text-center text-2xl font-bold">공지사항 등록</h1> */}
                                             <form className="">
                                                 <FormField.Input
                                                     label="제목"
                                                     id="author"
                                                     value={formData.title}
                                                     count={false}
-                                                    className='!gap-[4rem]'
+                                                    className="!gap-[4rem]"
                                                     placeholder="공지사항 제목"
                                                     onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                                                     required
@@ -730,7 +751,7 @@ const AnnouncementListTable = () => {
                                                     <label className="w-24 shrink-0 sm:w-32">게시 여부</label>
                                                     <div className="flex items-center gap-4">
                                                         {/* Y 체크박스 */}
-                                                        <label className="flex font-normal items-center gap-2">
+                                                        <label className="flex items-center gap-2 font-normal">
                                                             <input
                                                                 type="radio"
                                                                 className="form-radio hover:border-tta-bg/primary"
@@ -741,7 +762,7 @@ const AnnouncementListTable = () => {
                                                         </label>
                                                         <ErrorMessage message={errors.showFlag} />
                                                         {/* N 체크박스 */}
-                                                        <label className="flex font-normal items-center gap-2">
+                                                        <label className="flex items-center gap-2 font-normal">
                                                             <input
                                                                 type="radio"
                                                                 className="form-radio hover:border-tta-bg/primary"
@@ -837,8 +858,8 @@ const AnnouncementListTable = () => {
                                                                     e.target.value = '';
                                                                 }}
                                                             />
-                                                            <div className='flex flex-col'>
-                                                                <div className='flex items-center gap-2'>
+                                                            <div className="flex flex-col">
+                                                                <div className="flex items-center gap-2">
                                                                     <label htmlFor="image" className="tta-btn tta-btn--md tta-btn-primary">
                                                                         파일 선택
                                                                     </label>
@@ -848,9 +869,7 @@ const AnnouncementListTable = () => {
                                                                 </div>
                                                                 <ErrorMessage message={errors.files} />
                                                             </div>
-
                                                         </div>
-
                                                     </div>
                                                 </div>
                                                 <div className="mt-8 flex items-center justify-center gap-2">
@@ -867,7 +886,7 @@ const AnnouncementListTable = () => {
                                                         type="button"
                                                         className="btn btn-primary"
                                                         onClick={() => {
-                                                            fetchCreateNotice()
+                                                            fetchCreateNotice();
                                                         }}
                                                     >
                                                         저장
@@ -877,7 +896,7 @@ const AnnouncementListTable = () => {
                                                         className="tta-btn tta-btn--md tta-btn-tertiary"
                                                         onClick={() => {
                                                             setIsAnswerEditing(false);
-                                                            setErrors({})
+                                                            setErrors({});
                                                             handleResetForm();
                                                         }}
                                                     >

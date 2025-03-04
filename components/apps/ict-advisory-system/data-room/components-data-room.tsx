@@ -21,6 +21,7 @@ import { FormField } from '@/components/common/form/FormField';
 import { z } from 'zod';
 import { CreateRepositoryRequestSchema, UpdateRepositoryRequestSchema } from '@/types/apps/ict-advisory-system/data-room/schema';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const menuTabs = [
     {
@@ -134,26 +135,26 @@ const DataRoomListTable = () => {
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [resetfilters, setResetfilters] = useState(false);
 
-        const validateForm = (schema, data) => {
-            try {
-                schema.parse(data);
-                setErrors({});
-                return true;
-            } catch (err) {
-                if (err instanceof z.ZodError) {
-                    const formattedErrors = err.errors.reduce((acc, e) => {
-                        const field = e.path
-                            .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
-                            .join('')
-                            .replace(/^\./, '');
-                        acc[field] = e.message;
-                        return acc;
-                    }, {});
-                    setErrors(formattedErrors);
-                }
-                return false;
+    const validateForm = (schema, data) => {
+        try {
+            schema.parse(data);
+            setErrors({});
+            return true;
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                const formattedErrors = err.errors.reduce((acc, e) => {
+                    const field = e.path
+                        .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
+                        .join('')
+                        .replace(/^\./, '');
+                    acc[field] = e.message;
+                    return acc;
+                }, {});
+                setErrors(formattedErrors);
             }
-        };
+            return false;
+        }
+    };
 
     const fetchGetDataRoom = async (mainCate: number = mainCateId) => {
         const request = {
@@ -259,7 +260,7 @@ const DataRoomListTable = () => {
             content: formData.content,
             downloadFlag: formData.downloadFlag,
         };
-        
+
         const isValid = validateForm(CreateRepositoryRequestSchema, {
             ...request,
             files: files,
@@ -290,7 +291,7 @@ const DataRoomListTable = () => {
             downloadFlag: formData.downloadFlag,
             deleteFileIds: formData.deleteFileIds,
         };
-        
+
         const isValid = validateForm(UpdateRepositoryRequestSchema, {
             ...request,
             files: files,
@@ -309,7 +310,6 @@ const DataRoomListTable = () => {
 
     const handleCreate = () => {
         fetchCreateRepository();
-        
     };
 
     const handleUpdate = () => {
@@ -319,7 +319,7 @@ const DataRoomListTable = () => {
     const handleResetForm = () => {
         setModal2(false);
         setFormData(defaultFormData);
-        setErrors({})
+        setErrors({});
         setFiles([]);
         setAttachedFiles([]);
         setImageFiles([]);
@@ -898,18 +898,24 @@ const DataRoomListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
+                                        <ModalCloseButton handleCloseModal={handleResetForm} />
+                                        <ModalTitle title={isEditing ? '자료실 수정' : '자료실 등록'} />
                                         <div className="flex justify-end">
-                                            <button type="button" onClick={handleResetForm} className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4">
+                                            <button
+                                                type="button"
+                                                onClick={handleResetForm}
+                                                className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
+                                            >
                                                 <IconX />
                                             </button>
                                         </div>
                                         <form className="">
                                             <>
-                                                {isEditing ? (
+                                                {/* {isEditing ? (
                                                     <h1 className="mb-6 text-center text-2xl font-bold">자료실 수정</h1>
                                                 ) : (
                                                     <h1 className="mb-6 text-center text-2xl font-bold">자료실 등록</h1>
-                                                )}
+                                                )} */}
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-9">
                                                     <div className="flex gap-9">
                                                         <div className="flex w-24 shrink-0 items-center font-bold sm:w-20">구분</div>
@@ -936,23 +942,23 @@ const DataRoomListTable = () => {
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-9">
                                                     <div className="flex gap-9">
                                                         <div className="flex w-24 shrink-0 items-center font-bold sm:w-20">세부구분</div>
-                                                        <div className='flex flex-col'>
-                                                         <select
-                                                            id="subCode"
-                                                            className={`form-select w-40 ${errors.subCate?"border-red-500":""}`}
-                                                            value={formData.subCate ? formData.subCate : subCateId ? subCateId : ''}
-                                                            onChange={(e) => {
-                                                                setFormData((prev) => ({ ...prev, subCate: Number(e.target.value) }));
-                                                            }}
-                                                        >
-                                                            <option value="">세부 분류</option>
-                                                            {subCodeInfos.map((info) => (
-                                                                <option key={info.codeId} value={info.codeId}>
-                                                                    {info.codeNameKr}
-                                                                </option>
-                                                            ))}
-                                                        </select>   
-                                                        <ErrorMessage message={errors.subCate} />
+                                                        <div className="flex flex-col">
+                                                            <select
+                                                                id="subCode"
+                                                                className={`form-select w-40 ${errors.subCate ? 'border-red-500' : ''}`}
+                                                                value={formData.subCate ? formData.subCate : subCateId ? subCateId : ''}
+                                                                onChange={(e) => {
+                                                                    setFormData((prev) => ({ ...prev, subCate: Number(e.target.value) }));
+                                                                }}
+                                                            >
+                                                                <option value="">세부 분류</option>
+                                                                {subCodeInfos.map((info) => (
+                                                                    <option key={info.codeId} value={info.codeId}>
+                                                                        {info.codeNameKr}
+                                                                    </option>
+                                                                ))}
+                                                            </select>
+                                                            <ErrorMessage message={errors.subCate} />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -992,28 +998,29 @@ const DataRoomListTable = () => {
                                                         <option value="N">No</option>
                                                     </select>
                                                 </div> */}
-                                                    <FormField.Input 
-                                                        label="제목" 
-                                                        name='programCode' 
-                                                        placeholder="제목 입력(입력폼)" 
-                                                        value={formData.title} 
-                                                        onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))} 
-                                                        error={errors.title}
-                                                        count={false}/>
-                                                    
-                                                        <FormField.WebEditor
-                                                            label="내용"
-                                                            error={errors.content}
-                                                            name="content"
-                                                            value={formData.content}
-                                                            readOnly
-                                                            site=""
-                                                            editorConfig={{
-                                                                id: 'content',
-                                                                initData: formData.content,
-                                                            }}
-                                                        />      
-                                                          
+                                                <FormField.Input
+                                                    label="제목"
+                                                    name="programCode"
+                                                    placeholder="제목 입력(입력폼)"
+                                                    value={formData.title}
+                                                    onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
+                                                    error={errors.title}
+                                                    count={false}
+                                                />
+
+                                                <FormField.WebEditor
+                                                    label="내용"
+                                                    error={errors.content}
+                                                    name="content"
+                                                    value={formData.content}
+                                                    readOnly
+                                                    site=""
+                                                    editorConfig={{
+                                                        id: 'content',
+                                                        initData: formData.content,
+                                                    }}
+                                                />
+
                                                 <div className="mb-4 gap-5 sm:flex md:gap-9">
                                                     <label htmlFor="fileUpload" className="mt-2 w-24 shrink-0 sm:w-20">
                                                         첨부파일

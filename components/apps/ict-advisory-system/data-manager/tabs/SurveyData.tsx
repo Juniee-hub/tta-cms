@@ -13,6 +13,7 @@ import { DownloadSurveyResponseRequest } from '@/types/advisorySystem/parameters
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { FIXED_COLORS } from '@/components/common/color/color';
 import IconX from '@/components/icon/icon-x';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
     title: '',
@@ -344,7 +345,9 @@ const SurveyDataTab = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
+                                    <ModalCloseButton handleCloseModal={() => setShowSurveyModal(false)} />
+                                    <ModalTitle title="설문 검색" />
+                                    {/* <div className="flex justify-end">
                                         <button
                                             type="button"
                                             onClick={() => setShowSurveyModal(false)}
@@ -352,9 +355,9 @@ const SurveyDataTab = () => {
                                         >
                                             <IconX />
                                         </button>
-                                    </div>
+                                    </div> */}
                                     <div className="px-4 pt-4">
-                                        <h5 className="mb-5 text-2xl font-semibold">설문 검색</h5>
+                                        {/* <h5 className="mb-5 text-2xl font-semibold">설문 검색</h5> */}
 
                                         <div className="flex items-center justify-between">
                                             <div className="w-full">

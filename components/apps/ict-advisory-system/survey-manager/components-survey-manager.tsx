@@ -26,6 +26,7 @@ import {
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const respTypeList = {
     0: { respTypeNm: '드랍다운', respType: 0 },
@@ -511,7 +512,9 @@ const ServeyManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton handleCloseModal={() => setModal1(false)} />
+                                        <ModalTitle title="설문관리 상세" />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => setModal1(false)}
@@ -519,7 +522,7 @@ const ServeyManagerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
                                             <div className="px-4 pt-4">
                                                 <FormField.Input label="설문제목" id="programCode" value={`${selectedSurveys?.title}`} maxLength={100} placeholder="설문제목" readOnly />
@@ -651,7 +654,9 @@ const ServeyManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton handleCloseModal={handleCloseSurveyItemDetail} />
+                                        <ModalTitle title={isEdit ? '설문항목 수정' : '설문항목 등록'} />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => handleCloseSurveyItemDetail()}
@@ -659,7 +664,7 @@ const ServeyManagerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <div className="px-4 pt-4">
                                             {isEdit ? (
                                                 <>
@@ -1128,7 +1133,9 @@ const ServeyManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton handleCloseModal={handleCloseSurveyDetail} />
+                                        <ModalTitle title={isEdit ? '설문관리 수정' : '설문관리 등록'} />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => handleCloseSurveyDetail()}
@@ -1136,7 +1143,7 @@ const ServeyManagerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
                                             <div className="px-4 pt-4">
                                                 <form>

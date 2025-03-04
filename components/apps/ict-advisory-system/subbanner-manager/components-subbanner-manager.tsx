@@ -4,6 +4,7 @@ import { CreateFormButton, DeleteFormButton, ListFormButton, UpdateFormButton } 
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
 import IconFilter from '@/components/common/icon/icon-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import IconX from '@/components/icon/icon-x';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { IRootState } from '@/store';
@@ -440,7 +441,14 @@ const SubbannerManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setModal(false);
+                                                handleResetData();
+                                            }}
+                                        />
+                                        <ModalTitle title={isEditMode ? '배너 수정' : '배너 등록'} />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -451,9 +459,9 @@ const SubbannerManagerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
 
-                                        <h3 className="mb-4 text-heading-md font-bold md:mb-6">{isEditMode ? '배너 상세' : '배너 등록'}</h3>
+                                        {/* <h3 className="mb-4 text-heading-md font-bold md:mb-6">{isEditMode ? '배너 상세' : '배너 등록'}</h3> */}
 
                                         <div className="flex flex-col gap-4">
                                             <div className="flex flex-col gap-4">

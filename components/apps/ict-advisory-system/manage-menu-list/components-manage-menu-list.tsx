@@ -8,6 +8,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { DataTable, DataTableSortStatus } from 'mantine-datatable';
 import IconX from '@/components/icon/icon-x';
 import { FormField } from '@/components/common/form/FormField';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const rowData = [
     {
@@ -131,7 +132,9 @@ const ManageMenuListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
+                                    <ModalCloseButton handleCloseModal={() => setModal(false)} />
+                                    <ModalTitle title="메뉴 관리" />
+                                    {/* <div className="flex justify-end">
                                         <button
                                             type="button"
                                             onClick={() => setModal(false)}
@@ -139,7 +142,7 @@ const ManageMenuListTable = () => {
                                         >
                                             <IconX />
                                         </button>
-                                    </div>
+                                    </div> */}
                                     <>
                                         <div className="px-4 pt-4">
                                             <form>
@@ -230,7 +233,7 @@ const ManageMenuListTable = () => {
 
                                                 <div className="mb-4 mt-6 flex items-center justify-end gap-2">
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => setModal(false)}>
-                                                        자장
+                                                        저장
                                                     </button>
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
                                                         취소

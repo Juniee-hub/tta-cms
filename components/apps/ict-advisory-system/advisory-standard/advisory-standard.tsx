@@ -11,6 +11,7 @@ import { GetContentsResponse } from '@/types/advisorySystem/types';
 import { IconSearch } from '@tabler/icons-react';
 import HeaderPreview from '@/components/layouts/headerPreview';
 import { FormField } from '@/components/common/form/FormField';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultValue = {
     cateId: 0,
@@ -94,7 +95,7 @@ const AdvisoryStandard = () => {
     const onOpenPreviewContentVersion = async () => {
         const editorContent = (window as any).DEXT5.getBodyValue('content');
         formData.content = editorContent;
-        console.log(editorContent)
+        console.log(editorContent);
         setModal2(true);
     };
 
@@ -175,7 +176,7 @@ const AdvisoryStandard = () => {
                                 <div className="fixed inset-0" />
                             </Transition.Child>
                             <div className="fixed inset-0 z-[999] overflow-y-auto bg-[black]/60">
-                                <div className="flex min-h-screen h-[100%] items-center justify-center px-4">
+                                <div className="flex h-[100%] min-h-screen items-center justify-center px-4">
                                     <Transition.Child
                                         as={Fragment}
                                         enter="ease-out duration-300"
@@ -187,7 +188,9 @@ const AdvisoryStandard = () => {
                                     >
                                         <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                             <>
-                                                <h2 className="mb-4 text-xl font-bold">사이트 수정</h2>
+                                                <ModalCloseButton handleCloseModal={() => setModal1(false)} />
+                                                <ModalTitle title="사이트 수정" />
+                                                {/* <h2 className="mb-4 text-xl font-bold">사이트 수정</h2> */}
                                                 <div className="mt-6 rounded border border-gray-300 bg-white p-4">
                                                     {formData.cateId > 0 && (
                                                         <div className="">
@@ -195,16 +198,16 @@ const AdvisoryStandard = () => {
                                                             <FormField.Input label="카테고리명" name="cateNm" value={formData.cateNm} readOnly count={false} />
                                                             <FormField.Input label="수정자" name="updater" value={formData.updater} readOnly count={false} />
                                                             <FormField.WebEditor
-                                                            label="내용"
-                                                            name="content"
-                                                            value={formData.content}
-                                                            readOnly
-                                                            site=""
-                                                            editorConfig={{
-                                                                id: 'content',
-                                                                initData: formData.content,
-                                                            }}
-                                                        />
+                                                                label="내용"
+                                                                name="content"
+                                                                value={formData.content}
+                                                                readOnly
+                                                                site=""
+                                                                editorConfig={{
+                                                                    id: 'content',
+                                                                    initData: formData.content,
+                                                                }}
+                                                            />
                                                         </div>
                                                     )}
                                                 </div>
@@ -384,15 +387,16 @@ const AdvisoryStandard = () => {
                                                                         </aside>
                                                                     </div>
                                                                     <div className="h-[40rem] flex-1 overflow-y-auto px-4 pb-4">
-                                                                    <div
-                                                                        className="text-sm leading-relaxed text-gray-600"
-                                                                        dangerouslySetInnerHTML={{
-                                                                            __html: formData?.content?.replace(
-                                                                                /src="\/api\/v1\/cnsut\/web-editor/g,
-                                                                                `src="${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor`
-                                                                            ) || '',
-                                                                        }}
-                                                                    />
+                                                                        <div
+                                                                            className="text-sm leading-relaxed text-gray-600"
+                                                                            dangerouslySetInnerHTML={{
+                                                                                __html:
+                                                                                    formData?.content?.replace(
+                                                                                        /src="\/api\/v1\/cnsut\/web-editor/g,
+                                                                                        `src="${process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL}/api/v1/cnsut/web-editor`
+                                                                                    ) || '',
+                                                                            }}
+                                                                        />
                                                                     </div>
                                                                 </div>
                                                             </div>

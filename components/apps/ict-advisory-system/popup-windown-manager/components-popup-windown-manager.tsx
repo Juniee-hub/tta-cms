@@ -4,6 +4,7 @@ import { CreateFormButton, ListFormButton, UpdateFormButton } from '@/components
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { FormField } from '@/components/common/form/FormField';
 import IconFilter from '@/components/common/icon/icon-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import IconX from '@/components/icon/icon-x';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { IRootState } from '@/store';
@@ -575,7 +576,14 @@ const PopupWindownManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setModal2(false);
+                                                handleResetData();
+                                            }}
+                                        />
+                                        <ModalTitle title={isEditMode ? '팝업창 수정' : '팝업창 등록'} />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -587,7 +595,7 @@ const PopupWindownManagerListTable = () => {
                                                 <IconX />
                                             </button>
                                         </div>
-                                        <h3 className="mb-4 pt-4 text-heading-md font-bold md:mb-6">{isEditMode ? '팝업창 수정' : '팝업창 등록'}</h3>
+                                        <h3 className="mb-4 pt-4 text-heading-md font-bold md:mb-6">{isEditMode ? '팝업창 수정' : '팝업창 등록'}</h3> */}
 
                                         <FormField.Input
                                             label="제목"
@@ -804,7 +812,14 @@ const PopupWindownManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setPreviewModal(false);
+                                                handleResetData();
+                                            }}
+                                        />
+                                        <ModalTitle title="미리보기" />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -815,9 +830,9 @@ const PopupWindownManagerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
 
-                                        <h1 className="mb-10 mt-6 text-center text-2xl font-bold">팝업 미리보기</h1>
+                                        {/* <h1 className="mb-10 mt-6 text-center text-2xl font-bold">팝업 미리보기</h1> */}
                                         <div className="flex flex-col gap-4">
                                             <div className="flex items-center justify-center rounded border p-2">{formData.title}</div>
                                             <div className="mb-10 flex flex-col rounded border p-4">

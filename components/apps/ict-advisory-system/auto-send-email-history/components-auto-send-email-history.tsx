@@ -18,6 +18,7 @@ import { FormField } from '@/components/common/form/FormField';
 import IconFile from '@/components/icon/icon-file';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
     title: '',
@@ -257,7 +258,9 @@ const AutoSendEmailHistoryListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton handleCloseModal={handleCloseDetail} />
+                                        <ModalTitle title="발송메일 내역" />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => handleCloseDetail()}
@@ -265,10 +268,10 @@ const AutoSendEmailHistoryListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
                                             <div className="px-4 pt-4">
-                                                <h1 className="mb-4 text-center text-2xl font-bold">세부 사항</h1>
+                                                {/* <h1 className="mb-4 text-center text-2xl font-bold">세부 사항</h1> */}
                                                 <form>
                                                     <>
                                                         <FormField.Input label="발신인" id="title" value={mailDetail?.sender} maxLength={100} readOnly />

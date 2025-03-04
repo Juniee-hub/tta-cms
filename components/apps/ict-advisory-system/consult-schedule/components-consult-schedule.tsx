@@ -37,6 +37,7 @@ import { z } from 'zod';
 import { ButtonFilter } from '@/components/common/search/button-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const ConsultScheduleListTable = () => {
     const [modal, setModal] = useState(false); // 자문일정추가
@@ -894,7 +895,14 @@ const ConsultScheduleListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
+                                    <ModalCloseButton
+                                        handleCloseModal={() => {
+                                            setModal2(false);
+                                            setSchedulesDetail([]);
+                                        }}
+                                    />
+                                    <ModalTitle title="자문일정 상세" />
+                                    {/* <div className="flex justify-end">
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -905,11 +913,11 @@ const ConsultScheduleListTable = () => {
                                         >
                                             <IconX />
                                         </button>
-                                    </div>
+                                    </div> */}
                                     <>
                                         {/* {' '} */}
                                         <div className="px-4 pt-4">
-                                            <div className="flex items-center justify-center py-4 text-2xl font-semibold">자문 일정 정보 요약</div>
+                                            {/* <div className="flex items-center justify-center py-4 text-2xl font-semibold">자문 일정 정보 요약</div> */}
                                             <h1>{selectedDate ? formatDate(selectedDate) : '날짜를 선택하세요'}</h1>
                                             <table className="w-full table-auto border-collapse border border-gray-400 bg-white">
                                                 <thead>
@@ -969,7 +977,9 @@ const ConsultScheduleListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
+                                    <ModalCloseButton handleCloseModal={handleCreateCancelSchedule} />
+                                    <ModalTitle title="자문 일정 추가" />
+                                    {/* <div className="flex justify-end">
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -982,10 +992,10 @@ const ConsultScheduleListTable = () => {
                                         >
                                             <IconX />
                                         </button>
-                                    </div>
+                                    </div> */}
                                     <>
                                         <div className="px-4 pt-4">
-                                            <h1 className="mb-6 text-center text-2xl font-bold">자문 일정 추가</h1>
+                                            {/* <h1 className="mb-6 text-center text-2xl font-bold">자문 일정 추가</h1> */}
                                             <form onSubmit={onSubmit}>
                                                 <div className="items-start justify-between gap-5 sm:flex md:gap-4">
                                                     <FormField.Input
@@ -1192,7 +1202,9 @@ const ConsultScheduleListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
-                                    <div className="flex justify-end">
+                                    <ModalCloseButton handleCloseModal={handleSelectCancelExpert} />
+                                    <ModalTitle title="자문 일정 관리" />
+                                    {/* <div className="flex justify-end">
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -1202,7 +1214,7 @@ const ConsultScheduleListTable = () => {
                                         >
                                             <IconX />
                                         </button>
-                                    </div>
+                                    </div> */}
                                     <>
                                         <div className="px-4 pt-4">
                                             <h3 className="mb-2 font-bold">1. 추천 전문가 목록에서 선택하기</h3>
@@ -1452,7 +1464,9 @@ const ConsultScheduleListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
-                                    <div className="flex w-full justify-end">
+                                    <ModalCloseButton handleCloseModal={handleSelectCancelCnstComp} />
+                                    <ModalTitle title="기업 목록" />
+                                    {/* <div className="flex w-full justify-end">
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -1462,7 +1476,7 @@ const ConsultScheduleListTable = () => {
                                         >
                                             <IconX />
                                         </button>
-                                    </div>
+                                    </div> */}
                                     <>
                                         <div className="px-4 pt-4">
                                             <div>
@@ -1588,7 +1602,9 @@ const ConsultScheduleListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
-                                    <div className="flex justify-end">
+                                    <ModalCloseButton handleCloseModal={() => setModal5(false)} />
+                                    <ModalTitle title="자문주제" />
+                                    {/* <div className="flex justify-end">
                                         <button
                                             type="button"
                                             onClick={() => setModal5(false)}
@@ -1596,7 +1612,7 @@ const ConsultScheduleListTable = () => {
                                         >
                                             <IconX />
                                         </button>
-                                    </div>
+                                    </div> */}
                                     <>
                                         <div className="px-4 pt-4">
                                             <h3 className="mb-4 text-center text-2xl font-bold">자문주제 선택하기</h3>

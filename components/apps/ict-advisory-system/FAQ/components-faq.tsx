@@ -6,6 +6,7 @@ import { DatePickerFilter } from '@/components/common/search/datepicker-filter';
 import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { TextFilter } from '@/components/common/search/text-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 import IconX from '@/components/icon/icon-x';
 import { useToast } from '@/hooks/use-toast';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
@@ -310,7 +311,9 @@ const FAQListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton handleCloseModal={() => setModal(false)} />
+                                        <ModalTitle title={isEditMode ? `FAQ 수정` : 'FAQ 등록'} />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => setModal(false)}
@@ -318,10 +321,10 @@ const FAQListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
                                             <div className="px-4 pt-4">
-                                                <h1 className="mb-4 text-center text-2xl font-bold">{isEditMode ? `세부 사항` : '추가하다'}</h1>
+                                                {/* <h1 className="mb-4 text-center text-2xl font-bold">{isEditMode ? `세부 사항` : '추가하다'}</h1> */}
                                                 <form>
                                                     <FormField.Input
                                                         label="제목"

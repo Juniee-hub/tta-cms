@@ -45,6 +45,7 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
 import { FileAttachmentButton, FileDeleteButton } from '@/components/common/button/file';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 export interface TableRecord {
     id: number;
@@ -1018,7 +1019,13 @@ const AppConsultManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
-                                    <div className="flex justify-end">
+                                    <ModalCloseButton
+                                        handleCloseModal={() => {
+                                            setModal(false);
+                                        }}
+                                    />
+                                    <ModalTitle title="신청자문관리" />
+                                    {/* <div className="flex justify-end">
                                         <button
                                             type="button"
                                             onClick={() => setModal(false)}
@@ -1026,7 +1033,7 @@ const AppConsultManagerListTable = () => {
                                         >
                                             <IconX />
                                         </button>
-                                    </div>
+                                    </div> */}
                                     <TabGroup className="px-4 pt-4">
                                         <div className="overflow-x-auto">
                                             <TabList className="mt-3 flex flex-nowrap border-b border-white-light dark:border-[#191e3a]">
@@ -1353,10 +1360,12 @@ const AppConsultManagerListTable = () => {
                                                                             as="div"
                                                                             className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark"
                                                                         >
+                                                                            <ModalCloseButton handleCloseModal={() => setModal2(false)} />
+                                                                            <ModalTitle title={rejectType === 0 ? '반려사유 입력' : '중단사유 입력'} />
                                                                             <div className="p-4 sm:p-6">
                                                                                 {rejectType === 0 ? (
                                                                                     <>
-                                                                                        <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 입력</h1>
+                                                                                        {/* <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 입력</h1> */}
 
                                                                                         <textarea
                                                                                             className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
@@ -1380,7 +1389,7 @@ const AppConsultManagerListTable = () => {
                                                                                     </>
                                                                                 ) : rejectType === 1 ? (
                                                                                     <>
-                                                                                        <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">중단사유 입력</h1>
+                                                                                        {/* <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">중단사유 입력</h1> */}
 
                                                                                         <textarea
                                                                                             className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
@@ -1862,7 +1871,9 @@ const AppConsultManagerListTable = () => {
                                                                                 as="div"
                                                                                 className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6"
                                                                             >
-                                                                                <div className="flex justify-end">
+                                                                                <ModalCloseButton handleCloseModal={handleCloseCreateSchedule} />
+                                                                                <ModalTitle title="자문주제 추가" />
+                                                                                {/* <div className="flex justify-end">
                                                                                     <button
                                                                                         type="button"
                                                                                         onClick={() => handleCloseCreateSchedule()}
@@ -1870,7 +1881,7 @@ const AppConsultManagerListTable = () => {
                                                                                     >
                                                                                         <IconX />
                                                                                     </button>
-                                                                                </div>
+                                                                                </div> */}
                                                                                 <form className="">
                                                                                     <>
                                                                                         <div className="space-y-4 px-4 pt-4">
@@ -2095,7 +2106,9 @@ const AppConsultManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-4 text-black dark:text-white-dark md:p-6">
-                                    <div className="flex justify-end">
+                                    <ModalCloseButton handleCloseModal={handleSelectCancelExpert} />
+                                    <ModalTitle title="전문가 검색" />
+                                    {/* <div className="flex justify-end">
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -2105,7 +2118,7 @@ const AppConsultManagerListTable = () => {
                                         >
                                             <IconX />
                                         </button>
-                                    </div>
+                                    </div> */}
                                     <>
                                         <div className="space-y-6 px-4 pt-4">
                                             <div>
@@ -2339,8 +2352,10 @@ const AppConsultManagerListTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                    <ModalCloseButton handleCloseModal={handleCloseAppReject} />
+                                    <ModalTitle title="반려사유 조회" />
                                     <div className="p-4 sm:p-6">
-                                        <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 조회</h1>
+                                        {/* <h1 className="mb-4 text-center text-base sm:mb-6 sm:text-lg">반려사유 조회</h1> */}
                                         <textarea
                                             className="form-input flex flex-col gap-3 rounded border px-3 py-6 text-sm sm:gap-4 sm:px-4 sm:py-12 sm:text-base md:py-32"
                                             placeholder=""
