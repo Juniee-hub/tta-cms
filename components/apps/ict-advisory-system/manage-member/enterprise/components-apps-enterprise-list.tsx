@@ -8,7 +8,7 @@ import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useApiAdvisorySystem } from '@/services/advisorySystem';
 import { DownloadExcelRequestDTO, GetCompIdRequestDTO, GetCompsRequestDTO, UpdateCompStatusRequestDTO } from '@/types/advisorySystem/parameters';
 import { CompLog, Comps, GetCompAppResponse } from '@/types/advisorySystem/types';
-import { DeleteFormButton, ListFormButton, UpdateFormButton } from '@/components/common/button/form';
+import { DeleteFormButton, ListFormButton, UpdateFormButton, SecondaryFormButton } from '@/components/common/button/form';
 import CheckModal from '@/components/common/modal/check-modal';
 import { z } from 'zod';
 import { UpdateCmsCompRejectReasonSchema } from '@/types/apps/ict-advisory-system/manage-member/enterprise/schema';
@@ -17,6 +17,8 @@ import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import { UnderlineButton } from '@/components/common/datatable/button';
+
 
 const defaultStats = {
     seoul: 0,
@@ -160,9 +162,9 @@ const EnterpriseListTable = () => {
         try {
             const response = await postGetCompLog(reqDTO, logPage - 1, logPageSize);
             // cateList가 1개 이상일 경우 cateNm만 포함하여 새로운 response.content 생성
-            const newContent = response.content.flatMap((item) => (item.cateList.length > 0 ? item.cateList.map((cate) => ({ ...item, cateNm: cate.cateNm })) : [item]));
+            // const newContent = response.content.flatMap((item) => (item.cateList.length > 0 ? item.cateList.map((cate) => ({ ...item, cateNm: cate.cateNm })) : [item]));
 
-            setCompLog(newContent);
+            setCompLog(response.content);
             setTotalRecordsLog(response.totalElements);
         } catch (error) {
             console.error('Error:', error);
@@ -229,9 +231,9 @@ const EnterpriseListTable = () => {
         setShowDetails(true);
     };
 
-    const handleRowClickLog = (row) => {
+    const handleRowClickLog = async (row) => {
+        await fetchCompLog(row.compId);
         setSelectedCompany(row);
-        fetchCompLog(row.compId);
         setModal(true);
     };
 
@@ -346,13 +348,13 @@ const EnterpriseListTable = () => {
         {
             accessor: 'rowNum',
             title: '번호',
-            width: 50,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'compName',
             title: '기업명',
-            width: 150,
+            // width: 150,
             textAlign: 'center',
             render: (row) =>
                 notApproveFlag === null ? (
@@ -366,47 +368,40 @@ const EnterpriseListTable = () => {
         {
             accessor: 'compNum',
             title: '사업자등록번호',
-            width: 100,
+            width: 200,
             textAlign: 'center',
         },
         {
             accessor: 'cnsutCnt',
             title: '자문받은횟수',
-            width: 75,
+            width: 200,
             textAlign: 'center',
         },
         {
             accessor: 'createDate',
             title: '등록일',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'historyManagement',
             title: '이력관리',
-            width: 75,
+            width: 100,
             textAlign: 'center',
             render: (row) => (
-                <div
-                    className="cursor-pointer font-bold text-primary hover:text-blue-700"
-                    onClick={() => {
-                        handleRowClickLog(row);
-                    }}
-                >
-                    {'이력관리' as ReactNode}
-                </div>
+                <UnderlineButton text="이력관리" onClick={() => handleRowClickLog(row)} />
             ),
         },
         {
             accessor: 'statusNm',
             title: '승인여부',
-            width: 75,
+            width: 100,
             textAlign: 'center',
         },
         {
             accessor: 'select',
             title: '선택',
-            width: 50,
+            width: 100,
             textAlign: 'center',
             render: (row) => (
                 <div className="flex items-center justify-center">
@@ -423,6 +418,63 @@ const EnterpriseListTable = () => {
                         }}
                     />
                 </div>
+            ),
+        },
+    ] as DataTableColumn[];
+
+    const columns2 = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: '자문주제',
+            textAlign: 'center',
+            render: (row) => (
+                <div className="whitespace-normal break-words">{row.title}</div>
+            ),
+        },
+        {
+            accessor: 'name',
+            title: '전문가',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'progressStatusNm',
+            title: '진행상태',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'cnsutDate',
+            title: '자문일',
+            width: 200,
+            textAlign: 'center',
+            render: (row) => (
+                <div>{row.cnsutDate?.split('~').map((line, index) => (
+                    <div key={index}>
+                        {line}
+                        {index === 0 && <br />}
+                        {index === 0 && '~ '}
+                    </div>
+                ))}</div>
+            ),
+        },
+        {
+            accessor: 'cateNm',
+            title: '구분',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => (
+                <div>{row.cateList?.map((item, index) => (
+                    <div key={index}>
+                        {item.cateNm}
+                    </div>
+                ))}</div>
             ),
         },
     ] as DataTableColumn[];
@@ -450,25 +502,20 @@ const EnterpriseListTable = () => {
                         </SearchFilter>
 
                         <div className="mb-4 flex items-center justify-end gap-2">
-                            <button
-                                type="button"
-                                className={`tta-btn tta-btn--md tta-btn-secondary`}
+                            <ListFormButton
+                                text={notApproveFlag === null ? '미승인 기업만 보기' : '미승인 기업만 보기 해제'}
                                 onClick={() => {
                                     setNotApproveFlag(notApproveFlag === null ? 'Y' : null);
                                     setPage(1);
                                 }}
-                            >
-                                {notApproveFlag === null ? '미승인 기업만 보기' : '미승인 기업만 보기 해제'}
-                            </button>
-                            <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={handleDownload}>
-                                다운로드
-                            </button>
+                            />
+                            <SecondaryFormButton text="다운로드" onClick={handleDownload} />
                         </div>
 
                         <DataTableWrapper columns={columns} data={comps} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={setPage} />
 
                         <div className="mt-6 overflow-x-auto">
-                            <h1 className="px-0 py-8 text-lg font-bold">지역별 통계</h1>
+                            <ModalTitle title="지역별 통계" />
                             <table className="min-w-full divide-y divide-gray-200 text-nowrap">
                                 <thead>
                                     <tr className="text-center">
@@ -492,7 +539,7 @@ const EnterpriseListTable = () => {
                         </div>
 
                         <Transition appear show={modal} as={Fragment}>
-                            <Dialog as="div" open={modal} onClose={() => setModal(false)}>
+                            <Dialog as="div" open={modal} onClose={handleInitCompLog}>
                                 <Transition.Child
                                     as={Fragment}
                                     enter="ease-out duration-300"
@@ -515,83 +562,13 @@ const EnterpriseListTable = () => {
                                             leaveFrom="opacity-100 scale-100"
                                             leaveTo="opacity-0 scale-95"
                                         >
-                                            <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                            <Dialog.Panel className="panel w-full max-w-[70rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
+                                            {/* <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark"> */}
                                                 <ModalCloseButton handleCloseModal={handleInitCompLog} />
                                                 <ModalTitle title="이력관리" />
-                                                {/* <div className="mb-4 flex items-center justify-center dark:bg-[#121c2c]">
-                                                    <h1 className="text-center text-xl font-bold">이력관리</h1>
-                                                </div> */}
-                                                <>
-                                                    <div className="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
-                                                        <div className="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto"></div>
-                                                    </div>
-                                                    <div className="datatables">
-                                                        <DataTable<CompLog>
-                                                            className="table-hover whitespace-nowrap"
-                                                            withTableBorder={true}
-                                                            withColumnBorders
-                                                            striped
-                                                            highlightOnHover
-                                                            records={compLog}
-                                                            noRecordsText="등록된 데이터가 없습니다."
-                                                            columns={[
-                                                                {
-                                                                    accessor: 'rowNum',
-                                                                    title: '번호',
-                                                                    sortable: false,
-                                                                    textAlign: 'center',
-                                                                },
-                                                                {
-                                                                    accessor: 'title',
-                                                                    title: '자문주제',
-                                                                    sortable: false,
-                                                                    textAlign: 'center',
-                                                                },
-                                                                {
-                                                                    accessor: 'name',
-                                                                    title: '전문가',
-                                                                    sortable: false,
-                                                                    textAlign: 'center',
-                                                                },
-                                                                {
-                                                                    accessor: 'progressStatusNm',
-                                                                    title: '진행상태',
-                                                                    sortable: false,
-                                                                    textAlign: 'center',
-                                                                },
-                                                                {
-                                                                    accessor: 'cnsutDate',
-                                                                    title: '자문일',
-                                                                    sortable: false,
-                                                                    textAlign: 'center',
-                                                                },
-                                                                {
-                                                                    accessor: 'cateNm',
-                                                                    title: '구분',
-                                                                    sortable: false,
-                                                                    textAlign: 'center',
-                                                                },
-                                                            ]}
-                                                            totalRecords={totalRecordsLog}
-                                                            recordsPerPage={logPageSize}
-                                                            page={logPage}
-                                                            onPageChange={setLogPage}
-                                                            onRecordsPerPageChange={setLogPageSize}
-                                                            recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                            minHeight={250}
-                                                            paginationWithEdges
-                                                            paginationActiveBackgroundColor="blue"
-                                                            getPaginationControlProps={(control) => ({
-                                                                onClick: () => {
-                                                                    if (control === 'first') setPage(1);
-                                                                    else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                                                    else if (control === 'previous') setPage(page - 1);
-                                                                    else if (control === 'next') setPage(page + 1);
-                                                                },
-                                                            })}
-                                                        />
-                                                    </div>
-                                                </>
+                                                
+                                                <DataTableWrapper columns={columns2} data={compLog} totalRecords={totalRecordsLog} pageSize={logPageSize} page={logPage} onPageChange={setLogPage} />
+
                                                 <div className="mt-4 flex items-center justify-end gap-2">
                                                     <button
                                                         type="button"
