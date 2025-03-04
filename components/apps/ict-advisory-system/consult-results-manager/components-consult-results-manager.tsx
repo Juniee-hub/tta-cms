@@ -36,6 +36,9 @@ import { useReactToPrint } from 'react-to-print';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
+import { UpdateFormButton } from '@/components/common/button/form';
+import CheckModal from '@/components/common/modal/check-modal';
+import { useToast } from '@/hooks/use-toast';
 import DataTableWrapper from '@/components/common/datatable/data-table';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
@@ -150,14 +153,12 @@ const AppConsultResultManagerListTable = () => {
         scheduleId: 0,
     });
 
-    const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
-        columnAccessor: 'id',
-        direction: 'asc',
-    });
-
     const [modal, setModal] = useState(false); // 자문결과 상세
     const [modal2, setModal2] = useState(false); // 자문결과 작성
     const [modal3, setModal3] = useState(false); // 설문조사
+
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [expertIdCnsut, setExpertIdCnsut] = useState(null);
 
     const contentRef = useRef<HTMLDivElement>(null);
     const reactToPrintFn = useReactToPrint({ contentRef });
@@ -197,6 +198,8 @@ const AppConsultResultManagerListTable = () => {
         { accessor: 'expertsNm', title: '전문가' },
         { accessor: 'adminNm', title: '담당관리자' },
     ];
+
+    const { toast } = useToast();
 
     const [cnsutResultSearch, setCnsutResultSearch] = useState<string>('');
     const [cnsutResultSearchType, setCnsutResultSearchType] = useState<string | null>(cols[0].accessor);
@@ -482,7 +485,7 @@ const AppConsultResultManagerListTable = () => {
         };
 
         try {
-            const response = await postUpdateExpertsCnsutStatus(reqDTO);
+            await postUpdateExpertsCnsutStatus(reqDTO);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -648,9 +651,18 @@ const AppConsultResultManagerListTable = () => {
         handleInitAdminOpinionRequest();
     };
 
-    const handleUpdateCnsutExpertsRsltStatus = async (expertRsltId: number) => {
-        await updateCnsutExpertsRsltStatus(expertRsltId);
-        handleCloseAppDetail();
+    const handleUpdateCnsutExpertsRsltStatus = async () => {
+        if (!expertIdCnsut) return;
+        try {
+            await updateCnsutExpertsRsltStatus(expertIdCnsut);
+            handleCloseAppDetail();
+            toast({
+                title: 'Update Success',
+            });
+        } catch (error) {
+            console.error('Error:', error);
+        }
+        setIsUpdateModalOpen(false);
     };
 
     const handleUpdateCnsutCompRsltStatus = async (corpRsltId: number) => {
@@ -1238,14 +1250,23 @@ const AppConsultResultManagerListTable = () => {
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-secondary" onClick={() => reactToPrintFn()} disabled={!cnsutExpertsRslt}>
                                                             인쇄
                                                         </button>
-                                                        <button
+                                                        {/* <button
                                                             type="button"
                                                             className="tta-btn tta-btn--md tta-btn-primary"
                                                             onClick={() => handleUpdateCnsutExpertsRsltStatus(cnsutExpertsRslt?.expertRsltId)}
                                                             disabled={!cnsutExpertsRslt}
                                                         >
                                                             승인
-                                                        </button>
+                                                        </button> */}
+                                                        <UpdateFormButton
+                                                            type="button"
+                                                            text="승인"
+                                                            onClick={() => {
+                                                                setExpertIdCnsut(cnsutExpertsRslt?.expertRsltId);
+                                                                setIsUpdateModalOpen(true);
+                                                            }}
+                                                            disabled={!cnsutExpertsRslt}
+                                                        />
                                                         <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
                                                             목록
                                                         </button>
@@ -1661,6 +1682,8 @@ const AppConsultResultManagerListTable = () => {
                     </div>
                 </Dialog>
             </Transition>
+
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateCnsutExpertsRsltStatus} type="update" />
         </>
     );
 };
