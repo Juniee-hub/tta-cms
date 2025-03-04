@@ -22,6 +22,8 @@ import { z } from 'zod';
 import { createCaseRequestSchema, updateCaseRequestSchema } from '@/types/apps/ict-advisory-system/advisory-case-manager/schema';
 import ErrorMessage from '@/components/common/form/ErrorMessage';
 import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
+import SearchFilter from '@/components/common/search/search-form';
+import { TextFilter } from '@/components/common/search/text-filter';
 
 const defaultFormData: GetCaseResponse & UpdateCaseRequestDTO = {
     caseId: 0,
@@ -50,6 +52,8 @@ const defaultFilters = {
     content: '',
     cnsutYear: '',
 };
+
+let fixedFilters = defaultFilters;
 
 const AdvisoryCaseManagerListTable = () => {
     const isRtl = useSelector((state: IRootState) => state.themeConfig.rtlClass) === 'rtl';
@@ -101,7 +105,7 @@ const AdvisoryCaseManagerListTable = () => {
                     return acc;
                 }, {});
                 setErrors(formattedErrors);
-                console.log(formattedErrors)
+                console.log(formattedErrors);
             }
             return false;
         }
@@ -185,8 +189,8 @@ const AdvisoryCaseManagerListTable = () => {
             content: formData.content,
             caseCateReqDTOList: formData.cates.map((cate) => cate.cate),
         };
-        console.log("request", request)
-        console.log("file", file)
+        console.log('request', request);
+        console.log('file', file);
         const isValid = validateForm(createCaseRequestSchema, {
             ...request,
             file: file,
@@ -198,7 +202,7 @@ const AdvisoryCaseManagerListTable = () => {
         } catch (error) {
             console.error('케이스 등록 실패:', error);
         }
-        
+
         setModal(false);
         setSelectedCard(0);
         setFormData(defaultFormData);
@@ -217,8 +221,8 @@ const AdvisoryCaseManagerListTable = () => {
             createdDate: formData.updatedDate ? new Date(formData.updatedDate).toISOString() : '',
             caseCateReqDTOList: formData.cates.map((cate) => cate.cate),
         };
-        console.log("request", request)
-        console.log("file", file)
+        console.log('request', request);
+        console.log('file', file);
         const isValid = validateForm(updateCaseRequestSchema, {
             ...request,
             file: formData.fileName ? undefined : file,
@@ -230,7 +234,7 @@ const AdvisoryCaseManagerListTable = () => {
         } catch (error) {
             console.error('케이스 수정 실패:', error);
         }
-        
+
         setModal(false);
         setSelectedCard(0);
         setFormData(defaultFormData);
@@ -295,7 +299,7 @@ const AdvisoryCaseManagerListTable = () => {
 
     const handleResetData = () => {
         setFormData(defaultFormData);
-        setErrors({})
+        setErrors({});
         setFile(null);
         setSelectedCard(0);
     };
@@ -367,128 +371,48 @@ const AdvisoryCaseManagerListTable = () => {
     //     return () => clearInterval(interval); // Clean up on unmount
     // }, []);
 
+    const resetFilters = () => {
+        setFilters(defaultFilters);
+        fixedFilters = defaultFilters;
+        setPage(1);
+        fetchCaseManagement(page);
+    };
+
+    const handleSearch = () => {
+        fixedFilters = {
+            title: filters.title,
+            compName: filters.compName,
+            content: filters.content,
+            cnsutYear: filters.cnsutYear,
+        };
+
+        if (page === 1) {
+            fetchCaseManagement(page);
+        } else {
+            setPage(1);
+        }
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
     return (
         <div className="panel mt-6">
-            <div className="mb-4 flex flex-wrap gap-4">
-                <button
-                    type="button"
-                    className={`btn ${showFilters ? 'tta-btn tta-btn--md tta-btn-tertiary' : 'tta-btn tta-btn--md tta-btn-primary'} flex items-center gap-2 rounded-lg px-4 py-2`}
-                    onClick={() => setShowFilters(!showFilters)}
-                >
-                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="2"
-                            d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                        />
-                    </svg>
-                    {showFilters ? '검색 필터 숨기기' : '검색 필터 표시'}
-                </button>
-
-                {showFilters && (
-                    <div className="w-full rounded-lg bg-white shadow-md dark:bg-gray-800">
-                        <div className="space-y-6 p-6">
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">제목</label>
-                                    <input
-                                        type="text"
-                                        className="form-input flex-1"
-                                        value={filters.title}
-                                        onChange={(e) => setFilters({ ...filters, title: e.target.value })}
-                                        placeholder="제목 입력"
-                                        onKeyPress={(e) => {
-                                            if (e.key === 'Enter') {
-                                                setPage(1);
-                                                fetchCaseManagement(1);
-                                            }
-                                        }}
-                                    />
-                                </div>
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">업체명</label>
-                                    <input
-                                        type="text"
-                                        className="form-input flex-1"
-                                        value={filters.compName}
-                                        onChange={(e) => setFilters({ ...filters, compName: e.target.value })}
-                                        placeholder="업체명 입력"
-                                        onKeyPress={(e) => {
-                                            if (e.key === 'Enter') {
-                                                setPage(1);
-                                                fetchCaseManagement(1);
-                                            }
-                                        }}
-                                    />
-                                </div>
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">내용</label>
-                                    <input
-                                        type="text"
-                                        className="form-input flex-1"
-                                        value={filters.content}
-                                        onChange={(e) => setFilters({ ...filters, content: e.target.value })}
-                                        placeholder="내용 입력"
-                                        onKeyPress={(e) => {
-                                            if (e.key === 'Enter') {
-                                                setPage(1);
-                                                fetchCaseManagement(1);
-                                            }
-                                        }}
-                                    />
-                                </div>
-                                <div className="flex items-center">
-                                    <label className="w-32 text-sm font-medium">자문 진행 연도</label>
-                                    <input
-                                        type="text"
-                                        className="form-input flex-1"
-                                        value={filters.cnsutYear}
-                                        onChange={(e) => setFilters({ ...filters, cnsutYear: e.target.value })}
-                                        placeholder="연도 입력 (예: 2024)"
-                                        onKeyPress={(e) => {
-                                            if (e.key === 'Enter') {
-                                                setPage(1);
-                                                fetchCaseManagement(1);
-                                            }
-                                        }}
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="flex justify-end gap-3 pt-4">
-                                <button
-                                    type="button"
-                                    className="btn btn-outline-danger flex items-center gap-2 rounded-lg px-6 py-2"
-                                    onClick={() => {
-                                        setFilters(defaultFilters);
-                                        setPage(1);
-                                        fetchCaseManagement(1);
-                                    }}
-                                >
-                                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                    초기화
-                                </button>
-                                <button
-                                    type="button"
-                                    className="btn btn-primary flex items-center gap-2 rounded-lg px-6 py-2"
-                                    onClick={() => {
-                                        setPage(1);
-                                        fetchCaseManagement(1);
-                                    }}
-                                >
-                                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                    </svg>
-                                    검색
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                )}
-            </div>
+            <SearchFilter onSearch={handleSearch} onReset={resetFilters} initialFilters={defaultFilters}>
+                <TextFilter label="제목" value={filters.title} onChange={(value) => setFilters({ ...filters, title: value })} placeholder="제목 입력" onKeyPress={handleKeyPress} />
+                <TextFilter label="업체명" value={filters.compName} onChange={(value) => setFilters({ ...filters, compName: value })} placeholder="업체명 입력" onKeyPress={handleKeyPress} />
+                <TextFilter label="내용" value={filters.content} onChange={(value) => setFilters({ ...filters, content: value })} placeholder="내용 입력" onKeyPress={handleKeyPress} />
+                <TextFilter
+                    label="자문 진행 연도"
+                    value={filters.cnsutYear}
+                    onChange={(value) => setFilters({ ...filters, cnsutYear: value })}
+                    placeholder="연도 입력 (예: 2024)"
+                    onKeyPress={handleKeyPress}
+                />
+            </SearchFilter>
 
             <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
                 {caseManagementData.map((caseItem) => (
@@ -508,11 +432,7 @@ const AdvisoryCaseManagerListTable = () => {
                                     }
                                 }}
                             />
-                            <button
-                                type="button"
-                                className="tta-btn tta-btn--sm tta-btn-tertiary"
-                                onClick={() => updateDisplayOrder(caseItem.caseId, caseItem.displayOrder)}
-                            >
+                            <button type="button" className="tta-btn tta-btn--sm tta-btn-tertiary" onClick={() => updateDisplayOrder(caseItem.caseId, caseItem.displayOrder)}>
                                 수정
                             </button>
                         </div>
@@ -636,8 +556,9 @@ const AdvisoryCaseManagerListTable = () => {
                                 <button
                                     type="button"
                                     onClick={() => goToPage(pageNum)}
-                                    className={`flex justify-center rounded border px-3.5 py-2 font-semibold transition ${pageNum === page ? 'border-primary bg-primary text-white' : 'border-gray-200 bg-white text-black hover:bg-gray-100'
-                                        }`}
+                                    className={`flex justify-center rounded border px-3.5 py-2 font-semibold transition ${
+                                        pageNum === page ? 'border-primary bg-primary text-white' : 'border-gray-200 bg-white text-black hover:bg-gray-100'
+                                    }`}
                                 >
                                     {pageNum}
                                 </button>
@@ -709,8 +630,8 @@ const AdvisoryCaseManagerListTable = () => {
                                                         placeholder="자문 사례 제목이 없습니다."
                                                         value={formData?.title.replace(/<[^>]*>?/g, ' ') ?? ''}
                                                         disabled={true}
-                                                    // required
-                                                    // onChange={(e) => setCaseData(prev => ({ ...prev!, title: e.target.value }))}
+                                                        // required
+                                                        // onChange={(e) => setCaseData(prev => ({ ...prev!, title: e.target.value }))}
                                                     />
                                                     {/* {!caseData?.title && (
                                                         <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
@@ -730,8 +651,8 @@ const AdvisoryCaseManagerListTable = () => {
                                                         placeholder="자문 연도가 없습니다."
                                                         value={formData?.cnsutYear ?? ''}
                                                         disabled={true}
-                                                    // required
-                                                    // onChange={(e) => setCaseData(prev => ({ ...prev!, cnsutYear: parseInt(e.target.value, 0) }))}
+                                                        // required
+                                                        // onChange={(e) => setCaseData(prev => ({ ...prev!, cnsutYear: parseInt(e.target.value, 0) }))}
                                                     />
                                                     {/* {!caseData?.cnsutYear && (
                                                         <p className="mt-1 text-sm text-red-500">필수 입력 항목입니다</p>
@@ -815,7 +736,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                 setModal(false);
                                                 handleResetData();
                                             }}
-                                            className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
+                                            className="text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 ltr:right-4 rtl:left-4"
                                         >
                                             <IconX />
                                         </button>
@@ -1034,7 +955,7 @@ const AdvisoryCaseManagerListTable = () => {
                                                 value={formData.content}
                                                 error={errors.content}
                                                 required
-                                                className='!gap-12'
+                                                className="!gap-12"
                                                 site=""
                                                 editorConfig={{
                                                     id: 'content',
