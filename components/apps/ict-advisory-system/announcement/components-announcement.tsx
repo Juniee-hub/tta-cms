@@ -12,6 +12,10 @@ import { Notices } from '@/types/advisorySystem/types';
 import { GetNoticeResponse } from '@/types/advisorySystem/types';
 import { CreateNoticeRequestDTO, UpdateNoticeRequestDTO } from '@/types/advisorySystem/parameters';
 import { DEXT5Editor } from 'dext5editor-react';
+import { z } from 'zod';
+import { CreateNoticeRequestSchema, UpdateNoticeRequestSchema } from '@/types/apps/ict-advisory-system/announcement/schema';
+import { FormField } from '@/components/common/form/FormField';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
 
 interface FileInfoResDTO {
     fileId: string;
@@ -64,6 +68,7 @@ const AnnouncementListTable = () => {
     const [isEdit, setIsEdit] = useState(false);
     const [files, setFiles] = useState<any>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [errors, setErrors] = useState<Record<string, string>>({});
 
     const { postGetNotices, postGetNotice, postCreateNotice, postUpdateNotice, postDeleteNotice } = useApiAdvisorySystem();
 
@@ -75,8 +80,30 @@ const AnnouncementListTable = () => {
         }
     };
 
+    const validateForm = (schema, data) => {
+        try {
+            schema.parse(data);
+            setErrors({});
+            return true;
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                const formattedErrors = err.errors.reduce((acc, e) => {
+                    const field = e.path
+                        .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
+                        .join('')
+                        .replace(/^\./, '');
+                    acc[field] = e.message;
+                    return acc;
+                }, {});
+                setErrors(formattedErrors);
+                console.log(formattedErrors)
+            }
+            return false;
+        }
+    };
+
     const handleSearch = () => {
-        
+
         fixedFilter = {
             searchType: filters.searchType,
             keyword: filters.keyword,
@@ -135,13 +162,20 @@ const AnnouncementListTable = () => {
             content: formData.content,
             showFlag: formData.showFlag,
         };
-
+        const isValid = validateForm(CreateNoticeRequestSchema, {
+            ...request,
+            files: files,
+        });
+        if (!isValid) return;
         try {
             const response = await postCreateNotice(files, request);
             fetchGetNotices();
         } catch (error) {
             console.error('Error updating notice:', error);
         }
+        setModal(false);
+        setIsAnswerEditing(false);
+        handleResetForm();
     };
 
     const fetchUpdateNotice = async () => {
@@ -155,13 +189,19 @@ const AnnouncementListTable = () => {
             deleteFileIds: formData.deleteFileIds,
             showFlag: formData.showFlag,
         };
-
+        const isValid = validateForm(UpdateNoticeRequestSchema, {
+            ...request,
+            files: formData.fileInfoResDTOs,
+        });
+        if (!isValid) return;
         try {
             const response = await postUpdateNotice(files, request);
             fetchGetNotices();
         } catch (error) {
             console.error('Error updating notice:', error);
         }
+        setModal(false);
+        handleResetForm();
     };
 
     const fetchDeleteNotice = async () => {
@@ -187,16 +227,8 @@ const AnnouncementListTable = () => {
         setIsAnswerEditing(true);
     };
 
-    const handleCreateNotice = () => {
-        fetchCreateNotice();
-        setModal(false);
-        handleResetForm();
-    };
-
     const handleEditNotice = () => {
         fetchUpdateNotice();
-        setModal(false);
-        handleResetForm();
     };
 
     const handleDeleteNotice = () => {
@@ -394,6 +426,7 @@ const AnnouncementListTable = () => {
                         open={modal}
                         onClose={() => {
                             setModal(false);
+                            setErrors({})
                             handleResetForm();
                         }}
                     >
@@ -426,6 +459,7 @@ const AnnouncementListTable = () => {
                                                 type="button"
                                                 onClick={() => {
                                                     setModal(false);
+                                                    setErrors({})
                                                     handleResetForm();
                                                 }}
                                                 className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
@@ -436,18 +470,17 @@ const AnnouncementListTable = () => {
                                         <>
                                             <h1 className="mb-6 text-center text-2xl font-bold">공지사항 세부 사항</h1>
                                             <form className="">
-                                                <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="number" className="w-24 shrink-0 sm:w-28">
-                                                        제목
-                                                    </label>
-                                                    <input
-                                                        id="number"
-                                                        type="text"
-                                                        className="form-input w-full"
-                                                        value={formData.title}
-                                                        onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-                                                    />
-                                                </div>
+                                                <FormField.Input
+                                                    label="제목"
+                                                    id="author"
+                                                    value={formData.title}
+                                                    count={false}
+                                                    className='!gap-[3.25rem]'
+                                                    placeholder="공지사항 제목"
+                                                    onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
+                                                    required
+                                                    error={errors.title}
+                                                />
 
                                                 <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
                                                     <label htmlFor="programCode" className="w-24 shrink-0 sm:w-28">
@@ -473,7 +506,6 @@ const AnnouncementListTable = () => {
                                                             />
                                                             <span>예</span>
                                                         </label>
-
                                                         {/* N 체크박스 */}
                                                         <label className="flex font-normal items-center gap-2">
                                                             <input
@@ -484,6 +516,7 @@ const AnnouncementListTable = () => {
                                                             />
                                                             <span>아니오</span>
                                                         </label>
+                                                        <ErrorMessage message={errors.showFlag} />
                                                     </div>
                                                 </div>
 
@@ -500,6 +533,7 @@ const AnnouncementListTable = () => {
                                                                 ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
                                                             }}
                                                         />
+                                                        <ErrorMessage message={errors.content} />
                                                     </div>
                                                 </div>
 
@@ -571,12 +605,17 @@ const AnnouncementListTable = () => {
                                                                 }}
                                                             />
 
-                                                            <label htmlFor="image" className="tta-btn tta-btn--md tta-btn-primary">
-                                                                파일 선택
-                                                            </label>
-                                                            {formData.fileInfoResDTOs && formData.fileInfoResDTOs.length === 0 && (
-                                                                <span className="text-sm text-gray-500">이미지 파일을 선택해주세요</span>
-                                                            )}
+                                                            <div className='flex flex-col'>
+                                                                <div className='flex items-center gap-2'>
+                                                                    <label htmlFor="image" className="tta-btn tta-btn--md tta-btn-primary">
+                                                                        파일 선택
+                                                                    </label>
+                                                                    {formData.fileInfoResDTOs && formData.fileInfoResDTOs.length === 0 && (
+                                                                        <span className="text-sm text-gray-500">이미지 파일을 선택해주세요</span>
+                                                                    )}
+                                                                </div>
+                                                                <ErrorMessage message={errors.files} />
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -588,7 +627,7 @@ const AnnouncementListTable = () => {
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteNotice}>
                                                         삭제
                                                     </button>
-                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
+                                                    <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => {setModal(false), setErrors({})}}>
                                                         목록
                                                     </button>
                                                 </div>
@@ -607,6 +646,7 @@ const AnnouncementListTable = () => {
                         open={isAnswerEditing}
                         onClose={() => {
                             setIsAnswerEditing(false);
+                            setErrors({})
                             handleResetForm();
                         }}
                     >
@@ -639,6 +679,7 @@ const AnnouncementListTable = () => {
                                                 type="button"
                                                 onClick={() => {
                                                     setIsAnswerEditing(false);
+                                                    setErrors({})
                                                     handleResetForm();
                                                 }}
                                                 className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4"
@@ -649,19 +690,17 @@ const AnnouncementListTable = () => {
                                         <>
                                             <h1 className="mb-6 text-center text-2xl font-bold">공지사항 등록</h1>
                                             <form className="">
-                                                <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
-                                                    <label htmlFor="author" className="w-24 shrink-0 sm:w-32">
-                                                        제목
-                                                    </label>
-                                                    <input
-                                                        id="author"
-                                                        type="text"
-                                                        className="form-input w-full"
-                                                        value={formData.title}
-                                                        placeholder="공지사항 제목"
-                                                        onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-                                                    />
-                                                </div>
+                                                <FormField.Input
+                                                    label="제목"
+                                                    id="author"
+                                                    value={formData.title}
+                                                    count={false}
+                                                    className='!gap-[4rem]'
+                                                    placeholder="공지사항 제목"
+                                                    onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
+                                                    required
+                                                    error={errors.title}
+                                                />
 
                                                 {/* <div className="mb-5 items-center gap-5 sm:flex md:gap-10">
                                                     <label className="w-24 shrink-0 sm:w-32">게시 여부</label>
@@ -700,7 +739,7 @@ const AnnouncementListTable = () => {
                                                             />
                                                             <span>예</span>
                                                         </label>
-
+                                                        <ErrorMessage message={errors.showFlag} />
                                                         {/* N 체크박스 */}
                                                         <label className="flex font-normal items-center gap-2">
                                                             <input
@@ -727,6 +766,7 @@ const AnnouncementListTable = () => {
                                                                 ImageBaseUrl: process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL,
                                                             }}
                                                         />
+                                                        <ErrorMessage message={errors.content} />
                                                     </div>
                                                 </div>
 
@@ -797,14 +837,20 @@ const AnnouncementListTable = () => {
                                                                     e.target.value = '';
                                                                 }}
                                                             />
+                                                            <div className='flex flex-col'>
+                                                                <div className='flex items-center gap-2'>
+                                                                    <label htmlFor="image" className="tta-btn tta-btn--md tta-btn-primary">
+                                                                        파일 선택
+                                                                    </label>
+                                                                    {formData.fileInfoResDTOs && formData.fileInfoResDTOs.length === 0 && (
+                                                                        <span className="text-sm text-gray-500">이미지 파일을 선택해주세요</span>
+                                                                    )}
+                                                                </div>
+                                                                <ErrorMessage message={errors.files} />
+                                                            </div>
 
-                                                            <label htmlFor="image" className="tta-btn tta-btn--md tta-btn-primary">
-                                                                파일 선택
-                                                            </label>
-                                                            {formData.fileInfoResDTOs && formData.fileInfoResDTOs.length === 0 && (
-                                                                <span className="text-sm text-gray-500">이미지 파일을 선택해주세요</span>
-                                                            )}
                                                         </div>
+
                                                     </div>
                                                 </div>
                                                 <div className="mt-8 flex items-center justify-center gap-2">
@@ -821,8 +867,7 @@ const AnnouncementListTable = () => {
                                                         type="button"
                                                         className="btn btn-primary"
                                                         onClick={() => {
-                                                            setIsAnswerEditing(false);
-                                                            handleCreateNotice();
+                                                            fetchCreateNotice()
                                                         }}
                                                     >
                                                         저장
@@ -832,6 +877,7 @@ const AnnouncementListTable = () => {
                                                         className="tta-btn tta-btn--md tta-btn-tertiary"
                                                         onClick={() => {
                                                             setIsAnswerEditing(false);
+                                                            setErrors({})
                                                             handleResetForm();
                                                         }}
                                                     >

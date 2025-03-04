@@ -18,6 +18,9 @@ import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DEXT5Editor } from 'dext5editor-react';
 import { FormField } from '@/components/common/form/FormField';
+import { z } from 'zod';
+import { CreateRepositoryRequestSchema, UpdateRepositoryRequestSchema } from '@/types/apps/ict-advisory-system/data-room/schema';
+import ErrorMessage from '@/components/common/form/ErrorMessage';
 
 const menuTabs = [
     {
@@ -128,8 +131,29 @@ const DataRoomListTable = () => {
 
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
-
+    const [errors, setErrors] = useState<Record<string, string>>({});
     const [resetfilters, setResetfilters] = useState(false);
+
+        const validateForm = (schema, data) => {
+            try {
+                schema.parse(data);
+                setErrors({});
+                return true;
+            } catch (err) {
+                if (err instanceof z.ZodError) {
+                    const formattedErrors = err.errors.reduce((acc, e) => {
+                        const field = e.path
+                            .map((part) => (typeof part === 'number' ? `[${part}]` : `.${part}`))
+                            .join('')
+                            .replace(/^\./, '');
+                        acc[field] = e.message;
+                        return acc;
+                    }, {});
+                    setErrors(formattedErrors);
+                }
+                return false;
+            }
+        };
 
     const fetchGetDataRoom = async (mainCate: number = mainCateId) => {
         const request = {
@@ -235,7 +259,12 @@ const DataRoomListTable = () => {
             content: formData.content,
             downloadFlag: formData.downloadFlag,
         };
-
+        
+        const isValid = validateForm(CreateRepositoryRequestSchema, {
+            ...request,
+            files: files,
+        });
+        if (!isValid) return;
         try {
             const response = await postCreateRepository(files, request);
             console.log(response, 'response');
@@ -243,6 +272,7 @@ const DataRoomListTable = () => {
             console.log(error, 'error');
         }
         handleResetForm();
+        setModal2(false);
         fetchGetDataRoom();
     };
 
@@ -260,7 +290,12 @@ const DataRoomListTable = () => {
             downloadFlag: formData.downloadFlag,
             deleteFileIds: formData.deleteFileIds,
         };
-
+        
+        const isValid = validateForm(UpdateRepositoryRequestSchema, {
+            ...request,
+            files: files,
+        });
+        if (!isValid) return;
         try {
             const response = await postUpdateRepository(files, request);
             console.log(response, 'response');
@@ -268,22 +303,23 @@ const DataRoomListTable = () => {
             console.log(error, 'error');
         }
         handleResetForm();
+        setModal2(false);
         fetchGetDataRoom();
     };
 
     const handleCreate = () => {
         fetchCreateRepository();
-        setModal2(false);
+        
     };
 
     const handleUpdate = () => {
         fetchUpdateRepository();
-        setModal2(false);
     };
 
     const handleResetForm = () => {
         setModal2(false);
         setFormData(defaultFormData);
+        setErrors({})
         setFiles([]);
         setAttachedFiles([]);
         setImageFiles([]);
@@ -900,9 +936,10 @@ const DataRoomListTable = () => {
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-9">
                                                     <div className="flex gap-9">
                                                         <div className="flex w-24 shrink-0 items-center font-bold sm:w-20">세부구분</div>
-                                                        <select
+                                                        <div className='flex flex-col'>
+                                                         <select
                                                             id="subCode"
-                                                            className="form-select w-40"
+                                                            className={`form-select w-40 ${errors.subCate?"border-red-500":""}`}
                                                             value={formData.subCate ? formData.subCate : subCateId ? subCateId : ''}
                                                             onChange={(e) => {
                                                                 setFormData((prev) => ({ ...prev, subCate: Number(e.target.value) }));
@@ -914,7 +951,9 @@ const DataRoomListTable = () => {
                                                                     {info.codeNameKr}
                                                                 </option>
                                                             ))}
-                                                        </select>
+                                                        </select>   
+                                                        <ErrorMessage message={errors.subCate} />
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <div className="mb-4 items-center gap-5 sm:flex md:gap-9">
@@ -959,9 +998,12 @@ const DataRoomListTable = () => {
                                                         placeholder="제목 입력(입력폼)" 
                                                         value={formData.title} 
                                                         onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))} 
+                                                        error={errors.title}
                                                         count={false}/>
+                                                    
                                                         <FormField.WebEditor
                                                             label="내용"
+                                                            error={errors.content}
                                                             name="content"
                                                             value={formData.content}
                                                             readOnly
@@ -970,7 +1012,8 @@ const DataRoomListTable = () => {
                                                                 id: 'content',
                                                                 initData: formData.content,
                                                             }}
-                                                        />     
+                                                        />      
+                                                          
                                                 <div className="mb-4 gap-5 sm:flex md:gap-9">
                                                     <label htmlFor="fileUpload" className="mt-2 w-24 shrink-0 sm:w-20">
                                                         첨부파일
