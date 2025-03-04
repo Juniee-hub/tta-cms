@@ -18,6 +18,7 @@ import 'flatpickr/dist/flatpickr.css';
 import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import { DEXT5Editor } from 'dext5editor-react';
 import { FormField } from '@/components/common/form/FormField';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const menuTabs = [
     {
@@ -862,20 +863,22 @@ const DataRoomListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="w-full max-w-screen-xl transform overflow-hidden rounded-lg bg-white p-4 shadow-xl transition-all sm:p-8 lg:p-14">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton handleCloseModal={handleResetForm} />
+                                        <ModalTitle title={isEditing ? '자료실 수정' : '자료실 등록'} />
+                                        {/* <div className="flex justify-end">
                                             <button type="button" onClick={handleResetForm} className="absolute right-2 top-2 text-gray-400 outline-none hover:text-gray-800 dark:hover:text-gray-600 sm:right-4 sm:top-4">
                                                 <IconX />
                                             </button>
-                                        </div>
-                                        <form className="">
+                                        </div> */}
+                                        <form className="py-10">
                                             <>
-                                                {isEditing ? (
-                                                    <h1 className="mb-6 text-center text-2xl font-bold">자료실 수정</h1>
+                                                {/* {isEditing ? (
+                                                    <h1 className="mb-6 mt-6 text-center text-2xl font-bold">자료실 수정</h1>
                                                 ) : (
-                                                    <h1 className="mb-6 text-center text-2xl font-bold">자료실 등록</h1>
-                                                )}
-                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-9">
-                                                    <div className="flex gap-9">
+                                                    <h1 className="mb-6 mt-6 text-center text-2xl font-bold">자료실 등록</h1>
+                                                )} */}
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                    <div className="flex gap-10">
                                                         <div className="flex w-24 shrink-0 items-center font-bold sm:w-20">구분</div>
                                                         {/* <select id="mainCode" className="form-select w-40" value={mainCateId} onChange={(e) => setMainCateId(Number(e.target.value))}> */}
 

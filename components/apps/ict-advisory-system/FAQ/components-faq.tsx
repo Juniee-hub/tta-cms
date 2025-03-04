@@ -18,6 +18,7 @@ import { DataTable } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import Flatpickr from 'react-flatpickr';
 import { useSelector } from 'react-redux';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const cols = [{ accessor: 'title', title: '제목' }];
 
@@ -310,7 +311,9 @@ const FAQListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton handleCloseModal={() => setModal(false)} />
+                                        <ModalTitle title={isEditMode ? `FAQ 수정` : 'FAQ 등록'} />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => setModal(false)}
@@ -318,14 +321,16 @@ const FAQListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
-                                            <div className="px-4 pt-4">
-                                                <h1 className="mb-4 text-center text-2xl font-bold">{isEditMode ? `세부 사항` : '추가하다'}</h1>
-                                                <form>
-                                                    <FormField.Input
-                                                        label="제목"
-                                                        id="title"
+                                            <>{/* <h1 className="mt-6 text-center text-2xl font-bold">{isEditMode ? `세부 사항` : '추가하다'}</h1> */}</>
+                                            <form className="py-10">
+                                                <div className="mb-4 items-center gap-5 sm:flex md:gap-10">
+                                                    <label className="w-24 shrink-0 sm:w-32">제목</label>
+                                                    <input
+                                                        type="text"
+                                                        name="title"
+                                                        className="form-input"
                                                         value={formData.title}
                                                         maxLength={100}
                                                         placeholder="FAQ 질문 입력 (입력폼)"

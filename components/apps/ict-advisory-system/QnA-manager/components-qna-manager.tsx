@@ -15,6 +15,7 @@ import { DEXT5Editor } from 'dext5editor-react';
 import { DataTable } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 interface RegisterFormData {
     boardId: number;
@@ -466,7 +467,14 @@ const QnAManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setModal(false);
+                                                resetDataformat();
+                                            }}
+                                        />
+                                        <ModalTitle title="Q&amp;A 관리" />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -477,7 +485,7 @@ const QnAManagerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
                                             <div className="px-4 pt-4">
                                                 <h1 className="mb-4 text-center text-2xl font-bold">세부 사항</h1>

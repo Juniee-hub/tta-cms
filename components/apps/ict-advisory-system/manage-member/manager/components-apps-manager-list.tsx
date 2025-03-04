@@ -14,6 +14,7 @@ import { Admins } from '@/types/advisorySystem/types';
 import { GetAdminsRequestDTO, CreateAdminTransferRequestDTO } from '@/types/advisorySystem/parameters';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
     adminId: '',
@@ -374,9 +375,11 @@ const ManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex items-center justify-center py-5 dark:bg-[#121c2c]">
+                                        <ModalCloseButton handleCloseModal={handleCancelCreateAdminTransfer} />
+                                        <ModalTitle title="관리자 이관" />
+                                        {/* <div className="flex items-center justify-center py-5 dark:bg-[#121c2c]">
                                             <h1 className="text-center text-3xl font-bold">관리자 이관</h1>
-                                        </div>
+                                        </div> */}
                                         <div className="mb-8 flex items-center gap-2">
                                             <h1 className="text-base">현재 관리자 : </h1>
                                             {/* <div className="rounded border bg-gray-200 px-32 py-0.5 text-center text-base font-bold">{selectedAdmin?.name}</div> */}

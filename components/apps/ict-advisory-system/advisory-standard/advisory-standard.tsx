@@ -11,6 +11,7 @@ import { GetContentsResponse } from '@/types/advisorySystem/types';
 import { IconSearch } from '@tabler/icons-react';
 import HeaderPreview from '@/components/layouts/headerPreview';
 import { FormField } from '@/components/common/form/FormField';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultValue = {
     cateId: 0,
@@ -187,7 +188,9 @@ const AdvisoryStandard = () => {
                                     >
                                         <Dialog.Panel key={modalKey} as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                             <>
-                                                <h2 className="mb-4 text-xl font-bold">사이트 수정</h2>
+                                                <ModalCloseButton handleCloseModal={() => setModal1(false)} />
+                                                <ModalTitle title="사이트 수정" />
+                                                {/* <h2 className="mb-4 text-xl font-bold">사이트 수정</h2> */}
                                                 <div className="mt-6 rounded border border-gray-300 bg-white p-4">
                                                     {formData.cateId > 0 && (
                                                         <div className="">

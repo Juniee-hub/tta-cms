@@ -15,6 +15,7 @@ import { GetInterruptionCnsutResponse, GetInterruptionCnsutDetailResponse, GetAl
 import { GetInterruptionCnsutRequestDTO, CnsutIdRequestDTO, GetAllMainCateRequestDTO } from '@/types/advisorySystem/parameters';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 interface TableRecord {
     no: number;
@@ -378,7 +379,9 @@ const CompanyListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton handleCloseModal={handleCloseDetail} />
+                                        <ModalTitle title="자문관리 상세" />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => handleCloseDetail()}
@@ -386,7 +389,7 @@ const CompanyListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
                                             <div className="px-4 pt-4">
                                                 <div className="rounded border">

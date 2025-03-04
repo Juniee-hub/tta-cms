@@ -17,6 +17,7 @@ import { DataTable } from 'mantine-datatable';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { z } from 'zod';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
     title: '',
@@ -574,8 +575,15 @@ const PopupWindownManagerListTable = () => {
                                     leaveFrom="opacity-100 scale-100"
                                     leaveTo="opacity-0 scale-95"
                                 >
-                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                    <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 py-6 text-black dark:text-white-dark">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setModal2(false);
+                                                handleResetData();
+                                            }}
+                                        />
+                                        <ModalTitle title={isEditMode ? '팝업창 수정' : '팝업창 등록'} />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -610,6 +618,29 @@ const PopupWindownManagerListTable = () => {
                                             error={errors.url}
                                             required
                                         />
+                                        </div> */}
+                                        {/* {isEditMode ? <h1 className="mt-6 text-center text-2xl font-bold">팝업창 수정</h1> : <h1 className="mt-6 text-center text-2xl font-bold">팝업창 등록</h1>} */}
+                                        <div className="mb-4 mt-10 flex flex-col md:flex-row md:items-center">
+                                            <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">제목</label>
+                                            <input
+                                                type="text"
+                                                className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
+                                                placeholder="팝업창 이름 입력"
+                                                value={formData.title}
+                                                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                            />
+                                        </div>
+
+                                        <div className="mb-4 flex flex-col md:flex-row md:items-center">
+                                            <label className="mb-1 w-full text-center font-medium md:mb-0 md:w-32">링크 URL</label>
+                                            <input
+                                                type="text"
+                                                className="bg-white-100 border-white-300 form-input w-full rounded md:flex-1"
+                                                placeholder="팝업창 클릭시 이동할 URL 입력"
+                                                value={formData.url}
+                                                onChange={(e) => setFormData({ ...formData, url: e.target.value })}
+                                            />
+                                        </div>
 
                                         <div className="mb-4 items-start justify-between gap-4 sm:flex">
                                             <label className="min-w-[6.25rem] shrink-0 md:pt-2">팝업창 위치</label>
@@ -804,7 +835,14 @@ const PopupWindownManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                setPreviewModal(false);
+                                                handleResetData();
+                                            }}
+                                        />
+                                        <ModalTitle title="미리보기" />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -817,7 +855,7 @@ const PopupWindownManagerListTable = () => {
                                             </button>
                                         </div>
 
-                                        <h1 className="mb-10 mt-6 text-center text-2xl font-bold">팝업 미리보기</h1>
+                                        <h1 className="mb-10 mt-6 text-center text-2xl font-bold">팝업 미리보기</h1> */}
                                         <div className="flex flex-col gap-4">
                                             <div className="flex items-center justify-center rounded border p-2">{formData.title}</div>
                                             <div className="mb-10 flex flex-col rounded border p-4">

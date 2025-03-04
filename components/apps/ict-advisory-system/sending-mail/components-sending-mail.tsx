@@ -15,6 +15,7 @@ import { GetMembersResponse, Members, GetAllMainCateResponse } from '@/types/adv
 import { GetMembersRequestDTO, GetAllMainCateRequestDTO, GetMailTemplatesRequestDTO } from '@/types/advisorySystem/parameters';
 import { FormField } from '@/components/common/form/FormField';
 import { DatePickerFilter } from '@/components/common/search/datepicker-filter';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
     isCompany: '',
@@ -531,7 +532,9 @@ const SendingMailTable = () => {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                    <div className="flex justify-end">
+                                    <ModalCloseButton handleCloseModal={handleCloseSendMail} />
+                                    <ModalTitle title="메일발송예약" />
+                                    {/* <div className="flex justify-end">
                                         <button
                                             type="button"
                                             onClick={() => handleCloseSendMail()}
@@ -539,7 +542,7 @@ const SendingMailTable = () => {
                                         >
                                             <IconX />
                                         </button>
-                                    </div>
+                                    </div> */}
                                     <form className="px-4 pt-4">
                                         {/* Form Groups */}
                                         <FormField.Select

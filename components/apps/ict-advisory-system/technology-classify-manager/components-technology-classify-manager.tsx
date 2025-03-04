@@ -39,6 +39,7 @@ import { Korean } from 'flatpickr/dist/l10n/ko.js';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
+import { ModalCloseButton, ModalTitle } from '@/components/common/title/modal-title';
 
 const defaultFilters = {
     keyword: '',
@@ -678,7 +679,17 @@ const TechnologyClassifyManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                if (isEdit) {
+                                                    handleCloseDetail();
+                                                } else {
+                                                    handleCloseCreate();
+                                                }
+                                            }}
+                                        />
+                                        <ModalTitle title={isEdit ? '기술분류 수정' : '기술분류 등록'} />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -692,10 +703,10 @@ const TechnologyClassifyManagerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
                                             <div className="px-4 pt-4">
-                                                <h1 className="mb-4 text-center text-2xl font-bold">기술분류 관리</h1>
+                                                {/* <h1 className="mb-4 text-center text-2xl font-bold">기술분류 관리</h1> */}
                                                 <form>
                                                     <FormField.Input
                                                         label="자문장소"
@@ -998,7 +1009,9 @@ const TechnologyClassifyManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton handleCloseModal={handleCloseCodeCateManage} />
+                                        <ModalTitle title="기술분류 관리" />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => handleCloseCodeCateManage()}
@@ -1006,10 +1019,10 @@ const TechnologyClassifyManagerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
                                             <div className="px-4 pt-4">
-                                                <h1 className="mb-4 text-center text-2xl font-bold">기술분류 관리</h1>
+                                                {/* <h1 className="mb-4 text-center text-2xl font-bold">기술분류 관리</h1> */}
                                                 <FormField.Input label="기술분류명" id="place" value={selectedCode?.codeNameKr} maxLength={100} placeholder="게시기간 표출" disabled />
                                                 <FormField.Input
                                                     label="게시기간"
@@ -1130,7 +1143,9 @@ const TechnologyClassifyManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton handleCloseModal={handleCloseMainCateManage} />
+                                        <ModalTitle title="중분류 관리" />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => handleCloseMainCateManage()}
@@ -1138,7 +1153,7 @@ const TechnologyClassifyManagerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
                                             <div className="px-4 pt-4">
                                                 <FormField.Input label="대분류명" id="place" value={`${selectedCodeMainCate?.codeNameKr}`} maxLength={100} placeholder="대분류명" disabled />
@@ -1249,7 +1264,17 @@ const TechnologyClassifyManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton
+                                            handleCloseModal={() => {
+                                                if (isEdit) {
+                                                    handleCloseMainCateDetail();
+                                                } else {
+                                                    handleCloseCreateMainCate();
+                                                }
+                                            }}
+                                        />
+                                        <ModalTitle title={isEdit ? '대분류명 수정' : '대분류명 등록'} />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => handleCloseMainCateDetail()}
@@ -1257,7 +1282,7 @@ const TechnologyClassifyManagerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
                                             <div className="px-4 pt-4">
                                                 <FormField.Input
@@ -1362,7 +1387,9 @@ const TechnologyClassifyManagerListTable = () => {
                                     leaveTo="opacity-0 scale-95"
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
-                                        <div className="flex justify-end">
+                                        <ModalCloseButton handleCloseModal={() => setPopup1(false)} />
+                                        <ModalTitle title={isEdit ? '중분류명 수정' : '중분류명 등록'} />
+                                        {/* <div className="flex justify-end">
                                             <button
                                                 type="button"
                                                 onClick={() => setPopup1(false)}
@@ -1370,7 +1397,7 @@ const TechnologyClassifyManagerListTable = () => {
                                             >
                                                 <IconX />
                                             </button>
-                                        </div>
+                                        </div> */}
                                         <>
                                             <div className="px-4 pt-4">
                                                 <FormField.Input
