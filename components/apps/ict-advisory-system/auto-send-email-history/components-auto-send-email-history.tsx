@@ -18,6 +18,7 @@ import { FormField } from '@/components/common/form/FormField';
 import IconFile from '@/components/icon/icon-file';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 
 const defaultFilters = {
     title: '',
@@ -46,6 +47,56 @@ const AutoSendEmailHistoryListTable = () => {
     const [modal, setModal] = useState(false);
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'statusNm',
+            title: '상태',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'sender',
+            title: '발신자',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'receiver',
+            title: '수신자',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: '제목',
+            width: 200,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
+                    {row.title as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'sendDate',
+            title: '발송일자',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="text-center">
+                    {/* {`${row.sendDate?.split('T')[0]} ${row.sendDate?.split('T')[1].split('.')[0]}`} */}
+                    {`${row.sendDate?.split('T')[0]}`}
+                </div>
+            ),
+        },
+    ];
 
     const { postGetAutoSendingMails, postGetAutoSendingMail, postDeleteAutoMail } = useApiAdvisorySystem();
 
@@ -155,82 +206,7 @@ const AutoSendEmailHistoryListTable = () => {
 
                     <TextFilter label=" 이메일 주소" value={filters.email} onChange={(value) => setFilters({ ...filters, email: value })} placeholder="이메일 주소 입력" onKeyPress={handleKeyPress} />
                 </SearchFilter>
-
-                <div className="datatables">
-                    <DataTable
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={mailsList}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'statusNm',
-                                title: '상태',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'sender',
-                                title: '발신자',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'receiver',
-                                title: '수신자',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'title',
-                                title: '제목',
-                                width: 200,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
-                                        {row.title as ReactNode}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'sendDate',
-                                title: '발송일자',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="text-center">
-                                        {/* {`${row.sendDate?.split('T')[0]} ${row.sendDate?.split('T')[1].split('.')[0]}`} */}
-                                        {`${row.sendDate?.split('T')[0]}`}
-                                    </div>
-                                ),
-                            },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                </div>
+                <DataTableWrapper columns={columns} data={mailsList} totalRecords={totalRecords} pageSize={pageSize} page={page} />
 
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog as="div" open={modal} onClose={() => setModal(false)}>

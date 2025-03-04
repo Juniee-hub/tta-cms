@@ -26,6 +26,7 @@ import {
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 
 const respTypeList = {
     0: { respTypeNm: '드랍다운', respType: 0 },
@@ -105,6 +106,163 @@ const ServeyManagerListTable = () => {
 
     const [surveySearchCopy, setSurveySearchCopy] = useState<string>('');
     const [surveySearchTypeCopy, setSurveySearchTypeCopy] = useState<string | null>(cols[0].accessor);
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>설문제목</div>,
+            width: 200,
+            textAlign: 'left',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyDetail(row)}>
+                    {row.title as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'postingStartDate',
+            title: '시작일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{row.postingStartDate.split('T')[0]}</div>,
+        },
+        {
+            accessor: 'postingEndDate',
+            title: '종료일',
+            width: 75,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{row.postingEndDate.split('T')[0]}</div>,
+        },
+        {
+            accessor: 'activeFlag',
+            title: '상태',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: '관리(항목)',
+            title: '선택',
+            width: 50,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyManage(row)}>
+                    {'관리' as ReactNode}
+                </div>
+            ),
+        },
+    ];
+
+    const columns2 = [
+        {
+            accessor: 'displayOrder',
+            title: '번호',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'itemQuestion',
+            title: '설문항목',
+            sortable: false,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyItemDetail(row)}>
+                    {row.itemQuestion as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'respTypeNm',
+            title: '형식',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'optionCount',
+            title: '보기개수',
+            sortable: false,
+            textAlign: 'center',
+        },
+
+        {
+            accessor: 'duplicateRespFlag',
+            title: '중복설정',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'activeFlag',
+            title: '표출여부',
+            sortable: false,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'orderNumber',
+            title: '순번지정',
+            sortable: false,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
+                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleSurveyItemOrderDown(row)}>
+                        {'↓' as ReactNode}
+                    </div>
+                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleSurveyItemOrderUp(row)}>
+                        {'↑' as ReactNode}
+                    </div>
+                </div>
+            ),
+        },
+    ];
+
+    const columns3 = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            sortable: false,
+        },
+        {
+            accessor: 'title',
+            title: '설문제목',
+            sortable: false,
+        },
+        {
+            accessor: 'postingStartDate',
+            title: '시작일',
+            sortable: false,
+            render: (row) => <div className="text-center">{new Date(row.postingStartDate).toISOString().split('T')[0]}</div>,
+        },
+        {
+            accessor: 'postingEndDate',
+            title: '종료일',
+            sortable: false,
+            render: (row) => <div className="text-center">{new Date(row.postingEndDate).toISOString().split('T')[0]}</div>,
+        },
+        {
+            accessor: 'select',
+            title: 'Copy 적용',
+            sortable: false,
+            render: (row) => (
+                <div className="text-center">
+                    <input
+                        type="radio"
+                        className="h-4 w-4"
+                        checked={createSurveyRequest?.copiedSurveyId === row.surveyId}
+                        onChange={() =>
+                            setCreateSurveyRequest({
+                                ...createSurveyRequest,
+                                copiedSurveyId: createSurveyRequest?.copiedSurveyId === row.surveyId ? 0 : row.surveyId,
+                            })
+                        }
+                    />
+                </div>
+            ),
+        },
+    ];
 
     const fetchSurveysData = async () => {
         let reqDTO: GetSurveysRequestDTO = {
@@ -412,79 +570,11 @@ const ServeyManagerListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-
-                <div className="datatables">
-                    <DataTable
-                        className="table-hover whitespace-nowrap"
-                        records={surveysList}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'title',
-                                title: <div style={{ textAlign: 'center' }}>설문제목</div>,
-                                width: 200,
-                                textAlign: 'left',
-                                render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyDetail(row)}>
-                                        {row.title as ReactNode}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'postingStartDate',
-                                title: '시작일',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => <div className="text-center">{row.postingStartDate.split('T')[0]}</div>,
-                            },
-                            {
-                                accessor: 'postingEndDate',
-                                title: '종료일',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => <div className="text-center">{row.postingEndDate.split('T')[0]}</div>,
-                            },
-                            {
-                                accessor: 'activeFlag',
-                                title: '상태',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: '관리(항목)',
-                                title: '선택',
-                                width: 50,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyManage(row)}>
-                                        {'관리' as ReactNode}
-                                    </div>
-                                ),
-                            },
-                        ]}
-                        highlightOnHover
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        onRecordsPerPageChange={setPageSize}
-                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                        sortStatus={sortStatus}
-                        onSortStatusChange={setSortStatus}
-                        minHeight={200}
-                        withTableBorder={true}
-                    />
-                    <div className="mb-4 flex items-center justify-end gap-2">
-                        <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={(row) => handleClickCreateSurvey()}>
-                            등록
-                        </button>
-                    </div>
+                <DataTableWrapper columns={columns} data={surveysList} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+                <div className="mb-4 flex items-center justify-end gap-2">
+                    <button type="button" className="btn btn-primary text-nowrap  text-white" onClick={(row) => handleClickCreateSurvey()}>
+                        등록
+                    </button>
                 </div>
                 <Transition appear show={modal1} as={Fragment}>
                     <Dialog as="div" open={modal1} onClose={() => setModal1(false)}>
@@ -531,84 +621,8 @@ const ServeyManagerListTable = () => {
                                                     placeholder="게시기간 표출"
                                                     readOnly
                                                 />
-                                                <div className="datatables">
-                                                    <DataTable
-                                                        className="table-hover whitespace-nowrap"
-                                                        records={surveyItemsList}
-                                                        noRecordsText="등록된 데이터가 없습니다."
-                                                        columns={[
-                                                            {
-                                                                accessor: 'displayOrder',
-                                                                title: '번호',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'itemQuestion',
-                                                                title: '설문항목',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                                render: (row) => (
-                                                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickSurveyItemDetail(row)}>
-                                                                        {row.itemQuestion as ReactNode}
-                                                                    </div>
-                                                                ),
-                                                            },
-                                                            {
-                                                                accessor: 'respTypeNm',
-                                                                title: '형식',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'optionCount',
-                                                                title: '보기개수',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                            },
+                                                <DataTableWrapper columns={columns2} data={surveyItemsList} totalRecords={totalRecords} pageSize={pageSize} page={page} />
 
-                                                            {
-                                                                accessor: 'duplicateRespFlag',
-                                                                title: '중복설정',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'activeFlag',
-                                                                title: '표출여부',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                            },
-                                                            {
-                                                                accessor: 'orderNumber',
-                                                                title: '순번지정',
-                                                                sortable: false,
-                                                                textAlign: 'center',
-                                                                render: (row) => (
-                                                                    <div className="flex w-full items-center justify-center gap-2 ltr:ml-auto rtl:mr-auto">
-                                                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleSurveyItemOrderDown(row)}>
-                                                                            {'↓' as ReactNode}
-                                                                        </div>
-                                                                        <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleSurveyItemOrderUp(row)}>
-                                                                            {'↑' as ReactNode}
-                                                                        </div>
-                                                                    </div>
-                                                                ),
-                                                            },
-                                                        ]}
-                                                        highlightOnHover
-                                                        totalRecords={totalRecordsItem}
-                                                        recordsPerPage={pageSizeItem}
-                                                        page={pageItem}
-                                                        onPageChange={(p) => setPageItem(p)}
-                                                        onRecordsPerPageChange={setPageSizeItem}
-                                                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                        sortStatus={sortStatus}
-                                                        onSortStatusChange={setSortStatus}
-                                                        minHeight={200}
-                                                        withTableBorder={true}
-                                                    />
-                                                </div>
                                                 <div className="mt-6 flex items-center justify-end gap-2">
                                                     <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={() => handleClickCreateSurveyItem()}>
                                                         등록
@@ -1299,66 +1313,14 @@ const ServeyManagerListTable = () => {
                                                                         검색
                                                                     </button>
                                                                 </div>
-                                                                <div className="datatables w-full">
-                                                                    <DataTable
-                                                                        className="table-hover whitespace-nowrap"
-                                                                        records={surveysListCopy}
-                                                                        noRecordsText="등록된 데이터가 없습니다."
-                                                                        columns={[
-                                                                            {
-                                                                                accessor: 'rowNum',
-                                                                                title: '번호',
-                                                                                sortable: false,
-                                                                            },
-                                                                            {
-                                                                                accessor: 'title',
-                                                                                title: '설문제목',
-                                                                                sortable: false,
-                                                                            },
-                                                                            {
-                                                                                accessor: 'postingStartDate',
-                                                                                title: '시작일',
-                                                                                sortable: false,
-                                                                                render: (row) => <div className="text-center">{new Date(row.postingStartDate).toISOString().split('T')[0]}</div>,
-                                                                            },
-                                                                            {
-                                                                                accessor: 'postingEndDate',
-                                                                                title: '종료일',
-                                                                                sortable: false,
-                                                                                render: (row) => <div className="text-center">{new Date(row.postingEndDate).toISOString().split('T')[0]}</div>,
-                                                                            },
-                                                                            {
-                                                                                accessor: 'select',
-                                                                                title: 'Copy 적용',
-                                                                                sortable: false,
-                                                                                render: (row) => (
-                                                                                    <div className="text-center">
-                                                                                        <input
-                                                                                            type="radio"
-                                                                                            className="h-4 w-4"
-                                                                                            checked={createSurveyRequest?.copiedSurveyId === row.surveyId}
-                                                                                            onChange={() =>
-                                                                                                setCreateSurveyRequest({
-                                                                                                    ...createSurveyRequest,
-                                                                                                    copiedSurveyId: createSurveyRequest?.copiedSurveyId === row.surveyId ? 0 : row.surveyId,
-                                                                                                })
-                                                                                            }
-                                                                                        />
-                                                                                    </div>
-                                                                                ),
-                                                                            },
-                                                                        ]}
-                                                                        highlightOnHover
-                                                                        totalRecords={totalRecordsCopy}
-                                                                        recordsPerPage={pageSizeCopy}
-                                                                        page={pageCopy}
-                                                                        onPageChange={(p) => setPageCopy(p)}
-                                                                        onRecordsPerPageChange={setPageSizeCopy}
-                                                                        recordsPerPageOptions={[10, 20, 30, 50, 100]}
-                                                                        sortStatus={sortStatus}
-                                                                        onSortStatusChange={setSortStatus}
-                                                                        minHeight={200}
-                                                                        withTableBorder={true}
+                                                                <div className="w-full">
+                                                                    <DataTableWrapper
+                                                                        className="w-full"
+                                                                        columns={columns3}
+                                                                        data={surveysListCopy}
+                                                                        totalRecords={totalRecords}
+                                                                        pageSize={pageSize}
+                                                                        page={page}
                                                                     />
                                                                 </div>
                                                             </div>

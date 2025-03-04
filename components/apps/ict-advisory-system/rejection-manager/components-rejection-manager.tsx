@@ -16,6 +16,7 @@ import { GetUnsubscribeMembersRequestDTO, UpdateUnsubscribeRequestDTO } from '@/
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
 import { FormField } from '@/components/common/form/FormField';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 
 const defaultFilters = {
     name: '',
@@ -42,6 +43,67 @@ const RejectionManagerListTable = () => {
 
     const [showFilters, setShowFilters] = useState(false);
     const [filters, setFilters] = useState(defaultFilters);
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'name',
+            title: '성명',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'memberId',
+            title: '아이디',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'memberType',
+            title: '회원구분',
+            width: 75,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'email',
+            title: '이메일',
+            width: 125,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'unsubscribeDate',
+            title: '수신거부일',
+            width: 75,
+            textAlign: 'center',
+        },
+        // {
+        //     accessor: 'select',
+        //     title: '선택',
+        //     width: 50,
+        //     textAlign: 'center',
+        //     render: (row) => (
+        //         <div className="flex items-center justify-center">
+        //             <input
+        //                 type="checkbox"
+        //                 className="h-4 w-4 cursor-pointer"
+        //                 checked={checkedMembers.some(member => member === row.memberId)}
+        //                 onChange={() => {
+        //                     if (checkedMembers.some(member => member === row.memberId)) {
+        //                         setCheckedMembers(checkedMembers.filter(member => member !== row.memberId));
+        //                     } else {
+        //                         setCheckedMembers([...checkedMembers, row.memberId]);
+        //                     }
+        //                 }}
+        //             />
+        //         </div>
+        //     ),
+        // },
+    ];
 
     const { postGetUnsubscribeMembers, postDownloadUnsubscribeMembersExcel, postUpdateUnsubscribe, postUpdateSubscribe } = useApiAdvisorySystem();
 
@@ -196,99 +258,15 @@ const RejectionManagerListTable = () => {
                         엑셀 다운로드
                     </button>
                 </div>
-                <div className="datatables">
-                    <DataTable
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={membersList}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'name',
-                                title: '성명',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'memberId',
-                                title: '아이디',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'memberType',
-                                title: '회원구분',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'email',
-                                title: '이메일',
-                                width: 125,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'unsubscribeDate',
-                                title: '수신거부일',
-                                width: 75,
-                                textAlign: 'center',
-                            },
-                            // {
-                            //     accessor: 'select',
-                            //     title: '선택',
-                            //     width: 50,
-                            //     textAlign: 'center',
-                            //     render: (row) => (
-                            //         <div className="flex items-center justify-center">
-                            //             <input
-                            //                 type="checkbox"
-                            //                 className="h-4 w-4 cursor-pointer"
-                            //                 checked={checkedMembers.some(member => member === row.memberId)}
-                            //                 onChange={() => {
-                            //                     if (checkedMembers.some(member => member === row.memberId)) {
-                            //                         setCheckedMembers(checkedMembers.filter(member => member !== row.memberId));
-                            //                     } else {
-                            //                         setCheckedMembers([...checkedMembers, row.memberId]);
-                            //                     }
-                            //                 }}
-                            //             />
-                            //         </div>
-                            //     ),
-                            // },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                    <div className="mb-4 flex items-center justify-end gap-2">
-                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateUnsubscribe}>
-                            등록
-                        </button>
-                        <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateSubscribe}>
-                            해제
-                        </button>
-                    </div>
+                <DataTableWrapper columns={columns} data={membersList} totalRecords={totalRecords} pageSize={pageSize} page={page} />
+
+                <div className="mb-4 flex items-center justify-end gap-2">
+                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateUnsubscribe}>
+                        등록
+                    </button>
+                    <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={handleUpdateSubscribe}>
+                        해제
+                    </button>
                 </div>
             </>
         </div>

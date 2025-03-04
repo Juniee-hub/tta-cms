@@ -15,6 +15,7 @@ import { GetInterruptionCnsutResponse, GetInterruptionCnsutDetailResponse, GetAl
 import { GetInterruptionCnsutRequestDTO, CnsutIdRequestDTO, GetAllMainCateRequestDTO } from '@/types/advisorySystem/parameters';
 import SearchFilter from '@/components/common/search/search-form';
 import { TextFilter } from '@/components/common/search/text-filter';
+import DataTableWrapper from '@/components/common/datatable/data-table';
 
 interface TableRecord {
     no: number;
@@ -96,6 +97,80 @@ const CompanyListTable = () => {
     const [cnsutSearch, setCnsutSearch] = useState<string>('');
     const [cnsutSearchType, setCnsutSearchType] = useState<string | null>(cols[0].accessor);
     const [cnsutYear, setCnsutYear] = useState<string>('');
+
+    const columns = [
+        {
+            accessor: 'rowNum',
+            title: '번호',
+            width: 50,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'compName',
+            title: '업체명',
+            width: 150,
+            textAlign: 'center',
+            render: (row) => (
+                <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
+                    {row.compName as ReactNode}
+                </div>
+            ),
+        },
+        {
+            accessor: 'title',
+            title: <div style={{ textAlign: 'center' }}>자문주제</div>,
+            width: 200,
+            textAlign: 'left',
+        },
+        {
+            accessor: 'createdDate',
+            title: '신청일',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{new Date(row.createdDate).toISOString().split('T')[0]}</div>,
+        },
+        {
+            accessor: 'beforeProgressStatusNm',
+            title: '중단 전 진행상태',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'expertNm',
+            title: '전문가',
+            width: 100,
+            textAlign: 'center',
+        },
+        {
+            accessor: 'cateNm',
+            title: '구분',
+            width: 100,
+            textAlign: 'center',
+            render: (row) => <div className="text-center">{row.cnsutCateList.length > 0 ? row.cnsutCateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
+        },
+        // {
+        //     accessor: 'activate',
+        //     title: '선택',
+        //     width: 50,
+        //     textAlign: 'center',
+        //     render: (row) => (
+        //         <div className="flex items-center justify-center">
+        //             <input
+        //                 type="checkbox"
+        //                 className="h-4 w-4 cursor-pointer"
+        //                 checked={checkedCnsut.includes(row.cnsutId)}
+        //                 onChange={() => {
+        //                     if (checkedCnsut.includes(row.cnsutId)) {
+        //                         setCheckedCnsut(checkedCnsut.filter(cnsutId => cnsutId !== row.cnsutId));
+        //                     } else {
+        //                         setCheckedCnsut([...checkedCnsut, row.cnsutId]);
+        //                     }
+        //                 }}
+        //             />
+        //         </div>
+        //     ),
+        // },
+    ];
 
     const fetchInterruptionCnsutData = async () => {
         let reqDTO: GetInterruptionCnsutRequestDTO = {
@@ -252,106 +327,7 @@ const CompanyListTable = () => {
                         다운로드
                     </button>
                 </div>
-                <div className="datatables">
-                    <DataTable<InterruptionCnsuts>
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={recordsData}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '번호',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'compName',
-                                title: '업체명',
-                                width: 150,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="cursor-pointer text-blue-600 hover:text-blue-800" onClick={() => handleClickDetail(row)}>
-                                        {row.compName as ReactNode}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'title',
-                                title: <div style={{ textAlign: 'center' }}>자문주제</div>,
-                                width: 200,
-                                textAlign: 'left',
-                            },
-                            {
-                                accessor: 'createdDate',
-                                title: '신청일',
-                                width: 100,
-                                textAlign: 'center',
-                                render: (row) => <div className="text-center">{new Date(row.createdDate).toISOString().split('T')[0]}</div>,
-                            },
-                            {
-                                accessor: 'beforeProgressStatusNm',
-                                title: '중단 전 진행상태',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'expertNm',
-                                title: '전문가',
-                                width: 100,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'cateNm',
-                                title: '구분',
-                                width: 100,
-                                textAlign: 'center',
-                                render: (row) => <div className="text-center">{row.cnsutCateList.length > 0 ? row.cnsutCateList.map((cate) => cate.cateNm).join(', ') : ''}</div>,
-                            },
-                            // {
-                            //     accessor: 'activate',
-                            //     title: '선택',
-                            //     width: 50,
-                            //     textAlign: 'center',
-                            //     render: (row) => (
-                            //         <div className="flex items-center justify-center">
-                            //             <input
-                            //                 type="checkbox"
-                            //                 className="h-4 w-4 cursor-pointer"
-                            //                 checked={checkedCnsut.includes(row.cnsutId)}
-                            //                 onChange={() => {
-                            //                     if (checkedCnsut.includes(row.cnsutId)) {
-                            //                         setCheckedCnsut(checkedCnsut.filter(cnsutId => cnsutId !== row.cnsutId));
-                            //                     } else {
-                            //                         setCheckedCnsut([...checkedCnsut, row.cnsutId]);
-                            //                     }
-                            //                 }}
-                            //             />
-                            //         </div>
-                            //     ),
-                            // },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={setPage}
-                        minHeight={250}
-                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                </div>
+                <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} />
 
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog as="div" open={modal} onClose={() => handleCloseDetail()}>
