@@ -1,7 +1,7 @@
 import ColorPicker from '@/components/colorPicker';
 import { useApiPortals } from '@/services/icts';
 import { IRootState } from '@/store';
-import { CreateModelDataSchema } from '@/types/apps/ict-strategy/standard-structure/components-tab2-schema';
+import { CreateModelDataSchema, CmsUpdateModelColorSchema } from '@/types/apps/ict-strategy/standard-structure/components-tab2-schema';
 import { CodeIdResponse, DataModelsResponse, GetViewModelsResponse, IctPlanDetailResponse, IctPlanVersionsResponse, KeywordLinkItem } from '@/types/icts/types';
 import { CreateModelRequest, DeleteKeywordLinkRequest, DeleteModelRequest, RequestCodeId, UpdateActiveFlagRequest, UpdateColorRequest } from '@/types/parameters';
 import { Button } from '@headlessui/react';
@@ -133,6 +133,7 @@ const ComponentsTab2 = () => {
     const [techDivCode, setTechDivCode] = useState<CodeIdResponse>([]);
     const [techDivName, setTechDivName] = useState<string>('');
     const [errors, setErrors] = useState<Record<string, string>>({});
+    const [errorColor, setErrorColor] = useState<Record<string, string>>({});
     const [isLoading, setIsLoading] = useState(false);
     // rowNum을 추적하기 위한 state 추가
     const [lastRowNum, setLastRowNum] = useState(0);
@@ -247,6 +248,21 @@ const ComponentsTab2 = () => {
         if (!files.csvfile) errors.csvfile = "csv 파일이 없습니다.";
         if (!files.iconfile) errors.iconfile = "아이콘 이미지 파일이 없습니다.";
         setErrors(errors);
+        return Object.keys(errors).length === 0;
+    };
+
+    const validateFormColor = (schema, data) => {
+        const errors: any = {};
+        try {
+            schema.parse(data);
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                err.errors.forEach(e => {
+                    errors[e.path[0]] = e.message;
+                });
+            }
+        }
+        setErrorColor(errors);
         return Object.keys(errors).length === 0;
     };
 
@@ -452,14 +468,19 @@ const ComponentsTab2 = () => {
         const modelId = data[rowIndex].modelId;
         const color = value;
 
+        
         const request: UpdateColorRequest = {
             modelId: modelId,
             color: color,
         };
-
+        
         if (columnId === 'color' && modelId !== 0) {
             try {
+                const isValid = validateFormColor(CmsUpdateModelColorSchema, { modelId, color });
+                if (!isValid) return;
+
                 await updateColor(request);
+                setErrorColor({});
 
             } catch (error) {
                 console.error('Failed to update color:', error);
@@ -806,6 +827,7 @@ const ComponentsTab2 = () => {
                             value={finalColor}
                             onChange={(newColor) => handleCellChange(row.index, 'color', newColor)}
                             showButton={true}
+                            errors={errorColor}
                         />
                     );
                 },

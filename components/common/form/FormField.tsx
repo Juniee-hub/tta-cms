@@ -127,7 +127,7 @@ const RequiredMark = () => <span className="ml-1 text-red-500">*</span>;
 
 const ErrorMessage = ({ message }: { message?: string }) =>
     message ? (
-        <span className="mt-1 inline-flex gap-1 text-sm text-red-500">
+        <span className="mt-1 inline-flex gap-1 text-sm text-red-500 items-center">
             <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
                     d="M1.33337 7.99984C1.33337 11.6817 4.31814 14.6665 8.00004 14.6665C11.6819 14.6665 14.6667 11.6817 14.6667 7.99984C14.6667 4.31794 11.6819 1.33317 8.00004 1.33317C4.31814 1.33317 1.33337 4.31794 1.33337 7.99984Z"
