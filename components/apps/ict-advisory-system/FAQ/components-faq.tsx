@@ -19,6 +19,7 @@ import SearchFilter from '@/components/common/search/search-form';
 import { SearchConditionFilter } from '@/components/common/search/searchtype-filter';
 import { FormField } from '@/components/common/form/FormField';
 import { DatePickerFilter } from '@/components/common/search/datepicker-filter';
+import RegisterButton from '@/components/common/datatable/register-button';
 
 const cols = [{ accessor: 'title', title: '제목' }];
 
@@ -216,82 +217,15 @@ const FAQListTable = () => {
                         onKeyPress={handleKeyPress}
                     />
                 </SearchFilter>
-                <div className="datatables">
-                    <DataTable<FAQs>
-                        className="table-hover whitespace-nowrap"
-                        withTableBorder={true}
-                        withColumnBorders
-                        striped
-                        highlightOnHover
-                        records={recordsData}
-                        noRecordsText="등록된 데이터가 없습니다."
-                        columns={[
-                            {
-                                accessor: 'rowNum',
-                                title: '순번',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            {
-                                accessor: 'title',
-                                title: '제목',
-                                width: 200,
-                                textAlign: 'center',
-                                render: (row) => (
-                                    <div className="cursor-pointer text-left text-blue-600 hover:text-blue-800" onClick={() => handleRowClick(row)}>
-                                        {row.title as ReactNode}
-                                    </div>
-                                ),
-                            },
-                            {
-                                accessor: 'createdDate',
-                                title: '작성일',
-                                width: 75,
-                                textAlign: 'center',
-                                render: (row) => row.createdDate?.split('T')[0].split(' ')[0],
-                            },
-                            {
-                                accessor: 'viewCount',
-                                title: '조회수',
-                                width: 50,
-                                textAlign: 'center',
-                            },
-                            // {
-                            //     accessor: 'attachment',
-                            //     title: '첨부파일',
-                            //     width: 75,
-                            //     textAlign: 'center',
-                            //     render: (row) => {
-                            //         return row.files && row.files.length > 0 ? (
-                            //             <IconPdf className="!mx-auto" />
-                            //         ) : null;
-                            //     },
-                            // },
-                        ]}
-                        totalRecords={totalRecords}
-                        recordsPerPage={pageSize}
-                        page={page}
-                        onPageChange={(p) => setPage(p)}
-                        minHeight={250}
-                        paginationText={({ from, to, totalRecords }) => `총 ${totalRecords}건 ${from}에서 ${to}까지 표시`}
-                        paginationWithEdges
-                        paginationActiveBackgroundColor="blue"
-                        getPaginationControlProps={(control) => ({
-                            onClick: () => {
-                                if (control === 'first') setPage(1);
-                                else if (control === 'last') setPage(Math.ceil(totalRecords / pageSize));
-                                else if (control === 'previous') setPage(page - 1);
-                                else if (control === 'next') setPage(page + 1);
-                            },
-                        })}
-                    />
-                    <div className="mb-4 flex items-center justify-end gap-2">
-                        <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleRegisterClick}>
-                            등록
-                        </button>
-                    </div>
+
+                <div className="mb-4 flex items-center justify-end gap-2">
+                    {/* <button type="button" className="btn btn-primary text-nowrap text-white" onClick={handleRegisterClick}>
+                        등록
+                    </button> */}
+                    <RegisterButton onClick={handleRegisterClick} />
                 </div>
 
+                <DataTableWrapper columns={columns} data={recordsData} totalRecords={totalRecords} pageSize={pageSize} page={page} onPageChange={(newPage) => setPage(newPage)} />
                 <Transition appear show={modal} as={Fragment}>
                     <Dialog as="div" open={modal} onClose={() => setModal(false)}>
                         <Transition.Child
@@ -369,16 +303,18 @@ const FAQListTable = () => {
                                                         첨부파일 업로드
                                                     </button>
                                                 </div> */}
-                                                    <div className="mt-6 flex items-center justify-center gap-2">
-                                                        <button type="button" className="btn btn-primary text-nowrap" onClick={isEditMode ? handleUpdateFAQs : handleCreateFAQs}>
-                                                            {isEditMode ? `수정` : '등록'}
-                                                        </button>
-                                                        <button type="button" className="btn btn-danger text-nowrap text-white" onClick={handleDeleteFAQs}>
-                                                            삭제
-                                                        </button>
-                                                        <button type="button" className="btn btn-outline-dark text-nowrap" onClick={() => setModal(false)}>
-                                                            목록
-                                                        </button>
+
+                                                        <div className="mt-6 flex items-center justify-end gap-2">
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-primary" onClick={isEditMode ? handleUpdateFAQs : handleCreateFAQs}>
+                                                                {isEditMode ? `수정` : '등록'}
+                                                            </button>
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={handleDeleteFAQs}>
+                                                                삭제
+                                                            </button>
+                                                            <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => setModal(false)}>
+                                                                목록
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                 </form>
                                             </>

@@ -179,12 +179,12 @@ const MainBannerListTable = () => {
             toast({
                 title: 'Create Success',
             });
+
+            setIsCreateModalOpen(false);
+            handleCloseModal();
         } catch (error) {
             console.error('Error creating banner:', error);
-            setModal(false);
         }
-        setIsCreateModalOpen(false);
-        handleCloseModal();
     };
 
     const processContents = () => {
@@ -401,6 +401,7 @@ const MainBannerListTable = () => {
         setImagePreview('');
         setDeleteIds([]);
         setValue('file', ''); // 파일 필드 초기화
+        reset();
     };
 
     const columns = [
@@ -661,7 +662,7 @@ const MainBannerListTable = () => {
 
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <ListFormButton type="button" onClick={handleCloseModal} />
-                                                {editmode ? <UpdateFormButton type="submit" onClick={handleEditBanner}/> : <CreateFormButton type="submit" onClick={handleCreate}/>}
+                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                             </div>
                                         </form>
                                     </div>
@@ -673,10 +674,10 @@ const MainBannerListTable = () => {
             </Transition>
 
             {/* 등록 확인 모달 */}
-            {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" /> */}
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreate} type="create" />
 
             {/* 수정 확인 모달 */}
-            {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditBanner} type="update" /> */}
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditBanner} type="update" />
 
             {/* 삭제 확인 모달 */}
             <CheckModal

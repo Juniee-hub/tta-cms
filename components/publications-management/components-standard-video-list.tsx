@@ -478,7 +478,7 @@ const ComponentsStandardVideoList = () => {
 
                                             <div className="mt-4 flex justify-end gap-2">
                                                 <ListFormButton type="button" onClick={() => setModalOpen(false)} text={editmode ? '목록' : '취소'} />
-                                                {editmode ? <UpdateFormButton type="submit" onClick={() => updateVideo(formData?.videoId || 0)} /> : <CreateFormButton type="submit" onClick={createVideo} />}
+                                                {editmode ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                             </div>
                                         </form>
                                     </div>
@@ -489,8 +489,8 @@ const ComponentsStandardVideoList = () => {
                 </Dialog>
             </Transition>
 
-            {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={createVideo} type="create" /> */}
-            {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => updateVideo(formData?.videoId || 0)} type="update" /> */}
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={createVideo} type="create" />
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={() => updateVideo(formData?.videoId || 0)} type="update" />
             <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={deleteVideo} type="delete" />
         </div>
     );

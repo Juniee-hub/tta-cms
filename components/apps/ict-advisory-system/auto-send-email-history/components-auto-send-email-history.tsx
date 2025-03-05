@@ -340,7 +340,7 @@ const AutoSendEmailHistoryListTable = () => {
                                                             </div>
                                                         </div>
 
-                                                        <div className="mt-6 flex items-center justify-center gap-2">
+                                                        <div className="mt-6 flex items-center justify-end gap-2">
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-delete" onClick={() => handleDeleteMail()}>
                                                                 삭제
                                                             </button>

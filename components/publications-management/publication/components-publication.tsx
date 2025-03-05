@@ -174,7 +174,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
     };
 
     const handleCreatePublication = async () => {
-        // setEditmode(false);
+        setEditmode(false);
 
         const requestData: PublicationRequestDTO = {
             mainSection: defaultParams.mainSection,
@@ -198,10 +198,11 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             console.error('Error creating banner:', error);
         }
         handleCloseModal();
+        setIsCreateModalOpen(false);
     };
 
     const handleUpdatePublication = async () => {
-        // setEditmode(false);
+        setEditmode(false);
 
         const requestData: PublicationUpdateRequestDTO = {
             publicationId: params.publicationId,
@@ -225,6 +226,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             console.error('Error updating publication:', error);
         }
         handleCloseModal();
+        setIsUpdateModalOpen(false);
     };
 
     const handleDeletePublication = async () => {
@@ -465,7 +467,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                     <ModalTitle title={editmode ? `${titleModal} 상세` : `${titleModal} 등록`}/>
                                     
                                     <div className="">
-                                        <form>
+                                        <div>
                                             {category_list.length > 0 && (
                                                 <FormField.Select 
                                                     label="구분"
@@ -534,7 +536,7 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 value={params.summary || ''}
                                                 onChange={(e) => setParams((prev) => ({ ...prev, summary: e.target.value }))}
                                                 error={errors.summary}
-                                                required={true}
+                                                required={false}
                                                 rows={3}
                                                 placeholder="요약(키워드)를 입력해주세요"
                                                 maxLength={1300}
@@ -545,15 +547,15 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
                                                 {editmode ? (
                                                     <div className="flex items-center gap-2">
                                                         {/* <DeleteFormButton onClick={handleDeleteConfirm} /> */}
-                                                        <UpdateFormButton onClick={handleUpdatePublication} />
+                                                        <UpdateFormButton onClick={openEditValidModel} />
                                                     </div>
                                                 ) : (
                                                     <div className="flex items-center gap-2">
-                                                        <CreateFormButton onClick={handleCreatePublication} />
+                                                        <CreateFormButton onClick={openCreateValidModel} />
                                                     </div>
                                                 )}
                                             </div>
-                                        </form>
+                                        </div>
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
@@ -563,10 +565,10 @@ const ComponentsPublication = ({ defaultParams, defaultFilters, fixedFilters, ca
             </Transition>
 
             {/* 등록 확인 모달 */}
-            {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreatePublication} type="create" /> */}
+            <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreatePublication} type="create" />
 
             {/* 수정 확인 모달 */}
-            {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdatePublication} type="update" /> */}
+            <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdatePublication} type="update" />
 
             {/* 삭제 확인 모달 */}
             <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeletePublication} type="delete" />

@@ -419,7 +419,7 @@ const MajorEventListTable = () => {
                                             </div>
                                             <div className={`mt-8 flex items-center justify-end gap-2`}>
                                                 <ListFormButton text="목록" onClick={() => setSiteDisplayFlagModal(false)} />
-                                                <UpdateFormButton text="수정" onClick={handleUpdateFlag} />
+                                                <UpdateFormButton type="button" text="수정" onClick={() => setIsUpdateSiteModalOpen(true)} />
                                             </div>
                                         </div>
                                     )}
@@ -510,9 +510,9 @@ const MajorEventListTable = () => {
                                     <ModalTitle title={`주요행사 상세`}/>
 
                                     <div className="">
-                                        <FormField.Input label="행사명" id="title" value={formDataSchedule.title} required maxLength={100} />
+                                        <FormField.Input label="행사명" id="title" value={formDataSchedule.title} maxLength={100} readOnly/>
 
-                                        <FormField.Input label="구분" id="relatedOrg" value={formDataSchedule.siteNameEng} readOnly required maxLength={100} />
+                                        <FormField.Input label="구분" id="relatedOrg" value={formDataSchedule.siteNameEng} readOnly maxLength={100} />
 
                                         <FormField.Radio
                                             label="표출여부"
@@ -536,11 +536,10 @@ const MajorEventListTable = () => {
                                             endDate={formDataSchedule.endDate}
                                             onStartDateChange={(value) => handleDateChange(value, 'startDate')}
                                             onEndDateChange={(value) => handleDateChange(value, 'endDate')}
-                                            // readOnly={true}
-                                            required
+                                            readOnly={true}
                                         />
 
-                                        <FormField.TextArea label="행사내용" id="title" value={formDataSchedule.summary} required maxLength={100} />
+                                        <FormField.TextArea label="행사내용" id="title" value={formDataSchedule.summary} readOnly maxLength={100} />
                                         
                                     </div>
                                     <div className={`mt-8 flex items-center justify-end gap-2`}>
@@ -551,7 +550,7 @@ const MajorEventListTable = () => {
                                                 setSiteListModal(true);
                                             }}
                                         />
-                                        <UpdateFormButton text="수정" onClick={updateStdSchedule} />
+                                        <UpdateFormButton type="button" text="수정" onClick={() => setIsUpdateScheduleModalOpen(true)} />
                                     </div>
                                 </Dialog.Panel>
                             </Transition.Child>
@@ -561,10 +560,10 @@ const MajorEventListTable = () => {
             </Transition>
 
             {/* 수정 확인 모달 (사이트 출력 여부) */}
-            {/* <CheckModal isOpen={isUpdateSiteModalOpen} onClose={() => setIsUpdateSiteModalOpen(false)} onConfirm={handleUpdateFlag} type="update" /> */}
+            <CheckModal isOpen={isUpdateSiteModalOpen} onClose={() => setIsUpdateSiteModalOpen(false)} onConfirm={handleUpdateFlag} type="update" />
 
             {/* 수정 확인 모달 (사이트 내 행사 출력 여부) */}
-            {/* <CheckModal isOpen={isUpdateScheduleModalOpen} onClose={() => setIsUpdateScheduleModalOpen(false)} onConfirm={updateStdSchedule} type="update" /> */}
+            <CheckModal isOpen={isUpdateScheduleModalOpen} onClose={() => setIsUpdateScheduleModalOpen(false)} onConfirm={updateStdSchedule} type="update" />
         </div>
     );
 };

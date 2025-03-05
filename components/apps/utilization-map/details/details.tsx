@@ -810,7 +810,7 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                                                         onClick={handleCloseModal}
                                                         text={isEditDetail ? '목록' : '취소'}
                                                     />
-                                                    {isEditDetail ? <UpdateFormButton type="submit" onClick={handleUpdateDetailsUtilizationmaps}/> : <CreateFormButton type="submit" onClick={handleCreateDetailsUtilizationmaps}/>}
+                                                    {isEditDetail ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit" />}
                                                 </div>
                                             </form>
                                         </div>
@@ -821,8 +821,8 @@ const UtilizationMapDetail = ({ params }: { params: { id: string } }) => {
                     </Dialog>
                 </Transition>
 
-                {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateDetailsUtilizationmaps} type="create" /> */}
-                {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateDetailsUtilizationmaps} type="update" /> */}
+                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateDetailsUtilizationmaps} type="create" />
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleUpdateDetailsUtilizationmaps} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteDetailsUtilizationmaps} type="delete" />
             </div>
         </>

@@ -782,7 +782,8 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
 
                                                 <div className="mt-4 flex justify-end gap-2">
                                                     <ListFormButton type="button" onClick={handleSetCloseModal} text={isEditDetail ? '목록' : '취소'} />
-                                                    {isEditDetail ? <UpdateFormButton type="submit" onClick={handleEditRoadmapsDetail} /> : <CreateFormButton type="submit" onClick={handleCreateDetail} />}
+                                                    {isEditDetail ? <UpdateFormButton type="submit" /> : <CreateFormButton type="submit"/>}
+                                                    
                                                 </div>
                                             </form>
                                         </div>
@@ -793,8 +794,8 @@ const RoadmapStrategyMapDetail = ({ params }: { params: { id: string } }) => {
                     </Dialog>
                 </Transition>
 
-                {/* <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateDetail} type="create" /> */}
-                {/* <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditRoadmapsDetail} type="update" /> */}
+                <CheckModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onConfirm={handleCreateDetail} type="create" />
+                <CheckModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} onConfirm={handleEditRoadmapsDetail} type="update" />
                 <CheckModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDeleteRoadmapsDetail} type="delete" />
             </div>
         </>
