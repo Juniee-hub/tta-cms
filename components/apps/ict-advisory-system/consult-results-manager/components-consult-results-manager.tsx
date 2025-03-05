@@ -1084,7 +1084,7 @@ const AppConsultResultManagerListTable = () => {
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div className={`mt-8 flex items-center justify-end`}>
+                                                        <div className={`mt-4 flex items-center justify-end`}>
                                                             <button type="button" className="tta-btn tta-btn--md tta-btn-tertiary" onClick={() => handleCloseAppDetail()}>
                                                                 목록
                                                             </button>
@@ -1634,7 +1634,7 @@ const AppConsultResultManagerListTable = () => {
                                                                             </button>
                                                                         </div> */}
                                                                         <>
-                                                                            <div className="px-4 pt-4">
+                                                                            <div className="pt-4">
                                                                                 <h1 className="mb-6 text-center text-2xl font-bold">담당관리자 변경 이력</h1>
                                                                                 <DataTableWrapper
                                                                                     columns={columns}

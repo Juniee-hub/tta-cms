@@ -295,7 +295,7 @@ const FAQListTable = () => {
                                 >
                                     <Dialog.Panel as="div" className="panel my-8 w-full max-w-[60rem] overflow-hidden rounded-lg border-0 p-6 text-black dark:text-white-dark">
                                         <ModalCloseButton handleCloseModal={() => setModal(false)} />
-                                        <div className="px-4">
+                                        <div className="">
                                             <ModalTitle title={isEditMode ? `FAQ 수정` : 'FAQ 등록'} />
                                             <div>
                                                 <FormField.Input

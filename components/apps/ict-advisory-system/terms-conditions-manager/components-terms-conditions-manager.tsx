@@ -511,7 +511,7 @@ const TermsConditionsManagerTab = () => {
                                             </button>
                                         </div> */}
 
-                                        <div className="px-4 pt-4">
+                                        <div className="pt-4">
                                             <FormField.Select label="구분값" name="type" options={type_config} onChange={handleSelectChange} value={formData.type} required />
 
                                             <FormField.Input

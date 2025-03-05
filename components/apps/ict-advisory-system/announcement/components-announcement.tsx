@@ -462,7 +462,7 @@ const AnnouncementListTable = () => {
                                             </button>
                                         </div> */}
                                         <>
-                                            <div className="px-4 pt-4">
+                                            <div className="pt-4">
                                                 <h1 className="mb-6 text-center text-2xl font-bold">공지사항 세부 사항</h1>
                                                 <form className="">
                                                     <FormField.Input

@@ -835,7 +835,7 @@ const TechnologyClassifyManagerListTable = () => {
                                             </button>
                                         </div> */}
                                         <>
-                                            <div className="px-4 pt-4">
+                                            <div className="pt-4">
                                                 {/* <h1 className="mb-4 text-center text-2xl font-bold">기술분류 관리</h1> */}
                                                 <form>
                                                     <FormField.Input
@@ -1094,7 +1094,7 @@ const TechnologyClassifyManagerListTable = () => {
                                             </button>
                                         </div> */}
                                         <>
-                                            <div className="px-4 pt-4">
+                                            <div className="pt-4">
                                                 {/* <h1 className="mb-4 text-center text-2xl font-bold">기술분류 관리</h1> */}
                                                 <FormField.Input label="기술분류명" id="place" value={selectedCode?.codeNameKr} maxLength={100} placeholder="게시기간 표출" disabled />
                                                 <FormField.Input
@@ -1167,7 +1167,7 @@ const TechnologyClassifyManagerListTable = () => {
                                             </button>
                                         </div> */}
                                         <>
-                                            <div className="px-4 pt-4">
+                                            <div className="pt-4">
                                                 <FormField.Input label="대분류명" id="place" value={`${selectedCodeMainCate?.codeNameKr}`} maxLength={100} placeholder="대분류명" disabled />
                                                 <DataTableWrapper
                                                     columns={columns4}
@@ -1245,7 +1245,7 @@ const TechnologyClassifyManagerListTable = () => {
                                             </button>
                                         </div> */}
                                         <>
-                                            <div className="px-4 pt-4">
+                                            <div className="pt-4">
                                                 <FormField.Input
                                                     label="대분류명"
                                                     id="mainCateName"
