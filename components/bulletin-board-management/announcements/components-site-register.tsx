@@ -173,6 +173,7 @@ const ComponentsSiteRegister = ({ isOpen, onClose, onSubmit, title, initialData,
                     <FormField.WebEditor
                         label="내용"
                         id="content"
+                        site="portal"
                         value={formData.content || ''}
                         editorConfig={{
                             id: 'content',

@@ -151,6 +151,7 @@ const ComponentsDataRoomRegister = ({ isOpen, onClose, onSubmit, initialData, is
                     <FormField.WebEditor
                         label="내용"
                         id="content"
+                        site="portal"
                         value={formData.content || ''}
                         editorConfig={{
                             id: 'content',

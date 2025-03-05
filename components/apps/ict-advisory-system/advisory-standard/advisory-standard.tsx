@@ -198,7 +198,7 @@ const AdvisoryStandard = () => {
                                                                 name="content"
                                                                 value={formData.content}
                                                                 readOnly
-                                                                site=""
+                                                                site="cnsut"
                                                                 editorConfig={{
                                                                     id: 'content',
                                                                     initData: formData.content,

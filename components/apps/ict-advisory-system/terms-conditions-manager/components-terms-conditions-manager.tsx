@@ -548,6 +548,7 @@ const TermsConditionsManagerTab = () => {
                                                 label="내용"
                                                 id="content"
                                                 value={formData.content}
+                                                site="cnsut"
                                                 editorConfig={{
                                                     id: 'content',
                                                     initData: formData.content,
